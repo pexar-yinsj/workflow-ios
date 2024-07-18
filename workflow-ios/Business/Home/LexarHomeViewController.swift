@@ -130,13 +130,9 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
     @objc func showContentAction() {
         let item_f = items[1]
         if item_f.path.startAccessingSecurityScopedResource() {
-            do {
-                let files = FileBrowser.init(initialPath: item_f.path, allowEditing: false, showCancelButton: true)
-                files.modalPresentationStyle = .fullScreen
-                present(files, animated: true, completion: nil)
-            } catch {
-                print(message: error.localizedDescription)
-            }
+            let files = FileBrowser.init(initialPath: item_f.path, allowEditing: false, showCancelButton: true)
+            files.modalPresentationStyle = .fullScreen
+            present(files, animated: true, completion: nil)
         }
         print(message: "")
         
