@@ -178,8 +178,7 @@ extension FileListViewController: UIViewControllerPreviewingDelegate {
     func previewingContext(_ previewingContext: UIViewControllerPreviewing, commit viewControllerToCommit: UIViewController) {
         if let previewTransitionViewController = viewControllerToCommit as? PreviewTransitionViewController {
             self.navigationController?.pushViewController(previewTransitionViewController.quickLookPreviewController, animated: true)
-        }
-        else {
+        } else {
             self.navigationController?.pushViewController(viewControllerToCommit, animated: true)
         }
 
@@ -188,7 +187,6 @@ extension FileListViewController: UIViewControllerPreviewingDelegate {
 }
 
 extension FileListViewController: UISearchBarDelegate, UISearchControllerDelegate, UISearchResultsUpdating {
-        
     // MARK: UISearchControllerDelegate
     func willPresentSearchController(_ searchController: UISearchController) {
         self.tableView.contentInset = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
@@ -247,13 +245,11 @@ extension FileListViewController: UITableViewDataSource, UITableViewDelegate {
             let fileListViewController = FileListViewController(initialPath: selectedFile.filePath)
             fileListViewController.didSelectFile = didSelectFile
             self.navigationController?.pushViewController(fileListViewController, animated: true)
-        }
-        else {
+        } else {
             if let didSelectFile = didSelectFile {
                 self.dismiss()
                 didSelectFile(selectedFile)
-            }
-            else {
+            } else {
                 let filePreview = previewManager.previewViewControllerForFile(selectedFile, fromNavigation: true)
                 self.navigationController?.pushViewController(filePreview, animated: true)
             }
@@ -267,8 +263,7 @@ extension FileListViewController: UITableViewDataSource, UITableViewDelegate {
         }
         if sections[section].count > 0 {
             return collation.sectionTitles[section]
-        }
-        else {
+        } else {
             return nil
         }
     }

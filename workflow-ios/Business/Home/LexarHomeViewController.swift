@@ -161,7 +161,6 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
         let info = LexarDiskInfo()
         info.path = url as URL
 //        info.type = .directory
-        UserDefaults.standard.set(url, forKey: "xxx")
         do {
             let resourceValues = try url.resourceValues(forKeys: [.keysOfUnsetValuesKey,
                                                                   .nameKey,
