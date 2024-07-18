@@ -84,7 +84,6 @@ class FileListViewController: LexarViewController {
     
     func prepareData() {
         // Prepare data
-        print(message: "initialPath = \(String(describing: initialPath))")
         if let initialPath = initialPath {
             files = parser.filesForDirectory(initialPath)
             indexFiles()
