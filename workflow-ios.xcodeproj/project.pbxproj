@@ -29,6 +29,7 @@
 		12C41FDF2C47CBFE0014F72B /* PreviewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C41FDE2C47CBFE0014F72B /* PreviewManager.swift */; };
 		12C41FE12C47CC940014F72B /* FileListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C41FE02C47CC940014F72B /* FileListViewController.swift */; };
 		12C41FE32C47D1D40014F72B /* FileBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C41FE22C47D1D40014F72B /* FileBrowser.swift */; };
+		12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */; };
 		12D0EB492C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift */; };
 		12D0EB4C2C2AC4C300E6E84A /* LexarDiskListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4B2C2AC4C300E6E84A /* LexarDiskListCell.swift */; };
 		12D0EB4E2C2AC58400E6E84A /* LexarDiskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */; };
@@ -101,6 +102,7 @@
 		12C41FDE2C47CBFE0014F72B /* PreviewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewManager.swift; sourceTree = "<group>"; };
 		12C41FE02C47CC940014F72B /* FileListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListViewController.swift; sourceTree = "<group>"; };
 		12C41FE22C47D1D40014F72B /* FileBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowser.swift; sourceTree = "<group>"; };
+		12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignValues.swift; sourceTree = "<group>"; };
 		12D0EB482C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarMMKVModuleKeys.swift; sourceTree = "<group>"; };
 		12D0EB4B2C2AC4C300E6E84A /* LexarDiskListCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarDiskListCell.swift; sourceTree = "<group>"; };
 		12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarDiskListView.swift; sourceTree = "<group>"; };
@@ -368,6 +370,7 @@
 				12DC8DD92C0DACD800330F35 /* UIColor+LXUIKit.swift */,
 				125E1CC32C2A9C40008AEC09 /* LexarDataKeys.swift */,
 				12DC8DDB2C0DADBA00330F35 /* MacroDefines.swift */,
+				12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */,
 				12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */,
 				122B43942C3BB98D00D05423 /* String+Extension.swift */,
 				122B43962C3BB9D000D05423 /* Array+Extension.swift */,
@@ -583,6 +586,7 @@
 				12C41FDD2C47CB400014F72B /* PreviewTransitionViewController.swift in Sources */,
 				122B43B62C3BBFC000D05423 /* TableUpdate.swift in Sources */,
 				12D0EB502C2AC6E300E6E84A /* LexarDiskListViewItem.swift in Sources */,
+				12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */,
 				12C41FD92C47CA0D0014F72B /* LexarFile.swift in Sources */,
 				12D0EB632C2C2D7100E6E84A /* LexarDiskCheckCell.swift in Sources */,
 				129B80EB2C33D04B0067D8D4 /* LexarFileHash.swift in Sources */,

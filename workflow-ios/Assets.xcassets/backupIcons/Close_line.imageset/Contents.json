@@ -1,16 +1,16 @@
 {
   "images" : [
     {
-      "filename" : "file_close.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "file_close@2x.png",
+      "filename" : "Close_line@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "Close_line@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

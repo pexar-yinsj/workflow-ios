@@ -107,8 +107,13 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
 //        Timer.scheduledTimer(withTimeInterval: 0.01, repeats: true) { _ in
 //            self.updateTime()
 //        }
-        
-        
+//        view.backgroundColor = getLexarColor(type: .color_background1)
+//        let viewtest = UIImageView(frame: CGRectMake(100, 400, 200, 150))
+//        viewtest.contentMode = .center
+//        viewtest.backgroundColor = .green
+//        viewtest.image = UIImage(named: "Group 427322388")
+//        view.addSubview(viewtest)
+//        viewtest.Lexar_shadow0()
     }
     
     func updateTime() {
