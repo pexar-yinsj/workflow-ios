@@ -32,6 +32,10 @@
 		12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */; };
 		12C420222C4DEFDD0014F72B /* LexarCommonButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C420212C4DEFDD0014F72B /* LexarCommonButton.swift */; };
 		12C420242C4DF9A50014F72B /* LexarNavigationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C420232C4DF9A50014F72B /* LexarNavigationViewController.swift */; };
+		12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */; };
+		12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */; };
+		12C4205C2C4E52970014F72B /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */; };
+		12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */; };
 		12D0EB492C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift */; };
 		12D0EB4C2C2AC4C300E6E84A /* LexarDiskListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4B2C2AC4C300E6E84A /* LexarDiskListCell.swift */; };
 		12D0EB4E2C2AC58400E6E84A /* LexarDiskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */; };
@@ -69,6 +73,16 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		12C420402C4E50FA0014F72B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		12D4AB692C22B65B00D0A5CA /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -107,6 +121,10 @@
 		12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignValues.swift; sourceTree = "<group>"; };
 		12C420212C4DEFDD0014F72B /* LexarCommonButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCommonButton.swift; sourceTree = "<group>"; };
 		12C420232C4DF9A50014F72B /* LexarNavigationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarNavigationViewController.swift; sourceTree = "<group>"; };
+		12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Bold.otf"; sourceTree = "<group>"; };
+		12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Medium.otf"; sourceTree = "<group>"; };
+		12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Regular.otf"; sourceTree = "<group>"; };
+		12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Semibold.otf"; sourceTree = "<group>"; };
 		12D0EB482C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarMMKVModuleKeys.swift; sourceTree = "<group>"; };
 		12D0EB4B2C2AC4C300E6E84A /* LexarDiskListCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarDiskListCell.swift; sourceTree = "<group>"; };
 		12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarDiskListView.swift; sourceTree = "<group>"; };
@@ -227,6 +245,17 @@
 			path = FileList;
 			sourceTree = "<group>";
 		};
+		12C420592C4E52970014F72B /* SanFranciscoText */ = {
+			isa = PBXGroup;
+			children = (
+				12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */,
+				12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */,
+				12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */,
+				12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */,
+			);
+			path = SanFranciscoText;
+			sourceTree = "<group>";
+		};
 		12D0EB4A2C2AC47600E6E84A /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -343,6 +372,7 @@
 		12DC8DB32C0D97D600330F35 /* workflow-ios */ = {
 			isa = PBXGroup;
 			children = (
+				12C420592C4E52970014F72B /* SanFranciscoText */,
 				12DC8DC92C0D992E00330F35 /* LexarCommon */,
 				12DC8DEE2C0DB6E700330F35 /* Business */,
 				12DC8DB42C0D97D600330F35 /* AppDelegate.swift */,
@@ -449,6 +479,7 @@
 				12DC8DAF2C0D97D600330F35 /* Resources */,
 				12D4AB692C22B65B00D0A5CA /* Embed Foundation Extensions */,
 				1E149C50BA131D40B01199B2 /* [CP] Copy Pods Resources */,
+				12C420402C4E50FA0014F72B /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -500,8 +531,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */,
+				12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */,
+				12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */,
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
+				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,
 				12DC8DBC2C0D97D600330F35 /* Base in Resources */,
+				12C4205C2C4E52970014F72B /* SanFranciscoText-Regular.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -755,7 +790,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 308A88E26FDA795BAD3CABF8 /* Pods-workflow-ios.debug.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
@@ -795,7 +829,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;

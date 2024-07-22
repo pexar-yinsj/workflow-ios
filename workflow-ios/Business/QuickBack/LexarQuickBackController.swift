@@ -30,7 +30,7 @@ class LexarQuickBackController: LexarViewController {
     
     var titleView = LexarMiniTitleView()
     var tableView = UITableView()
-    var backUp = UIButton()
+    var startBackUp = UIButton()
     
     private var isSRC_URL = false // 记录src url tmp
 
@@ -46,7 +46,7 @@ class LexarQuickBackController: LexarViewController {
         view.backgroundColor = getLexarColor(type: .color_background1)
         
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
-        titleView.title = "Quick Backup"
+        titleView.title = "Quick Offload"
         titleView.rightBarType = .r_exit_setting
         view.addSubview(titleView)
         titleView.dismissClosure = {
@@ -56,41 +56,35 @@ class LexarQuickBackController: LexarViewController {
             // 设置页面
             
         }
+        // -------- //
         
         
-        
-        backUp = UIButton()
-        backUp.setTitle("Backup", for: .normal)
-        backUp.titleLabel?.font = kFontBoldSize(16)
-        backUp.titleLabel?.textColor = .black
-//        backUp.isEnabled = infoItems.count >= 2
-        backUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
-        backUp.backgroundColor = kColor_f1f1f1
-        backUp.layer.cornerRadius = 23
-        backUp.layer.masksToBounds = true
-        view.addSubview(backUp)
-        backUp.snp.makeConstraints { make in
-            make.left.equalTo(12)
-            make.right.equalTo(-12)
-            make.bottom.equalTo(-40)
-            make.height.equalTo(46)
+        startBackUp = getLexarStandardButton(title: "Start", sizeType: .s_large)
+        startBackUp.layer.cornerRadius = 6
+        startBackUp.layer.masksToBounds = true
+        view.addSubview(startBackUp)
+        startBackUp.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-34)
+            make.height.equalTo(52)
         }
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskInfoCell.self, forCellReuseIdentifier: cellID.CellID_disk)
         tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_check)
-        tableView.backgroundColor = .white
+        tableView.backgroundColor = getLexarColor(type: .color_background1)
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
-        tableView.estimatedRowHeight = 86
+        tableView.estimatedRowHeight = 90
         tableView.separatorInset = .zero
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in
-            make.left.equalTo(0)
-            make.right.equalTo(0)
+            make.left.equalTo(24)
+            make.right.equalTo(-57)
             make.top.equalTo(titleView.snp.bottom).offset(0)
-            make.bottom.equalTo(backUp.snp.top)
+            make.bottom.equalTo(startBackUp.snp.top)
         }
     }
     
@@ -153,11 +147,11 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let header = UIView()
-        header.backgroundColor = .white
+        header.backgroundColor = getLexarColor(type: .color_background1)
         let title = UILabel()
         title.text = sectionTitles[section]
-        title.textColor = kColor_000000
-        title.font = kFontBoldSize(16)
+        title.textColor = getLexarColor(type: .color_text0)
+        title.font = getLexarFont(type: .font_body_semibold2)
         header.addSubview(title)
         title.snp.makeConstraints { make in
             make.left.equalTo(12)

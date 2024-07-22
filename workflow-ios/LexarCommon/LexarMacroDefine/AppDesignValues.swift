@@ -27,6 +27,7 @@ enum Brightness {
 
 enum LexarColorType {
     // text color
+    case color_text0
     case color_text1
     case color_text2
     case color_text3
@@ -60,6 +61,9 @@ enum LexarColorType {
 func getLexarColor(type: LexarColorType) -> UIColor {
     var color = UIColor.white
     switch type {
+    case .color_text0:
+        color = kHexColor("#000000")
+        break
     case .color_text1:
         color = kHexColor("#3A3A3A")
         break
@@ -145,7 +149,7 @@ enum FontType {
     case font_body_semibold1
     case font_body_semibold2
     case font_body_semibold3
-    
+    case font_body_semibold4
 }
 
 func kSFTFontBoldSize(name: String, fontSize: CGFloat) -> UIFont {
@@ -157,39 +161,41 @@ func getLexarFont(type: FontType) -> UIFont {
     var font = UIFont.systemFont(ofSize: 14)
     switch type {
     case .font_heading1:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Bold", fontSize: 60)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 60)
         break
     case .font_heading2:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Bold", fontSize: 34)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 34)
         break
     case .font_heading3:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Bold", fontSize: 28)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 28)
         break
     case .font_heading4:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Bold", fontSize: 22)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 22)
         break
     case .font_heading5:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Semibold", fontSize: 20)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 20)
         break
     case .font_body_regular1:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Regular", fontSize: 17)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 17)
         break
     case .font_body_regular2:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Regular", fontSize: 15)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 15)
         break
     case .font_body_regular3:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Regular", fontSize: 13)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 13)
         break
     case .font_body_semibold1:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Semibold", fontSize: 17)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Semibold", fontSize: 17)
         break
     case .font_body_semibold2:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Semibold", fontSize: 15)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Semibold", fontSize: 15)
         break
     case .font_body_semibold3:
-        font = kSFTFontBoldSize(name: ".SF Pro Text-Semibold", fontSize: 13)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Semibold", fontSize: 13)
         break
-        
+    case .font_body_semibold4:
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Semibold", fontSize: 11)
+        break
     default:
         break
     }

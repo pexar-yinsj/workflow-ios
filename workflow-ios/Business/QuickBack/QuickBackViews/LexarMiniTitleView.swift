@@ -15,7 +15,7 @@ class LexarMiniTitleView: UIView {
                 addSubview(settingButton)
                 settingButton.snp.makeConstraints { make in
                     make.right.equalTo(dismissButton.snp.left).offset(-6)
-                    make.size.equalTo(CGSizeMake(28, 28))
+                    make.width.equalTo(28)
                     make.top.bottom.equalTo(0)
                 }
             }
@@ -30,7 +30,7 @@ class LexarMiniTitleView: UIView {
         let label = UILabel()
         label.numberOfLines = 1
         label.textAlignment = .left
-        label.font = kFontBoldSize(16)
+        label.font = getLexarFont(type: .font_body_semibold1)
         return label
     }()
     
@@ -70,7 +70,7 @@ class LexarMiniTitleView: UIView {
         
         dismissButton.snp.makeConstraints { make in
             make.right.equalTo(-15)
-            make.size.equalTo(CGSizeMake(28, 28))
+            make.width.equalTo(28)
             make.top.bottom.equalTo(0)
         }
         

@@ -57,13 +57,13 @@ class LexarDiskInfoView: UIView {
     
     private lazy var diskInfoBackView:UIView = {
         let view = UIView()
-        view.backgroundColor = kColor_f1f1f1
+        view.backgroundColor = getLexarColor(type: .color_boarder0)
         return view
     }()
     /**-----------------------------------------------**/
     private lazy var diskSelectBackView:UIView = {
         let view = UIView()
-        view.backgroundColor = kColor_f1f1f1
+        view.backgroundColor = getLexarColor(type: .color_boarder0)
         return view
     }()
     
@@ -75,10 +75,10 @@ class LexarDiskInfoView: UIView {
     
     private lazy var noticeMsgLabel:UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = kFontSize(16)
+        contentLabel.font = getLexarFont(type: .font_body_semibold4)
         contentLabel.numberOfLines = 0
         contentLabel.textAlignment = .center
-        contentLabel.textColor = kColor_333333
+        contentLabel.textColor = getLexarColor(type: .color_text3)
         return contentLabel
     }()
     
@@ -97,6 +97,7 @@ class LexarDiskInfoView: UIView {
     }
     
     func createSubViews() {
+        self.backgroundColor = getLexarColor(type: .color_card0)
         addSubview(diskInfoBackView)
         addSubview(diskSelectBackView)
         
