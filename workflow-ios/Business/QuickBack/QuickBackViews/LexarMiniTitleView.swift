@@ -9,7 +9,19 @@ import UIKit
 
 class LexarMiniTitleView: UIView {
     
-    var rightBarType: rightBarItemsType = .r_exit
+    var rightBarType: rightBarItemsType? {
+        didSet {
+            if rightBarType == .r_exit_setting {
+                addSubview(settingButton)
+                settingButton.snp.makeConstraints { make in
+                    make.right.equalTo(dismissButton.snp.left).offset(-6)
+                    make.size.equalTo(CGSizeMake(28, 28))
+                    make.top.bottom.equalTo(0)
+                }
+            }
+        }
+    }
+    
     
     var dismissClosure: (() -> Void)?
     var settingClosure: (() -> Void)?
@@ -50,8 +62,11 @@ class LexarMiniTitleView: UIView {
     }
     
     func createSubViews() {
+        self.backgroundColor = getLexarColor(type: .color_background1)
+        
         addSubview(titleLabel)
         addSubview(dismissButton)
+        
         
         dismissButton.snp.makeConstraints { make in
             make.right.equalTo(-15)
@@ -59,16 +74,10 @@ class LexarMiniTitleView: UIView {
             make.top.bottom.equalTo(0)
         }
         
-        if rightBarType == .r_exit_setting {
-            settingButton.snp.makeConstraints { make in
-                make.right.equalTo(dismissButton.snp.right).offset(10)
-                make.size.equalTo(CGSizeMake(28, 28))
-                make.top.bottom.equalTo(0)
-            }
-        }
+        
         
         titleLabel.snp.makeConstraints { make in
-            make.left.equalTo(20)
+            make.left.equalTo(24)
             make.top.bottom.equalTo(0)
             make.right.equalTo(dismissButton.snp.left)
         }

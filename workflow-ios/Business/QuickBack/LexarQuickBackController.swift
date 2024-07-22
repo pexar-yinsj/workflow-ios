@@ -43,13 +43,21 @@ class LexarQuickBackController: LexarViewController {
     }
     
     func createUI() {
-        view.backgroundColor = .white
-        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 64))
+        view.backgroundColor = getLexarColor(type: .color_background1)
+        
+        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
         titleView.title = "Quick Backup"
+        titleView.rightBarType = .r_exit_setting
         view.addSubview(titleView)
         titleView.dismissClosure = {
             self.dismiss(animated: true)
         }
+        titleView.settingClosure = {
+            // 设置页面
+            
+        }
+        
+        
         
         backUp = UIButton()
         backUp.setTitle("Backup", for: .normal)
