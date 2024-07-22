@@ -25,9 +25,10 @@ class LexarDiskInfo: NSObject {
     private var _format: String = ""            // 磁盘格式
     private var _totalCapacity: String = ""     // 总容量 byte
     private var _availableCapacity: String = "" // 可用容量 byte
+    private var _inUseCapacity: String = ""     // 已用容量 byte
     
-    private var _total: Float = 0
-    private var _available: Float = 0
+    private var _total: Int64 = 0
+    private var _available: Int64 = 0
     public var isSourceUrl: Bool = false
     
     private var _diskUsePercent: Double = 0
@@ -46,7 +47,7 @@ class LexarDiskInfo: NSObject {
             return _totalCapacity
         }
         set(newValue) {
-            _total = Float(newValue) ?? 0.0
+            _total = Int64(newValue) ?? 0
             _totalCapacity = formatFileSize(bytes: newValue)
         }
     }
@@ -56,9 +57,16 @@ class LexarDiskInfo: NSObject {
             return _availableCapacity
         }
         set(newValue) {
-            _available = Float(newValue) ?? 0.0
+            _available = Int64(newValue) ?? 0
             _availableCapacity = formatFileSize(bytes: newValue)
         }
+    }
+    
+    public var inUseCapacity: String {
+        if _available > 0 && _total > 0 {
+            return formatFileSize(bytes: String(_total - _available))
+        }
+        return "0"
     }
     
     public var diskUsePercent: Float {
@@ -89,7 +97,7 @@ class LexarDiskInfo: NSObject {
     
     func formatFileSize(bytes: String) -> String {
         var result = ""
-        if let bytes = Int(bytes) {
+        if let bytes = Int64(bytes) {
             let formatter = ByteCountFormatter()
             formatter.countStyle = .file
 

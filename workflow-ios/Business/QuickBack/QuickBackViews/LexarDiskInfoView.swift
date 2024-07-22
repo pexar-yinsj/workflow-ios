@@ -20,37 +20,23 @@ class LexarDiskInfoView: UIView {
     
     private lazy var diskNameLabel:UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = kFontBoldSize(16)
-        contentLabel.textColor = kColor_333333
+        contentLabel.font = getLexarFont(type: .font_body_semibold2)
+        contentLabel.textColor = getLexarColor(type: .color_text0)
+        contentLabel.numberOfLines = 2
         return contentLabel
     }()
     
-    private lazy var diskUsageLabel:UILabel = {
+    private lazy var diskCapacityLabel:UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = kFontSize(12)
-        contentLabel.textColor = kColor_333333
-        return contentLabel
-    }()
-    
-    private lazy var progressView:UIProgressView = {
-        let progressView = UIProgressView(progressViewStyle: .default)
-        progressView.progressTintColor = .red
-        progressView.trackTintColor = .lightGray
-        return progressView
-    }()
-    
-    private lazy var diskFormatLabel:UILabel = {
-        let contentLabel = UILabel()
-        contentLabel.font = kFontSize(12)
-        contentLabel.textColor = kColor_333333
-        contentLabel.textAlignment = .right
+        contentLabel.font = getLexarFont(type: .font_body_regular3)
+        contentLabel.textColor = getLexarColor(type: .color_text2)
         return contentLabel
     }()
     
     private lazy var diskExitButton:UIButton = {
        let exitButton = UIButton()
         exitButton.addTarget(self, action: #selector(disconnectDisk), for: .touchUpInside)
-        let image = UIImage(named: "file_close")
+        let image = UIImage(named: "delete")
         exitButton.setImage(image, for: .normal)
         return exitButton
     }()
@@ -89,7 +75,7 @@ class LexarDiskInfoView: UIView {
     }()
     
     
-    // 86
+    // 90
     override init(frame: CGRect) {
         super.init(frame: frame)
         
@@ -103,10 +89,8 @@ class LexarDiskInfoView: UIView {
         
         diskInfoBackView.addSubview(diskIcon)
         diskInfoBackView.addSubview(diskNameLabel)
-        diskInfoBackView.addSubview(diskUsageLabel)
-        diskInfoBackView.addSubview(diskFormatLabel)
+        diskInfoBackView.addSubview(diskCapacityLabel)
         diskInfoBackView.addSubview(diskExitButton)
-        diskInfoBackView.addSubview(progressView)
         
         diskSelectBackView.addSubview(selectDiskImg)
         diskSelectBackView.addSubview(noticeMsgLabel)
@@ -118,7 +102,6 @@ class LexarDiskInfoView: UIView {
     }
     
     @objc private func selectDiskAction() {
-        print(message: "LexarDiskInfoView - selectDiskAction")
         if let select = onSelectDiskClosure {
             select()
         }
@@ -132,36 +115,25 @@ class LexarDiskInfoView: UIView {
         diskIcon.snp.makeConstraints { make in
             make.left.top.equalTo(12)
             make.bottom.equalTo(-12)
-            make.size.width.equalTo(62)
+            make.size.equalTo(CGSize(width: 66, height: 66))
         }
         
         diskExitButton.snp.makeConstraints { make in
             make.right.equalTo(-12)
             make.centerY.equalTo(diskIcon)
-            make.size.equalTo(CGSize(width: 50, height: 50))
-        }
-        
-        progressView.snp.makeConstraints { make in
-            make.left.equalTo(diskIcon.snp.right).offset(12)
-            make.right.equalTo(diskExitButton.snp.left).offset(-12)
-            make.height.equalTo(5)
-            make.centerY.equalTo(diskIcon.snp.centerY)
-        }
-        
-        diskFormatLabel.snp.makeConstraints { make in
-            make.right.equalTo(progressView.snp.right)
-            make.bottom.equalTo(progressView.snp.top).offset(-5)
+            make.size.equalTo(CGSize(width: 24, height: 24))
         }
 
         diskNameLabel.snp.makeConstraints { make in
-            make.left.equalTo(diskIcon.snp.right).offset(12)
-            make.bottom.equalTo(progressView.snp.top).offset(-5)
-            make.right.equalTo(diskFormatLabel.snp.left).offset(-5)
+            make.left.equalTo(diskIcon.snp.right).offset(16)
+            make.right.equalTo(-16)
+            make.top.equalTo(12)
         }
 
-        diskUsageLabel.snp.makeConstraints { make in
-            make.left.equalTo(diskIcon.snp.right).offset(12)
-            make.top.equalTo(progressView.snp.bottom).offset(5)
+        diskCapacityLabel.snp.makeConstraints { make in
+            make.left.equalTo(diskIcon.snp.right).offset(16)
+            make.right.equalTo(-16)
+            make.bottom.equalTo(-12)
         }
         
         diskSelectBackView.snp.makeConstraints { make in
@@ -191,15 +163,19 @@ class LexarDiskInfoView: UIView {
     
     public func setDiskInfo(info : LexarDiskInfo) {
         let name = info.name
+        var capacity = ""
         if name.count > 0 {
             diskIcon.image = UIImage(named: "file_icon")
             diskNameLabel.text = name
-            diskUsageLabel.text = "\(info.availableCapacity) / \(info.totalCapacity)"
-            diskFormatLabel.text = info.format
-            progressView.setProgress(info.diskUsePercent, animated: true)
+            if info.isSourceUrl == true {
+                capacity = info.inUseCapacity + " in total"
+            } else {
+                capacity = info.availableCapacity + " free"
+            }
+            diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)
         } else {
-            selectDiskImg.image = UIImage(named: "file_icon")
+            selectDiskImg.image = UIImage(named: "add_disk")
             noticeMsgLabel.text = info.isSourceUrl == true ? "Tap to select the storage you wish to back up" : "Tap to select the backup destination"
             bringSubviewToFront(diskSelectBackView)
         }

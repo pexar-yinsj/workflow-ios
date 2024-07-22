@@ -56,8 +56,6 @@ class LexarQuickBackController: LexarViewController {
             // 设置页面
             
         }
-        // -------- //
-        
         
         startBackUp = getLexarStandardButton(title: "Start", sizeType: .s_large)
         startBackUp.layer.cornerRadius = 6
@@ -77,6 +75,7 @@ class LexarQuickBackController: LexarViewController {
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
+        tableView.isScrollEnabled = false
         tableView.estimatedRowHeight = 90
         tableView.separatorInset = .zero
         view.addSubview(tableView)
@@ -85,6 +84,14 @@ class LexarQuickBackController: LexarViewController {
             make.right.equalTo(-57)
             make.top.equalTo(titleView.snp.bottom).offset(0)
             make.bottom.equalTo(startBackUp.snp.top)
+        }
+        
+        let stepImg = UIImageView(image: UIImage(named: "step_icon"))
+        view.addSubview(stepImg)
+        stepImg.snp.makeConstraints { make in
+            make.right.equalTo(-24)
+            make.top.equalTo(titleView.snp.bottom).offset(105)
+            make.size.equalTo(CGSizeMake(14, 160))
         }
     }
     
@@ -103,11 +110,7 @@ class LexarQuickBackController: LexarViewController {
 
 extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if section == 0 {
-            return 1
-        } else {
-            return 3
-        }
+        return 1
     }
     
     func numberOfSections(in tableView: UITableView) -> Int {
@@ -116,33 +119,25 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
-        if indexPath.row == 0 {
-            let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_disk) as! LexarDiskInfoCell
-            cell.selectionStyle = .none
-            cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
-            
-            cell.onOpenFilesClosure = { [self] in
-                isSRC_URL = indexPath.section == 0
-                let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
-                documentPicker.delegate = self
-                self.present(documentPicker, animated: true, completion: nil)
-            }
-            
-            cell.onClearFilesClosure = { [self] in
-                isSRC_URL = indexPath.section == 0
-                let info = LexarDiskInfo()
-                info.isSourceUrl = isSRC_URL
-                replaceItem(in: &infoItems, at: 0, with: info)
-            }
-            
-            return cell
-        } else {
-            let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_check) as! LexarDiskCheckCell
-            let aaa = cellContentTitles[indexPath.row - 1]
-            cell.selectionStyle = .none
-            cell.setContent(title: aaa[0] as! String, des: aaa[1] as! String, select: aaa[2] as! Bool)
-            return cell
+        let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_disk) as! LexarDiskInfoCell
+        cell.selectionStyle = .none
+        cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
+        
+        cell.onOpenFilesClosure = { [self] in
+            isSRC_URL = indexPath.section == 0
+            let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+            documentPicker.delegate = self
+            self.present(documentPicker, animated: true, completion: nil)
         }
+            
+        cell.onClearFilesClosure = { [self] in
+            isSRC_URL = indexPath.section == 0
+            let info = LexarDiskInfo()
+            info.isSourceUrl = isSRC_URL
+            replaceItem(in: &infoItems, at: 0, with: info)
+        }
+        return cell
+
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
@@ -154,9 +149,8 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         title.font = getLexarFont(type: .font_body_semibold2)
         header.addSubview(title)
         title.snp.makeConstraints { make in
-            make.left.equalTo(12)
+            make.left.right.equalTo(0)
             make.top.bottom.equalTo(0)
-            make.right.equalTo(-12)
         }
         return header
     }
@@ -201,6 +195,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         } catch {
             print(message: "获取资源值出错：\(error)")
         }
+        info.isSourceUrl = isSRC_URL
         if isSRC_URL == true {
             replaceItem(in: &infoItems, at: 0, with: info)
         } else {
