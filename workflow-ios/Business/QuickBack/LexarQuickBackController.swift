@@ -14,7 +14,7 @@ private struct cellID {
 
 class LexarQuickBackController: LexarViewController {
         
-    private let sectionTitles = ["Source Data", "Backup Destination"]
+    private let sectionTitles = ["Source", "Destination"]
     private let cellContentTitles = [["Set Backup Destination as Default", "Set the current %S Backup Destination as default to use it for future backups.", true]
                                      ,["File Integrity Check", "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", false]]
     

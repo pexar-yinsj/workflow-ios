@@ -14,7 +14,7 @@ enum rightBarItemsType {
 
 class LexarNavigationViewController: UINavigationController {
     
-    public let rightItemsType: rightBarItemsType = .r_exit
+    public var rightItemsType: rightBarItemsType = .r_exit
 
     override func viewDidLoad() {
         super.viewDidLoad()

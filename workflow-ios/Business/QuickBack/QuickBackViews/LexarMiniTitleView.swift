@@ -9,7 +9,10 @@ import UIKit
 
 class LexarMiniTitleView: UIView {
     
+    var rightBarType: rightBarItemsType = .r_exit
+    
     var dismissClosure: (() -> Void)?
+    var settingClosure: (() -> Void)?
     
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
@@ -21,8 +24,15 @@ class LexarMiniTitleView: UIView {
     
     private lazy var dismissButton: UIButton = {
         let button = UIButton()
-        button.setImage(UIImage(named: "mini_title_dismiss"), for: .normal)
+        button.setImage(UIImage(named: "Close_dot"), for: .normal)
         button.addTarget(self, action: #selector(dissmiss), for: .touchUpInside)
+        return button
+    }()
+    
+    private lazy var settingButton: UIButton = {
+        let button = UIButton()
+        button.setImage(UIImage(named: "setting"), for: .normal)
+        button.addTarget(self, action: #selector(settings), for: .touchUpInside)
         return button
     }()
     
@@ -45,8 +55,16 @@ class LexarMiniTitleView: UIView {
         
         dismissButton.snp.makeConstraints { make in
             make.right.equalTo(-15)
-            make.size.equalTo(CGSizeMake(64, 64))
+            make.size.equalTo(CGSizeMake(28, 28))
             make.top.bottom.equalTo(0)
+        }
+        
+        if rightBarType == .r_exit_setting {
+            settingButton.snp.makeConstraints { make in
+                make.right.equalTo(dismissButton.snp.right).offset(10)
+                make.size.equalTo(CGSizeMake(28, 28))
+                make.top.bottom.equalTo(0)
+            }
         }
         
         titleLabel.snp.makeConstraints { make in
@@ -61,6 +79,13 @@ class LexarMiniTitleView: UIView {
     @objc func dissmiss() {
         dismissClosure?()
         if let dismiss = dismissClosure {
+            dismiss()
+        }
+    }
+    
+    @objc func settings() {
+        settingClosure?()
+        if let dismiss = settingClosure {
             dismiss()
         }
     }
