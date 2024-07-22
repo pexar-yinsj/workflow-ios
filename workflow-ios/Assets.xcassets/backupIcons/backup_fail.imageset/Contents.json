@@ -1,16 +1,17 @@
 {
   "images" : [
     {
+      "filename" : "backup_fail.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "Group 427322388@2x.svg",
+      "filename" : "backup_fail@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "Group 427322388@3x.svg",
+      "filename" : "backup_fail@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
