@@ -57,13 +57,13 @@ class LexarDiskInfoView: UIView {
     
     private lazy var diskInfoBackView:UIView = {
         let view = UIView()
-        view.backgroundColor = getLexarColor(type: .color_boarder0)
+        view.backgroundColor = getLexarColor(type: .color_card0)
         return view
     }()
     /**-----------------------------------------------**/
     private lazy var diskSelectBackView:UIView = {
         let view = UIView()
-        view.backgroundColor = getLexarColor(type: .color_boarder0)
+        view.backgroundColor = getLexarColor(type: .color_card0)
         return view
     }()
     
