@@ -26,8 +26,6 @@ class LexarQuickBackController: LexarViewController {
         return array
     }()
     
-    
-    var titleView = LexarMiniTitleView()
     var tableView = UITableView()
     var startBackUp = UIButton()
     
@@ -45,19 +43,10 @@ class LexarQuickBackController: LexarViewController {
     }
     
     func createUI() {
-        view.backgroundColor = getLexarColor(type: .color_background1)
-        
-        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
-        titleView.title = "Quick Offload"
         titleView.rightBarType = .r_exit_setting
+        titleView.leftBarType = .l_back
+        titleView.title = "Quick Offload"
         view.addSubview(titleView)
-        titleView.dismissClosure = {
-            self.dismiss(animated: true)
-        }
-        titleView.settingClosure = {
-            // 设置页面
-            
-        }
         
         startBackUp = LexarModelButton() // getLexarStandardButton(title: "Start", sizeType: .s_large)
         startBackUp.setTitle("Start", for: .normal)
@@ -99,12 +88,6 @@ class LexarQuickBackController: LexarViewController {
     }
     
     @objc func backupAction() {
-        
-        let ca = LexarCalendarView(frame: CGRectMake(20, 200, kScreenWidth-40, 300))
-        view.addSubview(ca)
-        
-        
-        print(message: "backupAction")
         
     }
     

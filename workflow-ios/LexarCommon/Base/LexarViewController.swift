@@ -8,15 +8,35 @@
 import UIKit
 
 class LexarViewController: UIViewController {
+    public var titleView = LexarMiniTitleView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         // Do any additional setup after loading the view.
         view.backgroundColor = getLexarColor(type: .color_background1)
+        
+        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
+        view.addSubview(titleView)
+        titleView.dismissClosure = { [self] in
+            dismissToInitialViewController()
+        }
+        titleView.settingClosure = {
+            // 设置页面
+            let setting = LexarSettingViewController()
+            setting.modalPresentationStyle = .fullScreen
+            self.present(setting, animated: true)
+        }
+        titleView.backClosure = {
+            self.dismiss(animated: true)
+        }
     }
     
-
+    @objc func dismissToInitialViewController() {
+        dismissToRootViewController(animated: true)
+    }
+    
+    
     /*
     // MARK: - Navigation
 
@@ -27,4 +47,14 @@ class LexarViewController: UIViewController {
     }
     */
 
+}
+
+extension UIViewController {
+    func dismissToRootViewController(animated: Bool, completion: (() -> Void)? = nil) {
+        if let presentingViewController = presentingViewController {
+            presentingViewController.dismissToRootViewController(animated: animated, completion: completion)
+        } else {
+            dismiss(animated: animated, completion: completion)
+        }
+    }
 }

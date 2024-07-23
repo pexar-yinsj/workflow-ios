@@ -14,6 +14,8 @@ enum LexarTabbarProvider {
         let tabBarController = LXTabBarController()
         let home = LexarHomeViewController()
         let usr = LexarUserCenterViewController()
+//        let home = LexarNavigationViewController(rootViewController: LexarHomeViewController())
+//        let usr = LexarNavigationViewController(rootViewController: LexarUserCenterViewController())
         
         home.tabBarItem = LXTabBarItem.init(title: "Home", image: UIImage(named: "tabbar_home_nor"), selectedImage: UIImage(named: "tabbar_home_sel"))
         usr.tabBarItem = LXTabBarItem.init(title: "More", image: UIImage(named: "tabbar_me_nor"), selectedImage: UIImage(named: "tabbar_me_sel"))

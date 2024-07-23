@@ -22,9 +22,23 @@ class LexarMiniTitleView: UIView {
         }
     }
     
+    var leftBarType: leftBarItemsType? {
+        didSet {
+            if leftBarType == .l_back_title {
+                addSubview(backButton)
+                backButton.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.width.equalTo(28)
+                    make.top.bottom.equalTo(0)
+                }
+            }
+        }
+    }
+    
     
     var dismissClosure: (() -> Void)?
     var settingClosure: (() -> Void)?
+    var backClosure: (() -> Void)?
     
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
@@ -48,8 +62,25 @@ class LexarMiniTitleView: UIView {
         return button
     }()
     
+    private lazy var backButton: UIButton = {
+        let button = UIButton()
+        button.setImage(UIImage(named: "chevron_left"), for: .normal)
+        button.addTarget(self, action: #selector(back), for: .touchUpInside)
+        return button
+    }()
+    
     var title: String? {
         didSet {
+            addSubview(titleLabel)
+            titleLabel.snp.makeConstraints { make in
+                if leftBarType == .l_back_title {
+                    make.left.equalTo(backButton.snp.right).offset(8)
+                } else {
+                    make.left.equalTo(24)
+                }
+                make.top.bottom.equalTo(0)
+                make.right.equalTo(dismissButton.snp.left)
+            }
             titleLabel.text = title
         }
     }
@@ -64,7 +95,6 @@ class LexarMiniTitleView: UIView {
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_background1)
         
-        addSubview(titleLabel)
         addSubview(dismissButton)
         
         
@@ -74,13 +104,6 @@ class LexarMiniTitleView: UIView {
             make.top.bottom.equalTo(0)
         }
         
-        
-        
-        titleLabel.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.top.bottom.equalTo(0)
-            make.right.equalTo(dismissButton.snp.left)
-        }
     }
     
     
@@ -89,6 +112,13 @@ class LexarMiniTitleView: UIView {
         dismissClosure?()
         if let dismiss = dismissClosure {
             dismiss()
+        }
+    }
+    
+    @objc func back() {
+        backClosure?()
+        if let back = backClosure {
+            back()
         }
     }
     

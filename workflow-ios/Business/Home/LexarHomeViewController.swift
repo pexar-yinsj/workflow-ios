@@ -128,8 +128,8 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
     @objc func quickBackAction() {
         let quickBack = LexarQuickBackController()
         quickBack.modalPresentationStyle = .fullScreen
-//        quickBack.infoItems = items
         self.present(quickBack, animated: true)
+//        self.navigationController?.pushViewController(quickBack, animated: true)
     }
     
     @objc func showContentAction() {
