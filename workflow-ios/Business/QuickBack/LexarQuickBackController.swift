@@ -57,9 +57,9 @@ class LexarQuickBackController: LexarViewController {
             
         }
         
-        startBackUp = getLexarStandardButton(title: "Start", sizeType: .s_large)
-        startBackUp.layer.cornerRadius = 6
-        startBackUp.layer.masksToBounds = true
+        startBackUp = LexarModelButton() // getLexarStandardButton(title: "Start", sizeType: .s_large)
+        startBackUp.setTitle("Start", for: .normal)
+        startBackUp.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
         startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
         view.addSubview(startBackUp)
         startBackUp.snp.makeConstraints { make in
