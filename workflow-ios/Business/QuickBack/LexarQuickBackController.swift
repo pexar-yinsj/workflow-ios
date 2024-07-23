@@ -9,7 +9,6 @@ import UIKit
 
 private struct cellID {
     static let CellID_disk = "CellID_disk"
-    static let CellID_check = "CellID_check"
 }
 
 class LexarQuickBackController: LexarViewController {
@@ -33,6 +32,9 @@ class LexarQuickBackController: LexarViewController {
     var startBackUp = UIButton()
     
     private var isSRC_URL = false // 记录src url tmp
+    
+    private var source_setted = false
+    private var destination_setted = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -61,6 +63,7 @@ class LexarQuickBackController: LexarViewController {
         startBackUp.setTitle("Start", for: .normal)
         startBackUp.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
         startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
+        startBackUp.isEnabled = false
         view.addSubview(startBackUp)
         startBackUp.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -71,7 +74,6 @@ class LexarQuickBackController: LexarViewController {
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskInfoCell.self, forCellReuseIdentifier: cellID.CellID_disk)
-        tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_check)
         tableView.backgroundColor = getLexarColor(type: .color_background1)
         tableView.delegate = self
         tableView.dataSource = self
@@ -135,7 +137,12 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             isSRC_URL = indexPath.section == 0
             let info = LexarDiskInfo()
             info.isSourceUrl = isSRC_URL
-            replaceItem(in: &infoItems, at: 0, with: info)
+            replaceItem(in: &infoItems, at: indexPath.section, with: info)
+            if isSRC_URL == true {
+                changeBackupButtonStatus(source: false, des: destination_setted)
+            } else {
+                changeBackupButtonStatus(source: source_setted, des: false)
+            }
         }
         return cell
 
@@ -168,7 +175,11 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         return 0
     }
     
-    
+    func changeBackupButtonStatus(source: Bool, des: Bool) {
+        source_setted = source
+        destination_setted = des
+        startBackUp.isEnabled = source_setted == true && destination_setted == true
+    }
 }
 
 extension LexarQuickBackController: UIDocumentPickerDelegate {
@@ -198,8 +209,10 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         }
         info.isSourceUrl = isSRC_URL
         if isSRC_URL == true {
+            changeBackupButtonStatus(source: true, des: destination_setted)
             replaceItem(in: &infoItems, at: 0, with: info)
         } else {
+            changeBackupButtonStatus(source: source_setted, des: true)
             replaceItem(in: &infoItems, at: 1, with: info)
         }
         

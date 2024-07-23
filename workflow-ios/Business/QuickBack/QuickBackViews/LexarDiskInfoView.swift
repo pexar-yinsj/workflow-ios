@@ -128,12 +128,14 @@ class LexarDiskInfoView: UIView {
             make.left.equalTo(diskIcon.snp.right).offset(16)
             make.right.equalTo(-16)
             make.top.equalTo(12)
+            make.height.equalTo(33)
         }
 
         diskCapacityLabel.snp.makeConstraints { make in
             make.left.equalTo(diskIcon.snp.right).offset(16)
             make.right.equalTo(-16)
             make.bottom.equalTo(-12)
+            make.height.equalTo(33)
         }
         
         diskSelectBackView.snp.makeConstraints { make in

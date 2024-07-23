@@ -85,20 +85,20 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
         let iteminf = items[indexPath.row]
         print(message: iteminf.link)
         
-        let xxx = UserDefaults.standard.object(forKey: "xxx")
+        let xxx = UserDefaults.standard.object(forKey: "path")
         let xxxx = URL(string: xxx as! String)
         
-        if ((xxxx?.startAccessingSecurityScopedResource()) != nil) {
-            start(url: (((xxxx ?? URL(string: ""))!)))
+        let xxxxx = UserDefaults.standard.url(forKey: "path")
+        
+        if ((xxxxx?.startAccessingSecurityScopedResource()) != nil) {
+            start(url: (((xxxxx ?? URL(string: ""))!)))
         }
         
         print(message: "")
     }
     
     func start(url : URL) {
-        documentViewController = UIDocumentViewController(document: UIDocument(fileURL: url))
-        documentViewController.modalPresentationStyle = .fullScreen
-        
-        present(documentViewController, animated: true, completion: nil)
+        let files = FileBrowser.init(initialPath: url, allowEditing: false, showCancelButton: true)
+        present(files, animated: true, completion: nil)
     }
 }
