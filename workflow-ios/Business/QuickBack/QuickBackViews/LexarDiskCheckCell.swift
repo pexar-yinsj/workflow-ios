@@ -36,7 +36,7 @@ class LexarDiskCheckCell: UITableViewCell {
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        self.backgroundColor = getLexarColor(type: .color_background1)
+        self.backgroundColor = getLexarColor(type: .color_background0)
         createUI()
     }
     
@@ -51,7 +51,7 @@ class LexarDiskCheckCell: UITableViewCell {
         contentView.addSubview(containView)
 //        containView.layer.cornerRadius = 6
 //        containView.layer.masksToBounds = true
-        containView.backgroundColor = getLexarColor(type: .color_background1)
+        containView.backgroundColor = getLexarColor(type: .color_background0)
         containView.snp.makeConstraints { make in
             make.top.equalTo(24)
             make.bottom.equalTo(0)

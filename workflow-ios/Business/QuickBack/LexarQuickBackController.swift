@@ -63,7 +63,7 @@ class LexarQuickBackController: LexarViewController {
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskInfoCell.self, forCellReuseIdentifier: cellID.CellID_disk)
-        tableView.backgroundColor = getLexarColor(type: .color_background1)
+        tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
@@ -88,7 +88,11 @@ class LexarQuickBackController: LexarViewController {
     }
     
     @objc func backupAction() {
-        
+        let setname = LexarActionSheetViewController()
+        setname.modalPresentationStyle = .overFullScreen
+        self.present(setname, animated: true) {
+            
+        }
     }
     
     
@@ -133,7 +137,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let header = UIView()
-        header.backgroundColor = getLexarColor(type: .color_background1)
+        header.backgroundColor = getLexarColor(type: .color_background0)
         let title = UILabel()
         title.text = sectionTitles[section]
         title.textColor = getLexarColor(type: .color_text0)

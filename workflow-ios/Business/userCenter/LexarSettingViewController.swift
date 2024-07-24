@@ -33,7 +33,7 @@ class LexarSettingViewController: LexarViewController {
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_Check)
-        tableView.backgroundColor = getLexarColor(type: .color_background1)
+        tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none

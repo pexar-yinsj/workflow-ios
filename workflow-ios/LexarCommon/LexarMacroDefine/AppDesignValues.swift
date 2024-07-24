@@ -23,6 +23,7 @@ enum LexarColorType {
     case color_disabled0
     case color_boarder0
     case color_divider0
+    case color_background0
     case color_background1
     case color_shadow0
     case color_card0
@@ -45,6 +46,7 @@ enum LexarColorType {
     
     case color_btn_pressed
     
+    case color_view_clear
     
 }
 // light brightness
@@ -71,6 +73,9 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         break
     case .color_boarder0:
         color = kHexColor("#E6E6E6")
+        break
+    case .color_background0:
+        color = kHexColor("#F7F7F7")
         break
     case .color_background1:
         color = kHexColor("#EBEBEB")
@@ -119,6 +124,10 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         break
     case .color_btn_pressed:
         color = kHexColor("#333333")
+        break
+        
+    case .color_view_clear:
+        color = kHexColorA("#000000", 0.5)
         break
         
     default:

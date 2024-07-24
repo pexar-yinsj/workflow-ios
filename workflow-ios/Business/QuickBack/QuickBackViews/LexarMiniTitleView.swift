@@ -93,7 +93,7 @@ class LexarMiniTitleView: UIView {
     }
     
     func createSubViews() {
-        self.backgroundColor = getLexarColor(type: .color_background1)
+        self.backgroundColor = getLexarColor(type: .color_background0)
         
         addSubview(dismissButton)
         

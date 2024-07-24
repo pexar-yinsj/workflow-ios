@@ -14,7 +14,7 @@ class LexarViewController: UIViewController {
         super.viewDidLoad()
 
         // Do any additional setup after loading the view.
-        view.backgroundColor = getLexarColor(type: .color_background1)
+        view.backgroundColor = getLexarColor(type: .color_background0)
         
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
         view.addSubview(titleView)

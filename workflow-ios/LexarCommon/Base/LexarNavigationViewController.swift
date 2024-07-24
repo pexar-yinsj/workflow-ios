@@ -31,7 +31,7 @@ class LexarNavigationViewController: UINavigationController {
             NSAttributedString.Key.font: getLexarFont(type: .font_heading4)
         ]
         let appearance = UINavigationBarAppearance()
-        appearance.backgroundColor = getLexarColor(type: .color_background1)
+        appearance.backgroundColor = getLexarColor(type: .color_background0)
         appearance.backgroundEffect = nil
         appearance.shadowColor = .clear
         

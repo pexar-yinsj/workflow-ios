@@ -21,6 +21,8 @@
 		129B80E72C3246600067D8D4 /* LexarCalendarHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80E62C3246600067D8D4 /* LexarCalendarHeaderView.swift */; };
 		129B80EB2C33D04B0067D8D4 /* LexarFileHash.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80EA2C33D04B0067D8D4 /* LexarFileHash.swift */; };
 		129B80F12C33DFD40067D8D4 /* LexarProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80F02C33DFD40067D8D4 /* LexarProgressView.swift */; };
+		129CFA5D2C50CC7700764513 /* LexarActionSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */; };
+		129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129CFA5E2C50E13E00764513 /* LexarSetNameView.swift */; };
 		12C41FD02C47C8420014F72B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FCF2C47C8420014F72B /* WebKit.framework */; };
 		12C41FD22C47C84F0014F72B /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FD12C47C84F0014F72B /* QuickLook.framework */; };
 		12C41FD72C47C9E10014F72B /* WebViewPreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C41FD62C47C9E10014F72B /* WebViewPreviewViewController.swift */; };
@@ -111,6 +113,8 @@
 		129B80E62C3246600067D8D4 /* LexarCalendarHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCalendarHeaderView.swift; sourceTree = "<group>"; };
 		129B80EA2C33D04B0067D8D4 /* LexarFileHash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarFileHash.swift; sourceTree = "<group>"; };
 		129B80F02C33DFD40067D8D4 /* LexarProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarProgressView.swift; sourceTree = "<group>"; };
+		129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarActionSheetViewController.swift; sourceTree = "<group>"; };
+		129CFA5E2C50E13E00764513 /* LexarSetNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarSetNameView.swift; sourceTree = "<group>"; };
 		12C41FCF2C47C8420014F72B /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		12C41FD12C47C84F0014F72B /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
 		12C41FD62C47C9E10014F72B /* WebViewPreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewPreviewViewController.swift; sourceTree = "<group>"; };
@@ -285,6 +289,7 @@
 				12D0EB5E2C2BF33200E6E84A /* LexarDiskInfoCell.swift */,
 				129B80F02C33DFD40067D8D4 /* LexarProgressView.swift */,
 				12D0EB622C2C2D7100E6E84A /* LexarDiskCheckCell.swift */,
+				129CFA5E2C50E13E00764513 /* LexarSetNameView.swift */,
 			);
 			path = QuickBackViews;
 			sourceTree = "<group>";
@@ -293,6 +298,7 @@
 			isa = PBXGroup;
 			children = (
 				12D0EB672C2D5BDD00E6E84A /* LexarAlertController.swift */,
+				129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */,
 			);
 			path = LXAlert;
 			sourceTree = "<group>";
@@ -632,6 +638,7 @@
 				12C41FE32C47D1D40014F72B /* FileBrowser.swift in Sources */,
 				12C41FDD2C47CB400014F72B /* PreviewTransitionViewController.swift in Sources */,
 				122B43B62C3BBFC000D05423 /* TableUpdate.swift in Sources */,
+				129CFA5D2C50CC7700764513 /* LexarActionSheetViewController.swift in Sources */,
 				12D0EB502C2AC6E300E6E84A /* LexarDiskListViewItem.swift in Sources */,
 				12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */,
 				12C41FD92C47CA0D0014F72B /* LexarFile.swift in Sources */,
@@ -644,6 +651,7 @@
 				12DC8DDC2C0DADBA00330F35 /* MacroDefines.swift in Sources */,
 				12C41FDF2C47CBFE0014F72B /* PreviewManager.swift in Sources */,
 				125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */,
+				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
 				125E1CC42C2A9C41008AEC09 /* LexarDataKeys.swift in Sources */,
 				122B43952C3BB98D00D05423 /* String+Extension.swift in Sources */,
 			);
