@@ -15,30 +15,28 @@ class LexarDiskCheckCell: UITableViewCell {
     
     private lazy var titleLabel:UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = kFontBoldSize(16)
-        contentLabel.textColor = kColor_333333
+        contentLabel.font = getLexarFont(type: .font_body_semibold1)
+        contentLabel.textColor = getLexarColor(type: .color_text0)
         contentLabel.numberOfLines = 0
         return contentLabel
     }()
     private lazy var desLabel:UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = kFontSize(16)
-        contentLabel.textColor = kColor_333333
+        contentLabel.font = getLexarFont(type: .font_body_regular3)
+        contentLabel.textColor = getLexarColor(type: .color_text2)
         contentLabel.numberOfLines = 0
         return contentLabel
     }()
     
     private lazy var checkbox:UISwitch = {
-        let check = UISwitch()
-        check.isOn = false
+        let check = getLexarSwitch()
         check.addTarget(self, action: #selector(swichValueChange), for: .valueChanged)
-        check.onTintColor = .green
-        check.tintColor = .lightGray
         return check
     }()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+        self.backgroundColor = getLexarColor(type: .color_background1)
         createUI()
     }
     
@@ -51,14 +49,14 @@ class LexarDiskCheckCell: UITableViewCell {
     func createUI() {
         containView = UIView.init(frame: CGRectZero)
         contentView.addSubview(containView)
-        containView.layer.cornerRadius = 8
-        containView.layer.masksToBounds = true
-        containView.backgroundColor = kColor_f1f1f1
+//        containView.layer.cornerRadius = 6
+//        containView.layer.masksToBounds = true
+        containView.backgroundColor = getLexarColor(type: .color_background1)
         containView.snp.makeConstraints { make in
-            make.top.equalTo(12)
+            make.top.equalTo(24)
             make.bottom.equalTo(0)
-            make.left.equalTo(12)
-            make.right.equalTo(-12)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
         }
         
         containView.addSubview(checkbox)
@@ -66,18 +64,15 @@ class LexarDiskCheckCell: UITableViewCell {
         containView.addSubview(desLabel)
         
         checkbox.snp.makeConstraints { make in
-            make.right.equalTo(-12)
-            make.top.equalTo(12)
+            make.right.top.equalTo(0)
         }
         titleLabel.snp.makeConstraints { make in
-            make.left.equalTo(12)
-            make.right.equalTo(checkbox.snp.left).offset(-12)
-            make.top.equalTo(12)
+            make.top.left.equalTo(0)
+            make.right.equalTo(checkbox.snp.left)
         }
         desLabel.snp.makeConstraints { make in
-            make.left.equalTo(12)
-            make.right.equalTo(-12)
-            make.top.equalTo(checkbox.snp.bottom).offset(8)
+            make.left.right.equalTo(0)
+            make.top.equalTo(checkbox.snp.bottom).offset(12)
             make.bottom.equalTo(-12)
         }
     }

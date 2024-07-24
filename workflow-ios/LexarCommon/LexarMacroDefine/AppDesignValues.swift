@@ -8,18 +8,6 @@
 import UIKit
 import Foundation
 
-// space
-let spacing_none = 0
-let spacing_super_tight = 2
-let spacing_extra_tight = 4
-let spacing_tight = 8
-let spacing_base_tight = 12
-let spacing_base = 16
-let spacing_base_loose = 20
-let spacing_loose = 24
-let spacing_extra_loose = 32
-let spacing_super_loose = 40
-
 enum Brightness {
     case light
     case dark
@@ -230,4 +218,17 @@ extension UIView {
         self.layer.shadowRadius = 4
         self.layer.masksToBounds = false
     }
+}
+
+struct lexarSpacePadding {
+    static let spacing_none = 0
+    static let spacing_super_tight = 2
+    static let spacing_extra_tight = 4
+    static let spacing_tight = 8
+    static let spacing_base_tight = 12
+    static let spacing_base = 16
+    static let spacing_base_loose = 20
+    static let spacing_loose = 24
+    static let spacing_extra_loose = 32
+    static let spacing_super_loose = 40
 }

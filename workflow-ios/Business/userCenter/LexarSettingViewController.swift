@@ -42,8 +42,8 @@ class LexarSettingViewController: LexarViewController {
         tableView.separatorInset = .zero
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-57)
+            make.left.equalTo(0)
+            make.right.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(0)
             make.bottom.equalTo(0)
         }
@@ -59,7 +59,7 @@ extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource 
     }
     
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 2
+        return 1
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {

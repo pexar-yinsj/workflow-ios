@@ -172,3 +172,11 @@ enum Utils {
         return image ?? UIImage()
     }
 }
+
+public func getLexarSwitch() -> UISwitch {
+    let sw = UISwitch()
+    sw.onTintColor = getLexarColor(type: .color_text0)
+    sw.tintColor = getLexarColor(type: .color_background1)
+    sw.isOn = false
+    return sw
+}
