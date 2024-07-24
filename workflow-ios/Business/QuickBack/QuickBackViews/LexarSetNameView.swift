@@ -47,9 +47,11 @@ class LexarSetNameView: UIView {
     
     private lazy var nameByDateButton: UIButton = {
         let button = UIButton()
-        button.setTitle("Name by Date", for: .normal)
-        button.backgroundColor = getLexarColor(type: .color_background0)
+        let title = String(format: "%@%@%@", "  ", "Name by Date", "  ")
+        button.setTitle(title, for: .normal)
+        button.backgroundColor = getLexarColor(type: .color_background1)
         button.titleLabel?.font = getLexarFont(type: .font_body_regular3)
+        button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.addTarget(self, action: #selector(presetDatePicker), for: .touchUpInside)
         button.layer.cornerRadius = 4
         
@@ -58,30 +60,24 @@ class LexarSetNameView: UIView {
     private lazy var ruleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.font = getLexarFont(type: .font_body_semibold1)
-        label.textColor = getLexarColor(type: .color_text0)
+        label.font = getLexarFont(type: .font_body_regular4)
+        label.textColor = getLexarColor(type: .color_text3)
         label.text = "· The name mush not include the following symbols: '?', '、', '/', '╲', '*', '<', '>', '|' \n ·  Input up to 255 characters"
         return label
     }()
     
     private lazy var cancelButton: UIButton = {
-        let button = LexarModelButton() // getLexarStandardButton(title: "Start", sizeType: .s_large)
-        button.setTitle("Next", for: .normal)
-        button.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
-//        button.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
-        button.isEnabled = false
+        let button = getLexarSecondaryButton(title: "Cancel", sizeType: .s_large)
+        button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
+        button.addTarget(self, action: #selector(cancelActionSheet), for: .touchUpInside)
         
         return button
     }()
     
     private lazy var nextButton: UIButton = {
-        let button = UIButton()
-        button.setTitle("Name by Date", for: .normal)
-        button.backgroundColor = getLexarColor(type: .color_background0)
-        button.titleLabel?.font = getLexarFont(type: .font_body_regular3)
+        let button = getLexarPriaryButton(title: "Next", sizeType: .s_large)
         button.addTarget(self, action: #selector(presetDatePicker), for: .touchUpInside)
-        button.layer.cornerRadius = 4
-        
+        button.isEnabled = false
         return button
     }()
 
@@ -97,6 +93,7 @@ class LexarSetNameView: UIView {
     }
     
     func createSubViews() {
+        self.layer.cornerRadius = 10
         self.backgroundColor = getLexarColor(type: .color_background0)
         
         addSubview(closeButton)
@@ -107,7 +104,8 @@ class LexarSetNameView: UIView {
         addSubview(nameByDateButton)
         addSubview(ruleLabel)
         
-        
+        addSubview(cancelButton)
+        addSubview(nextButton)
         
         
         closeButton.snp.makeConstraints { make in
@@ -131,8 +129,32 @@ class LexarSetNameView: UIView {
             make.right.equalTo(-12)
         }
         
+        nameByDateButton.snp.makeConstraints { make in
+            make.top.equalTo(nameBorder.snp.bottom).offset(8)
+            make.left.equalTo(24)
+            make.height.equalTo(22)
+        }
         
+        ruleLabel.snp.makeConstraints { make in
+            make.top.equalTo(nameByDateButton.snp.bottom).offset(8)
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+        }
         
+        cancelButton.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(self.snp.centerX).offset(-12)
+            make.height.equalTo(52)
+            make.top.equalTo(ruleLabel.snp.bottom).offset(24)
+            make.bottom.equalTo(-54)
+        }
+        nextButton.snp.makeConstraints { make in
+            make.right.equalTo(-24)
+            make.left.equalTo(self.snp.centerX).offset(12)
+            make.height.equalTo(52)
+            make.top.equalTo(ruleLabel.snp.bottom).offset(24)
+            make.bottom.equalTo(-54)
+        }
     }
 
     @objc func cancelActionSheet() {

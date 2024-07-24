@@ -148,6 +148,7 @@ enum FontType {
     case font_body_regular1
     case font_body_regular2
     case font_body_regular3
+    case font_body_regular4
     case font_body_semibold1
     case font_body_semibold2
     case font_body_semibold3
@@ -185,6 +186,9 @@ func getLexarFont(type: FontType) -> UIFont {
         break
     case .font_body_regular3:
         font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 13)
+        break
+    case .font_body_regular4:
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 11)
         break
     case .font_body_semibold1:
         font = kSFTFontBoldSize(name: "SanFranciscoText-Semibold", fontSize: 17)
