@@ -92,6 +92,73 @@ class LexarModelButton: UIButton {
     }
 }
 
+class BorderedButton: UIButton {
+    public var borderColor: UIColor = getLexarColor(type: .color_text0)
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupButton()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func setupButton() {
+        titleLabel?.textColor = borderColor
+        layer.borderWidth = 1
+        layer.borderColor = borderColor.cgColor
+        layer.cornerRadius = 6
+    }
+    
+    
+    override var isHighlighted: Bool {
+        get {
+            return super.isHighlighted
+        }
+
+        set(isHighlighted) {
+            if (isHighlighted) {
+                layer.borderWidth = 2
+            } else {
+                layer.borderWidth = 1
+            }
+        }
+    }
+    
+    override var isEnabled: Bool {
+        get {
+            return super.isEnabled
+        }
+
+        set(isEnabled) {
+            super.isEnabled = isEnabled
+            layer.borderWidth = 1
+            if (isEnabled) {
+                borderColor = getLexarColor(type: .color_text0)
+            } else {
+                borderColor = getLexarColor(type: .color_disabled0)
+            }
+            layoutSubviews()
+        }
+    }
+    
+    override func setTitle(_ title: String?, for state: UIControl.State) {
+        titleLabel?.textColor = borderColor
+        layer.borderColor = borderColor.cgColor
+        layer.borderWidth = 1
+        layer.cornerRadius = 6
+        super.setTitle(title, for: state)
+    }
+
+    
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        setupButton()
+    }
+}
+
 enum Utils {
     
     static func buttonImage(
@@ -180,3 +247,56 @@ public func getLexarSwitch() -> UISwitch {
     sw.isOn = false
     return sw
 }
+
+public enum buttonSizeType {
+    case s_large
+    case s_medium
+    case s_small
+}
+
+private func getButtonFont(sizeType: buttonSizeType) -> UIFont {
+    var font = getLexarFont(type: .font_body_semibold1)
+    switch sizeType {
+    case .s_large:
+        font = getLexarFont(type: .font_body_semibold1)
+        break
+    case .s_medium:
+        font = getLexarFont(type: .font_body_semibold2)
+        break
+    case .s_small:
+        font = getLexarFont(type: .font_body_semibold2)
+        break
+        
+    default:
+        break
+    }
+    return font
+}
+
+///  黑底白字圆角
+internal func getLexarPriaryButton(title: String, sizeType: buttonSizeType) -> UIButton {
+    
+    let button = LexarModelButton()
+    button.color = getLexarColor(type: .color_text0)
+    button.highlightedColor =  getLexarColor(type: .color_btn_pressed)
+    button.selectedColor =  getLexarColor(type: .color_btn_pressed)
+    button.disabledColor = getLexarColor(type: .color_disabled0)
+    button.cornerRadius = 6
+    button.titleLabel?.font = getButtonFont(sizeType: sizeType)
+    
+    button.setTitle(title, for: .normal)
+    button.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+    return button
+}
+
+///  黑框黑字圆角
+internal func getLexarSecondaryButton(title: String, sizeType: buttonSizeType) -> UIButton {
+    
+    let button = BorderedButton()
+    button.titleLabel?.font = getButtonFont(sizeType: sizeType)
+    button.setTitle(title, for: .normal)
+    
+    return button
+}
+
+

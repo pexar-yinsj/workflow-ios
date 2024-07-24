@@ -48,9 +48,7 @@ class LexarQuickBackController: LexarViewController {
         titleView.title = "Quick Offload"
         view.addSubview(titleView)
         
-        startBackUp = LexarModelButton() // getLexarStandardButton(title: "Start", sizeType: .s_large)
-        startBackUp.setTitle("Start", for: .normal)
-        startBackUp.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+        startBackUp = getLexarPriaryButton(title: "Start", sizeType: .s_large)
         startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
         startBackUp.isEnabled = false
         view.addSubview(startBackUp)

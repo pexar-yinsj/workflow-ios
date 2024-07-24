@@ -55,7 +55,35 @@ class LexarSetNameView: UIView {
         
         return button
     }()
+    private lazy var ruleLabel: UILabel = {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.font = getLexarFont(type: .font_body_semibold1)
+        label.textColor = getLexarColor(type: .color_text0)
+        label.text = "· The name mush not include the following symbols: '?', '、', '/', '╲', '*', '<', '>', '|' \n ·  Input up to 255 characters"
+        return label
+    }()
     
+    private lazy var cancelButton: UIButton = {
+        let button = LexarModelButton() // getLexarStandardButton(title: "Start", sizeType: .s_large)
+        button.setTitle("Next", for: .normal)
+        button.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+//        button.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
+        button.isEnabled = false
+        
+        return button
+    }()
+    
+    private lazy var nextButton: UIButton = {
+        let button = UIButton()
+        button.setTitle("Name by Date", for: .normal)
+        button.backgroundColor = getLexarColor(type: .color_background0)
+        button.titleLabel?.font = getLexarFont(type: .font_body_regular3)
+        button.addTarget(self, action: #selector(presetDatePicker), for: .touchUpInside)
+        button.layer.cornerRadius = 4
+        
+        return button
+    }()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -76,6 +104,8 @@ class LexarSetNameView: UIView {
         addSubview(nameBorder)
         nameBorder.addSubview(nameTextfield)
         
+        addSubview(nameByDateButton)
+        addSubview(ruleLabel)
         
         
         

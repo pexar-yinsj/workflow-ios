@@ -114,6 +114,15 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
 //        viewtest.image = UIImage(named: "Group 427322388")
 //        view.addSubview(viewtest)
 //        viewtest.Lexar_shadow0()
+        
+        let btn = getLexarSecondaryButton(title: "ssSss", sizeType: .s_large)
+//        btn.isEnabled = false
+        view.addSubview(btn)
+        btn.snp.makeConstraints { make in
+            make.left.equalTo(100)
+            make.size.equalTo(CGSize(width: 100, height: 52))
+            make.bottom.equalTo(-200)
+        }
     }
     
     func updateTime() {
