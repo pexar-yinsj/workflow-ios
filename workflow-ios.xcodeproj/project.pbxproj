@@ -15,17 +15,23 @@
 		122B439F2C3BBA5100D05423 /* TimeInterval+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */; };
 		122B43B62C3BBFC000D05423 /* TableUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43B52C3BBFC000D05423 /* TableUpdate.swift */; };
 		122D62EB2C4FD69000FD96C3 /* LexarSettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122D62EA2C4FD69000FD96C3 /* LexarSettingViewController.swift */; };
-		125AA2EF2C523162009B2351 /* LexarCalendarCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2EE2C523162009B2351 /* LexarCalendarCell.swift */; };
 		125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F12C523BE5009B2351 /* LexarTableCell.swift */; };
 		125AA2F62C533CF5009B2351 /* LexarTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */; };
 		125AA2F82C533D42009B2351 /* LexarTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F72C533D42009B2351 /* LexarTabBar.swift */; };
 		125AA2FA2C533D65009B2351 /* LexarTabBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F92C533D65009B2351 /* LexarTabBarItem.swift */; };
 		125AA2FC2C533D8D009B2351 /* LexarTabBarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2FB2C533D8D009B2351 /* LexarTabBarButton.swift */; };
-		125AA2FE2C53741B009B2351 /* LexarCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2FD2C53741B009B2351 /* LexarCalendarViewController.swift */; };
+		125AA30A2C538712009B2351 /* CalendarFlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3012C538711009B2351 /* CalendarFlowLayout.swift */; };
+		125AA30B2C538712009B2351 /* CalendarHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3022C538711009B2351 /* CalendarHeaderView.swift */; };
+		125AA30C2C538712009B2351 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3032C538712009B2351 /* CalendarView.swift */; };
+		125AA30D2C538712009B2351 /* CalendarView+Delegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3042C538712009B2351 /* CalendarView+Delegate.swift */; };
+		125AA30E2C538712009B2351 /* CalendarDayCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3052C538712009B2351 /* CalendarDayCell.swift */; };
+		125AA30F2C538712009B2351 /* CalendarView+Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3062C538712009B2351 /* CalendarView+Style.swift */; };
+		125AA3102C538712009B2351 /* CalendarView+DataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3072C538712009B2351 /* CalendarView+DataSource.swift */; };
+		125AA3112C538712009B2351 /* EventsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3082C538712009B2351 /* EventsManager.swift */; };
+		125AA3122C538712009B2351 /* CalendarView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA3092C538712009B2351 /* CalendarView+Extensions.swift */; };
 		125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125E1CC12C2A60BF008AEC09 /* LexarCodeVeryfyView.swift */; };
 		125E1CC42C2A9C41008AEC09 /* LexarDataKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125E1CC32C2A9C40008AEC09 /* LexarDataKeys.swift */; };
 		125E1CC72C2AAC44008AEC09 /* LexarMMKVManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125E1CC62C2AAC44008AEC09 /* LexarMMKVManager.swift */; };
-		129B80E72C3246600067D8D4 /* LexarCalendarHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80E62C3246600067D8D4 /* LexarCalendarHeaderView.swift */; };
 		129B80EB2C33D04B0067D8D4 /* LexarFileHash.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80EA2C33D04B0067D8D4 /* LexarFileHash.swift */; };
 		129B80F12C33DFD40067D8D4 /* LexarProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129B80F02C33DFD40067D8D4 /* LexarProgressView.swift */; };
 		129CFA5D2C50CC7700764513 /* LexarActionSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */; };
@@ -63,7 +69,6 @@
 		12D4AB7A2C22C5EF00D0A5CA /* LexarDiskInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D4AB792C22C5EF00D0A5CA /* LexarDiskInfo.swift */; };
 		12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */; };
 		12D7E6592C2E5E4C007C1E42 /* NSDate+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */; };
-		12D7E6692C2EB7B5007C1E42 /* LexarCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7E6682C2EB7B5007C1E42 /* LexarCalendarView.swift */; };
 		12DC8DB52C0D97D600330F35 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB42C0D97D600330F35 /* AppDelegate.swift */; };
 		12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */; };
 		12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB82C0D97D600330F35 /* ViewController.swift */; };
@@ -107,17 +112,23 @@
 		122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeInterval+Extension.swift"; sourceTree = "<group>"; };
 		122B43B52C3BBFC000D05423 /* TableUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableUpdate.swift; sourceTree = "<group>"; };
 		122D62EA2C4FD69000FD96C3 /* LexarSettingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarSettingViewController.swift; sourceTree = "<group>"; };
-		125AA2EE2C523162009B2351 /* LexarCalendarCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCalendarCell.swift; sourceTree = "<group>"; };
 		125AA2F12C523BE5009B2351 /* LexarTableCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTableCell.swift; sourceTree = "<group>"; };
 		125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBarController.swift; sourceTree = "<group>"; };
 		125AA2F72C533D42009B2351 /* LexarTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBar.swift; sourceTree = "<group>"; };
 		125AA2F92C533D65009B2351 /* LexarTabBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBarItem.swift; sourceTree = "<group>"; };
 		125AA2FB2C533D8D009B2351 /* LexarTabBarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBarButton.swift; sourceTree = "<group>"; };
-		125AA2FD2C53741B009B2351 /* LexarCalendarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCalendarViewController.swift; sourceTree = "<group>"; };
+		125AA3012C538711009B2351 /* CalendarFlowLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarFlowLayout.swift; sourceTree = "<group>"; };
+		125AA3022C538711009B2351 /* CalendarHeaderView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarHeaderView.swift; sourceTree = "<group>"; };
+		125AA3032C538712009B2351 /* CalendarView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
+		125AA3042C538712009B2351 /* CalendarView+Delegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CalendarView+Delegate.swift"; sourceTree = "<group>"; };
+		125AA3052C538712009B2351 /* CalendarDayCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalendarDayCell.swift; sourceTree = "<group>"; };
+		125AA3062C538712009B2351 /* CalendarView+Style.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CalendarView+Style.swift"; sourceTree = "<group>"; };
+		125AA3072C538712009B2351 /* CalendarView+DataSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CalendarView+DataSource.swift"; sourceTree = "<group>"; };
+		125AA3082C538712009B2351 /* EventsManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventsManager.swift; sourceTree = "<group>"; };
+		125AA3092C538712009B2351 /* CalendarView+Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CalendarView+Extensions.swift"; sourceTree = "<group>"; };
 		125E1CC12C2A60BF008AEC09 /* LexarCodeVeryfyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCodeVeryfyView.swift; sourceTree = "<group>"; };
 		125E1CC32C2A9C40008AEC09 /* LexarDataKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarDataKeys.swift; sourceTree = "<group>"; };
 		125E1CC62C2AAC44008AEC09 /* LexarMMKVManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarMMKVManager.swift; sourceTree = "<group>"; };
-		129B80E62C3246600067D8D4 /* LexarCalendarHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCalendarHeaderView.swift; sourceTree = "<group>"; };
 		129B80EA2C33D04B0067D8D4 /* LexarFileHash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarFileHash.swift; sourceTree = "<group>"; };
 		129B80F02C33DFD40067D8D4 /* LexarProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarProgressView.swift; sourceTree = "<group>"; };
 		129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarActionSheetViewController.swift; sourceTree = "<group>"; };
@@ -158,7 +169,6 @@
 		12D4ABD72C2511FA00D0A5CA /* LexarOSFileManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LexarOSFileManager.h; sourceTree = "<group>"; };
 		12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LexarOSFileManager.m; sourceTree = "<group>"; };
 		12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSDate+Extension.swift"; sourceTree = "<group>"; };
-		12D7E6682C2EB7B5007C1E42 /* LexarCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarCalendarView.swift; sourceTree = "<group>"; };
 		12DC8DB12C0D97D600330F35 /* workflow-ios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "workflow-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		12DC8DB42C0D97D600330F35 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -358,10 +368,15 @@
 		12D7E6612C2EA5A4007C1E42 /* LXCalendar */ = {
 			isa = PBXGroup;
 			children = (
-				12D7E6682C2EB7B5007C1E42 /* LexarCalendarView.swift */,
-				129B80E62C3246600067D8D4 /* LexarCalendarHeaderView.swift */,
-				125AA2EE2C523162009B2351 /* LexarCalendarCell.swift */,
-				125AA2FD2C53741B009B2351 /* LexarCalendarViewController.swift */,
+				125AA3032C538712009B2351 /* CalendarView.swift */,
+				125AA3022C538711009B2351 /* CalendarHeaderView.swift */,
+				125AA3082C538712009B2351 /* EventsManager.swift */,
+				125AA3052C538712009B2351 /* CalendarDayCell.swift */,
+				125AA3012C538711009B2351 /* CalendarFlowLayout.swift */,
+				125AA3072C538712009B2351 /* CalendarView+DataSource.swift */,
+				125AA3042C538712009B2351 /* CalendarView+Delegate.swift */,
+				125AA3092C538712009B2351 /* CalendarView+Extensions.swift */,
+				125AA3062C538712009B2351 /* CalendarView+Style.swift */,
 			);
 			path = LXCalendar;
 			sourceTree = "<group>";
@@ -615,16 +630,17 @@
 				12C41FD72C47C9E10014F72B /* WebViewPreviewViewController.swift in Sources */,
 				125AA2FA2C533D65009B2351 /* LexarTabBarItem.swift in Sources */,
 				12D0EB652C2D5B8A00E6E84A /* LexarTabbarProvider.swift in Sources */,
+				125AA30D2C538712009B2351 /* CalendarView+Delegate.swift in Sources */,
 				12D0EB5B2C2BB5C900E6E84A /* LexarMiniTitleView.swift in Sources */,
 				12C41FDB2C47CAB30014F72B /* FileParser.swift in Sources */,
-				129B80E72C3246600067D8D4 /* LexarCalendarHeaderView.swift in Sources */,
 				122B43992C3BB9F100D05423 /* UIImage+Extension.swift in Sources */,
 				12DC8DDA2C0DACD800330F35 /* UIColor+LXUIKit.swift in Sources */,
 				125AA2FC2C533D8D009B2351 /* LexarTabBarButton.swift in Sources */,
 				12D4AB2D2C22AFBD00D0A5CA /* LexarUserCenterViewController.swift in Sources */,
 				12D0EB4C2C2AC4C300E6E84A /* LexarDiskListCell.swift in Sources */,
 				122D62EB2C4FD69000FD96C3 /* LexarSettingViewController.swift in Sources */,
-				12D7E6692C2EB7B5007C1E42 /* LexarCalendarView.swift in Sources */,
+				125AA3112C538712009B2351 /* EventsManager.swift in Sources */,
+				125AA30A2C538712009B2351 /* CalendarFlowLayout.swift in Sources */,
 				12C420242C4DF9A50014F72B /* LexarNavigationViewController.swift in Sources */,
 				12C4205F2C4F41170014F72B /* LexarModelButton.swift in Sources */,
 				125AA2F62C533CF5009B2351 /* LexarTabBarController.swift in Sources */,
@@ -632,14 +648,17 @@
 				12D0EB5D2C2BC2A100E6E84A /* LexarDiskInfoView.swift in Sources */,
 				12D4AB2B2C22AFA200D0A5CA /* LexarHomeViewController.swift in Sources */,
 				125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */,
+				125AA30B2C538712009B2351 /* CalendarHeaderView.swift in Sources */,
 				122B439D2C3BBA3000D05423 /* UIView+Extensions.swift in Sources */,
-				125AA2FE2C53741B009B2351 /* LexarCalendarViewController.swift in Sources */,
 				129B80F12C33DFD40067D8D4 /* LexarProgressView.swift in Sources */,
 				12D0EB582C2BB4F100E6E84A /* LexarQuickBackController.swift in Sources */,
 				12D0EB682C2D5BDD00E6E84A /* LexarAlertController.swift in Sources */,
 				12D0EB492C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift in Sources */,
+				125AA30E2C538712009B2351 /* CalendarDayCell.swift in Sources */,
 				12DC8DB52C0D97D600330F35 /* AppDelegate.swift in Sources */,
 				12D4AB292C22AD5D00D0A5CA /* LexarViewController.swift in Sources */,
+				125AA3102C538712009B2351 /* CalendarView+DataSource.swift in Sources */,
+				125AA3122C538712009B2351 /* CalendarView+Extensions.swift in Sources */,
 				122B439F2C3BBA5100D05423 /* TimeInterval+Extension.swift in Sources */,
 				12D7E6592C2E5E4C007C1E42 /* NSDate+Extension.swift in Sources */,
 				12C41FE32C47D1D40014F72B /* FileBrowser.swift in Sources */,
@@ -649,6 +668,7 @@
 				12D0EB502C2AC6E300E6E84A /* LexarDiskListViewItem.swift in Sources */,
 				12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */,
 				12C41FD92C47CA0D0014F72B /* LexarFile.swift in Sources */,
+				125AA30F2C538712009B2351 /* CalendarView+Style.swift in Sources */,
 				12D0EB632C2C2D7100E6E84A /* LexarDiskCheckCell.swift in Sources */,
 				129B80EB2C33D04B0067D8D4 /* LexarFileHash.swift in Sources */,
 				12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */,
@@ -657,10 +677,10 @@
 				12C41FE12C47CC940014F72B /* FileListViewController.swift in Sources */,
 				12DC8DDC2C0DADBA00330F35 /* MacroDefines.swift in Sources */,
 				12C41FDF2C47CBFE0014F72B /* PreviewManager.swift in Sources */,
+				125AA30C2C538712009B2351 /* CalendarView.swift in Sources */,
 				125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */,
 				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
 				125E1CC42C2A9C41008AEC09 /* LexarDataKeys.swift in Sources */,
-				125AA2EF2C523162009B2351 /* LexarCalendarCell.swift in Sources */,
 				122B43952C3BB98D00D05423 /* String+Extension.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

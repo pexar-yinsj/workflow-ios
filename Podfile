@@ -8,7 +8,7 @@ target 'workflow-ios' do
   pod 'SnapKit'
   pod 'MMKV'
   
-  pod 'JTAppleCalendar'
+#  pod 'JTAppleCalendar'
   
 #  pod 'FileBrowser'
   

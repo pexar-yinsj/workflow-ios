@@ -142,13 +142,19 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
     }
     
     @objc func showContentAction() {
-        let item_f = items[1]
-        if item_f.path.startAccessingSecurityScopedResource() {
-            let files = FileBrowser.init(initialPath: item_f.path, allowEditing: false, showCancelButton: true)
-            files.modalPresentationStyle = .fullScreen
-            present(files, animated: true, completion: nil)
-        }
-        print(message: "")
+        
+        let pick = LexarActionSheetViewController()
+        pick.actionSheetType = .calendarPicker
+        pick.modalPresentationStyle = .overFullScreen
+        self.present(pick, animated: true)
+        
+//        let item_f = items[1]
+//        if item_f.path.startAccessingSecurityScopedResource() {
+//            let files = FileBrowser.init(initialPath: item_f.path, allowEditing: false, showCancelButton: true)
+//            files.modalPresentationStyle = .fullScreen
+//            present(files, animated: true, completion: nil)
+//        }
+//        print(message: "")
         
     }
     
