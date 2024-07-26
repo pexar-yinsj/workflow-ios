@@ -28,7 +28,7 @@ class LexarSettingViewController: LexarViewController {
     
     func initViewController() {
         titleView.leftBarType = .l_back_title
-        titleView.rightBarType = .r_exit
+        titleView.rightBarType = .r_none
         titleView.title = "Setting"
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
@@ -68,7 +68,6 @@ extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource 
         cell.selectionStyle = .none
         cell.setContent(title: "File Integrity Check", des: "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", select: true)
         return cell
-
     }
     
 }

@@ -16,12 +16,32 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func initView() {
-        let xxx = LexarSetNameView()
-        view.addSubview(xxx)
-        xxx.snp.makeConstraints { make in
+        let topButton = UIButton()
+        topButton.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
+        view.addSubview(topButton)
+        topButton.snp.makeConstraints { make in
+            make.edges.equalTo(0)
+        }
+        
+        let setNameView = LexarSetNameView()
+        view.addSubview(setNameView)
+        setNameView.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.bottom.equalTo(0)
         }
+        
+        setNameView.dismissClosure = {
+            self.dismiss(animated: true)
+        }
+        
+        setNameView.datePickerClosure = {
+            
+        }
+        
+    }
+    
+    @objc func topTapped() {
+        self.dismiss(animated: true)
     }
     
 }

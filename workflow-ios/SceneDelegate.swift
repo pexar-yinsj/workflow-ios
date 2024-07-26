@@ -21,7 +21,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
         
-        window?.rootViewController = LexarTabbarProvider.customStyle()
+        window?.rootViewController = LexarTabbarProvider.systemStyle()
         
         window?.makeKeyAndVisible()
     }

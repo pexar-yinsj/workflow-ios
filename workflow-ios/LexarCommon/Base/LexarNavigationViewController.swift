@@ -8,6 +8,7 @@
 import UIKit
 
 enum rightBarItemsType {
+    case r_none
     case r_exit
     case r_exit_setting
 }
@@ -43,6 +44,11 @@ class LexarNavigationViewController: UINavigationController {
     }
     
     @objc func barbuttonsSet() {
+        if rightItemsType == .r_none {
+            self.navigationItem.rightBarButtonItem = nil
+            self.navigationItem.rightBarButtonItems = []
+        }
+        
         if rightItemsType == .r_exit {
             if let icon = UIImage(named: "Close_dot") {
                 self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "", image: icon, target: self, action: #selector(closeToRoot))

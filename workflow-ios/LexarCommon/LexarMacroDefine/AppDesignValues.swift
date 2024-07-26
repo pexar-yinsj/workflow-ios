@@ -48,6 +48,10 @@ enum LexarColorType {
     
     case color_view_clear
     
+    case color_label_tertiary
+    
+    case color_primary_default
+    
 }
 // light brightness
 func getLexarColor(type: LexarColorType) -> UIColor {
@@ -128,6 +132,14 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         
     case .color_view_clear:
         color = kHexColorA("#000000", 0.5)
+        break
+        
+    case .color_label_tertiary:
+        color = kHexColorA("#3C434D", 0.3)
+        break
+        
+    case .color_primary_default:
+        color = kHexColor("#DA291C")
         break
         
     default:

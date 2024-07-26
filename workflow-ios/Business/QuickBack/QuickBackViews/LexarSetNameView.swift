@@ -8,6 +8,11 @@
 import UIKit
 
 class LexarSetNameView: UIView {
+    
+    var dismissClosure: (() -> Void)?
+    var datePickerClosure: (() -> Void)?
+    var nextClosure: ((String) -> Void)?
+    
     /// titleLabel
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
@@ -158,11 +163,17 @@ class LexarSetNameView: UIView {
     }
 
     @objc func cancelActionSheet() {
-        
+        dismissClosure?()
+        if let dismiss = dismissClosure {
+            dismiss()
+        }
     }
     
     @objc func presetDatePicker() {
-        
+        datePickerClosure?()
+        if let picker = datePickerClosure {
+            picker()
+        }
     }
     
 }

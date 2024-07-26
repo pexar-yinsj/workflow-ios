@@ -91,6 +91,7 @@ class LexarQuickBackController: LexarViewController {
         self.present(setname, animated: true) {
             
         }
+        
     }
     
     

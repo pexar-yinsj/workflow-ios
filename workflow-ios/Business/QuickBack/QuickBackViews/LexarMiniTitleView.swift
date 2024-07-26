@@ -11,6 +11,8 @@ class LexarMiniTitleView: UIView {
     
     var rightBarType: rightBarItemsType? {
         didSet {
+            settingButton.isHidden = false
+            dismissButton.isHidden = false
             if rightBarType == .r_exit_setting {
                 addSubview(settingButton)
                 settingButton.snp.makeConstraints { make in
@@ -18,6 +20,10 @@ class LexarMiniTitleView: UIView {
                     make.width.equalTo(28)
                     make.top.bottom.equalTo(0)
                 }
+            }
+            if rightBarType == .r_none {
+                settingButton.isHidden = true
+                dismissButton.isHidden = true
             }
         }
     }
@@ -44,7 +50,7 @@ class LexarMiniTitleView: UIView {
         let label = UILabel()
         label.numberOfLines = 1
         label.textAlignment = .left
-        label.font = getLexarFont(type: .font_body_semibold1)
+        label.font = getLexarFont(type: .font_heading4)
         return label
     }()
     
@@ -82,6 +88,12 @@ class LexarMiniTitleView: UIView {
                 make.right.equalTo(dismissButton.snp.left)
             }
             titleLabel.text = title
+        }
+    }
+    
+    var font : UIFont? {
+        didSet {
+            titleLabel.font = font
         }
     }
 

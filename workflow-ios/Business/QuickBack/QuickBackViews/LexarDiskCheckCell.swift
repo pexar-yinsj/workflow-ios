@@ -53,7 +53,7 @@ class LexarDiskCheckCell: UITableViewCell {
 //        containView.layer.masksToBounds = true
         containView.backgroundColor = getLexarColor(type: .color_background0)
         containView.snp.makeConstraints { make in
-            make.top.equalTo(24)
+            make.top.equalTo(0)
             make.bottom.equalTo(0)
             make.left.equalTo(24)
             make.right.equalTo(-24)

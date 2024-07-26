@@ -27,6 +27,11 @@ class LexarUserCenterViewController: LexarViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        titleView.rightBarType = .r_none
+        titleView.leftBarType = .l_back
+        titleView.title = "More"
+        titleView.font = getLexarFont(type: .font_heading3)
+        
         createUI()
         
         setItemData()
@@ -49,16 +54,18 @@ class LexarUserCenterViewController: LexarViewController {
     
     func createUI() {
         tableView = UITableView(frame: CGRectZero)
-        tableView.register(LexarDiskListCell.self, forCellReuseIdentifier: Misc.cellIdentifier)
-        tableView.backgroundColor = .white
+        tableView.register(LexarTableCell.self, forCellReuseIdentifier: Misc.cellIdentifier)
+        tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
-        tableView.rowHeight = 50
+        tableView.isScrollEnabled = false
+        tableView.rowHeight = 60
         tableView.separatorInset = .zero
+        tableView.separatorStyle = .none
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
-            make.top.equalTo(kUINavigationBarHeight)
+            make.top.equalTo(kUINavigationBarHeight + 24)
         }
     }
     
@@ -73,7 +80,7 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         var cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier)
         if cell == nil {
-            cell = UITableViewCell(style: .default, reuseIdentifier: Misc.cellIdentifier)
+            cell = UITableViewCell(style: .value1, reuseIdentifier: Misc.cellIdentifier)
         }
         let iteminf = items[indexPath.row]
         cell?.textLabel?.text = iteminf.title
@@ -84,21 +91,10 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
         tableView.deselectRow(at: indexPath, animated: true)
         let iteminf = items[indexPath.row]
         print(message: iteminf.link)
-        
-        let xxx = UserDefaults.standard.object(forKey: "path")
-        let xxxx = URL(string: xxx as! String)
-        
-        let xxxxx = UserDefaults.standard.url(forKey: "path")
-        
-        if ((xxxxx?.startAccessingSecurityScopedResource()) != nil) {
-            start(url: (((xxxxx ?? URL(string: ""))!)))
-        }
-        
-        print(message: "")
     }
     
-    func start(url : URL) {
-        let files = FileBrowser.init(initialPath: url, allowEditing: false, showCancelButton: true)
-        present(files, animated: true, completion: nil)
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 60
     }
+    
 }
