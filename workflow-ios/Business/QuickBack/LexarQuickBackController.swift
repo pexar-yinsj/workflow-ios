@@ -87,6 +87,7 @@ class LexarQuickBackController: LexarViewController {
     
     @objc func backupAction() {
         let setname = LexarActionSheetViewController()
+        setname.actionSheetType = .setFolderName
         setname.modalPresentationStyle = .overFullScreen
         self.present(setname, animated: true) {
             

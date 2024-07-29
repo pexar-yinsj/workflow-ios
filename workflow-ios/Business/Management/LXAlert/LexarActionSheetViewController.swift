@@ -12,6 +12,8 @@ enum ActionSheetContentType {
     case calendarPicker
 }
 
+typealias StringClosureCallback = (String) -> Void
+
 class LexarActionSheetViewController: UIViewController {
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
@@ -26,6 +28,37 @@ class LexarActionSheetViewController: UIViewController {
         
         return calendar
     }()
+    
+    private lazy var calendarBottomView: UIView = {
+        let view = UIView(frame: CGRectMake(0, 0, 356, 391))
+        view.backgroundColor = getLexarColor(type: .color_card0)
+        view.layer.cornerRadius = 6
+        view.layer.masksToBounds = true
+        var confirm = getLexarPriaryButton(title: "Confirm", sizeType: .s_medium)
+        confirm.addTarget(self, action: #selector(dateSelect), for: .touchUpInside)
+        view.addSubview(confirm)
+        confirm.snp.makeConstraints { make in
+            make.right.equalTo(-12)
+            make.bottom.equalTo(-12)
+            make.height.equalTo(40)
+            make.width.equalTo(82)
+        }
+        var cancel = getLexarSecondaryButton(title: "Cancel", sizeType: .s_medium)
+        cancel.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
+        view.addSubview(cancel)
+        cancel.snp.makeConstraints { make in
+            make.right.equalTo(confirm.snp.left).offset(-12)
+            make.bottom.equalTo(-12)
+            make.height.equalTo(40)
+            make.width.equalTo(82)
+        }
+        
+        return view
+    }()
+    
+    private var folderName: String = ""
+    var backClosure: StringClosureCallback?
+
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -66,11 +99,16 @@ class LexarActionSheetViewController: UIViewController {
             pick.actionSheetType = .calendarPicker
             pick.modalPresentationStyle = .overFullScreen
             self.present(pick, animated: true)
+            pick.backClosure = { [self] (name: String) -> Void in
+                folderName = name
+                print(message: folderName)
+            }
         }
     }
     
     func calendarPicker() {
-        view.addSubview(calendarView)
+        view.addSubview(calendarBottomView)
+        calendarBottomView.addSubview(calendarView)
         
         let style = CalendarView.Style()
         
@@ -118,9 +156,15 @@ class LexarActionSheetViewController: UIViewController {
         
         calendarView.backgroundColor = getLexarColor(type: .color_card0)
         
-        calendarView.snp.makeConstraints { make in
-            make.size.equalTo(CGSize(width: 332, height: 307))
+        calendarBottomView.snp.makeConstraints { make in
+            make.size.equalTo(CGSizeMake(356, 391))
             make.center.equalTo(view.snp.center)
+        }
+        
+        calendarView.snp.makeConstraints { make in
+            make.size.equalTo(CGSize(width: 356, height: 320))
+            make.centerX.equalTo(calendarBottomView.snp.centerX)
+            make.top.equalTo(12)
         }
         
         
@@ -128,6 +172,15 @@ class LexarActionSheetViewController: UIViewController {
     
     @objc func topTapped() {
         self.dismiss(animated: true)
+    }
+    
+    @objc func dateSelect() {
+        if folderName.count <= 0 {
+            folderName = Date().toString(format: .isoDate) ?? ""
+        }
+        if backClosure != nil {
+            backClosure!(folderName)
+        }
     }
     
 }
@@ -179,12 +232,7 @@ extension LexarActionSheetViewController: CalendarViewDataSource {
 extension LexarActionSheetViewController: CalendarViewDelegate {
     
     func calendar(_ calendar: CalendarView, didSelectDate date : Date, withEvents events: [CalendarEvent]) {
-           
-           print("Did Select: \(date) with \(events.count) events")
-           for event in events {
-               print("\t\"\(event.title)\" - Starting at:\(event.startDate)")
-           }
-           
+            folderName = date.toString(format: .isoDate) ?? ""
        }
        
        func calendar(_ calendar: CalendarView, didScrollToMonth date : Date) {
