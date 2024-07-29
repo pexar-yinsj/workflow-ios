@@ -181,6 +181,7 @@ class LexarActionSheetViewController: UIViewController {
         if backClosure != nil {
             backClosure!(folderName)
         }
+        self.dismiss(animated: true)
     }
     
 }
