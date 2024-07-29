@@ -218,14 +218,10 @@ extension LexarActionSheetViewController: CalendarViewDataSource {
         
         let today = Date()
         
-        var tomorrowComponents = DateComponents()
-        tomorrowComponents.day = 0
-        
-        
-        let tomorrow = self.calendarView.calendar.date(byAdding: tomorrowComponents, to: today)!
-        self.calendarView.selectDate(today)
-        self.calendarView.setDisplayDate(today)
-        
+        if actionSheetType == .calendarPicker {
+            self.calendarView.selectDate(today)
+            self.calendarView.setDisplayDate(today)
+        }
     }
 }
 
