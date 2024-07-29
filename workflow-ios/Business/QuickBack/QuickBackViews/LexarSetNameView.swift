@@ -13,6 +13,15 @@ class LexarSetNameView: UIView {
     var datePickerClosure: (() -> Void)?
     var nextClosure: ((String) -> Void)?
     
+    var folderName : String = "" {
+        didSet {
+            if folderName.count > 0 {
+                nameTextfield.text = folderName
+                nextButton.isEnabled = true
+            }
+        }
+    }
+    
     /// titleLabel
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
@@ -35,6 +44,7 @@ class LexarSetNameView: UIView {
         name.placeholder = "Input your name here"
         name.font = getLexarFont(type: .font_body_regular1)
         name.textColor = getLexarColor(type: .color_text0)
+        name.delegate = self
         name.isSecureTextEntry = false
         name.borderStyle = .none
         name.clearButtonMode = .always
@@ -81,7 +91,7 @@ class LexarSetNameView: UIView {
     
     private lazy var nextButton: UIButton = {
         let button = getLexarPriaryButton(title: "Next", sizeType: .s_large)
-        button.addTarget(self, action: #selector(presetDatePicker), for: .touchUpInside)
+        button.addTarget(self, action: #selector(nextStep), for: .touchUpInside)
         button.isEnabled = false
         return button
     }()
@@ -173,6 +183,28 @@ class LexarSetNameView: UIView {
         datePickerClosure?()
         if let picker = datePickerClosure {
             picker()
+        }
+    }
+    
+    @objc func nextStep() {
+        if nextClosure != nil {
+            if let text = nameTextfield.text {
+                nextClosure!(text)
+            }
+        }
+    }
+}
+
+extension LexarSetNameView: UITextFieldDelegate {
+    
+    func textFieldDidChangeSelection(_ textField: UITextField) {
+        print(message: textField.text)
+        if let text = textField.text {
+            if text.count > 0 {
+                nextButton.isEnabled = true
+            } else {
+                nextButton.isEnabled = false
+            }
         }
     }
     

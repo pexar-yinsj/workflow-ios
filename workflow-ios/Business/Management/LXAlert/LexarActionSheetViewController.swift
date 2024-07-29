@@ -16,6 +16,8 @@ typealias StringClosureCallback = (String) -> Void
 
 class LexarActionSheetViewController: UIViewController {
     
+    var nextStepClosure: StringClosureCallback?
+    
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
     private lazy var setNameView: LexarSetNameView = {
@@ -102,7 +104,28 @@ class LexarActionSheetViewController: UIViewController {
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
+                self.setNameView.folderName = folderName
             }
+        }
+        
+        setNameView.nextClosure = { [self] (name) in
+            let nameValid = checkName(name: name)
+            if nameValid {
+                if nextStepClosure != nil {
+                    nextStepClosure!(name)
+                }
+                self.dismiss(animated: true) {
+                    
+                }
+            } else {
+                
+//                let alert = LexarAlertController.alert(<#T##title: String##String#>, message: <#T##String#>, buttons: <#T##[String]#>, tapBlock: <#T##((UIAlertAction, Int) -> Void)?##((UIAlertAction, Int) -> Void)?##(UIAlertAction, Int) -> Void#>)
+            }
+            let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .multiProcess)
+            
+            let data = kv.data(forKey: Module_FilesManager_keys.selectDisks_DES)
+            
+            print(message: "")
         }
     }
     
@@ -228,19 +251,36 @@ extension LexarActionSheetViewController: CalendarViewDataSource {
 
 extension LexarActionSheetViewController: CalendarViewDelegate {
     
+    
     func calendar(_ calendar: CalendarView, didSelectDate date : Date, withEvents events: [CalendarEvent]) {
-            folderName = date.toString(format: .isoDate) ?? ""
-       }
+        folderName = date.toString(format: .isoDate) ?? ""
+    }
        
-       func calendar(_ calendar: CalendarView, didScrollToMonth date : Date) {
-           print(self.calendarView.selectedDates)
-           
+    func calendar(_ calendar: CalendarView, didScrollToMonth date : Date) {
+        print(self.calendarView.selectedDates)
 //           self.datePicker.setDate(date, animated: true)
-       }
+   }
+    
+    func calendar(_ calendar: CalendarView, didLongPressDate date : Date, withEvents events: [CalendarEvent]?) {
        
-       
-       func calendar(_ calendar: CalendarView, didLongPressDate date : Date, withEvents events: [CalendarEvent]?) {
-           
-       }
+    }
+}
+
+extension LexarActionSheetViewController {
+    func checkName(name : String) -> Bool {
+        if name.count >= 255 {
+            return false
+        }
+        
+        let array = ["?", "、", "/", "╲", "*", "<", ">", "|"]
+        for item in array {
+            if name.contains(item) {
+                return false
+            }
+        }
+        
+        return true
+    }
+    
     
 }

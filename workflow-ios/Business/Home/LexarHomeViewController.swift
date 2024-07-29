@@ -173,146 +173,146 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
     }
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        guard let url = urls.first else { return }
-        let info = LexarDiskInfo()
-        info.path = url as URL
-//        info.type = .directory
-        do {
-            let resourceValues = try url.resourceValues(forKeys: [.keysOfUnsetValuesKey,
-                                                                  .nameKey,
-                                                                  .localizedNameKey,
-                                                                  .isRegularFileKey,
-                                                                  .isDirectoryKey,
-                                                                  .isSymbolicLinkKey,
-                                                                  .isVolumeKey,
-                                                                  .isPackageKey,
-                                                                  .isApplicationKey,
-                                                                  .isSystemImmutableKey,
-                                                                  .isUserImmutableKey,
-                                                                  .isHiddenKey,
-                                                                  .hasHiddenExtensionKey,
-                                                                  .creationDateKey,
-                                                                  .contentAccessDateKey,
-                                                                  .contentModificationDateKey,
-                                                                  .attributeModificationDateKey,
-                                                                  .linkCountKey,
-                                                                  .parentDirectoryURLKey,
-                                                                  .volumeURLKey,
-                                                                  .typeIdentifierKey,
-                                                                  .contentTypeKey,
-                                                                  .localizedTypeDescriptionKey,
-                                                                  .labelNumberKey,
-                                                                  .labelColorKey,
-                                                                  .localizedLabelKey,
-                                                                  .effectiveIconKey,
-                                                                  .customIconKey,
-                                                                  .fileResourceIdentifierKey,
-                                                                  .volumeIdentifierKey,
-                                                                  .preferredIOBlockSizeKey,
-                                                                  .isReadableKey,
-                                                                  .isWritableKey,
-                                                                  .isExecutableKey,
-                                                                  .fileSecurityKey,
-                                                                  .isExcludedFromBackupKey,
-                                                                  .pathKey,
-                                                                  .canonicalPathKey,
-                                                                  .isMountTriggerKey,
-                                                                  .generationIdentifierKey,
-                                                                  .documentIdentifierKey,
-                                                                  .addedToDirectoryDateKey,
-                                                                  .fileResourceTypeKey,
-                                                                  .fileIdentifierKey,
-                                                                  .fileContentIdentifierKey,
-                                                                  .mayShareFileContentKey,
-                                                                  .mayHaveExtendedAttributesKey,.isPurgeableKey,.isSparseKey,
-                                                                  .fileSizeKey,
-                                                                  .fileAllocatedSizeKey,
-                                                                  .totalFileSizeKey,
-                                                                  .totalFileAllocatedSizeKey,
-                                                                  .isAliasFileKey,
-                                                                  .fileProtectionKey,
-                                                                  .directoryEntryCountKey,
-                                                                  .volumeLocalizedFormatDescriptionKey,
-                                                                  .volumeTotalCapacityKey,
-                                                                  .volumeAvailableCapacityKey,
-                                                                  .volumeResourceCountKey,
-                                                                  .volumeSupportsPersistentIDsKey,
-                                                                  .volumeSupportsSymbolicLinksKey,
-                                                                  .volumeSupportsHardLinksKey,
-                                                                  .volumeSupportsJournalingKey,
-                                                                  .volumeIsJournalingKey,
-                                                                  .volumeSupportsSparseFilesKey,
-                                                                  .volumeSupportsZeroRunsKey,
-                                                                  .volumeSupportsCaseSensitiveNamesKey,
-                                                                  .volumeSupportsCasePreservedNamesKey,
-                                                                  .volumeSupportsRootDirectoryDatesKey,
-                                                                  .volumeSupportsVolumeSizesKey,
-                                                                  .volumeSupportsRenamingKey,
-                                                                  .volumeSupportsAdvisoryFileLockingKey,
-                                                                  .volumeSupportsExtendedSecurityKey,
-                                                                  .volumeIsBrowsableKey,
-                                                                  .volumeMaximumFileSizeKey,
-                                                                  .volumeIsEjectableKey,
-                                                                  .volumeIsRemovableKey,
-                                                                  .volumeIsInternalKey,
-                                                                  .volumeIsAutomountedKey,
-                                                                  .volumeIsLocalKey,
-                                                                  .volumeIsReadOnlyKey,
-                                                                  .volumeCreationDateKey,
-                                                                  .volumeURLForRemountingKey,
-                                                                  .volumeUUIDStringKey,
-                                                                  .volumeNameKey,
-                                                                  .volumeLocalizedNameKey,
-                                                                  .volumeIsEncryptedKey,
-                                                                  .volumeIsRootFileSystemKey,
-                                                                  .volumeSupportsCompressionKey,
-                                                                  .volumeSupportsFileCloningKey,
-                                                                  .volumeSupportsSwapRenamingKey,
-                                                                  .volumeSupportsExclusiveRenamingKey,
-                                                                  .volumeSupportsImmutableFilesKey,
-                                                                  .volumeSupportsAccessPermissionsKey,
-                                                                  .volumeSupportsFileProtectionKey,
-                                                                  .volumeAvailableCapacityForImportantUsageKey,
-                                                                  .volumeAvailableCapacityForOpportunisticUsageKey,
-                                                                  .volumeTypeNameKey,
-                                                                  .volumeSubtypeKey,
-                                                                  .volumeMountFromLocationKey,
-                                                                  .isUbiquitousItemKey,
-                                                                  .ubiquitousItemHasUnresolvedConflictsKey,
-                                                                  .ubiquitousItemIsDownloadingKey,
-                                                                  .ubiquitousItemIsUploadedKey,
-                                                                  .ubiquitousItemIsUploadingKey,
-                                                                  .ubiquitousItemDownloadingStatusKey,
-                                                                  .ubiquitousItemDownloadingErrorKey,
-                                                                  .ubiquitousItemUploadingErrorKey,
-                                                                  .ubiquitousItemDownloadRequestedKey,.ubiquitousItemContainerDisplayNameKey,
-                                                                  .ubiquitousItemIsExcludedFromSyncKey,
-                                                                  .ubiquitousItemIsSharedKey,
-                                                                  .ubiquitousSharedItemCurrentUserRoleKey,
-                                                                  .ubiquitousSharedItemCurrentUserPermissionsKey,
-                                                                  .ubiquitousSharedItemOwnerNameComponentsKey,
-                                                                  .ubiquitousSharedItemMostRecentEditorNameComponentsKey]
-)
-            if let volumeName = resourceValues.localizedName {
-                info.name = volumeName
-            }
-            if let volumeTypeName = resourceValues.volumeTypeName {
-                info.format = volumeTypeName
-            }
-            if let totalCapacity = resourceValues.volumeTotalCapacity {
-                info.totalCapacity = String(totalCapacity)
-            }
-            if let availableCapacity = resourceValues.volumeAvailableCapacity {
-                info.availableCapacity = String(availableCapacity)
-            }
+//        guard let url = urls.first else { return }
+//        let info = LexarDiskInfo()
+//        info.path = url as URL
+////        info.type = .directory
+//        do {
+//            let resourceValues = try url.resourceValues(forKeys: [.keysOfUnsetValuesKey,
+//                                                                  .nameKey,
+//                                                                  .localizedNameKey,
+//                                                                  .isRegularFileKey,
+//                                                                  .isDirectoryKey,
+//                                                                  .isSymbolicLinkKey,
+//                                                                  .isVolumeKey,
+//                                                                  .isPackageKey,
+//                                                                  .isApplicationKey,
+//                                                                  .isSystemImmutableKey,
+//                                                                  .isUserImmutableKey,
+//                                                                  .isHiddenKey,
+//                                                                  .hasHiddenExtensionKey,
+//                                                                  .creationDateKey,
+//                                                                  .contentAccessDateKey,
+//                                                                  .contentModificationDateKey,
+//                                                                  .attributeModificationDateKey,
+//                                                                  .linkCountKey,
+//                                                                  .parentDirectoryURLKey,
+//                                                                  .volumeURLKey,
+//                                                                  .typeIdentifierKey,
+//                                                                  .contentTypeKey,
+//                                                                  .localizedTypeDescriptionKey,
+//                                                                  .labelNumberKey,
+//                                                                  .labelColorKey,
+//                                                                  .localizedLabelKey,
+//                                                                  .effectiveIconKey,
+//                                                                  .customIconKey,
+//                                                                  .fileResourceIdentifierKey,
+//                                                                  .volumeIdentifierKey,
+//                                                                  .preferredIOBlockSizeKey,
+//                                                                  .isReadableKey,
+//                                                                  .isWritableKey,
+//                                                                  .isExecutableKey,
+//                                                                  .fileSecurityKey,
+//                                                                  .isExcludedFromBackupKey,
+//                                                                  .pathKey,
+//                                                                  .canonicalPathKey,
+//                                                                  .isMountTriggerKey,
+//                                                                  .generationIdentifierKey,
+//                                                                  .documentIdentifierKey,
+//                                                                  .addedToDirectoryDateKey,
+//                                                                  .fileResourceTypeKey,
+//                                                                  .fileIdentifierKey,
+//                                                                  .fileContentIdentifierKey,
+//                                                                  .mayShareFileContentKey,
+//                                                                  .mayHaveExtendedAttributesKey,.isPurgeableKey,.isSparseKey,
+//                                                                  .fileSizeKey,
+//                                                                  .fileAllocatedSizeKey,
+//                                                                  .totalFileSizeKey,
+//                                                                  .totalFileAllocatedSizeKey,
+//                                                                  .isAliasFileKey,
+//                                                                  .fileProtectionKey,
+//                                                                  .directoryEntryCountKey,
+//                                                                  .volumeLocalizedFormatDescriptionKey,
+//                                                                  .volumeTotalCapacityKey,
+//                                                                  .volumeAvailableCapacityKey,
+//                                                                  .volumeResourceCountKey,
+//                                                                  .volumeSupportsPersistentIDsKey,
+//                                                                  .volumeSupportsSymbolicLinksKey,
+//                                                                  .volumeSupportsHardLinksKey,
+//                                                                  .volumeSupportsJournalingKey,
+//                                                                  .volumeIsJournalingKey,
+//                                                                  .volumeSupportsSparseFilesKey,
+//                                                                  .volumeSupportsZeroRunsKey,
+//                                                                  .volumeSupportsCaseSensitiveNamesKey,
+//                                                                  .volumeSupportsCasePreservedNamesKey,
+//                                                                  .volumeSupportsRootDirectoryDatesKey,
+//                                                                  .volumeSupportsVolumeSizesKey,
+//                                                                  .volumeSupportsRenamingKey,
+//                                                                  .volumeSupportsAdvisoryFileLockingKey,
+//                                                                  .volumeSupportsExtendedSecurityKey,
+//                                                                  .volumeIsBrowsableKey,
+//                                                                  .volumeMaximumFileSizeKey,
+//                                                                  .volumeIsEjectableKey,
+//                                                                  .volumeIsRemovableKey,
+//                                                                  .volumeIsInternalKey,
+//                                                                  .volumeIsAutomountedKey,
+//                                                                  .volumeIsLocalKey,
+//                                                                  .volumeIsReadOnlyKey,
+//                                                                  .volumeCreationDateKey,
+//                                                                  .volumeURLForRemountingKey,
+//                                                                  .volumeUUIDStringKey,
+//                                                                  .volumeNameKey,
+//                                                                  .volumeLocalizedNameKey,
+//                                                                  .volumeIsEncryptedKey,
+//                                                                  .volumeIsRootFileSystemKey,
+//                                                                  .volumeSupportsCompressionKey,
+//                                                                  .volumeSupportsFileCloningKey,
+//                                                                  .volumeSupportsSwapRenamingKey,
+//                                                                  .volumeSupportsExclusiveRenamingKey,
+//                                                                  .volumeSupportsImmutableFilesKey,
+//                                                                  .volumeSupportsAccessPermissionsKey,
+//                                                                  .volumeSupportsFileProtectionKey,
+//                                                                  .volumeAvailableCapacityForImportantUsageKey,
+//                                                                  .volumeAvailableCapacityForOpportunisticUsageKey,
+//                                                                  .volumeTypeNameKey,
+//                                                                  .volumeSubtypeKey,
+//                                                                  .volumeMountFromLocationKey,
+//                                                                  .isUbiquitousItemKey,
+//                                                                  .ubiquitousItemHasUnresolvedConflictsKey,
+//                                                                  .ubiquitousItemIsDownloadingKey,
+//                                                                  .ubiquitousItemIsUploadedKey,
+//                                                                  .ubiquitousItemIsUploadingKey,
+//                                                                  .ubiquitousItemDownloadingStatusKey,
+//                                                                  .ubiquitousItemDownloadingErrorKey,
+//                                                                  .ubiquitousItemUploadingErrorKey,
+//                                                                  .ubiquitousItemDownloadRequestedKey,.ubiquitousItemContainerDisplayNameKey,
+//                                                                  .ubiquitousItemIsExcludedFromSyncKey,
+//                                                                  .ubiquitousItemIsSharedKey,
+//                                                                  .ubiquitousSharedItemCurrentUserRoleKey,
+//                                                                  .ubiquitousSharedItemCurrentUserPermissionsKey,
+//                                                                  .ubiquitousSharedItemOwnerNameComponentsKey,
+//                                                                  .ubiquitousSharedItemMostRecentEditorNameComponentsKey]
+//)
+//            if let volumeName = resourceValues.localizedName {
+//                info.name = volumeName
+//            }
+//            if let volumeTypeName = resourceValues.volumeTypeName {
+//                info.format = volumeTypeName
+//            }
+//            if let totalCapacity = resourceValues.volumeTotalCapacity {
+//                info.totalCapacity = String(totalCapacity)
+//            }
+//            if let availableCapacity = resourceValues.volumeAvailableCapacity {
+//                info.availableCapacity = String(availableCapacity)
+//            }
             
             
-        } catch {
-            print("获取资源值出错: \(error)")
-            
-        }
+//        } catch {
+//            print("获取资源值出错: \(error)")
+//            
+//        }
         
-        items.append(info)
+//        items.append(info)
         
         tableView.reloadData()
     }

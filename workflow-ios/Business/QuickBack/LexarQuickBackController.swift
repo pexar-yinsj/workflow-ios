@@ -18,9 +18,8 @@ class LexarQuickBackController: LexarViewController {
                                      ,["File Integrity Check", "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", false]]
     
     private lazy var infoItems:Array = {
-        let diskInfo_s = LexarDiskInfo()
-        diskInfo_s.isSourceUrl = true
-        let diskInfo_d = LexarDiskInfo()
+        let diskInfo_s = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo_d = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
         diskInfo_d.isSourceUrl = false
         let array = [diskInfo_s, diskInfo_d]
         return array
@@ -122,8 +121,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             
         cell.onClearFilesClosure = { [self] in
             isSRC_URL = indexPath.section == 0
-            let info = LexarDiskInfo()
-            info.isSourceUrl = isSRC_URL
+            let info = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
             if isSRC_URL == true {
                 changeBackupButtonStatus(source: false, des: destination_setted)
@@ -172,29 +170,29 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 extension LexarQuickBackController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        let info = LexarDiskInfo()
-        info.path = url as URL
+        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                                   .volumeTypeNameKey,
                                                                   .volumeTotalCapacityKey,
                                                                   .volumeAvailableCapacityKey])
             if let volumeName = resourceValues.localizedName {
-                info.name = volumeName
+                name = volumeName
             }
             if let volumeTypeName = resourceValues.volumeTypeName {
-                info.format = volumeTypeName
+                format = volumeTypeName
             }
             if let totalCapacity = resourceValues.volumeTotalCapacity {
-                info.totalCapacity = String(totalCapacity)
+                total = Int64(totalCapacity)
             }
             if let availableCapacity = resourceValues.volumeAvailableCapacity {
-                info.availableCapacity = String(availableCapacity)
+                available = Int64(availableCapacity)
             }
         } catch {
             print(message: "获取资源值出错：\(error)")
         }
-        info.isSourceUrl = isSRC_URL
+        
+        let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         if isSRC_URL == true {
             changeBackupButtonStatus(source: true, des: destination_setted)
             replaceItem(in: &infoItems, at: 0, with: info)
@@ -202,7 +200,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             changeBackupButtonStatus(source: source_setted, des: true)
             replaceItem(in: &infoItems, at: 1, with: info)
         }
-        
+        storeSelectDisks(info: info, src: isSRC_URL)
         tableView.reloadData()
     }
     
@@ -213,4 +211,36 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             print("Index out of range")
         }
     }
+}
+// 暂存 disks
+extension LexarQuickBackController {
+    func storeSelectDisks(info: LexarDiskInfo, src: Bool) {
+        var info_key = Module_FilesManager_keys.selectDisks_DES
+        if src == true {
+            info_key = Module_FilesManager_keys.selectDisks_SRC
+        }
+        
+        do {
+            let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .singleProcess)
+            if let data = try convertModelToData(model: info) {
+                kv.set(data, forKey: info_key)
+            } else {
+                
+            }
+        } catch {
+            print("Failed to convert model to Data: \(error)")
+        }
+        
+    }
+    
+    func convertModelToData(model: LexarDiskInfo) throws -> Data? {
+        do {
+            let data = try NSKeyedArchiver.archivedData(withRootObject: model, requiringSecureCoding: false)
+            return data
+        } catch {
+            print("Failed to convert model to Data: \(error)")
+            return nil
+        }
+    }
+
 }

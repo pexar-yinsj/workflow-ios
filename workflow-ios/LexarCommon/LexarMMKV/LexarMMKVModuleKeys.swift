@@ -8,10 +8,13 @@
 import Foundation
 
 // FilesManager Module & Keys
-struct Module_FilesManager_keys {
-    let module_id = "Module_FilesManager"
+public struct Module_FilesManager_keys {
+    static let module_id = "Module_FilesManager"
     
-    let selectDisks = "selectDisks"
+    static let selectDisks_SRC = "selectDisks_SRC"
+    
+    static let selectDisks_DES = "selectDisks_DES"
+    
 }
 
 // UserCenter Module & Keys

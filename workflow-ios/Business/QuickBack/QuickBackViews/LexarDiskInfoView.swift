@@ -157,7 +157,8 @@ class LexarDiskInfoView: UIView {
     }
     
     @objc public func disconnectDisk() {
-        setDiskInfo(info: LexarDiskInfo())
+        let diskInfo = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        setDiskInfo(info: diskInfo)
         if let clear = onClearClosure {
             clear()
         }

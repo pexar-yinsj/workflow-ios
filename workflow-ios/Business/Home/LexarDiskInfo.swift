@@ -18,7 +18,7 @@ struct byteFormatValue {
     static let format_GB = 1048576
 }
 
-class LexarDiskInfo: NSObject {
+class LexarDiskInfo: NSObject, NSCoding {
     
     public var name: String = ""                // name
     public var path: URL = URL(filePath: "")    // url
@@ -44,21 +44,19 @@ class LexarDiskInfo: NSObject {
     
     public var totalCapacity: String {
         get {
-            return _totalCapacity
+            return formatFileSize(bytes: String(_total))
         }
         set(newValue) {
             _total = Int64(newValue) ?? 0
-            _totalCapacity = formatFileSize(bytes: newValue)
         }
     }
     
     public var availableCapacity: String {
         get {
-            return _availableCapacity
+            return formatFileSize(bytes: String(_available))
         }
         set(newValue) {
             _available = Int64(newValue) ?? 0
-            _availableCapacity = formatFileSize(bytes: newValue)
         }
     }
     
@@ -77,21 +75,65 @@ class LexarDiskInfo: NSObject {
             return 0
         }
     }
+        
+    init(name: String,
+         path: URL,
+         format: String,
+         total: Int64,
+         available: Int64,
+         isSourceUrl: Bool) {
+        self.name = name
+        self.path = path
+        self._format = format
+        //        self.totalCapacity = totalCapacity
+        //        self.availableCapacity = availableCapacity
+        //        self.inUseCapacity = inUseCapacity
+        self._total = total
+        self._available = available
+        self.isSourceUrl = isSourceUrl
+        
+    }
+    
+    func encode(with coder: NSCoder) {
+        coder.encode(name, forKey: "name")
+        coder.encode(path, forKey: "path")
+        coder.encode(_format, forKey: "format")
+        //        coder.encode(totalCapacity, forKey: "totalCapacity")
+        //        coder.encode(availableCapacity, forKey: "availableCapacity")
+        //        coder.encode(inUseCapacity, forKey: "inUseCapacity")
+        coder.encode(_total, forKey: "total")
+        coder.encode(_available, forKey: "available")
+        coder.encode(isSourceUrl, forKey: "isSourceUrl")
+    }
+    
+    required convenience init?(coder: NSCoder) {
+        guard let name = coder.decodeObject(forKey: "name") as? String else { return nil }
+        guard let path = coder.decodeObject(forKey: "path") as? URL else { return nil }
+        guard let format = coder.decodeObject(forKey: "format") as? String else { return nil }
+        guard let totalCapacity = coder.decodeObject(forKey: "totalCapacity") as? String else { return nil }
+        guard let availableCapacity = coder.decodeObject(forKey: "availableCapacity") as? String else { return nil }
+        guard let inUseCapacity = coder.decodeObject(forKey: "inUseCapacity") as? String else { return nil }
+        let total = coder.decodeInt64(forKey: "total")
+        let available = coder.decodeInt64(forKey: "available")
+        let isSourceUrl = coder.decodeBool(forKey: "isSourceUrl")
+        
+        self.init(name: name, path: path, format: format, total: total, available: available, isSourceUrl: isSourceUrl)
+    }
     
     func formatString(input: String) -> String {
         switch input.lowercased() {
-            case "exfat":
-                return "ExFat"
-            case "ntfs":
-                return "NTFS"
-            case "hfs":
-                return "HFS"
-            case "msdos":
-                return "MS-DOS"
-            case "apfs":// 苹果系统文件 File App的“我的iPhone”
-                return "APFS"
-            default:
-                return input
+        case "exfat":
+            return "ExFat"
+        case "ntfs":
+            return "NTFS"
+        case "hfs":
+            return "HFS"
+        case "msdos":
+            return "MS-DOS"
+        case "apfs":// 苹果系统文件 File App的“我的iPhone”
+            return "APFS"
+        default:
+            return input
         }
     }
     
@@ -100,7 +142,7 @@ class LexarDiskInfo: NSObject {
         if let bytes = Int64(bytes) {
             let formatter = ByteCountFormatter()
             formatter.countStyle = .file
-
+            
             if bytes >= byteFormatValue.format_GB { // 如果大于等于 1GB
                 formatter.allowedUnits = [.useGB]
             } else if bytes >= byteFormatValue.format_MB { // 如果大于等于 1MB
@@ -118,3 +160,4 @@ class LexarDiskInfo: NSObject {
         return result
     }
 }
+
