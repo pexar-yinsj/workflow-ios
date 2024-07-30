@@ -11,41 +11,41 @@ class LexarTransferringView: UIView {
     
     public var progress: CGFloat = 0 {
         didSet {
-            progress_view.progress = Float(Int64(progress))
+            progress_view.progress = Float(progress)
             progress_label.text = String(Int64(progress * 100)) + "%"
         }
     }
     
-    public var file_name: String? {
+    public var file_name: String = "" {
         didSet {
             name_file.text = file_name
         }
     }
     
-    public var time_speed: String? {
+    public var time_speed: String = "" {
         didSet {
             leftTime_speed_label.text = time_speed
         }
     }
     
-    public var from: String? {
+    public var from: String = "" {
         didSet {
             name_from_disk.text = from
         }
     }
     
-    public var to: String? {
+    public var to: String = "" {
         didSet {
             name_to_disk.text = to
         }
     }
     
-    public var folder: String? {
+    public var folder: String = "" {
         didSet {
-            name_folder.text = folder
+            name_folder.text = "/" + folder
         }
     }
-    public var percentageOfAll: String? {
+    public var percentageOfAll: String = "" {
         didSet {
             transferPercentage.text = percentageOfAll
         }
@@ -136,8 +136,6 @@ class LexarTransferringView: UIView {
     
     func initView() {
         self.backgroundColor = getLexarColor(type: .color_card0)
-        self.layer.cornerRadius = 8
-        self.layer.masksToBounds = true
         
         self.addSubview(name_from_disk)
         self.addSubview(name_to_disk)
@@ -165,7 +163,7 @@ class LexarTransferringView: UIView {
         }
         transferPercentage.snp.makeConstraints { make in
             make.right.equalTo(-12)
-            make.top.equalTo(progress_view.snp.bottom)
+            make.top.equalTo(progress_label.snp.bottom)
             make.size.equalTo(CGSizeMake(140, 15))
         }
         

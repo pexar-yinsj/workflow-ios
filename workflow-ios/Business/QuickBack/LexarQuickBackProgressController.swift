@@ -68,6 +68,8 @@ class LexarQuickBackProgressController: LexarViewController {
         transferStatusView.file_name = ""
         transferStatusView.time_speed = ""
         view.addSubview(transferStatusView)
+        transferStatusView.layer.cornerRadius = 4
+        transferStatusView.layer.masksToBounds = true
         transferStatusView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
@@ -103,6 +105,7 @@ extension LexarQuickBackProgressController {
     // 更新计时器
     @objc func updateTimer() {
         counter += 1
+        transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
     }
 
     // 停止计时器
@@ -167,7 +170,7 @@ extension LexarQuickBackProgressController {
                 transferStatusView.progress = progresss
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
-                transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
+                
            }
         }
 
@@ -176,12 +179,12 @@ extension LexarQuickBackProgressController {
     }
     
     func getSpeedWithComplete(complete: Int64) ->String {
-        var speed : Int64 = 1
-        if counter > 0 {
-            speed = Int64(complete) / Int64(counter)
+        var speed : Int = 1
+        if counter > 0 && complete > 0{
+            speed = Int(complete) / Int(counter)
             let leftsize = totalFileSize - complete
-            let leftTime = leftsize / speed
-            return formatSecondsToString(seconds: Int(leftTime)) + "(" + formatFileSize(bytes: String(speed)) + ")"
+            let leftTime = leftsize / Int64(speed)
+            return formatSecondsToString(seconds: leftTime) + " (" + formatFileSize(bytes: String(Int64(speed))) + "/s)"
         }
         return ""
     }
