@@ -171,9 +171,9 @@ class LexarDiskInfoView: UIView {
             diskIcon.image = UIImage(named: "file_icon")
             diskNameLabel.text = name
             if info.isSourceUrl == true {
-                capacity = info.inUseCapacity + " in total"
+                capacity = info.inUseCapacity() + " in total"
             } else {
-                capacity = info.availableCapacity + " free"
+                capacity = info.availableCapacity() + " free"
             }
             diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)

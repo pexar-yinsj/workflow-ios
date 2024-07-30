@@ -1,36 +1,36 @@
 PODS:
   - Alamofire (5.9.1)
   - IQKeyboardManager (6.5.19)
-  - JTAppleCalendar (8.0.5)
   - MMKV (1.3.5):
     - MMKVCore (~> 1.3.5)
   - MMKVCore (1.3.5)
   - SnapKit (5.7.1)
+  - YYModel (1.0.4)
 
 DEPENDENCIES:
   - Alamofire
   - IQKeyboardManager
-  - JTAppleCalendar
   - MMKV
   - SnapKit
+  - YYModel
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
     - Alamofire
     - IQKeyboardManager
-    - JTAppleCalendar
     - MMKV
     - MMKVCore
     - SnapKit
+    - YYModel
 
 SPEC CHECKSUMS:
   Alamofire: f36a35757af4587d8e4f4bfa223ad10be2422b8c
   IQKeyboardManager: c8665b3396bd0b79402b4c573eac345a31c7d485
-  JTAppleCalendar: 16c6501b22cb27520372c28b0a2e0b12c8d0cd73
   MMKV: 506311d0494023c2f7e0b62cc1f31b7370fa3cfb
   MMKVCore: 9e2e5fd529b64a9fe15f1a7afb3d73b2e27b4db9
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
+  YYModel: 2a7fdd96aaa4b86a824e26d0c517de8928c04b30
 
-PODFILE CHECKSUM: 019e3612aa184c8a83ba7942af2ed95901b7e726
+PODFILE CHECKSUM: d9e4fd25a082e420005b121f7cc0fd1003fb70b9
 
 COCOAPODS: 1.15.2

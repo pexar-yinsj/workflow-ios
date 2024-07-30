@@ -1,16 +1,17 @@
 {
   "images" : [
     {
+      "filename" : "Component 872.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "workflow_placeholder@2x.png",
+      "filename" : "Component 872@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "workflow_placeholder@3x.png",
+      "filename" : "Component 872@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

@@ -1,16 +1,17 @@
 {
   "images" : [
     {
+      "filename" : "transform_dir.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "workflow_placeholder@2x.png",
+      "filename" : "transform_dir@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "workflow_placeholder@3x.png",
+      "filename" : "transform_dir@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

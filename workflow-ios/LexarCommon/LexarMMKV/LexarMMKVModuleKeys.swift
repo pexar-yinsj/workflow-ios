@@ -11,9 +11,9 @@ import Foundation
 public struct Module_FilesManager_keys {
     static let module_id = "Module_FilesManager"
     
-    static let selectDisks_SRC = "selectDisks_SRC"
+    static let selectDisks_SRC_URL = "selectDisks_SRC_URL"
     
-    static let selectDisks_DES = "selectDisks_DES"
+    static let selectDisks_DES_URL = "selectDisks_DES_URL"
     
 }
 

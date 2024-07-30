@@ -30,6 +30,25 @@ class LexarMMKVManager: NSObject {
         }
     }
     
+    public func convertDataToModel(data: Data) -> LexarDiskInfo? {
+        do {
+            let model = try NSKeyedUnarchiver.unarchivedObject(ofClass: LexarDiskInfo.self, from: data)
+            return model
+        } catch {
+            print("Failed to convert Data to model: \(error)")
+            return nil
+        }
+    }
+    
+    public func convertModelToData(model: LexarDiskInfo) -> Data? {
+        do {
+            let data = try NSKeyedArchiver.archivedData(withRootObject: model, requiringSecureCoding: true)
+            return data
+        } catch {
+            print("Failed to convert model to Data: \(error)")
+            return nil
+        }
+    }
 }
 
 extension MMKV {

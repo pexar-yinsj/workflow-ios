@@ -1,0 +1,201 @@
+//
+//  LexarQuickBackProgressController.swift
+//  workflow-ios
+//
+//  Created by jasper.zang on 2024/7/30.
+//
+
+import UIKit
+
+class LexarQuickBackProgressController: LexarViewController {
+
+    public var item_from: LexarDiskInfo!
+    public var item_to: LexarDiskInfo!
+    
+    public var folderName: String = ""
+    
+    
+    
+    
+    private var completeFileSize: Int64 = 0
+    private var totalFileSize: Int64 = 0
+    
+    var timer: Timer?
+    var counter: Int = 0
+    
+    
+    private var transferStatusView = LexarTransferringView()
+    
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        initViews()
+        
+        startTimer()
+        transferFiles()
+    }
+    
+    func initViews() {
+        titleView.rightBarType = .r_exit
+        titleView.leftBarType = .l_back
+        titleView.title = "Transferring"
+        view.addSubview(titleView)
+        
+        let imgView = UIImageView(image: UIImage(named: "workflow_placeholder"))
+        view.addSubview(imgView)
+        imgView.snp.makeConstraints { make in
+            make.top.equalTo(titleView.snp.bottom).offset(32)
+            make.centerX.equalTo(view.snp.centerX)
+        }
+        
+        let tipsConnect = UILabel()
+        tipsConnect.font = getLexarFont(type: .font_body_regular4)
+        tipsConnect.textColor = getLexarColor(type: .color_text3)
+        tipsConnect.numberOfLines = 0
+        tipsConnect.text = "To avoid data loss, please stay in the app and keep the storage devices connected."
+        view.addSubview(tipsConnect)
+        tipsConnect.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(imgView.snp.bottom).offset(8)
+        }
+        
+        transferStatusView.setContent(from: item_from.name, to: item_to.name, folder: folderName, percentageOfAll: "")
+        transferStatusView.progress = 0
+        transferStatusView.file_name = ""
+        transferStatusView.time_speed = ""
+        view.addSubview(transferStatusView)
+        transferStatusView.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(tipsConnect.snp.bottom).offset(32)
+        }
+    }
+    
+    func transferFiles() {
+        let des = item_to.path.absoluteString + folderName // 注意/
+        let desUrl = URL(string: des)
+        if item_from.path.startAccessingSecurityScopedResource() &&
+            item_to.path.startAccessingSecurityScopedResource() {
+            // all files size
+            totalFileSize = folderSize(at: item_from.path)
+            let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
+            customQueue.async { [self] in
+                copyDirectoryIOStream(at: item_from.path, to: desUrl!)
+            }
+        }
+    }
+    
+    deinit {
+        stopTimer()
+    }
+}
+
+extension LexarQuickBackProgressController {
+    // 启动计时器
+    func startTimer() {
+        timer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(updateTimer), userInfo: nil, repeats: true)
+    }
+
+    // 更新计时器
+    @objc func updateTimer() {
+        counter += 1
+    }
+
+    // 停止计时器
+    func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+    
+    
+    func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
+        do {
+            // 创建目标文件夹
+            try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
+            
+            // 获取源文件夹中的所有内容
+            let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []/*[.skipsHiddenFiles]*/)
+            for item in contents {
+                let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
+                // 检查项目是文件还是文件夹
+                var isDirectory: ObjCBool = false
+                FileManager.default.fileExists(atPath: item.path, isDirectory: &isDirectory)
+                
+                if isDirectory.boolValue {
+                    // 如果是文件夹，递归复制
+                    copyDirectoryIOStream(at: item, to: destinationItemURL)
+                } else {
+                    // 如果是文件，使用流进行复制
+                    copyFile(at: item, to: destinationItemURL)
+                }
+            }
+        } catch {
+            print("Error occurred while copying directory: \(error.localizedDescription)")
+        }
+    }
+
+    func copyFile(at sourceURL: URL, to destinationURL: URL) {
+        let bufferSize = 1024 * 1024
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
+
+        guard let inputStream = InputStream(url: sourceURL),
+              let outputStream = OutputStream(url: destinationURL, append: false) else {
+            print("Unable to create input or output stream")
+            return
+        }
+
+        inputStream.open()
+        outputStream.open()
+
+        while inputStream.hasBytesAvailable {
+            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
+            if bytesRead > 0 {
+                outputStream.write(buffer, maxLength: bytesRead)
+            } else if bytesRead <= 0 {
+                print("Error occurred while reading: \(inputStream.streamError?.localizedDescription ?? "Unknown error")")
+            }
+            
+            completeFileSize += Int64(bytesRead)
+            
+            let percent = Double(completeFileSize) / Double(totalFileSize)
+            
+            DispatchQueue.main.async {[self] in
+                transferStatusView.progress = percent
+                transferStatusView.file_name = sourceURL.lastPathComponent
+                
+           }
+        }
+
+        inputStream.close()
+        outputStream.close()
+    }
+    
+    func getSpeedWithComplete(complete: Int64) ->String {
+        var speed : Int64 = 0
+        if counter > 0 {
+            speed = Int64(complete) / Int64(counter)
+        }
+        var leftsize = totalFileSize - complete
+        let leftTime = leftsize / speed
+        print(message: "-----------\(leftTime)--\(speed)")
+        return ""
+    }
+    
+    func folderSize(at url: URL) -> Int64 {
+        var totalSize: Int64 = 0
+        
+        do {
+            let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)
+            while let fileURL = fileEnumerator?.nextObject() as? URL {
+                let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                totalSize += Int64(size)
+            }
+        } catch {
+            print("Error while trying to get folder size: \(error)")
+        }
+        
+        return totalSize
+    }
+}

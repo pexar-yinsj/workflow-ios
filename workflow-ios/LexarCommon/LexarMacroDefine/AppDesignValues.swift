@@ -156,6 +156,8 @@ enum FontType {
     case font_heading3
     case font_heading4
     case font_heading5
+    // 大字体 仅用在传输页面展示“好大一个progress”
+    case font_big_progress
     // body font
     case font_body_regular1
     case font_body_regular2
@@ -188,7 +190,10 @@ func getLexarFont(type: FontType) -> UIFont {
         font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 22)
         break
     case .font_heading5:
-        font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 20)
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 20)
+        break
+    case .font_big_progress:
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 46)
         break
     case .font_body_regular1:
         font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 17)

@@ -87,6 +87,8 @@ class LexarQuickBackController: LexarViewController {
     @objc func backupAction() {
         let setname = LexarActionSheetViewController()
         setname.actionSheetType = .setFolderName
+        setname.item_from = infoItems[0]
+        setname.item_to = infoItems[1]
         setname.modalPresentationStyle = .overFullScreen
         self.present(setname, animated: true) {
             
@@ -215,32 +217,20 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
 // 暂存 disks
 extension LexarQuickBackController {
     func storeSelectDisks(info: LexarDiskInfo, src: Bool) {
-        var info_key = Module_FilesManager_keys.selectDisks_DES
+        var info_key = Module_FilesManager_keys.selectDisks_DES_URL
         if src == true {
-            info_key = Module_FilesManager_keys.selectDisks_SRC
+            info_key = Module_FilesManager_keys.selectDisks_SRC_URL
         }
         
-        do {
-            let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .singleProcess)
-            if let data = try convertModelToData(model: info) {
-                kv.set(data, forKey: info_key)
-            } else {
-                
-            }
-        } catch {
-            print("Failed to convert model to Data: \(error)")
-        }
+//        let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .singleProcess)
+//        if let data = LexarMMKVManager.shared.convertModelToData(model: info) {
+//            kv.set(data, forKey: info_key)
+//            MMKV.default()?.set(data, forKey: "111111")
+//        } else {
+//            
+//        }
         
+        UserDefaults.standard.set(info.path, forKey: info_key)
     }
     
-    func convertModelToData(model: LexarDiskInfo) throws -> Data? {
-        do {
-            let data = try NSKeyedArchiver.archivedData(withRootObject: model, requiringSecureCoding: false)
-            return data
-        } catch {
-            print("Failed to convert model to Data: \(error)")
-            return nil
-        }
-    }
-
 }

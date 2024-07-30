@@ -143,10 +143,10 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
     
     @objc func showContentAction() {
         
-        let pick = LexarActionSheetViewController()
-        pick.actionSheetType = .calendarPicker
-        pick.modalPresentationStyle = .overFullScreen
-        self.present(pick, animated: true)
+//        let pick = LexarActionSheetViewController()
+//        pick.actionSheetType = .calendarPicker
+//        pick.modalPresentationStyle = .overFullScreen
+//        self.present(pick, animated: true)
         
 //        let item_f = items[1]
 //        if item_f.path.startAccessingSecurityScopedResource() {
@@ -155,6 +155,14 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
 //            present(files, animated: true, completion: nil)
 //        }
 //        print(message: "")
+        let vieww = UIView(frame: CGRectMake(24, 300, kScreenWidth-48, 10))
+        vieww.backgroundColor = .yellow
+        let progress_view = LexarProgressView(frame: CGRectMake(0, 1, kScreenWidth-48, 8))
+        progress_view.progressColors = [.colorWith(hexString: "#8CF18C"), .colorWith(hexString: "#087D10")]
+        vieww.addSubview(progress_view)
+        progress_view.progress = 0.4
+        view.addSubview(vieww)
+        
         
     }
     

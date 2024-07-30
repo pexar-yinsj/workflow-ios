@@ -16,6 +16,9 @@ typealias StringClosureCallback = (String) -> Void
 
 class LexarActionSheetViewController: UIViewController {
     
+    public var item_from: LexarDiskInfo!
+    public var item_to: LexarDiskInfo!
+    
     var nextStepClosure: StringClosureCallback?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
@@ -96,9 +99,11 @@ class LexarActionSheetViewController: UIViewController {
             self.dismiss(animated: true)
         }
         
-        setNameView.datePickerClosure = {
+        setNameView.datePickerClosure = { [self] in
             let pick = LexarActionSheetViewController()
             pick.actionSheetType = .calendarPicker
+            pick.item_from = item_from
+            pick.item_to = item_to
             pick.modalPresentationStyle = .overFullScreen
             self.present(pick, animated: true)
             pick.backClosure = { [self] (name: String) -> Void in
@@ -111,23 +116,22 @@ class LexarActionSheetViewController: UIViewController {
         setNameView.nextClosure = { [self] (name) in
             let nameValid = checkName(name: name)
             if nameValid {
-                if nextStepClosure != nil {
-                    nextStepClosure!(name)
-                }
-                self.dismiss(animated: true) {
-                    
-                }
+                let quickStatus = LexarQuickBackProgressController()
+                quickStatus.modalPresentationStyle = .fullScreen
+                quickStatus.item_from = item_from
+                quickStatus.item_to = item_to
+                quickStatus.folderName = name
+                self.present(quickStatus, animated: true)
             } else {
                 
 //                let alert = LexarAlertController.alert(<#T##title: String##String#>, message: <#T##String#>, buttons: <#T##[String]#>, tapBlock: <#T##((UIAlertAction, Int) -> Void)?##((UIAlertAction, Int) -> Void)?##(UIAlertAction, Int) -> Void#>)
             }
-            let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .multiProcess)
-            
-            let data = kv.data(forKey: Module_FilesManager_keys.selectDisks_DES)
             
             print(message: "")
         }
     }
+    
+    
     
     func calendarPicker() {
         view.addSubview(calendarBottomView)
