@@ -110,27 +110,5 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
         }
     }
     
-    func formatFileSize(bytes: String) -> String {
-        var result = ""
-        if let bytes = Int64(bytes) {
-            let formatter = ByteCountFormatter()
-            formatter.countStyle = .file
-            
-            if bytes >= byteFormatValue.format_GB { // 如果大于等于 1GB
-                formatter.allowedUnits = [.useGB]
-            } else if bytes >= byteFormatValue.format_MB { // 如果大于等于 1MB
-                formatter.allowedUnits = [.useMB]
-            } else if bytes >= byteFormatValue.format_KB {
-                formatter.allowedUnits = [.useKB]
-            } else { // 否则以字节为单位
-                formatter.allowedUnits = [.useBytes]
-            }
-            result = formatter.string(fromByteCount: Int64(bytes))
-        } else {
-            result = ""
-            print(message: "ERROR - LexarDiskInfo formatFileSize fail : \(bytes)")
-        }
-        return result
-    }
 }
 

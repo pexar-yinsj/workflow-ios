@@ -130,6 +130,63 @@ let kUI_IPHONE6 = (kUI_IPHONE && kSCREEN_MAX_LENGTH == 667.0)
 let kUI_IPHONEPLUS = (kUI_IPHONE && kSCREEN_MAX_LENGTH == 736.0)
 let kUI_IPHONEX = (kUI_IPHONE && kSCREEN_MAX_LENGTH > 780.0)
 
+
+public func formatFileSize(bytes: String) -> String {
+    var result = ""
+    if let bytes = Int64(bytes) {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        
+        if bytes >= byteFormatValue.format_GB { // 如果大于等于 1GB
+            formatter.allowedUnits = [.useGB]
+        } else if bytes >= byteFormatValue.format_MB { // 如果大于等于 1MB
+            formatter.allowedUnits = [.useMB]
+        } else if bytes >= byteFormatValue.format_KB {
+            formatter.allowedUnits = [.useKB]
+        } else { // 否则以字节为单位
+            formatter.allowedUnits = [.useBytes]
+        }
+        result = formatter.string(fromByteCount: Int64(bytes))
+    } else {
+        result = ""
+        print(message: "ERROR - LexarDiskInfo formatFileSize fail : \(bytes)")
+    }
+    return result
+}
+
+public func formatSecondsToString(seconds: Int) -> String {
+    if seconds < 60 {
+        // 小于60秒，直接显示秒
+        return "\(seconds)sec"
+    } else if seconds < 3600 {
+        // 小于1小时，显示分钟和秒
+        let minutes = seconds / 60
+        let remainingSeconds = seconds % 60
+        if remainingSeconds == 0 {
+            return "\(minutes)min"
+        } else {
+            return "\(minutes)min\(remainingSeconds)sec"
+        }
+    } else {
+        // 大于等于1小时，显示小时和分钟或秒
+        let hours = seconds / 3600
+        let remainingSeconds = seconds % 3600
+        if remainingSeconds == 0 {
+            return "\(hours)h"
+        } else if remainingSeconds < 60 {
+            return "\(hours)h\(remainingSeconds)sec"
+        } else {
+            let minutes = remainingSeconds / 60
+            let remainingSecondsInHour = remainingSeconds % 60
+            if remainingSecondsInHour == 0 {
+                return "\(hours)h\(minutes)min"
+            } else {
+                return "\(hours)h\(minutes)min\(remainingSecondsInHour)sec"
+            }
+        }
+    }
+}
+
 /**
  字符串是否为空
  @param str NSString 类型 和 子类

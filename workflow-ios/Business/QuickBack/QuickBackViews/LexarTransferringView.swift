@@ -11,7 +11,8 @@ class LexarTransferringView: UIView {
     
     public var progress: CGFloat = 0 {
         didSet {
-            progress_view.progress = Float(progress)
+            progress_view.progress = Float(Int64(progress))
+            progress_label.text = String(Int64(progress * 100)) + "%"
         }
     }
     
@@ -26,6 +27,30 @@ class LexarTransferringView: UIView {
             leftTime_speed_label.text = time_speed
         }
     }
+    
+    public var from: String? {
+        didSet {
+            name_from_disk.text = from
+        }
+    }
+    
+    public var to: String? {
+        didSet {
+            name_to_disk.text = to
+        }
+    }
+    
+    public var folder: String? {
+        didSet {
+            name_folder.text = folder
+        }
+    }
+    public var percentageOfAll: String? {
+        didSet {
+            transferPercentage.text = percentageOfAll
+        }
+    }
+    
     
     // ----------------------------------------------------//
     // source disk name
@@ -80,7 +105,7 @@ class LexarTransferringView: UIView {
     
     // 进度条
     private lazy var progress_view: LexarProgressView = {
-        let progress = LexarProgressView()
+        let progress = LexarProgressView(frame: CGRectMake(0, 1, kScreenWidth-72, 8))
         progress.progressColors = [.colorWith(hexString: "#8CF18C"), .colorWith(hexString: "#087D10")]
         progress.progress = 0
         return progress
@@ -129,13 +154,6 @@ class LexarTransferringView: UIView {
         self.addSubview(name_file)
         self.addSubview(leftTime_speed_label)
         
-    }
-    
-    func setContent(from: String, to: String, folder: String, percentageOfAll: String) {
-        name_from_disk.text     = from
-        name_to_disk.text       = to
-        name_folder.text        = folder
-        transferPercentage.text = percentageOfAll
     }
     
     func makeConstraints() {

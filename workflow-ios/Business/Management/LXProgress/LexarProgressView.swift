@@ -31,7 +31,7 @@ class LexarProgressView: UIView {
         let layer  = CALayer()
         layer.backgroundColor = getLexarColor(type: .color_background1).cgColor
         layer.cornerRadius = self.height / 2
-        
+        layer.masksToBounds = true
         return layer
     }()
     

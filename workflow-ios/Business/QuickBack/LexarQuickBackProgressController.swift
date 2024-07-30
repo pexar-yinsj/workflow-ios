@@ -61,7 +61,9 @@ class LexarQuickBackProgressController: LexarViewController {
             make.top.equalTo(imgView.snp.bottom).offset(8)
         }
         
-        transferStatusView.setContent(from: item_from.name, to: item_to.name, folder: folderName, percentageOfAll: "")
+        transferStatusView.from = item_from.name
+        transferStatusView.to = item_to.name
+        transferStatusView.folder = folderName
         transferStatusView.progress = 0
         transferStatusView.file_name = ""
         transferStatusView.time_speed = ""
@@ -153,18 +155,19 @@ extension LexarQuickBackProgressController {
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 outputStream.write(buffer, maxLength: bytesRead)
-            } else if bytesRead <= 0 {
+            } else if bytesRead < 0 {
                 print("Error occurred while reading: \(inputStream.streamError?.localizedDescription ?? "Unknown error")")
             }
             
             completeFileSize += Int64(bytesRead)
             
-            let percent = Double(completeFileSize) / Double(totalFileSize)
+            let progresss = Double(completeFileSize) / Double(totalFileSize)
             
             DispatchQueue.main.async {[self] in
-                transferStatusView.progress = percent
+                transferStatusView.progress = progresss
                 transferStatusView.file_name = sourceURL.lastPathComponent
-                
+                transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
+                transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
            }
         }
 
@@ -173,13 +176,13 @@ extension LexarQuickBackProgressController {
     }
     
     func getSpeedWithComplete(complete: Int64) ->String {
-        var speed : Int64 = 0
+        var speed : Int64 = 1
         if counter > 0 {
             speed = Int64(complete) / Int64(counter)
+            let leftsize = totalFileSize - complete
+            let leftTime = leftsize / speed
+            return formatSecondsToString(seconds: Int(leftTime)) + "(" + formatFileSize(bytes: String(speed)) + ")"
         }
-        var leftsize = totalFileSize - complete
-        let leftTime = leftsize / speed
-        print(message: "-----------\(leftTime)--\(speed)")
         return ""
     }
     
