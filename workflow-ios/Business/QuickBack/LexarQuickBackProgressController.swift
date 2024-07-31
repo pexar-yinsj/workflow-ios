@@ -23,6 +23,8 @@ class LexarQuickBackProgressController: LexarViewController {
     var timer: Timer?
     var counter: Int = 0
     
+    // transferred files
+    var transferredFiles: Array<URL> = []
     
     private var transferStatusView = LexarTransferringView()
     
@@ -133,49 +135,81 @@ extension LexarQuickBackProgressController {
                     copyDirectoryIOStream(at: item, to: destinationItemURL)
                 } else {
                     // 如果是文件，使用流进行复制
-                    copyFile(at: item, to: destinationItemURL)
+                    copyFile(fromPath: item, toPath: destinationItemURL)
                 }
             }
         } catch {
             print("Error occurred while copying directory: \(error.localizedDescription)")
         }
     }
+    
+    func copyFile(fromPath srcPath: URL, toPath destPath: URL) {
+        guard let fileSize = getFileSize(atPath: srcPath) else {
+            print("无法获取源文件大小")
+            return
+        }
 
-    func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        let bufferSize = 1024 * 1024
-        var buffer = [UInt8](repeating: 0, count: bufferSize)
+        let bufferSize = determineBufferSize(forFileSize: fileSize)
 
-        guard let inputStream = InputStream(url: sourceURL),
-              let outputStream = OutputStream(url: destinationURL, append: false) else {
-            print("Unable to create input or output stream")
+        guard let inputStream = InputStream(fileAtPath: srcPath.absoluteString),
+              let outputStream = OutputStream(toFileAtPath: destPath.absoluteString, append: false) else {
+            print("无法打开文件流")
             return
         }
 
         inputStream.open()
         outputStream.open()
 
+        defer {
+            inputStream.close()
+            outputStream.close()
+        }
+
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+        defer {
+            buffer.deallocate()
+        }
+
+        var totalBytesRead: Int64 = 0
+
         while inputStream.hasBytesAvailable {
-            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
-            if bytesRead > 0 {
-                outputStream.write(buffer, maxLength: bytesRead)
-            } else if bytesRead < 0 {
-                print("Error occurred while reading: \(inputStream.streamError?.localizedDescription ?? "Unknown error")")
+            let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
+            if bytesRead < 0 {
+                if let error = inputStream.streamError {
+                    print("Error occurred while reading: \(error.localizedDescription)")
+                }
+                break
             }
-            
+            if bytesRead == 0 {
+                break
+            }
+
+            totalBytesRead += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
+
+            let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+            if bytesWritten < 0 {
+                if let error = outputStream.streamError {
+                    print("Error occurred while writing: \(error.localizedDescription)")
+                }
+                break
+            }
+
+            let progress_single_file = Double(totalBytesRead) / Double(fileSize) * 100
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
             
             DispatchQueue.main.async {[self] in
                 transferStatusView.progress = progresss
-                transferStatusView.file_name = sourceURL.lastPathComponent
+                transferStatusView.file_name = srcPath.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
-                
+                if progresss >= 1 {
+                    transferredFinish()
+                }
            }
         }
 
-        inputStream.close()
-        outputStream.close()
+        
     }
     
     func getSpeedWithComplete(complete: Int64) ->String {
@@ -203,5 +237,45 @@ extension LexarQuickBackProgressController {
         }
         
         return totalSize
+    }
+    
+    func getFileSize(atPath path: URL) -> Int64? {
+        let fileManager = FileManager.default
+        do {
+            guard let decodedSrcPath = path.path().removingPercentEncoding else {
+                print("无法解码文件路径")
+                return nil
+            }
+            let attributes = try fileManager.attributesOfItem(atPath: decodedSrcPath)
+            if let fileSize = attributes[.size] as? Int64 {
+                return fileSize
+            } else {
+                print("无法获取文件大小")
+                return nil
+            }
+        } catch {
+            print("获取文件属性时出错: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    
+    func determineBufferSize(forFileSize fileSize: Int64) -> Int {
+        // 根据文件大小确定缓冲区大小
+        switch fileSize {
+        case 0..<1024:
+            return 512 // 小于1KB，使用512字节的缓冲区
+        case 1024..<1048576:
+            return 4096 // 小于1MB，使用4KB的缓冲区
+        case 1048576..<1073741824:
+            return 65536 // 小于1GB，使用64KB的缓冲区
+        default:
+            return 262144 // 大于等于1GB，使用256KB的缓冲区
+        }
+    }
+    
+    
+    
+    func transferredFinish() {
+        
     }
 }
