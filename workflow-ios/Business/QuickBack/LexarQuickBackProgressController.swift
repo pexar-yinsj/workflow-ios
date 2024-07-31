@@ -20,6 +20,9 @@ class LexarQuickBackProgressController: LexarViewController {
     private var completeFileSize: Int64 = 0
     private var totalFileSize: Int64 = 0
     
+//    private var transferredFiles : Array<String> = []
+    private var transferredFilesCount: Int = 0
+    
     var timer: Timer?
     var counter: Int = 0
     
@@ -143,8 +146,11 @@ extension LexarQuickBackProgressController {
 
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
         var bufferSize = 1024 * 1024
-        if let fileSize = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-            bufferSize = determineBufferSize(forFileSize: Int64(fileSize))
+        var fileSize = 0
+        
+        if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+            fileSize = fs
+            bufferSize = determineBufferSize(forFileSize: Int64(fs))
         }
         
         var buffer = [UInt8](repeating: 0, count: bufferSize)
@@ -176,7 +182,10 @@ extension LexarQuickBackProgressController {
                 transferStatusView.progress = progresss
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
-                
+                if singleFileSize == fileSize {
+//                    transferredFiles.append(<#T##newElement: String##String#>)
+                    transferredFilesCount += 1
+                }
            }
         }
 
