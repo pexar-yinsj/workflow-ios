@@ -142,7 +142,11 @@ extension LexarQuickBackProgressController {
     }
 
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        let bufferSize = 1024 * 1024
+        var bufferSize = 1024 * 1024
+        if let fileSize = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+            bufferSize = determineBufferSize(forFileSize: Int64(fileSize))
+        }
+        
         var buffer = [UInt8](repeating: 0, count: bufferSize)
 
         guard let inputStream = InputStream(url: sourceURL),
@@ -203,5 +207,18 @@ extension LexarQuickBackProgressController {
         }
         
         return totalSize
+    }
+    
+    func determineBufferSize(forFileSize fileSize: Int64) -> Int {
+        switch fileSize {
+        case 0..<1024:
+            return 512 // 小于1KB
+        case 1024..<1024 * 1024:
+            return 1024 * 8 // 小于1MB
+        case 1048576..<1024 * 1024 * 1024:
+            return 1024 * 1024 // 小于1GB
+        default:
+            return 1024 * 1024 // 大于等于1GB
+        }
     }
 }
