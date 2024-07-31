@@ -1,0 +1,169 @@
+//
+//  LexarTransferOverView.swift
+//  workflow-ios
+//
+//  Created by jasper.zang on 2024/7/31.
+//
+
+import UIKit
+
+class LexarTransferOverView: UIView {
+    
+    // --------------------------------------- //
+    private lazy var overView_label: UILabel = {
+        let label = UILabel()
+        label.text = "Overview"
+        label.font = getLexarFont(type: .font_body_semibold2)
+        label.textColor = getLexarColor(type: .color_text0)
+        return label
+    }()
+    private lazy var left_size_label: UILabel = {
+        let label = UILabel()
+        label.text = "Total Size"
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    private lazy var left_files_label: UILabel = {
+        let label = UILabel()
+        label.text = "Total Files Transferred"
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    private lazy var left_duration_label: UILabel = {
+        let label = UILabel()
+        label.text = "Duration"
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    
+    private lazy var right_size_label: UILabel = {
+        let label = UILabel()
+        label.textAlignment = .right
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    private lazy var right_files_label: UILabel = {
+        let label = UILabel()
+        label.textAlignment = .right
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    private lazy var right_duration_label: UILabel = {
+        let label = UILabel()
+        label.textAlignment = .right
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    private lazy var reason_label: UILabel = {
+        let label = UILabel()
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        
+        initView()
+        
+        makeConstraints()
+    }
+    
+    func setContent(finish_status: Bool, totalSize: String? = "", files: String? = "", duration:String? = "", reason:String? = "") {
+        if finish_status == true {
+            initSuccessView()
+            
+            right_size_label.text = totalSize
+            right_files_label.text = files
+            right_duration_label.text = duration
+        } else {
+            initFailView()
+            left_duration_label.text = reason
+        }
+    }
+    
+    func initSuccessView() {
+        
+        self.addSubview(left_size_label)
+        self.addSubview(left_files_label)
+        self.addSubview(left_duration_label)
+        
+        self.addSubview(right_size_label)
+        self.addSubview(right_files_label)
+        self.addSubview(right_duration_label)
+        
+        left_size_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.top.equalTo(overView_label.snp.bottom).offset(8)
+            make.height.equalTo(18)
+        }
+        left_files_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.top.equalTo(left_size_label.snp.bottom).offset(8)
+            make.height.equalTo(18)
+        }
+        left_duration_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.top.equalTo(left_files_label.snp.bottom).offset(8)
+            make.height.equalTo(18)
+            make.bottom.equalTo(-12)
+        }
+        
+        right_size_label.snp.makeConstraints { make in
+            make.right.equalTo(-12)
+            make.centerY.equalTo(left_size_label.snp.centerY)
+        }
+        right_files_label.snp.makeConstraints { make in
+            make.right.equalTo(-12)
+            make.centerY.equalTo(left_files_label.snp.centerY)
+        }
+        right_duration_label.snp.makeConstraints { make in
+            make.right.equalTo(-12)
+            make.centerY.equalTo(left_duration_label.snp.centerY)
+        }
+        
+    }
+    
+    func initFailView() {
+        
+        self.addSubview(reason_label)
+        
+        reason_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+            make.top.equalTo(overView_label.snp.bottom).offset(8)
+            make.bottom.equalTo(-12)
+        }
+    }
+    
+    func initView() {
+        self.backgroundColor = getLexarColor(type: .color_card0)
+        
+        for item in self.subviews {
+            item.removeFromSuperview()
+        }
+        
+        self.addSubview(overView_label)
+        
+    }
+    
+    func makeConstraints() {
+        overView_label.snp.makeConstraints { make in
+            make.left.top.equalTo(12)
+            make.height.equalTo(20)
+        }
+        
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+}

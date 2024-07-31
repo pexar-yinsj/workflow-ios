@@ -138,7 +138,17 @@ class LexarHomeViewController: LexarViewController , UIDocumentPickerDelegate {
         let quickBack = LexarQuickBackController()
         quickBack.modalPresentationStyle = .fullScreen
         self.present(quickBack, animated: true)
-//        self.navigationController?.pushViewController(quickBack, animated: true)
+        self.navigationController?.pushViewController(quickBack, animated: true)
+        
+//        let xxxx = LexarTransferOverView()
+//        xxxx.setContent(finish_status: true, totalSize: "100G", files: "2,346", duration: "8 min 4 sec")
+//        xxxx.setContent(finish_status: false, reason: "Integrity issues detected in 100 files, please verify the files and try again.")
+//        view.addSubview(xxxx)
+//        xxxx.snp.makeConstraints { make in
+//            make.left.equalTo(24)
+//            make.right.equalTo(-24)
+//            make.center.equalTo(view.snp.center)
+//        }
     }
     
     @objc func showContentAction() {
