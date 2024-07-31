@@ -16,15 +16,16 @@ class LexarQuickBackProgressController: LexarViewController {
     
     
     
-    
     private var completeFileSize: Int64 = 0
     private var totalFileSize: Int64 = 0
     
 //    private var transferredFiles : Array<String> = []
     private var transferredFilesCount: Int = 0
     
-    var timer: Timer?
-    var counter: Int = 0
+    private var cancelTransfer: Bool = false
+    
+    private var timer: Timer?
+    private var counter: Int = 0
     
     
     private var transferStatusView = LexarTransferringView()
@@ -56,6 +57,7 @@ class LexarQuickBackProgressController: LexarViewController {
         tipsConnect.font = getLexarFont(type: .font_body_regular4)
         tipsConnect.textColor = getLexarColor(type: .color_text3)
         tipsConnect.numberOfLines = 0
+        tipsConnect.textAlignment = .center
         tipsConnect.text = "To avoid data loss, please stay in the app and keep the storage devices connected."
         view.addSubview(tipsConnect)
         tipsConnect.snp.makeConstraints { make in
@@ -78,6 +80,17 @@ class LexarQuickBackProgressController: LexarViewController {
             make.right.equalTo(-24)
             make.top.equalTo(tipsConnect.snp.bottom).offset(32)
         }
+        
+        let cancelTrans = getLexarSecondaryButton(title: "Cancel", sizeType: .s_large)
+        cancelTrans.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
+        cancelTrans.addTarget(self, action: #selector(cancelTransferFiles), for: .touchUpInside)
+        view.addSubview(cancelTrans)
+        cancelTrans.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-34)
+            make.height.equalTo(52)
+        }
     }
     
     func transferFiles() {
@@ -92,6 +105,14 @@ class LexarQuickBackProgressController: LexarViewController {
                 copyDirectoryIOStream(at: item_from.path, to: desUrl!)
             }
         }
+    }
+    
+    func transferFinish(finishStatus: Bool) {
+        stopTimer()
+        let transferfinish = LexarTransferFinishViewController()
+        transferfinish.finishStatus = finishStatus
+        transferfinish.modalPresentationStyle = .fullScreen
+        self.present(transferfinish, animated: true)
     }
     
     deinit {
@@ -120,6 +141,9 @@ extension LexarQuickBackProgressController {
     
     func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
         do {
+            
+            if cancelTransfer == true {return}
+            
             // 创建目标文件夹
             try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
             
@@ -167,6 +191,9 @@ extension LexarQuickBackProgressController {
         outputStream.open()
 
         while inputStream.hasBytesAvailable {
+            
+            if cancelTransfer == true {return}
+            
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 outputStream.write(buffer, maxLength: bytesRead)
@@ -186,11 +213,19 @@ extension LexarQuickBackProgressController {
 //                    transferredFiles.append(<#T##newElement: String##String#>)
                     transferredFilesCount += 1
                 }
+                if progresss >= 1 {
+                    transferFinish(finishStatus: true)
+                }
            }
         }
 
         inputStream.close()
         outputStream.close()
+    }
+    
+    @objc func cancelTransferFiles() {
+        cancelTransfer = true
+        stopTimer()
     }
     
     func getSpeedWithComplete(complete: Int64) ->String {
