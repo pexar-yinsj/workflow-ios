@@ -154,6 +154,8 @@ extension LexarQuickBackProgressController {
             print("Unable to create input or output stream")
             return
         }
+        
+        var singleFileSize: Int64 = 0
 
         inputStream.open()
         outputStream.open()
@@ -165,7 +167,7 @@ extension LexarQuickBackProgressController {
             } else if bytesRead < 0 {
                 print("Error occurred while reading: \(inputStream.streamError?.localizedDescription ?? "Unknown error")")
             }
-            
+            singleFileSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
