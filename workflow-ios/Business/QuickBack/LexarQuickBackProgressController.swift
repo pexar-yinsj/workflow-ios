@@ -22,7 +22,7 @@ class LexarQuickBackProgressController: LexarViewController {
 //    private var transferredFiles : Array<String> = []
     private var transferredFilesCount: Int = 0
     
-    private var cancelTransfer: Bool = false
+    private var transfer_cancel: Bool = false
     
     private var timer: Timer?
     private var counter: Int = 0
@@ -115,9 +115,7 @@ class LexarQuickBackProgressController: LexarViewController {
         self.present(transferfinish, animated: true)
     }
     
-    deinit {
-        stopTimer()
-    }
+    
 }
 
 extension LexarQuickBackProgressController {
@@ -142,7 +140,7 @@ extension LexarQuickBackProgressController {
     func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
         do {
             
-            if cancelTransfer == true {return}
+            if transfer_cancel == true {return}
             
             // 创建目标文件夹
             try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
@@ -192,7 +190,7 @@ extension LexarQuickBackProgressController {
 
         while inputStream.hasBytesAvailable {
             
-            if cancelTransfer == true {return}
+            if transfer_cancel == true {return}
             
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
@@ -222,10 +220,18 @@ extension LexarQuickBackProgressController {
         inputStream.close()
         outputStream.close()
     }
-    
+    /// 取消传输过程
     @objc func cancelTransferFiles() {
-        cancelTransfer = true
-        stopTimer()
+                
+        LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?", buttons: ["No", "Yes"]) { [self] action, idx in
+            if idx == 1 {
+                self.transfer_cancel = true
+                stopTimer()
+                
+            } else {
+                
+            }
+        }
     }
     
     func getSpeedWithComplete(complete: Int64) ->String {
