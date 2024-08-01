@@ -244,8 +244,8 @@ extension UIView {
         self.layer.shadowColor = kHexColorA("#000000", 0.02).cgColor
         self.layer.shadowOpacity = 1.0
         self.layer.shadowOffset = CGSize(width: 2, height: 2)
-        self.layer.cornerRadius = 4
-        self.layer.shadowRadius = 4
+        self.layer.cornerRadius = 8
+        self.layer.shadowRadius = 8
         self.layer.masksToBounds = false
     }
 }

@@ -59,7 +59,7 @@ enum LexarTabbarProvider {
         home.tabBarItem.setTitleTextAttributes([
             NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_primary_default),
             NSAttributedString.Key.font : getLexarFont(type: .font_body_semibold4)
-        ],for: .highlighted)
+        ],for: .selected)
         
         usr.tabBarItem = UITabBarItem(title: "More", image: UIImage(named: "tabbar_more_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_more_sel")?.withRenderingMode(.alwaysOriginal))
         usr.tabBarItem.setTitleTextAttributes([
@@ -73,7 +73,22 @@ enum LexarTabbarProvider {
         
         tabBarController.viewControllers = [home, usr]
         
+        let view = UIView(frame: CGRectMake(0, -1, kScreenWidth, 1))
+        view.backgroundColor = getLexarColor(type: .color_background1)
+        UITabBar.appearance().addSubview(view)
+        
         return tabBarController
+    }
+    
+    static func createImage(with color: UIColor) -> UIImage? {
+        let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
+        UIGraphicsBeginImageContext(rect.size)
+        let context = UIGraphicsGetCurrentContext()
+        context?.setFillColor(color.cgColor)
+        context?.fill(rect)
+        let image = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        return image
     }
 }
 

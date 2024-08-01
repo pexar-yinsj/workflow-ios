@@ -33,6 +33,14 @@ class LexarViewController: UIViewController {
         titleView.backClosure = {
             self.dismiss(animated: true)
         }
+        
+        let line = UIView()
+        line.backgroundColor = getLexarColor(type: .color_background1)
+        view.addSubview(line)
+        line.snp.makeConstraints { make in
+            make.left.right.bottom.equalTo(0)
+            make.height.equalTo(1)
+        }
     }
     
     @objc func dismissToInitialViewController() {
