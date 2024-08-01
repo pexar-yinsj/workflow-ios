@@ -7,6 +7,20 @@
 
 import UIKit
 
+
+class transferFinishModel : NSObject {
+    var finishStatus: Bool = false
+    var source: String = ""
+    var des: String = ""
+    var folder: String = "/"
+    var finishTime: String = ""
+    
+    var totalSize: String = ""
+    var totalFiles: String = ""
+    var duration: String = ""
+    
+}
+
 class LexarQuickBackProgressController: LexarViewController {
 
     public var item_from: LexarDiskInfo!
@@ -109,9 +123,21 @@ class LexarQuickBackProgressController: LexarViewController {
     
     func transferFinish(finishStatus: Bool) {
         stopTimer()
+        let tfModel = transferFinishModel()
+        tfModel.finishStatus = finishStatus
+        
+        tfModel.source = item_from.name
+        tfModel.des = item_to.name
+        tfModel.folder = "/" + folderName
+        tfModel.finishTime = Date().toString(format: .custom("yyyy/MM/dd, HH:mm:ss")) ?? ""
+        
+        tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
+        tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
+        tfModel.duration = formatSecondsToString(seconds: Int64(counter))
+        
         let transferfinish = LexarTransferFinishViewController()
-        transferfinish.finishStatus = finishStatus
         transferfinish.modalPresentationStyle = .fullScreen
+        transferfinish.tfModel = tfModel
         self.present(transferfinish, animated: true)
     }
     
@@ -227,7 +253,7 @@ extension LexarQuickBackProgressController {
             if idx == 1 {
                 self.transfer_cancel = true
                 stopTimer()
-                
+                transferFinish(finishStatus: false)
             } else {
                 
             }

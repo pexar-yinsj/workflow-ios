@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LexarTransferOverView: UIView {
+class LexarTransferSuccessOverView: UIView {
     
     // --------------------------------------- //
     private lazy var overView_label: UILabel = {
@@ -76,21 +76,28 @@ class LexarTransferOverView: UIView {
         makeConstraints()
     }
     
-    func setContent(finish_status: Bool, totalSize: String? = "", files: String? = "", duration:String? = "", reason:String? = "") {
-        if finish_status == true {
-            initSuccessView()
-            
-            right_size_label.text = totalSize
-            right_files_label.text = files
-            right_duration_label.text = duration
-        } else {
-            initFailView()
-            left_duration_label.text = reason
+    func setContent(totalSize: String? = "", files: String? = "", duration:String? = "") {
+        right_size_label.text = totalSize
+        right_files_label.text = files
+        right_duration_label.text = duration
+    }
+    
+    func initFailView() {
+        
+        self.addSubview(reason_label)
+        
+        reason_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+            make.top.equalTo(overView_label.snp.bottom).offset(8)
+            make.bottom.equalTo(-12)
         }
     }
     
-    func initSuccessView() {
+    func initView() {
+        self.backgroundColor = getLexarColor(type: .color_card0)
         
+        self.addSubview(overView_label)
         self.addSubview(left_size_label)
         self.addSubview(left_files_label)
         self.addSubview(left_duration_label)
@@ -98,7 +105,13 @@ class LexarTransferOverView: UIView {
         self.addSubview(right_size_label)
         self.addSubview(right_files_label)
         self.addSubview(right_duration_label)
-        
+    }
+    
+    func makeConstraints() {
+        overView_label.snp.makeConstraints { make in
+            make.left.top.equalTo(12)
+            make.height.equalTo(20)
+        }
         left_size_label.snp.makeConstraints { make in
             make.left.equalTo(12)
             make.top.equalTo(overView_label.snp.bottom).offset(8)
@@ -128,29 +141,50 @@ class LexarTransferOverView: UIView {
             make.right.equalTo(-12)
             make.centerY.equalTo(left_duration_label.snp.centerY)
         }
-        
     }
     
-    func initFailView() {
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+class LexarTransferErrorOverView: UIView {
+    
+    // --------------------------------------- //
+    private lazy var overView_label: UILabel = {
+        let label = UILabel()
+        label.text = "Overview"
+        label.font = getLexarFont(type: .font_body_semibold2)
+        label.textColor = getLexarColor(type: .color_text0)
+        return label
+    }()
+    
+    private lazy var reason_label: UILabel = {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
+    
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
         
-        self.addSubview(reason_label)
+        initView()
         
-        reason_label.snp.makeConstraints { make in
-            make.left.equalTo(12)
-            make.right.equalTo(-12)
-            make.top.equalTo(overView_label.snp.bottom).offset(8)
-            make.bottom.equalTo(-12)
-        }
+        makeConstraints()
+    }
+    
+    func setContent(reason: String = "") {
+        reason_label.text = reason
     }
     
     func initView() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         
-        for item in self.subviews {
-            item.removeFromSuperview()
-        }
-        
         self.addSubview(overView_label)
+        self.addSubview(reason_label)
         
     }
     
@@ -159,11 +193,15 @@ class LexarTransferOverView: UIView {
             make.left.top.equalTo(12)
             make.height.equalTo(20)
         }
-        
+        reason_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+            make.top.equalTo(overView_label.snp.bottom).offset(8)
+            make.bottom.equalTo(-12)
+        }
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
 }

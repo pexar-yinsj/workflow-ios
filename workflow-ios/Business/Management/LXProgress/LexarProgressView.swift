@@ -50,6 +50,8 @@ class LexarProgressView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        self.layer.cornerRadius = 4
+        self.layer.masksToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background1)
         commonInit()
     }

@@ -9,12 +9,9 @@ import UIKit
 
 class LexarTransferFinishViewController: LexarViewController {
     
-    var finishStatus: Bool = false
-    var source: String = ""
-    var des: String = ""
-    var folder: String = "/"
+    public var tfModel = transferFinishModel()
     
-    var OKButton = UIButton()
+    private var OKButton = UIButton()
     
     private var finishView = LexarTransferFinish()
     
@@ -31,8 +28,8 @@ class LexarTransferFinishViewController: LexarViewController {
         view.addSubview(titleView)
         
         finishView = LexarTransferFinish(frame: CGRectZero)
-        finishView.finish_status = finishStatus
-        finishView.setContent(finishTime: "2024/7/31", source: "---", des: "===", folder: "/2024/7/31")
+        finishView.finish_status = tfModel.finishStatus
+        finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
         view.addSubview(finishView)
         finishView.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -40,32 +37,43 @@ class LexarTransferFinishViewController: LexarViewController {
             make.top.equalTo(titleView.snp.bottom).offset(32)
         }
         
-        let overView = LexarTransferOverView()
-        overView.setContent(finish_status: true, totalSize: "100G", files: "2,346", duration: "8 min 4 sec", reason: "Integrity issues detected in 100 files, please verify the files and try again.")
-        view.addSubview(overView)
-        overView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(finishView.snp.bottom)
+        if tfModel.finishStatus == true {
+            let overView = LexarTransferSuccessOverView()
+            overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, duration: tfModel.duration)
+            view.addSubview(overView)
+            overView.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.top.equalTo(finishView.snp.bottom)
+            }
+        } else {
+            let overView = LexarTransferErrorOverView()
+            overView.setContent(reason: String(format: "Integrity issues detected in %d files, please verify the files and try again.",tfModel.totalFiles))
+            view.addSubview(overView)
+            overView.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.top.equalTo(finishView.snp.bottom)
+            }
         }
         
-        OKButton = getLexarSecondaryButton(title: "OK", sizeType: .s_large)
-        OKButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
-        OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
-        view.addSubview(OKButton)
-        OKButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
-        }
-        
-        
+        buttonsView()
         
     }
     
     func buttonsView() {
-        if finishStatus == true {
+        if tfModel.finishStatus == true {
+            OKButton = getLexarPriaryButton(title: "OK", sizeType: .s_large)
+            OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
+            OKButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+            view.addSubview(OKButton)
+            OKButton.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.bottom.equalTo(-34)
+                make.height.equalTo(52)
+            }
+            
             let viewFilesButton = UIButton(frame: CGRectZero)
             viewFilesButton.setTitle("View Transferred Files", for: .normal)
             viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
@@ -79,6 +87,17 @@ class LexarTransferFinishViewController: LexarViewController {
                 make.height.equalTo(52)
             }
         } else {
+            OKButton = getLexarSecondaryButton(title: "OK", sizeType: .s_large)
+            OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
+            OKButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+            view.addSubview(OKButton)
+            OKButton.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.bottom.equalTo(-34)
+                make.height.equalTo(52)
+            }
+            
             let retryButton = getLexarPriaryButton(title: "Retry", sizeType: .s_large)
             retryButton.addTarget(self, action: #selector(retryAction), for: .touchUpInside)
             view.addSubview(retryButton)

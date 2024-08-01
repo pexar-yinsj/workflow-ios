@@ -186,6 +186,12 @@ public func formatSecondsToString(seconds: Int64) -> String {
         }
     }
 }
+/// Int 类型的数字转换为带逗号的字符串 - 12345 -> 12,345
+public func formatNumberWithComma(_ number: Int64) -> String {
+    let numberFormatter = NumberFormatter()
+    numberFormatter.numberStyle = .decimal
+    return numberFormatter.string(from: NSNumber(value: number)) ?? ""
+}
 
 /**
  字符串是否为空
