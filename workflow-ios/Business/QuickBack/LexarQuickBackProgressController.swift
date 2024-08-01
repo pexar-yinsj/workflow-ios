@@ -7,6 +7,12 @@
 
 import UIKit
 
+enum errorType {
+    case error_cancel       // 用户取消传输过程
+    case error_folder_exist // 文件夹已存在
+    case error_no_space     // 没有足够空间
+    case error_less_space   // 剩余空间较小（目前低于10%即提醒）
+}
 
 class transferFinishModel : NSObject {
     var finishStatus: Bool = false
@@ -169,7 +175,18 @@ extension LexarQuickBackProgressController {
             if transfer_cancel == true {return}
             
             // 创建目标文件夹
-            try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
+//            try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: destinationURL.path) {
+                do {
+                    try fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    print("创建目录时出错: \(error)")
+                }
+            } else {
+                print("目录已存在: \(destinationURL.path)")
+                alertActions(ert: .error_folder_exist)
+            }
             
             // 获取源文件夹中的所有内容
             let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []/*[.skipsHiddenFiles]*/)
@@ -248,15 +265,42 @@ extension LexarQuickBackProgressController {
     }
     /// 取消传输过程
     @objc func cancelTransferFiles() {
-                
-        LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?", buttons: ["No", "Yes"]) { [self] action, idx in
-            if idx == 1 {
-                self.transfer_cancel = true
-                stopTimer()
-                transferFinish(finishStatus: false)
-            } else {
-                
+        alertActions(ert: .error_cancel)
+    }
+    
+    func alertActions(ert: errorType) {
+        switch ert {
+        case .error_cancel:
+            LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?", 
+                                       buttons: ["No", "Yes"]) { [self] action, idx in
+                if idx == 1 {
+                    self.transfer_cancel = true
+                    stopTimer()
+                    transferFinish(finishStatus: false)
+                }
             }
+            break
+        case .error_folder_exist:
+            let msg = String(format: "Folder %@ already exists. Do you want to continue the backup?", folderName)
+            LexarAlertController.alert("", message: msg,
+                                       buttons: ["No", "Yes"]) { action, idx in
+                if idx == 1 {
+                    
+                }
+            }
+            break
+        case .error_no_space:
+            LexarAlertController.alert("", message: "The backup destination does not have enough space to fit the backup.",
+                                       buttons: ["Yes"]) { action, idx in
+            }
+            break
+        case .error_less_space:
+            let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
+            LexarAlertController.alert("", message: msg,
+                                       buttons: ["No", "Yes"]) { action, idx in
+            }
+            break
+        
         }
     }
     
