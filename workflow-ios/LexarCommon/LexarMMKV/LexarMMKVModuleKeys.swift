@@ -18,24 +18,31 @@ public struct Module_FilesManager_keys {
 }
 
 // UserCenter Module & Keys
-struct Module_UserCenter_keys {
-    let module_id = "Module_UserCenter"
+public struct Module_UserCenter_keys {
+    static let module_id = "Module_UserCenter"
     
-    let userModelInfo = "userModelInfo"
+    static let userModelInfo = "userModelInfo"
     
     
 }
 
 // LoginStatus Module & Keys
-struct Module_LoginStatus_keys {
-    let module_id = "Module_LoginStatus"
+public struct Module_LoginStatus_keys {
+    static let module_id = "Module_LoginStatus"
     
-    let loginStatus = "loginSuccess"
+    static let loginStatus = "loginSuccess"
 }
 
 // AppStatus Module & Keys
-struct Module_AppStatus_keys {
-    let module_id = "Module_AppStatus"
+public struct Module_AppStatus_keys {
+    static let module_id = "Module_AppStatus"
     
-    let appVersion = "appVersion"
+    static let appVersion = "appVersion"
+}
+
+// useTerm & pricacy
+public struct Module_private_keys {
+    static let module_id = "Module_private"
+    
+    static let acceptStatus = "acceptStatus"
 }

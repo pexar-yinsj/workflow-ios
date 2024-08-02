@@ -18,12 +18,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
+        MMKV.initialize()
 
         window = UIWindow(windowScene: windowScene)
         
-        window?.rootViewController = LexarTabbarProvider.systemStyle()
+        selectRootViewController()
         
         window?.makeKeyAndVisible()
+    }
+    
+    func selectRootViewController() {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let accept = mmkv.bool(forKey: Module_private_keys.acceptStatus)
+        if accept == true {
+            window?.rootViewController = LexarTabbarProvider.systemStyle()
+        } else {
+            let vc = LexarPrivacyViewController()
+            vc.acceptClosure = { [self] in
+                window?.rootViewController = LexarTabbarProvider.systemStyle()
+            }
+            window?.rootViewController = vc
+        }
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

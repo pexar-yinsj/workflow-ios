@@ -17,6 +17,31 @@ class LexarMMKVManager: NSObject {
     func mmkvInit(mmkvID: String = "default", cryptKey: Data? = nil, mode: MMKVMode = .singleProcess) {
         mmkv = MMKV.custom(mmkvID: mmkvID, cryptKey: cryptKey, mode: mode)
     }
+    
+    func MMKV_Module_Files() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_FilesManager_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
+    
+    func MMKV_Module_UserCenter() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_UserCenter_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
+    
+    func MMKV_Module_LoginStatus() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_LoginStatus_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
+    
+    func MMKV_Module_AppStatus() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_AppStatus_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
+    
+    func MMKV_Module_private() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_private_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
 
     func clear() {
         let manager = FileManager.default

@@ -9,6 +9,8 @@ import UIKit
 import AttributedString
 
 class LexarPrivacyViewController: LexarViewController {
+    
+    var acceptClosure: (() -> Void)?
 
     private let textView = UITextView()
     private var terms = ""
@@ -126,7 +128,12 @@ class LexarPrivacyViewController: LexarViewController {
     }
     
     @objc func allowAction() {
-        
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        mmkv.set(true, forKey: Module_private_keys.acceptStatus)
+        acceptClosure?()
+        if let accept = acceptClosure {
+            accept()
+        }
     }
     
     @objc func exitAction() {
