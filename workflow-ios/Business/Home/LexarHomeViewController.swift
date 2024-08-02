@@ -31,7 +31,7 @@ class LexarHomeViewController: LexarViewController {
             make.bottom.equalTo(0)
         }
         
-        let img_lexar = UIImageView(image: UIImage(named: "lexar_lexar"))
+        let img_lexar = UIImageView(image: UIImage(named: "lexar_home"))
         view.addSubview(img_lexar)
         img_lexar.snp.makeConstraints { make in
             make.left.equalTo(25)

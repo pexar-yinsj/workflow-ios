@@ -19,6 +19,7 @@
 		123614862C5A2FC0001216B4 /* LexarTransferFinish.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614852C5A2FC0001216B4 /* LexarTransferFinish.swift */; };
 		123614882C5A631A001216B4 /* LexarTransferOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614872C5A631A001216B4 /* LexarTransferOverView.swift */; };
 		1236148A2C5B9523001216B4 /* LexarQuickOffloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614892C5B9523001216B4 /* LexarQuickOffloadView.swift */; };
+		1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */; };
 		125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F12C523BE5009B2351 /* LexarTableCell.swift */; };
 		125AA2F62C533CF5009B2351 /* LexarTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */; };
 		125AA2F82C533D42009B2351 /* LexarTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F72C533D42009B2351 /* LexarTabBar.swift */; };
@@ -122,6 +123,7 @@
 		123614852C5A2FC0001216B4 /* LexarTransferFinish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTransferFinish.swift; sourceTree = "<group>"; };
 		123614872C5A631A001216B4 /* LexarTransferOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTransferOverView.swift; sourceTree = "<group>"; };
 		123614892C5B9523001216B4 /* LexarQuickOffloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarQuickOffloadView.swift; sourceTree = "<group>"; };
+		1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarPrivacyViewController.swift; sourceTree = "<group>"; };
 		125AA2F12C523BE5009B2351 /* LexarTableCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTableCell.swift; sourceTree = "<group>"; };
 		125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBarController.swift; sourceTree = "<group>"; };
 		125AA2F72C533D42009B2351 /* LexarTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBar.swift; sourceTree = "<group>"; };
@@ -210,6 +212,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1236148B2C5BB1DA001216B4 /* View */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		1236148C2C5BB1DA001216B4 /* Privacy */ = {
+			isa = PBXGroup;
+			children = (
+				1236148B2C5BB1DA001216B4 /* View */,
+				1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */,
+			);
+			path = Privacy;
+			sourceTree = "<group>";
+		};
 		125AA2F02C523BA5009B2351 /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -506,6 +524,7 @@
 		12DC8DEE2C0DB6E700330F35 /* Business */ = {
 			isa = PBXGroup;
 			children = (
+				1236148C2C5BB1DA001216B4 /* Privacy */,
 				12D0EB542C2BB46100E6E84A /* QuickBack */,
 				12D4AB2E2C22B00000D0A5CA /* Management */,
 				125E1CBF2C2A5C30008AEC09 /* LoginAndReg */,
@@ -651,6 +670,7 @@
 				1236148A2C5B9523001216B4 /* LexarQuickOffloadView.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */,
 				12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */,
+				1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */,
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
 				12D0EB5F2C2BF33200E6E84A /* LexarDiskInfoCell.swift in Sources */,
 				125AA2F82C533D42009B2351 /* LexarTabBar.swift in Sources */,

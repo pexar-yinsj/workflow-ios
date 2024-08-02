@@ -40,6 +40,7 @@ enum LexarColorType {
     case color_warning_active
     case color_warning_disabled
     
+    case color_link_default
     case color_link_hover
     case color_link_active
     case color_link_visited
@@ -116,6 +117,9 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         break
     case .color_warning_disabled:
         color = kHexColor("#F5B38D")
+        break
+    case .color_link_default:
+        color = kHexColor("#076EF1")
         break
     case .color_link_hover:
         color = kHexColor("#0664DB")

@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "lexar_lexar.png",
+      "filename" : "lexar_privacy.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "lexar_lexar@2x.png",
+      "filename" : "lexar_privacy@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "lexar_lexar@3x.png",
+      "filename" : "lexar_privacy@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

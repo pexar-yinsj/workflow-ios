@@ -11,7 +11,7 @@ target 'workflow-ios' do
 #  pod 'JTAppleCalendar'
   
 #  pod 'FileBrowser'
-  pod 'YYModel'
+  pod 'AttributedString'
   
 end
 
