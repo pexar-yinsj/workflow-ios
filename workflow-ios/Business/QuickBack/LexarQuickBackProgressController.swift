@@ -266,6 +266,17 @@ extension LexarQuickBackProgressController {
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
                 if singleFileSize == fileSize {
                     transferredFilesCount += 1
+                    // 校验正确与否
+                    DispatchQueue.global(qos: .background).async {
+                        if self.item_from.path.startAccessingSecurityScopedResource() &&
+                            self.item_to.path.startAccessingSecurityScopedResource() {
+                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
+                            print(message: "==========\(same)")
+                        }
+                        DispatchQueue.main.async {
+                            
+                        }
+                    }
                 }
                 if progresss >= 1 {
                     transferFinish(finishStatus: true, error: .error_none)

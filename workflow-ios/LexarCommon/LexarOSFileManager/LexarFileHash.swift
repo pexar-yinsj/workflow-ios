@@ -14,6 +14,13 @@ struct readLength {
 
 
 class LexarFileHash: NSObject {
+    
+    public func filesCheck(source: URL, des: URL) -> Bool {
+        var same = false
+        same = FileHashValue(fileUrl: source) == FileHashValue(fileUrl: des)
+        return same
+    }
+    
     /*
      let fileURL = URL(fileURLWithPath: "/path/to/your/file")
      if let sha256 = FileHashValue(fileURL: fileURL) {
