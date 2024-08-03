@@ -138,7 +138,12 @@ class LexarTransferFinishViewController: LexarViewController {
     }
     
     @objc func filesAction() {
-        
+        let info_key = Module_FilesManager_keys.selectDisks_DES_URL
+        if let url = UserDefaults.standard.url(forKey: info_key) {
+            if url.startAccessingSecurityScopedResource() {
+                
+            }
+        }
     }
     
     @objc func retryAction() {

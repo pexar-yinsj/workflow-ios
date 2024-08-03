@@ -134,6 +134,7 @@ class LexarActionSheetViewController: UIViewController {
                 if item_from.path.startAccessingSecurityScopedResource() &&
                     item_to.path.startAccessingSecurityScopedResource() {
                     try fileManager.createDirectory(at: desUrl!, withIntermediateDirectories: true, attributes: nil)
+                    checkDiskSize(name: name)
                 }
             } catch {
                 print("创建目录时出错: \(error)")
