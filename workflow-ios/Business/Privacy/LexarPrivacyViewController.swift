@@ -119,7 +119,6 @@ class LexarPrivacyViewController: LexarViewController {
     func clicked(_ result: ASAttributedString.Action.Result) {
         switch result.content {
         case .string(let value):
-            print("点击了文本: \n\(value) \nrange: \(result.range)")
             let web = LexarWebViewController()
             if kAppCurrentLanguage.contains("zh") {
                 if value.string == terms {

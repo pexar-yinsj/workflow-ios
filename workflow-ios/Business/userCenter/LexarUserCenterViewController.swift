@@ -39,12 +39,17 @@ class LexarUserCenterViewController: LexarViewController {
     
     func setItemData() {
         let item = itemInfo()
-        item.title = "Terms of Use"
-        item.link = "https://americas.lexar.com/"
-        
         let item2 = itemInfo()
+        item.title = "Terms of Use"
         item2.title = "Privacy Policy"
-        item2.link = "https://americas.lexar.com/support/warranty/"
+        
+        if kAppCurrentLanguage.contains("zh") {
+            item.link  = getLexarPrivacy(type: .userTerm_domestic)
+            item2.link = getLexarPrivacy(type: .privacy_domestic)
+        } else {
+            item.link = getLexarPrivacy(type: .userTerm_international)
+            item2.link = getLexarPrivacy(type: .privacy_international)
+        }
         
         items.append(item)
         items.append(item2)
@@ -90,7 +95,10 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let iteminf = items[indexPath.row]
-        print(message: iteminf.link)
+        let web = LexarWebViewController()
+        web.urlString = iteminf.link
+        web.modalPresentationStyle = .fullScreen
+        self.present(web, animated: true)
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
