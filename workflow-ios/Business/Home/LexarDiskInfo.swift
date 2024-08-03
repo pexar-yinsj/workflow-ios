@@ -27,8 +27,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     public var name: String = ""                        // name
     public var path: URL = URL(filePath: "")            // url
     public var format: String = ""                      // 磁盘格式
-    private var total: Int64 = 0
-    private var available: Int64 = 0
+    public var total: Int64 = 0
+    public var available: Int64 = 0
     public var isSourceUrl: Bool = false
     
         

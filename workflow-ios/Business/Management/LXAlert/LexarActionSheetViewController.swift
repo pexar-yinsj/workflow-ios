@@ -139,17 +139,38 @@ class LexarActionSheetViewController: UIViewController {
             // 目录已存在
             let msg = String(format: "Folder %@ already exists. Do you want to continue the backup?", folderName)
             LexarAlertController.alert("", message: msg,
-                                       buttons: ["No", "Yes"]) { action, idx in
+                                       buttons: ["No", "Yes"]) { [self] action, idx in
                 if idx == 1 {
-                    let quickStatus = LexarQuickBackProgressController()
-                    quickStatus.modalPresentationStyle = .fullScreen
-                    quickStatus.item_from = self.item_from
-                    quickStatus.item_to = self.item_to
-                    quickStatus.folderName = name
-                    self.present(quickStatus, animated: true)
+                    checkDiskSize(name: name)
                 }
             }
         }
+    }
+    
+    func checkDiskSize(name: String) {
+        let item_fsize = folderSize(at: item_from.path)
+        let item_tsize = item_to.available
+        if item_tsize < item_fsize {
+            LexarAlertController.alert("", message: "The backup destination does not have enough space to fit the backup.", buttons: ["OK"]) { action, index in
+                
+            }
+        } else {
+            if Double((item_tsize - item_fsize) / item_fsize) < 0.1 {
+                let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
+                LexarAlertController.alert("", message: msg, buttons: ["No", "Yes"]) { action, index in
+                    if index == 1 {
+                        let quickStatus = LexarQuickBackProgressController()
+                        quickStatus.modalPresentationStyle = .fullScreen
+                        quickStatus.item_from = self.item_from
+                        quickStatus.item_to = self.item_to
+                        quickStatus.folderName = name
+                        self.present(quickStatus, animated: true)
+                    }
+                }
+            }
+        }
+        
+        
     }
     
     func calendarPicker() {

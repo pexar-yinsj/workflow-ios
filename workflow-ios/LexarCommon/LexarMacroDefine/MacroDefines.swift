@@ -131,6 +131,22 @@ let kUI_IPHONEPLUS = (kUI_IPHONE && kSCREEN_MAX_LENGTH == 736.0)
 let kUI_IPHONEX = (kUI_IPHONE && kSCREEN_MAX_LENGTH > 780.0)
 
 
+public func folderSize(at url: URL) -> Int64 {
+    var totalSize: Int64 = 0
+    
+    do {
+        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)
+        while let fileURL = fileEnumerator?.nextObject() as? URL {
+            let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            totalSize += Int64(size)
+        }
+    } catch {
+        print("Error while trying to get folder size: \(error)")
+    }
+    
+    return totalSize
+}
+
 public func formatFileSize(bytes: String) -> String {
     var result = ""
     if let bytes = Int64(bytes) {

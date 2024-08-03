@@ -321,22 +321,6 @@ extension LexarQuickBackProgressController {
         return ""
     }
     
-    func folderSize(at url: URL) -> Int64 {
-        var totalSize: Int64 = 0
-        
-        do {
-            let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)
-            while let fileURL = fileEnumerator?.nextObject() as? URL {
-                let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-                totalSize += Int64(size)
-            }
-        } catch {
-            print("Error while trying to get folder size: \(error)")
-        }
-        
-        return totalSize
-    }
-    
     func determineBufferSize(forFileSize fileSize: Int64) -> Int {
         switch fileSize {
         case 0..<1024:
