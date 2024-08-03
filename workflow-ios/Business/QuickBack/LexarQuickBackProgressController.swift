@@ -26,6 +26,7 @@ class transferFinishModel : NSObject {
     var totalFiles: String = ""
     var duration: String = ""
     
+    var finish_error_reason : overViewErrorType?
 }
 
 class LexarQuickBackProgressController: LexarViewController {
@@ -128,7 +129,7 @@ class LexarQuickBackProgressController: LexarViewController {
         }
     }
     
-    func transferFinish(finishStatus: Bool) {
+    func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
         stopTimer()
         let tfModel = transferFinishModel()
         tfModel.finishStatus = finishStatus
@@ -141,6 +142,8 @@ class LexarQuickBackProgressController: LexarViewController {
         tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
         tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
         tfModel.duration = formatSecondsToString(seconds: Int64(counter))
+        
+        tfModel.finish_error_reason = error
         
         let transferfinish = LexarTransferFinishViewController()
         transferfinish.modalPresentationStyle = .fullScreen
@@ -243,7 +246,14 @@ extension LexarQuickBackProgressController {
             if bytesRead > 0 {
                 outputStream.write(buffer, maxLength: bytesRead)
             } else if bytesRead < 0 {
-                print("Error occurred while reading: \(inputStream.streamError?.localizedDescription ?? "Unknown error")")
+                if let error = inputStream.streamError as NSError? {
+                    print(message: error.localizedDescription)
+                    if error.code == 6 {// disk 断开连接
+                        transferFinish(finishStatus: false, error: .error_connection)
+                    } else {
+                        transferFinish(finishStatus: false, error: .error_read)
+                    }
+                }
             }
             singleFileSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
@@ -258,7 +268,7 @@ extension LexarQuickBackProgressController {
                     transferredFilesCount += 1
                 }
                 if progresss >= 1 {
-                    transferFinish(finishStatus: true)
+                    transferFinish(finishStatus: true, error: .error_none)
                 }
            }
         }
@@ -279,7 +289,7 @@ extension LexarQuickBackProgressController {
                 if idx == 1 {
                     self.transfer_cancel = true
                     stopTimer()
-                    transferFinish(finishStatus: false)
+                    transferFinish(finishStatus: false, error: .error_finish_part)
                 }
             }
             break

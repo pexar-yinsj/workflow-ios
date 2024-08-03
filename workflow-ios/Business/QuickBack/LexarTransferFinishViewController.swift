@@ -7,6 +7,14 @@
 
 import UIKit
 
+enum overViewErrorType {
+    case error_none
+    case error_finish_part
+    case error_connection
+    case error_read
+    case error_data_integrity
+}
+
 class LexarTransferFinishViewController: LexarViewController {
     
     public var tfModel = transferFinishModel()
@@ -47,8 +55,27 @@ class LexarTransferFinishViewController: LexarViewController {
                 make.top.equalTo(finishView.snp.bottom)
             }
         } else {
+            var msg = ""
+            switch tfModel.finish_error_reason {
+            case .error_finish_part:
+                msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.totalFiles)
+                break
+            case .error_connection:
+                msg = "Connection failed. Please check the Workflow Go connection cable and ensure the power bank is charged"
+                break
+            case .error_read:
+                msg = "Unable to read the source data. Please check the source files for any issues and try again."
+                break
+            case .error_data_integrity:
+                msg = "Checksum error on the source data. Please ensure the integrity of the source data and try the backup again."
+                break
+                
+            default:
+                break
+            }
+            
             let overView = LexarTransferErrorOverView()
-            overView.setContent(reason: String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.totalFiles))
+            overView.setContent(reason: msg)
             view.addSubview(overView)
             overView.snp.makeConstraints { make in
                 make.left.equalTo(24)
@@ -115,7 +142,14 @@ class LexarTransferFinishViewController: LexarViewController {
     }
     
     @objc func retryAction() {
-        self.dismiss(animated: true)
+        var targetViewController: UIViewController? = self
+        while let presentingVC = targetViewController?.presentingViewController {
+            if presentingVC is LexarQuickBackController {
+                presentingVC.dismiss(animated: true, completion: nil)
+                return
+            }
+            targetViewController = presentingVC
+        }
     }
     
     @objc func OKAction() {
