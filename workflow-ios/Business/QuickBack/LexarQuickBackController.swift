@@ -197,6 +197,10 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         if isSRC_URL == true {
             changeBackupButtonStatus(source: true, des: destination_setted)
+            // 再次fix 文件夹大小
+            if info.path.startAccessingSecurityScopedResource() {
+                info.total = folderSize(at: info.path)
+            }
             replaceItem(in: &infoItems, at: 0, with: info)
         } else {
             changeBackupButtonStatus(source: source_setted, des: true)
