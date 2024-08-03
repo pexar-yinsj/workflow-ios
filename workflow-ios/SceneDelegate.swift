@@ -30,15 +30,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func selectRootViewController() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
         let accept = mmkv.bool(forKey: Module_private_keys.acceptStatus)
-        if accept == true {
-            window?.rootViewController = LexarTabbarProvider.systemStyle()
-        } else {
+//        if accept == true {
+//            window?.rootViewController = LexarTabbarProvider.systemStyle()
+//        } else {
             let vc = LexarPrivacyViewController()
             vc.acceptClosure = { [self] in
                 window?.rootViewController = LexarTabbarProvider.systemStyle()
             }
             window?.rootViewController = vc
-        }
+//        }
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

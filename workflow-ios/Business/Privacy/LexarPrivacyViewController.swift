@@ -80,7 +80,6 @@ class LexarPrivacyViewController: LexarViewController {
             make.top.equalTo(text_label0.snp.bottom).offset(12)
         }
         
-        let attributedString = NSMutableAttributedString(string: fullText)
         let parts0 = fullText.components(separatedBy: terms)
         let p_1 = parts0.first
         let partsleft = parts0.last
@@ -121,6 +120,22 @@ class LexarPrivacyViewController: LexarViewController {
         switch result.content {
         case .string(let value):
             print("点击了文本: \n\(value) \nrange: \(result.range)")
+            let web = LexarWebViewController()
+            if kAppCurrentLanguage.contains("zh") {
+                if value.string == terms {
+                    web.urlString = getLexarPrivacy(type: .userTerm_domestic)
+                } else if value.string == privacy {
+                    web.urlString = getLexarPrivacy(type: .privacy_domestic)
+                }
+            } else {
+                if value.string == terms {
+                    web.urlString = getLexarPrivacy(type: .userTerm_international)
+                } else if value.string == privacy {
+                    web.urlString = getLexarPrivacy(type: .privacy_international)
+                }
+            }
+            web.modalPresentationStyle = .fullScreen
+            self.present(web, animated: true)
             
         case .attachment(let value):
             print("点击了附件: \n\(value) \nrange: \(result.range)")

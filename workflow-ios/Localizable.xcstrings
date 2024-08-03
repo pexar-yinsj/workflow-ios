@@ -1,0 +1,90 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%.f days ago" : {
+      "comment" : "Date format"
+    },
+    "%.f hours ago" : {
+      "comment" : "Date format"
+    },
+    "%.f minutes ago" : {
+      "comment" : "Date format"
+    },
+    "%.f months ago" : {
+      "comment" : "Date format"
+    },
+    "%.f seconds ago" : {
+      "comment" : "Date format"
+    },
+    "%.f weeks ago" : {
+      "comment" : "Date format"
+    },
+    "%.f years ago" : {
+      "comment" : "Date format"
+    },
+    "1 minute ago" : {
+      "comment" : "Date format"
+    },
+    "in %.f days" : {
+      "comment" : "Date format"
+    },
+    "in %.f hours" : {
+      "comment" : "Date format"
+    },
+    "in %.f minutes" : {
+      "comment" : "Date format"
+    },
+    "in %.f months" : {
+      "comment" : "Date format"
+    },
+    "in %.f seconds" : {
+      "comment" : "Date format"
+    },
+    "in %.f weeks" : {
+      "comment" : "Date format"
+    },
+    "in %.f years" : {
+      "comment" : "Date format"
+    },
+    "in 1 minute" : {
+      "comment" : "Date format"
+    },
+    "in a few seconds" : {
+      "comment" : "Date format"
+    },
+    "just now" : {
+      "comment" : "Date format"
+    },
+    "last hour" : {
+      "comment" : "Date format"
+    },
+    "last month" : {
+      "comment" : "Date format"
+    },
+    "last week" : {
+      "comment" : "Date format"
+    },
+    "last year" : {
+      "comment" : "Date format"
+    },
+    "next hour" : {
+      "comment" : "Date format"
+    },
+    "next month" : {
+      "comment" : "Date format"
+    },
+    "next week" : {
+      "comment" : "Date format"
+    },
+    "next year" : {
+      "comment" : "Date format"
+    },
+    "tomorrow" : {
+      "comment" : "Date format"
+    },
+    "yesterday" : {
+      "comment" : "Date format"
+    }
+  },
+  "version" : "1.0"
+}

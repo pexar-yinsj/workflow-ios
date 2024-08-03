@@ -9,7 +9,7 @@ import Foundation
 
 let host = "https://account-test.lexar.com"
 
-enum editionType {
+public enum editionType {
     case userTerm_domestic
     case userTerm_international
     case privacy_domestic

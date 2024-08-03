@@ -8,7 +8,14 @@
 import UIKit
 
 class LexarViewController: UIViewController {
-    public var titleView = LexarMiniTitleView()
+    
+    lazy var titleView: LexarMiniTitleView = {
+        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
+        titleView.leftBarType = .l_back
+        titleView.rightBarType = .r_exit
+        titleView.font = getLexarFont(type: .font_heading4)
+        return titleView
+    }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -16,10 +23,7 @@ class LexarViewController: UIViewController {
         // Do any additional setup after loading the view.
         view.backgroundColor = getLexarColor(type: .color_background0)
         
-        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
-        titleView.leftBarType = .l_back
-        titleView.rightBarType = .r_exit
-        titleView.font = getLexarFont(type: .font_heading4)
+        
         view.addSubview(titleView)
         titleView.dismissClosure = { [self] in
             dismissToInitialViewController()

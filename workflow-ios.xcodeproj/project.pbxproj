@@ -22,6 +22,7 @@
 		1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */; };
 		123614902C5CC47F001216B4 /* LexarWebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236148F2C5CC47F001216B4 /* LexarWebViewController.swift */; };
 		123614922C5CC5A7001216B4 /* LexarLinksManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614912C5CC5A7001216B4 /* LexarLinksManager.swift */; };
+		123614942C5CE6C9001216B4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 123614932C5CE6C9001216B4 /* Localizable.xcstrings */; };
 		125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F12C523BE5009B2351 /* LexarTableCell.swift */; };
 		125AA2F62C533CF5009B2351 /* LexarTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */; };
 		125AA2F82C533D42009B2351 /* LexarTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA2F72C533D42009B2351 /* LexarTabBar.swift */; };
@@ -128,6 +129,7 @@
 		1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarPrivacyViewController.swift; sourceTree = "<group>"; };
 		1236148F2C5CC47F001216B4 /* LexarWebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarWebViewController.swift; sourceTree = "<group>"; };
 		123614912C5CC5A7001216B4 /* LexarLinksManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarLinksManager.swift; sourceTree = "<group>"; };
+		123614932C5CE6C9001216B4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		125AA2F12C523BE5009B2351 /* LexarTableCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTableCell.swift; sourceTree = "<group>"; };
 		125AA2F52C533CF5009B2351 /* LexarTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBarController.swift; sourceTree = "<group>"; };
 		125AA2F72C533D42009B2351 /* LexarTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTabBar.swift; sourceTree = "<group>"; };
@@ -459,6 +461,7 @@
 				12DC8DBA2C0D97D600330F35 /* Main.storyboard */,
 				12DC8DBD2C0D97D600330F35 /* Assets.xcassets */,
 				12DC8DBF2C0D97D600330F35 /* LaunchScreen.storyboard */,
+				123614932C5CE6C9001216B4 /* Localizable.xcstrings */,
 				12DC8DC22C0D97D600330F35 /* Info.plist */,
 			);
 			path = "workflow-ios";
@@ -597,6 +600,7 @@
 				en,
 				Base,
 				"zh-Hans",
+				"zh-HK",
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
 			productRefGroup = 12DC8DB22C0D97D600330F35 /* Products */;
@@ -615,6 +619,7 @@
 			files = (
 				12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */,
 				12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */,
+				123614942C5CE6C9001216B4 /* Localizable.xcstrings in Resources */,
 				12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */,
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
 				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,

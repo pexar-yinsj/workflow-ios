@@ -46,7 +46,7 @@ class LexarMiniTitleView: UIView {
     var settingClosure: (() -> Void)?
     var backClosure: (() -> Void)?
     
-    private lazy var titleLabel: UILabel = {
+    lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 1
         label.textAlignment = .left
