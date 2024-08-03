@@ -152,7 +152,10 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func checkDiskSize(name: String) {
-        let item_fsize = item_from.total - item_from.available
+        var item_fsize: Int64 = 0
+        if item_from.path.startAccessingSecurityScopedResource() {
+            item_fsize = folderSize(at: item_from.path)
+        }
         let item_tsize = item_to.available
         if item_tsize < item_fsize {
             LexarAlertController.alert("", message: "The backup destination does not have enough space to fit the backup.", buttons: ["OK"]) { action, index in
