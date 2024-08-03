@@ -201,7 +201,10 @@ extension LexarQuickBackProgressController {
                     copyDirectoryIOStream(at: item, to: destinationItemURL)
                 } else {
                     // 如果是文件，使用流进行复制
-                    copyFile(at: item, to: destinationItemURL)
+//                    copyFile(at: item, to: destinationItemURL)
+                    autoreleasepool {
+                        copyFile(at: item, to: destinationItemURL)
+                    }
                 }
             }
         } catch {
@@ -251,7 +254,6 @@ extension LexarQuickBackProgressController {
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
                 if singleFileSize == fileSize {
-//                    transferredFiles.append(<#T##newElement: String##String#>)
                     transferredFilesCount += 1
                 }
                 if progresss >= 1 {

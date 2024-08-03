@@ -48,7 +48,7 @@ class LexarTransferFinishViewController: LexarViewController {
             }
         } else {
             let overView = LexarTransferErrorOverView()
-            overView.setContent(reason: String(format: "Integrity issues detected in %d files, please verify the files and try again.",tfModel.totalFiles))
+            overView.setContent(reason: String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.totalFiles))
             view.addSubview(overView)
             overView.snp.makeConstraints { make in
                 make.left.equalTo(24)
