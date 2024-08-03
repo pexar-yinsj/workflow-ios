@@ -7,11 +7,12 @@
 
 import UIKit
 
-enum errorType {
+public enum errorType {
     case error_cancel       // 用户取消传输过程
     case error_folder_exist // 文件夹已存在
     case error_no_space     // 没有足够空间
     case error_less_space   // 剩余空间较小（目前低于10%即提醒）
+    case error_invalid_char // 非法字符输入
 }
 
 class transferFinishModel : NSObject {
@@ -185,7 +186,7 @@ extension LexarQuickBackProgressController {
                 }
             } else {
                 print("目录已存在: \(destinationURL.path)")
-                alertActions(ert: .error_folder_exist)
+//                alertActions(ert: .error_folder_exist)
             }
             
             // 获取源文件夹中的所有内容
@@ -270,10 +271,10 @@ extension LexarQuickBackProgressController {
         alertActions(ert: .error_cancel)
     }
     
-    func alertActions(ert: errorType) {
+    public func alertActions(ert: errorType) {
         switch ert {
         case .error_cancel:
-            LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?", 
+            LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?",
                                        buttons: ["No", "Yes"]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
@@ -303,6 +304,9 @@ extension LexarQuickBackProgressController {
             }
             break
         
+        case .error_invalid_char:
+            
+            break
         }
     }
     

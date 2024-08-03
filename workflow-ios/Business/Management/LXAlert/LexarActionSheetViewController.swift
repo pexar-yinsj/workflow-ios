@@ -116,22 +116,41 @@ class LexarActionSheetViewController: UIViewController {
         setNameView.nextClosure = { [self] (name) in
             let nameValid = checkName(name: name)
             if nameValid {
-                let quickStatus = LexarQuickBackProgressController()
-                quickStatus.modalPresentationStyle = .fullScreen
-                quickStatus.item_from = item_from
-                quickStatus.item_to = item_to
-                quickStatus.folderName = name
-                self.present(quickStatus, animated: true)
+                checkFolder(name: name)
             } else {
-                
-//                let alert = LexarAlertController.alert(<#T##title: String##String#>, message: <#T##String#>, buttons: <#T##[String]#>, tapBlock: <#T##((UIAlertAction, Int) -> Void)?##((UIAlertAction, Int) -> Void)?##(UIAlertAction, Int) -> Void#>)
+                LexarAlertController.alert("", message: "Please avoid using the following symbols in the name: '?', '、', '/', '\\', '*', '<', '>', '|'.", buttons: ["OK"]) { action, index in
+                    
+                }
             }
-            
-            print(message: "")
         }
     }
     
-    
+    func checkFolder(name: String) {
+        let des = item_to.path.absoluteString + folderName // 注意/
+        let desUrl = URL(string: des)
+        let fileManager = FileManager.default
+        if !fileManager.fileExists(atPath: desUrl!.path) {
+            do {
+                try fileManager.createDirectory(at: desUrl!, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                print("创建目录时出错: \(error)")
+            }
+        } else {
+            // 目录已存在
+            let msg = String(format: "Folder %@ already exists. Do you want to continue the backup?", folderName)
+            LexarAlertController.alert("", message: msg,
+                                       buttons: ["No", "Yes"]) { action, idx in
+                if idx == 1 {
+                    let quickStatus = LexarQuickBackProgressController()
+                    quickStatus.modalPresentationStyle = .fullScreen
+                    quickStatus.item_from = self.item_from
+                    quickStatus.item_to = self.item_to
+                    quickStatus.folderName = name
+                    self.present(quickStatus, animated: true)
+                }
+            }
+        }
+    }
     
     func calendarPicker() {
         view.addSubview(calendarBottomView)
@@ -276,7 +295,7 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?", "、", "/", "╲", "*", "<", ">", "|"]
+        let array = ["?", "、", "/", "\\", "*", "<", ">", "|"]
         for item in array {
             if name.contains(item) {
                 return false

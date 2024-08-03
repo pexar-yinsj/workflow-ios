@@ -115,11 +115,11 @@ class LexarTransferFinishViewController: LexarViewController {
     }
     
     @objc func retryAction() {
-        
+        self.dismiss(animated: true)
     }
     
     @objc func OKAction() {
-        
+        self.dismissToInitialViewController()
     }
     
 }
