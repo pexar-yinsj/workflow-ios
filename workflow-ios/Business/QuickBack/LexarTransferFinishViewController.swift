@@ -15,7 +15,7 @@ enum overViewErrorType {
     case error_data_integrity
 }
 
-class LexarTransferFinishViewController: LexarViewController {
+class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
     
     public var tfModel = transferFinishModel()
     
@@ -141,6 +141,13 @@ class LexarTransferFinishViewController: LexarViewController {
         let info_key = Module_FilesManager_keys.selectDisks_DES_URL
         if let url = UserDefaults.standard.url(forKey: info_key) {
             if url.startAccessingSecurityScopedResource() {
+//                let files = FileBrowser.init(initialPath: url, allowEditing: false, showCancelButton: true)
+//                files.modalPresentationStyle = .fullScreen
+//                present(files, animated: true, completion: nil)
+                let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [])
+                documentPicker.delegate = self
+                documentPicker.directoryURL = url
+                self.present(documentPicker, animated: true, completion: nil)
                 
             }
         }
@@ -160,5 +167,7 @@ class LexarTransferFinishViewController: LexarViewController {
     @objc func OKAction() {
         self.dismissToInitialViewController()
     }
+    
+    
     
 }
