@@ -131,7 +131,10 @@ class LexarActionSheetViewController: UIViewController {
         let fileManager = FileManager.default
         if !fileManager.fileExists(atPath: desUrl!.path) {
             do {
-                try fileManager.createDirectory(at: desUrl!, withIntermediateDirectories: true, attributes: nil)
+                if item_from.path.startAccessingSecurityScopedResource() &&
+                    item_to.path.startAccessingSecurityScopedResource() {
+                    try fileManager.createDirectory(at: desUrl!, withIntermediateDirectories: true, attributes: nil)
+                }
             } catch {
                 print("创建目录时出错: \(error)")
             }
@@ -167,6 +170,13 @@ class LexarActionSheetViewController: UIViewController {
                         self.present(quickStatus, animated: true)
                     }
                 }
+            } else {
+                let quickStatus = LexarQuickBackProgressController()
+                quickStatus.modalPresentationStyle = .fullScreen
+                quickStatus.item_from = self.item_from
+                quickStatus.item_to = self.item_to
+                quickStatus.folderName = name
+                self.present(quickStatus, animated: true)
             }
         }
         
