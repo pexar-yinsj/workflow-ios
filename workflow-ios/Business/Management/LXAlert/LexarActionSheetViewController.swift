@@ -138,6 +138,11 @@ class LexarActionSheetViewController: UIViewController {
                 }
             } catch {
                 print("创建目录时出错: \(error)")
+                // USB 无法监听，在断连情况下会触发此操作
+                let msg = "Connection failed. Please check the connection cable."
+                LexarAlertController.alert("", message: msg,
+                                           buttons: ["Yes"]) { action, idx in
+                }
             }
         } else {
             // 目录已存在

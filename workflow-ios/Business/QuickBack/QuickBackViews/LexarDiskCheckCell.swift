@@ -80,7 +80,7 @@ class LexarDiskCheckCell: UITableViewCell {
     @objc func swichValueChange() {
         print(message: "swichValueChange \(checkbox.isOn)")
         if let ValueChange = swichValueChangedClosure {
-            ValueChange(true)
+            ValueChange(checkbox.isOn)
         }
     }
     
