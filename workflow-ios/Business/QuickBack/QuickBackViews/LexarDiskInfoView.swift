@@ -173,7 +173,7 @@ class LexarDiskInfoView: UIView {
             if info.isSourceUrl == true {
                 capacity = formatFileSize(bytes: String(info.total)) + " in total"
             } else {
-                capacity = info.availableCapacity() + " free"
+                capacity = info.availableCapacity() + " free space"
             }
             diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)
