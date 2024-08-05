@@ -42,6 +42,11 @@ class LexarMMKVManager: NSObject {
         mmkv = MMKV.custom(mmkvID:  Module_private_keys.module_id, cryptKey: nil, mode: .singleProcess)
         return mmkv
     }
+    
+    func MMKV_Module_local() -> MMKV {
+        mmkv = MMKV.custom(mmkvID:  Module_user_local_keys.module_id, cryptKey: nil, mode: .singleProcess)
+        return mmkv
+    }
 
     func clear() {
         let manager = FileManager.default

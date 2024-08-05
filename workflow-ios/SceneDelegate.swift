@@ -29,7 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func selectRootViewController() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-        let accept = mmkv.bool(forKey: Module_private_keys.acceptStatus)
+        let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
         if accept == true {
             window?.rootViewController = LexarTabbarProvider.systemStyle()
         } else {

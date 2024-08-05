@@ -66,7 +66,12 @@ extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource 
         
         let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Check) as! LexarDiskCheckCell
         cell.selectionStyle = .none
-        cell.setContent(title: "File Integrity Check", des: "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", select: true)
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let check = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
+        cell.setContent(title: "File Integrity Check", des: "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", select: check)
+        cell.swichValueChangedClosure = { (isOn: Bool) in
+            mmkv.set(isOn, forKey: Module_user_local_keys.k_file_integrity_check)
+        }
         return cell
     }
     

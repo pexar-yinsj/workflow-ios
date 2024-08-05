@@ -11,9 +11,9 @@ import Foundation
 public struct Module_FilesManager_keys {
     static let module_id = "Module_FilesManager"
     
-    static let selectDisks_SRC_URL = "selectDisks_SRC_URL"
+    static let k_selectDisks_SRC_URL = "selectDisks_SRC_URL"
     
-    static let selectDisks_DES_URL = "selectDisks_DES_URL"
+    static let k_selectDisks_DES_URL = "selectDisks_DES_URL"
     
 }
 
@@ -21,7 +21,7 @@ public struct Module_FilesManager_keys {
 public struct Module_UserCenter_keys {
     static let module_id = "Module_UserCenter"
     
-    static let userModelInfo = "userModelInfo"
+    static let k_userModelInfo = "userModelInfo"
     
     
 }
@@ -30,19 +30,26 @@ public struct Module_UserCenter_keys {
 public struct Module_LoginStatus_keys {
     static let module_id = "Module_LoginStatus"
     
-    static let loginStatus = "loginSuccess"
+    static let k_loginStatus = "loginSuccess"
 }
 
 // AppStatus Module & Keys
 public struct Module_AppStatus_keys {
     static let module_id = "Module_AppStatus"
     
-    static let appVersion = "appVersion"
+    static let k_appVersion = "appVersion"
 }
 
 // useTerm & pricacy
 public struct Module_private_keys {
     static let module_id = "Module_private"
     
-    static let acceptStatus = "acceptStatus"
+    static let k_acceptStatus = "acceptStatus"
+}
+
+// User local privious
+public struct Module_user_local_keys {
+    static let module_id = "Module_user_local"
+    
+    static let k_file_integrity_check = "file_integrity_check"
 }
