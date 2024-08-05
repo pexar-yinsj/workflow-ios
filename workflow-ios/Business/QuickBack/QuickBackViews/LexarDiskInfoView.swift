@@ -14,7 +14,7 @@ class LexarDiskInfoView: UIView {
     
     private lazy var diskIcon:UIImageView = {
         let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
+        imageView.contentMode = .center
         return imageView
     }()
     
@@ -168,12 +168,12 @@ class LexarDiskInfoView: UIView {
         let name = info.name
         var capacity = ""
         if name.count > 0 {
-            diskIcon.image = UIImage(named: "file_icon")
+            diskIcon.image = UIImage(named: "disk_placeholder")
             diskNameLabel.text = name
             if info.isSourceUrl == true {
                 capacity = formatFileSize(bytes: String(info.total)) + " in total"
             } else {
-                capacity = info.availableCapacity() + " free space"
+                capacity = info.availableCapacity() + " free"
             }
             diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)

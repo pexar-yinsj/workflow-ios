@@ -601,6 +601,7 @@
 				Base,
 				"zh-Hans",
 				"zh-HK",
+				ja,
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
 			productRefGroup = 12DC8DB22C0D97D600330F35 /* Products */;
