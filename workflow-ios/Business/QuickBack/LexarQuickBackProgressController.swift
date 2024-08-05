@@ -259,25 +259,26 @@ extension LexarQuickBackProgressController {
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
+            if singleFileSize == fileSize {
+                transferredFilesCount += 1
+            }
             
             DispatchQueue.main.async {[self] in
                 transferStatusView.progress = progresss
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
-                if singleFileSize == fileSize {
-                    transferredFilesCount += 1
+                
                     // 校验正确与否
-                    DispatchQueue.global(qos: .background).async {
-                        if self.item_from.path.startAccessingSecurityScopedResource() &&
-                            self.item_to.path.startAccessingSecurityScopedResource() {
-                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
-                            print(message: "==========\(same)")
-                        }
-                        DispatchQueue.main.async {
-                            
-                        }
-                    }
-                }
+//                    DispatchQueue.global(qos: .background).async {
+//                        if self.item_from.path.startAccessingSecurityScopedResource() &&
+//                            self.item_to.path.startAccessingSecurityScopedResource() {
+//                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
+//                            print(message: "==========\(same)")
+//                        }
+//                        DispatchQueue.main.async {
+//                            
+//                        }
+//                    }
                 if progresss >= 1 {
                     transferFinish(finishStatus: true, error: .error_none)
                 }
