@@ -43,21 +43,21 @@ class LexarTransferSuccessOverView: UIView {
         let label = UILabel()
         label.textAlignment = .right
         label.font = getLexarFont(type: .font_body_regular3)
-        label.textColor = getLexarColor(type: .color_text2)
+        label.textColor = getLexarColor(type: .color_text0)
         return label
     }()
     private lazy var right_files_label: UILabel = {
         let label = UILabel()
         label.textAlignment = .right
         label.font = getLexarFont(type: .font_body_regular3)
-        label.textColor = getLexarColor(type: .color_text2)
+        label.textColor = getLexarColor(type: .color_text0)
         return label
     }()
     private lazy var right_duration_label: UILabel = {
         let label = UILabel()
         label.textAlignment = .right
         label.font = getLexarFont(type: .font_body_regular3)
-        label.textColor = getLexarColor(type: .color_text2)
+        label.textColor = getLexarColor(type: .color_text0)
         return label
     }()
     private lazy var reason_label: UILabel = {
