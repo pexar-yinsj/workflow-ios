@@ -131,6 +131,10 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
                 changeBackupButtonStatus(source: source_setted, des: false)
             }
         }
+        
+        cell.contentView.Lexar_shadow0()
+        cell.layer.cornerRadius = 6
+        
         return cell
 
     }

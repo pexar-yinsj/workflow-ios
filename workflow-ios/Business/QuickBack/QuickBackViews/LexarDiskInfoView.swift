@@ -84,6 +84,8 @@ class LexarDiskInfoView: UIView {
     
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
+        diskInfoBackView.backgroundColor = getLexarColor(type: .color_card0)
+        diskSelectBackView.backgroundColor = getLexarColor(type: .color_card0)
         addSubview(diskInfoBackView)
         addSubview(diskSelectBackView)
         
@@ -142,14 +144,15 @@ class LexarDiskInfoView: UIView {
             make.edges.equalTo(0)
         }
         selectDiskImg.snp.makeConstraints { make in
-            make.size.equalTo(CGSizeMake(31, 31))
+            make.size.equalTo(CGSizeMake(44, 44))
             make.centerX.equalTo(diskSelectBackView.snp.centerX)
-            make.bottom.equalTo(diskSelectBackView.snp.centerY)
+            make.top.equalTo(12)
         }
         noticeMsgLabel.snp.makeConstraints { make in
-            make.top.equalTo(selectDiskImg.snp.bottom).offset(5)
             make.left.equalTo(12)
             make.right.equalTo(-12)
+            make.bottom.equalTo(-13)
+            make.height.equalTo(15)
         }
         diskSelectButton.snp.makeConstraints { make in
             make.edges.equalTo(0)
@@ -179,7 +182,7 @@ class LexarDiskInfoView: UIView {
             bringSubviewToFront(diskInfoBackView)
         } else {
             selectDiskImg.image = UIImage(named: "add_disk")
-            noticeMsgLabel.text = info.isSourceUrl == true ? "Tap to select the storage you wish to back up" : "Tap to select the backup destination"
+            noticeMsgLabel.text = info.isSourceUrl == true ? "Add the source for offload" : "Add the device for backup"
             bringSubviewToFront(diskSelectBackView)
         }
     }

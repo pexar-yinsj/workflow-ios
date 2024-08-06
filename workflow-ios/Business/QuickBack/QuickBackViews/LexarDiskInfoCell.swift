@@ -22,12 +22,12 @@ class LexarDiskInfoCell: UITableViewCell {
     
     public func setDiskInfo(diskInfo : LexarDiskInfo) {
         diskInfoView.setDiskInfo(info: diskInfo)
-        diskInfoView.backgroundColor = getLexarColor(type: .color_boarder0)
+        diskInfoView.backgroundColor = getLexarColor(type: .color_card0)
     }
     
     func createUI() {
-        self.backgroundColor = getLexarColor(type: .color_boarder0)
-        contentView.backgroundColor = getLexarColor(type: .color_boarder0)
+        self.backgroundColor = getLexarColor(type: .color_card0)
+        contentView.backgroundColor = getLexarColor(type: .color_card0)
         containView = UIView.init(frame: CGRectZero)
         contentView.addSubview(containView)
         containView.layer.cornerRadius = 6
