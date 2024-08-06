@@ -189,12 +189,11 @@ extension LexarQuickBackProgressController {
     
     
     func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
-        do {
-            
-            if transfer_cancel == true {return}
-            
-            // 创建目标文件夹
-//            try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
+        
+        // 检查项目是文件还是文件夹
+        var isDirectory: ObjCBool = false
+        FileManager.default.fileExists(atPath: sourceURL.path, isDirectory: &isDirectory)
+        if isDirectory.boolValue {
             let fileManager = FileManager.default
             if !fileManager.fileExists(atPath: destinationURL.path) {
                 do {
@@ -202,32 +201,23 @@ extension LexarQuickBackProgressController {
                 } catch {
                     print("创建目录时出错: \(error)")
                 }
-            } else {
-                print("目录已存在: \(destinationURL.path)")
-//                alertActions(ert: .error_folder_exist)
-            }
-            
-            // 获取源文件夹中的所有内容
-            let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []/*[.skipsHiddenFiles]*/)
-            for item in contents {
-                let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
-                // 检查项目是文件还是文件夹
-                var isDirectory: ObjCBool = false
-                FileManager.default.fileExists(atPath: item.path, isDirectory: &isDirectory)
-                
-                if isDirectory.boolValue {
-                    // 如果是文件夹，递归复制
-                    copyDirectoryIOStream(at: item, to: destinationItemURL)
-                } else {
-                    // 如果是文件，使用流进行复制
-                    // 添加缓存池
-                    autoreleasepool {
-                        copyFile(at: item, to: destinationItemURL)
+                if let contents = try? FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []/*[.skipsHiddenFiles]*/) {
+                    for item in contents {
+                        let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
+                        // 如果是文件夹，递归复制
+                        copyDirectoryIOStream(at: item, to: destinationItemURL)
                     }
                 }
+                
+            } else {
+                print("目录已存在: \(destinationURL.path)")
             }
-        } catch {
-            print("Error occurred while copying directory: \(error.localizedDescription)")
+        } else {
+            // 如果是文件，使用流进行复制
+            // 添加缓存池
+            autoreleasepool {
+                copyFile(at: sourceURL, to: destinationURL)
+            }
         }
     }
 
@@ -259,7 +249,12 @@ extension LexarQuickBackProgressController {
             
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
-                outputStream.write(buffer, maxLength: bytesRead)
+                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                if bytesWritten > 0 {
+                    // 写入成功
+                } else {
+                    // 写入失败
+                }
             } else if bytesRead < 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: error.localizedDescription)
@@ -274,9 +269,6 @@ extension LexarQuickBackProgressController {
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
-            if singleFileSize == fileSize {
-                transferredFilesCount += 1
-            }
             
             DispatchQueue.main.async {[self] in
                 transferStatusView.progress = progresss
@@ -297,7 +289,10 @@ extension LexarQuickBackProgressController {
                 if progresss >= 1 {
                     transferFinish(finishStatus: true, error: .error_none)
                 }
-           }
+            }
+            if inputStream.hasBytesAvailable == false {
+                transferredFilesCount += 1
+            }
         }
 
         inputStream.close()
