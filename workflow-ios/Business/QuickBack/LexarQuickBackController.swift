@@ -169,7 +169,10 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     func changeBackupButtonStatus(source: Bool, des: Bool) {
         source_setted = source
         destination_setted = des
-        startBackUp.isEnabled = source_setted == true && destination_setted == true
+        startBackUp.isEnabled = source_setted == true && destination_setted == true && infoItems.first?.path != infoItems.last?.path
+        if source_setted == true && destination_setted == true && infoItems.first?.path == infoItems.last?.path {
+            LexarAlertController.alert("", message: "目标盘与源盘不能选择同一个")
+        }
     }
 }
 
@@ -200,15 +203,15 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         
         let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         if isSRC_URL == true {
-            changeBackupButtonStatus(source: true, des: destination_setted)
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {
                 info.total = folderSize(at: info.path)
             }
             replaceItem(in: &infoItems, at: 0, with: info)
+            changeBackupButtonStatus(source: true, des: destination_setted)
         } else {
-            changeBackupButtonStatus(source: source_setted, des: true)
             replaceItem(in: &infoItems, at: 1, with: info)
+            changeBackupButtonStatus(source: source_setted, des: true)
         }
         storeSelectDisks(info: info, src: isSRC_URL)
         tableView.reloadData()
