@@ -148,7 +148,12 @@ class LexarQuickBackProgressController: LexarViewController {
         
         tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
         tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
-        tfModel.duration = formatSecondsToString(seconds: Int64(counter))
+        // 传输时间小于1秒时,显示1秒
+        var time_counter = counter
+        if time_counter <= 1 {
+            time_counter = 1
+        }
+        tfModel.duration = formatSecondsToString(seconds: Int64(time_counter))
         
         tfModel.finish_error_reason = error
         
