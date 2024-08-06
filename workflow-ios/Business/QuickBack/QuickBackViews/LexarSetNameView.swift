@@ -77,7 +77,7 @@ class LexarSetNameView: UIView {
         label.numberOfLines = 0
         label.font = getLexarFont(type: .font_body_regular4)
         label.textColor = getLexarColor(type: .color_text3)
-        label.text = "· The name mush not include the following symbols: '?', '、', '/', '╲', '*', '<', '>', '|' \n ·  Input up to 255 characters"
+        label.text = "· The name mush not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'"
         return label
     }()
     
