@@ -74,6 +74,9 @@ class LexarQuickBackProgressController: LexarViewController {
         titleView.leftBarType = .l_back
         titleView.title = "Transferring"
         view.addSubview(titleView)
+        titleView.dismissClosure = { [self] in
+            alertActions(ert: .error_cancel)
+        }
         
         let imgView = UIImageView(image: UIImage(named: "workflow_placeholder"))
         view.addSubview(imgView)

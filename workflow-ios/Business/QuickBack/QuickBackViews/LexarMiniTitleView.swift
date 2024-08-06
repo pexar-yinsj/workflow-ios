@@ -121,21 +121,21 @@ class LexarMiniTitleView: UIView {
     
     
     @objc func dissmiss() {
-        dismissClosure?()
+//        dismissClosure?()
         if let dismiss = dismissClosure {
             dismiss()
         }
     }
     
     @objc func back() {
-        backClosure?()
+//        backClosure?()
         if let back = backClosure {
             back()
         }
     }
     
     @objc func settings() {
-        settingClosure?()
+//        settingClosure?()
         if let dismiss = settingClosure {
             dismiss()
         }
