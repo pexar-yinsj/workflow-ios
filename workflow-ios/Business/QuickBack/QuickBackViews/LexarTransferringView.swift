@@ -212,7 +212,7 @@ class LexarTransferringView: UIView {
         name_file.snp.makeConstraints { make in
             make.top.equalTo(progress_view.snp.bottom).offset(10)
             make.left.equalTo(12)
-            make.right.equalTo(leftTime_speed_label.snp.left)
+            make.right.equalTo(leftTime_speed_label.snp.left).offset(-20)
             make.bottom.equalTo(-12)
         }
         leftTime_speed_label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
