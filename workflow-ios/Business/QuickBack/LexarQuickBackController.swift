@@ -202,6 +202,11 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             LexarAlertController.alert("", message: "Operation not permitted")
         }
         
+        if format.lowercased() == "ntfs" {
+            LexarAlertController.alert("", message: "Not support NTFS")
+            return
+        }
+        
         let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         if isSRC_URL == true {
             // 再次fix 文件夹大小
