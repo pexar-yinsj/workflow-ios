@@ -27,6 +27,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
     }
     
+    func initalizeData() {
+        // 文件校验 默认开启
+        DispatchQueue.once(token: Module_user_local_keys.k_file_integrity_check) {
+            let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+            mmkv.set(true, forKey: Module_user_local_keys.k_file_integrity_check)
+        }
+    }
+    
     func selectRootViewController() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
         let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
