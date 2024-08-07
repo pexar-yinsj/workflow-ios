@@ -335,7 +335,7 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?", "、", "/", "\\", "*", "<", ">", "|"]
+        let array = ["?", "、", "/", "╲", "*", "<", ">", "|"]
         for item in array {
             if name.contains(item) {
                 return false
