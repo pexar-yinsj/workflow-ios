@@ -17,7 +17,7 @@ class LexarFileHash: NSObject {
     
     public func filesCheck(source: URL, des: URL) -> Bool {
         var same = false
-        same = FileHashValue(fileUrl: source) == FileHashValue(fileUrl: des)
+        same = FileHashValue(fileUrl: source) ?? "" == FileHashValue(fileUrl: des) ?? ""
         return same
     }
     

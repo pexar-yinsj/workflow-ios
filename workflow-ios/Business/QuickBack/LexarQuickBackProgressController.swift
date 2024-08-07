@@ -234,8 +234,10 @@ extension LexarQuickBackProgressController {
                     // 如果是文件，使用流进行复制
                     // 添加缓存池
                     autoreleasepool {
+//                        if fileInDestination(at: item, to: destinationURL) == false {
+                            copyFile(at: item, to: destinationItemURL)
+//                        }
                         
-                        copyFile(at: item, to: destinationItemURL)
                     }
                 }
             }
@@ -250,28 +252,40 @@ extension LexarQuickBackProgressController {
             if let contents = try? FileManager.default.contentsOfDirectory(at: destinationURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
                 var array: Array<String> = []
                 for item in contents {
-                    if let hashstring = LexarFileHash().FileHashValue(fileUrl: item) {
-                        array.append(hashstring)
-                    }
+                    array.append(item.lastPathComponent)
                 }
                 filesInFolderDictionary.updateValue(array, forKey: destinationURL)
             }
         }
     }
-//    func fileInDestination(at item: URL, to destinationURL: URL) -> Bool {
-//        
-//        if filesInFolderDictionary.keys.contains(destinationURL) {
-//            let arr = filesInFolderDictionary[destinationURL]
-//            if arr?.contains(LexarFileHash().FileHashValue(fileUrl: item) ?? "") == true {
-//                return true
-//            } else {
-//                return false
-//            }
-//        } else {
-//            getHashStrings(destinationURL: destinationURL)
-//            
-//        }
-//    }
+    func fileInDestination(at item: URL, to destinationURL: URL) -> Bool {
+        var fileIn = false
+        if filesInFolderDictionary.keys.contains(destinationURL) {
+            let arr = filesInFolderDictionary[destinationURL]
+            if arr?.contains(LexarFileHash().FileHashValue(fileUrl: item) ?? "") == true {
+                if let fs = try? item.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                    totalFileSize -= Int64(fs)
+                }
+                fileIn = true
+            } else {
+                fileIn = false
+            }
+        } else {
+            getHashStrings(destinationURL: destinationURL)
+            if filesInFolderDictionary.keys.contains(destinationURL) {
+                let arr = filesInFolderDictionary[destinationURL]
+                if arr?.contains(item.lastPathComponent) == true {
+                    if let fs = try? item.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                        totalFileSize -= Int64(fs)
+                    }
+                    fileIn = true
+                } else {
+                    fileIn = false
+                }
+            }
+        }
+        return fileIn
+    }
 
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
         var bufferSize = 1024 * 1024        

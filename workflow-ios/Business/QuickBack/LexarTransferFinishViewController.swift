@@ -59,7 +59,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             var msg = ""
             switch tfModel.finish_error_reason {
             case .error_cancel:
-                msg = String(format: "The transfer operation was cancelled, and %d files were transferred", tfModel.totalFiles)
+                msg = String(format: "The transfer operation was cancelled")
                 break
             case .error_file_integrity:
                 msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.file_integrity_count)
