@@ -27,6 +27,7 @@ class transferFinishModel : NSObject {
     var duration: String = ""
     
     var finish_error_reason : overViewErrorType?
+    var file_integrity_count: Int64 = 0
 }
 
 class LexarQuickBackProgressController: LexarViewController {
@@ -36,8 +37,6 @@ class LexarQuickBackProgressController: LexarViewController {
     
     public var folderName: String = ""
     
-    
-    
     private var completeFileSize: Int64 = 0
     private var totalFileSize: Int64 = 0
     
@@ -46,18 +45,33 @@ class LexarQuickBackProgressController: LexarViewController {
     
     private var transfer_cancel: Bool = false
     
+    // 计时器
     private var timer: Timer?
     private var counter: Int = 0
     
     private var check_integrity = false
+    private var file_integrity_count: Int64 = 0
     
+    private var filesInFolderDictionary: Dictionary<URL, Array<String>> = [:]
     
     private var transferStatusView = LexarTransferringView()
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        
+        initViews()
+    }
+    
+    func initValues() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
         check_integrity = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
+        
+        completeFileSize = 0
+        totalFileSize = 0
+        transferredFilesCount = 0
+        transfer_cancel = false
+        counter = 0
+        file_integrity_count = 0
     }
     
     override func viewDidLoad() {
@@ -189,11 +203,11 @@ extension LexarQuickBackProgressController {
     
     
     func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
-        
-        // 检查项目是文件还是文件夹
-        var isDirectory: ObjCBool = false
-        FileManager.default.fileExists(atPath: sourceURL.path, isDirectory: &isDirectory)
-        if isDirectory.boolValue {
+        do {
+            
+            if transfer_cancel == true {return}
+            
+            // 创建目标文件夹
             let fileManager = FileManager.default
             if !fileManager.fileExists(atPath: destinationURL.path) {
                 do {
@@ -201,32 +215,67 @@ extension LexarQuickBackProgressController {
                 } catch {
                     print("创建目录时出错: \(error)")
                 }
-                if let contents = try? FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []/*[.skipsHiddenFiles]*/) {
-                    for item in contents {
-                        let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
-                        // 如果是文件夹，递归复制
-                        copyDirectoryIOStream(at: item, to: destinationItemURL)
-                    }
-                }
-                
             } else {
                 print("目录已存在: \(destinationURL.path)")
             }
-        } else {
-            // 如果是文件，使用流进行复制
-            // 添加缓存池
-            autoreleasepool {
-                copyFile(at: sourceURL, to: destinationURL)
+            
+            // 获取源文件夹中的所有内容
+            let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+            for item in contents {
+                let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
+                // 检查项目是文件还是文件夹
+                var isDirectory: ObjCBool = false
+                FileManager.default.fileExists(atPath: item.path, isDirectory: &isDirectory)
+                
+                if isDirectory.boolValue {
+                    // 如果是文件夹，递归复制
+                    copyDirectoryIOStream(at: item, to: destinationItemURL)
+                } else {
+                    // 如果是文件，使用流进行复制
+                    // 添加缓存池
+                    autoreleasepool {
+                        
+                        copyFile(at: item, to: destinationItemURL)
+                    }
+                }
+            }
+        } catch {
+            print("Error occurred while copying directory: \(error.localizedDescription)")
+        }
+    }
+    
+    func getHashStrings(destinationURL: URL){
+        if self.item_from.path.startAccessingSecurityScopedResource() &&
+            self.item_to.path.startAccessingSecurityScopedResource() {
+            if let contents = try? FileManager.default.contentsOfDirectory(at: destinationURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+                var array: Array<String> = []
+                for item in contents {
+                    if let hashstring = LexarFileHash().FileHashValue(fileUrl: item) {
+                        array.append(hashstring)
+                    }
+                }
+                filesInFolderDictionary.updateValue(array, forKey: destinationURL)
             }
         }
     }
+//    func fileInDestination(at item: URL, to destinationURL: URL) -> Bool {
+//        
+//        if filesInFolderDictionary.keys.contains(destinationURL) {
+//            let arr = filesInFolderDictionary[destinationURL]
+//            if arr?.contains(LexarFileHash().FileHashValue(fileUrl: item) ?? "") == true {
+//                return true
+//            } else {
+//                return false
+//            }
+//        } else {
+//            getHashStrings(destinationURL: destinationURL)
+//            
+//        }
+//    }
 
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        var bufferSize = 1024 * 1024
-        var fileSize = 0
-        
+        var bufferSize = 1024 * 1024        
         if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-            fileSize = fs
             bufferSize = determineBufferSize(forFileSize: Int64(fs))
         }
         
@@ -237,9 +286,7 @@ extension LexarQuickBackProgressController {
             print("Unable to create input or output stream")
             return
         }
-        
-        var singleFileSize: Int64 = 0
-
+//        var singleFileSize: Int64 = 0
         inputStream.open()
         outputStream.open()
 
@@ -264,8 +311,9 @@ extension LexarQuickBackProgressController {
                         transferFinish(finishStatus: false, error: .error_read)
                     }
                 }
+                break
             }
-            singleFileSize += Int64(bytesRead)
+//            singleFileSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
@@ -275,19 +323,26 @@ extension LexarQuickBackProgressController {
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
                 
-                    // 校验文件前后一致性
+                // 校验文件前后一致性
                 if check_integrity == true {
                     DispatchQueue.global(qos: .background).async {
                         if self.item_from.path.startAccessingSecurityScopedResource() &&
                             self.item_to.path.startAccessingSecurityScopedResource() {
                             let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
-                            
+                            if same == false {
+                                self.file_integrity_count += 1
+                            }
                         }
                     }
                 }
 
                 if progresss >= 1 {
-                    transferFinish(finishStatus: true, error: .error_none)
+                    if self.file_integrity_count == 0 {
+                        transferFinish(finishStatus: true, error: .error_none)
+                    } else {
+                        transferFinish(finishStatus: false, error: .error_file_integrity)
+                    }
+                    
                 }
             }
             if inputStream.hasBytesAvailable == false {
@@ -298,6 +353,9 @@ extension LexarQuickBackProgressController {
         inputStream.close()
         outputStream.close()
     }
+    
+    
+    
     /// 取消传输过程
     @objc func cancelTransferFiles() {
         alertActions(ert: .error_cancel)
@@ -311,7 +369,7 @@ extension LexarQuickBackProgressController {
                 if idx == 1 {
                     self.transfer_cancel = true
                     stopTimer()
-                    transferFinish(finishStatus: false, error: .error_finish_part)
+                    transferFinish(finishStatus: false, error: .error_cancel)
                 }
             }
             break

@@ -9,10 +9,11 @@ import UIKit
 
 enum overViewErrorType {
     case error_none
-    case error_finish_part
+    case error_cancel
     case error_connection
     case error_read
     case error_data_integrity
+    case error_file_integrity
 }
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
@@ -57,8 +58,11 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         } else {
             var msg = ""
             switch tfModel.finish_error_reason {
-            case .error_finish_part:
-                msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.totalFiles)
+            case .error_cancel:
+                msg = String(format: "The transfer operation was cancelled, and %d files were transferred", tfModel.totalFiles)
+                break
+            case .error_file_integrity:
+                msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.file_integrity_count)
                 break
             case .error_connection:
                 msg = "Connection failed. Please check the Workflow Go connection cable and ensure the power bank is charged"

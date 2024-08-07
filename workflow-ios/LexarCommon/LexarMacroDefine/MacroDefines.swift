@@ -135,7 +135,7 @@ public func folderSize(at url: URL) -> Int64 {
     var totalSize: Int64 = 0
     
     do {
-        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)
+        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
         while let fileURL = fileEnumerator?.nextObject() as? URL {
             let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
             totalSize += Int64(size)
