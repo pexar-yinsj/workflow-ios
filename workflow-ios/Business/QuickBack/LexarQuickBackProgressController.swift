@@ -159,30 +159,32 @@ class LexarQuickBackProgressController: LexarViewController {
     }
     
     func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
-        stopTimer()
-        let tfModel = transferFinishModel()
-        tfModel.finishStatus = finishStatus
-        
-        tfModel.source = item_from.name
-        tfModel.des = item_to.name
-        tfModel.folder = "/" + folderName
-        tfModel.finishTime = Date().toString(format: .custom("yyyy/MM/dd, HH:mm:ss")) ?? ""
-        
-        tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
-        tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
-        // 传输时间小于1秒时,显示1秒
-        var time_counter = counter
-        if time_counter <= 1 {
-            time_counter = 1
+        runOnMainThread { [self] in
+            stopTimer()
+            let tfModel = transferFinishModel()
+            tfModel.finishStatus = finishStatus
+            
+            tfModel.source = item_from.name
+            tfModel.des = item_to.name
+            tfModel.folder = "/" + folderName
+            tfModel.finishTime = Date().toString(format: .custom("yyyy/MM/dd, HH:mm:ss")) ?? ""
+            
+            tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
+            tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
+            // 传输时间小于1秒时,显示1秒
+            var time_counter = counter
+            if time_counter <= 1 {
+                time_counter = 1
+            }
+            tfModel.duration = formatSecondsToString(seconds: Int64(time_counter))
+            
+            tfModel.finish_error_reason = error
+            
+            let transferfinish = LexarTransferFinishViewController()
+            transferfinish.modalPresentationStyle = .fullScreen
+            transferfinish.tfModel = tfModel
+            self.present(transferfinish, animated: true)
         }
-        tfModel.duration = formatSecondsToString(seconds: Int64(time_counter))
-        
-        tfModel.finish_error_reason = error
-        
-        let transferfinish = LexarTransferFinishViewController()
-        transferfinish.modalPresentationStyle = .fullScreen
-        transferfinish.tfModel = tfModel
-        self.present(transferfinish, animated: true)
     }
     
     
@@ -320,17 +322,18 @@ extension LexarQuickBackProgressController {
                     // 写入成功
                 } else {
                     // 写入失败
+                    transferFinish(finishStatus: false, error: .error_connection)
+                    return
                 }
             } else if bytesRead < 0 {
                 if let error = inputStream.streamError as NSError? {
-                    print(message: error.localizedDescription)
                     if error.code == 6 {// disk 断开连接
                         transferFinish(finishStatus: false, error: .error_connection)
                     } else {
                         transferFinish(finishStatus: false, error: .error_read)
                     }
                 }
-                break
+                return
             }
 //            singleFileSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)

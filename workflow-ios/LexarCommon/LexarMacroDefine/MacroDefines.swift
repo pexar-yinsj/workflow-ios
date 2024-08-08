@@ -130,6 +130,18 @@ let kUI_IPHONE6 = (kUI_IPHONE && kSCREEN_MAX_LENGTH == 667.0)
 let kUI_IPHONEPLUS = (kUI_IPHONE && kSCREEN_MAX_LENGTH == 736.0)
 let kUI_IPHONEX = (kUI_IPHONE && kSCREEN_MAX_LENGTH > 780.0)
 
+/// 主线程执行
+public func runOnMainThread(_ block: @escaping () -> Void) {
+    if Thread.isMainThread {
+        // 已经在主线程，直接执行代码
+        block()
+    } else {
+        // 不在主线程，调度到主线程执行
+        DispatchQueue.main.async {
+            block()
+        }
+    }
+}
 
 public func folderSize(at url: URL) -> Int64 {
     var totalSize: Int64 = 0
