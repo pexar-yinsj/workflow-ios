@@ -228,6 +228,10 @@ extension LexarQuickBackProgressController {
             
             // 获取源文件夹中的所有内容
             let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+            if contents.count == 0 {
+                transferFinish(finishStatus: true, error: .error_none)
+                return
+            }
             for item in contents {
                 let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
                 // 检查项目是文件还是文件夹

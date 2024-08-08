@@ -172,7 +172,7 @@ class LexarActionSheetViewController: UIViewController {
                 
             }
         } else {
-            if Double((item_tsize - item_fsize) / item_fsize) < 0.1 {
+            if item_fsize > 0 && Double((item_tsize - item_fsize) / item_fsize) < 0.1 {
                 let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
                 LexarAlertController.alert("", message: msg, buttons: ["No", "Yes"]) { action, index in
                     if index == 1 {
