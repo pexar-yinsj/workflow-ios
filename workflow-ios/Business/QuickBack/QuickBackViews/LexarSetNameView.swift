@@ -198,9 +198,8 @@ class LexarSetNameView: UIView {
 extension LexarSetNameView: UITextFieldDelegate {
     
     func textFieldDidChangeSelection(_ textField: UITextField) {
-        print(message: textField.text)
         if let text = textField.text {
-            if text.count > 0 {
+            if text.count > 0 && text.count < 255 {
                 nextButton.isEnabled = true
             } else {
                 nextButton.isEnabled = false
