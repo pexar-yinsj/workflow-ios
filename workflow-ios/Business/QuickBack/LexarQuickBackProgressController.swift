@@ -140,7 +140,12 @@ class LexarQuickBackProgressController: LexarViewController {
     }
     
     func transferFiles() {
-        let des = item_to.path.absoluteString + folderName // 注意/
+        var des = item_to.path.absoluteString + "/" + folderName
+        if des.hasSuffix("/") {
+            des = item_to.path.absoluteString + folderName
+        } else {
+            des = item_to.path.absoluteString + "/" + folderName
+        }
         let desUrl = URL(string: des)
         if item_from.path.startAccessingSecurityScopedResource() &&
             item_to.path.startAccessingSecurityScopedResource() {

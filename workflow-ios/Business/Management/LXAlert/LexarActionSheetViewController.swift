@@ -126,7 +126,12 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func checkFolder(name: String) {
-        let des = item_to.path.absoluteString + "/" + name // 注意/
+        var des = item_to.path.absoluteString
+        if des.hasSuffix("/") {
+            des = item_to.path.absoluteString + name
+        } else {
+            des = item_to.path.absoluteString + "/" + name
+        }
         let desUrl = URL(string: des)
         let fileManager = FileManager.default
         if !fileManager.fileExists(atPath: desUrl!.path) {
