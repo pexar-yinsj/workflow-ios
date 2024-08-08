@@ -142,17 +142,21 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func filesAction() {
-        let info_key = Module_FilesManager_keys.k_selectDisks_DES_URL
-        if let url = UserDefaults.standard.url(forKey: info_key) {
-            if url.startAccessingSecurityScopedResource() {
-//                let files = FileBrowser.init(initialPath: url, allowEditing: false, showCancelButton: true)
-//                files.modalPresentationStyle = .fullScreen
-//                present(files, animated: true, completion: nil)
-                let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [])
-                documentPicker.delegate = self
-                documentPicker.directoryURL = url
-                self.present(documentPicker, animated: true, completion: nil)
-                
+        let info_key = Module_FilesManager_keys.k_last_selectDisks_DES_URL
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        if let urlstring = kv.string(forKey: info_key) {
+            if var url = URL(string: urlstring) {
+                if url.startAccessingSecurityScopedResource() {
+                    let folder = tfModel.folder
+                    if folder.count > 1 {
+                        url = URL(string: urlstring + folder)!
+                    }
+                    let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [])
+                    documentPicker.delegate = self
+                    documentPicker.directoryURL = url
+                    self.present(documentPicker, animated: true, completion: nil)
+                    
+                }
             }
         }
     }

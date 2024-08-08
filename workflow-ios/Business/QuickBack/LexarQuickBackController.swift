@@ -234,20 +234,12 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
 // 暂存 disks
 extension LexarQuickBackController {
     func storeSelectDisks(info: LexarDiskInfo, src: Bool) {
-        var info_key = Module_FilesManager_keys.k_selectDisks_DES_URL
+        var info_key = Module_FilesManager_keys.k_last_selectDisks_DES_URL
         if src == true {
-            info_key = Module_FilesManager_keys.k_selectDisks_SRC_URL
+            info_key = Module_FilesManager_keys.k_last_selectDisks_SRC_URL
         }
-        
-//        let kv = MMKV.custom(mmkvID: Module_FilesManager_keys.module_id, cryptKey: nil , mode: .singleProcess)
-//        if let data = LexarMMKVManager.shared.convertModelToData(model: info) {
-//            kv.set(data, forKey: info_key)
-//            MMKV.default()?.set(data, forKey: "111111")
-//        } else {
-//            
-//        }
-        
-        UserDefaults.standard.set(info.path, forKey: info_key)
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        kv.set(info.path.absoluteString, forKey: info_key)
     }
     
 }
