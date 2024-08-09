@@ -74,8 +74,16 @@ class LexarQuickBackProgressController: LexarViewController {
         file_integrity_count = 0
     }
     
+    override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            // 当视图消失时恢复默认设置
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        UIApplication.shared.isIdleTimerDisabled = true
         
         initViews()
         
