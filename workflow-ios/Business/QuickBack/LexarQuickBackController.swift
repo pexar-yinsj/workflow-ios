@@ -203,7 +203,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         }
         
         if format.lowercased() == "ntfs" {
-            LexarAlertController.alert("", message: "Not support NTFS")
+            LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
             return
         }
         
