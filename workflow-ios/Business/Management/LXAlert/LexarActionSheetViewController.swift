@@ -135,19 +135,9 @@ class LexarActionSheetViewController: UIViewController {
         let desUrl = URL(string: des)
         let fileManager = FileManager.default
         if !fileManager.fileExists(atPath: desUrl!.path) {
-            do {
-                if item_from.path.startAccessingSecurityScopedResource() &&
-                    item_to.path.startAccessingSecurityScopedResource() {
-                    try fileManager.createDirectory(at: desUrl!, withIntermediateDirectories: true, attributes: nil)
-                    checkDiskSize(name: name)
-                }
-            } catch {
-                print("创建目录时出错: \(error)")
-                // USB 无法监听，在断连情况下会触发此操作
-                let msg = "Connection failed. Please check the connection cable."
-                LexarAlertController.alert("", message: msg,
-                                           buttons: ["Yes"]) { action, idx in
-                }
+            if item_from.path.startAccessingSecurityScopedResource() &&
+                item_to.path.startAccessingSecurityScopedResource() {
+                checkDiskSize(name: name)
             }
         } else {
             // 目录已存在
@@ -172,7 +162,7 @@ class LexarActionSheetViewController: UIViewController {
                 
             }
         } else {
-            if item_fsize > 0 && Double((item_tsize - item_fsize) / item_fsize) < 0.1 {
+            if item_fsize > 0 && Double(item_tsize) < 1.1 * Double(item_fsize) {
                 let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
                 LexarAlertController.alert("", message: msg, buttons: ["No", "Yes"]) { action, index in
                     if index == 1 {
@@ -193,8 +183,6 @@ class LexarActionSheetViewController: UIViewController {
                 self.present(quickStatus, animated: true)
             }
         }
-        
-        
     }
     
     func calendarPicker() {
