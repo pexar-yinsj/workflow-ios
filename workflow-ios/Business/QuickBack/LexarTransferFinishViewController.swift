@@ -162,6 +162,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func retryAction() {
+        
+    }
+    
+    @objc func OKAction() {
         var targetViewController: UIViewController? = self
         while let presentingVC = targetViewController?.presentingViewController {
             if presentingVC is LexarQuickBackController {
@@ -170,10 +174,6 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             }
             targetViewController = presentingVC
         }
-    }
-    
-    @objc func OKAction() {
-        self.dismissToInitialViewController()
     }
     
     
