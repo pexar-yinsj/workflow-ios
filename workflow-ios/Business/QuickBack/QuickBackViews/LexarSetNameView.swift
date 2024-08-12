@@ -75,7 +75,7 @@ class LexarSetNameView: UIView {
     private lazy var ruleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.font = getLexarFont(type: .font_body_regular4)
+        label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text3)
         label.text = "· The name mush not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'"
         return label
