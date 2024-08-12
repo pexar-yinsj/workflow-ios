@@ -307,9 +307,11 @@ extension LexarQuickBackProgressController {
     }
 
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        var bufferSize = 1024 * 1024        
+        var bufferSize = 1024 * 1024
+        var singleFileSize : Int64 = 0
         if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
             bufferSize = determineBufferSize(forFileSize: Int64(fs))
+            singleFileSize = Int64(fs)
         }
         
         var buffer = [UInt8](repeating: 0, count: bufferSize)
@@ -319,7 +321,7 @@ extension LexarQuickBackProgressController {
             print("Unable to create input or output stream")
             return
         }
-//        var singleFileSize: Int64 = 0
+        var singleFileCompleteSize: Int64 = 0
         inputStream.open()
         outputStream.open()
 
@@ -347,7 +349,7 @@ extension LexarQuickBackProgressController {
                 }
                 return
             }
-//            singleFileSize += Int64(bytesRead)
+            singleFileCompleteSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
@@ -358,7 +360,7 @@ extension LexarQuickBackProgressController {
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
                 
                 // 校验文件前后一致性
-                if check_integrity == true {
+                if check_integrity == true && singleFileCompleteSize == singleFileSize {
                     DispatchQueue.global(qos: .background).async {
                         if self.item_from.path.startAccessingSecurityScopedResource() &&
                             self.item_to.path.startAccessingSecurityScopedResource() {
