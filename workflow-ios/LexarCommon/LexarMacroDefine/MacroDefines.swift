@@ -143,6 +143,17 @@ public func runOnMainThread(_ block: @escaping () -> Void) {
     }
 }
 
+/// 路径拼接
+public func getLexarFileUrl(sourceUrl: String, item: String) -> String {
+    var des = sourceUrl
+    if des.hasSuffix("/") {
+        des = sourceUrl + item
+    } else {
+        des = sourceUrl + "/" + item
+    }
+    return des
+}
+
 public func folderSize(at url: URL) -> Int64 {
     var totalSize: Int64 = 0
     
