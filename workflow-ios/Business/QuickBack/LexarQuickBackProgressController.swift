@@ -290,9 +290,11 @@ extension LexarQuickBackProgressController {
             
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
+                print(message: "before write - 111111111")
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                 if bytesWritten > 0 {
                     // 写入成功
+                    print(message: "before write - 2222222222")
                 } else {
                     // 写入失败
                     transferFinish(finishStatus: false, error: .error_connection)
@@ -318,19 +320,6 @@ extension LexarQuickBackProgressController {
                 transferStatusView.file_name = sourceURL.lastPathComponent
                 transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
                 
-                // 校验文件前后一致性
-                if check_integrity == true && singleFileCompleteSize == singleFileSize {
-                    DispatchQueue.global(qos: .background).async {
-                        if self.item_from.path.startAccessingSecurityScopedResource() &&
-                            self.item_to.path.startAccessingSecurityScopedResource() {
-                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
-                            if same == false {
-                                self.file_integrity_count += 1
-                            }
-                        }
-                    }
-                }
-
                 if progresss >= 1 {
                     if self.file_integrity_count == 0 {
                         transferFinish(finishStatus: true, error: .error_none)
@@ -342,6 +331,18 @@ extension LexarQuickBackProgressController {
             }
             if inputStream.hasBytesAvailable == false {
                 transferredFilesCount += 1
+                // 校验文件前后一致性
+                if check_integrity == true {
+                    DispatchQueue.global(qos: .background).async {
+                        if self.item_from.path.startAccessingSecurityScopedResource() &&
+                            self.item_to.path.startAccessingSecurityScopedResource() {
+                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
+                            if same == false {
+                                self.file_integrity_count += 1
+                            }
+                        }
+                    }
+                }
             }
         }
 
