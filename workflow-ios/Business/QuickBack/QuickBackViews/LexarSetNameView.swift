@@ -28,7 +28,7 @@ class LexarSetNameView: UIView {
         label.numberOfLines = 2
         label.font = getLexarFont(type: .font_body_semibold1)
         label.textColor = getLexarColor(type: .color_text0)
-        label.text = "Name Your New Backup’s Folder  "
+        label.text = "Name Your New Folder"
         return label
     }()
     /// close button
@@ -62,14 +62,34 @@ class LexarSetNameView: UIView {
     
     private lazy var nameByDateButton: UIButton = {
         let button = UIButton()
-        let title = String(format: "%@%@%@", "  ", "Name by Date", "  ")
-        button.setTitle(title, for: .normal)
+//        let title = "Date"
+//        button.setTitle(title, for: .normal)
+//        button.setImage(UIImage(named: "name_folder_add"), for: .normal)
         button.backgroundColor = getLexarColor(type: .color_background1)
         button.titleLabel?.font = getLexarFont(type: .font_body_regular3)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.addTarget(self, action: #selector(presetDatePicker), for: .touchUpInside)
-        button.layer.cornerRadius = 4
+        button.layer.cornerRadius = 14
         
+        var configuration = UIButton.Configuration.plain()
+
+        // 设置按钮的标题和图片
+        let title = "Date"
+        configuration.title = title
+        configuration.image = UIImage(named: "name_folder_add")
+        configuration.baseForegroundColor = getLexarColor(type: .color_text0)
+        configuration.attributedTitle = AttributedString(title, attributes: AttributeContainer([
+            .font: getLexarFont(type: .font_body_regular2)
+        ]))
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+
+        // 设置按钮的内容内边距
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 12, bottom: 5, trailing: 12)
+        
+        configuration.image?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 14))
+        
+        button.configuration = configuration
         return button
     }()
     private lazy var ruleLabel: UILabel = {
@@ -77,7 +97,7 @@ class LexarSetNameView: UIView {
         label.numberOfLines = 0
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text3)
-        label.text = "· The name mush not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'"
+        label.text = "The name mush not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'"
         return label
     }()
     
@@ -147,7 +167,7 @@ class LexarSetNameView: UIView {
         nameByDateButton.snp.makeConstraints { make in
             make.top.equalTo(nameBorder.snp.bottom).offset(8)
             make.left.equalTo(24)
-            make.height.equalTo(22)
+            make.height.equalTo(28)
         }
         
         ruleLabel.snp.makeConstraints { make in
