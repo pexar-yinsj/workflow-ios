@@ -227,4 +227,12 @@ extension LexarSetNameView: UITextFieldDelegate {
         }
     }
     
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        nameBorder.layer.borderColor = getLexarColor(type: .color_text0).cgColor
+    }
+
+    // UITextFieldDelegate 方法 - 结束编辑
+    func textFieldDidEndEditing(_ textField: UITextField) {
+        nameBorder.layer.borderColor = getLexarColor(type: .color_boarder0).cgColor
+    }
 }
