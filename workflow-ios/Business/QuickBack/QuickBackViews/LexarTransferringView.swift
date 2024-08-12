@@ -12,7 +12,7 @@ class LexarTransferringView: UIView {
     public var progress: CGFloat = 0 {
         didSet {
             progress_view.progress = Float(progress)
-            progress_label.text = String(Int64(progress * 100)) + "%"
+            progress_label.text = String(format: "%.2f", (progress * 100)) + "%"
         }
     }
     
@@ -56,14 +56,14 @@ class LexarTransferringView: UIView {
     // source disk name
     private lazy var name_from_disk: UILabel = {
         let label = UILabel()
-        label.font = getLexarFont(type: .font_body_regular4)
+        label.font = getLexarFont(type: .font_body_semibold4)
         label.textColor = getLexarColor(type: .color_text0)
         return label
     }()
     // des disk name
     private lazy var name_to_disk: UILabel = {
         let label = UILabel()
-        label.font = getLexarFont(type: .font_body_regular4)
+        label.font = getLexarFont(type: .font_body_semibold4)
         label.textColor = getLexarColor(type: .color_text0)
         
         return label
@@ -91,7 +91,7 @@ class LexarTransferringView: UIView {
     private lazy var transferPercentage: UILabel = {
         let label = UILabel()
         label.font = getLexarFont(type: .font_body_regular4)
-        label.textColor = getLexarColor(type: .color_text3)
+        label.textColor = getLexarColor(type: .color_text2)
         label.textAlignment = .right
         return label
     }()
@@ -159,7 +159,7 @@ class LexarTransferringView: UIView {
         progress_label.snp.makeConstraints { make in
             make.right.equalTo(-12)
             make.top.equalTo(12)
-            make.size.equalTo(CGSizeMake(140, 55))
+            make.height.equalTo(55)
         }
         transferPercentage.snp.makeConstraints { make in
             make.right.equalTo(-12)
@@ -170,7 +170,7 @@ class LexarTransferringView: UIView {
         name_from_disk.snp.makeConstraints { make in
             make.left.top.equalTo(12)
             make.height.equalTo(15)
-            make.right.equalTo(transferPercentage.snp.left)
+            make.right.equalTo(progress_label.snp.left)
         }
         transfer_img.snp.makeConstraints { make in
             make.left.equalTo(12)
@@ -181,7 +181,7 @@ class LexarTransferringView: UIView {
             make.left.equalTo(12)
             make.top.equalTo(transfer_img.snp.bottom).offset(2)
             make.height.equalTo(15)
-            make.right.equalTo(transferPercentage.snp.left)
+            make.right.equalTo(progress_label.snp.left)
         }
         name_folder.snp.makeConstraints { make in
             make.left.equalTo(12)
@@ -217,6 +217,10 @@ class LexarTransferringView: UIView {
         }
         leftTime_speed_label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         name_file.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        
+        progress_label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+        name_from_disk.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        name_to_disk.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         
     }
     
