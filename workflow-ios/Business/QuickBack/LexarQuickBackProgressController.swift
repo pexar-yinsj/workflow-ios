@@ -265,47 +265,6 @@ extension LexarQuickBackProgressController {
         }
     }
     
-    func getHashStrings(destinationURL: URL){
-        if self.item_from.path.startAccessingSecurityScopedResource() &&
-            self.item_to.path.startAccessingSecurityScopedResource() {
-            if let contents = try? FileManager.default.contentsOfDirectory(at: destinationURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
-                var array: Array<String> = []
-                for item in contents {
-                    array.append(item.lastPathComponent)
-                }
-                filesInFolderDictionary.updateValue(array, forKey: destinationURL)
-            }
-        }
-    }
-    func fileInDestination(at item: URL, to destinationURL: URL) -> Bool {
-        var fileIn = false
-        if filesInFolderDictionary.keys.contains(destinationURL) {
-            let arr = filesInFolderDictionary[destinationURL]
-            if arr?.contains(LexarFileHash().FileHashValue(fileUrl: item) ?? "") == true {
-                if let fs = try? item.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                    totalFileSize -= Int64(fs)
-                }
-                fileIn = true
-            } else {
-                fileIn = false
-            }
-        } else {
-            getHashStrings(destinationURL: destinationURL)
-            if filesInFolderDictionary.keys.contains(destinationURL) {
-                let arr = filesInFolderDictionary[destinationURL]
-                if arr?.contains(item.lastPathComponent) == true {
-                    if let fs = try? item.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                        totalFileSize -= Int64(fs)
-                    }
-                    fileIn = true
-                } else {
-                    fileIn = false
-                }
-            }
-        }
-        return fileIn
-    }
-
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
         var bufferSize = 1024 * 1024
         var singleFileSize : Int64 = 0
