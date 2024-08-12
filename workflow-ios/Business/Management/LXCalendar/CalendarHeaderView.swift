@@ -115,7 +115,7 @@ open class CalendarHeaderView: UIView {
         self.monthLabel?.frame = CGRect(
             x: style.headerTopMargin,
             y: style.headerTopMargin,
-            width: width,
+            width: 200,
             height: self.bounds.size.height
                     - style.headerTopMargin
                     - style.weekdaysHeight

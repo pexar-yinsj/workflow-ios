@@ -292,9 +292,8 @@ extension LexarActionSheetViewController: CalendarViewDataSource {
         
         super.viewDidAppear(animated)
         
-        let today = Date()
-        
         if actionSheetType == .calendarPicker {
+            let today = Date()
             self.calendarView.selectDate(today)
             self.calendarView.setDisplayDate(today)
         }
