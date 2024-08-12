@@ -10,6 +10,8 @@ import UIKit
 open class CalendarHeaderView: UIView {
     
     var backClosure: (() -> Void)?
+    var goToNextMonth: (() -> Void)?
+    var goToPreviousMonth: (() -> Void)?
     
     var style: CalendarView.Style = CalendarView.Style.Default {
         didSet {
@@ -57,11 +59,15 @@ open class CalendarHeaderView: UIView {
     
     @objc func monthChange(sender: UIButton) {
         if sender.tag == 100001 {
-            
+            if let pre = goToPreviousMonth {
+                pre()
+            }
         }
         
         if sender.tag == 100002 {
-            
+            if let next = goToNextMonth {
+                next()
+            }
         }
     }
     

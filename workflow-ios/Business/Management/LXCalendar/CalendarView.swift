@@ -173,6 +173,12 @@ public class CalendarView: UIView {
         self.headerView = CalendarHeaderView(frame:CGRect.zero)
         self.headerView.style = style
         self.addSubview(self.headerView)
+        self.headerView.goToPreviousMonth = { [self] in
+            goToPreviousMonth()
+        }
+        self.headerView.goToNextMonth = { [self] in
+            goToNextMonth()
+        }
         
         /* Layout */
         let layout = CalendarFlowLayout()
