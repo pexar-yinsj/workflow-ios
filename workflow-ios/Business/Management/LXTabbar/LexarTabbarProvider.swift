@@ -52,24 +52,20 @@ enum LexarTabbarProvider {
         let home = LexarHomeViewController()
         let usr = LexarUserCenterViewController()
         home.tabBarItem = UITabBarItem(title: "Home", image: UIImage(named: "tabbar_home_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_home_sel")?.withRenderingMode(.alwaysOriginal))
-        home.tabBarItem.setTitleTextAttributes([
-            NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_text0),
-            NSAttributedString.Key.font : getLexarFont(type: .font_body_regular4)
-        ], for: .normal)
-        home.tabBarItem.setTitleTextAttributes([
-            NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_primary_default),
-            NSAttributedString.Key.font : getLexarFont(type: .font_body_semibold4)
-        ],for: .selected)
         
         usr.tabBarItem = UITabBarItem(title: "More", image: UIImage(named: "tabbar_more_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_more_sel")?.withRenderingMode(.alwaysOriginal))
-        usr.tabBarItem.setTitleTextAttributes([
+       
+        let normalAttributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_text0),
             NSAttributedString.Key.font : getLexarFont(type: .font_body_regular4)
-        ],for: .normal)
-        usr.tabBarItem.setTitleTextAttributes([
+        ]
+        
+        let selectedAttributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_primary_default),
             NSAttributedString.Key.font : getLexarFont(type: .font_body_semibold4)
-        ], for: .selected)
+        ]
+        UITabBarItem.appearance().setTitleTextAttributes(normalAttributes, for: .normal)
+        UITabBarItem.appearance().setTitleTextAttributes(selectedAttributes, for: .selected)
         
         tabBarController.viewControllers = [home, usr]
         
