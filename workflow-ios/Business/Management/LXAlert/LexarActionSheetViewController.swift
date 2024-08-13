@@ -126,7 +126,7 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func checkFolder(name: String) {
-        var des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
+        let des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
         
         let desUrl = URL(string: des)
         let fileManager = FileManager.default
@@ -251,7 +251,7 @@ class LexarActionSheetViewController: UIViewController {
     
     @objc func dateSelect() {
         if folderName.count <= 0 {
-            folderName = Date().toString(format: .custom("YYYY_MM_dd")) ?? ""
+            folderName = Date().toString(format: .custom("YYYY-MM-dd")) ?? ""
         }
         if backClosure != nil {
             backClosure!(folderName)
@@ -304,7 +304,7 @@ extension LexarActionSheetViewController: CalendarViewDelegate {
     
     
     func calendar(_ calendar: CalendarView, didSelectDate date : Date, withEvents events: [CalendarEvent]) {
-        folderName = date.toString(format: .custom("YYYY_MM_dd")) ?? ""
+        folderName = date.toString(format: .custom("YYYY-MM-dd")) ?? ""
     }
        
     func calendar(_ calendar: CalendarView, didScrollToMonth date : Date) {

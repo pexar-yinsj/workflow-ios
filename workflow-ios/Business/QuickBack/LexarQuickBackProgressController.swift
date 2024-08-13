@@ -52,7 +52,8 @@ class LexarQuickBackProgressController: LexarViewController {
     private var check_integrity = false
     private var file_integrity_count: Int64 = 0
     
-    private var filesInFolderDictionary: Dictionary<URL, Array<String>> = [:]
+    var filesToTransfer: [URL] = []
+    let fileManager = FileManager.default
     
     private var transferStatusView = LexarTransferringView()
     
@@ -86,10 +87,56 @@ class LexarQuickBackProgressController: LexarViewController {
         UIApplication.shared.isIdleTimerDisabled = true
         
         initViews()
-        
-        startTimer()
-        transferFiles()
+        scannFilesAndTransfer()
     }
+    
+    func scannFilesAndTransfer() {
+        let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
+        customQueue.async { [self] in
+            if item_from.path.startAccessingSecurityScopedResource() &&
+                item_to.path.startAccessingSecurityScopedResource() {
+                
+                initValues()
+                runOnMainThread { [self] in
+                    transferStatusView.progress = 0
+                    transferStatusView.folder = folderName
+                    transferStatusView.file_name = "扫描中"
+                }
+                scanFilesToTransfer(from: item_from.path, to: item_to.path.appendingPathComponent(folderName))
+                if filesToTransfer.count == 0 {
+                    self.transfer_cancel = true
+                    transferFinish(finishStatus: true, error: .error_nofile)
+                    return
+                }
+                startTimer()
+                transferFiles()
+            }
+        }
+    }
+    
+    // 恢复文件夹结构并传输文件
+    func transferFiles() {
+        for file in filesToTransfer {
+            let destinationPath = file.absoluteString.replacingOccurrences(of: item_from.path.absoluteString, with: item_to.path.appendingPathComponent(folderName).absoluteString)
+            
+            do {
+                var destinationDir = destinationPath.deletingLastPathComponent
+                if destinationDir.hasPrefix("file:/") && !destinationDir.hasPrefix("file:///") {
+                    destinationDir = destinationDir.replacingOccurrences(of: "file:/", with: "file:///")
+                }
+                if destinationDir.contains(folderName) && !destinationDir.contains(folderName+"/") {
+                    destinationDir = destinationDir.replacingOccurrences(of: folderName, with: "\(folderName)/")
+                }
+                if !fileManager.fileExists(atPath: destinationDir) {
+                    try fileManager.createDirectory(at: URL(string: destinationDir)!, withIntermediateDirectories: true, attributes: nil)
+                }
+                copyFile(at: file, to: URL(string: destinationPath)!)
+            } catch {
+                print("传输文件时出错: \(error.localizedDescription)")
+            }
+        }
+    }
+
     
     func initViews() {
         titleView.rightBarType = .r_exit
@@ -147,24 +194,24 @@ class LexarQuickBackProgressController: LexarViewController {
         }
     }
     
-    func transferFiles() {
-        var des = item_to.path.absoluteString + "/" + folderName
-        if des.hasSuffix("/") {
-            des = item_to.path.absoluteString + folderName
-        } else {
-            des = item_to.path.absoluteString + "/" + folderName
-        }
-        let desUrl = URL(string: des)
-        if item_from.path.startAccessingSecurityScopedResource() &&
-            item_to.path.startAccessingSecurityScopedResource() {
-            // all files size
-            totalFileSize = folderSize(at: item_from.path)
-            let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
-            customQueue.async { [self] in
-                copyDirectoryIOStream(at: item_from.path, to: desUrl!)
-            }
-        }
-    }
+//    func transferFiles() {
+//        var des = item_to.path.absoluteString + "/" + folderName
+//        if des.hasSuffix("/") {
+//            des = item_to.path.absoluteString + folderName
+//        } else {
+//            des = item_to.path.absoluteString + "/" + folderName
+//        }
+//        let desUrl = URL(string: des)
+//        if item_from.path.startAccessingSecurityScopedResource() &&
+//            item_to.path.startAccessingSecurityScopedResource() {
+//            // all files size
+//            totalFileSize = folderSize(at: item_from.path)
+//            let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
+//            customQueue.async { [self] in
+//                copyDirectoryIOStream(at: item_from.path, to: desUrl!)
+//            }
+//        }
+//    }
     
     func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
         runOnMainThread { [self] in
@@ -223,7 +270,6 @@ extension LexarQuickBackProgressController {
             if transfer_cancel == true {return}
             
             // 创建目标文件夹
-            let fileManager = FileManager.default
             if !fileManager.fileExists(atPath: destinationURL.path) {
                 do {
                     try fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
@@ -235,7 +281,7 @@ extension LexarQuickBackProgressController {
             }
             
             // 获取源文件夹中的所有内容
-            let contents = try FileManager.default.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+            let contents = try fileManager.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
             if contents.count == 0 {
                 transferFinish(finishStatus: true, error: .error_none)
                 return
@@ -253,10 +299,9 @@ extension LexarQuickBackProgressController {
                     // 如果是文件，使用流进行复制
                     // 添加缓存池
                     autoreleasepool {
-//                        if fileInDestination(at: item, to: destinationURL) == false {
+                        if filesToTransfer.contains(item) {
                             copyFile(at: item, to: destinationItemURL)
-//                        }
-                        
+                        }
                     }
                 }
             }
@@ -290,11 +335,10 @@ extension LexarQuickBackProgressController {
             
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
-                print(message: "before write - 111111111")
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                 if bytesWritten > 0 {
                     // 写入成功
-                    print(message: "before write - 2222222222")
+                    print(message: "write - success")
                 } else {
                     // 写入失败
                     transferFinish(finishStatus: false, error: .error_connection)
@@ -417,6 +461,49 @@ extension LexarQuickBackProgressController {
             return 1024 * 1024 // 小于1GB
         default:
             return 1024 * 1024 // 大于等于1GB
+        }
+    }
+    
+    // 扫描 item_from 的文件，并检查 item_to 是否已有同名文件或文件大小不同
+    func scanFilesToTransfer(from sourcePathUrl: URL, to destinationPathUrl: URL) {
+        do {
+            let sourceFiles = try fileManager.contentsOfDirectory(at: sourcePathUrl, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+            
+            for file in sourceFiles {
+                let sourceFilePath = sourcePathUrl.appendingPathComponent(file.lastPathComponent)
+                let destinationFilePath = destinationPathUrl.appendingPathComponent(file.lastPathComponent)
+                
+                var isDirectory: ObjCBool = false
+                if fileManager.fileExists(atPath: sourceFilePath.path, isDirectory: &isDirectory) {
+                    if isDirectory.boolValue {
+                        // 如果是目录，递归扫描
+                        scanFilesToTransfer(from: sourceFilePath, to: destinationFilePath)
+                    } else {
+                        // 检查文件是否在 item_to 中，并且大小相同
+                        if !fileManager.fileExists(atPath: destinationFilePath.path) {
+                            // 文件不存在于 item_to
+                            filesToTransfer.append(sourceFilePath)
+                            let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceFilePath.path)
+                            let size = sourceAttributes[.size] as? Int64 ?? 0
+                            totalFileSize += size
+                        } else {
+                            // 文件存在，比较大小
+                            let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceFilePath.path)
+                            let destinationAttributes = try fileManager.attributesOfItem(atPath: destinationFilePath.path)
+                            
+                            if let sourceSize = sourceAttributes[.size] as? Int64,
+                               let destinationSize = destinationAttributes[.size] as? Int64 {
+                                if sourceSize != destinationSize {
+                                    filesToTransfer.append(sourceFilePath)
+                                    totalFileSize += sourceSize
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch {
+            print("扫描文件时出错: \(error.localizedDescription)")
         }
     }
 }

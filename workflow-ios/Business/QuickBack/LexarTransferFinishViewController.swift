@@ -11,6 +11,7 @@ enum overViewErrorType {
     case error_none
     case error_cancel
     case error_connection
+    case error_nofile
     case error_read
     case error_data_integrity
     case error_file_integrity
