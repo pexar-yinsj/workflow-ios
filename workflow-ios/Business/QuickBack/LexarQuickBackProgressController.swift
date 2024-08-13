@@ -117,7 +117,7 @@ class LexarQuickBackProgressController: LexarViewController {
     // 恢复文件夹结构并传输文件
     func transferFiles() {
         for file in filesToTransfer {
-            let destinationPath = file.absoluteString.replacingOccurrences(of: item_from.path.absoluteString, with: item_to.path.appendingPathComponent(folderName).absoluteString)
+            var destinationPath = file.absoluteString.replacingOccurrences(of: item_from.path.absoluteString, with: item_to.path.appendingPathComponent(folderName).absoluteString)
             
             do {
                 var destinationDir = destinationPath.deletingLastPathComponent
@@ -126,6 +126,9 @@ class LexarQuickBackProgressController: LexarViewController {
                 }
                 if destinationDir.contains(folderName) && !destinationDir.contains(folderName+"/") {
                     destinationDir = destinationDir.replacingOccurrences(of: folderName, with: "\(folderName)/")
+                }
+                if destinationPath.contains(folderName) && !destinationPath.contains(folderName+"/") {
+                    destinationPath = destinationPath.replacingOccurrences(of: folderName, with: "\(folderName)/")
                 }
                 if !fileManager.fileExists(atPath: destinationDir) {
                     try fileManager.createDirectory(at: URL(string: destinationDir)!, withIntermediateDirectories: true, attributes: nil)
@@ -312,10 +315,8 @@ extension LexarQuickBackProgressController {
     
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
         var bufferSize = 1024 * 1024
-        var singleFileSize : Int64 = 0
         if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
             bufferSize = determineBufferSize(forFileSize: Int64(fs))
-            singleFileSize = Int64(fs)
         }
         
         var buffer = [UInt8](repeating: 0, count: bufferSize)
