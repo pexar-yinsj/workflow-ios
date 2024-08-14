@@ -1,0 +1,93 @@
+/* 
+  Localizable.strings
+  workflow-ios
+
+  Created by jasper.zang on 2024/8/14.
+  
+*/
+"main_nav_home" = "Home";
+"main_nav_more" = "More";
+"login_dialog_pricacy_tip" = "In compliance with relevant laws and regulations, we will only collect and use your personal information after ensuring you are informed of your rights and obtaining your explicit consent.";
+"login_dialog_pricacy" = "Please take a moment to carefully read our Terms of Use and Privacy Policy to fully understand the rules and practices regarding the collection and use of your personal information.";
+"login_dialog_terms_of_user" = "Terms of Use";
+"login_dialog_privacy_policy" = "Privacy Policy";
+"splash_using_the_lexar_app_tip" = "Thank you for trusting and using the Lexar App";
+"btn_disagree" = "Refuse and Exit";
+"btn_agree" = "Allow";
+"file_manager_backup_source" = "Source";
+"file_manager_backup_destination" = "Destination";
+"file_manager_integrity_check" = "File Integrity Check";
+"file_manager_integrity_check_description" = "Turning on the File Integrity Check will verify the file's hash, which will ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.";
+"file_manager_backup" = "Start";
+"file_manager_create_backup_folder" = "Name Destination Folder";
+"file_manager_backup_folder_name_rules" = "The name must not include the following symbols: '?', '、', '/', '╲', '*', '<', '>', '|'";
+"file_manager_name_by_date" = "Name By Date";
+"file_manager_insufficient_space_tip" = "%@ has insufficient space. Please clear some space and try again.";
+"file_manager_backup_source_storage_error" = "Unable to read the source data. Please check the source files for any issues and try again.";
+"file_manager_backup_connection_error" = "Connection failed. Please check if the USB connection cable is still connected.";
+"file_manager_backup_md5_check_error" = "Integrity issues were detected in %d files. Please verify the files and try again.";
+"hour" = "hour";
+"minute" = "min";
+"second" = "sec";
+"file_manager_scanning" = "Scanning...";
+"file_manager_backup_cancel_content" = "Data is transferring. Are you sure you want to cancel?";
+"app_filemanager_quick_offload" = "Quick Offload";
+"app_filemanager_select_source" = "Select Source";
+"app_filemanager_select_destination" = "Select Destination";
+"app_filemanager_source_not_detected" = "Source data storage not detected";
+"app_filemanager_destination_not_detected" = "Destination storage not detected";
+"app_filemanager_free_tip" = "%@ free";
+"app_filemanager_used_tip" = "%@ used";
+"file_manager_backup_destinational_already_exist" = "Folder %@ already exists. Do you want to continue the transfer?";
+"app_filemanager_destination_no_enough_space" = "The offload destination does not have enough space. Please clear some space and try again.";
+"app_filemanager_ten_percent_more_space_tip" = "The offload destination has only 10% more space than the source data, which may result in a transfer failure. Do you want to continue?";
+"app_filemanager_transferring" = "Transferring";
+"app_filemanager_avoid_loss_tip" = "To avoid data loss, please stay in the app and keep the storage devices connected.";
+"app_filemanager_completed" = "Completed";
+"app_filemanager_source" = "Source";
+"app_filemanager_destination" = "Destination";
+"app_filemanager_total_size" = "Total Size";
+"app_filemanager_total_files_transferred" = "Total Files Transferred";
+"app_filemanager_duration" = "Duration";
+"app_filemanager_view_transferred_files" = "View Transferred Files";
+"app_filemanager_file_access_permission_title" = "File Access Permission";
+"app_filemanager_file_access_permission_desc" = "Lexar app needs to access your files and media to complete the file transfer through the app.";
+"app_filemanager_storage_permission_title" = "Storage Permission";
+"app_filemanager_storage_permission_desc" = "Lexar app needs to access your files and media to complete the file transfer through the app.";
+"app_filemanager_notification_permission_title" = "Notification Permission";
+"app_filemanager_notification_permission_desc" = "Lexar app needs your consent to send you notifications on the file transfer progress.";
+"app_main_function_tip" = "Secure data offloads for reliable and efficient backups";
+"app_filemanager_fail_to_backup" = "Failed to Transfer";
+"app_filemanager_file_integroty_fail" = "File Integrity Issue Detected";
+"app_filemanager_overview" = "Detail";
+"file_manager_choose_source_data_tip" = "Add the source for offload";
+"file_manager_choose_destination_data_tip" = "Add the destination for backup";
+"ok" = "OK";
+"cancel" = "Cancel";
+"retry" = "Retry";
+"select" = "Select";
+"no" = "";
+"confirm" = "";
+"skip" = "";
+"next" = "";
+"app_mine_software_version" = "";
+"file_manager_no_increment_files_tip" = "";
+"file_manager_name_by_date" = "";
+"file_manager_backup_canceled_tip" = "";
+"app_filemanager_in_total_tip" = "";
+"app_filemanager_no_increment_files_title" = "";
+"app_filemanager_user_manual" = "";
+"app_filemanager_user_manual_title_1" = "";
+"app_filemanager_user_manual_title_2" = "";
+"app_filemanager_user_manual_title_3" = "";
+"app_filemanager_user_manual_title_4" = "";
+"app_filemanager_user_manual_title_5" = "";
+"app_filemanager_user_manual_title_6" = "";
+"app_filemanager_user_manual_desc_1" = "";
+"app_filemanager_user_manual_desc_2" = "";
+"app_filemanager_user_manual_desc_3" = "";
+"app_filemanager_user_manual_desc_4" = "";
+"app_filemanager_user_manual_desc_5" = "";
+"app_filemanager_user_manual_desc_6" = "";
+"app_filemanager_user_manual_desc_7" = "";
+
