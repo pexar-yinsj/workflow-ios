@@ -16,7 +16,7 @@ enum LexarTabbarProvider {
         let item1 = UITabBarItem()
         item1.image = UIImage.init(named: "tabbar_home_sel")
         item1.selectedImage = UIImage.init(named: "tabbar_home_sel")
-        item1.title = "home"
+        item1.title = "Home"
         item1.titleColor = getLexarColor(type: .color_text0)
         item1.selectedTitleColor = getLexarColor(type: .color_text0)
         item1.iconColor = getLexarColor(type: .color_text0)
