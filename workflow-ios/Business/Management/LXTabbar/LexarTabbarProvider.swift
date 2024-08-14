@@ -55,19 +55,18 @@ enum LexarTabbarProvider {
         
         usr.tabBarItem = UITabBarItem(title: "More", image: UIImage(named: "tabbar_more_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_more_sel")?.withRenderingMode(.alwaysOriginal))
        
+        tabBarController.viewControllers = [home, usr]
+        
         let normalAttributes: [NSAttributedString.Key: Any] = [
-            NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_text0),
+            NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_text3),
             NSAttributedString.Key.font : getLexarFont(type: .font_body_regular4)
         ]
-        
         let selectedAttributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key.foregroundColor : getLexarColor(type: .color_primary_default),
             NSAttributedString.Key.font : getLexarFont(type: .font_body_semibold4)
         ]
         UITabBarItem.appearance().setTitleTextAttributes(normalAttributes, for: .normal)
         UITabBarItem.appearance().setTitleTextAttributes(selectedAttributes, for: .selected)
-        
-        tabBarController.viewControllers = [home, usr]
         
         let view = UIView(frame: CGRectMake(0, -1, kScreenWidth, 1))
         view.backgroundColor = getLexarColor(type: .color_background1)

@@ -13,8 +13,10 @@ class LexarWebViewController: LexarViewController {
     public var urlString: String = "" {
         didSet {
             if let url = URL(string: urlString) {
-                let request = URLRequest(url: url)
-                webView.load(request)
+                DispatchQueue.main.async {
+                    let request = URLRequest(url: url)
+                    self.webView.load(request)
+                }
             }
         }
     }
@@ -38,7 +40,6 @@ class LexarWebViewController: LexarViewController {
             self.dismiss(animated: true)
         }
         view.addSubview(titleView)
-        print(message: view.safeAreaInsets.bottom)
         view.addSubview(webView)
         webView.snp.makeConstraints { make in
             make.left.right.equalTo(0)

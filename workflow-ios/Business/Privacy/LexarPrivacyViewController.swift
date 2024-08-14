@@ -125,22 +125,23 @@ class LexarPrivacyViewController: LexarViewController {
     func clicked(_ result: ASAttributedString.Action.Result) {
         switch result.content {
         case .string(let value):
-            let web = LexarWebViewController()
+            var url = ""
             if kAppCurrentLanguage.contains("zh") {
                 if value.string == terms {
-                    web.urlString = getLexarPrivacy(type: .userTerm_domestic)
+                    url = getLexarPrivacy(type: .userTerm_domestic)
                 } else if value.string == privacy {
-                    web.urlString = getLexarPrivacy(type: .privacy_domestic)
+                    url = getLexarPrivacy(type: .privacy_domestic)
                 }
             } else {
                 if value.string == terms {
-                    web.urlString = getLexarPrivacy(type: .userTerm_international)
+                    url = getLexarPrivacy(type: .userTerm_international)
                 } else if value.string == privacy {
-                    web.urlString = getLexarPrivacy(type: .privacy_international)
+                    url = getLexarPrivacy(type: .privacy_international)
                 }
             }
-            web.modalPresentationStyle = .fullScreen
-            self.present(web, animated: true)
+            if UIApplication.shared.canOpenURL(URL(string: url)!) {
+                UIApplication.shared.open(URL(string: url)!, options: [:], completionHandler: nil)
+            }
             
         case .attachment(let value):
             print("点击了附件: \n\(value) \nrange: \(result.range)")
