@@ -19,6 +19,8 @@ enum overViewErrorType {
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
     
+    var retryClosure: (() -> Void)?
+    
     public var tfModel = transferFinishModel()
     
     private var OKButton = UIButton()
@@ -163,7 +165,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func retryAction() {
-        
+        if let retry = retryClosure {
+            retry()
+            self.dismiss(animated: true)
+        }
     }
     
     @objc func OKAction() {

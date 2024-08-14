@@ -40,6 +40,8 @@ class LexarQuickBackProgressController: LexarViewController {
     private var completeFileSize: Int64 = 0
     private var totalFileSize: Int64 = 0
     
+    private var file_Name_cur: String = ""
+    
 //    private var transferredFiles : Array<String> = []
     private var transferredFilesCount: Int = 0
     
@@ -139,11 +141,11 @@ class LexarQuickBackProgressController: LexarViewController {
                     try fileManager.createDirectory(at: URL(string: destinationDir)!, withIntermediateDirectories: true, attributes: nil)
                 }
                 
-                DispatchQueue.global(qos: .background).async { [self] in
+//                DispatchQueue.global(qos: .background).async { [self] in
                     autoreleasepool {
                         copyFile(at: file, to: URL(string: destinationPath)!)
                     }
-                }
+//                }
             } catch {
                 print("传输文件时出错: \(error.localizedDescription)")
             }
@@ -252,6 +254,11 @@ class LexarQuickBackProgressController: LexarViewController {
             transferfinish.modalPresentationStyle = .fullScreen
             transferfinish.tfModel = tfModel
             self.present(transferfinish, animated: true)
+            transferfinish.retryClosure = { [self] in
+                UIApplication.shared.isIdleTimerDisabled = true
+                initValues()
+                scannFilesAndTransfer()
+            }
         }
     }
     
@@ -267,7 +274,12 @@ extension LexarQuickBackProgressController {
     // 更新计时器
     @objc func updateTimer() {
         counter += 1
-        transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
+        runOnMainThread { [self] in
+            transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
+            transferStatusView.progress = Double(completeFileSize) / Double(totalFileSize)
+            transferStatusView.file_name = file_Name_cur
+            transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
+        }
     }
 
     // 停止计时器
@@ -324,6 +336,7 @@ extension LexarQuickBackProgressController {
     }
     
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
+        file_Name_cur = sourceURL.lastPathComponent
         let bufferSize = 8 * 1024
 //        if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
 //            bufferSize = determineBufferSize(forFileSize: Int64(fs))
@@ -345,6 +358,7 @@ extension LexarQuickBackProgressController {
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                print(message: "Thread.current = \(Thread.current)")
                 if bytesWritten < 0 {
                     // 写入失败
                     transferFinish(finishStatus: false, error: .error_connection)
@@ -362,13 +376,8 @@ extension LexarQuickBackProgressController {
             }
             completeFileSize += Int64(bytesRead)
             
-            let progresss = Double(completeFileSize) / Double(totalFileSize)
-            
             DispatchQueue.main.async {[self] in
-                transferStatusView.progress = progresss
-                transferStatusView.file_name = sourceURL.lastPathComponent
-                transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
-                
+                let progresss = Double(completeFileSize) / Double(totalFileSize)
                 if progresss >= 1 {
                     if self.file_integrity_count == 0 {
                         transferFinish(finishStatus: true, error: .error_none)
