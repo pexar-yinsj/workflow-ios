@@ -31,7 +31,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // 文件校验 默认开启
         DispatchQueue.once(token: Module_user_local_keys.k_file_integrity_check) {
             let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
-            mmkv.set(true, forKey: Module_user_local_keys.k_file_integrity_check)
+            mmkv.set(false, forKey: Module_user_local_keys.k_file_integrity_check)
         }
     }
     
