@@ -55,6 +55,9 @@ class LexarQuickBackProgressController: LexarViewController {
     var filesToTransfer: [URL] = []
     let fileManager = FileManager.default
     
+//    let bufferSize = 1024*1024
+//    var buffer = [UInt8](repeating: 0, count: 1024*1024)
+    
     private var transferStatusView = LexarTransferringView()
     
     override func viewWillAppear(_ animated: Bool) {
@@ -108,7 +111,9 @@ class LexarQuickBackProgressController: LexarViewController {
                     transferFinish(finishStatus: true, error: .error_nofile)
                     return
                 }
-                startTimer()
+                runOnMainThread { [self] in
+                    startTimer()
+                }
                 transferFiles()
             }
         }
@@ -133,7 +138,12 @@ class LexarQuickBackProgressController: LexarViewController {
                 if !fileManager.fileExists(atPath: destinationDir) {
                     try fileManager.createDirectory(at: URL(string: destinationDir)!, withIntermediateDirectories: true, attributes: nil)
                 }
-                copyFile(at: file, to: URL(string: destinationPath)!)
+                
+                DispatchQueue.global(qos: .background).async { [self] in
+                    autoreleasepool {
+                        copyFile(at: file, to: URL(string: destinationPath)!)
+                    }
+                }
             } catch {
                 print("传输文件时出错: \(error.localizedDescription)")
             }
@@ -314,10 +324,10 @@ extension LexarQuickBackProgressController {
     }
     
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        var bufferSize = 1024 * 1024
-        if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-            bufferSize = determineBufferSize(forFileSize: Int64(fs))
-        }
+        let bufferSize = 8 * 1024
+//        if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+//            bufferSize = determineBufferSize(forFileSize: Int64(fs))
+//        }
         
         var buffer = [UInt8](repeating: 0, count: bufferSize)
 
@@ -326,21 +336,16 @@ extension LexarQuickBackProgressController {
             print("Unable to create input or output stream")
             return
         }
-        var singleFileCompleteSize: Int64 = 0
         inputStream.open()
         outputStream.open()
 
         while inputStream.hasBytesAvailable {
             
             if transfer_cancel == true {return}
-            
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                if bytesWritten > 0 {
-                    // 写入成功
-                    print(message: "write - success")
-                } else {
+                if bytesWritten < 0 {
                     // 写入失败
                     transferFinish(finishStatus: false, error: .error_connection)
                     return
@@ -355,7 +360,6 @@ extension LexarQuickBackProgressController {
                 }
                 return
             }
-            singleFileCompleteSize += Int64(bytesRead)
             completeFileSize += Int64(bytesRead)
             
             let progresss = Double(completeFileSize) / Double(totalFileSize)
@@ -378,9 +382,9 @@ extension LexarQuickBackProgressController {
                 transferredFilesCount += 1
                 // 校验文件前后一致性
                 if check_integrity == true {
-                    DispatchQueue.global(qos: .background).async {
-                        if self.item_from.path.startAccessingSecurityScopedResource() &&
-                            self.item_to.path.startAccessingSecurityScopedResource() {
+                    if self.item_from.path.startAccessingSecurityScopedResource() &&
+                        self.item_to.path.startAccessingSecurityScopedResource() {
+                            DispatchQueue.global(qos: .background).async {
                             let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
                             if same == false {
                                 self.file_integrity_count += 1
