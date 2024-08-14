@@ -54,9 +54,15 @@ class LexarPrivacyViewController: LexarViewController {
             make.right.equalTo(-24)
             make.top.equalTo(img.snp.bottom).offset(12)
         }
+        
+        let fontSize = getLexarFont(type: .font_body_regular2).pointSize
+        let negativeKernValue = -0.01 * fontSize
         let text = "In compliance with relevant laws and regulations, we will only collect and use your personal information after ensuring your right to be informed and obtaining your explicit consent."
+        
         let text_label0 = UILabel()
-        text_label0.text = text
+        text_label0.attributed.text = """
+            \(text, .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
+            """
         text_label0.font = getLexarFont(type: .font_body_regular2)
         text_label0.textColor = getLexarColor(type: .color_text0)
         text_label0.numberOfLines = 0
@@ -88,7 +94,7 @@ class LexarPrivacyViewController: LexarViewController {
         let p_3 = parts1?.last
         
         text_label1.attributed.text = """
-            \(p_1 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)))\(terms, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked))\(p_2 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)))\(privacy, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked))\(p_3 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)))
+            \(p_1 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(terms, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_2 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(privacy, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_3 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
             """
         
         let refuseButton = UIButton(frame: CGRectZero)
