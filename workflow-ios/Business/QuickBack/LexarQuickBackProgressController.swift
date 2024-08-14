@@ -204,7 +204,7 @@ class LexarQuickBackProgressController: LexarViewController {
         cancelTrans.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
+            make.bottom.equalTo(-46)
             make.height.equalTo(52)
         }
     }
