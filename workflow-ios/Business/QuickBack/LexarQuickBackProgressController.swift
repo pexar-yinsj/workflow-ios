@@ -423,7 +423,7 @@ extension LexarQuickBackProgressController {
                 if idx == 1 {
                     self.transfer_cancel = true
                     stopTimer()
-                    transferFinish(finishStatus: false, error: .error_cancel)
+                    transferFinish(finishStatus: true, error: .error_cancel)
                 }
             }
             break

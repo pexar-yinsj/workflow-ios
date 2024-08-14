@@ -24,12 +24,12 @@ class LexarTransferFinish: UIView {
     
     
     // ----------------------------------------------------//
-    private lazy var img: UIImageView = {
+    public lazy var img: UIImageView = {
         let img = UIImageView(image: UIImage(named: "backup_success"))// backup_fail
         return img
     }()
     // finish status label
-    private lazy var finish_status_Label: UILabel = {
+    public lazy var finish_status_Label: UILabel = {
         let label = UILabel()
         label.font = getLexarFont(type: .font_heading4)
         label.textAlignment = .center

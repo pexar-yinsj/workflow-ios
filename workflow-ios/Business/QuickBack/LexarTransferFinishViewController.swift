@@ -49,6 +49,12 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             make.top.equalTo(titleView.snp.bottom).offset(32)
         }
         
+        if tfModel.finish_error_reason == .error_cancel ||
+            tfModel.finish_error_reason == .error_nofile {
+            finishView.img.image = UIImage(named: "backup_cancel")
+            finishView.finish_status_Label.text = "Cancel"
+        }
+        
         if tfModel.finishStatus == true {
             let overView = LexarTransferSuccessOverView()
             overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, duration: tfModel.duration)
@@ -63,6 +69,9 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             switch tfModel.finish_error_reason {
             case .error_cancel:
                 msg = String(format: "The transfer operation was cancelled")
+                break
+            case .error_nofile:
+                msg = String(format: "Files had already transferred.")
                 break
             case .error_file_integrity:
                 msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.file_integrity_count)
