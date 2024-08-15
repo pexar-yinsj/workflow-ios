@@ -54,8 +54,6 @@ class LexarHomeViewController: LexarViewController {
     func quickBackAction() {
         let quickBack = LexarQuickBackController()
         quickBack.modalPresentationStyle = .fullScreen
-        self.present(quickBack, animated: true)
-        self.navigationController?.pushViewController(quickBack, animated: true)
-        
+        self.present(quickBack, animated: true)        
     }
 }
