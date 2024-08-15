@@ -127,32 +127,29 @@ class LexarQuickBackProgressController: LexarViewController {
             var destinationPath = file.absoluteString.replacingOccurrences(of: item_from.path.absoluteString, with: item_to.path.appendingPathComponent(folderName).absoluteString)
             
             do {
-                var destinationDir = destinationPath.deletingLastPathComponent
-                if destinationDir.hasPrefix("file:/") && !destinationDir.hasPrefix("file:///") {
-                    destinationDir = destinationDir.replacingOccurrences(of: "file:/", with: "file:///")
-                }
-                if destinationDir.contains(folderName) && !destinationDir.contains(folderName+"/") {
-                    destinationDir = destinationDir.replacingOccurrences(of: folderName, with: "\(folderName)/")
-                }
                 if destinationPath.contains(folderName) && !destinationPath.contains(folderName+"/") {
                     destinationPath = destinationPath.replacingOccurrences(of: folderName, with: "\(folderName)/")
                 }
-                if !fileManager.fileExists(atPath: destinationDir) {
-                    try fileManager.createDirectory(at: URL(string: destinationDir)!, withIntermediateDirectories: true, attributes: nil)
-                }
                 
-//                DispatchQueue.global(qos: .background).async { [self] in
-                    autoreleasepool {
-                        copyFile(at: file, to: URL(string: destinationPath)!)
+                var isDirectory: ObjCBool = false
+                if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
+                    if isDirectory.boolValue {
+                        try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
+                    } else {
+                        autoreleasepool {
+                            copyFile(at: file, to: URL(string: destinationPath)!)
+                        }
                     }
-//                }
+                }
             } catch {
                 print("传输文件时出错: \(error.localizedDescription)")
             }
         }
+        if totalFileSize == 0 {
+            transferFinish(finishStatus: true, error: .error_none)
+        }
     }
-
-    
+        
     func initViews() {
         titleView.rightBarType = .r_exit
         titleView.leftBarType = .l_back
@@ -276,7 +273,9 @@ extension LexarQuickBackProgressController {
         counter += 1
         runOnMainThread { [self] in
             transferStatusView.time_speed = getSpeedWithComplete(complete: completeFileSize)
-            transferStatusView.progress = Double(completeFileSize) / Double(totalFileSize)
+            if totalFileSize > 0 {
+                transferStatusView.progress = Double(completeFileSize) / Double(totalFileSize)
+            }
             transferStatusView.file_name = file_Name_cur
             transferStatusView.percentageOfAll = formatFileSize(bytes: String(completeFileSize)) + " of " + formatFileSize(bytes: String(totalFileSize))
         }
@@ -490,6 +489,7 @@ extension LexarQuickBackProgressController {
                 var isDirectory: ObjCBool = false
                 if fileManager.fileExists(atPath: sourceFilePath.path, isDirectory: &isDirectory) {
                     if isDirectory.boolValue {
+                        filesToTransfer.append(sourceFilePath)
                         // 如果是目录，递归扫描
                         scanFilesToTransfer(from: sourceFilePath, to: destinationFilePath)
                     } else {
