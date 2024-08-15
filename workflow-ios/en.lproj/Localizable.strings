@@ -77,17 +77,20 @@
 "app_filemanager_in_total_tip" = "";
 "app_filemanager_no_increment_files_title" = "";
 "app_filemanager_user_manual" = "";
-"app_filemanager_user_manual_title_1" = "";
-"app_filemanager_user_manual_title_2" = "";
-"app_filemanager_user_manual_title_3" = "";
-"app_filemanager_user_manual_title_4" = "";
-"app_filemanager_user_manual_title_5" = "";
-"app_filemanager_user_manual_title_6" = "";
-"app_filemanager_user_manual_desc_1" = "";
-"app_filemanager_user_manual_desc_2" = "";
-"app_filemanager_user_manual_desc_3" = "";
-"app_filemanager_user_manual_desc_4" = "";
-"app_filemanager_user_manual_desc_5" = "";
-"app_filemanager_user_manual_desc_6" = "";
-"app_filemanager_user_manual_desc_7" = "";
+"app_filemanager_user_manual_title_1" = "Quick Offload";
+"app_filemanager_user_manual_title_2" = "Ensure Power Supply";
+"app_filemanager_user_manual_title_3" = "Disk Name Display Issue on Android";
+"app_filemanager_user_manual_title_4" = "Auto-Creation of Folders on Android";
+"app_filemanager_user_manual_title_5" = "Start Offload Process";
+"app_filemanager_user_manual_title_6" = "Selecting Disks";
+"app_filemanager_user_manual_desc_1" = "Secure, reliable, and efficient backups for storage from cameras, drones, and action cameras, anytime, anywhere.\n\nFor optimal performance, it's recommended to use a mobile phone with a <b>USB 3.2 interface</b> to ensure fast data transmission.";
+"app_filemanager_user_manual_desc_2" = "Make sure the Workflow Go's Power Bank is fully charged. If using another device such as a USB hub, ensure it has sufficient external power.";
+"app_filemanager_user_manual_desc_3" = "Note that some Android devices show an ID string instead of the disk name. You can identify the disk by its capacity.";
+"app_filemanager_user_manual_desc_4" = "Note that some Android devices may create system folders for all inserted external disks. Remember your backup target disk's name for easy retrieval.";
+"app_filemanager_user_manual_desc_5" = "Once Source and Destination are confirmed, tap Start to begin the offload.";
+"app_filemanager_user_manual_desc_6" = "1. Tap Source or Destination to select a disk.
+2. Tap the Browse tab to access the disk you wish to use for offload or backup.
+3. Tap “Open” in the top right to select it.";
+"app_filemanager_user_manual_desc_7" = "Secure, reliable, and efficient backups for storage from cameras, drones, and action cameras, anytime, anywhere.
 
+For optimal performance, it's recommended to use the iPhone 15 Pro (USB 3.2 interface) or the latest device to ensure fast data transmission.";

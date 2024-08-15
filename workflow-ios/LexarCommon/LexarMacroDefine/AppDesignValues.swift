@@ -53,6 +53,8 @@ enum LexarColorType {
     
     case color_primary_default
     
+    case color_guide_title
+    
 }
 // light brightness
 func getLexarColor(type: LexarColorType) -> UIColor {
@@ -146,6 +148,10 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         color = kHexColor("#DA291C")
         break
         
+    case .color_guide_title:
+        color = kHexColor("#1F2024")
+        break
+        
     default:
         
         break
@@ -160,6 +166,7 @@ enum FontType {
     case font_heading3
     case font_heading4
     case font_heading5
+    case font_heading6
     // 大字体 仅用在传输页面展示“好大一个progress”
     case font_big_progress
     // body font
@@ -199,6 +206,8 @@ func getLexarFont(type: FontType) -> UIFont {
     case .font_big_progress:
         font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 46)
         break
+    case .font_heading6:
+        font = kSFTFontBoldSize(name: "SanFranciscoText-Bold", fontSize: 15)
     case .font_body_regular1:
         font = kSFTFontBoldSize(name: "SanFranciscoText-Regular", fontSize: 17)
         break

@@ -52,6 +52,22 @@ class LexarHomeViewController: LexarViewController {
     }
     
     func quickBackAction() {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let guide = false//mmkv.bool(forKey: Module_user_local_keys.k_quick_backup_guide)
+        if guide == false {
+            let guide = LexarQuickBackGuideController()
+            guide.startCompletion = { [self] in
+                backupAction()
+                mmkv.set(true, forKey: Module_user_local_keys.k_quick_backup_guide)
+            }
+            guide.modalPresentationStyle = .fullScreen
+            self.present(guide, animated: true)
+        } else {
+            backupAction()
+        }
+    }
+    
+    func backupAction() {
         let quickBack = LexarQuickBackController()
         quickBack.modalPresentationStyle = .fullScreen
         self.present(quickBack, animated: true)        

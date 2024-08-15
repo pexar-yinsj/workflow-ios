@@ -52,4 +52,5 @@ public struct Module_user_local_keys {
     static let module_id = "Module_user_local"
     
     static let k_file_integrity_check = "file_integrity_check"
+    static let k_quick_backup_guide = "quick_backup_guide"
 }
