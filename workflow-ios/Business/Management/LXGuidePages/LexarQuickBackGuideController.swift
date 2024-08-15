@@ -195,13 +195,14 @@ class LexarQuickBackGuideController: LexarViewController {
     }
     
     @objc private func startBtnClicked() {
+        self.dismiss(animated: true)
         if self.startCompletion != nil {
             self.startCompletion!()
         }
-        self.dismiss(animated: true)
     }
     
     @objc private func skipBtnClicked() {
+        self.dismiss(animated: true)
         if self.startCompletion != nil {
             self.startCompletion!()
         }

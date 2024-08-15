@@ -53,7 +53,7 @@ class LexarHomeViewController: LexarViewController {
     
     func quickBackAction() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
-        let guide = false//mmkv.bool(forKey: Module_user_local_keys.k_quick_backup_guide)
+        let guide = mmkv.bool(forKey: Module_user_local_keys.k_quick_backup_guide)
         if guide == false {
             let guide = LexarQuickBackGuideController()
             guide.startCompletion = { [self] in
