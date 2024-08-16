@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import ProgressHUD
 
 private struct cellID {
     static let CellID_disk = "CellID_disk"
@@ -177,8 +178,10 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 extension LexarQuickBackController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
+        ProgressHUD.animate()
         fixItemsSize(url: url)
         tableView.reloadData()
+        ProgressHUD.dismiss()
     }
     
     func fixItemsSize(url: URL) {

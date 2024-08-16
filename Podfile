@@ -13,5 +13,7 @@ target 'workflow-ios' do
 #  pod 'FileBrowser'
   pod 'AttributedString'
   
+  pod 'ProgressHUD'
+  
 end
 
