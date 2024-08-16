@@ -31,12 +31,10 @@ class LexarFileHash: NSObject {
      */
     func FileHashValue(fileUrl: URL) -> String? {
         guard let fileHandle = try? FileHandle(forReadingFrom: fileUrl) else {
+            print("Failed to open file at \(fileUrl)")
             return nil
         }
-        
-    //    var context = CC_MD5_CTX()
-    //    CC_MD5_Init(&context) // 'CC_MD5_Init' was deprecated in iOS 13.0: This function is cryptographically broken and should not be used in security contexts. Clients should migrate to SHA256 (or stronger).
-        
+            
         var hasher = SHA256()
         
         while autoreleasepool(invoking: {
@@ -49,8 +47,10 @@ class LexarFileHash: NSObject {
             }
         }) { }
         
+        // Ensure the file handle is closed after use
+        fileHandle.closeFile()
+        
         let digest = hasher.finalize()
         return digest.map { String(format: "%02hhx", $0) }.joined()
-        
     }
 }

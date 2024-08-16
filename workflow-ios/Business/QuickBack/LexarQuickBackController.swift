@@ -14,7 +14,7 @@ private struct cellID {
 class LexarQuickBackController: LexarViewController {
         
     private let sectionTitles = ["Source", "Destination"]
-    private let cellContentTitles = [["Set Backup Destination as Default", "Set the current %S Backup Destination as default to use it for future backups.", true]
+    private let cellContentTitles = [["Set Backup Destination as Default", "Set the current %@ Backup Destination as default to use it for future backups.", true]
                                      ,["File Integrity Check", "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", false]]
     
     private lazy var infoItems:Array = {
@@ -91,9 +91,7 @@ class LexarQuickBackController: LexarViewController {
         setname.item_to = infoItems[1]
         setname.modalPresentationStyle = .overFullScreen
         self.present(setname, animated: true) {
-            
         }
-        
     }
     
     
@@ -179,6 +177,11 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 extension LexarQuickBackController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
+        fixItemsSize(url: url)
+        tableView.reloadData()
+    }
+    
+    func fixItemsSize(url: URL) {
         var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
@@ -198,8 +201,9 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
                 available = Int64(availableCapacity)
             }
         } catch {
-            print(message: "获取资源值出错：\(error)")
+            print(message: "获取资源值出错：\(error.localizedDescription)")
             LexarAlertController.alert("", message: "Operation not permitted")
+            return
         }
         
         if format.lowercased() == "ntfs" {
@@ -220,7 +224,6 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             changeBackupButtonStatus(source: source_setted, des: true)
         }
         storeSelectDisks(info: info, src: isSRC_URL)
-        tableView.reloadData()
     }
     
     func replaceItem<T>(in array: inout [T], at index: Int, with newValue: T) {
@@ -229,6 +232,25 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         } else {
             print("Index out of range")
         }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if source_setted && destination_setted {
+            fixItemsSize(url: infoItems.first!.path)
+            fixItemsSize(url: infoItems.last!.path)
+            tableView.reloadData()
+        }
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if source_setted && destination_setted {
+            fixItemsSize(url: infoItems.first!.path)
+            fixItemsSize(url: infoItems.last!.path)
+            tableView.reloadData()
+        }
+        
     }
 }
 // 暂存 disks

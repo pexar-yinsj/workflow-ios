@@ -82,6 +82,10 @@
 "app_filemanager_user_manual_title_3" = "Disk Name Display Issue on Android";
 "app_filemanager_user_manual_title_4" = "Auto-Creation of Folders on Android";
 "app_filemanager_user_manual_title_5" = "Start Offload Process";
+"file_manager_backup_fail_other_error" = "File cannot be written to the destination drive:
+1. It is recommended to format the destination drive to exFAT or FAT32 file systems, as some file systems may not support writing from mobile devices.
+2. If you are using an SD card, please check if the card is locked.
+3. Please ensure that the drive supports writing operations.";
 "app_filemanager_user_manual_title_6" = "Selecting Disks";
 "app_filemanager_user_manual_desc_1" = "Secure, reliable, and efficient backups for storage from cameras, drones, and action cameras, anytime, anywhere.\n\nFor optimal performance, it's recommended to use a mobile phone with a <b>USB 3.2 interface</b> to ensure fast data transmission.";
 "app_filemanager_user_manual_desc_2" = "Make sure the Workflow Go's Power Bank is fully charged. If using another device such as a USB hub, ensure it has sufficient external power.";

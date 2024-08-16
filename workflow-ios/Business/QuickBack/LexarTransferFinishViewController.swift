@@ -13,6 +13,7 @@ enum overViewErrorType {
     case error_connection
     case error_nofile
     case error_read
+    case error_write
     case error_data_integrity
     case error_file_integrity
 }
@@ -82,6 +83,8 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             case .error_read:
                 msg = "Unable to read the source data. Please check the source files for any issues and try again."
                 break
+            case .error_write:
+                msg = NSLocalizedString("file_manager_backup_fail_other_error", comment: "")
             case .error_data_integrity:
                 msg = "Checksum error on the source data. Please ensure the integrity of the source data and try the backup again."
                 break
@@ -167,7 +170,6 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                     documentPicker.delegate = self
                     documentPicker.directoryURL = url
                     self.present(documentPicker, animated: true, completion: nil)
-                    
                 }
             }
         }
@@ -190,7 +192,5 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             targetViewController = presentingVC
         }
     }
-    
-    
     
 }

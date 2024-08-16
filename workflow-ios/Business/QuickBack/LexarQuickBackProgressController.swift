@@ -78,13 +78,15 @@ class LexarQuickBackProgressController: LexarViewController {
         transfer_cancel = false
         counter = 0
         file_integrity_count = 0
+        filesToTransfer = []
     }
     
     override func viewWillDisappear(_ animated: Bool) {
-            super.viewWillDisappear(animated)
-            // 当视图消失时恢复默认设置
-            UIApplication.shared.isIdleTimerDisabled = false
-        }
+        super.viewWillDisappear(animated)
+        stopTimer()
+        // 当视图消失时恢复默认设置
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -98,56 +100,136 @@ class LexarQuickBackProgressController: LexarViewController {
     func scannFilesAndTransfer() {
         let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
         customQueue.async { [self] in
-            if item_from.path.startAccessingSecurityScopedResource() &&
-                item_to.path.startAccessingSecurityScopedResource() {
-                
-                initValues()
-                runOnMainThread { [self] in
-                    transferStatusView.progress = 0
-                    transferStatusView.folder = folderName
-                    transferStatusView.file_name = "扫描中"
-                }
-                scanFilesToTransfer(from: item_from.path, to: item_to.path.appendingPathComponent(folderName))
-                if filesToTransfer.count == 0 {
-                    self.transfer_cancel = true
-                    transferFinish(finishStatus: true, error: .error_nofile)
-                    return
-                }
-                runOnMainThread { [self] in
-                    startTimer()
-                }
-                transferFiles()
+            guard item_from.path.startAccessingSecurityScopedResource() &&
+                    item_to.path.startAccessingSecurityScopedResource() else {
+                // Handle access error
+                return
             }
+            defer {
+                item_from.path.stopAccessingSecurityScopedResource()
+                item_to.path.stopAccessingSecurityScopedResource()
+            }
+            initValues()
+            runOnMainThread { [self] in
+                transferStatusView.progress = 0
+                transferStatusView.folder = folderName
+                transferStatusView.file_name = "扫描中"
+            }
+            scanFilesToTransfer(from: item_from.path, to: item_to.path.appendingPathComponent(folderName))
+            if filesToTransfer.isEmpty {
+                self.transfer_cancel = true
+                transferFinish(finishStatus: true, error: .error_nofile)
+                return
+            }
+            runOnMainThread { [self] in
+                startTimer()
+            }
+            transferFiles()
         }
     }
     
     // 恢复文件夹结构并传输文件
     func transferFiles() {
-        for file in filesToTransfer {
-            var destinationPath = file.absoluteString.replacingOccurrences(of: item_from.path.absoluteString, with: item_to.path.appendingPathComponent(folderName).absoluteString)
-            
-            do {
-                if destinationPath.contains(folderName) && !destinationPath.contains(folderName+"/") {
-                    destinationPath = destinationPath.replacingOccurrences(of: folderName, with: "\(folderName)/")
-                }
-                
-                var isDirectory: ObjCBool = false
-                if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
-                    if isDirectory.boolValue {
-                        try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
-                    } else {
-                        autoreleasepool {
+        autoreleasepool {
+            for file in filesToTransfer {
+                if self.transfer_cancel {return}
+                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + folderName
+                let destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
+                do {
+                    print(message: destinationPath)
+                    var isDirectory: ObjCBool = false
+                    if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
+                        if isDirectory.boolValue {
+                            try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
+                        } else {
                             copyFile(at: file, to: URL(string: destinationPath)!)
                         }
                     }
+                } catch {
+                    print(message: error.localizedDescription)
+                    
                 }
-            } catch {
-                print("传输文件时出错: \(error.localizedDescription)")
+            }
+            if totalFileSize == 0 {
+                transferFinish(finishStatus: true, error: .error_none)
             }
         }
-        if totalFileSize == 0 {
-            transferFinish(finishStatus: true, error: .error_none)
+    }
+    
+    func copyFile(at sourceURL: URL, to destinationURL: URL) {
+        file_Name_cur = sourceURL.lastPathComponent
+        let bufferSize = 8 * 1024
+        
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
+
+        guard let inputStream = InputStream(url: sourceURL),
+              let outputStream = OutputStream(url: destinationURL, append: false) else {
+            print("Unable to create input or output stream")
+            return
         }
+        inputStream.open()
+        outputStream.open()
+
+        while inputStream.hasBytesAvailable {
+            
+            if transfer_cancel == true {return}
+            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
+            if bytesRead > 0 {
+                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                if bytesWritten < 0 {
+                    if let error = outputStream.streamError as NSError? {
+                        print(message: error.localizedDescription)
+                        if error.code == 5 {
+                            transferFinish(finishStatus: false, error: .error_connection)
+                        } else {
+                            transferFinish(finishStatus: false, error: .error_write)
+                        }
+                    }
+                    return
+                }
+            } else if bytesRead < 0 {
+                if let error = inputStream.streamError as NSError? {
+                    print(message: error.localizedDescription)
+                    if error.code == 5 {// disk 断开连接
+                        transferFinish(finishStatus: false, error: .error_connection)
+                    } else {
+                        transferFinish(finishStatus: false, error: .error_read)
+                    }
+                }
+                return
+            }
+            completeFileSize += Int64(bytesRead)
+            
+            DispatchQueue.main.async {[self] in
+                let progresss = Double(completeFileSize) / Double(totalFileSize)
+                if progresss >= 1 {
+                    if self.file_integrity_count == 0 {
+                        transferFinish(finishStatus: true, error: .error_none)
+                    } else {
+                        transferFinish(finishStatus: false, error: .error_file_integrity)
+                    }
+                    
+                }
+            }
+            if inputStream.hasBytesAvailable == false {
+                transferredFilesCount += 1
+                // 校验文件前后一致性
+                if check_integrity == true {
+                    if self.item_from.path.startAccessingSecurityScopedResource() &&
+                        self.item_to.path.startAccessingSecurityScopedResource() {
+                            DispatchQueue.global(qos: .background).async {
+                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
+                            if same == false {
+                                self.file_integrity_count += 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        inputStream.close()
+        outputStream.close()
     }
         
     func initViews() {
@@ -206,27 +288,9 @@ class LexarQuickBackProgressController: LexarViewController {
         }
     }
     
-//    func transferFiles() {
-//        var des = item_to.path.absoluteString + "/" + folderName
-//        if des.hasSuffix("/") {
-//            des = item_to.path.absoluteString + folderName
-//        } else {
-//            des = item_to.path.absoluteString + "/" + folderName
-//        }
-//        let desUrl = URL(string: des)
-//        if item_from.path.startAccessingSecurityScopedResource() &&
-//            item_to.path.startAccessingSecurityScopedResource() {
-//            // all files size
-//            totalFileSize = folderSize(at: item_from.path)
-//            let customQueue = DispatchQueue(label: "com.lexar.copyQueue")
-//            customQueue.async { [self] in
-//                copyDirectoryIOStream(at: item_from.path, to: desUrl!)
-//            }
-//        }
-//    }
-    
     func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
         runOnMainThread { [self] in
+            transfer_cancel = true
             stopTimer()
             let tfModel = transferFinishModel()
             tfModel.finishStatus = finishStatus
@@ -287,128 +351,6 @@ extension LexarQuickBackProgressController {
         timer = nil
     }
     
-    
-    func copyDirectoryIOStream(at sourceURL: URL, to destinationURL: URL) {
-        do {
-            
-            if transfer_cancel == true {return}
-            
-            // 创建目标文件夹
-            if !fileManager.fileExists(atPath: destinationURL.path) {
-                do {
-                    try fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
-                } catch {
-                    print("创建目录时出错: \(error)")
-                }
-            } else {
-                print("目录已存在: \(destinationURL.path)")
-            }
-            
-            // 获取源文件夹中的所有内容
-            let contents = try fileManager.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-            if contents.count == 0 {
-                transferFinish(finishStatus: true, error: .error_none)
-                return
-            }
-            for item in contents {
-                let destinationItemURL = destinationURL.appendingPathComponent(item.lastPathComponent)
-                // 检查项目是文件还是文件夹
-                var isDirectory: ObjCBool = false
-                FileManager.default.fileExists(atPath: item.path, isDirectory: &isDirectory)
-                
-                if isDirectory.boolValue {
-                    // 如果是文件夹，递归复制
-                    copyDirectoryIOStream(at: item, to: destinationItemURL)
-                } else {
-                    // 如果是文件，使用流进行复制
-                    // 添加缓存池
-                    autoreleasepool {
-                        if filesToTransfer.contains(item) {
-                            copyFile(at: item, to: destinationItemURL)
-                        }
-                    }
-                }
-            }
-        } catch {
-            print("Error occurred while copying directory: \(error.localizedDescription)")
-        }
-    }
-    
-    func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        file_Name_cur = sourceURL.lastPathComponent
-        let bufferSize = 8 * 1024
-//        if let fs = try? sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-//            bufferSize = determineBufferSize(forFileSize: Int64(fs))
-//        }
-        
-        var buffer = [UInt8](repeating: 0, count: bufferSize)
-
-        guard let inputStream = InputStream(url: sourceURL),
-              let outputStream = OutputStream(url: destinationURL, append: false) else {
-            print("Unable to create input or output stream")
-            return
-        }
-        inputStream.open()
-        outputStream.open()
-
-        while inputStream.hasBytesAvailable {
-            
-            if transfer_cancel == true {return}
-            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
-            if bytesRead > 0 {
-                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                print(message: "Thread.current = \(Thread.current)")
-                if bytesWritten < 0 {
-                    // 写入失败
-                    transferFinish(finishStatus: false, error: .error_connection)
-                    return
-                }
-            } else if bytesRead < 0 {
-                if let error = inputStream.streamError as NSError? {
-                    if error.code == 6 {// disk 断开连接
-                        transferFinish(finishStatus: false, error: .error_connection)
-                    } else {
-                        transferFinish(finishStatus: false, error: .error_read)
-                    }
-                }
-                return
-            }
-            completeFileSize += Int64(bytesRead)
-            
-            DispatchQueue.main.async {[self] in
-                let progresss = Double(completeFileSize) / Double(totalFileSize)
-                if progresss >= 1 {
-                    if self.file_integrity_count == 0 {
-                        transferFinish(finishStatus: true, error: .error_none)
-                    } else {
-                        transferFinish(finishStatus: false, error: .error_file_integrity)
-                    }
-                    
-                }
-            }
-            if inputStream.hasBytesAvailable == false {
-                transferredFilesCount += 1
-                // 校验文件前后一致性
-                if check_integrity == true {
-                    if self.item_from.path.startAccessingSecurityScopedResource() &&
-                        self.item_to.path.startAccessingSecurityScopedResource() {
-                            DispatchQueue.global(qos: .background).async {
-                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
-                            if same == false {
-                                self.file_integrity_count += 1
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        inputStream.close()
-        outputStream.close()
-    }
-    
-    
-    
     /// 取消传输过程
     @objc func cancelTransferFiles() {
         alertActions(ert: .error_cancel)
@@ -421,7 +363,6 @@ extension LexarQuickBackProgressController {
                                        buttons: ["No", "Yes"]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
-                    stopTimer()
                     transferFinish(finishStatus: true, error: .error_cancel)
                 }
             }
@@ -464,19 +405,6 @@ extension LexarQuickBackProgressController {
         return ""
     }
     
-    func determineBufferSize(forFileSize fileSize: Int64) -> Int {
-        switch fileSize {
-        case 0..<1024:
-            return 512 // 小于1KB
-        case 1024..<1024 * 1024:
-            return 1024 * 8 // 小于1MB
-        case 1048576..<1024 * 1024 * 1024:
-            return 1024 * 1024 // 小于1GB
-        default:
-            return 1024 * 1024 // 大于等于1GB
-        }
-    }
-    
     // 扫描 item_from 的文件，并检查 item_to 是否已有同名文件或文件大小不同
     func scanFilesToTransfer(from sourcePathUrl: URL, to destinationPathUrl: URL) {
         do {
@@ -517,7 +445,12 @@ extension LexarQuickBackProgressController {
                 }
             }
         } catch {
-            print("扫描文件时出错: \(error.localizedDescription)")
+            print(message: error.localizedDescription)
+            LexarAlertController.alert("", message: error.localizedDescription, buttons: ["OK"]) { [self] action, idx in
+                transfer_cancel = true
+                transferFinish(finishStatus: false, error: .error_connection)
+            }
+            return
         }
     }
 }
