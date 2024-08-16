@@ -192,12 +192,14 @@ class LexarActionSheetViewController: UIViewController {
         style.cellColorDefault         = .clear
         style.cellColorToday           = getLexarColor(type: .color_background1)
         style.cellSelectedBorderColor  = getLexarColor(type: .color_text0)
+        style.cellSelectedColor        = getLexarColor(type: .color_text0)
         style.cellEventColor           = .clear
         style.headerTextColor          = getLexarColor(type: .color_text0)
         
         style.cellTextColorDefault     = getLexarColor(type: .color_text0)
         style.cellTextColorToday       = getLexarColor(type: .color_text0)
         style.cellTextColorWeekend     = getLexarColor(type: .color_text0)
+        style.cellSelectedTextColor    = getLexarColor(type: .color_card0)
         style.cellColorOutOfRange      = .clear
             
         style.headerBackgroundColor    = getLexarColor(type: .color_card0)
@@ -205,7 +207,7 @@ class LexarActionSheetViewController: UIViewController {
         style.weekdaysTextColor        = getLexarColor(type: .color_text3)
         style.firstWeekday             = .sunday
         
-        style.locale                   = Locale(identifier: "en_US")
+        style.locale                   = Locale.current
         
         style.cellFont = getLexarFont(type: .font_body_regular1)
         style.headerFont = getLexarFont(type: .font_body_semibold1)
