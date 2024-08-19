@@ -34,6 +34,12 @@ class LexarDiskCheckCell: UITableViewCell {
         return check
     }()
     
+    lazy var l_line : UIView = {
+        let view = UIView()
+        view.backgroundColor = getLexarColor(type: .color_divider0)
+        return view
+    }()
+    
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -62,6 +68,7 @@ class LexarDiskCheckCell: UITableViewCell {
         containView.addSubview(checkbox)
         containView.addSubview(titleLabel)
         containView.addSubview(desLabel)
+        containView.addSubview(l_line)
         
         checkbox.snp.makeConstraints { make in
             make.right.top.equalTo(0)
@@ -74,6 +81,11 @@ class LexarDiskCheckCell: UITableViewCell {
             make.left.right.equalTo(0)
             make.top.equalTo(checkbox.snp.bottom).offset(12)
             make.bottom.equalTo(-12)
+        }
+        l_line.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.bottom.equalTo(0)
+            make.height.equalTo(1)
         }
     }
     

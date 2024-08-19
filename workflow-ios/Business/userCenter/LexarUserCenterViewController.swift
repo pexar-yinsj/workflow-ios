@@ -83,13 +83,10 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        var cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier)
-        if cell == nil {
-            cell = UITableViewCell(style: .value1, reuseIdentifier: Misc.cellIdentifier)
-        }
+        let cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier) as! LexarTableCell
         let iteminf = items[indexPath.row]
-        cell?.textLabel?.text = iteminf.title
-        return cell!
+        cell.l_titleLabel.text = iteminf.title
+        return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

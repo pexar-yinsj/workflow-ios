@@ -13,6 +13,7 @@ class LexarSettingViewController: LexarViewController {
     
     private struct cellID {
         static let CellID_Check = "CellID_Check"
+        static let CellID_Quick = "k_quick_backup_guide"
     }
     
     var tableView = UITableView()
@@ -33,6 +34,7 @@ class LexarSettingViewController: LexarViewController {
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_Check)
+        tableView.register(LexarTableCell.self, forCellReuseIdentifier: cellID.CellID_Quick)
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
@@ -52,26 +54,50 @@ class LexarSettingViewController: LexarViewController {
 
 extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 1
+        return 2
     }
     
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
     
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        if indexPath.row == 0 {
+            return 135
+        } else {
+            return 62
+        }
+    }
+    
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
-        let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Check) as! LexarDiskCheckCell
-        cell.selectionStyle = .none
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
-        let check = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
-        let title = NSLocalizedString("file_manager_integrity_check", comment: "")
-        let des = NSLocalizedString("file_manager_integrity_check_description", comment: "")
-        cell.setContent(title: title, des: des, select: check)
-        cell.swichValueChangedClosure = { (isOn: Bool) in
-            mmkv.set(isOn, forKey: Module_user_local_keys.k_file_integrity_check)
+        if indexPath.row == 0 {
+            let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Check) as! LexarDiskCheckCell
+            cell.selectionStyle = .none
+            let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+            let check = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
+            let title = NSLocalizedString("file_manager_integrity_check", comment: "")
+            let des = NSLocalizedString("file_manager_integrity_check_description", comment: "")
+            cell.setContent(title: title, des: des, select: check)
+            cell.swichValueChangedClosure = { (isOn: Bool) in
+                mmkv.set(isOn, forKey: Module_user_local_keys.k_file_integrity_check)
+            }
+            return cell
+        } else {
+            let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Quick) as! LexarTableCell
+            
+            cell.l_titleLabel.text = NSLocalizedString("app_filemanager_user_manual", comment: "")
+            return cell
         }
-        return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        let guide = LexarQuickBackGuideController()
+        guide.startCompletion = {
+        }
+        guide.modalPresentationStyle = .fullScreen
+        self.present(guide, animated: true)
     }
     
 }
