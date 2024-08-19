@@ -1,5 +1,4 @@
 ${PODS_ROOT}/Target Support Files/Pods-workflow-ios/Pods-workflow-ios-resources.sh
-${PODS_CONFIGURATION_BUILD_DIR}/Alamofire/Alamofire.bundle
 ${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.bundle
 ${PODS_CONFIGURATION_BUILD_DIR}/IQKeyboardManager/IQKeyboardManager.bundle
 ${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit_Privacy.bundle

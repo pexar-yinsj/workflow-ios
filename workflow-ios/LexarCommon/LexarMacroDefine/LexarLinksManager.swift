@@ -7,7 +7,7 @@
 
 import Foundation
 
-let host = "https://account-test.lexar.com"
+let host = "https://account.lexar.com"
 
 public enum editionType {
     case userTerm_domestic
@@ -20,15 +20,15 @@ internal func getLexarPrivacy(type: editionType) -> String {
     var link = ""
     switch type {
     case .userTerm_domestic:
-        link = host + "/workflowgo-h5/userTerm?editionType=domestic"
+        link = host + "/legal/userTerm?editionType=domestic"
         break
     case .userTerm_international:
-        link = host + "/workflowgo-h5/userTerm?editionType=international"
+        link = host + "/legal/userTerm?editionType=international"
         break
     case .privacy_domestic:
-        link = host + "/workflowgo-h5/privacyPolicy?editionType=domestic"
+        link = host + "/legal/privacyPolicy?editionType=domestic"
     case .privacy_international:
-        link = host + "/workflowgo-h5/privacyPolicy?editionType=international"
+        link = host + "/legal/privacyPolicy?editionType=international"
     }
     return link
 }

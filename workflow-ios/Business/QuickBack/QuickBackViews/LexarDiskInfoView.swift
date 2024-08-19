@@ -174,9 +174,9 @@ class LexarDiskInfoView: UIView {
             diskIcon.image = UIImage(named: "disk_placeholder")
             diskNameLabel.text = name
             if info.isSourceUrl == true {
-                capacity = formatFileSize(bytes: String(info.total)) + NSLocalizedString("app_filemanager_in_total_tip", comment: "")
+                capacity = String(format: NSLocalizedString("app_filemanager_in_total_tip", comment: ""), formatFileSize(bytes: String(info.total)))
             } else {
-                capacity = info.availableCapacity() + NSLocalizedString("app_filemanager_free_tip", comment: "")
+                capacity = String(format: NSLocalizedString("app_filemanager_free_tip", comment: ""), info.availableCapacity())
             }
             diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)

@@ -88,7 +88,9 @@
 		12DC8DC12C0D97D600330F35 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DC02C0D97D600330F35 /* Base */; };
 		12DC8DDA2C0DACD800330F35 /* UIColor+LXUIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DD92C0DACD800330F35 /* UIColor+LXUIKit.swift */; };
 		12DC8DDC2C0DADBA00330F35 /* MacroDefines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DDB2C0DADBA00330F35 /* MacroDefines.swift */; };
-		2B1DFCBAB317FFFB3B39DAA3 /* libPods-workflow-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A5BF84DD4558D505A6C8AF9D /* libPods-workflow-ios.a */; };
+		12E54C622C73420A00B1CBF0 /* LexarNetworkAccessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E54C612C73420A00B1CBF0 /* LexarNetworkAccessibility.swift */; };
+		12E54C662C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E54C652C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift */; };
+		A858A2DE4C320FAA58BC32B8 /* libPods-workflow-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C93305D9E9F37C0514BCCE9 /* libPods-workflow-ios.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -228,9 +230,11 @@
 		12DC8DC22C0D97D600330F35 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		12DC8DD92C0DACD800330F35 /* UIColor+LXUIKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+LXUIKit.swift"; sourceTree = "<group>"; };
 		12DC8DDB2C0DADBA00330F35 /* MacroDefines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroDefines.swift; sourceTree = "<group>"; };
+		12E54C612C73420A00B1CBF0 /* LexarNetworkAccessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarNetworkAccessibility.swift; sourceTree = "<group>"; };
+		12E54C652C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarAccessibilityAlertController.swift; sourceTree = "<group>"; };
 		308A88E26FDA795BAD3CABF8 /* Pods-workflow-ios.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.debug.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.debug.xcconfig"; sourceTree = "<group>"; };
 		31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.release.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.release.xcconfig"; sourceTree = "<group>"; };
-		A5BF84DD4558D505A6C8AF9D /* libPods-workflow-ios.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-workflow-ios.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C93305D9E9F37C0514BCCE9 /* libPods-workflow-ios.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-workflow-ios.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -239,8 +243,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				12C41FD02C47C8420014F72B /* WebKit.framework in Frameworks */,
-				2B1DFCBAB317FFFB3B39DAA3 /* libPods-workflow-ios.a in Frameworks */,
 				12C41FD22C47C84F0014F72B /* QuickLook.framework in Frameworks */,
+				A858A2DE4C320FAA58BC32B8 /* libPods-workflow-ios.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,7 +441,7 @@
 				12C41FD12C47C84F0014F72B /* QuickLook.framework */,
 				12C41FCF2C47C8420014F72B /* WebKit.framework */,
 				12D4AB462C22B65B00D0A5CA /* UniformTypeIdentifiers.framework */,
-				A5BF84DD4558D505A6C8AF9D /* libPods-workflow-ios.a */,
+				4C93305D9E9F37C0514BCCE9 /* libPods-workflow-ios.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -508,6 +512,7 @@
 		12DC8DC92C0D992E00330F35 /* LexarCommon */ = {
 			isa = PBXGroup;
 			children = (
+				12E54C602C73420100B1CBF0 /* LexarNetworkAccessibility */,
 				12DC8DE12C0DB3B500330F35 /* Base */,
 				12C41FCE2C47C2980014F72B /* LexarFileBrowser */,
 				125E1CC52C2AAC31008AEC09 /* LexarMMKV */,
@@ -579,6 +584,15 @@
 				12DC8DED2C0DB6E700330F35 /* userCenter */,
 			);
 			path = Business;
+			sourceTree = "<group>";
+		};
+		12E54C602C73420100B1CBF0 /* LexarNetworkAccessibility */ = {
+			isa = PBXGroup;
+			children = (
+				12E54C612C73420A00B1CBF0 /* LexarNetworkAccessibility.swift */,
+				12E54C652C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift */,
+			);
+			path = LexarNetworkAccessibility;
 			sourceTree = "<group>";
 		};
 		5CD768DD74EB22F49BBE3448 /* Pods */ = {
@@ -730,12 +744,14 @@
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
 				12D0EB5F2C2BF33200E6E84A /* LexarDiskInfoCell.swift in Sources */,
 				125AA2F82C533D42009B2351 /* LexarTabBar.swift in Sources */,
+				12E54C622C73420A00B1CBF0 /* LexarNetworkAccessibility.swift in Sources */,
 				12C41FD72C47C9E10014F72B /* WebViewPreviewViewController.swift in Sources */,
 				123614862C5A2FC0001216B4 /* LexarTransferFinish.swift in Sources */,
 				125AA2FA2C533D65009B2351 /* LexarTabBarItem.swift in Sources */,
 				12D0EB652C2D5B8A00E6E84A /* LexarTabbarProvider.swift in Sources */,
 				125AA30D2C538712009B2351 /* CalendarView+Delegate.swift in Sources */,
 				128879102C6CAD7900195726 /* LexarQuickBackGuideController.swift in Sources */,
+				12E54C662C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift in Sources */,
 				12D0EB5B2C2BB5C900E6E84A /* LexarMiniTitleView.swift in Sources */,
 				12C41FDB2C47CAB30014F72B /* FileParser.swift in Sources */,
 				122B43992C3BB9F100D05423 /* UIImage+Extension.swift in Sources */,
