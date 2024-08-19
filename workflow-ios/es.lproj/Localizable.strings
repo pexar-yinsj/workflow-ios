@@ -1,10 +1,3 @@
-/* 
-  Localizable.strings
-  workflow-ios
-
-  Created by jasper.zang on 2024/8/14.
-  
-*/
 "main_nav_home" = "Inicio";
 "main_nav_more" = "Más";
 "login_dialog_pricacy_tip" = "En cumplimiento de leyes y regulaciones relevantes, solo recopilaremos y utilizaremos su información personal después de garantizar que está informado de sus derechos y de obtener su consentimiento explícito.";
@@ -20,9 +13,9 @@
 "file_manager_integrity_check_description" = "Activar la Comprobación de integridad de archivos verificará el hash del archivo, que asegurará la consistencia y prevendrá daños durante la transferencia. Tenga en cuenta que esto aumentará el tiempo de transferencia en un 30 %.";
 "file_manager_backup" = "Inicio";
 "file_manager_create_backup_folder" = "Nombrar carpeta de destino";
-"file_manager_backup_folder_name_rules" = "<![CDATA[El nombre no puede de incluir los siguientes símbolos: \'?\', \'、\', \'/\', \'╲\', \'*\', \'<\', \'>\', \'|\']]>";
-"file_manager_name_by_date" = "Nombrar por fecha";
-"file_manager_insufficient_space_tip" = "El espacio en %s es insuficiente. Limpie un poco de espacio e inténtelo de nuevo.";
+"file_manager_backup_folder_name_rules" = "El nombre no puede de incluir los siguientes símbolos: '?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_name_by_date" = "Fecha";
+"file_manager_insufficient_space_tip" = "El espacio en %@ es insuficiente. Limpie un poco de espacio e inténtelo de nuevo.";
 "file_manager_backup_source_storage_error" = "No se pueden leer los datos de origen. Compruebe los archivos de origen para detectar cualquier problema e inténtelo de nuevo.";
 "file_manager_backup_connection_error" = "No se pudo conectar. Compruebe si el cable de conexión USB todavía está conectada.";
 "file_manager_backup_md5_check_error" = "Se han detectado problemas de integridad en %d archivos. Verifique los archivos e inténtelo de nuevo.";
@@ -36,9 +29,9 @@
 "app_filemanager_select_destination" = "Seleccionar destino";
 "app_filemanager_source_not_detected" = "No se ha detectado el almacenamiento de datos de origen";
 "app_filemanager_destination_not_detected" = "No se ha detectado el almacenamiento de destino";
-"app_filemanager_free_tip" = "%s libre";
-"app_filemanager_used_tip" = "%s usado";
-"file_manager_backup_destinational_already_exist" = "La carpeta %s ya existe. ¿Seguro que desea continuar con la transferencia?";
+"app_filemanager_free_tip" = "%@ libre";
+"app_filemanager_used_tip" = "%@ usado";
+"file_manager_backup_destinational_already_exist" = "La carpeta %@ ya existe. ¿Seguro que desea continuar con la transferencia?";
 "app_filemanager_destination_no_enough_space" = "El destino para la descarga no tiene espacio suficiente. Limpie un poco de espacio e inténtelo de nuevo.";
 "app_filemanager_ten_percent_more_space_tip" = "El destino de descarga tiene solo un 10 % más de espacio que los datos de origen, lo que puede provocar un error en la transferencia. ¿Desea continuar?";
 "app_filemanager_transferring" = "Transfiriendo";
@@ -64,30 +57,43 @@
 "file_manager_choose_destination_data_tip" = "Agregar el destino para copia de seguridad";
 "ok" = "ACEPTAR";
 "cancel" = "Cancelar";
+"no" = "No";
 "retry" = "Reintentar";
+"confirm" = "Confirmar";
+"next" = "Siguiente";
 "select" = "Seleccionar";
-"no" ="";
-"confirm" ="";
-"skip" ="";
-"next" ="";
-"app_mine_software_version" ="";
-"file_manager_no_increment_files_tip" ="";
-"file_manager_name_by_date" ="";
-"file_manager_backup_canceled_tip" ="";
-"app_filemanager_in_total_tip" ="";
-"app_filemanager_no_increment_files_title" ="";
-"app_filemanager_user_manual" ="";
-"app_filemanager_user_manual_title_1" ="";
-"app_filemanager_user_manual_title_2" ="";
-"app_filemanager_user_manual_title_3" ="";
-"app_filemanager_user_manual_title_4" ="";
-"app_filemanager_user_manual_title_5" ="";
-"file_manager_backup_fail_other_error" = "";
-"app_filemanager_user_manual_title_6" ="";
-"app_filemanager_user_manual_desc_1" ="";
-"app_filemanager_user_manual_desc_2" ="";
-"app_filemanager_user_manual_desc_3" ="";
-"app_filemanager_user_manual_desc_4" ="";
-"app_filemanager_user_manual_desc_5" ="";
-"app_filemanager_user_manual_desc_6" ="";
-"app_filemanager_user_manual_desc_7" ="";
+"skip" = "Omitir";
+"app_mine_software_version" = "Versión de la aplicación";
+"file_manager_no_increment_files_tip" = "Los archivos se han transferido correctamente.";
+"file_manager_name_by_date" = "Fecha";
+"app_filemanager_in_total_tip" = "%@ en total";
+"app_filemanager_no_increment_files_title" = "Cancelado";
+"app_filemanager_user_manual" = "Manual del usuario";
+"app_filemanager_user_manual_title_1" = "Descarga rápida";
+"app_filemanager_user_manual_title_2" = "Asegurar suministro de energía";
+"app_filemanager_user_manual_title_3" = "Problema de visualización de nombre de unidad en Android";
+"app_filemanager_user_manual_title_4" = "Creación automática de carpetas en Android";
+"app_filemanager_user_manual_title_5" = "Iniciar proceso de descarga";
+"app_filemanager_user_manual_desc_1" = "Copias de seguridad seguras, fiables y eficientes para almacenar datos de cámaras, drones y cámaras de acción, en cualquier momento y lugar.\n\n Para un rendimiento óptimo, se recomienda usar un teléfono con un <b>puerto USB 3.2</b> para asegurar una rápida transferencia de datos.";
+"app_filemanager_user_manual_desc_2" = "Asegúrese de que el banco de energía Lexar Professional Workflow Go esté completamente cargado.";
+"app_filemanager_user_manual_desc_3" = "Ten en cuenta que algunos dispositivos Android pueden mostrar una cadena de identificación en lugar del nombre del unidad. Puedes identificar el unidad por su capacidad.";
+"app_filemanager_user_manual_desc_4" = "Tenga en cuenta que algunos dispositivos Android pueden crear automáticamente carpetas de sistema para las unidades insertadas. Recuerde el nombre de su carpeta de respaldo para facilitar el acceso.";
+"app_filemanager_user_manual_desc_5" = "Una vez que hayas confirmado el origen y el destino, toca Iniciar para comenzar la descarga.";
+"file_manager_backup_fail_other_error" = "No se puede escribir el archivo en la unidad de destino:\n1. Se recomienda formatear la unidad de destino a los sistemas de archivos exFAT o FAT32, ya que algunos sistemas de archivos pueden no admitir la escritura desde dispositivos móviles.\n2. Si está utilizando una tarjeta SD, verifique si la tarjeta está bloqueada.\n3. Asegúrese de que la unidad admita operaciones de escritura.";
+"app_filemanager_user_manual_title_6" = "Seleccionar unidades";
+"app_filemanager_user_manual_desc_6" = "1. Pulsa Origen o Destino para elegir un unidad.\n2. Pulsa la pestaña Explorar para acceder al unidad que deseas usar para la descarga o respaldo.\n3. Pulsa \"\"Abrir\"\" en la esquina superior derecha para seleccionarlo.";
+"app_filemanager_user_manual_desc_7" = "Copias de seguridad seguras, fiables y eficientes para almacenar datos de cámaras, drones y cámaras de acción, en cualquier momento y lugar.\n\nPara un rendimiento óptimo, se recomienda usar el <b>iPhone 15 Pro (puerto USB 3.2)</b> o el dispositivo más reciente para asegurar una rápida transferencia de datos.";
+
+
+
+
+
+
+
+
+
+
+
+
+
+

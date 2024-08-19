@@ -1,28 +1,21 @@
-/* 
-  Localizable.strings
-  workflow-ios
-
-  Created by jasper.zang on 2024/8/14.
-  
-*/
 "main_nav_home" = "Inizio";
 "main_nav_more" = "Altro";
 "login_dialog_pricacy_tip" = "In conformità alle leggi e ai regolamenti vigenti, raccogliamo e usiamo le tue informazioni personali solo dopo esserci assicurati che tu sia stato informato sui tuoi diritti ed aver ottenuto il tuo consenso esplicito.";
 "login_dialog_pricacy" = "Leggi con attenzione i nostri Termini d'uso e la nostra Informativa sulla privacy per capire bene le regole e le pratiche che riguardano la raccolta e l'uso delle tue informazioni personali.";
 "login_dialog_terms_of_user" = "Termini d'uso";
 "login_dialog_privacy_policy" = "Informativa sulla privacy";
-"splash_using_the_lexar_app_tip" = "Grazie per la fiducia che dimostri nell’uso dell’App Lexar";
+"splash_using_the_lexar_app_tip" = "Grazie per la fiducia che dimostri nell'uso dell'App Lexar";
 "btn_disagree" = "Rifiuta ed esci";
 "btn_agree" = "Permetti";
 "file_manager_backup_source" = "Fonte";
 "file_manager_backup_destination" = "Destinazione";
-"file_manager_integrity_check" = "Verifica dell’integrità dei file";
-"file_manager_integrity_check_description" = "Se si attiva la Verifica dell’integrità dei file si verifica il codice hash dei file, che ne garantisce la coerenza ed impedisce che si danneggino durante i trasferimenti. I tempi di trasferimento si allungheranno del 30%.";
+"file_manager_integrity_check" = "Verifica dell'integrità dei file";
+"file_manager_integrity_check_description" = "Se si attiva la Verifica dell'integrità dei file si verifica il codice hash dei file, che ne garantisce la coerenza ed impedisce che si danneggino durante i trasferimenti. I tempi di trasferimento si allungheranno del 30%.";
 "file_manager_backup" = "Avvio";
 "file_manager_create_backup_folder" = "Nome della cartella di destinazione";
-"file_manager_backup_folder_name_rules" = "<![CDATA[Il nome della cartella di destinazione non può contenere i seguenti simboli: \'?\', \'、\', \'/\', \'╲\', \'*\', \'<\', \'>\', \'|\']]>";
-"file_manager_name_by_date" = "Nome secondo la data";
-"file_manager_insufficient_space_tip" = "%s non ha abbastanza spazio. Libera un po’ di spazio e riprova.";
+"file_manager_backup_folder_name_rules" = "Il nome della cartella di destinazione non può contenere i seguenti simboli: '?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_name_by_date" = "Data";
+"file_manager_insufficient_space_tip" = "%@ non ha abbastanza spazio. Libera un po' di spazio e riprova.";
 "file_manager_backup_source_storage_error" = "Impossibile leggere i dati di origine. Verifica i file di origine e riprova.";
 "file_manager_backup_connection_error" = "Impossibile connettersi. Verifica che il cavo USB sia ancora connesso.";
 "file_manager_backup_md5_check_error" = "Sono stati rilevati dei problemi di integrità in %d file. Verifica i file e riprova.";
@@ -36,13 +29,13 @@
 "app_filemanager_select_destination" = "Seleziona destinazione";
 "app_filemanager_source_not_detected" = "Unità di archiviazione di origine non rilevata";
 "app_filemanager_destination_not_detected" = "Unità di archiviazione di destinazione non rilevata";
-"app_filemanager_free_tip" = "%s libero";
-"app_filemanager_used_tip" = "%s usato";
-"file_manager_backup_destinational_already_exist" = "La cartella %s esiste già. Vuoi continuare il trasferimento?";
-"app_filemanager_destination_no_enough_space" = "La destinazione di scaricamento non ha abbastanza spazio. Libera un po’ di spazio e riprova.";
+"app_filemanager_free_tip" = "%@ libero";
+"app_filemanager_used_tip" = "%@ usato";
+"file_manager_backup_destinational_already_exist" = "La cartella %@ esiste già. Vuoi continuare il trasferimento?";
+"app_filemanager_destination_no_enough_space" = "La destinazione di scaricamento non ha abbastanza spazio. Libera un po' di spazio e riprova.";
 "app_filemanager_ten_percent_more_space_tip" = "La destinazione di scaricamento ha solo il 10% di spazio in più rispetto ai dati di origine. Il trasferimento potrebbe non funzionare. Continuare?";
 "app_filemanager_transferring" = "Trasferimento in corso";
-"app_filemanager_avoid_loss_tip" = "Per evitare di perdere dati, rimani nel’app e mantieni collegati i dispositivi di archiviazione.";
+"app_filemanager_avoid_loss_tip" = "Per evitare di perdere dati, rimani nel'app e mantieni collegati i dispositivi di archiviazione.";
 "app_filemanager_completed" = "Completato";
 "app_filemanager_source" = "Fonte";
 "app_filemanager_destination" = "Destinazione";
@@ -64,30 +57,43 @@
 "file_manager_choose_destination_data_tip" = "Aggiungi la destinazione per il backup";
 "ok" = "OK";
 "cancel" = "Annulla";
+"no" = "No";
 "retry" = "Riprova";
+"confirm" = "Confermare";
+"next" = "Successivo";
 "select" = "Seleziona";
-"no" ="";
-"confirm" ="";
-"skip" ="";
-"next" ="";
-"app_mine_software_version" ="";
-"file_manager_no_increment_files_tip" ="";
-"file_manager_name_by_date" ="";
-"file_manager_backup_canceled_tip" ="";
-"app_filemanager_in_total_tip" ="";
-"app_filemanager_no_increment_files_title" ="";
-"app_filemanager_user_manual" ="";
-"app_filemanager_user_manual_title_1" ="";
-"app_filemanager_user_manual_title_2" ="";
-"app_filemanager_user_manual_title_3" ="";
-"app_filemanager_user_manual_title_4" ="";
-"app_filemanager_user_manual_title_5" ="";
-"app_filemanager_user_manual_title_6" ="";
-"file_manager_backup_fail_other_error" = "";
-"app_filemanager_user_manual_desc_1" ="";
-"app_filemanager_user_manual_desc_2" ="";
-"app_filemanager_user_manual_desc_3" ="";
-"app_filemanager_user_manual_desc_4" ="";
-"app_filemanager_user_manual_desc_5" ="";
-"app_filemanager_user_manual_desc_6" ="";
-"app_filemanager_user_manual_desc_7" ="";
+"skip" = "Saltare";
+"app_mine_software_version" = "Versione dell'app";
+"file_manager_no_increment_files_tip" = "I file sono stati trasferiti.";
+"file_manager_name_by_date" = "Data";
+"app_filemanager_in_total_tip" = "%@ in totale";
+"app_filemanager_no_increment_files_title" = "Annullato";
+"app_filemanager_user_manual" = "Manuale dell'Utente";
+"app_filemanager_user_manual_title_1" = "Scaricamento rapido";
+"app_filemanager_user_manual_title_2" = "Garantire l'Alimentazione";
+"app_filemanager_user_manual_title_3" = "Problema di Visualizzazione del Nome del unità su Android";
+"app_filemanager_user_manual_title_4" = "Creazione automatica di cartelle su Android";
+"app_filemanager_user_manual_title_5" = "Avvio del Processo di Scaricamento";
+"app_filemanager_user_manual_desc_1" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare un telefono cellulare con <b>interfaccia USB 3.2</b> per garantire una trasmissione veloce dei dati.";
+"app_filemanager_user_manual_desc_2" = "Assicurati che la power bank Lexar Professional Workflow Go sia completamente carica.";
+"app_filemanager_user_manual_desc_3" = "Si noti che alcuni dispositivi Android mostrano una stringa ID invece del nome del unità. Si può identificare il unità in base alla sua capacità.";
+"app_filemanager_user_manual_desc_4" = "Si noti che alcuni dispositivi Android potrebbero creare automaticamente cartelle di sistema per le unità inserite. Ricorda il nome della tua cartella di backup per un facile accesso.";
+"app_filemanager_user_manual_desc_5" = "Una volta confermate l'Origine e la Destinazione, toccare Avviare per iniziare lo scaricamento.";
+"file_manager_backup_fail_other_error" = "Impossibile scrivere il file sull'unità di destinazione:\n1. Si consiglia di formattare l'unità di destinazione con i file system exFAT o FAT32, poiché alcuni file system potrebbero non supportare la scrittura da dispositivi mobili.\n2. Se stai usando una scheda SD, verifica se la scheda è bloccata.\n3. Assicurati che l'unità supporti le operazioni di scrittura.";
+"app_filemanager_user_manual_title_6" = "Selezione dei unità";
+"app_filemanager_user_manual_desc_6" = "1. Toccare Origine o Destinazione per selezionare un unità.\n2. Toccare la scheda Sfoglia per accedere al unità che si desidera utilizzare per lo scaricamento o il backup.\n3. Toccare “Aprire” in alto a destra per selezionarlo.";
+"app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare <b>l'iPhone 15 Pro (interfaccia USB 3.2)</b> o un dispositivo più recente per garantire una trasmissione veloce di dati.";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
