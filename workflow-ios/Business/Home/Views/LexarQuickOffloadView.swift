@@ -41,7 +41,7 @@ class LexarQuickOffloadView: UIView {
         }
         
         let title = UILabel()
-        title.text = "Quick Offload"
+        title.text = NSLocalizedString("app_filemanager_quick_offload", comment: "")
         title.textColor = getLexarColor(type: .color_text0)
         title.font = getLexarFont(type: .font_body_semibold1)
         self.addSubview(title)
@@ -52,7 +52,7 @@ class LexarQuickOffloadView: UIView {
         }
         
         let des = UILabel()
-        des.text = "Secure data offloads for reliable and efficient backups"
+        des.text = NSLocalizedString("app_main_function_tip", comment: "")
         des.numberOfLines = 0
         des.textColor = getLexarColor(type: .color_text2)
         des.font = getLexarFont(type: .font_body_regular3)

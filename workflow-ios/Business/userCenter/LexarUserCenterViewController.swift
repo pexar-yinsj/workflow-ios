@@ -29,7 +29,7 @@ class LexarUserCenterViewController: LexarViewController {
         
         titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back
-        titleView.title = "More"
+        titleView.title = NSLocalizedString("main_nav_more", comment: "")
         titleView.font = getLexarFont(type: .font_heading3)
         
         createUI()
@@ -40,8 +40,8 @@ class LexarUserCenterViewController: LexarViewController {
     func setItemData() {
         let item = itemInfo()
         let item2 = itemInfo()
-        item.title = "Terms of Use"
-        item2.title = "Privacy Policy"
+        item.title = NSLocalizedString("login_dialog_terms_of_user", comment: "")
+        item2.title = NSLocalizedString("login_dialog_privacy_policy", comment: "")
         
         if kAppCurrentLanguage.contains("zh") {
             item.link  = getLexarPrivacy(type: .userTerm_domestic)

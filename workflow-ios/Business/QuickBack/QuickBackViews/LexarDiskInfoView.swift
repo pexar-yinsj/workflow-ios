@@ -174,15 +174,17 @@ class LexarDiskInfoView: UIView {
             diskIcon.image = UIImage(named: "disk_placeholder")
             diskNameLabel.text = name
             if info.isSourceUrl == true {
-                capacity = formatFileSize(bytes: String(info.total)) + " in total"
+                capacity = formatFileSize(bytes: String(info.total)) + NSLocalizedString("app_filemanager_in_total_tip", comment: "")
             } else {
-                capacity = info.availableCapacity() + " free"
+                capacity = info.availableCapacity() + NSLocalizedString("app_filemanager_free_tip", comment: "")
             }
             diskCapacityLabel.text =  capacity
             bringSubviewToFront(diskInfoBackView)
         } else {
             selectDiskImg.image = UIImage(named: "add_disk")
-            noticeMsgLabel.text = info.isSourceUrl == true ? "Add the source for offload" : "Add the device for backup"
+            noticeMsgLabel.text = info.isSourceUrl == true ?
+            NSLocalizedString("file_manager_choose_source_data_tip", comment: "") :
+            NSLocalizedString("file_manager_choose_destination_data_tip", comment: "")
             bringSubviewToFront(diskSelectBackView)
         }
     }

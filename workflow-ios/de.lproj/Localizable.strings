@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Wenn Sie die Datei-Integritätsprüfung aktivieren, wird die Dateiübertragung überprüft, um die Konsistenz sicherzustellen und Beschädigungen während der Übertragung zu verhindern. Beachten Sie, dass sich die Übertragungszeit um 30% erhöht.";
 "file_manager_backup" = "Start";
 "file_manager_create_backup_folder" = "Name Zielordner";
-"file_manager_backup_folder_name_rules" = "Der Name darf nicht die folgenden Symbole enthalten: '?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Der Name darf nicht die folgenden Symbole enthalten: '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "Datum";
 "file_manager_insufficient_space_tip" = "%@ hat nicht genügend Speicherplatz. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.";
 "file_manager_backup_source_storage_error" = "Die Quelldaten können nicht gelesen werden. Bitte überprüfen Sie die Quelldateien und versuchen Sie es erneut.";
@@ -74,20 +74,20 @@
 "app_filemanager_user_manual_title_3" = "Problem mit der Anzeige des Laufwerknamens unter Android";
 "app_filemanager_user_manual_title_4" = "Automatische Erstellung von Ordnern unter Android";
 "app_filemanager_user_manual_title_5" = "Auslagerung-Prozess starten";
-"app_filemanager_user_manual_desc_1" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall. \n\nFür eine optimale Leistung wird die Verwendung eines Mobiltelefons mit einer <b>USB 3.2-Schnittstelle</b> empfohlen, um eine schnelle Datenübertragung zu gewährleisten.";
+//"app_filemanager_user_manual_desc_1" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall. \n\nFür eine optimale Leistung wird die Verwendung eines Mobiltelefons mit einer <b>USB 3.2-Schnittstelle</b> empfohlen, um eine schnelle Datenübertragung zu gewährleisten.";
 "app_filemanager_user_manual_desc_2" = "Stellen Sie sicher, dass die Lexar Professional Workflow Go Powerbank vollständig aufgeladen ist.";
-"app_filemanager_user_manual_desc_3" = "Beachten Sie, dass einige Android-Geräte eine ID-Zeichenfolge anstelle des Laufwerksnamens anzeigen. Sie können den Laufwerk anhand seiner Kapazität identifizieren.";
-"app_filemanager_user_manual_desc_4" = "Beachten Sie, dass einige Android-Geräte möglicherweise automatisch Systemordner für eingelegte Laufwerke erstellen. Merken Sie sich den Namen Ihres Sicherungsordners für einen einfachen Zugriff.";
+//"app_filemanager_user_manual_desc_3" = "Beachten Sie, dass einige Android-Geräte eine ID-Zeichenfolge anstelle des Laufwerksnamens anzeigen. Sie können den Laufwerk anhand seiner Kapazität identifizieren.";
+//"app_filemanager_user_manual_desc_4" = "Beachten Sie, dass einige Android-Geräte möglicherweise automatisch Systemordner für eingelegte Laufwerke erstellen. Merken Sie sich den Namen Ihres Sicherungsordners für einen einfachen Zugriff.";
 "app_filemanager_user_manual_desc_5" = "Sobald Sie Quelle und Ziel bestätigt haben, tippen Sie auf Start, um mit der Auslagerung zu beginnen.";
 "file_manager_backup_fail_other_error" = "Datei kann nicht auf das Ziellaufwerk geschrieben werden:\n1. Es wird empfohlen, das Ziellaufwerk auf das Dateisystem exFAT oder FAT32 zu formatieren, da einige Dateisysteme möglicherweise keine Schreibvorgänge von mobilen Geräten unterstützen.\n2. Wenn Sie eine SD-Karte verwenden, überprüfen Sie bitte, ob die Karte gesperrt ist.\n3. Stellen Sie sicher, dass das Laufwerk Schreibvorgänge unterstützt.";
 "app_filemanager_user_manual_title_6" = "Laufwerke auswählen";
 "app_filemanager_user_manual_desc_6" = "1. Tippen Sie auf Quelle oder Ziel, um einen Laufwerk auszuwählen.\n2. Tippen Sie auf die Registerkarte Durchsuchen, um auf den Laufwerk zuzugreifen, den Sie für die Auslagerung oder Sicherung verwenden möchten.\n3. Tippen Sie oben rechts auf „Öffnen“, um ihn auszuwählen.";
-"app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das <b>iPhone 15 Pro (USB 3.2-Schnittstelle)</b> oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
+"app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
 
 
 
 
-
+"guide_iphone15_bold" = "iPhone 15 Pro (USB 3.2-Schnittstelle)";
 
 
 

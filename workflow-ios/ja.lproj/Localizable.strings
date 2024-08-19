@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "ファイル整合性チェックをオンにすると、ファイルのハッシュを検証します。これにより一貫性を確約し、転送中の破損を防止できます。これにより転送時間が30%長くなるため、ご注意ください。";
 "file_manager_backup" = "開始";
 "file_manager_create_backup_folder" = "保存先フォルダーに名前を付ける";
-"file_manager_backup_folder_name_rules" = "名前に次の記号を含めることはできません：'?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名前に次の記号を含めることはできません：'?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "日付";
 "file_manager_insufficient_space_tip" = "%@に十分なスペースがありません。スペースを空けてからやり直してください。";
 "file_manager_backup_source_storage_error" = "ソースデータを読み取れません。ソースファイルに問題がないか確認してからやり直してください。";
@@ -74,20 +74,20 @@
 "app_filemanager_user_manual_title_3" = "Androidにおけるドライブ名表示の問題";
 "app_filemanager_user_manual_title_4" = "Androidでフォルダを自動作成する";
 "app_filemanager_user_manual_title_5" = "オフロード・プロセスの開始";
-"app_filemanager_user_manual_desc_1" = "カメラ、ドローン、アクションカメラなどのストレージを、いつでも、どこでも、安全、確実、効率的にバックアップできます。\n\n最適なパフォーマンスを得るには、高速データ転送を保証する<b>USB 3.2インターフェース</b>を備えた携帯電話の使用をお勧めします。";
+//"app_filemanager_user_manual_desc_1" = "カメラ、ドローン、アクションカメラなどのストレージを、いつでも、どこでも、安全、確実、効率的にバックアップできます。\n\n最適なパフォーマンスを得るには、高速データ転送を保証する<b>USB 3.2インターフェース</b>を備えた携帯電話の使用をお勧めします。";
 "app_filemanager_user_manual_desc_2" = "Lexar Professional Workflow Go モバイルバッテリーが完全に充電されていることを確認してください。";
-"app_filemanager_user_manual_desc_3" = "一部のAndroidデバイスでは、ドライブ名の代わりにID文字列が表示されることに注意。ドライブは容量で識別できます。";
-"app_filemanager_user_manual_desc_4" = "一部のAndroidデバイスでは、挿入されたドライブに対してシステムフォルダが自動的に作成されることがあります。バックアップフォルダの名前を覚えておいて、簡単にアクセスできるようにしてください。";
+//"app_filemanager_user_manual_desc_3" = "一部のAndroidデバイスでは、ドライブ名の代わりにID文字列が表示されることに注意。ドライブは容量で識別できます。";
+//"app_filemanager_user_manual_desc_4" = "一部のAndroidデバイスでは、挿入されたドライブに対してシステムフォルダが自動的に作成されることがあります。バックアップフォルダの名前を覚えておいて、簡単にアクセスできるようにしてください。";
 "app_filemanager_user_manual_desc_5" = "ソースとデスティネーションを確認したら、「開始」をタップしてオフロードを開始します。";
 "file_manager_backup_fail_other_error" = "ファイルを宛先ドライブに書き込むことができません：\n1. 一部のファイルシステムでは、モバイルデバイスからの書き込みをサポートしない場合があるため、宛先ドライブをexFATまたはFAT32ファイルシステムにフォーマットすることをお勧めします。\n2. SDカードを使用している場合は、カードがロックされているかどうかを確認してください。\n3. ドライブが書き込み操作をサポートしていることを確認してください。";
 "app_filemanager_user_manual_title_6" = "ドライブの選択";
 "app_filemanager_user_manual_desc_6" = "1.ソースまたはデスティネーションをタップしてドライブを選択します。\n2. 参照タブをタップして、オフロードまたはバックアップに使用するドライブにアクセスします。\n3. 右上の「開く」をタップして選択します。";
-"app_filemanager_user_manual_desc_7" = "カメラ、ドローン、アクションカメラなどのストレージを、いつでもどこでも、安全、確実、効率的にバックアップ。\n\n最適なパフォーマンスを得るには、高速データ転送を確保するため、<b>iPhone 15 Pro（USB 3.2インターフェース）</b>または最新のデバイスを使用することをお勧めします。";
+"app_filemanager_user_manual_desc_7" = "カメラ、ドローン、アクションカメラなどのストレージを、いつでもどこでも、安全、確実、効率的にバックアップ。\n\n最適なパフォーマンスを得るには、高速データ転送を確保するため、iPhone 15 Pro（USB 3.2インターフェース）または最新のデバイスを使用することをお勧めします。";
 
 
 
 
-
+"guide_iphone15_bold" = "iPhone 15 Pro（USB 3.2インターフェース）";
 
 
 

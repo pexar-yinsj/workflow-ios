@@ -53,7 +53,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         if tfModel.finish_error_reason == .error_cancel ||
             tfModel.finish_error_reason == .error_nofile {
             finishView.img.image = UIImage(named: "backup_cancel")
-            finishView.finish_status_Label.text = "Cancel"
+            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_no_increment_files_title", comment: "")
         }
         
         if tfModel.finishStatus == true {
@@ -72,16 +72,16 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 msg = String(format: "The transfer operation was cancelled")
                 break
             case .error_nofile:
-                msg = String(format: "Files had already transferred.")
+                msg = NSLocalizedString("file_manager_no_increment_files_tip", comment: "")
                 break
             case .error_file_integrity:
-                msg = String(format: "Integrity issues detected in %@ files, please verify the files and try again.",tfModel.file_integrity_count)
+                msg = String(format: NSLocalizedString("file_manager_backup_md5_check_error", comment: "") ,tfModel.file_integrity_count)
                 break
             case .error_connection:
-                msg = "Connection failed. Please check the Workflow Go connection cable and ensure the power bank is charged"
+                msg = NSLocalizedString("file_manager_backup_connection_error", comment: "")
                 break
             case .error_read:
-                msg = "Unable to read the source data. Please check the source files for any issues and try again."
+                msg = NSLocalizedString("file_manager_backup_source_storage_error", comment: "")
                 break
             case .error_write:
                 msg = NSLocalizedString("file_manager_backup_fail_other_error", comment: "")
@@ -109,7 +109,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     
     func buttonsView() {
         if tfModel.finishStatus == true {
-            OKButton = getLexarPriaryButton(title: "OK", sizeType: .s_large)
+            OKButton = getLexarPriaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)
             OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
             OKButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
             view.addSubview(OKButton)
@@ -121,7 +121,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             }
             
             let viewFilesButton = UIButton(frame: CGRectZero)
-            viewFilesButton.setTitle("View Transferred Files", for: .normal)
+            viewFilesButton.setTitle(NSLocalizedString("app_filemanager_view_transferred_files", comment: ""), for: .normal)
             viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
             viewFilesButton.setTitleColor(getLexarColor(type: .color_link_hover), for: .normal)
             viewFilesButton.addTarget(self, action: #selector(filesAction), for: .touchUpInside)
@@ -133,7 +133,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.height.equalTo(52)
             }
         } else {
-            OKButton = getLexarSecondaryButton(title: "OK", sizeType: .s_large)
+            OKButton = getLexarSecondaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)
             OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
             OKButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
             view.addSubview(OKButton)
@@ -144,7 +144,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.height.equalTo(52)
             }
             
-            let retryButton = getLexarPriaryButton(title: "Retry", sizeType: .s_large)
+            let retryButton = getLexarPriaryButton(title: NSLocalizedString("retry", comment: ""), sizeType: .s_large)
             retryButton.addTarget(self, action: #selector(retryAction), for: .touchUpInside)
             view.addSubview(retryButton)
             retryButton.snp.makeConstraints { make in

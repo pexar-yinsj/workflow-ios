@@ -28,7 +28,7 @@ class LexarSetNameView: UIView {
         label.numberOfLines = 2
         label.font = getLexarFont(type: .font_body_semibold1)
         label.textColor = getLexarColor(type: .color_text0)
-        label.text = "Name Your New Folder"
+        label.text = NSLocalizedString("file_manager_create_backup_folder", comment: "")
         return label
     }()
     /// close button
@@ -41,7 +41,7 @@ class LexarSetNameView: UIView {
     
     private lazy var nameTextfield: UITextField = {
         let name = UITextField()
-        name.placeholder = "Input your name here"
+//        name.placeholder = "Input your name here"
         name.font = getLexarFont(type: .font_body_regular1)
         name.textColor = getLexarColor(type: .color_text0)
         name.delegate = self
@@ -74,7 +74,7 @@ class LexarSetNameView: UIView {
         var configuration = UIButton.Configuration.plain()
 
         // 设置按钮的标题和图片
-        let title = "Date"
+        let title = NSLocalizedString("file_manager_name_by_date", comment: "")
         configuration.title = title
         configuration.image = UIImage(named: "name_folder_add")
         configuration.baseForegroundColor = getLexarColor(type: .color_text0)
@@ -97,12 +97,12 @@ class LexarSetNameView: UIView {
         label.numberOfLines = 0
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text3)
-        label.text = "The name mush not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'"
+        label.text = NSLocalizedString("file_manager_backup_folder_name_rules", comment: "")
         return label
     }()
     
     private lazy var cancelButton: UIButton = {
-        let button = getLexarSecondaryButton(title: "Cancel", sizeType: .s_large)
+        let button = getLexarSecondaryButton(title: NSLocalizedString("cancel", comment: ""), sizeType: .s_large)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.addTarget(self, action: #selector(cancelActionSheet), for: .touchUpInside)
         
@@ -110,7 +110,7 @@ class LexarSetNameView: UIView {
     }()
     
     private lazy var nextButton: UIButton = {
-        let button = getLexarPriaryButton(title: "Next", sizeType: .s_large)
+        let button = getLexarPriaryButton(title: NSLocalizedString("next", comment: ""), sizeType: .s_large)
         button.addTarget(self, action: #selector(nextStep), for: .touchUpInside)
         button.isEnabled = false
         return button

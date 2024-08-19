@@ -113,7 +113,7 @@ class LexarQuickBackProgressController: LexarViewController {
             runOnMainThread { [self] in
                 transferStatusView.progress = 0
                 transferStatusView.folder = folderName
-                transferStatusView.file_name = "扫描中"
+                transferStatusView.file_name = NSLocalizedString("file_manager_scanning", comment: "")
             }
             scanFilesToTransfer(from: item_from.path, to: item_to.path.appendingPathComponent(folderName))
             if filesToTransfer.isEmpty {
@@ -235,7 +235,7 @@ class LexarQuickBackProgressController: LexarViewController {
     func initViews() {
         titleView.rightBarType = .r_exit
         titleView.leftBarType = .l_back
-        titleView.title = "Transferring"
+        titleView.title = NSLocalizedString("app_filemanager_transferring", comment: "")
         view.addSubview(titleView)
         titleView.dismissClosure = { [self] in
             alertActions(ert: .error_cancel)
@@ -253,7 +253,7 @@ class LexarQuickBackProgressController: LexarViewController {
         tipsConnect.textColor = getLexarColor(type: .color_text3)
         tipsConnect.numberOfLines = 0
         tipsConnect.textAlignment = .center
-        tipsConnect.text = "To avoid data loss, please stay in the app and keep the storage devices connected."
+        tipsConnect.text = NSLocalizedString("app_filemanager_avoid_loss_tip", comment: "")
         view.addSubview(tipsConnect)
         tipsConnect.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -276,7 +276,7 @@ class LexarQuickBackProgressController: LexarViewController {
             make.top.equalTo(tipsConnect.snp.bottom).offset(32)
         }
         
-        let cancelTrans = getLexarSecondaryButton(title: "Cancel", sizeType: .s_large)
+        let cancelTrans = getLexarSecondaryButton(title: NSLocalizedString("cancel", comment: ""), sizeType: .s_large)
         cancelTrans.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         cancelTrans.addTarget(self, action: #selector(cancelTransferFiles), for: .touchUpInside)
         view.addSubview(cancelTrans)
@@ -357,10 +357,12 @@ extension LexarQuickBackProgressController {
     }
     
     public func alertActions(ert: errorType) {
+        let yes = NSLocalizedString("yes", comment: "Yes")
+        let no = NSLocalizedString("no", comment: "No")
         switch ert {
         case .error_cancel:
-            LexarAlertController.alert("", message: "Data is transferring,are you sure you want to cancel?",
-                                       buttons: ["No", "Yes"]) { [self] action, idx in
+            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_cancel_content", comment: ""),
+                                       buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
                     transferFinish(finishStatus: true, error: .error_cancel)
@@ -368,23 +370,23 @@ extension LexarQuickBackProgressController {
             }
             break
         case .error_folder_exist:
-            let msg = String(format: "Folder %@ already exists. Do you want to continue the backup?", folderName)
+            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), folderName)
             LexarAlertController.alert("", message: msg,
-                                       buttons: ["No", "Yes"]) { action, idx in
+                                       buttons: [no, yes]) { action, idx in
                 if idx == 1 {
                     
                 }
             }
             break
         case .error_no_space:
-            LexarAlertController.alert("", message: "The backup destination does not have enough space to fit the backup.",
-                                       buttons: ["Yes"]) { action, idx in
+            LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""),
+                                       buttons: [yes]) { action, idx in
             }
             break
         case .error_less_space:
-            let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
+            let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
             LexarAlertController.alert("", message: msg,
-                                       buttons: ["No", "Yes"]) { action, idx in
+                                       buttons: [no, yes]) { action, idx in
             }
             break
         
@@ -446,7 +448,7 @@ extension LexarQuickBackProgressController {
             }
         } catch {
             print(message: error.localizedDescription)
-            LexarAlertController.alert("", message: error.localizedDescription, buttons: ["OK"]) { [self] action, idx in
+            LexarAlertController.alert("", message: error.localizedDescription, buttons: [NSLocalizedString("ok", comment: "")]) { [self] action, idx in
                 transfer_cancel = true
                 transferFinish(finishStatus: false, error: .error_connection)
             }

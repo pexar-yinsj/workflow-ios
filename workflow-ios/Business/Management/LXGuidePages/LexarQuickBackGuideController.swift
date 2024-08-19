@@ -37,7 +37,7 @@ class LexarQuickBackGuideController: LexarViewController {
     
     public lazy var skipButton: UIButton = {
         let btn = UIButton.init(type: .custom)
-        btn.setTitle("Skip", for: .normal)
+        btn.setTitle(NSLocalizedString("skip", comment: ""), for: .normal)
         btn.titleLabel?.font = getLexarFont(type: .font_body_semibold1)
         btn.setTitleColor(getLexarColor(type: .color_text3), for: .normal)
         btn.contentHorizontalAlignment = .right
@@ -46,7 +46,7 @@ class LexarQuickBackGuideController: LexarViewController {
     }()
     
     public lazy var startButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Start", sizeType: .s_large)
+        let btn = getLexarPriaryButton(title: NSLocalizedString("file_manager_backup", comment: ""), sizeType: .s_large)
         btn.isEnabled = true
         btn.addTarget(self, action: #selector(startBtnClicked), for: .touchUpInside)
         return btn
@@ -92,7 +92,7 @@ class LexarQuickBackGuideController: LexarViewController {
         let fontSize = label0.font.pointSize
         let negativeKernValue = -0.02 * fontSize
         
-        let boldString = "iPhone 15 Pro (USB 3.2 interface)"
+        let boldString = NSLocalizedString("guide_iphone15_bold", comment: "")
         let string = contentArray[0]
         let parts = string.components(separatedBy: boldString)
         let p1 = parts.first

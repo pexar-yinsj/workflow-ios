@@ -22,9 +22,9 @@ class LexarPrivacyViewController: LexarViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        terms = "Terms of Use"
-        privacy = "Privacy Policy"
-        fullText = String(format: "Please take a moment to carefully read our %@ and %@ to fully understand the rules and practices regarding the collection and use of your personal information.", terms, privacy)
+        terms = NSLocalizedString("login_dialog_terms_of_user", comment: "")
+        privacy = NSLocalizedString("login_dialog_privacy_policy", comment: "")
+        fullText = NSLocalizedString("login_dialog_pricacy", comment: "")
         
         initView()
     }
@@ -43,7 +43,7 @@ class LexarPrivacyViewController: LexarViewController {
         }
         
         let thx_label = UILabel()
-        thx_label.text = "Thank you for trusting and using the Lexar App"
+        thx_label.text = NSLocalizedString("splash_using_the_lexar_app_tip", comment: "")
         thx_label.numberOfLines = 0
         thx_label.font = getLexarFont(type: .font_body_regular3)
         thx_label.textColor = getLexarColor(type: .color_text2)
@@ -57,7 +57,7 @@ class LexarPrivacyViewController: LexarViewController {
         
         let fontSize = getLexarFont(type: .font_body_regular2).pointSize
         let negativeKernValue = -0.01 * fontSize
-        let text = "In compliance with relevant laws and regulations, we will only collect and use your personal information after ensuring your right to be informed and obtaining your explicit consent."
+        let text = NSLocalizedString("login_dialog_pricacy_tip", comment: "")
         
         let text_label0 = UILabel()
         text_label0.attributed.text = """
@@ -98,7 +98,7 @@ class LexarPrivacyViewController: LexarViewController {
             """
         
         let refuseButton = UIButton(frame: CGRectZero)
-        refuseButton.setTitle("Refuse and Exit", for: .normal)
+        refuseButton.setTitle(NSLocalizedString("btn_disagree", comment: ""), for: .normal)
         refuseButton.titleLabel?.font = getLexarFont(type: .font_body_semibold1)
         refuseButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         refuseButton.addTarget(self, action: #selector(exitAction), for: .touchUpInside)
@@ -110,7 +110,7 @@ class LexarPrivacyViewController: LexarViewController {
             make.height.equalTo(52)
         }
         
-        let allowButton = getLexarPriaryButton(title: "Allow", sizeType: .s_large)
+        let allowButton = getLexarPriaryButton(title: NSLocalizedString("btn_agree", comment: ""), sizeType: .s_large)
         allowButton.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
         allowButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
         view.addSubview(allowButton)
@@ -142,9 +142,10 @@ class LexarPrivacyViewController: LexarViewController {
             if UIApplication.shared.canOpenURL(URL(string: url)!) {
                 UIApplication.shared.open(URL(string: url)!, options: [:], completionHandler: nil)
             }
-            
+            break
         case .attachment(let value):
-            print("点击了附件: \n\(value) \nrange: \(result.range)")
+//            print("点击了附件: \n\(value) \nrange: \(result.range)")
+            break
         }
     }
     

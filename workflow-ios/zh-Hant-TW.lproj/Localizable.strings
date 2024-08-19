@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "啟用文件完整性檢查後，系統將驗證文件的哈希值，以確保一致性並防止傳輸過程中的損壞。請注意，這可能會增加30%的傳輸時間。";
 "file_manager_backup" = "開始";
 "file_manager_create_backup_folder" = "命名文件夾";
-"file_manager_backup_folder_name_rules" = "名稱不得包含以下符號：'?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名稱不得包含以下符號：'?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "日期";
 "file_manager_insufficient_space_tip" = "%@空間不足。請清理後重試。";
 "file_manager_backup_source_storage_error" = "無法讀取源數據，請檢查源文件是否有問題後重試。";
@@ -74,20 +74,20 @@
 "app_filemanager_user_manual_title_3" = "存儲設備名稱顯示問題";
 "app_filemanager_user_manual_title_4" = "文件夾自動創建";
 "app_filemanager_user_manual_title_5" = "開始拷貝";
-"app_filemanager_user_manual_desc_1" = "為相機、無人機和運動相機的存儲設備提供安全、可靠且高效的備份，隨時隨地皆可使用。\n\n為了確保最佳性能，建議使用配備 <b>USB 3.2 接口</b>的手機，以保證快速的數據傳輸。";
+//"app_filemanager_user_manual_desc_1" = "為相機、無人機和運動相機的存儲設備提供安全、可靠且高效的備份，隨時隨地皆可使用。\n\n為了確保最佳性能，建議使用配備 <b>USB 3.2 接口</b>的手機，以保證快速的數據傳輸。";
 "app_filemanager_user_manual_desc_2" = "請確保 Lexar Professional Workflow Go 行動電源已充滿電。";
-"app_filemanager_user_manual_desc_3" = "請注意，部分安卓設備可能無法顯示存儲設備的名稱，你可以通過容量大小來確認。";
-"app_filemanager_user_manual_desc_4" = "請注意，部分安卓設備可能會為插入的驅動器自動創建系統文件夾，記住備份文件夾的名稱以便訪問。";
+//"app_filemanager_user_manual_desc_3" = "請注意，部分安卓設備可能無法顯示存儲設備的名稱，你可以通過容量大小來確認。";
+//"app_filemanager_user_manual_desc_4" = "請注意，部分安卓設備可能會為插入的驅動器自動創建系統文件夾，記住備份文件夾的名稱以便訪問。";
 "app_filemanager_user_manual_desc_5" = "當存儲設備的源和目標確認後，點擊「開始」進行拷貝。";
 "file_manager_backup_fail_other_error" = "文件無法寫入目標存儲設備：\n1. 建議將目標存儲設備格式化為 exFAT 或 FAT32 文件系統，部分文件系統可能不支持手機寫入\n2. 如果使用的是 SD 卡，請檢查卡是否已鎖定\n3. 請確認存儲設備是否支持寫入操作";
 "app_filemanager_user_manual_title_6" = "選擇磁碟";
 "app_filemanager_user_manual_desc_6" = "1. 點擊「源」或「目標」去選擇存儲設備\n2. 在底部點擊「瀏覽」訪問你想要用於拷貝或備份的存儲設備\n3. 點擊右上角的「打開」以選擇該存儲設備";
-"app_filemanager_user_manual_desc_7" = "為相機、無人機和運動相機的存儲設備提供安全、可靠且高效的備份，隨時隨地皆可使用。\n\n為了確保最佳性能，建議使用 <b>iPhone 15 Pro (USB 3.2 接口)</b> 或更新的設備，以保證快速的數據傳輸。";
+"app_filemanager_user_manual_desc_7" = "為相機、無人機和運動相機的存儲設備提供安全、可靠且高效的備份，隨時隨地皆可使用。\n\n為了確保最佳性能，建議使用 iPhone 15 Pro (USB 3.2 接口) 或更新的設備，以保證快速的數據傳輸。";
 
 
 
 
-
+"guide_iphone15_bold" = "iPhone 15 Pro (USB 3.2 接口)";
 
 
 

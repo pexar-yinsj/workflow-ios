@@ -51,9 +51,9 @@ enum LexarTabbarProvider {
         let tabBarController = UITabBarController()
         let home = LexarHomeViewController()
         let usr = LexarUserCenterViewController()
-        home.tabBarItem = UITabBarItem(title: "Home", image: UIImage(named: "tabbar_home_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_home_sel")?.withRenderingMode(.alwaysOriginal))
+        home.tabBarItem = UITabBarItem(title: NSLocalizedString("main_nav_home", comment: ""), image: UIImage(named: "tabbar_home_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_home_sel")?.withRenderingMode(.alwaysOriginal))
         
-        usr.tabBarItem = UITabBarItem(title: "More", image: UIImage(named: "tabbar_more_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_more_sel")?.withRenderingMode(.alwaysOriginal))
+        usr.tabBarItem = UITabBarItem(title: NSLocalizedString("main_nav_more", comment: ""), image: UIImage(named: "tabbar_more_nor")?.withRenderingMode(.alwaysOriginal), selectedImage: UIImage(named: "tabbar_more_sel")?.withRenderingMode(.alwaysOriginal))
        
         tabBarController.viewControllers = [home, usr]
         

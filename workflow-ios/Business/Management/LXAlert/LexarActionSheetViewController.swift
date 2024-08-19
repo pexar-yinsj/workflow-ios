@@ -39,7 +39,7 @@ class LexarActionSheetViewController: UIViewController {
         view.backgroundColor = getLexarColor(type: .color_card0)
         view.layer.cornerRadius = 6
         view.layer.masksToBounds = true
-        var confirm = getLexarPriaryButton(title: "Confirm", sizeType: .s_medium)
+        var confirm = getLexarPriaryButton(title: NSLocalizedString("confirm", comment: ""), sizeType: .s_medium)
         confirm.addTarget(self, action: #selector(dateSelect), for: .touchUpInside)
         view.addSubview(confirm)
         confirm.snp.makeConstraints { make in
@@ -48,7 +48,7 @@ class LexarActionSheetViewController: UIViewController {
             make.height.equalTo(40)
             make.width.equalTo(82)
         }
-        var cancel = getLexarSecondaryButton(title: "Cancel", sizeType: .s_medium)
+        var cancel = getLexarSecondaryButton(title: NSLocalizedString("cancel", comment: ""), sizeType: .s_medium)
         cancel.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
         view.addSubview(cancel)
         cancel.snp.makeConstraints { make in
@@ -118,7 +118,7 @@ class LexarActionSheetViewController: UIViewController {
             if nameValid {
                 checkFolder(name: name)
             } else {
-                LexarAlertController.alert("", message: "Please avoid using the following symbols in the name: '?', '、', '/', '\\', '*', '<', '>', '|'.", buttons: ["OK"]) { action, index in
+                LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_folder_name_rules", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
                     
                 }
             }
@@ -137,9 +137,9 @@ class LexarActionSheetViewController: UIViewController {
             }
         } else {
             // 目录已存在
-            let msg = String(format: "Folder %@ already exists. Do you want to continue the backup?", folderName)
+            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), folderName)
             LexarAlertController.alert("", message: msg,
-                                       buttons: ["No", "Yes"]) { [self] action, idx in
+                                       buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
                 if idx == 1 {
                     checkDiskSize(name: name)
                 }
@@ -154,13 +154,13 @@ class LexarActionSheetViewController: UIViewController {
         }
         let item_tsize = item_to.available
         if item_tsize < item_fsize {
-            LexarAlertController.alert("", message: "The backup destination does not have enough space to fit the backup.", buttons: ["OK"]) { action, index in
+            LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
                 
             }
         } else {
             if item_fsize > 0 && Double(item_tsize) < 1.1 * Double(item_fsize) {
-                let msg = "The backup destination has only 10% more space than the source data, which may result in a backup failure. Do you want to continue?"
-                LexarAlertController.alert("", message: msg, buttons: ["No", "Yes"]) { action, index in
+                let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
+                LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { action, index in
                     if index == 1 {
                         let quickStatus = LexarQuickBackProgressController()
                         quickStatus.modalPresentationStyle = .fullScreen

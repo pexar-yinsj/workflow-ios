@@ -12,28 +12,28 @@ class LexarTransferSuccessOverView: UIView {
     // --------------------------------------- //
     private lazy var overView_label: UILabel = {
         let label = UILabel()
-        label.text = "Overview"
+        label.text = NSLocalizedString("app_filemanager_overview", comment: "")
         label.font = getLexarFont(type: .font_body_semibold2)
         label.textColor = getLexarColor(type: .color_text0)
         return label
     }()
     private lazy var left_size_label: UILabel = {
         let label = UILabel()
-        label.text = "Total Size"
+        label.text = NSLocalizedString("app_filemanager_total_size", comment: "")
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
         return label
     }()
     private lazy var left_files_label: UILabel = {
         let label = UILabel()
-        label.text = "Total Files Transferred"
+        label.text = NSLocalizedString("app_filemanager_total_files_transferred", comment: "")
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
         return label
     }()
     private lazy var left_duration_label: UILabel = {
         let label = UILabel()
-        label.text = "Duration"
+        label.text = NSLocalizedString("app_filemanager_duration", comment: "")
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
         return label
@@ -153,7 +153,7 @@ class LexarTransferErrorOverView: UIView {
     // --------------------------------------- //
     private lazy var overView_label: UILabel = {
         let label = UILabel()
-        label.text = "Overview"
+        label.text = NSLocalizedString("app_filemanager_overview", comment: "")
         label.font = getLexarFont(type: .font_body_semibold2)
         label.textColor = getLexarColor(type: .color_text0)
         return label

@@ -13,10 +13,10 @@ class LexarTransferFinish: UIView {
         didSet {
             if finish_status == true {
                 img.image = UIImage(named: "backup_success")
-                finish_status_Label.text = "Completed"
+                finish_status_Label.text = NSLocalizedString("app_filemanager_completed", comment: "")
             } else {
                 img.image = UIImage(named: "backup_fail")
-                finish_status_Label.text = "File Integrity Issue Detected"
+                finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
             }
         }
     }
@@ -48,7 +48,7 @@ class LexarTransferFinish: UIView {
     // finish source label
     private lazy var finish_source_Label: UILabel = {
         let label = UILabel()
-        label.text = "Source"
+        label.text = NSLocalizedString("file_manager_backup_source", comment: "")
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
         return label
@@ -56,7 +56,7 @@ class LexarTransferFinish: UIView {
     // finish des label
     private lazy var finish_des_Label: UILabel = {
         let label = UILabel()
-        label.text = "Destination"
+        label.text = NSLocalizedString("file_manager_backup_destination", comment: "")
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
         return label

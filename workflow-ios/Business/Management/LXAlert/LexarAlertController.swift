@@ -39,7 +39,7 @@ open class LexarAlertController {
         }
 
         if presentedVC == nil {
-            print("LexarAlertController Error: You don't have any views set. You may be calling in viewdidload. Try viewdidappear.")
+            print(message: "LexarAlertController Error: You don't have any views set. You may be calling in viewdidload. Try viewdidappear.")
         }
         return presentedVC
     }
@@ -53,7 +53,7 @@ open class LexarAlertController {
         
         @discardableResult
         open class func alert(_ title: String, message: String) -> UIAlertController {
-            return alert(title, message: message, acceptMessage: "OK", acceptBlock: {
+            return alert(title, message: message, acceptMessage: NSLocalizedString("ok", comment: ""), acceptBlock: {
                 // Do nothing
             })
         }

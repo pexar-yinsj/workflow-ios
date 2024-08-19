@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "L'activation du contrôle d'intégrité des fichiers permet de vérifier le hachage du fichier, ce qui garantit sa cohérence et évite qu'il ne soit endommagé pendant le transfert. Notez que cela augmentera le temps de transfert de 30%.";
 "file_manager_backup" = "Début";
 "file_manager_create_backup_folder" = "Nom Dossier de destination";
-"file_manager_backup_folder_name_rules" = "Le nom ne doit pas contenir les symboles suivants : '?', '、', '//', '╲', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Le nom ne doit pas contenir les symboles suivants : '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "Date";
 "file_manager_insufficient_space_tip" = "%@ n'a pas assez d'espace. Veuillez libérer de l'espace et réessayer.";
 "file_manager_backup_source_storage_error" = "Impossible de lire les données sources. Veuillez vérifier les fichiers sources et réessayer.";
@@ -74,20 +74,20 @@
 "app_filemanager_user_manual_title_3" = "Problème d'affichage du nom du lecteur sous Android";
 "app_filemanager_user_manual_title_4" = "Création automatique de dossiers sous Android";
 "app_filemanager_user_manual_title_5" = "Lancer le processus de déchargement";
-"app_filemanager_user_manual_desc_1" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser un téléphone portable doté d'une <b>interface USB 3.2</b> pour garantir une transmission rapide des données afin d'obtenir des performances optimales.";
+//"app_filemanager_user_manual_desc_1" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser un téléphone portable doté d'une <b>interface USB 3.2</b> pour garantir une transmission rapide des données afin d'obtenir des performances optimales.";
 "app_filemanager_user_manual_desc_2" = "Assurez-vous que la batterie externe Lexar Professional Workflow Go est complètement chargée.";
-"app_filemanager_user_manual_desc_3" = "Remarque : certains appareils Android affichent une chaîne d'identification au lieu du nom du lecteur. Il vous est possible d'identifier le lecteur en fonction de sa capacité.";
-"app_filemanager_user_manual_desc_4" = "Notez que certains appareils Android peuvent créer automatiquement des dossiers système pour les lecteurs insérés. Gardez à l'esprit le nom de votre dossier de sauvegarde pour un accès facile.";
+//"app_filemanager_user_manual_desc_3" = "Remarque : certains appareils Android affichent une chaîne d'identification au lieu du nom du lecteur. Il vous est possible d'identifier le lecteur en fonction de sa capacité.";
+//"app_filemanager_user_manual_desc_4" = "Notez que certains appareils Android peuvent créer automatiquement des dossiers système pour les lecteurs insérés. Gardez à l'esprit le nom de votre dossier de sauvegarde pour un accès facile.";
 "app_filemanager_user_manual_desc_5" = "Après avoir confirmé la source et la destination, appuyez sur Démarrer pour commencer le transfert.";
 "file_manager_backup_fail_other_error" = "Le fichier ne peut pas être écrit sur le lecteur de destination :\n1. Il est recommandé de formater le lecteur de destination en systèmes de fichiers exFAT ou FAT32, car certains systèmes de fichiers peuvent ne pas prendre en charge l'écriture à partir d'appareils mobiles.\n2. Si vous utilisez une carte SD, vérifiez si la carte est verrouillée.\n3. Assurez-vous que le lecteur prend en charge les opérations d'écriture.";
 "app_filemanager_user_manual_title_6" = "Choix des lecteurs";
 "app_filemanager_user_manual_desc_6" = "1. Appuyez sur Source ou Destination pour sélectionner un lecteur.\n2. Appuyez sur l'onglet Parcourir pour accéder au lecteur à utiliser pour le transfert ou la sauvegarde.\n3. Appuyez sur « Ouvrir » situé en haut à droite pour le sélectionner.";
-"app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser <b>l'iPhone 15 Pro (interface USB 3.2)</b> ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
+"app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser l'iPhone 15 Pro (interface USB 3.2) ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
 
 
 
 
-
+"guide_iphone15_bold" = "l'iPhone 15 Pro (interface USB 3.2)";
 
 
 

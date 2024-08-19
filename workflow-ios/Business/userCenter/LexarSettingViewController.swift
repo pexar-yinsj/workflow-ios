@@ -48,9 +48,6 @@ class LexarSettingViewController: LexarViewController {
             make.bottom.equalTo(0)
         }
     }
-
-    
-
 }
 
 extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource {
@@ -68,7 +65,9 @@ extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource 
         cell.selectionStyle = .none
         let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
         let check = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
-        cell.setContent(title: "File Integrity Check", des: "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", select: check)
+        let title = NSLocalizedString("file_manager_integrity_check", comment: "")
+        let des = NSLocalizedString("file_manager_integrity_check_description", comment: "")
+        cell.setContent(title: title, des: des, select: check)
         cell.swichValueChangedClosure = { (isOn: Bool) in
             mmkv.set(isOn, forKey: Module_user_local_keys.k_file_integrity_check)
         }

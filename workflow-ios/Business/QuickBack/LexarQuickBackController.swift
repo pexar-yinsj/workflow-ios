@@ -14,9 +14,7 @@ private struct cellID {
 
 class LexarQuickBackController: LexarViewController {
         
-    private let sectionTitles = ["Source", "Destination"]
-    private let cellContentTitles = [["Set Backup Destination as Default", "Set the current %@ Backup Destination as default to use it for future backups.", true]
-                                     ,["File Integrity Check", "Turning on File Integrity Check will verify the file's hash to ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.", false]]
+    private let sectionTitles = [NSLocalizedString("app_filemanager_source", comment: ""), NSLocalizedString("app_filemanager_destination", comment: "")]
     
     private lazy var infoItems:Array = {
         let diskInfo_s = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
@@ -45,10 +43,10 @@ class LexarQuickBackController: LexarViewController {
     func createUI() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back
-        titleView.title = "Quick Offload"
+        titleView.title = NSLocalizedString("app_filemanager_quick_offload", comment: "")
         view.addSubview(titleView)
         
-        startBackUp = getLexarPriaryButton(title: "Start", sizeType: .s_large)
+        startBackUp = getLexarPriaryButton(title: NSLocalizedString("file_manager_backup", comment: ""), sizeType: .s_large)
         startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
         startBackUp.isEnabled = false
         view.addSubview(startBackUp)
