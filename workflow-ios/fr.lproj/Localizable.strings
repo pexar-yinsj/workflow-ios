@@ -83,7 +83,8 @@
 "app_filemanager_user_manual_title_6" = "Choix des lecteurs";
 "app_filemanager_user_manual_desc_6" = "1. Appuyez sur Source ou Destination pour sélectionner un lecteur.\n2. Appuyez sur l'onglet Parcourir pour accéder au lecteur à utiliser pour le transfert ou la sauvegarde.\n3. Appuyez sur « Ouvrir » situé en haut à droite pour le sélectionner.";
 "app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser l'iPhone 15 Pro (interface USB 3.2) ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
-
+"yes" = "Oui";
+"settings" = "Paramètres";
 
 
 

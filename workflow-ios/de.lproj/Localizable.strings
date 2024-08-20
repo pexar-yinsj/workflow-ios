@@ -83,7 +83,8 @@
 "app_filemanager_user_manual_title_6" = "Laufwerke auswählen";
 "app_filemanager_user_manual_desc_6" = "1. Tippen Sie auf Quelle oder Ziel, um einen Laufwerk auszuwählen.\n2. Tippen Sie auf die Registerkarte Durchsuchen, um auf den Laufwerk zuzugreifen, den Sie für die Auslagerung oder Sicherung verwenden möchten.\n3. Tippen Sie oben rechts auf „Öffnen“, um ihn auszuwählen.";
 "app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
-
+"yes" = "Ja";
+"settings" = "Einstellungen";
 
 
 

@@ -83,7 +83,8 @@
 "app_filemanager_user_manual_title_6" = "选择磁盘";
 "app_filemanager_user_manual_desc_6" = "1. 点击“源”或“目标”去选择存储设备\n2. 在底部点击“浏览”访问你想要用于拷贝或备份的存储设备\n3. 点击右上角的“打开”以选择该存储设备";
 "app_filemanager_user_manual_desc_7" = "为相机、无人机和运动相机的存储设备提供安全、可靠且高效的备份，随时随地皆可使用。\n\n为了确保最佳性能，建议使用 iPhone 15 Pro (USB 3.2 接口) 或更新的设备，以保证快速的数据传输。";
-
+"yes" = "是";
+"settings" = "设置";
 
 
 

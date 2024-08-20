@@ -83,7 +83,8 @@
 "app_filemanager_user_manual_title_6" = "Selezione dei unità";
 "app_filemanager_user_manual_desc_6" = "1. Toccare Origine o Destinazione per selezionare un unità.\n2. Toccare la scheda Sfoglia per accedere al unità che si desidera utilizzare per lo scaricamento o il backup.\n3. Toccare “Aprire” in alto a destra per selezionarlo.";
 "app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
-
+"yes" = "Sì";
+"settings" = "Impostazioni";
 
 
 

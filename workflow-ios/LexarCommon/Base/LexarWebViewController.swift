@@ -59,7 +59,7 @@ class LexarWebViewController: LexarViewController {
                 }
                 break
             case .unknown:
-                LexarAlertController.alert("", message: "无网络链接", buttons: ["设置", NSLocalizedString("ok", comment: "")]) { UIAlertAction, index in
+                LexarAlertController.alert("", message: "无网络链接", buttons: [NSLocalizedString("ok", comment: "")]) { UIAlertAction, index in
                     
                 }
                 break

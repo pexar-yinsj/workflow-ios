@@ -30,7 +30,7 @@ class LexarSettingViewController: LexarViewController {
     func initViewController() {
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_exit
-        titleView.title = "Setting"
+        titleView.title = NSLocalizedString("settings", comment: "")
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_Check)
