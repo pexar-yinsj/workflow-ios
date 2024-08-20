@@ -16,9 +16,7 @@ class LexarWebViewController: LexarViewController {
     
     private lazy var webView: WKWebView = {
         let webConfiguration = WKWebViewConfiguration()
-        webConfiguration.allowsInlineMediaPlayback = true
         webView = WKWebView(frame: .zero, configuration: webConfiguration)
-//        webView.translatesAutoresizingMaskIntoConstraints = false
         webView.navigationDelegate = self
         
         return webView
@@ -67,12 +65,41 @@ class LexarWebViewController: LexarViewController {
                 break
             }
         }
+        
     }
     
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        let websiteDataTypes = Set([WKWebsiteDataTypeCookies,
+                                    WKWebsiteDataTypeLocalStorage,
+                                    WKWebsiteDataTypeSessionStorage,
+                                    WKWebsiteDataTypeIndexedDBDatabases,
+                                    WKWebsiteDataTypeWebSQLDatabases])
+
+        let dateFrom = Date(timeIntervalSince1970: 0)
+
+        WKWebsiteDataStore.default().removeData(ofTypes: websiteDataTypes, modifiedSince: dateFrom) {
+            print(message: "Cache cleared")
+        }
+        webView.stopLoading()
+        webView.navigationDelegate = nil
+        webView.removeFromSuperview()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let url = URL(string: self.urlString) {
+            DispatchQueue.main.async {
+                let request = URLRequest(url: url)
+                self.webView.load(request)
+            }
+        }
+    }
 }
 
 extension LexarWebViewController : WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        print(message: "网页加载成功")
         ProgressHUD.dismiss()
         webView.evaluateJavaScript("document.title") { (result, error) in
             if let title = result as? String {
@@ -88,5 +115,10 @@ extension LexarWebViewController : WKNavigationDelegate {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         ProgressHUD.animate()
         print(message: "开始加载网页")
+    }
+    
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+        ProgressHUD.dismiss()
+        print(message: "网页加载失败:\(error.localizedDescription)")
     }
 }
