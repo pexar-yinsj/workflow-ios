@@ -37,7 +37,8 @@ class LexarQuickBackController: LexarViewController {
 
         // Do any additional setup after loading the view.
         createUI()
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(quickBackReloadView), name: Notification.Name("LexarQuickBackNotification"), object: nil)
+
     }
     
     func createUI() {
@@ -93,7 +94,9 @@ class LexarQuickBackController: LexarViewController {
         }
     }
     
-    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
+    }
 }
 
 extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
@@ -235,23 +238,13 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         }
     }
     
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    @objc public func quickBackReloadView() {
         if source_setted && destination_setted {
-            fixItemsSize(url: infoItems.first!.path)
             fixItemsSize(url: infoItems.last!.path)
+            isSRC_URL = false
             tableView.reloadData()
         }
-    }
-    
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        if source_setted && destination_setted {
-            fixItemsSize(url: infoItems.first!.path)
-            fixItemsSize(url: infoItems.last!.path)
-            tableView.reloadData()
-        }
-        
+        changeBackupButtonStatus(source: source_setted, des: destination_setted)
     }
 }
 // 暂存 disks

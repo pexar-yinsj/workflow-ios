@@ -178,6 +178,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     @objc func retryAction() {
         if let retry = retryClosure {
             retry()
+            NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
             self.dismiss(animated: true)
         }
     }
@@ -187,6 +188,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         while let presentingVC = targetViewController?.presentingViewController {
             if presentingVC is LexarQuickBackController {
                 presentingVC.dismiss(animated: true, completion: nil)
+                NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
                 return
             }
             targetViewController = presentingVC
