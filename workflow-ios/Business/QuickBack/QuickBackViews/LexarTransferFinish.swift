@@ -16,7 +16,7 @@ class LexarTransferFinish: UIView {
                 finish_status_Label.text = NSLocalizedString("app_filemanager_completed", comment: "")
             } else {
                 img.image = UIImage(named: "backup_fail")
-                finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
+                finish_status_Label.text = NSLocalizedString("app_filemanager_fail_to_backup", comment: "")
             }
         }
     }

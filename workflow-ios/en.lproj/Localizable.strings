@@ -82,12 +82,12 @@
 "file_manager_backup_fail_other_error" = "File cannot be written to the destination drive:\n1. It is recommended to format the destination drive to exFAT or FAT32 file systems, as some file systems may not support writing from mobile devices.\n2. If you are using an SD card, please check if the card is locked.\n3. Please ensure that the drive supports writing operations.";
 "app_filemanager_user_manual_title_6" = "Selecting Drives";
 "app_filemanager_user_manual_desc_6" = "1. Tap Source or Destination to select a Drive.\n2. Tap the Browse tab to access the Drive you wish to use for offload or backup.\n3. Tap “Open” in the top right to select it.";
-"app_filemanager_user_manual_desc_7" = "Secure, reliable, and efficient backups for storage from cameras, drones, and action cameras, anytime, anywhere.\nFor optimal performance, it's recommended to use the iPhone 15 Pro (USB 3.2 interface) or the latest device to ensure fast data transmission.";
+"app_filemanager_user_manual_desc_7" = "Secure, reliable, and efficient backups for storage from cameras, drones, and action cameras, anytime, anywhere.\nFor optimal performance, it's recommended to use the iPhone 15 Pro / Pro Max (USB 3.2 interface) or the latest device to ensure fast data transmission.";
 "yes" = "Yes";
 "settings" = "Settings";
 
 
-"guide_iphone15_bold" = "iPhone 15 Pro (USB 3.2 interface)";
+"guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 interface)";
 
 
 

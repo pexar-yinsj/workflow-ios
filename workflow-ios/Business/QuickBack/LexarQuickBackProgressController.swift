@@ -151,7 +151,7 @@ class LexarQuickBackProgressController: LexarViewController {
                 }
             }
             if totalFileSize == 0 {
-                transferFinish(finishStatus: true, error: .error_none)
+                transferFinish(finishStatus: true, error: .error_nofile)
             }
         }
     }

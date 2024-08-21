@@ -82,13 +82,13 @@
 "file_manager_backup_fail_other_error" = "Le fichier ne peut pas être écrit sur le lecteur de destination :\n1. Il est recommandé de formater le lecteur de destination en systèmes de fichiers exFAT ou FAT32, car certains systèmes de fichiers peuvent ne pas prendre en charge l'écriture à partir d'appareils mobiles.\n2. Si vous utilisez une carte SD, vérifiez si la carte est verrouillée.\n3. Assurez-vous que le lecteur prend en charge les opérations d'écriture.";
 "app_filemanager_user_manual_title_6" = "Choix des lecteurs";
 "app_filemanager_user_manual_desc_6" = "1. Appuyez sur Source ou Destination pour sélectionner un lecteur.\n2. Appuyez sur l'onglet Parcourir pour accéder au lecteur à utiliser pour le transfert ou la sauvegarde.\n3. Appuyez sur « Ouvrir » situé en haut à droite pour le sélectionner.";
-"app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser l'iPhone 15 Pro (interface USB 3.2) ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
+"app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser l'iPhone 15 Pro / Pro Max (interface USB 3.2) ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
 "yes" = "Oui";
 "settings" = "Paramètres";
 
 
 
-"guide_iphone15_bold" = "l'iPhone 15 Pro (interface USB 3.2)";
+"guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interface USB 3.2)";
 
 
 

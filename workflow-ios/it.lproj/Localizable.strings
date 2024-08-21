@@ -82,13 +82,13 @@
 "file_manager_backup_fail_other_error" = "Impossibile scrivere il file sull'unità di destinazione:\n1. Si consiglia di formattare l'unità di destinazione con i file system exFAT o FAT32, poiché alcuni file system potrebbero non supportare la scrittura da dispositivi mobili.\n2. Se stai usando una scheda SD, verifica se la scheda è bloccata.\n3. Assicurati che l'unità supporti le operazioni di scrittura.";
 "app_filemanager_user_manual_title_6" = "Selezione dei unità";
 "app_filemanager_user_manual_desc_6" = "1. Toccare Origine o Destinazione per selezionare un unità.\n2. Toccare la scheda Sfoglia per accedere al unità che si desidera utilizzare per lo scaricamento o il backup.\n3. Toccare “Aprire” in alto a destra per selezionarlo.";
-"app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
+"app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
 "yes" = "Sì";
 "settings" = "Impostazioni";
 
 
 
-"guide_iphone15_bold" = "l'iPhone 15 Pro (interfaccia USB 3.2)";
+"guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2)";
 
 
 
