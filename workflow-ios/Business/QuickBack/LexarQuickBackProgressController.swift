@@ -93,6 +93,8 @@ class LexarQuickBackProgressController: LexarViewController {
         
         UIApplication.shared.isIdleTimerDisabled = true
         
+        try? fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+        
         initViews()
         scannFilesAndTransfer()
     }
@@ -134,7 +136,7 @@ class LexarQuickBackProgressController: LexarViewController {
             for file in filesToTransfer {
                 if self.transfer_cancel {return}
                 let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + folderName + "/"
-                let destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
+                var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
                 do {
                     print(message: destinationPath)
                     var isDirectory: ObjCBool = false
@@ -142,6 +144,10 @@ class LexarQuickBackProgressController: LexarViewController {
                         if isDirectory.boolValue {
                             try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
                         } else {
+                            if let range = destinationPath.range(of: "//", options: .backwards) {
+                                destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
+                            }
+                            print(message: destinationPath)
                             copyFile(at: file, to: URL(string: destinationPath)!)
                         }
                     }
