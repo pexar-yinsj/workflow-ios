@@ -147,6 +147,9 @@ class LexarQuickBackProgressController: LexarViewController {
                             if let range = destinationPath.range(of: "//", options: .backwards) {
                                 destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
                             }
+                            if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
+                                destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
+                            }
                             print(message: destinationPath)
                             copyFile(at: file, to: URL(string: destinationPath)!)
                         }
