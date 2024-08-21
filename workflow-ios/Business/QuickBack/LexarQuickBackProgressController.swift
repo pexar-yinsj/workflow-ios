@@ -315,15 +315,8 @@ class LexarQuickBackProgressController: LexarViewController {
             transferfinish.modalPresentationStyle = .fullScreen
             transferfinish.tfModel = tfModel
             self.present(transferfinish, animated: true)
-            transferfinish.retryClosure = { [self] in
-                UIApplication.shared.isIdleTimerDisabled = true
-                initValues()
-                scannFilesAndTransfer()
-            }
         }
     }
-    
-    
 }
 
 extension LexarQuickBackProgressController {

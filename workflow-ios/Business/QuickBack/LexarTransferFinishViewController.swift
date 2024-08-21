@@ -19,9 +19,7 @@ enum overViewErrorType {
 }
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
-    
-    var retryClosure: (() -> Void)?
-    
+        
     public var tfModel = transferFinishModel()
     
     private var OKButton = UIButton()
@@ -143,16 +141,6 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.bottom.equalTo(-34)
                 make.height.equalTo(52)
             }
-            
-            let retryButton = getLexarPriaryButton(title: NSLocalizedString("retry", comment: ""), sizeType: .s_large)
-            retryButton.addTarget(self, action: #selector(retryAction), for: .touchUpInside)
-            view.addSubview(retryButton)
-            retryButton.snp.makeConstraints { make in
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-                make.bottom.equalTo(OKButton.snp.top).offset(-12)
-                make.height.equalTo(52)
-            }
         }
     }
     
@@ -172,14 +160,6 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                     self.present(documentPicker, animated: true, completion: nil)
                 }
             }
-        }
-    }
-    
-    @objc func retryAction() {
-        if let retry = retryClosure {
-            retry()
-            NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
-            self.dismiss(animated: true)
         }
     }
     
