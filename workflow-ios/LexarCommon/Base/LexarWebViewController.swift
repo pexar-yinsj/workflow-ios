@@ -80,7 +80,7 @@ class LexarWebViewController: LexarViewController {
         netErrLabel.font = getLexarFont(type: .font_heading4)
         
         let desLabel = UILabel()
-        desLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error");
+        desLabel.text = NSLocalizedString("connection_error_desc", comment: "");
         desLabel.textColor = getLexarColor(type: .color_text1)
         desLabel.textAlignment = .center
         desLabel.font = getLexarFont(type: .font_body_regular2)

@@ -85,6 +85,8 @@
 "app_filemanager_user_manual_desc_7" = "언제 어디서나 카메라, 드론, 액션캠의 데이터를 안전하고 믿을 수 있으며 효율적인 방법으로 백업할 수 있습니다.\n\n최적의 성능을 위해서는 빠른 데이터 전송을 위해 iPhone 15 Pro / Pro Max (USB 3.2 인터페이스) 또는 최신 장치를 사용하는 것이 좋습니다.";
 "yes" = "네";
 "settings" = "설정";
+"connection_error_title" = "";
+"connection_error_desc" = "연결 오류, 네트워크를 확인하고 다시 시도하십시오.";
 "do_not_select_icloud" = "iOS 제한으로 인해 iCloud를 소스 또는 대상으로 사용할 수 없습니다.";
 
 

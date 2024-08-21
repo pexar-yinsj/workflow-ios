@@ -85,6 +85,8 @@
 "app_filemanager_user_manual_desc_7" = "カメラ、ドローン、アクションカメラなどのストレージを、いつでもどこでも、安全、確実、効率的にバックアップ。\n\n最適なパフォーマンスを得るには、高速データ転送を確保するため、iPhone 15 Pro / Pro Max（USB 3.2インターフェース）または最新のデバイスを使用することをお勧めします。";
 "yes" = "はい";
 "settings" = "設定";
+"connection_error_title" = "";
+"connection_error_desc" = "接続エラーです。ネットワークを確認して、もう一度お試しください。";
 "do_not_select_icloud" = "iOSの制限により、iCloudをソースまたはデスティネーションとして使用できません。";
 
 

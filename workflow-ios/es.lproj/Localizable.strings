@@ -85,6 +85,8 @@
 "app_filemanager_user_manual_desc_7" = "Copias de seguridad seguras, fiables y eficientes para almacenar datos de cámaras, drones y cámaras de acción, en cualquier momento y lugar.\n\nPara un rendimiento óptimo, se recomienda usar el iPhone 15 Pro / Pro Max (puerto USB 3.2) o el dispositivo más reciente para asegurar una rápida transferencia de datos.";
 "yes" = "Sí";
 "settings" = "Ajustes";
+"connection_error_title" = "";
+"connection_error_desc" = "Error de conexión, por favor verifica tu red y vuelve a intentarlo.";
 "do_not_select_icloud" = "Debido a las restricciones de iOS, iCloud no se puede usar como Origen o Destino.";
 
 
