@@ -47,25 +47,70 @@ class LexarWebViewController: LexarViewController {
             case .available:
                 if let url = URL(string: self.urlString) {
                     DispatchQueue.main.async {
-                        let request = URLRequest(url: url)
+                        var request = URLRequest(url: url)
+                        request.cachePolicy = .reloadIgnoringLocalCacheData // 不使用缓存
                         self.webView.load(request)
                     }
                 }
             case .restricted:
-                LexarAlertController.alert("", message: "未允许访问网络", buttons: ["设置", NSLocalizedString("ok", comment: "")]) { UIAlertAction, index in
-                    
-                }
+                self.noNetworkView()
                 break
             case .unknown:
-                LexarAlertController.alert("", message: "无网络链接", buttons: [NSLocalizedString("ok", comment: "")]) { UIAlertAction, index in
-                    
-                }
+                self.noNetworkView()
                 break
             default:
                 break
             }
         }
         
+    }
+    
+    func noNetworkView() {
+        webView.stopLoading()
+        titleView.title = ""
+        let noNetView = UIView()
+        noNetView.backgroundColor = getLexarColor(type: .color_card0)
+        
+        let img = UIImageView(image: UIImage(named: ""))
+        
+        let netErrLabel = UILabel()
+        netErrLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error");
+        netErrLabel.textColor = getLexarColor(type: .color_text0)
+        netErrLabel.textAlignment = .center
+        netErrLabel.font = getLexarFont(type: .font_heading4)
+        
+        let desLabel = UILabel()
+        desLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error");
+        desLabel.textColor = getLexarColor(type: .color_text1)
+        desLabel.textAlignment = .center
+        desLabel.font = getLexarFont(type: .font_body_regular2)
+        
+        noNetView.addSubview(img)
+        noNetView.addSubview(netErrLabel)
+        noNetView.addSubview(desLabel)
+        
+        view.addSubview(noNetView)
+        noNetView.addSubview(img)
+        noNetView.addSubview(netErrLabel)
+        noNetView.addSubview(desLabel)
+        noNetView.snp.makeConstraints { make in
+            make.left.right.bottom.equalTo(0)
+            make.top.equalTo(titleView.snp.bottom)
+        }
+        
+        img.snp.makeConstraints { make in
+            make.top.equalTo(24)
+            make.centerX.equalTo(noNetView.snp.centerX)
+        }
+        netErrLabel.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(img.snp.bottom).offset(24)
+            make.height.equalTo(28)
+        }
+        desLabel.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(netErrLabel.snp.bottom).offset(8)
+        }
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -90,7 +135,8 @@ class LexarWebViewController: LexarViewController {
         super.viewWillAppear(animated)
         if let url = URL(string: self.urlString) {
             DispatchQueue.main.async {
-                let request = URLRequest(url: url)
+                var request = URLRequest(url: url)
+                request.cachePolicy = .reloadIgnoringLocalCacheData // 不使用缓存
                 self.webView.load(request)
             }
         }
@@ -120,5 +166,11 @@ extension LexarWebViewController : WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
         ProgressHUD.dismiss()
         print(message: "网页加载失败:\(error.localizedDescription)")
+    }
+    
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+        ProgressHUD.dismiss()
+        print(message: "网页加载失败:\(error.localizedDescription)")
+        noNetworkView()
     }
 }

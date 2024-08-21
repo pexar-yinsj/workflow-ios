@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
 "yes" = "Ja";
 "settings" = "Einstellungen";
-
+"do_not_select_icloud" = "Aufgrund von iOS-Einschränkungen kann iCloud nicht als Quelle oder Ziel verwendet werden.";
 
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle)";

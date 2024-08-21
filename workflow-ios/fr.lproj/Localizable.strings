@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "Des copies de sauvegarde sécurisées, fiables et efficaces pour le stockage des appareils photo, des drones et des caméras d'action, à tout moment et en tout lieu.\n\nNous vous recommandons d'utiliser l'iPhone 15 Pro / Pro Max (interface USB 3.2) ou un appareil plus récent pour veiller à la rapidité de la transmission des données, afin d'obtenir des performances optimales.";
 "yes" = "Oui";
 "settings" = "Paramètres";
-
+"do_not_select_icloud" = "En raison des restrictions iOS, iCloud ne peut pas être utilisé comme source ou destination.";
 
 
 "guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interface USB 3.2)";

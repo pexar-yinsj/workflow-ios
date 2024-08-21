@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
 "yes" = "Sì";
 "settings" = "Impostazioni";
-
+"do_not_select_icloud" = "A causa delle restrizioni di iOS, iCloud non può essere utilizzato come sorgente o destinazione.";
 
 
 "guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2)";

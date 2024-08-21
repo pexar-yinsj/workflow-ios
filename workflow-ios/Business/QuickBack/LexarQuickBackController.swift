@@ -206,7 +206,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             }
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
-            LexarAlertController.alert("", message: "Operation not permitted")
+            LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
             return
         }
         
