@@ -71,7 +71,7 @@ class LexarWebViewController: LexarViewController {
         let noNetView = UIView()
         noNetView.backgroundColor = getLexarColor(type: .color_card0)
         
-        let img = UIImageView(image: UIImage(named: ""))
+        let img = UIImageView(image: UIImage(named: "net_error"))
         
         let netErrLabel = UILabel()
         netErrLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error");
