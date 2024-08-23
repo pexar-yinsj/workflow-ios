@@ -1,5 +1,5 @@
 //
-//  LexarQuickOffloadView.swift
+//  LexarSupperView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/1.
@@ -7,9 +7,47 @@
 
 import UIKit
 
-class LexarQuickOffloadView: UIView {
+class LexarSupperView: UIView {
+    
+    public var titleString: String? {
+        didSet {
+            title.text = titleString
+        }
+    }
+    
+    public var desString: String? {
+        didSet {
+            des.text = desString
+        }
+    }
+    
+    public var imgName: String? {
+        didSet {
+            img.image = UIImage(named: imgName!)
+        }
+    }
 
     var clickClosure: (() -> Void)?
+    
+    private lazy var title: UILabel = {
+        let title = UILabel()
+        title.textColor = getLexarColor(type: .color_text0)
+        title.font = getLexarFont(type: .font_body_semibold1)
+        return title
+    }()
+    
+    private lazy var des: UILabel = {
+        let des = UILabel()
+        des.numberOfLines = 0
+        des.textColor = getLexarColor(type: .color_text2)
+        des.font = getLexarFont(type: .font_body_regular3)
+        return des
+    }()
+    
+    private lazy var img: UIImageView = {
+        let img = UIImageView()
+        return img
+    }()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -34,16 +72,11 @@ class LexarQuickOffloadView: UIView {
             make.size.equalTo(CGSizeMake(70, 70))
         }
         
-        let img = UIImageView(image: UIImage(named: "quick_offload"))
         view.addSubview(img)
         img.snp.makeConstraints { make in
             make.center.equalTo(view.snp.center)
         }
         
-        let title = UILabel()
-        title.text = NSLocalizedString("app_filemanager_quick_offload", comment: "")
-        title.textColor = getLexarColor(type: .color_text0)
-        title.font = getLexarFont(type: .font_body_semibold1)
         self.addSubview(title)
         title.snp.makeConstraints { make in
             make.top.equalTo(19)
@@ -51,11 +84,6 @@ class LexarQuickOffloadView: UIView {
             make.height.equalTo(22)
         }
         
-        let des = UILabel()
-        des.text = NSLocalizedString("app_main_function_tip", comment: "")
-        des.numberOfLines = 0
-        des.textColor = getLexarColor(type: .color_text2)
-        des.font = getLexarFont(type: .font_body_regular3)
         self.addSubview(des)
         des.snp.makeConstraints { make in
             make.top.equalTo(title.snp.bottom).offset(4)

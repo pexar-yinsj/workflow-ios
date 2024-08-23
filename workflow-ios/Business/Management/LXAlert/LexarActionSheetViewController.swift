@@ -28,12 +28,6 @@ class LexarActionSheetViewController: UIViewController {
         return view
     }()
     
-    private lazy var calendarView: CalendarView = {
-        let calendar = CalendarView(frame: CGRectMake(0, 0, 332, 307))
-        
-        return calendar
-    }()
-    
     private lazy var calendarBottomView: UIView = {
         let view = UIView(frame: CGRectMake(0, 0, 356, 391))
         view.backgroundColor = getLexarColor(type: .color_card0)
@@ -183,67 +177,23 @@ class LexarActionSheetViewController: UIViewController {
     
     func calendarPicker() {
         view.addSubview(calendarBottomView)
-        calendarBottomView.addSubview(calendarView)
-        
-        let style = CalendarView.Style()
-        
-        
-        style.cellShape                = .round//.bevel(8.0)
-        style.cellColorDefault         = .clear
-        style.cellColorToday           = getLexarColor(type: .color_background1)
-        style.cellSelectedBorderColor  = getLexarColor(type: .color_text0)
-        style.cellSelectedColor        = getLexarColor(type: .color_text0)
-        style.cellEventColor           = .clear
-        style.headerTextColor          = getLexarColor(type: .color_text0)
-        
-        style.cellTextColorDefault     = getLexarColor(type: .color_text0)
-        style.cellTextColorToday       = getLexarColor(type: .color_text0)
-        style.cellTextColorWeekend     = getLexarColor(type: .color_text0)
-        style.cellSelectedTextColor    = getLexarColor(type: .color_card0)
-        style.cellColorOutOfRange      = .clear
-            
-        style.headerBackgroundColor    = getLexarColor(type: .color_card0)
-        style.weekdaysBackgroundColor  = getLexarColor(type: .color_card0)
-        style.weekdaysTextColor        = getLexarColor(type: .color_text3)
-        style.firstWeekday             = .sunday
-        
-        style.locale                   = Locale.current
-        
-        style.cellFont = getLexarFont(type: .font_body_regular1)
-        style.headerFont = getLexarFont(type: .font_body_semibold1)
-        style.weekdaysFont = getLexarFont(type: .font_body_semibold3)
-        
-        style.headerTopMargin          = 12
-        style.weekdaysBottomMargin     = 0
-        style.weekdaysTopMargin        = 0
-        style.weekdaysTopMargin        = 0
-        style.weekdaysHeight           = 18
-        style.headerHeight             = 64
-        
-        
-        calendarView.style = style
-        
-        calendarView.dataSource = self
-        calendarView.delegate = self
-        
-        calendarView.direction = .horizontal
-        calendarView.multipleSelectionEnable = false
-        calendarView.marksWeekends = true
-        
-        
-        calendarView.backgroundColor = getLexarColor(type: .color_card0)
-        
+        let picker = UIDatePicker()
+        picker.datePickerMode = .date
+        picker.date = Date()
+        picker.preferredDatePickerStyle = .inline
+        picker.addTarget(self, action: #selector(datePickerValueChanged(_:)), for: .valueChanged)
+        calendarBottomView.addSubview(picker)
+                
         calendarBottomView.snp.makeConstraints { make in
             make.size.equalTo(CGSizeMake(356, 391))
             make.center.equalTo(view.snp.center)
         }
-        
-        calendarView.snp.makeConstraints { make in
+
+        picker.snp.makeConstraints { make in
             make.size.equalTo(CGSize(width: 356, height: 320))
             make.centerX.equalTo(calendarBottomView.snp.centerX)
             make.top.equalTo(12)
         }
-        
         
     }
     
@@ -261,62 +211,10 @@ class LexarActionSheetViewController: UIViewController {
         self.dismiss(animated: true)
     }
     
-}
-
-extension LexarActionSheetViewController: CalendarViewDataSource {
-    
-    func startDate() -> Date {
-        
-        var dateComponents = DateComponents()
-        dateComponents.month = -12
-        
-        let today = Date()
-        
-        let threeMonthsAgo = self.calendarView.calendar.date(byAdding: dateComponents, to: today)!
-        
-        return threeMonthsAgo
+    @objc func datePickerValueChanged(_ sender: UIDatePicker) {
+        folderName = sender.date.toString(format: .custom("YYYY-MM-dd")) ?? ""
     }
     
-    func endDate() -> Date {
-        
-        var dateComponents = DateComponents()
-      
-        dateComponents.month = 12
-        let today = Date()
-        
-        let twoYearsFromNow = self.calendarView.calendar.date(byAdding: dateComponents, to: today)!
-        
-        return twoYearsFromNow
-  
-    }
-  
-    override func viewDidAppear(_ animated: Bool) {
-        
-        super.viewDidAppear(animated)
-        
-        if actionSheetType == .calendarPicker {
-            let today = Date()
-            self.calendarView.selectDate(today)
-            self.calendarView.setDisplayDate(today)
-        }
-    }
-}
-
-extension LexarActionSheetViewController: CalendarViewDelegate {
-    
-    
-    func calendar(_ calendar: CalendarView, didSelectDate date : Date, withEvents events: [CalendarEvent]) {
-        folderName = date.toString(format: .custom("YYYY-MM-dd")) ?? ""
-    }
-       
-    func calendar(_ calendar: CalendarView, didScrollToMonth date : Date) {
-        print(self.calendarView.selectedDates)
-//           self.datePicker.setDate(date, animated: true)
-   }
-    
-    func calendar(_ calendar: CalendarView, didLongPressDate date : Date, withEvents events: [CalendarEvent]?) {
-       
-    }
 }
 
 extension LexarActionSheetViewController {

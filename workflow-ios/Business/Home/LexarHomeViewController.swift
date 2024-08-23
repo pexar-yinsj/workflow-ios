@@ -38,8 +38,26 @@ class LexarHomeViewController: LexarViewController {
             make.top.equalTo(titleView.snp.bottom)
         }
         
-        let qk_button = LexarQuickOffloadView()
+        let ph_button = LexarSupperView()
+        ph_button.Lexar_shadow0()
+        ph_button.titleString = "Photos Backup"
+        ph_button.desString = "Securely back up all phone photos and videos to the external disk"
+        ph_button.imgName = "quick_offload"
+        view.addSubview(ph_button)
+        ph_button.clickClosure = { [self] in
+            photosBackupAction()
+        }
+        ph_button.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-135)
+        }
+        
+        let qk_button = LexarSupperView()
         qk_button.Lexar_shadow0()
+        qk_button.titleString = NSLocalizedString("app_filemanager_quick_offload", comment: "")
+        qk_button.desString = NSLocalizedString("app_main_function_tip", comment: "")
+        qk_button.imgName = "quick_offload"
         view.addSubview(qk_button)
         qk_button.clickClosure = { [self] in
             quickBackAction()
@@ -47,7 +65,7 @@ class LexarHomeViewController: LexarViewController {
         qk_button.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.bottom.equalTo(-135)
+            make.bottom.equalTo(ph_button.snp.top).offset(-24)
         }
     }
     
@@ -70,6 +88,12 @@ class LexarHomeViewController: LexarViewController {
     func backupAction() {
         let quickBack = LexarQuickBackController()
         quickBack.modalPresentationStyle = .fullScreen
-        self.present(quickBack, animated: true)        
+        self.present(quickBack, animated: true)
+    }
+    
+    func photosBackupAction() {
+        let photoBack = PhotosBackupViewController()
+        photoBack.modalPresentationStyle = .fullScreen
+        self.present(photoBack, animated: true)
     }
 }
