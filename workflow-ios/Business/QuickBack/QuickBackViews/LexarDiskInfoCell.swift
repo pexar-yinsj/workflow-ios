@@ -17,7 +17,7 @@ class LexarDiskInfoCell: UITableViewCell {
         
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        createUI()
+        createSubViews()
     }
     
     public func setDiskInfo(diskInfo : LexarDiskInfo) {
@@ -25,7 +25,7 @@ class LexarDiskInfoCell: UITableViewCell {
         diskInfoView.backgroundColor = getLexarColor(type: .color_card0)
     }
     
-    func createUI() {
+    func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         contentView.backgroundColor = getLexarColor(type: .color_card0)
         containView = UIView.init(frame: CGRectZero)
@@ -61,7 +61,8 @@ class LexarDiskInfoCell: UITableViewCell {
     
     
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        super.init(coder: coder)
+        createSubViews()
     }
     
     

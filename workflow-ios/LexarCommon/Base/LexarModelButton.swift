@@ -159,6 +159,61 @@ class BorderedButton: UIButton {
     }
 }
 
+class SelectButton: UIButton {
+    
+    // 配置按钮的两种状态的图标
+    var checkedImage = UIImage(named: "album_select_all") // 选中状态的图标
+    var uncheckedImage = UIImage(named: "album_unselect_all") // 未选中状态的图标
+    var buttonTitle: String = "Select All" {
+        didSet {
+            self.setTitle(buttonTitle, for: .normal)
+        }
+    }
+//    var tint_color: UIColor = getLexarColor(type: .color_text0) {
+//        didSet {
+//            self.setTitleColor(tint_color, for: .normal)
+//        }
+//    }
+    
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupButton()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupButton()
+    }
+    
+    private func setupButton() {
+        // 创建按钮的配置
+        var config = UIButton.Configuration.plain()
+        
+        // 设置按钮的基础属性
+//        config.title = "Select All"
+        config.baseForegroundColor = .black
+        config.imagePlacement = .trailing // 图片在文字的右侧
+        config.imagePadding = 8 // 文字和图片之间的间距
+        
+        // 设置初始状态的图片
+        config.image = uncheckedImage // 未选中状态的图片
+        
+        // 将配置应用到按钮
+        self.configuration = config
+        // 添加点击事件
+        self.addTarget(self, action: #selector(buttonTapped), for: .touchUpInside)
+    }
+    
+    @objc private func buttonTapped() {
+        self.isSelected.toggle()
+        
+        // 根据按钮状态切换图标
+        let image = self.isSelected ? checkedImage : uncheckedImage
+        self.setImage(image, for: .normal)
+    }
+}
+
 enum Utils {
     
     static func buttonImage(

@@ -190,6 +190,8 @@ class LexarQuickBackProgressController: LexarViewController {
                         print(message: error.localizedDescription)
                         if error.code == 5 {
                             transferFinish(finishStatus: false, error: .error_connection)
+                        } else if error.domain == NSCocoaErrorDomain && error.code == NSFileWriteOutOfSpaceError {
+                            transferFinish(finishStatus: false, error: .error_no_space)
                         } else {
                             transferFinish(finishStatus: false, error: .error_write)
                         }
@@ -324,6 +326,11 @@ class LexarQuickBackProgressController: LexarViewController {
             transferfinish.modalPresentationStyle = .fullScreen
             transferfinish.tfModel = tfModel
             self.present(transferfinish, animated: true)
+            transferfinish.retryClosure = { [self] in
+                UIApplication.shared.isIdleTimerDisabled = true
+                initValues()
+                scannFilesAndTransfer()
+            }
         }
     }
 }

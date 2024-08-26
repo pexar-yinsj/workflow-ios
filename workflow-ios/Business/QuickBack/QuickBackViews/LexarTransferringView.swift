@@ -129,12 +129,12 @@ class LexarTransferringView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         
-        initView()
+        createSubViews()
         
         makeConstraints()
     }
     
-    func initView() {
+    func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         
         self.addSubview(name_from_disk)
@@ -225,7 +225,9 @@ class LexarTransferringView: UIView {
     }
     
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        super.init(coder: coder)
+        createSubViews()
+        makeConstraints()
     }
     
 }

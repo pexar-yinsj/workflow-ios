@@ -37,7 +37,7 @@ class PhotosBackupViewController: LexarViewController {
     }
     
     @objc func selectPhoto() {
-        let xxx = AlbumCollectionViewController()
+        let xxx = LexarDestinationSetController()
         xxx.modalPresentationStyle = .fullScreen
         self.present(xxx, animated: true)
     }

@@ -8,12 +8,10 @@
 import UIKit
 import Photos
 
-struct Album {
-    let title: String
-    let assets: [PHAsset]
-}
+
 
 class AlbumCollectionViewController: LexarViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    
     var collectionView: UICollectionView!
     var albumsWithAssets: [Album] = []
 
@@ -24,10 +22,10 @@ class AlbumCollectionViewController: LexarViewController, UICollectionViewDataSo
         titleView.rightBarType = .r_exit
         
         setupCollectionView()
-        requestPhotoLibraryAccess { granted in
+        requestPhotoLibraryAccess { [self] granted in
             if granted {
                 // 获取所有相册及图片
-                self.loadAlbums()
+                albumsWithAssets = loadAlbums()
                 DispatchQueue.main.async {
                     self.collectionView.reloadData()
                 }
@@ -62,53 +60,6 @@ class AlbumCollectionViewController: LexarViewController, UICollectionViewDataSo
         }
     }
 
-    func loadAlbums() {
-        let albums = fetchAllAlbums()
-        for album in albums {
-            let assets = fetchAssets(in: album)
-            let albumData = Album(title: album.localizedTitle ?? "无标题", assets: assets)
-            albumsWithAssets.append(albumData)
-        }
-    }
-    
-    func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
-        let status = PHPhotoLibrary.authorizationStatus()
-        
-        if status == .notDetermined {
-            PHPhotoLibrary.requestAuthorization { newStatus in
-                completion(newStatus == .authorized)
-            }
-        } else {
-            completion(status == .authorized)
-        }
-    }
-    
-    func fetchAllAlbums() -> [PHAssetCollection] {
-        var albums: [PHAssetCollection] = []
-        
-        let smartAlbums = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .albumRegular, options: nil)
-        smartAlbums.enumerateObjects { collection, _, _ in
-            albums.append(collection)
-        }
-        
-        let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil)
-        userAlbums.enumerateObjects { collection, _, _ in
-            albums.append(collection)
-        }
-        
-        return albums
-    }
-    
-    func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
-        var assets: [PHAsset] = []
-        
-        let fetchResult = PHAsset.fetchAssets(in: collection, options: nil)
-        fetchResult.enumerateObjects { asset, _, _ in
-            assets.append(asset)
-        }
-        
-        return assets
-    }
     
     // UICollectionViewDataSource
     
@@ -175,6 +126,10 @@ class PhotoCell: UICollectionViewCell {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        createSubViews()
+    }
+    
+    private func createSubViews() {
         imageView = UIImageView(frame: self.contentView.bounds)
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
@@ -196,21 +151,22 @@ class PhotoCell: UICollectionViewCell {
     }
     
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        super.init(coder: coder)
+        createSubViews()
     }
 }
 
-class AlbumHeader: UICollectionReusableView {
-    var titleLabel: UILabel!
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        titleLabel = UILabel(frame: self.bounds)
-        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
-        self.addSubview(titleLabel)
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-}
+//class AlbumHeader: UICollectionReusableView {
+//    var titleLabel: UILabel!
+//    
+//    override init(frame: CGRect) {
+//        super.init(frame: frame)
+//        titleLabel = UILabel(frame: self.bounds)
+//        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+//        self.addSubview(titleLabel)
+//    }
+//    
+//    required init?(coder: NSCoder) {
+//        fatalError("init(coder:) has not been implemented")
+//    }
+//}

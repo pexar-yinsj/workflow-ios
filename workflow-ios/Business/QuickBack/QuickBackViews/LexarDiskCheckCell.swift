@@ -43,7 +43,7 @@ class LexarDiskCheckCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         self.backgroundColor = getLexarColor(type: .color_background0)
-        createUI()
+        createSubViews()
     }
     
     func setContent(title: String, des: String, select: Bool) {
@@ -52,7 +52,7 @@ class LexarDiskCheckCell: UITableViewCell {
         checkbox.isOn = select
     }
     
-    func createUI() {
+    func createSubViews() {
         containView = UIView.init(frame: CGRectZero)
         contentView.addSubview(containView)
 //        containView.layer.cornerRadius = 6
@@ -98,7 +98,8 @@ class LexarDiskCheckCell: UITableViewCell {
     
     
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        super.init(coder: coder)
+        createSubViews()
     }
     
     override func awakeFromNib() {

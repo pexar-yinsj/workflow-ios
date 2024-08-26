@@ -103,7 +103,7 @@ class LexarActionSheetViewController: UIViewController {
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
-                self.setNameView.folderName = folderName
+                self.setNameView.folderName = self.setNameView.folderName + folderName
             }
         }
         
@@ -223,7 +223,7 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?", "、", "/", "╲", "*", "<", ">", "|"]
+        let array = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
         for item in array {
             if name.contains(item) {
                 return false

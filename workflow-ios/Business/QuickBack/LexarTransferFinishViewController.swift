@@ -14,11 +14,13 @@ enum overViewErrorType {
     case error_nofile
     case error_read
     case error_write
-    case error_data_integrity
+    case error_no_space
     case error_file_integrity
 }
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
+    
+    var retryClosure: (() -> Void)?
         
     public var tfModel = transferFinishModel()
     
@@ -54,7 +56,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_no_increment_files_title", comment: "")
         }
         
-        if tfModel.finishStatus == true {
+        if tfModel.finishStatus == true && tfModel.finish_error_reason != .error_nofile {
             let overView = LexarTransferSuccessOverView()
             overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, duration: tfModel.duration)
             view.addSubview(overView)
@@ -83,7 +85,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 break
             case .error_write:
                 msg = NSLocalizedString("file_manager_backup_fail_other_error", comment: "")
-            case .error_data_integrity:
+            case .error_no_space:
                 msg = "Checksum error on the source data. Please ensure the integrity of the source data and try the backup again."
                 break
                 
@@ -141,6 +143,26 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.bottom.equalTo(-34)
                 make.height.equalTo(52)
             }
+            if tfModel.finish_error_reason == .error_file_integrity || 
+                tfModel.finish_error_reason == .error_no_space {
+                let retryButton = getLexarPriaryButton(title: NSLocalizedString("retry", comment: ""), sizeType: .s_large)
+                retryButton.addTarget(self, action: #selector(retryAction), for: .touchUpInside)
+                view.addSubview(retryButton)
+                retryButton.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.bottom.equalTo(OKButton.snp.top).offset(-12)
+                    make.height.equalTo(52)
+                }
+            }
+        }
+    }
+    
+    @objc func retryAction() {
+        if let retry = retryClosure {
+            NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
+            retry()
+            self.dismiss(animated: true)
         }
     }
     

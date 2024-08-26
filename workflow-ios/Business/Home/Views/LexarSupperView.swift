@@ -60,7 +60,7 @@ class LexarSupperView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func createSubViews() {
+    private func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         
         let view = UIView()
