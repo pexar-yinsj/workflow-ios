@@ -228,6 +228,14 @@ extension LexarSetNameView: UITextFieldDelegate {
         }
     }
     
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        if range.location == 0 && (string == "." || string == " ") {
+            return false
+        }
+        
+        return true
+    }
+    
     func textFieldDidBeginEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_text0).cgColor
     }
