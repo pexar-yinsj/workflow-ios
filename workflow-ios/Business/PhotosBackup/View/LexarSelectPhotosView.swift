@@ -32,6 +32,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         layout.sectionInset = UIEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
         layout.minimumInteritemSpacing = 22
         layout.minimumLineSpacing = 20
+        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
 
         collectionView = UICollectionView(frame: CGRectZero, collectionViewLayout: layout)
         collectionView.dataSource = self
@@ -102,23 +103,15 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return albumsWithAssets.count
     }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-        return CGSize(width: kScreenWidth, height: 100)
-    }
 
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         if kind == UICollectionView.elementKindSectionHeader {
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AlbumHeader", for: indexPath) as! AlbumHeader
-            // 配置 header
-            header.titleLabel.text = "Albums"
-//            header.select.setTitle("Select All", for: .normal)
+            header.config(title: "Album", buttonTitle: "Select All")
             return header
         }
         return UICollectionReusableView()
     }
-    
-    
     
     func getImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
         let imageManager = PHImageManager.default()

@@ -34,6 +34,7 @@ class LexarStepperView: UIView {
     }
     
     private func creatSubviews() {
+        self.backgroundColor = getLexarColor(type: .color_card0)
         addSubview(scrollView)
         addSubview(progressControl)
         

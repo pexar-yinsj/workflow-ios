@@ -173,8 +173,8 @@ class LexarSetNameView: UIView {
         
         ruleLabel.snp.makeConstraints { make in
             make.top.equalTo(nameByDateButton.snp.bottom).offset(8)
-            make.left.equalTo(12)
-            make.right.equalTo(-12)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
         }
         
         cancelButton.snp.makeConstraints { make in

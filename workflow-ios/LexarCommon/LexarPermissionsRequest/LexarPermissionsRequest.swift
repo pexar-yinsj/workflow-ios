@@ -11,6 +11,7 @@ import Photos
 struct Album {
     let title: String
     let assets: [PHAsset]
+    var select: Bool
 }
 
 /// Photo Library Access permission
@@ -31,9 +32,18 @@ internal func loadAlbums() -> [Album] {
     let albums = fetchAllAlbums()
     for album in albums {
         let assets = fetchAssets(in: album)
-        let albumData = Album(title: album.localizedTitle ?? "-", assets: assets)
+        print(message: "\(album)")
+        let albumData = Album(title: album.localizedTitle ?? "-", assets: assets, select: false)
         if albumData.assets.count > 0 {
-            albumsWithAssets.append(albumData)
+            if isRecentsAlbum(album) {
+                if albumsWithAssets.count > 0 {
+                    albumsWithAssets.insert(albumData, at: 0)
+                } else {
+                    albumsWithAssets.append(albumData)
+                }
+            } else {
+                albumsWithAssets.append(albumData)
+            }
         }
     }
     return albumsWithAssets
@@ -65,4 +75,9 @@ private func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
     }
     
     return assets
+}
+
+private func isRecentsAlbum(_ collection: PHAssetCollection) -> Bool {
+    return collection.assetCollectionType == .smartAlbum &&
+           collection.assetCollectionSubtype == .smartAlbumUserLibrary
 }

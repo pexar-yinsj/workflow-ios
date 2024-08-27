@@ -192,10 +192,10 @@ class SelectButton: UIButton {
         
         // 设置按钮的基础属性
 //        config.title = "Select All"
-        config.baseForegroundColor = .black
-        config.imagePlacement = .trailing // 图片在文字的右侧
-        config.imagePadding = 8 // 文字和图片之间的间距
-        
+        config.baseForegroundColor = getLexarColor(type: .color_text0)
+        config.imagePlacement = .trailing
+        config.imagePadding = 8
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
         // 设置初始状态的图片
         config.image = uncheckedImage // 未选中状态的图片
         
@@ -208,7 +208,6 @@ class SelectButton: UIButton {
     @objc private func buttonTapped() {
         self.isSelected.toggle()
         
-        // 根据按钮状态切换图标
         let image = self.isSelected ? checkedImage : uncheckedImage
         self.setImage(image, for: .normal)
     }

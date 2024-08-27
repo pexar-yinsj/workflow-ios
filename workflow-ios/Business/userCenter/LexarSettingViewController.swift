@@ -85,7 +85,7 @@ extension LexarSettingViewController: UITableViewDelegate,UITableViewDataSource 
             return cell
         } else {
             let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Quick) as! LexarTableCell
-            
+            cell.l_titleLabel.font = getLexarFont(type: .font_body_semibold1)
             cell.l_titleLabel.text = NSLocalizedString("app_filemanager_user_manual", comment: "")
             return cell
         }

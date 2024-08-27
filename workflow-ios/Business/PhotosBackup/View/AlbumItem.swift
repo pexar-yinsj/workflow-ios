@@ -31,6 +31,13 @@ class AlbumItem: UICollectionViewCell {
         return subtitleLabel
     }()
     
+    private lazy var ItemSelection: UIButton = {
+        let item = UIButton()
+        item.setImage(UIImage(named: "album_unselect_single"), for: .normal)
+        item.setImage(UIImage(named: "album_select_single"), for: .selected)
+        return item
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupViews()
