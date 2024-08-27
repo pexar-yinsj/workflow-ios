@@ -37,8 +37,6 @@ class LexarStepperView: UIView {
         addSubview(scrollView)
         addSubview(progressControl)
         
-        progressControl.currentPage = 0
-        
         progressControl.snp.makeConstraints { make in
             make.left.right.top.equalToSuperview()
             make.height.equalTo(8)
@@ -77,6 +75,7 @@ class LexarStepperView: UIView {
         }
         scrollView.contentSize = CGSize(width: bounds.width*CGFloat(views.count), height: bounds.height)
         progressControl.numberOfPages = views.count
+        progressControl.currentPage = 0
     }
     
     required init?(coder: NSCoder) {
