@@ -32,7 +32,9 @@ internal func loadAlbums() -> [Album] {
     for album in albums {
         let assets = fetchAssets(in: album)
         let albumData = Album(title: album.localizedTitle ?? "-", assets: assets)
-        albumsWithAssets.append(albumData)
+        if albumData.assets.count > 0 {
+            albumsWithAssets.append(albumData)
+        }
     }
     return albumsWithAssets
 }

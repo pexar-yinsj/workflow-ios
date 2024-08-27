@@ -8,9 +8,28 @@
 import UIKit
 
 class AlbumItem: UICollectionViewCell {
-    let imageView = UIImageView()
-    let titleLabel = UILabel()
-    let subtitleLabel = UILabel()
+    
+    private lazy var imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFit
+        imageView.layer.cornerRadius = 8
+        imageView.clipsToBounds = true
+        return imageView
+    }()
+    
+    private lazy var titleLabel: UILabel = {
+        let titleLabel = UILabel()
+        titleLabel.font = getLexarFont(type: .font_body_semibold2)
+        titleLabel.textColor = getLexarColor(type: .color_text0)
+        return titleLabel
+    }()
+    
+    private lazy var subtitleLabel: UILabel = {
+        let subtitleLabel = UILabel()
+        subtitleLabel.font = getLexarFont(type: .font_body_regular3)
+        subtitleLabel.textColor = getLexarColor(type: .color_text2)
+        return subtitleLabel
+    }()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -23,37 +42,27 @@ class AlbumItem: UICollectionViewCell {
     }
     
     private func setupViews() {
-        // 配置 imageView
-        imageView.contentMode = .scaleAspectFit
-        imageView.layer.cornerRadius = 8
-        imageView.clipsToBounds = true
+        
         contentView.addSubview(imageView)
-        
-        // 配置 titleLabel
-        titleLabel.font = getLexarFont(type: .font_body_semibold2)
-        titleLabel.textColor = getLexarColor(type: .color_text0)
         contentView.addSubview(titleLabel)
-        
-        // 配置 subtitleLabel
-        subtitleLabel.font = getLexarFont(type: .font_body_regular3)
-        subtitleLabel.textColor = getLexarColor(type: .color_text2)
         contentView.addSubview(subtitleLabel)
         
-        // 使用 SnapKit 设置布局
         imageView.snp.makeConstraints { make in
-            make.top.left.right.equalToSuperview()
-            make.height.equalTo(imageView.snp.width) // 使图片为正方形
+            make.left.top.right.equalTo(0)
+            make.height.equalTo(contentView.snp.width)
         }
         
         titleLabel.snp.makeConstraints { make in
             make.top.equalTo(imageView.snp.bottom).offset(8)
-            make.left.right.equalToSuperview()
+            make.height.equalTo(18)
+            make.left.right.equalTo(0)
         }
         
         subtitleLabel.snp.makeConstraints { make in
             make.top.equalTo(titleLabel.snp.bottom).offset(4)
-            make.left.right.equalToSuperview()
-            make.bottom.equalToSuperview().offset(-8)
+            make.left.right.equalTo(0)
+            make.height.equalTo(16)
+            make.bottom.equalTo(contentView.snp.bottom).offset(-8)
         }
     }
     

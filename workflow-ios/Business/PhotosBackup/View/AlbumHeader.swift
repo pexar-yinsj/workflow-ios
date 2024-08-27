@@ -12,9 +12,10 @@ class AlbumHeader: UICollectionReusableView {
         let label = UILabel()
         label.textColor = getLexarColor(type: .color_text0)
         label.font = getLexarFont(type: .font_heading6)
+        label.textAlignment = .left
         return label
     }()
-    private lazy var select: UIButton = {
+    lazy var select: UIButton = {
         let select = SelectButton()
         select.checkedImage = UIImage(named: "album_select_all")
         select.uncheckedImage = UIImage(named: "album_unselect_all")

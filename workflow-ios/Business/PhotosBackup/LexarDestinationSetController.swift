@@ -28,14 +28,13 @@ class LexarDestinationSetController: LexarViewController {
             }
         }
         
-        let selectView = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
-        selectView.selectDriveClosure = {
+        let selectDrive = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+        selectDrive.selectDriveClosure = {
             print(message: "selectDriveAction")
         }
         
-        let v2 = UIView()
-        v2.frame = CGRect(x: 0, y: 0, width: kScreenWidth, height: 300)
-        v2.backgroundColor = .green
+        let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+        
         let v3 = UIView()
         v3.frame = CGRect(x: 0, y: 0, width: kScreenWidth, height: 300)
         v3.backgroundColor = .systemPink
@@ -45,7 +44,7 @@ class LexarDestinationSetController: LexarViewController {
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(32)
         }
-        stepper.configureScrollView(with: [selectView, v2, v3])
+        stepper.configureScrollView(with: [selectDrive, selectPhotos, v3])
         
         print(message: "")
     }
