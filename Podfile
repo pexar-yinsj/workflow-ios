@@ -3,13 +3,13 @@ platform:ios,'17.0'
 target 'workflow-ios' do
   inhibit_all_warnings!
   
-  pod 'IQKeyboardManager'
-  pod 'SnapKit'
-  pod 'MMKV'
+  pod 'IQKeyboardManager', '6.5.19'
+  pod 'SnapKit', '5.7.1'
+  pod 'MMKV', '1.3.5'
   
-  pod 'AttributedString'
+  pod 'AttributedString', '3.4.1'
   
-  pod 'ProgressHUD'
+  pod 'ProgressHUD', '14.1.1'
   
 end
 

@@ -29,7 +29,6 @@ Breakpoints_v2.xcbkptlist
 
 #CocoaPods
 Pods/
-Pods
 .DS_Store
 Podfile.lock
 /.DS_Store

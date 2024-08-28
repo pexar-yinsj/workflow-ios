@@ -1,6 +1,0 @@
-module Pods_workflow_ios {
-  umbrella header "Pods-workflow-ios-umbrella.h"
-
-  export *
-  module * { export * }
-}
