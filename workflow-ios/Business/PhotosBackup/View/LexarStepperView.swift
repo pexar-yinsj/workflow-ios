@@ -10,6 +10,7 @@ import UIKit
 class LexarStepperView: UIView {
     
     var titleChangedClosure: ((String) -> Void)?
+//    var finishActionClosure: (() -> Void)?
     
     private var viewTitles:[String] = []
             
@@ -27,6 +28,7 @@ class LexarStepperView: UIView {
         let scrollView = UIScrollView(frame: bounds)
         scrollView.isPagingEnabled = true
         scrollView.showsHorizontalScrollIndicator = false
+        scrollView.isScrollEnabled = false
         scrollView.delegate = self
         return scrollView
     }()
@@ -51,7 +53,6 @@ class LexarStepperView: UIView {
             make.left.right.bottom.equalToSuperview()
             make.top.equalTo(progressControl.snp.bottom)
         }
-        
     }
     
     func configureScrollView(with views: [UIView], titles: [String]) {
@@ -102,6 +103,19 @@ class LexarStepperView: UIView {
     public func backAction() {
         var page = getCurrentPage()
         page -= 1
+        let offset = CGPoint(x: CGFloat(page) * scrollView.frame.width, y: 0)
+        scrollView.setContentOffset(offset, animated: true)
+    }
+    
+    @objc func nextAction() {
+        var page = getCurrentPage()
+        if page == progressControl.numberOfPages - 1 {
+//            if let finish = finishActionClosure {
+//                finish()
+//            }
+            return
+        }
+        page += 1
         let offset = CGPoint(x: CGFloat(page) * scrollView.frame.width, y: 0)
         scrollView.setContentOffset(offset, animated: true)
     }

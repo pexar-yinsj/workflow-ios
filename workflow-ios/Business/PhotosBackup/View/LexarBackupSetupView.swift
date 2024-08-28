@@ -10,6 +10,7 @@ import UIKit
 class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
     
     var setRulesClosure: (() -> Void)?
+    var finishClosure: (() -> Void)?
     
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: CGRectZero, style: .grouped)
@@ -23,6 +24,13 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         tableView.separatorInset = .zero
         return tableView
     }()
+    
+    lazy var finishButton: UIButton = {
+        let btn = getLexarPriaryButton(title: "Finish", sizeType: .s_large)
+        btn.isEnabled = true
+        btn.addTarget(self, action: #selector(finishAction), for: .touchUpInside)
+        return btn
+    }()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -30,9 +38,19 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
     }
     
     private func createSubViews() {
+        addSubview(finishButton)
         addSubview(tableView)
+        
+        finishButton.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-34)
+            make.height.equalTo(52)
+        }
+        
         tableView.snp.makeConstraints { make in
-            make.edges.equalTo(0)
+            make.left.right.top.equalTo(0)
+            make.bottom.equalTo(finishButton.snp.top).offset(-8)
         }
     }
     
@@ -61,6 +79,12 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             if let setRules = setRulesClosure {
                 setRules()
             }
+        }
+    }
+    
+    @objc private func finishAction() {
+        if let finish = finishClosure {
+            finish()
         }
     }
     

@@ -10,6 +10,7 @@ import UIKit
 class LexarSelectDriveView: UIView {
     
     var selectDriveClosure: (() -> Void)?
+    var selectDriveNextClosure: (() -> Void)?
 
     private lazy var imageDrive: UIImageView = {
         let img = UIImageView(image: UIImage(named: "disk_placeholder"))
@@ -36,6 +37,13 @@ class LexarSelectDriveView: UIView {
         return select
     }()
     
+    private lazy var nextButton: UIButton = {
+        let btn = getLexarPriaryButton(title: "Next", sizeType: .s_large)
+        btn.isEnabled = true
+        btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
+        return btn
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         
@@ -56,6 +64,8 @@ class LexarSelectDriveView: UIView {
         let img = UIImageView(image: UIImage(named: "chevron_right_white"))
         img.contentMode = .scaleAspectFit
         bgView.addSubview(img)
+        
+        addSubview(nextButton)
         
         imageDrive.snp.makeConstraints { make in
             make.top.equalTo(32)
@@ -86,11 +96,24 @@ class LexarSelectDriveView: UIView {
             make.left.equalTo(20)
             make.top.right.bottom.equalTo(0)
         }
+        
+        nextButton.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-34)
+            make.height.equalTo(52)
+        }
     }
     
     @objc func selectDriveAction() {
         if let select = selectDriveClosure {
             select()
+        }
+    }
+    
+    @objc private func nextAction() {
+        if let next = selectDriveNextClosure {
+            next()
         }
     }
     

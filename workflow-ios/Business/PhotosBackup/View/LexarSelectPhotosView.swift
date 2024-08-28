@@ -12,6 +12,8 @@ import Photos
 
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     
+    var selectPhotosNextClosure: (() -> Void)?
+    
     // 全选
     private var actionSelectAll: Bool = false
     // 选中的相册index
@@ -54,6 +56,13 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return collection
     }()
     
+    lazy var nextButton: UIButton = {
+        let btn = getLexarPriaryButton(title: "Next", sizeType: .s_large)
+        btn.isEnabled = true
+        btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
+        return btn
+    }()
+    
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -85,6 +94,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func createSubViews() {
         addSubview(desLabel)
         addSubview(collection)
+        addSubview(nextButton)
         
         desLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -92,8 +102,16 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             make.top.equalTo(32)
         }
         
+        nextButton.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.bottom.equalTo(-34)
+            make.height.equalTo(52)
+        }
+        
         collection.snp.makeConstraints { make in
-            make.left.right.bottom.equalTo(0)
+            make.left.right.equalTo(0)
+            make.bottom.equalTo(nextButton.snp.top).offset(-8)
             make.top.equalTo(desLabel.snp.bottom).offset(26)
         }
     }
@@ -166,6 +184,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
+    @objc private func nextAction() {
+        if let next = selectPhotosNextClosure {
+            next()
+        }
+    }
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
