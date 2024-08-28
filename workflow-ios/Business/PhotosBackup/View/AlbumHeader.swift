@@ -8,6 +8,9 @@
 import UIKit
 
 class AlbumHeader: UICollectionReusableView {
+    
+    var selectAllClosure: ((Bool) -> Void)?
+    
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.textColor = getLexarColor(type: .color_text0)
@@ -30,7 +33,7 @@ class AlbumHeader: UICollectionReusableView {
         button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .selected)
         button.titleLabel?.font = getLexarFont(type: .font_body_regular3)
-        
+        button.isSelected = true
         button.addTarget(self, action: #selector(selectAllAction), for: .touchUpInside)
         return button
     }()
@@ -66,9 +69,15 @@ class AlbumHeader: UICollectionReusableView {
         select.setTitle(buttonTitle, for: .normal)
     }
     
-    @objc func selectAllAction() {
+    @objc private func selectAllAction() {
         select.isSelected.toggle()
-        print(message: "selectAllAction")
+        if let selectAll = selectAllClosure {
+            selectAll(select.isSelected)
+        }
+    }
+    /// 外部同步状态用
+    public func synSelectButtonStatus(status: Bool) {
+        select.isSelected = status
     }
     
     

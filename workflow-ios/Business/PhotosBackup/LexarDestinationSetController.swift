@@ -21,10 +21,10 @@ class LexarDestinationSetController: LexarViewController {
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_exit
         titleView.backClosure = { [self] in
-            if stepper.progressControl.currentPage <= 0 {
+            if stepper.getCurrentPage() <= 0 {
                 self.titleView.dissmiss()
             } else {
-                stepper.progressControl.currentPage = stepper.progressControl.currentPage - 1
+                stepper.backAction()
             }
         }
         
@@ -35,16 +35,22 @@ class LexarDestinationSetController: LexarViewController {
         
         let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
         
-        let v3 = UIView()
-        v3.frame = CGRect(x: 0, y: 0, width: kScreenWidth, height: 300)
-        v3.backgroundColor = .systemPink
+        let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+        setup.setRulesClosure = {
+            print(message: "setRulesClosure")
+        }
         
         view.addSubview(stepper)
         stepper.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(32)
         }
-        stepper.configureScrollView(with: [selectDrive, selectPhotos, v3])
+        
+        stepper.titleChangedClosure = { title in
+            self.titleView.title = title
+        }
+        
+        stepper.configureScrollView(with: [selectDrive, selectPhotos, setup], titles: ["Backup Destination", "Select Phone Albums", "Backup Setup"])
         
         print(message: "")
     }

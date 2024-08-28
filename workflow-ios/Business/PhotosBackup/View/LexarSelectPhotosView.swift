@@ -12,9 +12,16 @@ import Photos
 
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     
-    var albumsWithAssets: [Album] = []
+    // 全选
+    private var actionSelectAll: Bool = false
+    // 选中的相册index
+    private var indexesOfSelectedAlbum: Set = [0]
+    // 相册数据源
+    private var albumsWithAssets: [Album] = []
     
     private let itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
+    
+    private var header = AlbumHeader()
     
     private lazy var desLabel: UILabel = {
         let label = UILabel()
@@ -26,7 +33,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return label
     }()
     
-    lazy var collectionView: UICollectionView = {
+    private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.itemSize = CGSize(width: itemSize, height: itemSize+54)
         layout.sectionInset = UIEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
@@ -34,17 +41,17 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         layout.minimumLineSpacing = 20
         layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
 
-        collectionView = UICollectionView(frame: CGRectZero, collectionViewLayout: layout)
-        collectionView.dataSource = self
-        collectionView.delegate = self
+        collection = UICollectionView(frame: CGRectZero, collectionViewLayout: layout)
+        collection.dataSource = self
+        collection.delegate = self
 
         // 注册单元格
-        collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
+        collection.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
         
         // 注册头部视图
-        collectionView.register(AlbumHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AlbumHeader")
+        collection.register(AlbumHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AlbumHeader")
 
-        return collectionView
+        return collection
     }()
     
     
@@ -55,18 +62,29 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             if granted {
                 // 获取所有相册及图片
                 albumsWithAssets = loadAlbums()
+                setIndexes(select: true)
                 DispatchQueue.main.async {
-                    self.collectionView.reloadData()
+                    self.collection.reloadData()
                 }
             } else {
                 print("没有访问相册的权限")
             }
         }
     }
+    /// 初始化 下标set
+    private func setIndexes(select: Bool) {
+        if select {
+            for idx in 0..<albumsWithAssets.count {
+                indexesOfSelectedAlbum.insert(idx)
+            }
+        } else {
+            indexesOfSelectedAlbum = [0]
+        }
+    }
     
     private func createSubViews() {
         addSubview(desLabel)
-        addSubview(collectionView)
+        addSubview(collection)
         
         desLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -74,10 +92,23 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             make.top.equalTo(32)
         }
         
-        collectionView.snp.makeConstraints { make in
+        collection.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(desLabel.snp.bottom).offset(26)
         }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if indexPath.item == 0 {return}
+        if indexesOfSelectedAlbum.contains(indexPath.item) {
+            indexesOfSelectedAlbum.remove(indexPath.item)
+        } else {
+            indexesOfSelectedAlbum.insert(indexPath.item)
+        }
+        // 同步全选按钮状态
+        header.synSelectButtonStatus(status: indexesOfSelectedAlbum.count == albumsWithAssets.count)
+        
+        collection.reloadItems(at: [indexPath])
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -87,7 +118,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             getImage(from: lastAsset) { image in
                 DispatchQueue.main.async {
                     if let img = image {
-                        cell.configure(with: img, title: album.title, subtitle: String(album.assets.count))
+                        var select = album.select
+                        if self.indexesOfSelectedAlbum.contains(indexPath.item) {
+                            select = true
+                        }
+                        cell.configure(with: img, title: album.title, subtitle: String(album.assets.count), selected: select)
                     }
                 }
             }
@@ -106,11 +141,19 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
 
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         if kind == UICollectionView.elementKindSectionHeader {
-            let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AlbumHeader", for: indexPath) as! AlbumHeader
+            header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AlbumHeader", for: indexPath) as! AlbumHeader
             header.config(title: "Album", buttonTitle: "Select All")
+            header.selectAllClosure = { [self] selectAll in
+                setIndexes(select: selectAll)
+                collection.reloadData()
+            }
             return header
         }
         return UICollectionReusableView()
+    }
+    
+    private func updateSelectAlbums() {
+        
     }
     
     func getImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {

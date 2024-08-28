@@ -8,7 +8,7 @@
 import Foundation
 import Photos
 
-struct Album {
+struct Album: Equatable {
     let title: String
     let assets: [PHAsset]
     var select: Bool
@@ -32,10 +32,10 @@ internal func loadAlbums() -> [Album] {
     let albums = fetchAllAlbums()
     for album in albums {
         let assets = fetchAssets(in: album)
-        print(message: "\(album)")
-        let albumData = Album(title: album.localizedTitle ?? "-", assets: assets, select: false)
+        var albumData = Album(title: album.localizedTitle ?? "-", assets: assets, select: false)
         if albumData.assets.count > 0 {
             if isRecentsAlbum(album) {
+                albumData.select = true
                 if albumsWithAssets.count > 0 {
                     albumsWithAssets.insert(albumData, at: 0)
                 } else {
