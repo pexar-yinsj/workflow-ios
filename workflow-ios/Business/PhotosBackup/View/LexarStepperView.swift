@@ -8,8 +8,13 @@
 import UIKit
 
 class LexarStepperView: UIView {
+    
+    var titleChangedClosure: ((String) -> Void)?
+//    var finishActionClosure: (() -> Void)?
+    
+    private var viewTitles:[String] = []
             
-    lazy var progressControl: LexarProgressControl = {
+    private lazy var progressControl: LexarProgressControl = {
         let progressControl = LexarProgressControl()
         progressControl.currentIndicatorTintColor = getLexarColor(type: .color_text0)
         progressControl.IndicatorTintColor = getLexarColor(type: .color_page_control)
@@ -19,10 +24,11 @@ class LexarStepperView: UIView {
         return progressControl
     }()
     
-    lazy var scrollView: UIScrollView = {
+    private lazy var scrollView: UIScrollView = {
         let scrollView = UIScrollView(frame: bounds)
         scrollView.isPagingEnabled = true
         scrollView.showsHorizontalScrollIndicator = false
+        scrollView.isScrollEnabled = false
         scrollView.delegate = self
         return scrollView
     }()
@@ -34,10 +40,9 @@ class LexarStepperView: UIView {
     }
     
     private func creatSubviews() {
+        self.backgroundColor = getLexarColor(type: .color_card0)
         addSubview(scrollView)
         addSubview(progressControl)
-        
-        progressControl.currentPage = 0
         
         progressControl.snp.makeConstraints { make in
             make.left.right.top.equalToSuperview()
@@ -48,10 +53,12 @@ class LexarStepperView: UIView {
             make.left.right.bottom.equalToSuperview()
             make.top.equalTo(progressControl.snp.bottom)
         }
-        
     }
     
-    func configureScrollView(with views: [UIView]) {
+    func configureScrollView(with views: [UIView], titles: [String]) {
+        
+        viewTitles = titles
+        
         var lastView: UIView?
         
         for view in views {
@@ -76,7 +83,12 @@ class LexarStepperView: UIView {
             }
         }
         scrollView.contentSize = CGSize(width: bounds.width*CGFloat(views.count), height: bounds.height)
+        
         progressControl.numberOfPages = views.count
+        progressControl.currentPage = 0
+        if let change = titleChangedClosure {
+            change(viewTitles[0])
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -84,20 +96,29 @@ class LexarStepperView: UIView {
         creatSubviews()
     }
     
-    
-    // PageControl 改变事件
-    @objc private func pageControlChanged(_ sender: UIPageControl) {
-        var page = getCurrentPage()
-        page += 1
-        let offset = CGPoint(x: CGFloat(page) * scrollView.frame.width, y: 0)
-        scrollView.setContentOffset(offset, animated: true)
-    }
-    
     public func getCurrentPage() -> Int {
         return progressControl.currentPage
     }
     
+    public func backAction() {
+        var page = getCurrentPage()
+        page -= 1
+        let offset = CGPoint(x: CGFloat(page) * scrollView.frame.width, y: 0)
+        scrollView.setContentOffset(offset, animated: true)
+    }
     
+    @objc func nextAction() {
+        var page = getCurrentPage()
+        if page == progressControl.numberOfPages - 1 {
+//            if let finish = finishActionClosure {
+//                finish()
+//            }
+            return
+        }
+        page += 1
+        let offset = CGPoint(x: CGFloat(page) * scrollView.frame.width, y: 0)
+        scrollView.setContentOffset(offset, animated: true)
+    }
 }
 
 extension LexarStepperView: UIScrollViewDelegate {
@@ -106,5 +127,8 @@ extension LexarStepperView: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let pageIndex = round(scrollView.contentOffset.x / scrollView.frame.width)
         progressControl.currentPage = Int(pageIndex)
+        if let change = titleChangedClosure {
+            change(viewTitles[Int(pageIndex)])
+        }
     }
 }

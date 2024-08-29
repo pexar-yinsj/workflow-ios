@@ -6,10 +6,18 @@
 //
 
 import UIKit
+import ProgressHUD
 
 class LexarDestinationSetController: LexarViewController {
     
     private let stepper = LexarStepperView()
+    
+    let selectDrive = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    
+    // data
+    private var diskInfo = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -21,32 +29,103 @@ class LexarDestinationSetController: LexarViewController {
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_exit
         titleView.backClosure = { [self] in
-            if stepper.progressControl.currentPage <= 0 {
-                self.titleView.dissmiss()
+            if stepper.getCurrentPage() <= 0 {
+                self.dismiss(animated: true)
             } else {
-                stepper.progressControl.currentPage = stepper.progressControl.currentPage - 1
+                stepper.backAction()
             }
         }
         
-        let selectDrive = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
-        selectDrive.selectDriveClosure = {
-            print(message: "selectDriveAction")
+        selectDrive.selectDriveClosure = { [self] in
+            pickDocument()
+        }
+        selectDrive.selectDriveNextClosure = { [self] in
+            stepper.nextAction()
         }
         
-        let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+        selectPhotos.selectPhotosNextClosure = { [self] in
+            stepper.nextAction()
+        }
         
-        let v3 = UIView()
-        v3.frame = CGRect(x: 0, y: 0, width: kScreenWidth, height: 300)
-        v3.backgroundColor = .systemPink
+        setup.setRulesClosure = { [self] in
+            AlertAction()
+        }
+        setup.finishClosure = { [self] in
+            stepper.nextAction()
+        }
         
         view.addSubview(stepper)
         stepper.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(32)
         }
-        stepper.configureScrollView(with: [selectDrive, selectPhotos, v3])
+        
+        stepper.titleChangedClosure = { title in
+            self.titleView.title = title
+        }
+        
+        stepper.configureScrollView(with: [selectDrive, selectPhotos, setup], titles: ["Backup Destination", "Select Phone Albums", "Backup Setup"])
         
         print(message: "")
     }
     
+    private func AlertAction() {
+        let ruleSelect = LexarActionSheetViewController()
+        ruleSelect.actionSheetType = .backupRules
+        ruleSelect.ruleSelectedClosure = { [self] type in
+            setup.tableView.reloadData()
+        }
+        ruleSelect.modalPresentationStyle = .overFullScreen
+        self.present(ruleSelect, animated: true) {
+        }
+    }
+}
+
+extension LexarDestinationSetController: UIDocumentPickerDelegate {
+    private func pickDocument() {
+        let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        documentPicker.delegate = self
+        self.present(documentPicker, animated: true, completion: nil)
+    }
+    
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let url = urls.first else { return }
+        ProgressHUD.animate()
+        fixItemsSize(url: url)
+        ProgressHUD.dismiss()
+    }
+    
+    func fixItemsSize(url: URL) {
+        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
+                                                                  .volumeTypeNameKey,
+                                                                  .volumeTotalCapacityKey,
+                                                                  .volumeAvailableCapacityKey])
+            if let volumeName = resourceValues.localizedName {
+                name = volumeName
+            }
+            if let volumeTypeName = resourceValues.volumeTypeName {
+                format = volumeTypeName
+            }
+            if let totalCapacity = resourceValues.volumeTotalCapacity {
+                total = Int64(totalCapacity)
+            }
+            if let availableCapacity = resourceValues.volumeAvailableCapacity {
+                available = Int64(availableCapacity)
+            }
+        } catch {
+            print(message: "获取资源值出错：\(error.localizedDescription)")
+            LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
+            return
+        }
+        
+        if format.lowercased() == "ntfs" {
+            LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
+            return
+        }
+        
+        diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+        print(message: diskInfo)
+    }
 }

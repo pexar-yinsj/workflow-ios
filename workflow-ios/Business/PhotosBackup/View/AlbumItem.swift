@@ -11,7 +11,7 @@ class AlbumItem: UICollectionViewCell {
     
     private lazy var imageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
+        imageView.contentMode = .scaleAspectFill
         imageView.layer.cornerRadius = 8
         imageView.clipsToBounds = true
         return imageView
@@ -31,6 +31,13 @@ class AlbumItem: UICollectionViewCell {
         return subtitleLabel
     }()
     
+    private lazy var ItemSelection: UIButton = {
+        let item = UIButton()
+        item.setImage(UIImage(named: "album_unselect_single"), for: .normal)
+        item.setImage(UIImage(named: "album_select_single"), for: .selected)
+        return item
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupViews()
@@ -46,6 +53,7 @@ class AlbumItem: UICollectionViewCell {
         contentView.addSubview(imageView)
         contentView.addSubview(titleLabel)
         contentView.addSubview(subtitleLabel)
+        contentView.addSubview(ItemSelection)
         
         imageView.snp.makeConstraints { make in
             make.left.top.right.equalTo(0)
@@ -64,12 +72,19 @@ class AlbumItem: UICollectionViewCell {
             make.height.equalTo(16)
             make.bottom.equalTo(contentView.snp.bottom).offset(-8)
         }
+        
+        ItemSelection.snp.makeConstraints { make in
+            make.top.equalTo(5)
+            make.right.equalTo(-5)
+            make.size.equalTo(CGSizeMake(14, 14))
+        }
     }
     
     // 配置单元格数据的方法
-    func configure(with image: UIImage, title: String, subtitle: String) {
+    func configure(with image: UIImage, title: String, subtitle: String, selected: Bool) {
         imageView.image = image
         titleLabel.text = title
         subtitleLabel.text = subtitle
+        ItemSelection.isSelected = selected
     }
 }
