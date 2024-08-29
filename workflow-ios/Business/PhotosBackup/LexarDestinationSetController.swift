@@ -12,6 +12,10 @@ class LexarDestinationSetController: LexarViewController {
     
     private let stepper = LexarStepperView()
     
+    let selectDrive = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
+    
     // data
     private var diskInfo = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
@@ -32,7 +36,6 @@ class LexarDestinationSetController: LexarViewController {
             }
         }
         
-        let selectDrive = LexarSelectDriveView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
         selectDrive.selectDriveClosure = { [self] in
             pickDocument()
         }
@@ -40,19 +43,12 @@ class LexarDestinationSetController: LexarViewController {
             stepper.nextAction()
         }
         
-        let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
         selectPhotos.selectPhotosNextClosure = { [self] in
             stepper.nextAction()
         }
         
-        let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
-        setup.setRulesClosure = {
-            let ruleSelect = LexarActionSheetViewController()
-            ruleSelect.
-            ruleSelect.actionSheetType = .backupRules
-            ruleSelect.modalPresentationStyle = .overFullScreen
-            self.present(ruleSelect, animated: true) {
-            }
+        setup.setRulesClosure = { [self] in
+            AlertAction()
         }
         setup.finishClosure = { [self] in
             stepper.nextAction()
@@ -73,6 +69,16 @@ class LexarDestinationSetController: LexarViewController {
         print(message: "")
     }
     
+    private func AlertAction() {
+        let ruleSelect = LexarActionSheetViewController()
+        ruleSelect.actionSheetType = .backupRules
+        ruleSelect.ruleSelectedClosure = { [self] type in
+            setup.tableView.reloadData()
+        }
+        ruleSelect.modalPresentationStyle = .overFullScreen
+        self.present(ruleSelect, animated: true) {
+        }
+    }
 }
 
 extension LexarDestinationSetController: UIDocumentPickerDelegate {

@@ -7,10 +7,10 @@
 
 import UIKit
 
-enum ruleType {
-    case rule_photo_video
-    case rule_photo
-    case rule_video
+enum ruleType: Int32 {
+    case rule_photo_video = 0
+    case rule_photo = 1
+    case rule_video = 2
 }
 
 class BackupRulesSelectView: UIView {
@@ -18,8 +18,8 @@ class BackupRulesSelectView: UIView {
     var dismissClosure: (() -> Void)?
     var selectRuleClosure: ((ruleType) -> Void)?
     
-    private let options = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
-    private var selectedIndexPath: IndexPath?
+    public let optionsTitles = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
+    private var selectedIndexPath: Int?
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: CGRectZero, style: .plain)
         tableView.backgroundColor = getLexarColor(type: .color_background0)
@@ -56,6 +56,11 @@ class BackupRulesSelectView: UIView {
     }
     
     private func createSubViews() {
+        
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_backup_rules)
+        selectedIndexPath = Int(type)
+        
         self.layer.cornerRadius = 10
         self.backgroundColor = getLexarColor(type: .color_background0)
         
@@ -96,20 +101,23 @@ class BackupRulesSelectView: UIView {
 extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return options.count
+        return optionsTitles.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "BackupOptionCell", for: indexPath) as! BackupOptionCell
-        let isSelected = selectedIndexPath == indexPath
-        cell.configure(with: options[indexPath.row], isSelected: isSelected)
+        let isSelected = selectedIndexPath == indexPath.row
+        cell.configure(with: optionsTitles[indexPath.row], isSelected: isSelected)
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        selectedIndexPath = indexPath
+        selectedIndexPath = indexPath.row
         if let rule = selectRuleClosure {
-            rule(ruleTypeFromIndexPath(idxPath: indexPath))
+            let type = ruleTypeFromIndexPath(idxPath: indexPath)
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_backup_rules)
+            rule(type)
         }
         tableView.reloadData()
     }

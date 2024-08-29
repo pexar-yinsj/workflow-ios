@@ -21,6 +21,7 @@ class LexarActionSheetViewController: UIViewController {
     public var item_to: LexarDiskInfo!
     
     var nextStepClosure: StringClosureCallback?
+    var ruleSelectedClosure: ((ruleType) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
@@ -218,8 +219,10 @@ class LexarActionSheetViewController: UIViewController {
             self.dismiss(animated: true)
         }
         
-        backupRules.selectRuleClosure = { type in
-            print(message: type)
+        backupRules.selectRuleClosure = {[self] type in
+            if let selected = ruleSelectedClosure {
+                selected(type)
+            }
         }
     }
     

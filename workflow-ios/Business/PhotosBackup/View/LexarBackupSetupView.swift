@@ -68,7 +68,10 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         if indexPath.row == 0 {
             cell.configContainView(type: .right_switch, title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
         } else if indexPath.row == 1 {
-            cell.configContainView(type: .right_img, title: "Backup Rules", des: "Back up all photos and videos")
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_backup_rules)
+            
+            cell.configContainView(type: .right_img, title: "Backup Rules", des: desFrom(type: ruleType(rawValue: type) ?? .rule_photo_video))
         }
         
         return cell
@@ -80,6 +83,22 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
                 setRules()
             }
         }
+    }
+    
+    func desFrom(type: ruleType) -> String {
+        var desString = ""
+        switch type {
+            case .rule_photo:
+            desString = "Back up photos only"
+            break
+            case .rule_video:
+            desString = "Back up videos only"
+            break
+            default:
+            desString = "Back up all photos and videos "
+            break
+        }
+        return desString
     }
     
     @objc private func finishAction() {
