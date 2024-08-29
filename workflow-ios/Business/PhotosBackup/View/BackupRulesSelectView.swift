@@ -58,7 +58,7 @@ class BackupRulesSelectView: UIView {
     private func createSubViews() {
         
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_backup_rules)
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
         selectedIndexPath = Int(type)
         
         self.layer.cornerRadius = 10
@@ -116,7 +116,7 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         if let rule = selectRuleClosure {
             let type = ruleTypeFromIndexPath(idxPath: indexPath)
             let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_backup_rules)
+            mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
             rule(type)
         }
         tableView.reloadData()

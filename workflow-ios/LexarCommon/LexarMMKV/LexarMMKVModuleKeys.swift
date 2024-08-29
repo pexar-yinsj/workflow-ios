@@ -15,7 +15,7 @@ public struct Module_FilesManager_keys {
     
     static let k_last_selectDisks_DES_URL = "selectDisks_DES_URL"
     
-    static let k_backup_rules = "backup_rules"
+    static let k_photos_backup_rules = "photos_backup_rules"
 }
 
 // UserCenter Module & Keys

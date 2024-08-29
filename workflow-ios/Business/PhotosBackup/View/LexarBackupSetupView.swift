@@ -69,7 +69,7 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             cell.configContainView(type: .right_switch, title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
         } else if indexPath.row == 1 {
             let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_backup_rules)
+            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
             
             cell.configContainView(type: .right_img, title: "Backup Rules", des: desFrom(type: ruleType(rawValue: type) ?? .rule_photo_video))
         }

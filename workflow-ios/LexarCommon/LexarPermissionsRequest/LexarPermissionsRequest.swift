@@ -10,7 +10,7 @@ import Photos
 
 struct Album: Equatable {
     let title: String
-    let assets: [PHAsset]
+    let collections: PHAssetCollection
     var select: Bool
 }
 
@@ -26,14 +26,14 @@ internal func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
         completion(status == .authorized)
     }
 }
-
+/// 加载所有相册
 internal func loadAlbums() -> [Album] {
     var albumsWithAssets: [Album] = []
     let albums = fetchAllAlbums()
     for album in albums {
         let assets = fetchAssets(in: album)
-        var albumData = Album(title: album.localizedTitle ?? "-", assets: assets, select: false)
-        if albumData.assets.count > 0 {
+        var albumData = Album(title: album.localizedTitle ?? "-", collections: album, select: false)
+        if assets.count > 0 {
             if isRecentsAlbum(album) {
                 albumData.select = true
                 if albumsWithAssets.count > 0 {
@@ -65,8 +65,8 @@ private func fetchAllAlbums() -> [PHAssetCollection] {
     
     return albums
 }
-
-private func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
+/// 获取collection的 assets
+internal func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
     var assets: [PHAsset] = []
     
     let fetchResult = PHAsset.fetchAssets(in: collection, options: nil)
@@ -75,6 +75,12 @@ private func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
     }
     
     return assets
+}
+
+/// 根据 localIdentifier 获取 PHAssetCollection
+internal func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
+    let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
+    return fetchResult.firstObject
 }
 
 private func isRecentsAlbum(_ collection: PHAssetCollection) -> Bool {

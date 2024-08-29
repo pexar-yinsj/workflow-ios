@@ -12,7 +12,7 @@ import Photos
 
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     
-    var selectPhotosNextClosure: (() -> Void)?
+    var selectPhotosNextClosure: (([Album]) -> Void)?
     
     // 全选
     private var actionSelectAll: Bool = false
@@ -132,7 +132,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
         let album = albumsWithAssets[indexPath.row]
-        if let lastAsset = album.assets.first {
+        let assets = fetchAssets(in: album.collections)
+        if let lastAsset = assets.first {
             getImage(from: lastAsset) { image in
                 DispatchQueue.main.async {
                     if let img = image {
@@ -140,7 +141,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                         if self.indexesOfSelectedAlbum.contains(indexPath.item) {
                             select = true
                         }
-                        cell.configure(with: img, title: album.title, subtitle: String(album.assets.count), selected: select)
+                        cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
                     }
                 }
             }
@@ -186,7 +187,16 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     @objc private func nextAction() {
         if let next = selectPhotosNextClosure {
-            next()
+            if actionSelectAll {
+                next(albumsWithAssets)
+            } else {
+                var arr : Array<Album> = []
+                let indexArr = indexesOfSelectedAlbum.sorted()
+                for item in indexArr {
+                    arr.append(albumsWithAssets[item])
+                }
+                next(arr)
+            }
         }
     }
     
