@@ -37,22 +37,24 @@ class LexarDestinationSetController: LexarViewController {
             pickDocument()
         }
         selectDrive.selectDriveNextClosure = { [self] in
-            print(message: "selectDriveNextClosure")
             stepper.nextAction()
         }
         
         let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
         selectPhotos.selectPhotosNextClosure = { [self] in
-            print(message: "selectPhotosNextClosure")
             stepper.nextAction()
         }
         
         let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
         setup.setRulesClosure = {
-            print(message: "setRulesClosure")
+            let ruleSelect = LexarActionSheetViewController()
+            ruleSelect.
+            ruleSelect.actionSheetType = .backupRules
+            ruleSelect.modalPresentationStyle = .overFullScreen
+            self.present(ruleSelect, animated: true) {
+            }
         }
         setup.finishClosure = { [self] in
-            print(message: "finishClosure")
             stepper.nextAction()
         }
         

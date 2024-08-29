@@ -10,6 +10,7 @@ import UIKit
 enum ActionSheetContentType {
     case setFolderName
     case calendarPicker
+    case backupRules
 }
 
 typealias StringClosureCallback = (String) -> Void
@@ -25,6 +26,11 @@ class LexarActionSheetViewController: UIViewController {
     
     private lazy var setNameView: LexarSetNameView = {
         let view = LexarSetNameView()
+        return view
+    }()
+    
+    private lazy var backupRules: BackupRulesSelectView = {
+        let view = BackupRulesSelectView()
         return view
     }()
     
@@ -79,6 +85,10 @@ class LexarActionSheetViewController: UIViewController {
         
         if actionSheetType == .calendarPicker {
             calendarPicker()
+        }
+        
+        if actionSheetType == .backupRules {
+            backupRulesSet()
         }
     }
     
@@ -195,6 +205,22 @@ class LexarActionSheetViewController: UIViewController {
             make.top.equalTo(12)
         }
         
+    }
+    
+    func backupRulesSet() {
+        view.addSubview(backupRules)
+        backupRules.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.bottom.equalTo(0)
+        }
+        
+        backupRules.dismissClosure = {
+            self.dismiss(animated: true)
+        }
+        
+        backupRules.selectRuleClosure = { type in
+            print(message: type)
+        }
     }
     
     @objc func topTapped() {
