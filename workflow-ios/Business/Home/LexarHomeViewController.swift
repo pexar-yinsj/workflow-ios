@@ -107,7 +107,7 @@ class LexarHomeViewController: LexarViewController {
             
             let photoBack = PhotosBackupViewController()
             photoBack.desUrl = desUrl
-            photoBack.albums = albums
+            photoBack.albums = albums ?? []
             photoBack.modalPresentationStyle = .fullScreen
             self.present(photoBack, animated: true)
         } else {// 未设置或者未完成设置
