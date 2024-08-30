@@ -17,7 +17,7 @@ class LexarDestinationSetController: LexarViewController {
     let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
     
     // data
-    private var diskInfo = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+    private var diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -96,14 +96,26 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     }
     
     func fixItemsSize(url: URL) {
-        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+        var volumeId: NSObject?
+        var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                                   .volumeTypeNameKey,
                                                                   .volumeTotalCapacityKey,
-                                                                  .volumeAvailableCapacityKey])
-            if let volumeName = resourceValues.localizedName {
-                name = volumeName
+                                                                  .volumeAvailableCapacityKey,
+                                                                  .volumeNameKey,
+                                                                  .volumeIdentifierKey])
+           
+            if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
+                volumeId = volumeIdentifier
+            }
+            
+            if let volumeName = resourceValues.volumeName {
+                mainVolumeName = volumeName
+            }
+            
+            if let localizedName = resourceValues.localizedName {
+                name = localizedName
             }
             if let volumeTypeName = resourceValues.volumeTypeName {
                 format = volumeTypeName
@@ -114,6 +126,9 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
             if let availableCapacity = resourceValues.volumeAvailableCapacity {
                 available = Int64(availableCapacity)
             }
+            
+            print(message: "[DestinationSet] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
+            
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
             LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
@@ -125,7 +140,7 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
             return
         }
         
-        diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+        diskInfo = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
         print(message: diskInfo)
     }
 }

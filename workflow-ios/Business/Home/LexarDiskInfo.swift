@@ -23,8 +23,9 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
         return true
     }
     
-    
-    public var name: String = ""                        // name
+    public var diskId: NSObject                       // diskId 唯一标识
+    public var diskName: String = ""                    // 主磁盘名
+    public var name: String = ""                        // name 文件夹名(可能是主目录，也可能是子目录)
     public var path: URL = URL(filePath: "")            // url
     public var format: String = ""                      // 磁盘格式
     public var total: Int64 = 0
@@ -32,12 +33,16 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     public var isSourceUrl: Bool = false
     
         
-    init(name: String,
+    init(diskId: NSObject,
+         diskName: String,
+         name: String,
          path: URL,
          format: String,
          total: Int64,
          available: Int64,
          isSourceUrl: Bool) {
+        self.diskId = diskId
+        self.diskName = diskName
         self.name = name
         self.path = path
         self.format = format
@@ -48,6 +53,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     }
     
     func encode(with coder: NSCoder) {
+        coder.encode(diskId, forKey: "diskId")
+        coder.encode(diskName, forKey: "diskName")
         coder.encode(name, forKey: "name")
         coder.encode(path, forKey: "path")
         coder.encode(format, forKey: "format")
@@ -57,6 +64,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     }
     
     required convenience init?(coder: NSCoder) {
+        guard let diskId = coder.decodeObject(forKey: "diskId") as? NSObject else { return nil }
+        guard let diskName = coder.decodeObject(forKey: "diskName") as? String else { return nil }
         guard let name = coder.decodeObject(forKey: "name") as? String else { return nil }
         guard let path = coder.decodeObject(forKey: "path") as? URL else { return nil }
         guard let format = coder.decodeObject(forKey: "format") as? String else { return nil }
@@ -64,7 +73,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
         let available = coder.decodeInt64(forKey: "available")
         let isSourceUrl = coder.decodeBool(forKey: "isSourceUrl")
         
-        self.init(name: name, path: path, format: format, total: total, available: available, isSourceUrl: isSourceUrl)
+        self.init(diskId: diskId,diskName: diskName,name: name, path: path, format: format, total: total, available: available, isSourceUrl: isSourceUrl)
     }
     
     public func formatString() -> String {

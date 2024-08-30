@@ -17,8 +17,8 @@ class LexarQuickBackController: LexarViewController {
     private let sectionTitles = [NSLocalizedString("app_filemanager_source", comment: ""), NSLocalizedString("app_filemanager_destination", comment: "")]
     
     private lazy var infoItems:Array = {
-        let diskInfo_s = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
-        let diskInfo_d = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
+        let diskInfo_s = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo_d = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
         diskInfo_d.isSourceUrl = false
         let array = [diskInfo_s, diskInfo_d]
         return array
@@ -123,7 +123,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             
         cell.onClearFilesClosure = { [self] in
             isSRC_URL = indexPath.section == 0
-            let info = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
+            let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
             if isSRC_URL == true {
                 changeBackupButtonStatus(source: false, des: destination_setted)
@@ -169,10 +169,16 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     func changeBackupButtonStatus(source: Bool, des: Bool) {
         source_setted = source
         destination_setted = des
-        startBackUp.isEnabled = source_setted && destination_setted && infoItems.first?.path != infoItems.last?.path
-        if source_setted == true && destination_setted == true && infoItems.first?.path == infoItems.last?.path {
+
+        let isSameVolume = (infoItems.first?.diskId.isEqual(infoItems.last?.diskId) == true)
+
+        if source_setted == true && destination_setted == true && isSameVolume == true
+        {
+            print(message: "[目标盘与源盘] 相同")
             LexarAlertController.alert("", message: "目标盘与源盘不能选择同一个")
         }
+        
+        startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume)
     }
 }
 
@@ -186,15 +192,27 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
     }
     
     func fixItemsSize(url: URL) {
-        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+        var volumeId: NSObject?
+        var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                                   .volumeTypeNameKey,
                                                                   .volumeTotalCapacityKey,
-                                                                  .volumeAvailableCapacityKey])
-            if let volumeName = resourceValues.localizedName {
-                name = volumeName
+                                                                  .volumeAvailableCapacityKey,
+                                                                  .volumeNameKey,
+                                                                  .volumeIdentifierKey])
+            if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
+                volumeId = volumeIdentifier
             }
+            
+            if let volumeName = resourceValues.volumeName {
+                mainVolumeName = volumeName
+            }
+            
+            if let localizedName = resourceValues.localizedName {
+                name = localizedName
+            }
+            
             if let volumeTypeName = resourceValues.volumeTypeName {
                 format = volumeTypeName
             }
@@ -204,6 +222,8 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             if let availableCapacity = resourceValues.volumeAvailableCapacity {
                 available = Int64(availableCapacity)
             }
+            
+            print(message: "[QuickBack] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
             LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
@@ -215,7 +235,10 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             return
         }
         
-        let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+//        let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        
+        let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        
         if isSRC_URL == true {
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {
