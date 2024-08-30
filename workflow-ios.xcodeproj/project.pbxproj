@@ -88,7 +88,7 @@
 		12E5587E2C7760BD002CFB83 /* AlbumCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587D2C7760BD002CFB83 /* AlbumCollectionViewController.swift */; };
 		12E558802C7762C7002CFB83 /* PhotoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */; };
 		12E558BB2C787250002CFB83 /* LexarDestinationSetController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558BA2C787250002CFB83 /* LexarDestinationSetController.swift */; };
-		12E558C52C7C27F7002CFB83 /* LexarPermissionsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558C42C7C27F7002CFB83 /* LexarPermissionsRequest.swift */; };
+		12E558C52C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558C42C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift */; };
 		12FB558E2C7D5EBD00C4529E /* AlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */; };
 		12FB558F2C7D5EBD00C4529E /* AlbumItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55882C7D5EBD00C4529E /* AlbumItem.swift */; };
 		12FB55902C7D5EBD00C4529E /* LexarProgressControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */; };
@@ -240,7 +240,7 @@
 		12E5587D2C7760BD002CFB83 /* AlbumCollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumCollectionViewController.swift; sourceTree = "<group>"; };
 		12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewController.swift; sourceTree = "<group>"; };
 		12E558BA2C787250002CFB83 /* LexarDestinationSetController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarDestinationSetController.swift; sourceTree = "<group>"; };
-		12E558C42C7C27F7002CFB83 /* LexarPermissionsRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarPermissionsRequest.swift; sourceTree = "<group>"; };
+		12E558C42C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarPhotosPermissionsOperation.swift; sourceTree = "<group>"; };
 		12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumHeader.swift; sourceTree = "<group>"; };
 		12FB55882C7D5EBD00C4529E /* AlbumItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumItem.swift; sourceTree = "<group>"; };
 		12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarProgressControl.swift; sourceTree = "<group>"; };
@@ -624,7 +624,7 @@
 		12E558C02C7C279F002CFB83 /* LexarPermissionsRequest */ = {
 			isa = PBXGroup;
 			children = (
-				12E558C42C7C27F7002CFB83 /* LexarPermissionsRequest.swift */,
+				12E558C42C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift */,
 			);
 			path = LexarPermissionsRequest;
 			sourceTree = "<group>";
@@ -790,7 +790,7 @@
 				1236148A2C5B9523001216B4 /* LexarSupperView.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */,
 				12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */,
-				12E558C52C7C27F7002CFB83 /* LexarPermissionsRequest.swift in Sources */,
+				12E558C52C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift in Sources */,
 				1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */,
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
 				12D0EB5F2C2BF33200E6E84A /* LexarDiskInfoCell.swift in Sources */,

@@ -9,6 +9,9 @@ import UIKit
 import Photos
 
 class PhotosBackupViewController: LexarViewController {
+    
+    var desUrl: URL!
+    var albums: [Album] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -23,23 +26,6 @@ class PhotosBackupViewController: LexarViewController {
         view.addSubview(titleView)
         
         
-        let bbb = UIButton()
-        bbb.setTitle("p h o t o", for: .normal)
-        bbb.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
-        bbb.addTarget(self, action: #selector(selectPhoto), for: .touchUpInside)
-        view.addSubview(bbb)
-        bbb.snp.makeConstraints { make in
-            make.top.equalTo(titleView.snp.bottom).offset(24)
-            make.size.equalTo(CGSize(width: 160, height: 40))
-        }
-        
-        
-    }
-    
-    @objc func selectPhoto() {
-        let xxx = LexarDestinationSetController()
-        xxx.modalPresentationStyle = .fullScreen
-        self.present(xxx, animated: true)
     }
     
     

@@ -115,8 +115,6 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         selectedIndexPath = indexPath.row
         if let rule = selectRuleClosure {
             let type = ruleTypeFromIndexPath(idxPath: indexPath)
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
             rule(type)
         }
         tableView.reloadData()

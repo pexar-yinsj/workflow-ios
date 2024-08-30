@@ -47,23 +47,36 @@ class LexarDestinationSetController: LexarViewController {
         
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
+            photosBackupAlbums_save(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             stepper.nextAction()
         }
         
         setup.setRulesClosure = { [self] in
-            AlertAction()
+            let ruleSelect = LexarActionSheetViewController()
+            ruleSelect.actionSheetType = .backupRules
+            ruleSelect.ruleSelectedClosure = { [self] type in
+                let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
+                
+                setup.tableView.reloadData()
+            }
+            ruleSelect.modalPresentationStyle = .overFullScreen
+            self.present(ruleSelect, animated: true) {
+            }
         }
         setup.finishClosure = { [self] in
+            // 完成初始化设置
+            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+            kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
             // TODO
             /*
              存储 盘url
              存储 选中的相册
              */
             for item in selectedAlbumsWithAssets {
-                let iitem = item.collections
-                print(message: iitem.localIdentifier)
+                print(message: item.localIdentifier)
                 
-                if let album = fetchAlbum(with: iitem.localIdentifier) {
+                if let album = fetchAlbum(with: item.localIdentifier) {
                     print("找到相册: \(album.localizedTitle ?? "未知相册")")
                     
                     let newPhotos = fetchNewPhotos(from: album)
@@ -164,16 +177,6 @@ class LexarDestinationSetController: LexarViewController {
         }
     }
     
-    private func AlertAction() {
-        let ruleSelect = LexarActionSheetViewController()
-        ruleSelect.actionSheetType = .backupRules
-        ruleSelect.ruleSelectedClosure = { [self] type in
-            setup.tableView.reloadData()
-        }
-        ruleSelect.modalPresentationStyle = .overFullScreen
-        self.present(ruleSelect, animated: true) {
-        }
-    }
 }
 
 extension LexarDestinationSetController: UIDocumentPickerDelegate {
@@ -221,6 +224,9 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
         }
         
         diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
-        print(message: diskInfo)
+        
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        mmkv.set(diskInfo.path.absoluteString, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
+        selectDrive.configNextButtonStatus(enable: true)
     }
 }

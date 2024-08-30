@@ -123,6 +123,7 @@ class LexarAutoCell: UITableViewCell {
     private let containView = UIView()
     private var autoTitle = UILabel()
     private var autoDes = UILabel()
+    private var sw = UISwitch()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -175,8 +176,11 @@ class LexarAutoCell: UITableViewCell {
         autoDes.text = des
         
         if type == .right_switch {
-            let sw = getLexarSwitch()
-            sw.isOn = true
+            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+            let swIsOn = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
+            sw = getLexarSwitch()
+            sw.isOn = swIsOn
+            sw.addTarget(self, action: #selector(swichValueChange), for: .valueChanged)
             containView.addSubview(sw)
             sw.snp.makeConstraints { make in
                 make.edges.equalTo(0)
@@ -205,6 +209,11 @@ class LexarAutoCell: UITableViewCell {
         label.numberOfLines = 0
         label.font = getLexarFont(type: .font_body_semibold3)
         return label
+    }
+    
+    @objc func swichValueChange() {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        kv.set(sw.isOn, forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup)
     }
     
     required init?(coder: NSCoder) {

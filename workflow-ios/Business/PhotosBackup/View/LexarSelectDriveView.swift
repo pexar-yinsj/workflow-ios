@@ -39,7 +39,7 @@ class LexarSelectDriveView: UIView {
     
     private lazy var nextButton: UIButton = {
         let btn = getLexarPriaryButton(title: "Next", sizeType: .s_large)
-        btn.isEnabled = true
+        btn.isEnabled = false
         btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
         return btn
     }()
@@ -109,12 +109,17 @@ class LexarSelectDriveView: UIView {
         if let select = selectDriveClosure {
             select()
         }
+        
     }
     
     @objc private func nextAction() {
         if let next = selectDriveNextClosure {
             next()
         }
+    }
+    
+    public func configNextButtonStatus(enable: Bool) {
+        nextButton.isEnabled = enable
     }
     
     required init?(coder: NSCoder) {

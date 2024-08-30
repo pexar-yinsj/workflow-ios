@@ -1,5 +1,5 @@
 //
-//  LexarPermissionsRequest.swift
+//  LexarPhotosPermissionsOperation.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/26.
@@ -8,9 +8,9 @@
 import Foundation
 import Photos
 
-struct Album: Equatable {
+struct Album : Codable {
     let title: String
-    let collections: PHAssetCollection
+    let localIdentifier: String
     var select: Bool
 }
 
@@ -32,7 +32,7 @@ internal func loadAlbums() -> [Album] {
     let albums = fetchAllAlbums()
     for album in albums {
         let assets = fetchAssets(in: album)
-        var albumData = Album(title: album.localizedTitle ?? "-", collections: album, select: false)
+        var albumData = Album(title: album.localizedTitle ?? "-", localIdentifier: album.localIdentifier, select: false)
         if assets.count > 0 {
             if isRecentsAlbum(album) {
                 albumData.select = true
@@ -86,4 +86,29 @@ internal func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
 private func isRecentsAlbum(_ collection: PHAssetCollection) -> Bool {
     return collection.assetCollectionType == .smartAlbum &&
            collection.assetCollectionSubtype == .smartAlbumUserLibrary
+}
+
+/// 存储 用户选择备份的相册
+internal func photosBackupAlbums_save(_ albums: [Album]) {
+    let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+    do {
+        let data = try JSONEncoder().encode(albums)
+        mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
+    } catch {
+        print("Failed to encode albums: \(error)")
+    }
+}
+/// 读取 用户选择备份的相册
+internal func photosBackupAlbums_get() -> [Album]? {
+    let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+    guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
+        return nil
+    }
+    do {
+        let albums = try JSONDecoder().decode([Album].self, from: data)
+        return albums
+    } catch {
+        print("Failed to decode albums: \(error)")
+        return nil
+    }
 }

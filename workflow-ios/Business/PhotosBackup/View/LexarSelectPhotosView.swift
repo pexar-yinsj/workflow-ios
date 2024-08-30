@@ -132,21 +132,22 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
         let album = albumsWithAssets[indexPath.row]
-        let assets = fetchAssets(in: album.collections)
-        if let lastAsset = assets.first {
-            getImage(from: lastAsset) { image in
-                DispatchQueue.main.async {
-                    if let img = image {
-                        var select = album.select
-                        if self.indexesOfSelectedAlbum.contains(indexPath.item) {
-                            select = true
+        if let collection = fetchAlbum(with: album.localIdentifier) {
+            let assets = fetchAssets(in: collection)
+            if let lastAsset = assets.first {
+                getImage(from: lastAsset) { image in
+                    DispatchQueue.main.async {
+                        if let img = image {
+                            var select = album.select
+                            if self.indexesOfSelectedAlbum.contains(indexPath.item) {
+                                select = true
+                            }
+                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
                         }
-                        cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
                     }
                 }
             }
         }
-        
         return cell
     }
     

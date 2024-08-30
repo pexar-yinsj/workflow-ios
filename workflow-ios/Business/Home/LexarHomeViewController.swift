@@ -10,6 +10,9 @@ import MobileCoreServices
 
 class LexarHomeViewController: LexarViewController {
     
+    
+    
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -93,8 +96,24 @@ class LexarHomeViewController: LexarViewController {
     }
     
     func photosBackupAction() {
-        let photoBack = PhotosBackupViewController()
-        photoBack.modalPresentationStyle = .fullScreen
-        self.present(photoBack, animated: true)
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
+        if finish {// 完成设置
+            let albums = photosBackupAlbums_get()
+            guard let urlstring = kv.string(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+                return
+            }
+            let desUrl = URL(string: urlstring)
+            
+            let photoBack = PhotosBackupViewController()
+            photoBack.desUrl = desUrl
+            photoBack.albums = albums
+            photoBack.modalPresentationStyle = .fullScreen
+            self.present(photoBack, animated: true)
+        } else {// 未设置或者未完成设置
+            let desSet = LexarDestinationSetController()
+            desSet.modalPresentationStyle = .fullScreen
+            self.present(desSet, animated: true)
+        }
     }
 }

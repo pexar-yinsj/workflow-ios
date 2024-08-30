@@ -222,6 +222,7 @@ class LexarActionSheetViewController: UIViewController {
         backupRules.selectRuleClosure = {[self] type in
             if let selected = ruleSelectedClosure {
                 selected(type)
+                self.dismiss(animated: true)
             }
         }
     }
