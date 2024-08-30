@@ -112,3 +112,37 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     
 }
 
+internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
+    var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+    do {
+        let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
+                                                              .volumeTypeNameKey,
+                                                              .volumeTotalCapacityKey,
+                                                              .volumeAvailableCapacityKey])
+        if let volumeName = resourceValues.localizedName {
+            name = volumeName
+        }
+        if let volumeTypeName = resourceValues.volumeTypeName {
+            format = volumeTypeName
+        }
+        if let totalCapacity = resourceValues.volumeTotalCapacity {
+            total = Int64(totalCapacity)
+        }
+        if let availableCapacity = resourceValues.volumeAvailableCapacity {
+            available = Int64(availableCapacity)
+        }
+    } catch {
+        print(message: "获取资源值出错：\(error.localizedDescription)")
+        LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
+        return nil
+    }
+    
+    if format.lowercased() == "ntfs" {
+        LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
+        return nil
+    }
+    
+    let diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+    
+    return diskInfo
+}

@@ -189,44 +189,13 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
         ProgressHUD.animate()
-        fixItemsSize(url: url)
+        if let diskInfor = loadDiskSize(url: url) {
+            diskInfo = diskInfor
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            mmkv.set(diskInfo.path.absoluteString, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
+            selectDrive.configNextButtonStatus(enable: true)
+        }
         ProgressHUD.dismiss()
     }
     
-    func fixItemsSize(url: URL) {
-        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
-        do {
-            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
-                                                                  .volumeTypeNameKey,
-                                                                  .volumeTotalCapacityKey,
-                                                                  .volumeAvailableCapacityKey])
-            if let volumeName = resourceValues.localizedName {
-                name = volumeName
-            }
-            if let volumeTypeName = resourceValues.volumeTypeName {
-                format = volumeTypeName
-            }
-            if let totalCapacity = resourceValues.volumeTotalCapacity {
-                total = Int64(totalCapacity)
-            }
-            if let availableCapacity = resourceValues.volumeAvailableCapacity {
-                available = Int64(availableCapacity)
-            }
-        } catch {
-            print(message: "获取资源值出错：\(error.localizedDescription)")
-            LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
-            return
-        }
-        
-        if format.lowercased() == "ntfs" {
-            LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
-            return
-        }
-        
-        diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
-        
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        mmkv.set(diskInfo.path.absoluteString, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
-        selectDrive.configNextButtonStatus(enable: true)
-    }
 }
