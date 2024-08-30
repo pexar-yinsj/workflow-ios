@@ -7,6 +7,10 @@
 
 import UIKit
 
+struct NameViewConstants {
+    static let inputMaxLength = 255
+}
+
 class LexarSetNameView: UIView {
     
     var dismissClosure: (() -> Void)?
@@ -220,7 +224,7 @@ extension LexarSetNameView: UITextFieldDelegate {
     
     func textFieldDidChangeSelection(_ textField: UITextField) {
         if let text = textField.text {
-            if text.count > 0 && text.count < 255 {
+            if text.count > 0 && text.count < NameViewConstants.inputMaxLength {
                 nextButton.isEnabled = true
             } else {
                 nextButton.isEnabled = false
@@ -233,7 +237,22 @@ extension LexarSetNameView: UITextFieldDelegate {
             return false
         }
         
-        return true
+        // 特殊字符禁止输入
+        let forbiddenStrs = ["?","？", ".", "/", "╲", "*", "<", ">", "|", " "]
+        for itemStr in forbiddenStrs{
+            if string == itemStr{
+                return false
+            }
+        }
+        
+        // 超过255字符，限制输入
+        guard let textFieldText = textField.text,
+              let rangeOfTextToReplace = Range(range, in: textFieldText) else {
+            return false
+        }
+        let substringToReplace = textFieldText[rangeOfTextToReplace]
+        let count = textFieldText.count - substringToReplace.count + string.count
+        return count <= NameViewConstants.inputMaxLength
     }
     
     func textFieldDidBeginEditing(_ textField: UITextField) {
