@@ -98,6 +98,8 @@
 		12FB55952C7DB59200C4529E /* LexarBackupSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55942C7DB59200C4529E /* LexarBackupSetupView.swift */; };
 		12FB55972C7F1D3600C4529E /* BackupRulesSelectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */; };
 		12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55982C80077F00C4529E /* BackupOptionCell.swift */; };
+		12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */; };
+		12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */; };
 		336B762A2AAC5F089B401282 /* libPods-workflow-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F0C6541EF861E078BCBCCF1 /* libPods-workflow-ios.a */; };
 /* End PBXBuildFile section */
 
@@ -250,6 +252,8 @@
 		12FB55942C7DB59200C4529E /* LexarBackupSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarBackupSetupView.swift; sourceTree = "<group>"; };
 		12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRulesSelectView.swift; sourceTree = "<group>"; };
 		12FB55982C80077F00C4529E /* BackupOptionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupOptionCell.swift; sourceTree = "<group>"; };
+		12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBackupNotConnectView.swift; sourceTree = "<group>"; };
+		12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBackupActions.swift; sourceTree = "<group>"; };
 		308A88E26FDA795BAD3CABF8 /* Pods-workflow-ios.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.debug.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.debug.xcconfig"; sourceTree = "<group>"; };
 		31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.release.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.release.xcconfig"; sourceTree = "<group>"; };
 		3F0C6541EF861E078BCBCCF1 /* libPods-workflow-ios.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-workflow-ios.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -617,6 +621,7 @@
 				12E5587D2C7760BD002CFB83 /* AlbumCollectionViewController.swift */,
 				12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */,
 				12E558BA2C787250002CFB83 /* LexarDestinationSetController.swift */,
+				12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */,
 			);
 			path = PhotosBackup;
 			sourceTree = "<group>";
@@ -641,6 +646,7 @@
 				12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */,
 				12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */,
 				12FB55982C80077F00C4529E /* BackupOptionCell.swift */,
+				12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -790,6 +796,7 @@
 				1236148A2C5B9523001216B4 /* LexarSupperView.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */,
 				12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */,
+				12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */,
 				12E558C52C7C27F7002CFB83 /* LexarPhotosPermissionsOperation.swift in Sources */,
 				1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */,
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
@@ -860,6 +867,7 @@
 				12E558BB2C787250002CFB83 /* LexarDestinationSetController.swift in Sources */,
 				12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */,
 				12C41FDF2C47CBFE0014F72B /* PreviewManager.swift in Sources */,
+				12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */,
 				125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */,
 				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
 				12E54C762C75C30C00B1CBF0 /* LexarTabBarItemContainerView.swift in Sources */,

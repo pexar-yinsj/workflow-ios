@@ -12,6 +12,8 @@ class PhotosBackupViewController: LexarViewController {
     
     var desUrl: URL!
     var albums: [Album] = []
+    
+    var disconnectView = PhotosBackupNotConnectView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -25,8 +27,17 @@ class PhotosBackupViewController: LexarViewController {
         titleView.title = "Photos Backup"
         view.addSubview(titleView)
         
+        if desUrl.startAccessingSecurityScopedResource() {
+            
+        } else {
+            
+        }
         
     }
     
+    
+}
+
+extension PhotosBackupViewController {
     
 }
