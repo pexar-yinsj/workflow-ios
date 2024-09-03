@@ -135,7 +135,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         if let collection = fetchAlbum(with: album.localIdentifier) {
             let assets = fetchAssets(in: collection)
             if let lastAsset = assets.first {
-                getImage(from: lastAsset) { image in
+                getImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
                     DispatchQueue.main.async {
                         if let img = image {
                             var select = album.select
@@ -174,16 +174,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     private func updateSelectAlbums() {
         
-    }
-    
-    func getImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
-        let imageManager = PHImageManager.default()
-        let options = PHImageRequestOptions()
-        options.isSynchronous = true
-        
-        imageManager.requestImage(for: asset, targetSize: CGSize(width: itemSize, height: itemSize), contentMode: .aspectFill, options: options) { image, _ in
-            completion(image)
-        }
     }
     
     @objc private func nextAction() {

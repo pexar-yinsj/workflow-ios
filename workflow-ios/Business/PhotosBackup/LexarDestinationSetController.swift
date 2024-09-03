@@ -115,11 +115,22 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
         ProgressHUD.animate()
-        if let diskInfor = loadDiskSize(url: url) {
-            diskInfo = diskInfor
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            mmkv.set(diskInfo.path.absoluteString, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
-            selectDrive.configNextButtonStatus(enable: true)
+        if url.startAccessingSecurityScopedResource() {
+            defer {
+                url.stopAccessingSecurityScopedResource()
+            }
+            if let diskInfor = loadDiskSize(url: url) {
+                diskInfo = diskInfor
+                let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                do {
+                    let bookmarkData = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                    mmkv.set(bookmarkData, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
+                    mmkv.set(diskInfo.name, forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
+                } catch {
+                    print(message: "diskinfo encode error : \(error.localizedDescription)")
+                }
+                selectDrive.configNextButtonStatus(enable: true)
+            }
         }
         ProgressHUD.dismiss()
     }

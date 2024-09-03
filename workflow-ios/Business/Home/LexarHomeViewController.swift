@@ -8,10 +8,7 @@
 import UIKit
 import MobileCoreServices
 
-class LexarHomeViewController: LexarViewController {
-    
-    
-    
+class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -100,14 +97,21 @@ class LexarHomeViewController: LexarViewController {
         let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
         if finish {// 完成设置
             let albums = photosBackupAlbums_get()
-            guard let urlstring = kv.string(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+            guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
                 return
             }
-            let desUrl = URL(string: urlstring)
-            
+            var url = URL(string: "-")
+            var isStale = false
+            do {
+                url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
+                
+            } catch {
+                print(message: "Failed to resolve bookmark data: \(error.localizedDescription)")
+            }
             let photoBack = PhotosBackupViewController()
-            photoBack.desUrl = desUrl
+            photoBack.desUrl = url
             photoBack.albums = albums ?? []
+            photoBack.isStale = isStale
             photoBack.modalPresentationStyle = .fullScreen
             self.present(photoBack, animated: true)
         } else {// 未设置或者未完成设置

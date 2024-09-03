@@ -7,11 +7,24 @@
 
 import Foundation
 import Photos
+import UIKit
 
 struct Album : Codable {
     let title: String
     let localIdentifier: String
     var select: Bool
+}
+
+struct MediaItem {
+    let asset: PHAsset?
+    let imgUrl: URL?
+    let creationDate: Date
+    var isSelected: Bool = false
+}
+
+struct MediaSection {
+    let title: String  // "YYYY-MM-DD" 或其他分组方式
+    var items: [MediaItem]
 }
 
 /// Photo Library Access permission
@@ -81,6 +94,17 @@ internal func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
 internal func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
     let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
     return fetchResult.firstObject
+}
+
+/// PHAsset 取图片
+internal func getImage(from asset: PHAsset, targetSize:CGSize, completion: @escaping (UIImage?) -> Void) {
+    let imageManager = PHImageManager.default()
+    let options = PHImageRequestOptions()
+    options.isSynchronous = true
+    
+    imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, _ in
+        completion(image)
+    }
 }
 
 private func isRecentsAlbum(_ collection: PHAssetCollection) -> Bool {

@@ -16,6 +16,8 @@ public struct Module_FilesManager_keys {
     static let k_last_selectDisks_DES_URL = "selectDisks_DES_URL"
     
     static let k_photos_backup_disk_url = "photos_backup_disk_url"
+    static let k_photos_backup_disk_name = "photos_backup_disk_name"
+    
     static let k_photos_backup_albums = "photos_backup_albums"
     static let k_photos_backup_rules_autobackup = "photos_backup_rules_autobackup"
     static let k_photos_backup_rules = "photos_backup_rules"

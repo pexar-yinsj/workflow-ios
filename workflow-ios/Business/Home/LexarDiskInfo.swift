@@ -18,7 +18,7 @@ struct byteFormatValue {
     static let format_GB = 1048576
 }
 
-class LexarDiskInfo: NSObject, NSSecureCoding {
+class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     static var supportsSecureCoding: Bool {
         return true
     }
@@ -54,6 +54,33 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
         coder.encode(total, forKey: "total")
         coder.encode(available, forKey: "available")
         coder.encode(isSourceUrl, forKey: "isSourceUrl")
+    }
+    
+    enum CodingKeys: String, CodingKey {
+        case name
+        case path
+        case format
+        case total
+        case available
+        case isSourceUrl
+    }
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(path, forKey: .path)
+        try container.encode(format, forKey: .format)
+        try container.encode(total, forKey: .total)
+        try container.encode(available, forKey: .available)
+        try container.encode(isSourceUrl, forKey: .isSourceUrl)
+    }
+    required init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(String.self, forKey: .name)
+        path = try container.decode(URL.self, forKey: .path)
+        format = try container.decode(String.self, forKey: .format)
+        total = try container.decode(Int64.self, forKey: .total)
+        available = try container.decode(Int64.self, forKey: .available)
+        isSourceUrl = try container.decode(Bool.self, forKey: .isSourceUrl)
     }
     
     required convenience init?(coder: NSCoder) {
