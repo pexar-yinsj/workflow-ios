@@ -7,22 +7,29 @@
 
 import UIKit
 
-enum BackupState {
+enum BackupState: Equatable {
     case itemsToBackUp(itemCount: Int)
     case itemsRemaining(itemCount: Int)
     case backingUp(itemsLeft: Int)
     case newItemsChecking
     case noNewItems
+    case unknown
 }
 
 class PhotosBackupStatusView: UIView {
     
-    var statusViewActionClosure: (() -> Void)?
+    var statusViewActionClosure: ((BackupState) -> Void)?
     
     private let iconImageView = UIImageView()
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
     private let arrowImageView = UIImageView()
+    
+    private var currentStatus: BackupState = .unknown {
+        didSet {
+            self.isUserInteractionEnabled = !(currentStatus == .newItemsChecking || currentStatus == .noNewItems || currentStatus == .unknown)
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -79,9 +86,16 @@ class PhotosBackupStatusView: UIView {
             make.right.equalTo(arrowImageView.snp.left).offset(-12)
             make.bottom.equalTo(-12)
         }
+        
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        self.addGestureRecognizer(tapGesture)
+        self.isUserInteractionEnabled = true
     }
     
     public func configure(with state: BackupState) {
+        
+        currentStatus = state
+        
         switch state {
         case .itemsToBackUp(let itemCount):
             iconImageView.image = UIImage(named: "photos_backup_clockwise")
@@ -108,7 +122,7 @@ class PhotosBackupStatusView: UIView {
             iconImageView.image = UIImage(named: "photos_backup_checking")
             titleLabel.text = "New items checking"
             descriptionLabel.text = ""
-            arrowImageView.image = UIImage(named: "")
+            arrowImageView.image = UIImage(named: "clear_placeholder")
             descriptionLabel.snp.updateConstraints { make in
                 make.top.equalTo(titleLabel.snp.bottom)
             }
@@ -117,11 +131,19 @@ class PhotosBackupStatusView: UIView {
             iconImageView.image = UIImage(named: "photos_backup_nonew")
             titleLabel.text = "No new items to backup"
             descriptionLabel.text = ""
-            arrowImageView.image = UIImage(named: "")
+            arrowImageView.image = UIImage(named: "clear_placeholder")
             descriptionLabel.snp.updateConstraints { make in
                 make.top.equalTo(titleLabel.snp.bottom)
             }
             break
+        case .unknown:
+            break
+        }
+    }
+    
+    @objc func handleTap(_ sender: UITapGestureRecognizer) {
+        if let action = statusViewActionClosure {
+            action(currentStatus)
         }
     }
 }

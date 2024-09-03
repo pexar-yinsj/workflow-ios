@@ -49,7 +49,7 @@ class PhotosBackupViewController: LexarViewController {
         
         view.addSubview(disconnectView)
         disconnectView.diskConnectedClosure = { 
-            
+            // TODO
         }
         disconnectView.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
@@ -62,28 +62,34 @@ class PhotosBackupViewController: LexarViewController {
             make.top.equalTo(titleView.snp.bottom).offset(0)
         }
         
-        connectView.addSubview(statusView)
-        statusView.snp.makeConstraints { make in
+        setupStatusView()
+        
+        setupScrollViewAndCollectionView()
+        
+        connectStatusChange(isStale: isStale)
+    }
+    /// 设置备份状态栏视图
+    private func setupStatusView() {
+        let statusContainerView = UIView()
+        connectView.addSubview(statusContainerView)
+        statusContainerView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(24)
         }
         
-        //  TODO 假装在变化
-        statusView.configure(with: .newItemsChecking)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            self.statusView.configure(with: .itemsToBackUp(itemCount: 100))
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                self.statusView.configure(with: .backingUp(itemsLeft: 33))
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    self.statusView.configure(with: .itemsRemaining(itemCount: 43))
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                        self.statusView.configure(with: .noNewItems)
-                        
-                    }
-                }
-            }
+        statusContainerView.addSubview(statusView)
+        statusView.statusViewActionClosure = { status in
+            print(message: "status = \(status)")
         }
+        statusView.snp.makeConstraints { make in
+            make.edges.equalTo(0)
+        }
+        
+        statusView.configure(with: .newItemsChecking)
+    }
+    /// 设置 collectionView
+    private func setupScrollViewAndCollectionView() {
         connectView.addSubview(scrollView)
         scrollView.isPagingEnabled = true
         scrollView.delegate = self
@@ -95,18 +101,6 @@ class PhotosBackupViewController: LexarViewController {
             make.top.equalTo(statusView.snp.bottom)
         }
         
-        setupCollectionView()
-        
-        DispatchQueue.main.async {
-            let contentWidth = self.view.frame.width * 2
-            let contentHeight = kScreenHeight - self.titleView.frame.height - kUIStatusBarHeight
-            self.scrollView.contentSize = CGSize(width: contentWidth, height: contentHeight)
-        }
-        
-        connectStatusChange(isStale: isStale)
-    }
-    
-    private func setupCollectionView() {
         let layout_drive = UICollectionViewFlowLayout()
         layout_drive.sectionHeadersPinToVisibleBounds = true  // 如果你想固定头部
         layout_drive.scrollDirection = .vertical
@@ -150,6 +144,12 @@ class PhotosBackupViewController: LexarViewController {
             make.top.bottom.equalToSuperview()
             make.width.equalTo(view.snp.width)
             make.height.equalToSuperview()
+        }
+        
+        DispatchQueue.main.async {
+            let contentWidth = self.view.frame.width * 2
+            let contentHeight = kScreenHeight - self.titleView.frame.height - kUIStatusBarHeight
+            self.scrollView.contentSize = CGSize(width: contentWidth, height: contentHeight)
         }
     }
     
