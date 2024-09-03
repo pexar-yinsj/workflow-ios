@@ -235,8 +235,6 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             return
         }
         
-//        let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
-        
         let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         
         if isSRC_URL == true {

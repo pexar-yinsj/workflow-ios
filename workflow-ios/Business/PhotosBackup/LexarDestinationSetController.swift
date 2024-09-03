@@ -104,7 +104,8 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
                                                                   .volumeTotalCapacityKey,
                                                                   .volumeAvailableCapacityKey,
                                                                   .volumeNameKey,
-                                                                  .volumeIdentifierKey])
+                                                                  .volumeIdentifierKey,
+                                                                  .volumeIsRemovableKey])
            
             if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
                 volumeId = volumeIdentifier
@@ -127,6 +128,12 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
                 available = Int64(availableCapacity)
             }
             
+            // 检查是否为可移除卷，并且没有父目录，即为根目录
+            if let isRemovable = resourceValues.volumeIsRemovable,!isRemovable {
+                print(message: "选择了非外接硬盘")
+                LexarAlertController.alert("", message: "Unsupported Volume, Please choose external drive.")
+                return
+            }
             print(message: "[DestinationSet] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
             
         } catch {
