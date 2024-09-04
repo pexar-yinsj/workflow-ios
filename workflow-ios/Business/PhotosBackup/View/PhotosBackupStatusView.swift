@@ -139,6 +139,10 @@ class PhotosBackupStatusView: UIView {
         case .unknown:
             break
         }
+        
+        if let action = statusViewActionClosure {
+            action(currentStatus)
+        }
     }
     
     @objc func handleTap(_ sender: UITapGestureRecognizer) {

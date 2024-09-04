@@ -77,14 +77,18 @@ class PhotosListViewController: LexarViewController {
         layout_drive.sectionInset = UIEdgeInsets(top: 16, left: 24, bottom: 10, right: 24)
         
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout_drive)
+        collectionView.backgroundColor = getLexarColor(type: .color_background0)
         collectionView.dataSource = self
         collectionView.delegate = self
+        collectionView.showsHorizontalScrollIndicator = false
+        collectionView.showsVerticalScrollIndicator = false
         collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell_drive")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
         
         view.addSubview(collectionView)
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
+//            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
         }
     }
 
@@ -233,7 +237,7 @@ class MediaCell: UICollectionViewCell {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        
+        self.backgroundColor = getLexarColor(type: .color_background0)
         imageView = UIImageView(frame: contentView.bounds)
         contentView.addSubview(imageView)
         imageView.layer.cornerRadius = 8

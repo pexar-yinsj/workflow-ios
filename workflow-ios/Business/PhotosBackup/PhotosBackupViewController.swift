@@ -48,6 +48,7 @@ class PhotosBackupViewController: LexarViewController {
         }
         
         view.addSubview(connectView)
+        connectView.backgroundColor = getLexarColor(type: .color_background0)
         connectView.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(0)
@@ -69,7 +70,14 @@ class PhotosBackupViewController: LexarViewController {
         
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { status in
-            print(message: "status = \(status)")
+            if status == .noNewItems {
+                UIView.animate(withDuration: 2, delay: 2) {
+                    self.statusView.removeFromSuperview()
+                    statusContainerView.snp.updateConstraints { make in
+                        make.top.equalTo(0)
+                    }
+                }
+            }
         }
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
@@ -93,8 +101,10 @@ class PhotosBackupViewController: LexarViewController {
         vc1.desUrl = desUrl
         vc2.albums = albums
         
-        let slideMenu = ItemsSlideMenu(frame: CGRect(x:0,y:64,width:kScreenWidth,height:34), titles:titles, childControllers:arr)
-        
+        let menu_height = 34.0
+        let menu_startY = statusContainerView.frame.height > 0 ? statusContainerView.frame.maxY : 100
+        let slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: menu_height), titles:titles, childControllers:arr)
+        slideMenu.backgroundColor = getLexarColor(type: .color_background0)
         slideMenu.titleStyle = .normal
         slideMenu.indicatorStyle = .followText
         slideMenu.font = getLexarFont(type: .font_body_semibold1)
@@ -102,14 +112,10 @@ class PhotosBackupViewController: LexarViewController {
         slideMenu.unSelectedColor = getLexarColor(type: .color_text3)
         slideMenu.bottomPadding = 4
         slideMenu.indicatorHeight = 2
+        slideMenu.indicatorView.backgroundColor = getLexarColor(type: .color_primary_default)
         slideMenu.bodySuperView = connectView
-        slideMenu.bodyFrame = CGRect.init(x: 0, y: 94, width: view.frame.width, height: view.frame.height - 94)
+        slideMenu.bodyFrame = CGRect.init(x: 0, y: menu_height , width: kScreenWidth, height: kScreenHeight - (menu_startY + menu_height + titleView.frame.maxY))
         connectView.addSubview(slideMenu)
-        slideMenu.snp.makeConstraints { make in
-            make.left.right.equalTo(0)
-            make.top.equalTo(statusContainerView.snp.bottom).offset(16)
-        }
-        
     }
     
     private func connectStatusChange(isStale: Bool) {
