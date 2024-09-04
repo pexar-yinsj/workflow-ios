@@ -36,7 +36,10 @@ class LexarActionSheetViewController: UIViewController {
     }()
     
     private lazy var calendarBottomView: UIView = {
-        let view = UIView(frame: CGRectMake(0, 0, 356, 391))
+        let containerView = UIView(frame: CGRectMake(0, 0, kScreenWidth, 391))
+        containerView.backgroundColor = .clear
+        
+        let view = UIView(frame: CGRectMake((containerView.width - 356)/2, 0, 356, 391))
         view.backgroundColor = getLexarColor(type: .color_card0)
         view.layer.cornerRadius = 6
         view.layer.masksToBounds = true
@@ -59,7 +62,8 @@ class LexarActionSheetViewController: UIViewController {
             make.width.equalTo(82)
         }
         
-        return view
+        containerView.addSubview(view)
+        return containerView
     }()
     
     private var folderName: String = ""
@@ -73,6 +77,12 @@ class LexarActionSheetViewController: UIViewController {
         initView()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        if actionSheetType == .calendarPicker {
+            calendarPicker()
+        }
+    }
+    
     func initView() {
         let topButton = UIButton()
         topButton.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
@@ -82,10 +92,6 @@ class LexarActionSheetViewController: UIViewController {
         }
         if actionSheetType == .setFolderName {
             setFolderName()
-        }
-        
-        if actionSheetType == .calendarPicker {
-            calendarPicker()
         }
         
         if actionSheetType == .backupRules {
@@ -110,7 +116,7 @@ class LexarActionSheetViewController: UIViewController {
             pick.item_from = item_from
             pick.item_to = item_to
             pick.modalPresentationStyle = .overFullScreen
-            self.present(pick, animated: true)
+            self.present(pick, animated: false)
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
@@ -196,7 +202,7 @@ class LexarActionSheetViewController: UIViewController {
         calendarBottomView.addSubview(picker)
                 
         calendarBottomView.snp.makeConstraints { make in
-            make.size.equalTo(CGSizeMake(356, 391))
+            make.size.equalTo(CGSizeMake(kScreenWidth, 391))
             make.center.equalTo(view.snp.center)
         }
 
@@ -206,6 +212,13 @@ class LexarActionSheetViewController: UIViewController {
             make.top.equalTo(12)
         }
         
+        // 动画显示日期选择器
+        calendarBottomView.y = self.view.height;
+        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: {
+            self.calendarBottomView.y = (self.view.height - self.calendarBottomView.height)/2
+        }, completion: { _ in
+            print(message: "[calendarPicker] show datepicker animation complete")
+        })
     }
     
     func backupRulesSet() {
