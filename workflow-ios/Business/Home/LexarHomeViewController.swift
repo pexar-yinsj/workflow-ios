@@ -108,7 +108,7 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             } catch {
                 print(message: "Failed to resolve bookmark data: \(error.localizedDescription)")
             }
-            let photoBack = PhotosBackupViewController()
+            let photoBack = ItemsMenuTestViewController()
             photoBack.desUrl = url
             photoBack.albums = albums ?? []
             photoBack.isStale = isStale
