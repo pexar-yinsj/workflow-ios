@@ -23,6 +23,9 @@ public struct Module_FilesManager_keys {
     static let k_photos_backup_rules = "photos_backup_rules"
     static let k_photos_backup_setFinish = "photos_backup_setFinish"
     
+    static let k_photos_backup_filter_view = "photos_backup_filter_view"
+    static let k_photos_backup_filter_type = "photos_backup_filter_type"
+    
 }
 
 // UserCenter Module & Keys

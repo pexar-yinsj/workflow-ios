@@ -11,6 +11,7 @@ enum ActionSheetContentType {
     case setFolderName
     case calendarPicker
     case backupRules
+    case filterTypes
 }
 
 typealias StringClosureCallback = (String) -> Void
@@ -20,8 +21,10 @@ class LexarActionSheetViewController: UIViewController {
     public var item_from: LexarDiskInfo!
     public var item_to: LexarDiskInfo!
     
+    var filterData : [ContentItem] = []
+    
     var nextStepClosure: StringClosureCallback?
-    var ruleSelectedClosure: ((ruleType) -> Void)?
+    var ruleSelectedClosure: (([Int]) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
@@ -90,6 +93,19 @@ class LexarActionSheetViewController: UIViewController {
         
         if actionSheetType == .backupRules {
             backupRulesSet()
+            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
+            backupRules.configDataSource(items: [item], acType: .backupRules)
+        }
+        
+        if actionSheetType == .filterTypes {
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+            
+            backupRulesSet()
+            
+            backupRules.configDataSource(items: filterData, acType: .filterTypes)
         }
     }
     
@@ -222,7 +238,9 @@ class LexarActionSheetViewController: UIViewController {
         backupRules.selectRuleClosure = {[self] type in
             if let selected = ruleSelectedClosure {
                 selected(type)
-                self.dismiss(animated: true)
+                if actionSheetType == .backupRules {
+                    self.dismiss(animated: true)
+                }
             }
         }
     }

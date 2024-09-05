@@ -25,6 +25,9 @@ class PhotosListViewController: LexarViewController {
     
     private var itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
 
+    let topView = UIView()
+    var storageView = StorageSummaryReusableView()
+    var phoneView = filterView()
     var collectionView: UICollectionView!
     
     private let fileManager = FileManager.default
@@ -53,42 +56,121 @@ class PhotosListViewController: LexarViewController {
                     desUrl.stopAccessingSecurityScopedResource()
                 }
                 loadMediaFromDisk(url: desUrl)
-                mediaSections = groupMediaByDate(mediaItems)
+                mediaSections = PhotosBackupActions().groupMediaByDate(mediaItems)
                 collectionView.reloadData()
             }
         }
         
         if listType == .phone {
             loadMediaFromPhone()
-            mediaSections = groupMediaByDate(mediaItems)
+            mediaSections = PhotosBackupActions().groupMediaByDate(mediaItems)
             collectionView.reloadData()
         }
     }
     
     private func setupScrollViewAndCollectionView() {
         
-        let layout_drive = UICollectionViewFlowLayout()
-        layout_drive.sectionHeadersPinToVisibleBounds = true  // 如果你想固定头部
-        layout_drive.scrollDirection = .vertical
-        layout_drive.minimumInteritemSpacing = 22
-        layout_drive.minimumLineSpacing = 20
-        layout_drive.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
-        layout_drive.itemSize = CGSizeMake(itemSize, itemSize)
-        layout_drive.sectionInset = UIEdgeInsets(top: 16, left: 24, bottom: 10, right: 24)
+        view.addSubview(topView)
+        topView.snp.makeConstraints { make in
+            make.left.top.right.equalToSuperview()
+        }
         
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout_drive)
+        if listType == .drive {
+            topView.addSubview(storageView)
+            storageView.filterActionClosure = {
+                
+                let filterTypes: Array<filterRuleType> = [.filter_type_all, .filter_type_photo, .filter_type_video]
+                
+                let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
+                let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
+                
+                let filter = LexarActionSheetViewController()
+                filter.filterData = [views, types]
+                filter.actionSheetType = .filterTypes
+                filter.ruleSelectedClosure = {[self] types in
+                    let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                    if types.count > 0 {
+                        mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+                    }
+                    if types.count > 1 {
+                        mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+                        
+                        storageView.filter.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
+                    }
+                    
+                    collectionView.reloadData()
+                }
+                filter.modalPresentationStyle = .overFullScreen
+                self.present(filter, animated: true) {
+                }
+            }
+            storageView.snp.makeConstraints { make in
+                make.left.right.bottom.equalToSuperview()
+                make.top.equalTo(16)
+            }
+        }
+        
+        if listType == .phone {
+            topView.addSubview(phoneView)
+            phoneView.filterActionClosure = {
+                
+                let filterTypes: Array<filterRuleType> = [.filter_type_all, .filter_type_photo, .filter_type_video]
+                
+                let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
+                let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
+                
+                let filter = LexarActionSheetViewController()
+                filter.filterData = [views, types]
+                filter.actionSheetType = .filterTypes
+                filter.ruleSelectedClosure = {[self] types in
+                    let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                    if types.count > 0 {
+                        mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+                    }
+                    if types.count > 1 {
+                        mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+                        
+                        phoneView.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
+                    }
+                    
+                    collectionView.reloadData()
+                }
+                filter.modalPresentationStyle = .overFullScreen
+                self.present(filter, animated: true) {
+                }
+            }
+            phoneView.snp.makeConstraints { make in
+                make.top.bottom.equalToSuperview()
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+            }
+        }
+        
+        
+        let layout = UICollectionViewFlowLayout()
+        layout.sectionHeadersPinToVisibleBounds = true
+        layout.scrollDirection = .vertical
+        layout.minimumInteritemSpacing = 22
+        layout.minimumLineSpacing = 20
+        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
+        layout.itemSize = CGSizeMake(itemSize, itemSize)
+        layout.sectionInset = UIEdgeInsets(top: 16, left: 24, bottom: 10, right: 24)
+        
+        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = getLexarColor(type: .color_background0)
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.showsHorizontalScrollIndicator = false
         collectionView.showsVerticalScrollIndicator = false
-        collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell_drive")
+        collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
         
         view.addSubview(collectionView)
         collectionView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-//            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
+//            make.edges.equalToSuperview()
+            make.left.right.equalToSuperview()
+            make.top.equalTo(topView.snp.bottom)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
         }
     }
 
@@ -104,7 +186,7 @@ extension PhotosListViewController: UICollectionViewDataSource {
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "MediaCell_drive", for: indexPath) as! MediaCell
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "MediaCell", for: indexPath) as! MediaCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
         
         if listType == .drive {
@@ -144,7 +226,6 @@ extension PhotosListViewController: UICollectionViewDataSource {
             header.titleLabel.text = mediaSections[indexPath.section].title
             return header
         }
-        print(message: "UICollectionReusableView ---------")
         return UICollectionReusableView()
     }
     
@@ -158,8 +239,8 @@ extension PhotosListViewController: UICollectionViewDataSource {
                         // 如果是目录，递归扫描
                         loadMediaFromDisk(url: file)
                     } else {
-                        if isMediaFile(file) {
-                            let creationDate = getCreationDate(from: file)
+                        if PhotosBackupActions().isMediaFile(file) {
+                            let creationDate = PhotosBackupActions().getCreationDate(from: file)
                             let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)
                             mediaItems.append(mediaItem)
                         }
@@ -183,25 +264,6 @@ extension PhotosListViewController: UICollectionViewDataSource {
         }
     }
     
-    func groupMediaByDate(_ mediaItems: [MediaItem]) -> [MediaSection] {
-        let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            return formatter.string(from: item.creationDate)
-        }
-        
-        return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
-    }
-    
-    func isMediaFile(_ fileURL: URL) -> Bool {
-        let fileExtension = fileURL.pathExtension.lowercased()
-        return ["jpg", "jpeg", "png", "mp4", "mov"].contains(fileExtension)
-    }
-    
-    func getCreationDate(from fileURL: URL) -> Date {
-        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
-        return attributes?[.creationDate] as? Date ?? Date()
-    }
 }
 
 extension PhotosListViewController: UICollectionViewDelegate {
@@ -231,6 +293,22 @@ extension PhotosListViewController: UICollectionViewDelegate {
 //    }
 }
 
+extension PhotosListViewController : UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if listType == .drive {
+            let offsetY = scrollView.contentOffset.y
+            if offsetY >= 0 {
+                let offset = offsetY > 110 ? 110 : offsetY
+                UIView.animate(withDuration: 0.5) {
+                    self.topView.transform = CGAffineTransform(translationX: 0, y: -offset)
+                    self.collectionView.transform = CGAffineTransform(translationX: 0, y: -offset)
+                }
+                view.layoutIfNeeded()
+            }
+        }
+    }
+}
+
 class MediaCell: UICollectionViewCell {
     var imageView: UIImageView!
     var selectionIndicator: UIView!
@@ -255,14 +333,20 @@ class MediaCell: UICollectionViewCell {
 }
 
 class MediaHeaderView: UICollectionReusableView {
-    var titleLabel: UILabel!
+    var titleLabel = UILabel()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        self.backgroundColor = getLexarColor(type: .color_background0)
         
-        titleLabel = UILabel(frame: bounds)
-        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        titleLabel.textColor = getLexarColor(type: .color_text3)
+        titleLabel.font = getLexarFont(type: .font_body_semibold3)
         addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.top.bottom.equalToSuperview()
+            make.right.equalTo(-24)
+        }
     }
     
     required init?(coder: NSCoder) {

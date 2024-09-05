@@ -7,25 +7,71 @@
 
 import UIKit
 
-enum ruleType: Int32 {
-    case rule_photo_video = 0
-    case rule_photo = 1
-    case rule_video = 2
+enum filterRuleType: Int32 {
+    case rule_photo_video   = 0     // Backup Rules - Back up all photos and videos
+    case rule_photo         = 1     // Backup Rules - Back up photos only
+    case rule_video         = 2     // Backup Rules - Back up videos only
+    
+    case filter_view_day    = 10    // 视图 Day
+    case filter_view_month  = 11    // 视图 Month
+    case filter_view_year   = 12    // 视图 Year
+    
+    case filter_type_all    = 20    // filter all photos & videos
+    case filter_type_photo  = 21    // filter photos
+    case filter_type_video  = 22    // filter videos
+    
+}
+
+internal func titleFromRuleType(type: filterRuleType.RawValue) -> String {
+    switch type {
+    case 0:
+        return "Back up all photos and videos "
+    case 1:
+        return "Back up photos only"
+    case 2:
+        return "Back up videos only"
+        
+    case 10:
+        return "Day"
+    case 11:
+        return "Month"
+    case 12:
+        return "Year"
+    case 20:
+        return "All Photos & Videos"
+    case 21:
+        return "Photos Only"
+    case 22:
+        return "Videos Only"
+    default:
+        return "All Photos & Videos"
+    }
+}
+
+struct ContentItem {
+    var sectionTitle: String
+    var itemTitles: Array<String>
+    var itemTypes: Array<filterRuleType>
 }
 
 class BackupRulesSelectView: UIView {
 
     var dismissClosure: (() -> Void)?
-    var selectRuleClosure: ((ruleType) -> Void)?
+    var selectRuleClosure: (([Int]) -> Void)?
     
-    public let optionsTitles = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
-    private var selectedIndexPath: Int?
+    private var dataSource : [ContentItem] = []
+    
+//    public let optionsTitles = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
+    private var selectedIndexPath: [Int] = []
+    
+    
     lazy var tableView: UITableView = {
-        let tableView = UITableView(frame: CGRectZero, style: .plain)
+        let tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.register(BackupOptionCell.self, forCellReuseIdentifier: "BackupOptionCell")
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.isScrollEnabled = false
         tableView.separatorInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
         tableView.separatorStyle = .singleLine
         tableView.separatorColor = getLexarColor(type: .color_divider0)
@@ -57,9 +103,7 @@ class BackupRulesSelectView: UIView {
     
     private func createSubViews() {
         
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
-        selectedIndexPath = Int(type)
+        loadMMKVIndexes()
         
         self.layer.cornerRadius = 10
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -85,6 +129,33 @@ class BackupRulesSelectView: UIView {
         }
     }
     
+    private func loadMMKVIndexes() {
+        
+    }
+    
+    public func configDataSource(items : [ContentItem], acType: ActionSheetContentType) {
+        dataSource = items
+        
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+        let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+        
+        selectedIndexPath = []
+        if acType == .backupRules {
+            selectedIndexPath.append(Int(rule))
+        }
+        if acType == .filterTypes {
+            selectedIndexPath.append(Int(view) > 0 ? Int(view) : 10)
+            selectedIndexPath.append(Int(type) > 0 ? Int(type) : 20)
+        }
+        
+        tableView.snp.updateConstraints { make in
+            make.height.equalTo(items.count == 1 ? 160 : items.count * 180)
+        }
+        tableView.reloadData()
+    }
+    
     @objc func cancelActionSheet() {
         if let dismiss = dismissClosure {
             dismiss()
@@ -100,36 +171,58 @@ class BackupRulesSelectView: UIView {
 
 extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return dataSource.count
+    }
+    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return optionsTitles.count
+        let item = dataSource[section]
+        return item.itemTitles.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "BackupOptionCell", for: indexPath) as! BackupOptionCell
-        let isSelected = selectedIndexPath == indexPath.row
-        cell.configure(with: optionsTitles[indexPath.row], isSelected: isSelected)
+        let item = dataSource[indexPath.section]
+        let index = selectedIndexPath[indexPath.section]
+        let isSelected = index == item.itemTypes[indexPath.row].rawValue
+        
+        cell.configure(with: item.itemTitles[indexPath.row], isSelected: isSelected)
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        selectedIndexPath = indexPath.row
+        let item = dataSource[indexPath.section]
+        selectedIndexPath[indexPath.section] = Int(item.itemTypes[indexPath.row].rawValue)
         if let rule = selectRuleClosure {
-            let type = ruleTypeFromIndexPath(idxPath: indexPath)
-            rule(type)
+            rule(selectedIndexPath)
         }
         tableView.reloadData()
     }
     
-    func ruleTypeFromIndexPath(idxPath: IndexPath) -> ruleType {
-        switch idxPath.row {
-        case 0:
-            return .rule_photo_video
-        case 1:
-            return .rule_photo
-        case 2:
-            return .rule_video
-        default:
-            return .rule_photo_video
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let header = UIView()
+        let titleLabel = UILabel()
+        titleLabel.text = dataSource[section].sectionTitle
+        titleLabel.font = getLexarFont(type: .font_body_semibold2)
+        titleLabel.textColor = getLexarColor(type: .color_text0)
+        header.addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.top.bottom.equalTo(0)
         }
+        return header
     }
+    
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        if dataSource[section].sectionTitle.count <= 0 {
+            return CGFLOAT_MIN
+        }
+        return 20
+    }
+    
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        return CGFLOAT_MIN
+    }
+    
+    
 }

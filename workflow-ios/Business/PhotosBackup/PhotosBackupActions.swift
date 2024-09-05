@@ -16,9 +16,7 @@ class PhotosBackupActions: NSObject {
     var allSize: CGFloat = 0
     var allComplete: CGFloat = 0
     
-    
-
-    // 获取相册中新增加的照片
+    /// 获取相册中新增加的照片
     func fetchNewPhotos(from album: PHAssetCollection) -> [PHAsset] {
         let fetchOptions = PHFetchOptions()
         
@@ -78,7 +76,11 @@ class PhotosBackupActions: NSObject {
                         if bytesWritten < 0 {
                             print(message: "备份失败：\(outputStream.streamError?.localizedDescription ?? "未知错误")")
                         } else {
+                            if let createTime = asset.creationDate {
+                                self.updateFileCreationDate(fileURL: fileURL, newDate: createTime)
+                            }
                             print(message: "备份成功: \(fileURL.path)")
+                            
                         }
                     } completionHandler: { error in
                         print(message: "completionHandler: \(String(describing: error?.localizedDescription))")
@@ -88,5 +90,43 @@ class PhotosBackupActions: NSObject {
             }
         }
     }
+}
 
+extension PhotosBackupActions {
+    func getCreationDate(from fileURL: URL) -> Date {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
+        return attributes?[.creationDate] as? Date ?? Date()
+    }
+    /// fix create time
+    func updateFileCreationDate(fileURL: URL, newDate: Date) {
+        let fileManager = FileManager.default
+        
+        do {
+            // 获取文件的当前属性
+            var attributes = try fileManager.attributesOfItem(atPath: fileURL.path)
+            
+            // 修改创建时间
+            attributes[FileAttributeKey.creationDate] = newDate
+            
+            // 更新文件的属性
+            try fileManager.setAttributes(attributes, ofItemAtPath: fileURL.path)
+            print("File creation date updated to: \(newDate)")
+        } catch {
+            print("Failed to update file attributes: \(error)")
+        }
+    }
+    
+    func isMediaFile(_ fileURL: URL) -> Bool {
+        let fileExtension = fileURL.pathExtension.lowercased()
+        return ["jpg", "jpeg", "png", "mp4", "mov"].contains(fileExtension)
+    }
+    
+    func groupMediaByDate(_ mediaItems: [MediaItem]) -> [MediaSection] {
+        let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yyyy-MM-dd"
+            return formatter.string(from: item.creationDate)
+        }
+        return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
+    }
 }

@@ -114,8 +114,12 @@ class PhotosBackupViewController: LexarViewController {
         slideMenu.indicatorHeight = 2
         slideMenu.indicatorView.backgroundColor = getLexarColor(type: .color_primary_default)
         slideMenu.bodySuperView = connectView
-        slideMenu.bodyFrame = CGRect.init(x: 0, y: menu_height , width: kScreenWidth, height: kScreenHeight - (menu_startY + menu_height + titleView.frame.maxY))
+        slideMenu.bodyFrame = CGRect.init(x: 0, y: menu_height , width: kScreenWidth, height: kScreenHeight/* - (menu_startY + menu_height + titleView.frame.maxY)*/)
         connectView.addSubview(slideMenu)
+        slideMenu.tabScrollView.snp.makeConstraints { make in
+            make.top.equalTo(slideMenu.indicatorView.snp.bottom)
+            make.left.right.bottom.equalTo(0)
+        }
     }
     
     private func connectStatusChange(isStale: Bool) {

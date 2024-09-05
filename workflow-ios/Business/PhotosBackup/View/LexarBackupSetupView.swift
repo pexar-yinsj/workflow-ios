@@ -71,7 +71,7 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             let mmkv = LexarMMKVManager().MMKV_Module_Files()
             let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
             
-            cell.configContainView(type: .right_img, title: "Backup Rules", des: desFrom(type: ruleType(rawValue: type) ?? .rule_photo_video))
+            cell.configContainView(type: .right_img, title: "Backup Rules", des: desFrom(type: filterRuleType(rawValue: type) ?? .rule_photo_video))
         }
         
         return cell
@@ -85,7 +85,7 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         }
     }
     
-    func desFrom(type: ruleType) -> String {
+    func desFrom(type: filterRuleType) -> String {
         var desString = ""
         switch type {
             case .rule_photo:

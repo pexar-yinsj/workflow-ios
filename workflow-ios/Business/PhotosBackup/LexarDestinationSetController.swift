@@ -54,10 +54,17 @@ class LexarDestinationSetController: LexarViewController {
         setup.setRulesClosure = { [self] in
             let ruleSelect = LexarActionSheetViewController()
             ruleSelect.actionSheetType = .backupRules
-            ruleSelect.ruleSelectedClosure = { [self] type in
+            ruleSelect.ruleSelectedClosure = { [self] types in
                 let mmkv = LexarMMKVManager().MMKV_Module_Files()
-                mmkv.set(type.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
-                
+                if types.count > 0 {
+                    mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_rules)
+                }
+//                if types.count > 1 {
+//                    mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+//                }
+//                if types.count > 2 {
+//                    mmkv.set(Int32(types[2]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+//                }
                 setup.tableView.reloadData()
             }
             ruleSelect.modalPresentationStyle = .overFullScreen
@@ -79,8 +86,8 @@ class LexarDestinationSetController: LexarViewController {
                 if let album = fetchAlbum(with: item.localIdentifier) {
                     print("找到相册: \(album.localizedTitle ?? "未知相册")")
                     
-//                    let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
-//                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
+                    let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
+                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
                 } else {
                     print("未找到指定的相册")
                 }
