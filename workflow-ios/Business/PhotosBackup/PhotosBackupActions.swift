@@ -8,6 +8,48 @@
 import UIKit
 import Photos
 
+// 照片格式枚举
+enum PhotoFormat: String {
+    case heif = "heic"
+    case jpeg = "jpeg"
+    case jpg = "jpg"
+    case png = "png"
+    case raw = "raw"
+    case livePhotos = "livephotos" // 实际上 LivePhotos 会有多种文件，简化为单一处理
+}
+
+// 视频格式枚举
+enum VideoFormat: String {
+    case hevc = "hevc"
+    case h264 = "h264"
+    case mov = "mov"
+    case mp4 = "mp4"
+}
+
+// 媒体类型结构体
+struct MediaFormat {
+    let photoFormats: [PhotoFormat]
+    let videoFormats: [VideoFormat]
+    
+    /// 检查文件扩展名是否支持
+    func isFileSupported(fileName: String) -> Bool {
+        // 获取文件扩展名（不区分大小写）
+        let fileExtension = (fileName as NSString).pathExtension.lowercased()
+        
+        // 检查是否属于支持的照片格式
+        if photoFormats.contains(where: { $0.rawValue == fileExtension }) {
+            return true
+        }
+        
+        // 检查是否属于支持的视频格式
+        if videoFormats.contains(where: { $0.rawValue == fileExtension }) {
+            return true
+        }
+        
+        return false
+    }
+}
+
 class PhotosBackupActions: NSObject {
     
     var singleSize: CGFloat = 0
@@ -117,8 +159,11 @@ extension PhotosBackupActions {
     }
     
     func isMediaFile(_ fileURL: URL) -> Bool {
-        let fileExtension = fileURL.pathExtension.lowercased()
-        return ["jpg", "jpeg", "png", "mp4", "mov"].contains(fileExtension)
+        let supportedMediaFormats = MediaFormat(
+            photoFormats: [.heif, .jpeg, .jpg, .png, .raw, .livePhotos],
+            videoFormats: [.hevc, .h264, .mov, .mp4]
+        )
+        return supportedMediaFormats.isFileSupported(fileName: fileURL.lastPathComponent)
     }
     
     func groupMediaByDate(_ mediaItems: [MediaItem]) -> [MediaSection] {
