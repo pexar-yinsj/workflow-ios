@@ -17,14 +17,14 @@ class PhotosListViewController: LexarViewController {
     
     public var listType: PhotosListType = .drive
     
+    var currentViewType: filterRuleType = .filter_view_day
+    
     var desUrl: URL!
     var albums: [Album] = []
     
     var mediaItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
     
-    private var itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
-
     let topView = UIView()
     var storageView = StorageSummaryReusableView()
     var phoneView = filterView()
@@ -56,14 +56,14 @@ class PhotosListViewController: LexarViewController {
                     desUrl.stopAccessingSecurityScopedResource()
                 }
                 loadMediaFromDisk(url: desUrl)
-                mediaSections = PhotosBackupActions().groupMediaByDate(mediaItems)
+                mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
                 collectionView.reloadData()
             }
         }
         
         if listType == .phone {
             loadMediaFromPhone()
-            mediaSections = PhotosBackupActions().groupMediaByDate(mediaItems)
+            mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
             collectionView.reloadData()
         }
     }
@@ -91,6 +91,9 @@ class PhotosListViewController: LexarViewController {
                     let mmkv = LexarMMKVManager().MMKV_Module_Files()
                     if types.count > 0 {
                         mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+                        viewTypeChanged(viewType: Int32(types[0]))
+                        mediaSections = []
+                        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
                     }
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
@@ -126,6 +129,10 @@ class PhotosListViewController: LexarViewController {
                     let mmkv = LexarMMKVManager().MMKV_Module_Files()
                     if types.count > 0 {
                         mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+                        
+                        viewTypeChanged(viewType: Int32(types[0]))
+                        mediaSections = []
+                        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
                     }
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
@@ -150,11 +157,11 @@ class PhotosListViewController: LexarViewController {
         let layout = UICollectionViewFlowLayout()
         layout.sectionHeadersPinToVisibleBounds = true
         layout.scrollDirection = .vertical
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 20
+        layout.minimumInteritemSpacing = 2
+        layout.minimumLineSpacing = 2
         layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
-        layout.itemSize = CGSizeMake(itemSize, itemSize)
-        layout.sectionInset = UIEdgeInsets(top: 16, left: 24, bottom: 10, right: 24)
+//        layout.itemSize = CGSizeMake(itemSize, itemSize)
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
         
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = getLexarColor(type: .color_background0)
@@ -176,6 +183,45 @@ class PhotosListViewController: LexarViewController {
 
 }
 
+extension PhotosListViewController: UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+            return changeSize()
+        }
+    
+    func changeSize() -> CGSize {
+        switch currentViewType {
+        case .filter_view_day:
+            let dayWidth = floor((kScreenWidth - 2 * 2 - (24 + 24) ) / 3)
+            return CGSize(width: dayWidth, height: dayWidth)
+        case .filter_view_month:
+            let monthWidth = floor((kScreenWidth - 2 * 3 - (24 + 24) ) / 4)
+            return CGSize(width: monthWidth, height: monthWidth)
+        case .filter_view_year:
+            let yearWidth = floor((kScreenWidth - 2 * 8 - (24 + 24) ) / 9)
+            return CGSize(width: yearWidth, height: yearWidth)
+        default:
+            let dayWidth = floor((kScreenWidth - 2 * 2 - (24 + 24) ) / 3)
+            return CGSize(width: dayWidth, height: dayWidth)
+        }
+    }
+        
+    // 切换视图类型
+    func viewTypeChanged(viewType: Int32) {
+        switch viewType {
+        case 10:
+            currentViewType = .filter_view_day
+        case 11:
+            currentViewType = .filter_view_month
+        case 12:
+            currentViewType = .filter_view_year
+        default:
+            break
+        }
+        
+        collectionView.reloadData()
+    }
+}
+
 extension PhotosListViewController: UICollectionViewDataSource {
     func numberOfSections(in collectionView: UICollectionView) -> Int {
         return mediaSections.count
@@ -191,24 +237,20 @@ extension PhotosListViewController: UICollectionViewDataSource {
         
         if listType == .drive {
             if desUrl.startAccessingSecurityScopedResource() {
-                do {
-                    if let url = mediaItem.imgUrl {
-                        let imageData = try Data(contentsOf: url)
-                        runOnMainThread {
-                            if let img = UIImage(data: imageData) {
-                                cell.imageView.image = img
-                            }
-                        }
+                if let url = mediaItem.imgUrl {
+//                        let imageData = try Data(contentsOf: url)
+                    let img = createThumbnail(from: url, targetSize: changeSize())
+                    
+                    runOnMainThread {
+                        cell.imageView.image = img
                     }
-                } catch {
-                    print(message: "cell \(error.localizedDescription)")
                 }
             }
         }
         
         if listType == .phone {
             if let asset = mediaItem.asset {
-                getImage(from: asset, targetSize: CGSize(width: itemSize, height: itemSize)) { img in
+                createThumbnail(for: asset, targetSize: changeSize()) { img in
                     runOnMainThread {
                         cell.imageView.image = img
                     }
@@ -316,9 +358,13 @@ class MediaCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         self.backgroundColor = getLexarColor(type: .color_background0)
-        imageView = UIImageView(frame: contentView.bounds)
-        contentView.addSubview(imageView)
+        imageView = UIImageView()
         imageView.layer.cornerRadius = 8
+        contentView.addSubview(imageView)
+        imageView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
         
         selectionIndicator = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
         selectionIndicator.backgroundColor = .blue

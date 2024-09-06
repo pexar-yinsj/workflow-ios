@@ -7,6 +7,7 @@
 
 import UIKit
 import Photos
+import ImageIO
 
 // 照片格式枚举
 enum PhotoFormat: String {
@@ -166,12 +167,70 @@ extension PhotosBackupActions {
         return supportedMediaFormats.isFileSupported(fileName: fileURL.lastPathComponent)
     }
     
-    func groupMediaByDate(_ mediaItems: [MediaItem]) -> [MediaSection] {
+    func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
         let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyy-MM-dd"
             return formatter.string(from: item.creationDate)
         }
         return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
+    }
+    
+    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: filterRuleType) -> [MediaSection] {
+        var format = "yyyy-MM-dd"
+        switch viewType {
+        case .filter_view_day:
+            format = "yyyy-MM-dd"
+            break
+        case .filter_view_month:
+            format = "yyyy-MM"
+            break
+        case .filter_view_year:
+            format = "yyyy"
+            break
+        default:
+            format = "yyyy-MM-dd"
+        }
+        
+        var groupedItems = [String: [MediaItem]]()
+        
+        // 将每个 MediaItem 按年月分组
+        for item in mediaItems {
+            let formatter = DateFormatter()
+            formatter.dateFormat = format
+            let yearMonth = formatter.string(from: item.creationDate)
+            if groupedItems[yearMonth] != nil {
+                groupedItems[yearMonth]?.append(item)
+            } else {
+                groupedItems[yearMonth] = [item]
+            }
+        }
+        
+        let sections: [MediaSection] = groupedItems.map { (key, value) in
+            let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
+            return MediaSection(title: key, items: sortedItems)
+        }
+        return sections.sorted { $0.title > $1.title }
+    }
+}
+
+internal func createThumbnail(from imageURL: URL, targetSize: CGSize) -> UIImage? {
+    let options: [NSString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceThumbnailMaxPixelSize: max(targetSize.width, targetSize.height),
+        kCGImageSourceCreateThumbnailWithTransform: true
+    ]
+    
+    guard let imageSource = CGImageSourceCreateWithURL(imageURL as CFURL, nil),
+          let cgImage = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, options as CFDictionary) else {
+        return nil
+    }
+    
+    return UIImage(cgImage: cgImage)
+}
+
+internal func createThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+    PHCachingImageManager().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: nil) { image, _ in
+        completion(image)
     }
 }
