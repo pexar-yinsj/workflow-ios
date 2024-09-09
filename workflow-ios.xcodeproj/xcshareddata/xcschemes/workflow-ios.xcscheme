@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "12DC8DB02C0D97D600330F35"
-               BuildableName = "workflow-ios.app"
-               BlueprintName = "workflow-ios"
+               BuildableName = "Lexar.app"
+               BlueprintName = "Lexar"
                ReferencedContainer = "container:workflow-ios.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -45,8 +45,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "12DC8DB02C0D97D600330F35"
-            BuildableName = "workflow-ios.app"
-            BlueprintName = "workflow-ios"
+            BuildableName = "Lexar.app"
+            BlueprintName = "Lexar"
             ReferencedContainer = "container:workflow-ios.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -69,8 +69,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "12DC8DB02C0D97D600330F35"
-            BuildableName = "workflow-ios.app"
-            BlueprintName = "workflow-ios"
+            BuildableName = "Lexar.app"
+            BlueprintName = "Lexar"
             ReferencedContainer = "container:workflow-ios.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
