@@ -1,7 +1,7 @@
  source 'https://github.com/CocoaPods/Specs.git'
 #source ‘https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
 platform:ios,'17.0'
-target 'workflow-ios' do
+target 'Lexar' do
   inhibit_all_warnings!
   
   pod 'IQKeyboardManager', '6.5.19'
