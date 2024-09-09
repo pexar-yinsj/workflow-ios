@@ -38,21 +38,6 @@ class LexarHomeViewController: LexarViewController {
             make.top.equalTo(titleView.snp.bottom)
         }
         
-        let ph_button = LexarSupperView()
-        ph_button.Lexar_shadow0()
-        ph_button.titleString = "Photos Backup"
-        ph_button.desString = "Securely back up all phone photos and videos to the external disk"
-        ph_button.imgName = "quick_offload"
-        view.addSubview(ph_button)
-        ph_button.clickClosure = { [self] in
-            photosBackupAction()
-        }
-        ph_button.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-135)
-        }
-        
         let qk_button = LexarSupperView()
         qk_button.Lexar_shadow0()
         qk_button.titleString = NSLocalizedString("app_filemanager_quick_offload", comment: "")
@@ -65,8 +50,7 @@ class LexarHomeViewController: LexarViewController {
         qk_button.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-//            make.bottom.equalTo(-135)
-            make.bottom.equalTo(ph_button.snp.top).offset(-24)
+            make.bottom.equalTo(-135)
         }
     }
     
