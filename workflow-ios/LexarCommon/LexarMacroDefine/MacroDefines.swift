@@ -192,35 +192,35 @@ public func formatFileSize(bytes: String) -> String {
     }
     return result
 }
-
-public func formatSecondsToString(seconds: Int64) -> String {
+/// 是否使用单位
+public func formatSecondsToString(seconds: Int64, useUnit: Bool) -> String {
     if seconds < 60 {
         // 小于60秒，直接显示秒
-        return "\(seconds) sec"
+        return useUnit ? "\(seconds) sec" : "0:\(seconds)"
     } else if seconds < 3600 {
         // 小于1小时，显示分钟和秒
         let minutes = seconds / 60
         let remainingSeconds = seconds % 60
         if remainingSeconds == 0 {
-            return "\(minutes) min"
+            return useUnit ? "\(minutes) min" : "\(minutes):00"
         } else {
-            return "\(minutes) min \(remainingSeconds) sec"
+            return useUnit ? "\(minutes) min \(remainingSeconds) sec" : "\(minutes):\(remainingSeconds)"
         }
     } else {
         // 大于等于1小时，显示小时和分钟或秒
         let hours = seconds / 3600
         let remainingSeconds = seconds % 3600
         if remainingSeconds == 0 {
-            return "\(hours) h"
+            return useUnit ? "\(hours) h" : "\(hours):00:00"
         } else if remainingSeconds < 60 {
-            return "\(hours) h \(remainingSeconds) sec"
+            return useUnit ? "\(hours) h \(remainingSeconds) sec" : "\(hours):00:\(remainingSeconds)"
         } else {
             let minutes = remainingSeconds / 60
             let remainingSecondsInHour = remainingSeconds % 60
             if remainingSecondsInHour == 0 {
-                return "\(hours) h \(minutes) min"
+                return useUnit ? "\(hours) h \(minutes) min" : "\(hours):\(minutes):00"
             } else {
-                return "\(hours) h \(minutes) min \(remainingSecondsInHour) sec"
+                return useUnit ? "\(hours) h \(minutes) min \(remainingSecondsInHour) sec" : "\(hours):\(minutes):\(remainingSecondsInHour)"
             }
         }
     }

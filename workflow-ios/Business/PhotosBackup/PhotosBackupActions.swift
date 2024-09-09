@@ -8,15 +8,18 @@
 import UIKit
 import Photos
 import ImageIO
+import UniformTypeIdentifiers
 
 // 照片格式枚举
 enum PhotoFormat: String {
-    case heif = "heic"
+    case heif = "heif"
+    case heic = "heic"
     case jpeg = "jpeg"
     case jpg = "jpg"
     case png = "png"
-    case raw = "raw"
-    case livePhotos = "livephotos" // 实际上 LivePhotos 会有多种文件，简化为单一处理
+    case raw = "rawImage"
+    case gif = "gif"
+    case livePhotos = "livephoto" // 实际上 LivePhotos 会有多种文件，简化为单一处理
 }
 
 // 视频格式枚举
@@ -27,27 +30,132 @@ enum VideoFormat: String {
     case mp4 = "mp4"
 }
 
-// 媒体类型结构体
-struct MediaFormat {
-    let photoFormats: [PhotoFormat]
-    let videoFormats: [VideoFormat]
+enum MediaItemType {
+    case type_image
+    case type_livephoto
+    case type_video
+    case type_unknow
+}
+
+let photoFormats = [PhotoFormat.heif, 
+                    PhotoFormat.jpeg,
+                    PhotoFormat.jpg,
+                    PhotoFormat.png,
+                    PhotoFormat.raw,
+                    PhotoFormat.livePhotos]
+let videoFormats = [VideoFormat.hevc,
+                    VideoFormat.h264,
+                    VideoFormat.mov,
+                    VideoFormat.mp4]
+
+func isFileSupported(fileName: String) -> Bool {
+    // 获取文件扩展名（不区分大小写）
+    let fileExtension = (fileName as NSString).pathExtension.lowercased()
     
-    /// 检查文件扩展名是否支持
-    func isFileSupported(fileName: String) -> Bool {
-        // 获取文件扩展名（不区分大小写）
-        let fileExtension = (fileName as NSString).pathExtension.lowercased()
-        
-        // 检查是否属于支持的照片格式
-        if photoFormats.contains(where: { $0.rawValue == fileExtension }) {
-            return true
+    // 检查是否属于支持的照片格式
+    if photoFormats.contains(where: { $0.rawValue == fileExtension }) {
+        return true
+    }
+    
+    // 检查是否属于支持的视频格式
+    if videoFormats.contains(where: { $0.rawValue == fileExtension }) {
+        return true
+    }
+    
+    return false
+}
+
+/// 检查文件扩展名是否支持
+func checkUrlType(url: URL, completion: @escaping (MediaItemType) -> Void) {
+    // 获取文件扩展名（不区分大小写）
+    let fileName = url.lastPathComponent
+    let fileExtension = (fileName as NSString).pathExtension.lowercased()
+    
+    // 检查是否属于支持的照片格式
+    if photoFormats.contains(where: { $0.rawValue == fileExtension }) {
+        if fileExtension.contains("gif") {
+            completion(.type_image)
         }
-        
-        // 检查是否属于支持的视频格式
-        if videoFormats.contains(where: { $0.rawValue == fileExtension }) {
-            return true
+        checkIfLivePhoto(for: url) { result in
+            if result {
+                completion(.type_livephoto)
+            } else {
+                completion(.type_image)
+            }
         }
+    }
+    
+    // 检查是否属于支持的视频格式
+    if videoFormats.contains(where: { $0.rawValue == fileExtension }) {
+        return completion(.type_video)
+    }
+    
+    return completion(.type_unknow)
+}
+
+func checkIfLivePhoto(for url: URL, completion: @escaping (Bool) -> Void) {
+    let fileManager = FileManager.default
+    do {
+        let files = try fileManager.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+        // 过滤出 .heic 和 .mov 文件
+        let heicFiles = files.filter { $0.pathExtension.lowercased() == "heic" }
+        let movFiles = files.filter { $0.pathExtension.lowercased() == "mov" }
+        // 检查是否有同名的 .heic 和 .mov 文件
+        for heicFile in heicFiles {
+            let baseName = heicFile.deletingPathExtension().lastPathComponent
+            let correspondingMovFile = movFiles.first { $0.deletingPathExtension().lastPathComponent == baseName }
+            // 如果找到对应的 .mov 文件，认为是 Live Photo
+            if correspondingMovFile != nil {
+                completion(true)
+            }
+        }
+    } catch {
+        print("Error reading directory contents: \(error)")
+        completion(false)
+    }
+    
+    completion(false)
+}
+
+internal func checkAssetType(asset: PHAsset) -> MediaItemType {
+    let resources = PHAssetResource.assetResources(for: asset)
         
-        return false
+    for resource in resources {
+        let uti = resource.uniformTypeIdentifier
+        
+        print(message: "UTType : \(uti.lowercased())")
+    }
+    switch asset.mediaType {
+    case .image:
+        if asset.mediaSubtypes.contains(.photoLive) {
+            return .type_livephoto
+        } else {
+            return .type_image
+        }
+    case .video:
+        return .type_video
+//    case .audio:
+//        print("This asset is an audio")
+    default:
+        return .type_unknow
+    }
+}
+
+private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
+    let options = PHImageRequestOptions()
+    options.isSynchronous = true
+    
+    PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { (imageData, dataUTI, orientation, info) in
+        if let uti = dataUTI {
+            // 使用 UTType 检查是否为 GIF
+            if let type = UTType(uti) {
+                completion(type == UTType.gif)
+            } else {
+                completion(false)
+            }
+        } else {
+            completion(false)
+        }
     }
 }
 
@@ -160,11 +268,7 @@ extension PhotosBackupActions {
     }
     
     func isMediaFile(_ fileURL: URL) -> Bool {
-        let supportedMediaFormats = MediaFormat(
-            photoFormats: [.heif, .jpeg, .jpg, .png, .raw, .livePhotos],
-            videoFormats: [.hevc, .h264, .mov, .mp4]
-        )
-        return supportedMediaFormats.isFileSupported(fileName: fileURL.lastPathComponent)
+        return isFileSupported(fileName: fileURL.lastPathComponent)
     }
     
     func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
@@ -213,7 +317,7 @@ extension PhotosBackupActions {
         return sections.sorted { $0.title > $1.title }
     }
 }
-
+/// imageUrl  Thumbnail image
 internal func createThumbnail(from imageURL: URL, targetSize: CGSize) -> UIImage? {
     let options: [NSString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -228,9 +332,59 @@ internal func createThumbnail(from imageURL: URL, targetSize: CGSize) -> UIImage
     
     return UIImage(cgImage: cgImage)
 }
-
+/// asset Thumbnail image
 internal func createThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
     PHCachingImageManager().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: nil) { image, _ in
         completion(image)
+    }
+}
+
+/// asset / url 视频 第一帧缩略图
+internal func getFirstFrame(from assetOrURL: Any, completion: @escaping (UIImage?) -> Void) {
+    if let asset = assetOrURL as? PHAsset {
+        // 从 PHAsset 获取视频第一帧
+        guard asset.mediaType == .video else {
+            completion(nil)
+            return
+        }
+        let options = PHVideoRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        
+        PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, audioMix, info in
+            guard let avAsset = avAsset else {
+                completion(nil)
+                return
+            }
+            
+            generateThumbnail(from: avAsset, completion: completion)
+        }
+    } else if let url = assetOrURL as? URL {
+        // 从 URL 获取视频第一帧
+        let asset = AVAsset(url: url)
+        generateThumbnail(from: asset, completion: completion)
+    } else {
+        completion(nil)
+    }
+}
+
+private func generateThumbnail(from asset: AVAsset, completion: @escaping (UIImage?) -> Void) {
+    let assetImageGenerator = AVAssetImageGenerator(asset: asset)
+    assetImageGenerator.appliesPreferredTrackTransform = true
+    
+    let time = CMTimeMake(value: 1, timescale: 60)
+    
+    DispatchQueue.global().async {
+        do {
+            let cgImage = try assetImageGenerator.copyCGImage(at: time, actualTime: nil)
+            let thumbnail = UIImage(cgImage: cgImage)
+            runOnMainThread {
+                completion(thumbnail)
+            }
+        } catch {
+            print("Error generating thumbnail: \(error)")
+            runOnMainThread {
+                completion(nil)
+            }
+        }
     }
 }

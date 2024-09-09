@@ -21,6 +21,9 @@ class PhotosBackupViewController: LexarViewController {
     
     let statusView = PhotosBackupStatusView()
     
+    let bottomContainerView = UIView()
+    var slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: 34), titles:[], childControllers:[])
+    
     
     private let itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
     
@@ -70,20 +73,19 @@ class PhotosBackupViewController: LexarViewController {
         
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { status in
-            if status == .noNewItems {
-                UIView.animate(withDuration: 2, delay: 2) {
-                    self.statusView.removeFromSuperview()
-                    statusContainerView.snp.updateConstraints { make in
-                        make.top.equalTo(0)
-                    }
-                }
-            }
+            print(message: "statusView did clicked")
         }
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
         
         statusView.configure(with: .newItemsChecking)
+        
+        connectView.addSubview(bottomContainerView)
+        bottomContainerView.snp.makeConstraints { make in
+            make.left.right.bottom.equalToSuperview()
+            make.top.equalTo(statusContainerView.snp.bottom)
+        }
         
         let titles = ["Backup Drive","Phone"]
         var arr:Array<PhotosListViewController> = []
@@ -102,8 +104,7 @@ class PhotosBackupViewController: LexarViewController {
         vc2.albums = albums
         
         let menu_height = 34.0
-        let menu_startY = statusContainerView.frame.height > 0 ? statusContainerView.frame.maxY : 100
-        let slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: menu_height), titles:titles, childControllers:arr)
+        slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: menu_height), titles:titles, childControllers:arr)
         slideMenu.backgroundColor = getLexarColor(type: .color_background0)
         slideMenu.titleStyle = .normal
         slideMenu.indicatorStyle = .followText
@@ -113,13 +114,14 @@ class PhotosBackupViewController: LexarViewController {
         slideMenu.bottomPadding = 4
         slideMenu.indicatorHeight = 2
         slideMenu.indicatorView.backgroundColor = getLexarColor(type: .color_primary_default)
-        slideMenu.bodySuperView = connectView
-        slideMenu.bodyFrame = CGRect.init(x: 0, y: menu_height , width: kScreenWidth, height: kScreenHeight/* - (menu_startY + menu_height + titleView.frame.maxY)*/)
-        connectView.addSubview(slideMenu)
-        slideMenu.tabScrollView.snp.makeConstraints { make in
-            make.top.equalTo(slideMenu.indicatorView.snp.bottom)
-            make.left.right.bottom.equalTo(0)
-        }
+        slideMenu.bodySuperView = bottomContainerView
+//        slideMenu.bodyFrame = CGRect.init(x: 0, y: menu_height , width: kScreenWidth, height: kScreenHeight - menu_height)
+        bottomContainerView.addSubview(slideMenu)
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        slideMenu.bodyFrame = CGRect.init(x: 0, y: 34 , width: kScreenWidth, height: bottomContainerView.height)
     }
     
     private func connectStatusChange(isStale: Bool) {

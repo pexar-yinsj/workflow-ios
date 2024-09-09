@@ -2,6 +2,7 @@ PODS:
   - AttributedString (3.4.1):
     - AttributedString/Privacy (= 3.4.1)
   - AttributedString/Privacy (3.4.1)
+  - FLAnimatedImage (1.0.17)
   - IQKeyboardManager (6.5.19)
   - MMKV (1.3.5):
     - MMKVCore (~> 1.3.5)
@@ -11,6 +12,7 @@ PODS:
 
 DEPENDENCIES:
   - AttributedString (= 3.4.1)
+  - FLAnimatedImage (= 1.0.17)
   - IQKeyboardManager (= 6.5.19)
   - MMKV (= 1.3.5)
   - ProgressHUD (= 14.1.1)
@@ -19,6 +21,7 @@ DEPENDENCIES:
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
     - AttributedString
+    - FLAnimatedImage
     - IQKeyboardManager
     - MMKV
     - MMKVCore
@@ -27,12 +30,13 @@ SPEC REPOS:
 
 SPEC CHECKSUMS:
   AttributedString: 7fa84b52e32feaeab9a484e8a1dc2840d6f0a6cf
+  FLAnimatedImage: bbf914596368867157cc71b38a8ec834b3eeb32b
   IQKeyboardManager: c8665b3396bd0b79402b4c573eac345a31c7d485
   MMKV: 506311d0494023c2f7e0b62cc1f31b7370fa3cfb
   MMKVCore: 9e2e5fd529b64a9fe15f1a7afb3d73b2e27b4db9
   ProgressHUD: abb9136ae23c85204236828562cb9a8ec98efb44
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
 
-PODFILE CHECKSUM: 70f15424eaca1006b3b2478801cc62a7dad4cd8b
+PODFILE CHECKSUM: d6045a90047d0fe7795e405dceb1fa871e275474
 
 COCOAPODS: 1.15.2

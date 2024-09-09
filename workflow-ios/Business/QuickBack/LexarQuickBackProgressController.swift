@@ -318,7 +318,7 @@ class LexarQuickBackProgressController: LexarViewController {
             if time_counter <= 1 {
                 time_counter = 1
             }
-            tfModel.duration = formatSecondsToString(seconds: Int64(time_counter))
+            tfModel.duration = formatSecondsToString(seconds: Int64(time_counter), useUnit: true)
             
             tfModel.finish_error_reason = error
             
@@ -411,7 +411,7 @@ extension LexarQuickBackProgressController {
             speed = Int(complete) / Int(counter)
             let leftsize = totalFileSize - complete
             let leftTime = leftsize / Int64(speed)
-            return formatSecondsToString(seconds: leftTime) + " (" + formatFileSize(bytes: String(Int64(speed))) + "/s)"
+            return formatSecondsToString(seconds: leftTime, useUnit: true) + " (" + formatFileSize(bytes: String(Int64(speed))) + "/s)"
         }
         return ""
     }

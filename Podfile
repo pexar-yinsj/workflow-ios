@@ -11,5 +11,7 @@ target 'workflow-ios' do
   
   pod 'ProgressHUD', '14.1.1'
   
+  pod 'FLAnimatedImage', '1.0.17'
+  
 end
 

@@ -19,7 +19,7 @@ class PhotosListViewController: LexarViewController {
     
     var currentViewType: filterRuleType = .filter_view_day
     
-    var desUrl: URL!
+    var desUrl: URL = URL(string: "-")!
     var albums: [Album] = []
     
     var mediaItems: [MediaItem] = []
@@ -234,31 +234,8 @@ extension PhotosListViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "MediaCell", for: indexPath) as! MediaCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        cell.configure(listType: listType, mediaItem: mediaItem, targetSize: changeSize(), desUrl: desUrl)
         
-        if listType == .drive {
-            if desUrl.startAccessingSecurityScopedResource() {
-                if let url = mediaItem.imgUrl {
-//                        let imageData = try Data(contentsOf: url)
-                    let img = createThumbnail(from: url, targetSize: changeSize())
-                    
-                    runOnMainThread {
-                        cell.imageView.image = img
-                    }
-                }
-            }
-        }
-        
-        if listType == .phone {
-            if let asset = mediaItem.asset {
-                createThumbnail(for: asset, targetSize: changeSize()) { img in
-                    runOnMainThread {
-                        cell.imageView.image = img
-                    }
-                }
-            }
-        }
-        
-        cell.selectionIndicator.isHidden = !mediaItem.isSelected
         return cell
     }
     
@@ -351,32 +328,32 @@ extension PhotosListViewController : UIScrollViewDelegate {
     }
 }
 
-class MediaCell: UICollectionViewCell {
-    var imageView: UIImageView!
-    var selectionIndicator: UIView!
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        self.backgroundColor = getLexarColor(type: .color_background0)
-        imageView = UIImageView()
-        imageView.layer.cornerRadius = 8
-        contentView.addSubview(imageView)
-        imageView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-        
-        
-        selectionIndicator = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
-        selectionIndicator.backgroundColor = .blue
-        selectionIndicator.isHidden = true
-        contentView.addSubview(selectionIndicator)
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-}
+//class MediaCell: UICollectionViewCell {
+//    var imageView: UIImageView!
+//    var selectionIndicator: UIView!
+//    
+//    override init(frame: CGRect) {
+//        super.init(frame: frame)
+//        self.backgroundColor = getLexarColor(type: .color_background0)
+//        imageView = UIImageView()
+//        imageView.layer.cornerRadius = 8
+//        contentView.addSubview(imageView)
+//        imageView.snp.makeConstraints { make in
+//            make.edges.equalToSuperview()
+//        }
+//        
+//        
+//        selectionIndicator = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
+//        selectionIndicator.backgroundColor = .blue
+//        selectionIndicator.isHidden = true
+//        contentView.addSubview(selectionIndicator)
+//    }
+//    
+//    required init?(coder: NSCoder) {
+//        fatalError("init(coder:) has not been implemented")
+//    }
+//    
+//}
 
 class MediaHeaderView: UICollectionReusableView {
     var titleLabel = UILabel()
