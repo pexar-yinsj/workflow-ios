@@ -14,6 +14,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        
+        // 启动App，beginning
+        logAppStart()
+        
         return true
     }
 
@@ -31,6 +35,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
 
+    // 启动日志打印方法，待完善
+    func logAppStart() {
+        #if DEBUG
+                print("[Lexar-WorkFlow] App started in Debug mode")
+        #elseif TESTFLIGHT
+                print("[Lexar-WorkFlow] App started in TestFlight mode")
+        #elseif RELEASE
+                print("[Lexar-WorkFlow] App started in Release mode")
+        #else
+                print("[Lexar-WorkFlow] App started in unknown mode")
+        #endif
+    }
+    
 
 }
 
