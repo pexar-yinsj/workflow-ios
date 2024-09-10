@@ -279,7 +279,7 @@ extension LexarNetworkAccessibility{
             NotificationCenter.default.post(name: .LexarNetworkStateChangedNotification, object: nil)
         }
     }
-    
+        
     /// 延时调用
     private func Delay(_ time: TimeInterval, queue: DispatchQueue = .main, closure: @escaping () -> Void) {
         queue.asyncAfter(deadline: .now() + time) { closure() }
@@ -321,14 +321,27 @@ extension LexarNetworkAccessibility{
 extension LexarNetworkAccessibility{
     // 展示弹框
     func showAlert(){
+//        var mainWindow: UIWindow? {
+//            if #available(iOS 13.0, *) {
+//                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+//                   let delegate = windowScene.delegate as? SceneDelegate,
+//                   let _ = delegate.window {
+//                    return delegate.window
+//                }
+//                return nil
+//            } else {
+//                return UIApplication.shared.keyWindow
+//            }
+//        }
+//                
 //        if customAlertController.view.superview == nil{
-//            UIApplication.shared.keyWindow?.addSubview(customAlertController.view)
 //            customAlertController.view.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.size.width, height: UIScreen.main.bounds.size.height)
+//            mainWindow?.addSubview(customAlertController.view)
 //        }
     }
     // 隐藏弹框
     func hiddenAlert(){
-//        customAlertController.view.removeFromSuperview()
+       // customAlertController.view.removeFromSuperview()
     }
 }
 

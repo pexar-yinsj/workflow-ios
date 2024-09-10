@@ -31,6 +31,9 @@ class LexarQuickBackController: LexarViewController {
     
     private var source_setted = false
     private var destination_setted = false
+    
+    private var source_cell_isloading = false
+    private var destination_cell_isloading = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -114,11 +117,20 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         cell.selectionStyle = .none
         cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
         
+        // 刷新table view , 展示loading动画或停止
+        let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
+        isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
+        
         cell.onOpenFilesClosure = { [self] in
             isSRC_URL = indexPath.section == 0
             let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
             documentPicker.delegate = self
-            self.present(documentPicker, animated: true, completion: nil)
+            // 设置loading 状态
+            isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
+            // 弹出Picker之后，再刷启动loading动画
+            self.present(documentPicker, animated: true) { [weak self] in
+                self?.tableView.reloadData()
+            }
         }
             
         cell.onClearFilesClosure = { [self] in
@@ -130,6 +142,9 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             } else {
                 changeBackupButtonStatus(source: source_setted, des: false)
             }
+        
+            // 设置loading 状态
+            isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
         }
         
         cell.contentView.Lexar_shadow0()
@@ -184,11 +199,20 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 
 extension LexarQuickBackController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        
+        print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
         guard let url = urls.first else { return }
-        ProgressHUD.animate()
         fixItemsSize(url: url)
+        // 设置loading 状态
+        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
         tableView.reloadData()
-        ProgressHUD.dismiss()
+    }
+    
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
+        // 设置loading 状态
+        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+        tableView.reloadData()
     }
     
     func fixItemsSize(url: URL) {
