@@ -118,13 +118,6 @@ func checkIfLivePhoto(for url: URL, completion: @escaping (Bool) -> Void) {
 }
 
 internal func checkAssetType(asset: PHAsset) -> MediaItemType {
-    let resources = PHAssetResource.assetResources(for: asset)
-        
-    for resource in resources {
-        let uti = resource.uniformTypeIdentifier
-        
-        print(message: "UTType : \(uti.lowercased())")
-    }
     switch asset.mediaType {
     case .image:
         if asset.mediaSubtypes.contains(.photoLive) {
@@ -143,7 +136,7 @@ internal func checkAssetType(asset: PHAsset) -> MediaItemType {
 
 private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
     let options = PHImageRequestOptions()
-    options.isSynchronous = true
+    options.isSynchronous = false
     
     PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { (imageData, dataUTI, orientation, info) in
         if let uti = dataUTI {
@@ -317,74 +310,169 @@ extension PhotosBackupActions {
         return sections.sorted { $0.title > $1.title }
     }
 }
-/// imageUrl  Thumbnail image
-internal func createThumbnail(from imageURL: URL, targetSize: CGSize) -> UIImage? {
-    let options: [NSString: Any] = [
-        kCGImageSourceCreateThumbnailFromImageAlways: true,
-        kCGImageSourceThumbnailMaxPixelSize: max(targetSize.width, targetSize.height),
-        kCGImageSourceCreateThumbnailWithTransform: true
-    ]
-    
-    guard let imageSource = CGImageSourceCreateWithURL(imageURL as CFURL, nil),
-          let cgImage = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, options as CFDictionary) else {
-        return nil
-    }
-    
-    return UIImage(cgImage: cgImage)
-}
-/// asset Thumbnail image
-internal func createThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-    PHCachingImageManager().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: nil) { image, _ in
-        completion(image)
-    }
-}
 
-/// asset / url 视频 第一帧缩略图
-internal func getFirstFrame(from assetOrURL: Any, completion: @escaping (UIImage?) -> Void) {
-    if let asset = assetOrURL as? PHAsset {
-        // 从 PHAsset 获取视频第一帧
-        guard asset.mediaType == .video else {
-            completion(nil)
+class fetchAssetThumbnailCachingManager {
+    // 使用 NSCache 缓存生成的缩略图
+    private let thumbnailCache = NSCache<NSString, UIImage>()
+    
+    // 控制并发图片请求的队列
+    private let thumbnailRequestQueue = DispatchQueue(label: "com.lexar.thumbnailQueue", attributes: .concurrent)
+    private let maxConcurrentThumbnailRequests = 5
+    private var currentThumbnailRequests = 0
+    
+    // 获取 asset 的缩略图并缓存
+    func fetchThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let cacheKey = NSString(string: asset.localIdentifier)
+        
+        // 先从缓存中查找是否已经有缩略图
+        if let cachedThumbnail = thumbnailCache.object(forKey: cacheKey) {
+            completion(cachedThumbnail)
             return
         }
-        let options = PHVideoRequestOptions()
-        options.deliveryMode = .highQualityFormat
         
-        PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, audioMix, info in
-            guard let avAsset = avAsset else {
+        // 如果缓存中没有，就使用 PHImageManager 异步请求
+        let options = PHImageRequestOptions()
+        options.isSynchronous = false    // 异步请求
+        options.deliveryMode = .fastFormat    // 快速加载适合缩略图的低质量图像
+        options.isNetworkAccessAllowed = true    // 允许从 iCloud 加载图片
+        
+        PHImageManager.default().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { [self] image, info in
+            guard let image = image else {
                 completion(nil)
                 return
             }
             
-            generateThumbnail(from: avAsset, completion: completion)
+            // 缓存缩略图
+            self.thumbnailCache.setObject(image, forKey: cacheKey)
+            
+            // 返回缩略图
+            DispatchQueue.main.async {
+                completion(image)
+            }
         }
-    } else if let url = assetOrURL as? URL {
-        // 从 URL 获取视频第一帧
-        let asset = AVAsset(url: url)
-        generateThumbnail(from: asset, completion: completion)
-    } else {
-        completion(nil)
     }
-}
-
-private func generateThumbnail(from asset: AVAsset, completion: @escaping (UIImage?) -> Void) {
-    let assetImageGenerator = AVAssetImageGenerator(asset: asset)
-    assetImageGenerator.appliesPreferredTrackTransform = true
     
-    let time = CMTimeMake(value: 1, timescale: 60)
-    
-    DispatchQueue.global().async {
-        do {
-            let cgImage = try assetImageGenerator.copyCGImage(at: time, actualTime: nil)
-            let thumbnail = UIImage(cgImage: cgImage)
-            runOnMainThread {
-                completion(thumbnail)
-            }
-        } catch {
-            print("Error generating thumbnail: \(error)")
-            runOnMainThread {
-                completion(nil)
+    // 获取 LivePhoto 的静态图，生成缩略图并缓存
+    func fetchLivePhotoThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let cacheKey = NSString(string: asset.localIdentifier)
+        // 检查缓存中是否已经有该缩略图
+        if let cachedThumbnail = thumbnailCache.object(forKey: cacheKey) {
+            completion(cachedThumbnail)
+            return
+        }
+        
+        // 使用 PHImageManager 异步获取静态图
+        let options = PHImageRequestOptions()
+        options.isSynchronous = false
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = true
+        
+        thumbnailRequestQueue.async {
+            if self.currentThumbnailRequests < self.maxConcurrentThumbnailRequests {
+                self.currentThumbnailRequests += 1
+                
+                PHImageManager.default().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, info in
+                    if let image = image {
+                        DispatchQueue.main.async {
+                            // 缓存缩略图
+                            self.thumbnailCache.setObject(image, forKey: cacheKey)
+                            completion(image)
+                        }
+                    } else {
+                        DispatchQueue.main.async {
+                            completion(nil)
+                        }
+                    }
+                    self.currentThumbnailRequests -= 1
+                }
+            } else {
+                // 延迟请求，避免并发超限
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) {
+                    self.fetchLivePhotoThumbnail(for: asset, targetSize: targetSize, completion: completion)
+                }
             }
         }
+    }
+    
+    // 获取视频 PHAsset 的第一帧缩略图并缓存
+    func fetchVideoAssetThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let cacheKey = NSString(string: asset.localIdentifier)
+        
+        // 检查缓存中是否已有缩略图
+        if let cachedThumbnail = thumbnailCache.object(forKey: cacheKey) {
+            completion(cachedThumbnail)
+            return
+        }
+        // 异步获取视频的第一帧
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = true
+        
+        PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { [self] avAsset, _, _ in
+            guard let avAsset = avAsset else {
+                completion(nil)
+                return
+            }
+            // 生成视频缩略图
+            self.generateThumbnailFromAVAsset(avAsset: avAsset, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+        }
+    }
+    
+    // 获取视频 URL 的第一帧缩略图并缓存
+    func fetchVideoUrlThumbnail(for url: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let cacheKey = NSString(string: url.absoluteString)
+        // 检查缓存
+        if let cachedThumbnail = thumbnailCache.object(forKey: cacheKey) {
+            completion(cachedThumbnail)
+            return
+        }
+        let avAsset = AVAsset(url: url)
+        
+        // 生成缩略图
+        generateThumbnailFromAVAsset(avAsset: avAsset, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+    }
+    
+    // 使用 AVAssetImageGenerator 生成缩略图
+    private func generateThumbnailFromAVAsset(avAsset: AVAsset, targetSize: CGSize, cacheKey: NSString, completion: @escaping (UIImage?) -> Void) {
+        let imageGenerator = AVAssetImageGenerator(asset: avAsset)
+        imageGenerator.appliesPreferredTrackTransform = true
+        imageGenerator.maximumSize = targetSize
+        
+        // 请求第一帧
+        let time = CMTime(seconds: 1.0, preferredTimescale: 60)
+        
+        DispatchQueue.global().async {
+            do {
+                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+                let thumbnail = UIImage(cgImage: cgImage)
+                
+                // 缓存缩略图
+                self.thumbnailCache.setObject(thumbnail, forKey: cacheKey)
+                
+                // 主线程更新 UI
+                DispatchQueue.main.async {
+                    completion(thumbnail)
+                }
+            } catch {
+                print("Error generating thumbnail: \(error)")
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
+            }
+        }
+    }
+    
+    // 调整图片大小，生成缩略图
+    private func resizeImage(image: UIImage, targetSize: CGSize) -> UIImage? {
+        let size = image.size
+        let widthRatio = targetSize.width / size.width
+        let heightRatio = targetSize.height / size.height
+        let newSize = widthRatio > heightRatio ? CGSize(width: size.width * heightRatio, height: size.height * heightRatio) : CGSize(width: size.width * widthRatio, height: size.height * widthRatio)
+        
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        let resizedImage = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+        }
+        
+        return resizedImage
     }
 }

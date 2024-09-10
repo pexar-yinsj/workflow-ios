@@ -15,19 +15,20 @@ class PhotosBackupViewController: LexarViewController {
     var desUrl: URL!
     var albums: [Album] = []
     
-    var disconnectView = PhotosBackupNotConnectView()
+    private var disconnectView = PhotosBackupNotConnectView()
     
-    let connectView = UIView()
+    private let connectView = UIView()
     
-    let statusView = PhotosBackupStatusView()
+    private let statusContainerView = UIView()
+    private let statusView = PhotosBackupStatusView()
     
-    let bottomContainerView = UIView()
-    var slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: 34), titles:[], childControllers:[])
+    private let bottomContainerView = UIView()
+    private var slideMenu = ItemsSlideMenu(frame: CGRect(x:0, y: 0, width:kScreenWidth, height: 34), titles:[], childControllers:[])
     
     
     private let itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
     
-    let fileManager = FileManager.default
+    private let fileManager = FileManager.default
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -59,11 +60,12 @@ class PhotosBackupViewController: LexarViewController {
         
         setupStatusView()
         
+        setupConnectView()
+        
         connectStatusChange(isStale: isStale)
     }
     /// 设置备份状态栏视图
     private func setupStatusView() {
-        let statusContainerView = UIView()
         connectView.addSubview(statusContainerView)
         statusContainerView.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -80,7 +82,9 @@ class PhotosBackupViewController: LexarViewController {
         }
         
         statusView.configure(with: .newItemsChecking)
-        
+    }
+    
+    private func setupConnectView() {
         connectView.addSubview(bottomContainerView)
         bottomContainerView.snp.makeConstraints { make in
             make.left.right.bottom.equalToSuperview()
@@ -92,7 +96,6 @@ class PhotosBackupViewController: LexarViewController {
         
         let vc1 = PhotosListViewController()
         vc1.listType = .drive
-        self.addChild(vc1)
         arr.append(vc1)
         
         let vc2 = PhotosListViewController()

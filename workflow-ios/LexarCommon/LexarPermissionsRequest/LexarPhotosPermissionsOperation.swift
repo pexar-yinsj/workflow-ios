@@ -100,7 +100,7 @@ internal func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
 internal func getImage(from asset: PHAsset, targetSize:CGSize, completion: @escaping (UIImage?) -> Void) {
     let imageManager = PHImageManager.default()
     let options = PHImageRequestOptions()
-    options.isSynchronous = true
+    options.isSynchronous = false
     
     imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, _ in
         completion(image)

@@ -49,21 +49,29 @@ class PhotosListViewController: LexarViewController {
     private func loadData() {
         mediaItems = []
         mediaSections = []
-        
-        if listType == .drive {
-            if desUrl.startAccessingSecurityScopedResource() {
-                defer {
-                    desUrl.stopAccessingSecurityScopedResource()
+        let customQueue = DispatchQueue(label: "com.lexar.loadDataQueue")
+        customQueue.async { [self] in
+            if listType == .drive {
+                if desUrl.startAccessingSecurityScopedResource() {
+                    defer {
+                        desUrl.stopAccessingSecurityScopedResource()
+                    }
+                    loadMediaFromDisk(url: desUrl)
+                    mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
+                    reloadDatasOnMainThread()
                 }
-                loadMediaFromDisk(url: desUrl)
+            }
+            
+            if listType == .phone {
+                loadMediaFromPhone()
                 mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
-                collectionView.reloadData()
+                reloadDatasOnMainThread()
             }
         }
-        
-        if listType == .phone {
-            loadMediaFromPhone()
-            mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
+    }
+    
+    private func reloadDatasOnMainThread() {
+        runOnMainThread { [self] in
             collectionView.reloadData()
         }
     }
@@ -92,8 +100,6 @@ class PhotosListViewController: LexarViewController {
                     if types.count > 0 {
                         mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
                         viewTypeChanged(viewType: Int32(types[0]))
-                        mediaSections = []
-                        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
                     }
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
@@ -131,8 +137,6 @@ class PhotosListViewController: LexarViewController {
                         mmkv.set(Int32(types[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
                         
                         viewTypeChanged(viewType: Int32(types[0]))
-                        mediaSections = []
-                        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
                     }
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
@@ -217,8 +221,9 @@ extension PhotosListViewController: UICollectionViewDelegateFlowLayout {
         default:
             break
         }
-        
-        collectionView.reloadData()
+        mediaSections = []
+        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
+        reloadDatasOnMainThread()
     }
 }
 
@@ -287,29 +292,14 @@ extension PhotosListViewController: UICollectionViewDataSource {
 
 extension PhotosListViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        var mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-        mediaItem.isSelected.toggle()
-        mediaSections[indexPath.section].items[indexPath.item] = mediaItem
-        collectionView.reloadItems(at: [indexPath])
+        // 年 视图点击切换月
+        if currentViewType == .filter_view_year {
+            viewTypeChanged(viewType: 11)
+            return
+        }
+        // TODO 预览页面跳转
+        
     }
-    
-//    func selectAllItems() {
-//        for sectionIndex in mediaSections_drive.indices {
-//            for itemIndex in mediaSections_drive[sectionIndex].items.indices {
-//                mediaSections_drive[sectionIndex].items[itemIndex].isSelected = true
-//            }
-//        }
-//        collectionView_drive.reloadData()
-//    }
-//
-//    func deselectAllItems() {
-//        for sectionIndex in mediaSections_drive.indices {
-//            for itemIndex in mediaSections_drive[sectionIndex].items.indices {
-//                mediaSections_drive[sectionIndex].items[itemIndex].isSelected = false
-//            }
-//        }
-//        collectionView_drive.reloadData()
-//    }
 }
 
 extension PhotosListViewController : UIScrollViewDelegate {
@@ -327,33 +317,6 @@ extension PhotosListViewController : UIScrollViewDelegate {
         }
     }
 }
-
-//class MediaCell: UICollectionViewCell {
-//    var imageView: UIImageView!
-//    var selectionIndicator: UIView!
-//    
-//    override init(frame: CGRect) {
-//        super.init(frame: frame)
-//        self.backgroundColor = getLexarColor(type: .color_background0)
-//        imageView = UIImageView()
-//        imageView.layer.cornerRadius = 8
-//        contentView.addSubview(imageView)
-//        imageView.snp.makeConstraints { make in
-//            make.edges.equalToSuperview()
-//        }
-//        
-//        
-//        selectionIndicator = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
-//        selectionIndicator.backgroundColor = .blue
-//        selectionIndicator.isHidden = true
-//        contentView.addSubview(selectionIndicator)
-//    }
-//    
-//    required init?(coder: NSCoder) {
-//        fatalError("init(coder:) has not been implemented")
-//    }
-//    
-//}
 
 class MediaHeaderView: UICollectionReusableView {
     var titleLabel = UILabel()

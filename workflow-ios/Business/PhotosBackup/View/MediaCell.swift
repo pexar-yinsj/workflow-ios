@@ -89,17 +89,26 @@ class MediaCell: UICollectionViewCell {
             make.right.equalTo(-4)
             make.top.bottom.equalTo(0)
         }
+        
         livephoto.snp.makeConstraints { make in
             make.right.bottom.equalTo(-4)
         }
         
-        livephoto.snp.makeConstraints { make in
+        backupStatus.snp.makeConstraints { make in
             make.top.equalTo(4)
             make.right.equalTo(-4)
+            make.size.equalTo(CGSize(width: 19, height: 19))
          }
     }
     
     func configure(listType: PhotosListType, mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
+        
+        backupStatus.isHidden = true
+        selectionIndicator.isHidden = true
+        durationLabel.isHidden = true
+        durationBg.isHidden = true
+        livephoto.isHidden = true
+        
         if listType == .drive {
             if desUrl.startAccessingSecurityScopedResource() {
                 defer {
@@ -109,19 +118,18 @@ class MediaCell: UICollectionViewCell {
                 if let url = mediaItem.imgUrl {
                     
                     checkUrlType(url: url) { type in
-                        print(message: "type === \(type)")
-                        if type == .type_image {
-                            self.imageView.image = createThumbnail(from: url, targetSize: targetSize)
-                        }
-                        
-                        if type == .type_video {
-                            getFirstFrame(from: url) { img in
-                                self.imageView.image = img
-                            }
-                        }
-                        if type == .type_livephoto {
-                            
-                        }
+//                        if type == .type_image {
+//                            self.imageView.image = createThumbnail(from: url, targetSize: targetSize)
+//                        }
+//                        
+//                        if type == .type_video {
+//                            getFirstFrame(from: url) { img in
+//                                self.imageView.image = img
+//                            }
+//                        }
+//                        if type == .type_livephoto {
+//                            
+//                        }
                     }
                     
                     
@@ -132,15 +140,34 @@ class MediaCell: UICollectionViewCell {
             if let asset = mediaItem.asset {
                 let type = checkAssetType(asset: asset)
                 if type == .type_image {
-                    createThumbnail(for: asset, targetSize: targetSize) {[self] img in
-                        imageView.image = img
+                    fetchAssetThumbnailCachingManager().fetchThumbnail(for: asset, targetSize: targetSize) { image in
+                        runOnMainThread {
+                            self.imageView.image = image
+                            print(message: "image = \(String(describing: image))")
+                        }
                     }
                 }
                 if type == .type_video {
-                    getFirstFrame(from: asset) {[self] img in
-                        imageView.image = img
+                    fetchAssetThumbnailCachingManager().fetchVideoAssetThumbnail(for: asset, targetSize: targetSize) { image in
+                        runOnMainThread {
+                            self.imageView.image = image
+                            print(message: "image video = \(String(describing: image))")
+                        }
                     }
+                    
+                    durationBg.isHidden = false
+                    durationLabel.isHidden = false
                     durationLabel.text = formatSecondsToString(seconds: Int64(asset.duration), useUnit: false)
+                }
+                
+                if type == .type_livephoto {
+                    livephoto.isHidden = false
+                    fetchAssetThumbnailCachingManager().fetchLivePhotoThumbnail(for: asset, targetSize: targetSize) { image in
+                        runOnMainThread {
+                            self.imageView.image = image
+                            print(message: "image livephotos = \(String(describing: image))")
+                        }
+                    }
                 }
             }
         }
