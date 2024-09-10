@@ -76,8 +76,17 @@ let kScreenBounds = UIScreen.main.bounds
 // 获取状态栏、标题栏、导航栏高度
 let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
 
-let kUIStatusBarHeight: CGFloat = windowScene?.statusBarManager?.statusBarFrame.height ?? 19.0
+//let kUIStatusBarHeight: CGFloat = windowScene?.statusBarManager?.statusBarFrame.height ?? 19.0
 // UIApplication.shared.statusBarFrame.size.height
+func kUIStatusBarHeight() -> CGFloat {
+    // 尝试从当前活跃的 UIWindowScene 获取状态栏高度
+    if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+        return windowScene.statusBarManager?.statusBarFrame.height ?? 19
+    } else {
+        // 如果获取不到 windowScene，返回一个默认值或适当的处理
+        return 19
+    }
+}
 
 let kUINavigationBarHeight: CGFloat =  kUI_IPHONEX ? 88 : 44
 let KUITabBarHeight: CGFloat = kUI_IPHONEX ? 83 : 49
