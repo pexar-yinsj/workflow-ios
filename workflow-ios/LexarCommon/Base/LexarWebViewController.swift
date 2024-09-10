@@ -13,6 +13,7 @@ import ProgressHUD
 class LexarWebViewController: LexarViewController {
     
     public var urlString: String = ""
+    var isAlertPresenting: Bool = false
     
     private lazy var webView: WKWebView = {
         let webConfiguration = WKWebViewConfiguration()
@@ -38,7 +39,7 @@ class LexarWebViewController: LexarViewController {
             make.bottom.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom)
         }
-        
+
         LexarNetworkAccessibility.start()
         LexarNetworkAccessibility.configAlertStyle(type: .custom,closeEnable: false,tintColor: .black)
         LexarNetworkAccessibility.reachabilityUpdateCallBack = { state in
@@ -83,6 +84,7 @@ class LexarWebViewController: LexarViewController {
         desLabel.text = NSLocalizedString("connection_error_desc", comment: "");
         desLabel.textColor = getLexarColor(type: .color_text1)
         desLabel.textAlignment = .center
+        desLabel.numberOfLines = 0
         desLabel.font = getLexarFont(type: .font_body_regular2)
         
         noNetView.addSubview(img)
@@ -113,6 +115,35 @@ class LexarWebViewController: LexarViewController {
         }
     }
     
+    // 网络受限弹框
+    func showNetworkSettingsAlert() {
+        guard !isAlertPresenting else {
+            return
+        }
+        
+        let alert = UIAlertController(title: NSLocalizedString("network_restrict_issue_title", comment: ""), message: NSLocalizedString("network_restrict_issue_detail", comment: ""), preferredStyle: .alert)
+        
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+            self.isAlertPresenting = false
+        })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("open_setting", comment: ""), style: .default, handler: { (_) in
+            guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else {
+                self.isAlertPresenting = false
+                return
+            }
+            if UIApplication.shared.canOpenURL(settingsUrl) {
+                UIApplication.shared.open(settingsUrl) { _ in
+                    self.isAlertPresenting = false
+                }
+            } else {
+                self.isAlertPresenting = false
+            }
+        }))
+        
+        isAlertPresenting = true
+        present(alert, animated: true, completion: nil)
+    }
+    
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         let websiteDataTypes = Set([WKWebsiteDataTypeCookies,
@@ -141,6 +172,15 @@ class LexarWebViewController: LexarViewController {
             }
         }
     }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // 网络受限情况下，弹出自定义引导弹框
+        if LexarNetworkAccessibility.isCurrentNetWorkRestricted() {
+            showNetworkSettingsAlert()
+        }
+    }
+    
 }
 
 extension LexarWebViewController : WKNavigationDelegate {

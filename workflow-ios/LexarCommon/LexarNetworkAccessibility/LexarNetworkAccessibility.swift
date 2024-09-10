@@ -90,8 +90,13 @@ extension LexarNetworkAccessibility{
     public static func getCurrentAuthState() -> AuthState{
         return  LexarNetworkAccessibility.shared.previousState
     }
+    
+    /// 当前的网络授权是否处于限制状态
+    public static func isCurrentNetWorkRestricted() -> Bool {
+        return LexarNetworkAccessibility.shared.previousState == .restricted
+    }
+    
 }
-
 
 //MARK: private method
 extension LexarNetworkAccessibility{
