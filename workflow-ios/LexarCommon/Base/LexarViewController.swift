@@ -10,7 +10,7 @@ import UIKit
 class LexarViewController: UIViewController {
     
     lazy var titleView: LexarMiniTitleView = {
-        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
+        titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight(), width: kScreenWidth, height: 40))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_exit
         titleView.font = getLexarFont(type: .font_heading4)
