@@ -13,15 +13,12 @@ class MediaCell: UICollectionViewCell {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
         imageView.isHidden = true
-        imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
     
     private let selectionIndicator: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
-        imageView.isHidden = true
-        imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
     
@@ -55,7 +52,6 @@ class MediaCell: UICollectionViewCell {
         let imageView = UIImageView(image: UIImage(named: "type_livephoto"))
         imageView.contentMode = .scaleAspectFit
         imageView.isHidden = true // 默认隐藏，只有Live Photo时 显示
-        imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
     
