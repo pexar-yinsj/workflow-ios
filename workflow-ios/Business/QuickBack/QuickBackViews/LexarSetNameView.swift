@@ -238,7 +238,7 @@ extension LexarSetNameView: UITextFieldDelegate {
         }
         
         // 特殊字符禁止输入
-        let forbiddenStrs = ["?","？", ".", "/", "╲", "*", "<", ">", "|", " "]
+        let forbiddenStrs = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
         for itemStr in forbiddenStrs{
             if string == itemStr{
                 return false

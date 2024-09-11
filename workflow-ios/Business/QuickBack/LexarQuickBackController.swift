@@ -93,8 +93,15 @@ class LexarQuickBackController: LexarViewController {
         setname.item_from = infoItems[0]
         setname.item_to = infoItems[1]
         setname.modalPresentationStyle = .overFullScreen
-        self.present(setname, animated: true) {
+       
+        // 弹出动体验优化
+        setname.view.alpha = 0
+        self.present(setname, animated: false) {
+            UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                setname.view.alpha = 1.0
+            }, completion: nil)
         }
+        
     }
     
     deinit {

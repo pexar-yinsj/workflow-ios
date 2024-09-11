@@ -78,8 +78,15 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     override func viewDidAppear(_ animated: Bool) {
-        if actionSheetType == .calendarPicker {
-            calendarPicker()
+        switch actionSheetType {
+            case .calendarPicker:
+                // 日历
+                calendarPicker()
+            case .setFolderName:
+                // 文夹名选择
+                setFolderName()
+            default:
+                print(message: "Unknow actionSheetType")
         }
     }
     
@@ -90,14 +97,22 @@ class LexarActionSheetViewController: UIViewController {
         topButton.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
-        if actionSheetType == .setFolderName {
-            setFolderName()
-        }
         
         if actionSheetType == .backupRules {
             backupRulesSet()
         }
     }
+ 
+    // 消失动画体验优化
+    func dismissPresentVC(animated flag: Bool)
+    {
+        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: { [weak self] in
+            self?.view.alpha = 0.0
+        }, completion: {_ in 
+            self.dismiss(animated: false, completion: nil)
+        })
+    }
+
     
     func setFolderName() {
         view.addSubview(setNameView)
@@ -107,7 +122,7 @@ class LexarActionSheetViewController: UIViewController {
         }
         
         setNameView.dismissClosure = {
-            self.dismiss(animated: true)
+            self.dismissPresentVC(animated: true)
         }
         
         setNameView.datePickerClosure = { [self] in
@@ -134,6 +149,15 @@ class LexarActionSheetViewController: UIViewController {
                 }
             }
         }
+        
+        self.setNameView.y = self.view.height
+        // 名称选择器
+        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
+            self.setNameView.y = self.view.height - self.setNameView.height
+        }, completion: { _ in
+            print(message: "[setFolderName] show nameView animation complete")
+        })
+    
     }
     
     func checkFolder(name: String) {
@@ -229,7 +253,7 @@ class LexarActionSheetViewController: UIViewController {
         }
         
         backupRules.dismissClosure = {
-            self.dismiss(animated: true)
+            self.dismissPresentVC(animated: true)
         }
         
         backupRules.selectRuleClosure = {[self] type in
@@ -240,7 +264,7 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     @objc func topTapped() {
-        self.dismiss(animated: true)
+        self.dismissPresentVC(animated: true)
     }
     
     @objc func dateSelect() {
@@ -250,7 +274,7 @@ class LexarActionSheetViewController: UIViewController {
         if backClosure != nil {
             backClosure!(folderName)
         }
-        self.dismiss(animated: true)
+        self.dismissPresentVC(animated: true)
     }
     
     @objc func datePickerValueChanged(_ sender: UIDatePicker) {
@@ -265,7 +289,7 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?","？", ".", "/", "╲", "*", "<", ">", "|", " "]
+        let array = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
         for item in array {
             if name.contains(item) {
                 return false
