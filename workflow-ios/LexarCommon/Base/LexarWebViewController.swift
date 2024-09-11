@@ -14,6 +14,7 @@ class LexarWebViewController: LexarViewController {
     
     public var urlString: String = ""
     var isAlertPresenting: Bool = false
+    var noNetView: UIView?
     
     private lazy var webView: WKWebView = {
         let webConfiguration = WKWebViewConfiguration()
@@ -51,6 +52,11 @@ class LexarWebViewController: LexarViewController {
                         var request = URLRequest(url: url)
                         request.cachePolicy = .reloadIgnoringLocalCacheData // 不使用缓存
                         self.webView.load(request)
+                        // 确保无网络时移除了webView,此时要再添加一下
+                        if self.webView.superview == nil {
+                            self.view.addSubview(self.webView)
+                        }
+                        self.noNetView?.removeFromSuperview()
                     }
                 }
             case .restricted:
@@ -65,23 +71,29 @@ class LexarWebViewController: LexarViewController {
         }
         
     }
-    
+        
     func noNetworkView() {
         webView.stopLoading()
+        webView.removeFromSuperview()
         titleView.title = ""
+        
+        // Remove the existing noNetView if it exists
+        noNetView?.removeFromSuperview()
+        
         let noNetView = UIView()
-        noNetView.backgroundColor = getLexarColor(type: .color_card0)
+        noNetView.backgroundColor = getLexarColor(type: .color_background0)
+        self.noNetView = noNetView
         
         let img = UIImageView(image: UIImage(named: "net_error"))
         
         let netErrLabel = UILabel()
-        netErrLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error");
+        netErrLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error")
         netErrLabel.textColor = getLexarColor(type: .color_text0)
         netErrLabel.textAlignment = .center
         netErrLabel.font = getLexarFont(type: .font_heading4)
         
         let desLabel = UILabel()
-        desLabel.text = NSLocalizedString("connection_error_desc", comment: "");
+        desLabel.text = NSLocalizedString("connection_error_desc", comment: "")
         desLabel.textColor = getLexarColor(type: .color_text1)
         desLabel.textAlignment = .center
         desLabel.numberOfLines = 0
@@ -92,23 +104,29 @@ class LexarWebViewController: LexarViewController {
         noNetView.addSubview(desLabel)
         
         view.addSubview(noNetView)
-        noNetView.addSubview(img)
-        noNetView.addSubview(netErrLabel)
-        noNetView.addSubview(desLabel)
+        
+        // Calculate offset for center alignment considering status bar and titleView
+        let offset = (kUIStatusBarHeight() + titleView.frame.height) / 2
+        
+        // Centering noNetView
         noNetView.snp.makeConstraints { make in
-            make.left.right.bottom.equalTo(0)
-            make.top.equalTo(titleView.snp.bottom)
+            make.centerX.equalToSuperview()
+            make.centerY.equalToSuperview().offset(-offset) // Adjust vertically relative to titleView
+            make.left.right.equalTo(0)
         }
         
         img.snp.makeConstraints { make in
-            make.top.equalTo(24)
-            make.centerX.equalTo(noNetView.snp.centerX)
+            make.top.equalTo(0)
+            make.centerX.equalToSuperview()
+            make.centerY.equalToSuperview().offset(-offset)
         }
+        
         netErrLabel.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.top.equalTo(img.snp.bottom).offset(24)
             make.height.equalTo(28)
         }
+        
         desLabel.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.top.equalTo(netErrLabel.snp.bottom).offset(8)
@@ -212,5 +230,6 @@ extension LexarWebViewController : WKNavigationDelegate {
         ProgressHUD.dismiss()
         print(message: "网页加载失败:\(error.localizedDescription)")
         noNetworkView()
+        print(message: "网页加载失败:\(error.localizedDescription)")
     }
 }
