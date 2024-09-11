@@ -181,7 +181,7 @@ class PhotosListViewController: LexarViewController {
 //            make.edges.equalToSuperview()
             make.left.right.equalToSuperview()
             make.top.equalTo(topView.snp.bottom)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(listType == .drive ? 100 : 0)
         }
     }
 

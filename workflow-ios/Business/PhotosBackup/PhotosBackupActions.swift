@@ -6,9 +6,11 @@
 //
 
 import UIKit
+import AVFoundation
 import Photos
 import ImageIO
 import UniformTypeIdentifiers
+import MobileCoreServices
 
 // 照片格式枚举
 enum PhotoFormat: String {
@@ -73,16 +75,16 @@ func checkUrlType(url: URL, completion: @escaping (MediaItemType) -> Void) {
     
     // 检查是否属于支持的照片格式
     if photoFormats.contains(where: { $0.rawValue == fileExtension }) {
-        if fileExtension.contains("gif") {
-            completion(.type_image)
-        }
-        checkIfLivePhoto(for: url) { result in
-            if result {
-                completion(.type_livephoto)
-            } else {
+//        if fileExtension.contains("gif") {
+//            completion(.type_image)
+//        }
+//        checkIfLivePhoto(for: url) { result in
+//            if result {
+//                completion(.type_livephoto)
+//            } else {
                 completion(.type_image)
-            }
-        }
+//            }
+//        }
     }
     
     // 检查是否属于支持的视频格式
@@ -177,6 +179,9 @@ class PhotosBackupActions: NSObject {
     // 备份照片到指定的U盘路径
     func backupPhotosToUSB(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL) {
         if diskPath.startAccessingSecurityScopedResource() {
+            defer {
+                diskPath.stopAccessingSecurityScopedResource()
+            }
             let fileManager = FileManager.default
             
             for asset in photos {
@@ -184,54 +189,118 @@ class PhotosBackupActions: NSObject {
                 let options = PHAssetResourceRequestOptions()
                 options.isNetworkAccessAllowed = true
                 
-                let resources = PHAssetResource.assetResources(for: asset)
-                for resource in resources {
-                    let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\(resource.originalFilename)")
-                    let directoryURL = fileURL.deletingLastPathComponent()
-                    
-                    // Ensure directory exists
-                    if !fileManager.fileExists(atPath: directoryURL.path) {
-                        do {
-                            try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
-                        } catch {
-                            print("创建目录失败: \(error)")
-                            continue
-                        }
-                    }
-                    
-                    // 使用 iostream 进行数据传输
-                    resourceManager.requestData(for: resource, options: options) { data in
-                        guard let outputStream = OutputStream(url: fileURL, append: false) else {
-                            print("无法创建输出流：\(fileURL.path)")
-                            return
-                        }
-
-                        outputStream.open()
-                        let bytesWritten = data.withUnsafeBytes { (unsafeBufferPointer: UnsafeRawBufferPointer) -> Int in
-                            guard let baseAddress = unsafeBufferPointer.baseAddress else {
-                                return -1
+                if asset.mediaType == .image {
+                    let resources = PHAssetResource.assetResources(for: asset)
+                    for resource in resources {
+                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\(resource.originalFilename)")
+                        let directoryURL = fileURL.deletingLastPathComponent()
+                        
+                        // Ensure directory exists
+                        if !fileManager.fileExists(atPath: directoryURL.path) {
+                            do {
+                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
+                            } catch {
+                                print("Failed to create directory: \(error.localizedDescription)")
+                                continue
                             }
-                            let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
-                            return outputStream.write(pointer, maxLength: data.count)
                         }
                         
-                        outputStream.close()
-
-                        if bytesWritten < 0 {
-                            print(message: "备份失败：\(outputStream.streamError?.localizedDescription ?? "未知错误")")
-                        } else {
+                        // Use OutputStream for data transfer
+                        resourceManager.requestData(for: resource, options: options) { data in
+                            self.outStream(data: data, fileURL: fileURL)
+                        } completionHandler: { error in
+                            print("Completion handler: \(String(describing: error?.localizedDescription))")
                             if let createTime = asset.creationDate {
-                                self.updateFileCreationDate(fileURL: fileURL, newDate: createTime)
+//                                self.updateFileCreationDate(fileURL: fileURL, newDate: createTime)
                             }
-                            print(message: "备份成功: \(fileURL.path)")
-                            
+                            print("Backup complete: \(fileURL.path)")
                         }
-                    } completionHandler: { error in
-                        print(message: "completionHandler: \(String(describing: error?.localizedDescription))")
                     }
-
+                }
+                if asset.mediaType == .video {
+                    let videoOptions = PHVideoRequestOptions()
+                    videoOptions.isNetworkAccessAllowed = true
+                    videoOptions.version = .current
+                    getVideoAssetDetails(videoOptions: videoOptions, asset: asset) { filename, fileextension in
+                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\((filename ?? ""))")
+                        let directoryURL = fileURL.deletingLastPathComponent()
+                        
+                        // Ensure directory exists
+                        if !fileManager.fileExists(atPath: directoryURL.path) {
+                            do {
+                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
+                            } catch {
+                                print("Failed to create directory: \(error.localizedDescription)")
+                            }
+                        }
+                        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, _, _ in
+                            guard let avAsset = avAsset as? AVURLAsset else {
+                                print("Failed to get AVAsset for video: \(asset.localIdentifier)")
+                                return
+                            }
+                            
+                            let sourceURL = avAsset.url
+                            do {
+                                let fileData = try Data(contentsOf: sourceURL)
+                                self.outStream(data: fileData, fileURL: fileURL)
+                            } catch {
+                                print("Failed to write video data to file: \(error)")
+                            }
+                        }
+                    }
                 }
             }
+        } else {
+            print("Failed to access security-scoped resource.")
+        }
+    }
+    
+    private func outStream(data: Data, fileURL: URL) {
+        guard let outputStream = OutputStream(url: fileURL, append: false) else {
+            print("Failed to create output stream for: \(fileURL.path)")
+            return
+        }
+
+        outputStream.open()
+        let bufferSize = 4096
+        var offset = 0
+        while offset < data.count {
+            let chunkSize = min(bufferSize, data.count - offset)
+            let chunk = data.subdata(in: offset..<offset + chunkSize)
+            
+            let bytesWritten = chunk.withUnsafeBytes { (unsafeBufferPointer: UnsafeRawBufferPointer) -> Int in
+                guard let baseAddress = unsafeBufferPointer.baseAddress else {
+                    return -1
+                }
+                let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
+                return outputStream.write(pointer, maxLength: chunk.count)
+            }
+            
+            if bytesWritten < 0 {
+                // Handle write error
+                print(message: "Failed to write data to output stream.---\(fileURL.lastPathComponent)")
+                outputStream.close()
+                return
+            }
+            
+            offset += bytesWritten
+        }
+        outputStream.close()
+    }
+    
+    private func getVideoAssetDetails(videoOptions: PHVideoRequestOptions, asset: PHAsset, completion: @escaping (String?, String?) -> Void) {
+        
+        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, audioMix, info in
+            guard let avAsset = avAsset as? AVURLAsset else {
+                completion(nil, nil)
+                return
+            }
+            
+            let fileURL = avAsset.url
+            let fileName = fileURL.lastPathComponent
+            let fileExtension = fileURL.pathExtension
+            
+            completion(fileName, fileExtension)
         }
     }
 }
@@ -321,7 +390,7 @@ class fetchAssetThumbnailCachingManager {
     private var currentThumbnailRequests = 0
     
     // 获取 asset 的缩略图并缓存
-    func fetchThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+    func fetchImageAssetThumbnail(for asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         let cacheKey = NSString(string: asset.localIdentifier)
         
         // 先从缓存中查找是否已经有缩略图
@@ -350,6 +419,32 @@ class fetchAssetThumbnailCachingManager {
                 completion(image)
             }
         }
+    }
+    
+    // 获取 URL 缩略图
+    func fetchImageUrlThumbnail(from url: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let urlKey = NSString(string: url.absoluteString)
+        
+        // 如果缓存中有，直接返回
+        if let cachedImage = thumbnailCache.object(forKey: urlKey) {
+            completion(cachedImage)
+            return
+        }
+        
+        // 从 URL 加载图片
+        guard let image = UIImage(contentsOfFile: url.path) else {
+            completion(nil)
+            return
+        }
+        
+        // 创建缩略图
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        let thumbnail = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+        // 将缩略图保存到缓存
+        self.thumbnailCache.setObject(thumbnail, forKey: urlKey)
+        completion(thumbnail)
     }
     
     // 获取 LivePhoto 的静态图，生成缩略图并缓存
@@ -438,7 +533,7 @@ class fetchAssetThumbnailCachingManager {
         imageGenerator.maximumSize = targetSize
         
         // 请求第一帧
-        let time = CMTime(seconds: 1.0, preferredTimescale: 60)
+        let time = CMTime(seconds: 0.0, preferredTimescale: 60)
         
         DispatchQueue.global().async {
             do {
@@ -453,8 +548,8 @@ class fetchAssetThumbnailCachingManager {
                     completion(thumbnail)
                 }
             } catch {
-                print("Error generating thumbnail: \(error)")
                 DispatchQueue.main.async {
+                    print("Error generating thumbnail: \(error)")
                     completion(nil)
                 }
             }

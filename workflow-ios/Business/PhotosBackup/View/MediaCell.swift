@@ -114,18 +114,28 @@ class MediaCell: UICollectionViewCell {
                 if let url = mediaItem.imgUrl {
                     
                     checkUrlType(url: url) { type in
-//                        if type == .type_image {
-//                            self.imageView.image = createThumbnail(from: url, targetSize: targetSize)
-//                        }
-//                        
-//                        if type == .type_video {
-//                            getFirstFrame(from: url) { img in
-//                                self.imageView.image = img
-//                            }
-//                        }
-//                        if type == .type_livephoto {
-//                            
-//                        }
+                        print(message: "type \(type)")
+                        if type == .type_image {
+                            fetchAssetThumbnailCachingManager().fetchImageUrlThumbnail(from: url, targetSize: targetSize, completion: { image in
+                                runOnMainThread {
+                                    self.imageView.image = image
+                                }
+                            })
+                        }
+                        
+                        if type == .type_video {
+                            fetchAssetThumbnailCachingManager().fetchVideoUrlThumbnail(for: url, targetSize: targetSize) { image in
+                                runOnMainThread {
+                                    self.imageView.image = image
+                                    self.durationBg.isHidden = false
+                                    self.durationLabel.isHidden = false
+                                    self.durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.asset?.duration ?? 0), useUnit: false)
+                                }
+                            }
+                        }
+                        if type == .type_livephoto {
+                            
+                        }
                     }
                     
                     
@@ -136,10 +146,9 @@ class MediaCell: UICollectionViewCell {
             if let asset = mediaItem.asset {
                 let type = checkAssetType(asset: asset)
                 if type == .type_image {
-                    fetchAssetThumbnailCachingManager().fetchThumbnail(for: asset, targetSize: targetSize) { image in
+                    fetchAssetThumbnailCachingManager().fetchImageAssetThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {
                             self.imageView.image = image
-                            print(message: "image = \(String(describing: image))")
                         }
                     }
                 }
@@ -147,7 +156,6 @@ class MediaCell: UICollectionViewCell {
                     fetchAssetThumbnailCachingManager().fetchVideoAssetThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {
                             self.imageView.image = image
-                            print(message: "image video = \(String(describing: image))")
                         }
                     }
                     
@@ -161,7 +169,6 @@ class MediaCell: UICollectionViewCell {
                     fetchAssetThumbnailCachingManager().fetchLivePhotoThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {
                             self.imageView.image = image
-                            print(message: "image livephotos = \(String(describing: image))")
                         }
                     }
                 }
