@@ -244,7 +244,7 @@ class PhotosBackupActions: NSObject {
                                 let fileData = try Data(contentsOf: sourceURL)
                                 self.outStream(data: fileData, fileURL: fileURL)
                             } catch {
-                                print("Failed to write video data to file: \(error)")
+                                print("Failed to write video data to file: \(error)--\(fileURL.lastPathComponent)")
                             }
                         }
                     }
@@ -303,6 +303,114 @@ class PhotosBackupActions: NSObject {
             completion(fileName, fileExtension)
         }
     }
+    /*====================================================================*/
+    
+    /// 在 U 盘中创建与每个相册对应的文件夹，并确保访问权限。
+    func createFolderForAlbum(albumName: String, usbURL: URL) -> URL? {
+        let folderURL = usbURL.appendingPathComponent(albumName)
+        
+        // 创建文件夹
+        do {
+            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true, attributes: nil)
+            return folderURL
+        } catch {
+            print("Failed to create directory: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    /// 通过 OutputStream 将数据写入到 U 盘中的对应文件夹。
+    func exportAssetData(asset: PHAsset, completion: @escaping (Data?, Error?) -> Void) {
+        let assetResources = PHAssetResource.assetResources(for: asset)
+        guard let resource = assetResources.first else {
+            completion(nil, NSError(domain: "ExportError", code: 1, userInfo: [NSLocalizedDescriptionKey: "No asset resource found"]))
+            return
+        }
+
+        // 存储资源数据
+        var data = Data()
+
+        // 使用 PHAssetResourceManager 获取资源数据
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.progressHandler = { progress in
+            print("Progress: \(progress)")  // 更新单个资源的进度
+        }
+
+        PHAssetResourceManager.default().requestData(for: resource, options: options) { chunk in
+            data.append(chunk)
+        } completionHandler: { error in
+            if let error = error {
+                completion(nil, error)
+            } else {
+                completion(data, nil)
+            }
+        }
+    }
+
+    func writeDataToUSB(data: Data, destinationURL: URL, completion: @escaping (Bool, Error?) -> Void) {
+        guard let outputStream = OutputStream(url: destinationURL, append: false) else {
+            completion(false, NSError(domain: "WriteError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to create output stream"]))
+            return
+        }
+        outputStream.open()
+
+        // 写入数据到 OutputStream
+        let result = data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) -> Int in
+            return outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: data.count)
+        }
+
+        if result < 0 {
+            completion(false, outputStream.streamError)
+        } else {
+            completion(true, nil)
+        }
+
+        outputStream.close()
+    }
+    func backupAlbumToUSB(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
+        // 在 U 盘中创建相册文件夹
+        guard let albumFolderURL = createFolderForAlbum(albumName: album.localizedTitle ?? "Unknown", usbURL: usbURL) else {
+            completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Failed to create album folder"]))
+            return
+        }
+
+        let assets = fetchAssets(from: album)  // 获取相册中的 PHAsset
+        let progressManager = BackupProgressManager(totalAssets: assets.count)
+
+        for asset in assets {
+            let assetResources = PHAssetResource.assetResources(for: asset)
+            guard let resource = assetResources.first else { continue }
+            let fileName = resource.originalFilename
+            let destinationURL = albumFolderURL.appendingPathComponent(fileName)
+
+            exportAssetData(asset: asset) { data, error in
+                if let data = data {
+                    self.writeDataToUSB(data: data, destinationURL: destinationURL) { success, error in
+                        if success {
+                            progressManager.assetExportCompleted()
+                            progressHandler(fileName, progressManager.getOverallProgress(), 1.0)  // 单个资源进度和整体进度
+                        } else {
+                            completion(false, error)
+                        }
+                    }
+                } else {
+                    completion(false, error)
+                }
+            }
+        }
+
+        completion(true, nil)
+    }
+    func fetchAssets(from album: PHAssetCollection) -> [PHAsset] {
+        let fetchOptions = PHFetchOptions()
+        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
+        var assetArray: [PHAsset] = []
+        assets.enumerateObjects { (asset, _, _) in
+            assetArray.append(asset)
+        }
+        return assetArray
+    }
+    /*====================================================================*/
 }
 
 extension PhotosBackupActions {
@@ -377,6 +485,43 @@ extension PhotosBackupActions {
             return MediaSection(title: key, items: sortedItems)
         }
         return sections.sorted { $0.title > $1.title }
+    }
+}
+
+class BackupProgressManager {
+    private var totalAssets: Int
+    private var completedAssets: Int = 0
+    private var currentAssetProgress: Double = 0.0
+
+    init(totalAssets: Int) {
+        self.totalAssets = totalAssets
+    }
+
+    // 更新单个 asset 导出进度
+    func updateAssetProgress(_ progress: Double) {
+        currentAssetProgress = progress
+    }
+
+    // 单个 asset 完成后调用
+    func assetExportCompleted() {
+        completedAssets += 1
+        currentAssetProgress = 0.0
+    }
+
+    // 获取单个资源的当前进度
+    func getSingleAssetProgress() -> Double {
+        return currentAssetProgress
+    }
+
+    // 获取整体进度（已经完成的 + 当前资源的进度）
+    func getOverallProgress() -> Double {
+        let totalProgress = Double(completedAssets) + currentAssetProgress
+        return totalProgress / Double(totalAssets)
+    }
+
+    // 更新整体进度，当单个资源的进度更新时调用
+    func updateOverallProgress(singleAssetProgress: Double) {
+        currentAssetProgress = singleAssetProgress
     }
 }
 
@@ -466,7 +611,7 @@ class fetchAssetThumbnailCachingManager {
             if self.currentThumbnailRequests < self.maxConcurrentThumbnailRequests {
                 self.currentThumbnailRequests += 1
                 
-                PHImageManager.default().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, info in
+                PHImageManager.default().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFit, options: options) { image, info in
                     if let image = image {
                         DispatchQueue.main.async {
                             // 缓存缩略图

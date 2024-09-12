@@ -82,14 +82,27 @@ class LexarDestinationSetController: LexarViewController {
              */
             for item in selectedAlbumsWithAssets {
                 print(message: item.localIdentifier)
-                
-                if let album = fetchAlbum(with: item.localIdentifier) {
-                    print("找到相册: \(album.localizedTitle ?? "未知相册")")
-                    
-                    let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
-                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
-                } else {
-                    print("未找到指定的相册")
+                autoreleasepool {
+                    if let album = fetchAlbum(with: item.localIdentifier) {
+                        print("找到相册: \(album.localizedTitle ?? "未知相册")")
+                        
+                        let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
+                        //                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
+                        if diskInfo.path.startAccessingSecurityScopedResource() {
+                            PhotosBackupActions().backupAlbumToUSB(album: album, usbURL: diskInfo.path) { filename, single, all in
+                                print(message: "filename: \(filename), single:\(single), all : \(all)")
+                            } completion: { complete, error in
+                                if !complete {
+                                    print(message: "complete With error \(String(describing: error?.localizedDescription))")
+                                } else {
+                                    print(message: complete)
+                                }
+                            }
+                        }
+                        
+                    } else {
+                        print("未找到指定的相册")
+                    }
                 }
             }
         }
