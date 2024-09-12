@@ -263,6 +263,9 @@ extension PhotosListViewController: UICollectionViewDataSource {
                         // 如果是目录，递归扫描
                         loadMediaFromDisk(url: file)
                     } else {
+                        if url.absoluteString.contains("livephoto") {
+                            PhotosBackupActions().unpackCustomLivePhotoFile(from: url, to: url.deletingLastPathComponent())
+                        }
                         if PhotosBackupActions().isMediaFile(file) {
                             let creationDate = PhotosBackupActions().getCreationDate(from: file)
                             let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)

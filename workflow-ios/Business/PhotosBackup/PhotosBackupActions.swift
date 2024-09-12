@@ -381,26 +381,138 @@ class PhotosBackupActions: NSObject {
             let assetResources = PHAssetResource.assetResources(for: asset)
             guard let resource = assetResources.first else { continue }
             let fileName = resource.originalFilename
-            let destinationURL = albumFolderURL.appendingPathComponent(fileName)
-
-            exportAssetData(asset: asset) { data, error in
-                if let data = data {
-                    self.writeDataToUSB(data: data, destinationURL: destinationURL) { success, error in
-                        if success {
-                            progressManager.assetExportCompleted()
-                            progressHandler(fileName, progressManager.getOverallProgress(), 1.0)  // 单个资源进度和整体进度
-                        } else {
-                            completion(false, error)
-                        }
+            
+            if asset.mediaType == .image && asset.mediaSubtypes.contains(.photoLive) { // 处理 livephoto
+                livephotoZip(albumFolderURL: albumFolderURL, filename: fileName, assetResources: assetResources) { success, error in
+                    if success {
+                        progressManager.assetExportCompleted()
+                        progressHandler(fileName, progressManager.getOverallProgress(), 1.0)  // 单个资源进度和整体进度
+                    } else {
+                        completion(false, error)
                     }
-                } else {
-                    completion(false, error)
+                }
+            } else {
+                let destinationURL = albumFolderURL.appendingPathComponent(fileName)
+                exportAssetData(asset: asset) { data, error in
+                    if let data = data {
+                        self.writeDataToUSB(data: data, destinationURL: destinationURL) { success, error in
+                            if success {
+                                progressManager.assetExportCompleted()
+                                progressHandler(fileName, progressManager.getOverallProgress(), 1.0)  // 单个资源进度和整体进度
+                            } else {
+                                completion(false, error)
+                            }
+                        }
+                    } else {
+                        completion(false, error)
+                    }
                 }
             }
         }
 
         completion(true, nil)
     }
+    
+    private func livephotoZip(albumFolderURL: URL, filename: String, assetResources:[PHAssetResource], completion: @escaping (Bool, Error?) -> Void) {
+        let manager = PHAssetResourceManager.default()
+        let customFileURL = albumFolderURL.appendingPathComponent("\(filename).livephoto")
+        // 创建输出流
+        guard let outputStream = OutputStream(url: customFileURL, append: false) else {
+            print("Failed to create output stream")
+            return
+        }
+        outputStream.open()
+        for resource in assetResources {
+            let fileType = resource.originalFilename.pathExtension
+            // 写入文件类型标记
+            if let fileTypeData = fileType.data(using: .utf8) {
+                fileTypeData.withUnsafeBytes { rawBufferPointer in
+                    if let rawPointer = rawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self) {
+                        outputStream.write(rawPointer, maxLength: fileTypeData.count)
+                    }
+                }
+            }
+            
+            // 写入资源数据
+            manager.requestData(for: resource, options: nil) { (data) in
+                data.withUnsafeBytes { rawBufferPointer in
+                    if let rawPointer = rawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self) {
+                        outputStream.write(rawPointer, maxLength: data.count)
+                    }
+                }
+            } completionHandler: { (error) in
+                if let error = error {
+                    print("Error writing resource: \(error)")
+                    completion(true, error)
+                } else {
+                    // 添加分隔符（比如 `END` 作为每个文件的结束标记）
+                    if let separatorData = "END".data(using: .utf8) {
+                        separatorData.withUnsafeBytes { rawBufferPointer in
+                            if let rawPointer = rawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self) {
+                                outputStream.write(rawPointer, maxLength: separatorData.count)
+                            }
+                        }
+                    }
+                    print("Resource \(fileType) written successfully to custom file.")
+                    completion(true, nil)
+                }
+            }
+        }
+        
+        outputStream.close()
+    }
+    
+    func unpackCustomLivePhotoFile(from fileURL: URL, to directoryURL: URL) {
+        // 打开文件
+        guard let inputStream = InputStream(url: fileURL) else {
+            print("Failed to open input stream")
+            return
+        }
+        
+        inputStream.open()
+        
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        var fileData = Data()
+        var fileType = ""
+        
+        while inputStream.hasBytesAvailable {
+            let bytesRead = inputStream.read(&buffer, maxLength: buffer.count)
+            
+            if bytesRead > 0 {
+                fileData.append(buffer, count: bytesRead)
+            } else {
+                break
+            }
+            
+            // 检测文件类型标记（例如 "JPEG" 或 "MOV"）
+            if let fileTypeRange = fileData.range(of: "JPEG".data(using: .utf8)!) {
+                fileType = "JPEG"
+                fileData.removeSubrange(0..<fileTypeRange.upperBound)
+            } else if let fileTypeRange = fileData.range(of: "MOV".data(using: .utf8)!) {
+                fileType = "MOV"
+                fileData.removeSubrange(0..<fileTypeRange.upperBound)
+            }
+            
+            // 查找分隔符 "END" 来区分文件的结束
+            if let endRange = fileData.range(of: "END".data(using: .utf8)!) {
+                let fileContent = fileData.subdata(in: 0..<endRange.lowerBound)
+                let fileExtension = fileType == "JPEG" ? "jpg" : "mov"
+                let outputFileURL = directoryURL.appendingPathComponent(UUID().uuidString).appendingPathExtension(fileExtension)
+                
+                do {
+                    try fileContent.write(to: outputFileURL)
+                    print("\(fileType) file extracted to: \(outputFileURL)")
+                } catch {
+                    print("Failed to write \(fileType) file: \(error)")
+                }
+                
+                fileData.removeSubrange(0..<endRange.upperBound)
+            }
+        }
+        
+        inputStream.close()
+    }
+    
     func fetchAssets(from album: PHAssetCollection) -> [PHAsset] {
         let fetchOptions = PHFetchOptions()
         let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
