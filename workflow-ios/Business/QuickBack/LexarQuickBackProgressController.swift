@@ -322,6 +322,8 @@ class LexarQuickBackProgressController: LexarViewController {
             
             tfModel.finish_error_reason = error
             
+            tfModel.file_integrity_count = self.file_integrity_count
+            
             let transferfinish = LexarTransferFinishViewController()
             transferfinish.modalPresentationStyle = .fullScreen
             transferfinish.tfModel = tfModel
