@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
 "yes" = "Ja";
 "settings" = "Einstellungen";
-"connection_error_title" = "";
+"connection_error_title" = "Verbindungsfehler";
 "connection_error_desc" = "Verbindungsfehler, bitte überprüfen Sie Ihr Netzwerk und versuchen Sie es erneut.";
 "do_not_select_icloud" = "Aufgrund von iOS-Einschränkungen kann iCloud nicht als Quelle oder Ziel verwendet werden.";
 
@@ -93,10 +93,10 @@
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle)";
 
 
-
-
-
-
+"file_manager_backup_source_destination_same_disk_check" = "Quell- und Ziel-Speichergerät dürfen nicht identisch sein, bitte wählen Sie ein anderes Speichergerät.";
+"network_restrict_issue_title" = "Netzwerkfehler";
+"network_restrict_issue_detail" = "Ihre Netzwerkverbindung scheint eingeschränkt zu sein. Bitte überprüfen Sie Ihre Netzwerkeinstellungen.";
+"open_setting" = "Zu den Einstellungen";
 
 
 

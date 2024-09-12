@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
 "yes" = "Sì";
 "settings" = "Impostazioni";
-"connection_error_title" = "";
+"connection_error_title" = "Errore di connessione";
 "connection_error_desc" = "Errore di connessione, controlla la tua rete e riprova.";
 "do_not_select_icloud" = "A causa delle restrizioni di iOS, iCloud non può essere utilizzato come sorgente o destinazione.";
 
@@ -94,7 +94,10 @@
 
 
 
-
+"file_manager_backup_source_destination_same_disk_check" = "Il dispositivo di archiviazione di origine e destinazione non possono essere lo stesso. Seleziona un dispositivo di archiviazione diverso.";
+"network_restrict_issue_title" = "Errore di rete";
+"network_restrict_issue_detail" = "La connessione di rete sembra essere limitata. Controlla le impostazioni di rete.";
+"open_setting" = "Vai alle impostazioni";
 
 
 

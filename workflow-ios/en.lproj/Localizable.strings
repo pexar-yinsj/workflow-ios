@@ -91,12 +91,10 @@
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 interface)";
 
-
-// TODO:Comic
-"file_manager_backup_source_destination_same_disk_check" = "The Destination storage and the source storage cannot be the same.” ";
-"network_restrict_issue_title" = "Network Issue";
-"network_restrict_issue_detail" = "It seems your network is restricted. Please check your network settings";
-"open_setting" = "open setting";
+"file_manager_backup_source_destination_same_disk_check" = "Source and Destination drive cannot be the same. Please select different drives.";
+"network_restrict_issue_title" = "Network Error";
+"network_restrict_issue_detail" = "our network connection appears to be limited. Please check your network settings.";
+"open_setting" = "Go Settings";
 
 
 

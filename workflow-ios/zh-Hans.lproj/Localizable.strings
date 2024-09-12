@@ -85,7 +85,7 @@
 "app_filemanager_user_manual_desc_7" = "为相机、无人机和运动相机的存储设备提供安全、可靠且高效的备份，随时随地皆可使用。\n\n为了确保最佳性能，建议使用 iPhone 15 Pro / Pro Max (USB 3.2 接口) 或更新的设备，以保证快速的数据传输。";
 "yes" = "是";
 "settings" = "设置";
-"connection_error_title" = "";
+"connection_error_title" = "连接错误";
 "connection_error_desc" = "连接错误，请检查网络后重试。";
 "do_not_select_icloud" = "由于iOS的系统限制，iCloud无法作为“源”或“目标”。";
 
@@ -96,6 +96,11 @@
 "file_manager_backup_source_destination_same_disk_check" = "目标盘与源盘不能选择同一个";
 "network_restrict_issue_title" = "网络异常";
 "network_restrict_issue_detail" = "看起来您的网络受限。请检查您的网络设置.";
+"open_setting" = "去设置";
+
+"file_manager_backup_source_destination_same_disk_check" = "源和目标存储设备不能相同，请选择不同的存储设备。";
+"network_restrict_issue_title" = "网络异常";
+"network_restrict_issue_detail" = "您的网络连接似乎受限，请检查网络设置。";
 "open_setting" = "去设置";
 
 
