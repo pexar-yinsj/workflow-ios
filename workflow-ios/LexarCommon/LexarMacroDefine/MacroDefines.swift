@@ -203,33 +203,37 @@ public func formatFileSize(bytes: String) -> String {
 }
 
 public func formatSecondsToString(seconds: Int64) -> String {
+    let h = NSLocalizedString("hour", comment: "hour")
+    let min = NSLocalizedString("minute", comment: "min")
+    let sec = NSLocalizedString("second", comment: "sec")
+    
     if seconds < 60 {
         // 小于60秒，直接显示秒
-        return "\(seconds) sec"
+        return "\(seconds) " + sec
     } else if seconds < 3600 {
         // 小于1小时，显示分钟和秒
         let minutes = seconds / 60
         let remainingSeconds = seconds % 60
         if remainingSeconds == 0 {
-            return "\(minutes) min"
+            return "\(minutes) " + min
         } else {
-            return "\(minutes) min \(remainingSeconds) sec"
+            return "\(minutes) " + min + "\(remainingSeconds) " + sec
         }
     } else {
         // 大于等于1小时，显示小时和分钟或秒
         let hours = seconds / 3600
         let remainingSeconds = seconds % 3600
         if remainingSeconds == 0 {
-            return "\(hours) h"
+            return "\(hours) " + h
         } else if remainingSeconds < 60 {
-            return "\(hours) h \(remainingSeconds) sec"
+            return "\(hours) " + h + "\(remainingSeconds)" + sec
         } else {
             let minutes = remainingSeconds / 60
             let remainingSecondsInHour = remainingSeconds % 60
             if remainingSecondsInHour == 0 {
-                return "\(hours) h \(minutes) min"
+                return "\(hours) " + h + "\(minutes) " + min
             } else {
-                return "\(hours) h \(minutes) min \(remainingSecondsInHour) sec"
+                return "\(hours) " + h + "\(minutes) " + min + "\(remainingSecondsInHour) " + sec
             }
         }
     }
