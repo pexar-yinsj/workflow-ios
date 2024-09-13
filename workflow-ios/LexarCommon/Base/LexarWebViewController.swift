@@ -141,7 +141,7 @@ class LexarWebViewController: LexarViewController {
         
         let alert = UIAlertController(title: NSLocalizedString("network_restrict_issue_title", comment: ""), message: NSLocalizedString("network_restrict_issue_detail", comment: ""), preferredStyle: .alert)
         
-        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
             self.isAlertPresenting = false
         })
         alert.addAction(UIAlertAction(title: NSLocalizedString("open_setting", comment: ""), style: .default, handler: { (_) in

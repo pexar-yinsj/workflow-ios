@@ -34,6 +34,8 @@ class LexarQuickBackController: LexarViewController {
     
     private var source_cell_isloading = false
     private var destination_cell_isloading = false
+    
+    private var isDocumentPickerPresented = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -86,7 +88,7 @@ class LexarQuickBackController: LexarViewController {
             make.size.equalTo(CGSizeMake(14, 160))
         }
     }
-    
+     
     @objc func backupAction() {
         let setname = LexarActionSheetViewController()
         setname.actionSheetType = .setFolderName
@@ -129,18 +131,36 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
         
         cell.onOpenFilesClosure = { [self] in
+            if isDocumentPickerPresented {
+                print("[LexarQuickBackController] -- onOpenFilesClosure: Picker is already presented.")
+                return
+            }
+    
             isSRC_URL = indexPath.section == 0
             let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+            documentPicker.isModalInPresentation = true
+            documentPicker.presentationController?.delegate = self
             documentPicker.delegate = self
+            
             // 设置loading 状态
             isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
+            print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
+            
             // 弹出Picker之后，再刷启动loading动画
+            isDocumentPickerPresented = true
             self.present(documentPicker, animated: true) { [weak self] in
                 self?.tableView.reloadData()
+                print("[UIDocumentPickerViewController] begin.........")
             }
+            
         }
             
         cell.onClearFilesClosure = { [self] in
+            if isDocumentPickerPresented {
+                print("[LexarQuickBackController] -- onClearFilesClosure: Picker is already presented.")
+                return
+            }
+            
             isSRC_URL = indexPath.section == 0
             let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
@@ -152,6 +172,8 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         
             // 设置loading 状态
             isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+            
+            print(message: "[LexarQuickBackController] -- onClearFilesClosure: isSRC_URL:\(isSRC_URL)")
         }
         
         cell.contentView.Lexar_shadow0()
@@ -205,7 +227,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     }
 }
 
-extension LexarQuickBackController: UIDocumentPickerDelegate {
+extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresentationControllerDelegate{
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         
         print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
@@ -213,6 +235,9 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         fixItemsSize(url: url)
         // 设置loading 状态
         isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+       
+        // [UIDocumentPickerViewController] End.........
+        self.isDocumentPickerPresented = false
         tableView.reloadData()
     }
     
@@ -220,6 +245,9 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
         // 设置loading 状态
         isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+        
+        // [UIDocumentPickerViewController] End.........
+        self.isDocumentPickerPresented = false
         tableView.reloadData()
     }
     
