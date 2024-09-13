@@ -135,7 +135,7 @@ class LexarQuickBackProgressController: LexarViewController {
         autoreleasepool {
             for file in filesToTransfer {
                 if self.transfer_cancel {return}
-                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + folderName + "/"
+                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
                 var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
                 do {
                     print(message: destinationPath)
