@@ -32,5 +32,20 @@
 	</dict>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+      <string>en</string>
+      <string>zh-Hans</string>
+      <string>zh-Hant</string>
+      <string>de</string>
+      <string>es</string>
+      <string>fr</string>
+      <string>it</string>
+      <string>ja</string>
+      <string>ko</string>
+      <string>ru</string>
+    </array>
 </dict>
 </plist>
