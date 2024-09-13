@@ -198,7 +198,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         {
             print(message: "[目标盘与源盘] 相同")
             LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: "")
-)
+            )
         }
         
         startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume)
