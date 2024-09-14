@@ -133,6 +133,7 @@ class LexarQuickBackProgressController: LexarViewController {
     // 恢复文件夹结构并传输文件
     func transferFiles() {
         autoreleasepool {
+            var filesCount = 0 // 文件计数
             for file in filesToTransfer {
                 if self.transfer_cancel {return}
                 let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
@@ -151,6 +152,7 @@ class LexarQuickBackProgressController: LexarViewController {
                                 destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
                             }
                             print(message: destinationPath)
+                            filesCount += 1
                             copyFile(at: file, to: URL(string: destinationPath)!)
                         }
                     }
@@ -159,8 +161,9 @@ class LexarQuickBackProgressController: LexarViewController {
                     
                 }
             }
-            if totalFileSize == 0 && filesToTransfer.count == 0 {
+            if totalFileSize == 0 && filesCount == 0 {
                 transferFinish(finishStatus: true, error: .error_nofile)
+                return
             }
             if totalFileSize == 0 && filesToTransfer.count > 0 {
                 transferFinish(finishStatus: true, error: .error_none)
