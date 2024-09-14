@@ -237,8 +237,22 @@ extension LexarSetNameView: UITextFieldDelegate {
             return false
         }
         
+        // 不能空格和小数点开头，但是中间可以输入
+        if let currentText = textField.text, let textRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: textRange, with: string)
+            
+            // Check if the updated text starts with a space or period when there is actually text
+            if !updatedText.isEmpty {
+                // Check the first character of the updated string
+                let firstCharacter = updatedText.prefix(1)
+                if firstCharacter == " " || firstCharacter == "." {
+                    return false // Do not allow if the first character is a space or period
+                }
+            }
+        }
+        
         // 特殊字符禁止输入
-        let forbiddenStrs = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
+        let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|"]
         for itemStr in forbiddenStrs{
             if string == itemStr{
                 return false

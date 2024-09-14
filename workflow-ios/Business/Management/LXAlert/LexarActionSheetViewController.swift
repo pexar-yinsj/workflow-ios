@@ -135,7 +135,7 @@ class LexarActionSheetViewController: UIViewController {
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
-                self.setNameView.folderName = self.setNameView.folderName + folderName
+                self.setNameView.folderName = folderName
             }
         }
         
@@ -289,10 +289,18 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
-        for item in array {
-            if name.contains(item) {
-                return false
+        let pattern = "^[^ .].*$"
+        let regex = try! NSRegularExpression(pattern: pattern, options: [])
+        
+        // ensures the first character is neither a space ( ) nor a period (.).
+        let range = NSRange(location: 0, length: name.utf16.count)
+        if regex.firstMatch(in: name, options: [], range: range) != nil {
+            // The string does not start with a space or period
+            let array = ["?", "/", "\\", "*", "<", ">", "|"]
+            for item in array {
+                if name.contains(item) {
+                    return false
+                }
             }
         }
         
