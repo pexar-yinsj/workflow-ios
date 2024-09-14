@@ -19,10 +19,7 @@ class LexarSetNameView: UIView {
     
     var folderName : String = "" {
         didSet {
-            if folderName.count > 0 {
-                nameTextfield.text = folderName
-                nextButton.isEnabled = true
-            }
+            updateTextFieldAndButton()
         }
     }
     
@@ -196,6 +193,16 @@ class LexarSetNameView: UIView {
             make.bottom.equalTo(-54)
         }
     }
+    
+    private func updateTextFieldAndButton() {
+        // 防止重复设置或循环调用
+        if nameTextfield.text != folderName {
+            nameTextfield.text = folderName
+        }
+        
+        // 仅当folderName非空时启用按钮
+        nextButton.isEnabled = !folderName.isEmpty
+    }
 
     @objc func cancelActionSheet() {
         dismissClosure?()
@@ -223,11 +230,14 @@ class LexarSetNameView: UIView {
 extension LexarSetNameView: UITextFieldDelegate {
     
     func textFieldDidChangeSelection(_ textField: UITextField) {
-        if let text = textField.text {
-            if text.count > 0 && text.count < NameViewConstants.inputMaxLength {
-                nextButton.isEnabled = true
-            } else {
-                nextButton.isEnabled = false
+        if textField === nameTextfield {
+            folderName = textField.text ?? ""
+            if let text = textField.text {
+                if text.count > 0 && text.count < NameViewConstants.inputMaxLength {
+                    nextButton.isEnabled = true
+                } else {
+                    nextButton.isEnabled = false
+                }
             }
         }
     }
@@ -266,42 +276,11 @@ extension LexarSetNameView: UITextFieldDelegate {
             let substringToReplace = textFieldText[rangeOfTextToReplace]
             let count = textFieldText.count - substringToReplace.count + string.count
             
-            if count <= NameViewConstants.inputMaxLength {
-                // Update current input
-                self.folderName = updatedText
-            }
-            
             return count <= NameViewConstants.inputMaxLength
         }
         
         return true
     }
-//    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-//        let forbiddenChars = Set(["?", "/", "\\", "*", "<", ">", "|", " "])
-//      
-//        // Handle input restriction on first character and specific characters
-//        if range.location == 0 && (string == "." || string == " ") {
-//            return false
-//        }
-//        
-//        // Combine the current text with the replacement string
-//        if let currentText = textField.text, let textRange = Range(range, in: currentText) {
-//            let updatedText = currentText.replacingCharacters(in: textRange, with: string)
-//            
-//            // Check for forbidden characters in the full string
-//            if updatedText.contains(where: { forbiddenChars.contains(String($0)) }) {
-//                return false
-//            }
-//            
-//            // Update current input
-//            self.folderName = updatedText
-//            print("[LexarSetNameView] Current input: \(self.folderName)")
-//            
-//            // Check length constraint
-//            return updatedText.count <= NameViewConstants.inputMaxLength
-//        }
-//        return true
-//    }
     
     func textFieldDidBeginEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_text0).cgColor
