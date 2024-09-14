@@ -119,18 +119,20 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.bottom.equalTo(-34)
                 make.height.equalTo(52)
             }
-            
-            let viewFilesButton = UIButton(frame: CGRectZero)
-            viewFilesButton.setTitle(NSLocalizedString("app_filemanager_view_transferred_files", comment: ""), for: .normal)
-            viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
-            viewFilesButton.setTitleColor(getLexarColor(type: .color_link_hover), for: .normal)
-            viewFilesButton.addTarget(self, action: #selector(filesAction), for: .touchUpInside)
-            view.addSubview(viewFilesButton)
-            viewFilesButton.snp.makeConstraints { make in
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-                make.bottom.equalTo(OKButton.snp.top).offset(-12)
-                make.height.equalTo(52)
+            if tfModel.finish_error_reason != .error_nofile &&
+                tfModel.finish_error_reason != .error_cancel {
+                let viewFilesButton = UIButton(frame: CGRectZero)
+                viewFilesButton.setTitle(NSLocalizedString("app_filemanager_view_transferred_files", comment: ""), for: .normal)
+                viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
+                viewFilesButton.setTitleColor(getLexarColor(type: .color_link_hover), for: .normal)
+                viewFilesButton.addTarget(self, action: #selector(filesAction), for: .touchUpInside)
+                view.addSubview(viewFilesButton)
+                viewFilesButton.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.bottom.equalTo(OKButton.snp.top).offset(-12)
+                    make.height.equalTo(52)
+                }
             }
         } else {
             OKButton = getLexarSecondaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)

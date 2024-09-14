@@ -159,8 +159,11 @@ class LexarQuickBackProgressController: LexarViewController {
                     
                 }
             }
-            if totalFileSize == 0 {
+            if totalFileSize == 0 && filesToTransfer.count == 0 {
                 transferFinish(finishStatus: true, error: .error_nofile)
+            }
+            if totalFileSize == 0 && filesToTransfer.count > 0 {
+                transferFinish(finishStatus: true, error: .error_none)
             }
         }
     }
@@ -181,7 +184,10 @@ class LexarQuickBackProgressController: LexarViewController {
 
         while inputStream.hasBytesAvailable {
             
-            if transfer_cancel == true {return}
+            if transfer_cancel == true {
+                try? fileManager.removeItem(at: destinationURL)
+                return
+            }
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
