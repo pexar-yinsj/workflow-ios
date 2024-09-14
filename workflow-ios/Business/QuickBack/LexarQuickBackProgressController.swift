@@ -64,7 +64,7 @@ class LexarQuickBackProgressController: LexarViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+        self.cancelEdge = true
         initViews()
     }
     
@@ -465,10 +465,8 @@ extension LexarQuickBackProgressController {
             }
         } catch {
             print(message: error.localizedDescription)
-            LexarAlertController.alert("", message: error.localizedDescription, buttons: [NSLocalizedString("ok", comment: "")]) { [self] action, idx in
-                transfer_cancel = true
-                transferFinish(finishStatus: false, error: .error_connection)
-            }
+            transfer_cancel = true
+            transferFinish(finishStatus: false, error: .error_connection)
             return
         }
     }

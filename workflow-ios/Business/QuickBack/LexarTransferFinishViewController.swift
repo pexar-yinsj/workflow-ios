@@ -30,7 +30,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+        self.cancelEdge = true
         initView()
     }
     

@@ -9,6 +9,8 @@ import UIKit
 
 class LexarViewController: UIViewController {
     
+    var cancelEdge: Bool = false
+    
     lazy var titleView: LexarMiniTitleView = {
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight(), width: kScreenWidth, height: 40))
         titleView.leftBarType = .l_back
@@ -23,6 +25,7 @@ class LexarViewController: UIViewController {
         // Do any additional setup after loading the view.
         view.backgroundColor = getLexarColor(type: .color_background0)
         
+        cancelEdge = false
         
         view.addSubview(titleView)
         titleView.dismissClosure = { [self] in
@@ -58,6 +61,9 @@ class LexarViewController: UIViewController {
     
     
     @objc func handleEdgePanGesture(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        if cancelEdge {
+            return
+        }
         if gesture.state == .recognized {
             // 当手势被识别时，关闭视图控制器
             self.dismiss(animated: true, completion: nil)
