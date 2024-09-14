@@ -15,10 +15,14 @@
 "file_manager_create_backup_folder" = "대상 폴더 이름 지정";
 "file_manager_backup_folder_name_rules" = "이름에는 다음 기호가 포함되지 않아야 합니다: '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "날짜";
-"file_manager_insufficient_space_tip" = "%@에 공간이 부족합니다. 공간을 비우고 다시 시도하십시오.";
+"file_manager_insufficient_space_tip" = "대상 드라이브에 공간이 부족합니다. 일부 공간을 비우고 다시 시도하십시오.";
+"file_manager_insufficient_space_tip_insufficient" = "공간이 부족합니다";
 "file_manager_backup_source_storage_error" = "원본 데이터를 읽을 수 없습니다. 원본 파일에 문제가 있는지 확인한 후 다시 시도하십시오.";
-"file_manager_backup_connection_error" = "연결에 실패했습니다. USB 연결 케이블이 연결되어 있는지 확인하세요.";
-"file_manager_backup_md5_check_error" = "%d개의 파일에서 무결성 문제가 감지되었습니다. 파일을 확인한 후 다시 시도하십시오.";
+"file_manager_backup_connection_error" = "대상 드라이브 연결이 끊어졌습니다. 전원 공급이 충분한지 확인하고 연결을 점검한 후 오프로드를 다시 시작하십시오.";
+"file_manager_backup_connection_error_powersupply" = "전원 공급";
+"file_manager_backup_connection_error_connection" = "연결";
+"file_manager_backup_md5_check_error" = "%d개의 파일에서 무결성 문제가 감지되었습니다. 파일을 다시 오프로드하려면 '다시 시도'를 클릭하십시오.";
+"file_manager_backup_md5_check_error_integrity" = "무결성 문제";
 "hour" = "시간";
 "minute" = "분";
 "second" = "초";
@@ -79,7 +83,11 @@
 //"app_filemanager_user_manual_desc_3" = "일부 Android 장치에는 드라이브 이름 대신 ID 문자열이 표시됩니다. 드라이브는 용량으로 식별할 수 있습니다.";
 //"app_filemanager_user_manual_desc_4" = "일부 Android 장치는 삽입된 드라이브에 대해 시스템 폴더를 자동으로 생성할 수 있습니다. 쉽게 액세스할 수 있도록 백업 폴더의 이름을 기억하십시오.";
 "app_filemanager_user_manual_desc_5" = "소스와 대상이 확인되면 시작을 눌러 오프로드를 시작합니다.";
-"file_manager_backup_fail_other_error" = "파일을 대상 드라이브에 쓸 수 없습니다:\n1. 일부 파일 시스템은 모바일 장치에서의 쓰기를 지원하지 않을 수 있으므로 대상 드라이브를 exFAT 또는 FAT32 파일 시스템으로 포맷하는 것이 좋습니다.\n2. SD 카드를 사용하는 경우 카드가 잠겨 있는지 확인하십시오.\n3. 드라이브가 쓰기 작업을 지원하는지 확인하십시오.";
+"file_manager_backup_fail_other_error" = "파일을 대상 드라이브에 쓸 수 없습니다:\n1. 지원되지 않는 파일 시스템입니다. FAT32 또는 exFAT을 사용하십시오.\n2. SD 카드를 사용하는 경우 잠금 상태가 아닌지 확인하십시오.\n3. 대상 드라이브가 쓰기 가능하고 필요한 권한이 있는지 확인하십시오.";
+"file_manager_backup_fail_other_error_FAT32" = "FAT32";
+"file_manager_backup_fail_other_error_exFAT" = "exFAT";
+"file_manager_backup_fail_other_error_locked" = "잠금";
+"file_manager_backup_fail_other_error_supports writing" = "쓰기 가능";
 "app_filemanager_user_manual_title_6" = "드라이브 선택";
 "app_filemanager_user_manual_desc_6" = "1.원본 또는 대상을 눌러 드라이브를 선택합니다.\n2. 찾아보기 탭을 눌러 오프로드 또는 백업에 사용할 드라이브에 액세스합니다.\n3. 오른쪽 상단의 '열기'를 눌러 선택합니다.";
 "app_filemanager_user_manual_desc_7" = "언제 어디서나 카메라, 드론, 액션캠의 데이터를 안전하고 믿을 수 있으며 효율적인 방법으로 백업할 수 있습니다.\n\n최적의 성능을 위해서는 빠른 데이터 전송을 위해 iPhone 15 Pro / Pro Max (USB 3.2 인터페이스) 또는 최신 장치를 사용하는 것이 좋습니다.";
@@ -88,7 +96,9 @@
 "connection_error_title" = "연결 오류";
 "connection_error_desc" = "연결 오류, 네트워크를 확인하고 다시 시도하십시오.";
 "do_not_select_icloud" = "iOS 제한으로 인해 iCloud를 소스 또는 대상으로 사용할 수 없습니다.";
-
+"file_manager_backup_driver_disconnect" = "소스 드라이브 연결이 끊어졌습니다. 전원 공급이 충분한지 확인하고 연결을 점검한 후 오프로드를 다시 시작하십시오.";
+"file_manager_backup_driver_disconnect_power_supply" = "전원 공급";
+"file_manager_backup_driver_disconnect_connection" = "연결";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 인터페이스)";
 
@@ -98,7 +108,5 @@
 "open_setting" = "설정으로 이동";
 
 
-
-
-
-
+"file_manager_backup_drive_unsupported" = "지원되지 않는 파일 시스템입니다. FAT32 또는 exFAT을 사용하십시오.";
+"file_manager_backup_integrity_checking" = "파일 무결성 확인 중...";

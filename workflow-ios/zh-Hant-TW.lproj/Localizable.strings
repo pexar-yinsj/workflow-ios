@@ -15,10 +15,14 @@
 "file_manager_create_backup_folder" = "命名文件夾";
 "file_manager_backup_folder_name_rules" = "名稱不得包含以下符號：'?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "日期";
-"file_manager_insufficient_space_tip" = "%@空間不足。請清理後重試。";
+"file_manager_insufficient_space_tip" = "目標存儲設備不足，請清理後重試。";
+"file_manager_insufficient_space_tip_insufficient" = "不足";
 "file_manager_backup_source_storage_error" = "無法讀取源數據，請檢查源文件是否有問題後重試。";
-"file_manager_backup_connection_error" = "連接失敗，請檢查USB連接線。";
-"file_manager_backup_md5_check_error" = "在%d個文件中檢測到完整性問題，請驗證這些文件後重試。";
+"file_manager_backup_connection_error" = "目標存儲設備已斷開連接，請確保電源供應充足，檢查連接，並重新開始拷貝。";
+"file_manager_backup_connection_error_powersupply" = "電源供應";
+"file_manager_backup_connection_error_connection" = "連接";
+"file_manager_backup_md5_check_error" = "在%d個文件中檢測到完整性問題，請點擊「重試」以重新拷貝文件。";
+"file_manager_backup_md5_check_error_integrity" = "完整性問題";
 "hour" = "時";
 "minute" = "分";
 "second" = "秒";
@@ -79,8 +83,12 @@
 //"app_filemanager_user_manual_desc_3" = "請注意，部分安卓設備可能無法顯示存儲設備的名稱，你可以通過容量大小來確認。";
 //"app_filemanager_user_manual_desc_4" = "請注意，部分安卓設備可能會為插入的驅動器自動創建系統文件夾，記住備份文件夾的名稱以便訪問。";
 "app_filemanager_user_manual_desc_5" = "當存儲設備的源和目標確認後，點擊「開始」進行拷貝。";
-"file_manager_backup_fail_other_error" = "文件無法寫入目標存儲設備：\n1. 建議將目標存儲設備格式化為 exFAT 或 FAT32 文件系統，部分文件系統可能不支持手機寫入\n2. 如果使用的是 SD 卡，請檢查卡是否已鎖定\n3. 請確認存儲設備是否支持寫入操作";
-"app_filemanager_user_manual_title_6" = "選擇磁碟";
+"file_manager_backup_fail_other_error" = "文件無法寫入目標存儲設備：\n1. 不支持的文件系統，請使用 FAT32 或 exFAT。\n2. 如果您使用的是 SD 卡，請確保它沒有鎖定。\n3. 確保目標存儲設備支持寫入，並且您擁有必要的權限。";
+"file_manager_backup_fail_other_error_FAT32" = "FAT32";
+"file_manager_backup_fail_other_error_exFAT" = "exFAT";
+"file_manager_backup_fail_other_error_locked" = "鎖定";
+"file_manager_backup_fail_other_error_supports writing" = "支持寫入";
+"app_filemanager_user_manual_title_6" = "選擇存儲設備";
 "app_filemanager_user_manual_desc_6" = "1. 點擊「源」或「目標」去選擇存儲設備\n2. 在底部點擊「瀏覽」訪問你想要用於拷貝或備份的存儲設備\n3. 點擊右上角的「打開」以選擇該存儲設備";
 "app_filemanager_user_manual_desc_7" = "為相機、無人機和運動相機的存儲設備提供安全、可靠且高效的備份，隨時隨地皆可使用。\n\n為了確保最佳性能，建議使用 iPhone 15 Pro / Pro Max (USB 3.2 接口) 或更新的設備，以保證快速的數據傳輸。";
 "yes" = "是";
@@ -88,7 +96,9 @@
 "connection_error_title" = "連接錯誤";
 "connection_error_desc" = "連接錯誤，請檢查網絡後重試。";
 "do_not_select_icloud" = "由於iOS的系統限制，iCloud無法作為「源」或「目標」。";
-
+"file_manager_backup_driver_disconnect" = "源存儲設備已斷開連接，請確保電源供應充足，檢查連接，並重新開始拷貝。";
+"file_manager_backup_driver_disconnect_power_supply" = "電源供應";
+"file_manager_backup_driver_disconnect_connection" = "連接";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 接口)";
 
@@ -98,6 +108,5 @@
 "network_restrict_issue_detail" = "您的網絡連接似乎受限，請檢查網絡設置。";
 "open_setting" = "去設置";
 
-
-
-
+"file_manager_backup_drive_unsupported" = "當前文件系統不支持，請使用FAT32或exFAT。";
+"file_manager_backup_integrity_checking" = "文件完整性檢查中...";

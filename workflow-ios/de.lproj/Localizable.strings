@@ -15,10 +15,14 @@
 "file_manager_create_backup_folder" = "Name Zielordner";
 "file_manager_backup_folder_name_rules" = "Der Name darf nicht die folgenden Symbole enthalten: '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "Datum";
-"file_manager_insufficient_space_tip" = "%@ hat nicht genügend Speicherplatz. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.";
+"file_manager_insufficient_space_tip" = "Das Ziellaufwerk hat nicht genügend Speicherplatz. Bitte löschen Sie etwas Speicherplatz und versuchen Sie es erneut.";
+"file_manager_insufficient_space_tip_insufficient" = "nicht genügend Speicherplatz";
 "file_manager_backup_source_storage_error" = "Die Quelldaten können nicht gelesen werden. Bitte überprüfen Sie die Quelldateien und versuchen Sie es erneut.";
-"file_manager_backup_connection_error" = "Verbindung fehlgeschlagen. Bitte überprüfen Sie, ob das USB-Verbindungskabel noch angeschlossen ist.";
-"file_manager_backup_md5_check_error" = "In %d Dateien wurden Integritätsprobleme festgestellt. Bitte überprüfen Sie die Dateien und versuchen Sie es erneut.";
+"file_manager_backup_connection_error" = "Ziellaufwerk getrennt. Bitte stellen Sie sicher, dass die Stromversorgung ausreichend ist, überprüfen Sie die Verbindung und starten Sie den Offload neu.";
+"file_manager_backup_connection_error_powersupply" = "Stromversorgung";
+"file_manager_backup_connection_error_connection" = "Verbindung";
+"file_manager_backup_md5_check_error" = "Integritätsprobleme bei %d Dateien festgestellt. Bitte klicken Sie auf 'Erneut versuchen', um die Dateien erneut zu entladen.";
+"file_manager_backup_md5_check_error_integrity" = "Integritätsprobleme";
 "hour" = "Std.";
 "minute" = "Min.";
 "second" = "Sek.";
@@ -79,7 +83,11 @@
 //"app_filemanager_user_manual_desc_3" = "Beachten Sie, dass einige Android-Geräte eine ID-Zeichenfolge anstelle des Laufwerksnamens anzeigen. Sie können den Laufwerk anhand seiner Kapazität identifizieren.";
 //"app_filemanager_user_manual_desc_4" = "Beachten Sie, dass einige Android-Geräte möglicherweise automatisch Systemordner für eingelegte Laufwerke erstellen. Merken Sie sich den Namen Ihres Sicherungsordners für einen einfachen Zugriff.";
 "app_filemanager_user_manual_desc_5" = "Sobald Sie Quelle und Ziel bestätigt haben, tippen Sie auf Start, um mit der Auslagerung zu beginnen.";
-"file_manager_backup_fail_other_error" = "Datei kann nicht auf das Ziellaufwerk geschrieben werden:\n1. Es wird empfohlen, das Ziellaufwerk auf das Dateisystem exFAT oder FAT32 zu formatieren, da einige Dateisysteme möglicherweise keine Schreibvorgänge von mobilen Geräten unterstützen.\n2. Wenn Sie eine SD-Karte verwenden, überprüfen Sie bitte, ob die Karte gesperrt ist.\n3. Stellen Sie sicher, dass das Laufwerk Schreibvorgänge unterstützt.";
+"file_manager_backup_fail_other_error" = "Datei kann nicht auf das Ziellaufwerk geschrieben werden:\n1. Nicht unterstütztes Dateisystem, bitte verwenden Sie FAT32 oder exFAT.\n2. Wenn Sie eine SD-Karte verwenden, stellen Sie bitte sicher, dass sie nicht gesperrt ist.\n3. Stellen Sie sicher, dass das Ziellaufwerk schreibbar ist und Sie die erforderlichen Berechtigungen haben.";
+"file_manager_backup_fail_other_error_FAT32" = "FAT32";
+"file_manager_backup_fail_other_error_exFAT" = "exFAT";
+"file_manager_backup_fail_other_error_locked" = "gesperrt";
+"file_manager_backup_fail_other_error_supports writing" = "schreibbar";
 "app_filemanager_user_manual_title_6" = "Laufwerke auswählen";
 "app_filemanager_user_manual_desc_6" = "1. Tippen Sie auf Quelle oder Ziel, um einen Laufwerk auszuwählen.\n2. Tippen Sie auf die Registerkarte Durchsuchen, um auf den Laufwerk zuzugreifen, den Sie für die Auslagerung oder Sicherung verwenden möchten.\n3. Tippen Sie oben rechts auf „Öffnen“, um ihn auszuwählen.";
 "app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
@@ -88,7 +96,9 @@
 "connection_error_title" = "Verbindungsfehler";
 "connection_error_desc" = "Verbindungsfehler, bitte überprüfen Sie Ihr Netzwerk und versuchen Sie es erneut.";
 "do_not_select_icloud" = "Aufgrund von iOS-Einschränkungen kann iCloud nicht als Quelle oder Ziel verwendet werden.";
-
+"file_manager_backup_driver_disconnect" = "Quelldrive getrennt. Bitte stellen Sie sicher, dass die Stromversorgung ausreichend ist, überprüfen Sie die Verbindung und starten Sie den Offload neu.";
+"file_manager_backup_driver_disconnect_power_supply" = "Stromversorgung";
+"file_manager_backup_driver_disconnect_connection" = "Verbindung";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle)";
 
@@ -98,5 +108,5 @@
 "network_restrict_issue_detail" = "Ihre Netzwerkverbindung scheint eingeschränkt zu sein. Bitte überprüfen Sie Ihre Netzwerkeinstellungen.";
 "open_setting" = "Zu den Einstellungen";
 
-
-
+"file_manager_backup_drive_unsupported" = "Nicht unterstütztes Dateisystem. Bitte verwenden Sie FAT32 oder exFAT.";
+"file_manager_backup_integrity_checking" = "Dateiintegritätsprüfung...";

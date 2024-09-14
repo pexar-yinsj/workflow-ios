@@ -291,7 +291,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         }
         
         if format.lowercased() == "ntfs" {
-            LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
+            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_drive_unsupported", comment: ""))
             return
         }
         
