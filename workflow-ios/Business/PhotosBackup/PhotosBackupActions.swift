@@ -461,56 +461,88 @@ class PhotosBackupActions: NSObject {
         
         outputStream.close()
     }
-    
-    func unpackCustomLivePhotoFile(from fileURL: URL, to directoryURL: URL) {
-        // 打开文件
-        guard let inputStream = InputStream(url: fileURL) else {
-            print("Failed to open input stream")
+    /// 读取 livephoto
+    /// TODO  修改
+    func readLivePhoto(from livePhotoURL: URL, completion: @escaping (URL?, URL?, Error?) -> Void) {
+        // 打开输入流以读取 .livephoto 文件
+        guard let inputStream = InputStream(url: livePhotoURL) else {
+            completion(nil, nil, NSError(domain: "com.example.livephoto", code: 1, userInfo: [NSLocalizedDescriptionKey: "Failed to create input stream"]))
             return
         }
         
         inputStream.open()
         
-        var buffer = [UInt8](repeating: 0, count: 4096)
-        var fileData = Data()
-        var fileType = ""
+        let bufferSize = 1024
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
         
+        var imageData = Data()
+        var videoData = Data()
+        var isImagePart = false
+        var isVideoPart = false
+        
+        // 分隔符，用来区分图像和视频资源
+        let separator = "END".data(using: .utf8)!
+        
+        // 循环读取 .livephoto 文件
         while inputStream.hasBytesAvailable {
-            let bytesRead = inputStream.read(&buffer, maxLength: buffer.count)
-            
-            if bytesRead > 0 {
-                fileData.append(buffer, count: bytesRead)
-            } else {
-                break
-            }
-            
-            // 检测文件类型标记（例如 "JPEG" 或 "MOV"）
-            if let fileTypeRange = fileData.range(of: "JPEG".data(using: .utf8)!) {
-                fileType = "JPEG"
-                fileData.removeSubrange(0..<fileTypeRange.upperBound)
-            } else if let fileTypeRange = fileData.range(of: "MOV".data(using: .utf8)!) {
-                fileType = "MOV"
-                fileData.removeSubrange(0..<fileTypeRange.upperBound)
-            }
-            
-            // 查找分隔符 "END" 来区分文件的结束
-            if let endRange = fileData.range(of: "END".data(using: .utf8)!) {
-                let fileContent = fileData.subdata(in: 0..<endRange.lowerBound)
-                let fileExtension = fileType == "JPEG" ? "jpg" : "mov"
-                let outputFileURL = directoryURL.appendingPathComponent(UUID().uuidString).appendingPathExtension(fileExtension)
+            let readBytes = inputStream.read(&buffer, maxLength: bufferSize)
+            if readBytes > 0 {
+                let dataChunk = Data(buffer[..<readBytes])
                 
-                do {
-                    try fileContent.write(to: outputFileURL)
-                    print("\(fileType) file extracted to: \(outputFileURL)")
-                } catch {
-                    print("Failed to write \(fileType) file: \(error)")
+                if dataChunk.range(of: separator) != nil {
+                    // 找到分隔符时，切换到视频资源部分
+                    if isImagePart {
+                        isImagePart = false
+                        isVideoPart = true
+                    }
+                } else {
+                    // 如果当前是在图像部分
+                    if !isImagePart && !isVideoPart {
+                        isImagePart = true
+                    }
+                    
+                    if isImagePart {
+                        imageData.append(dataChunk)
+                    } else if isVideoPart {
+                        videoData.append(dataChunk)
+                    }
                 }
-                
-                fileData.removeSubrange(0..<endRange.upperBound)
             }
         }
         
         inputStream.close()
+        
+        // 保存图像和视频数据到缓存目录
+        let cacheDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        
+        var imageFileURL: URL?
+        var videoFileURL: URL?
+        
+        if !imageData.isEmpty {
+            // 假设图像资源是 HEIC 或 JPG
+            let imageFileExtension = "jpg"  // 或 "heic"
+            imageFileURL = cacheDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(imageFileExtension)
+            do {
+                try imageData.write(to: imageFileURL!)
+            } catch {
+                completion(nil, nil, error)
+                return
+            }
+        }
+        
+        if !videoData.isEmpty {
+            // 假设视频资源是 MOV
+            videoFileURL = cacheDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
+            do {
+                try videoData.write(to: videoFileURL!)
+            } catch {
+                completion(nil, nil, error)
+                return
+            }
+        }
+        
+        // 返回图像和视频的 URL
+        completion(imageFileURL, videoFileURL, nil)
     }
     
     func fetchAssets(from album: PHAssetCollection) -> [PHAsset] {

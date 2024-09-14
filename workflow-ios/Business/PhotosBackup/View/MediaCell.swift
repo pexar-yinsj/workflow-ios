@@ -112,9 +112,18 @@ class MediaCell: UICollectionViewCell {
                 }
                 
                 if let url = mediaItem.imgUrl {
+                    if let vUrl = mediaItem.videoUrl {
+                        runOnMainThread {
+                            fetchAssetThumbnailCachingManager().fetchImageUrlThumbnail(from: url, targetSize: targetSize, completion: { image in
+                                runOnMainThread {
+                                    self.imageView.image = image
+                                    self.livephoto.isHidden = false
+                                }
+                            })
+                        }
+                    }
                     
                     checkUrlType(url: url) { type in
-                        print(message: "type \(type)")
                         if type == .type_image {
                             fetchAssetThumbnailCachingManager().fetchImageUrlThumbnail(from: url, targetSize: targetSize, completion: { image in
                                 runOnMainThread {
@@ -132,9 +141,6 @@ class MediaCell: UICollectionViewCell {
                                     self.durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.asset?.duration ?? 0), useUnit: false)
                                 }
                             }
-                        }
-                        if type == .type_livephoto {
-                            
                         }
                     }
                     

@@ -20,6 +20,7 @@ struct MediaItem {
     let imgUrl: URL?
     let creationDate: Date
     var isSelected: Bool = false
+    var videoUrl: URL?
 }
 
 struct MediaSection {

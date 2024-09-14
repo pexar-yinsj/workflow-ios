@@ -263,10 +263,31 @@ extension PhotosListViewController: UICollectionViewDataSource {
                         // 如果是目录，递归扫描
                         loadMediaFromDisk(url: file)
                     } else {
-                        if url.absoluteString.contains("livephoto") {
-                            PhotosBackupActions().unpackCustomLivePhotoFile(from: url, to: url.deletingLastPathComponent())
-                        }
-                        if PhotosBackupActions().isMediaFile(file) {
+                        
+                        if file.absoluteString.contains(".livephoto") {
+                            PhotosBackupActions().readLivePhoto(from: file) { imgUrl, videoUrl, error in
+                                if let error = error {
+                                    print("Error extracting live photo resources: \(error.localizedDescription)")
+                                    return
+                                }
+                                
+                                if let imageURL = imgUrl {
+                                    print("Successfully extracted image URL: \(imageURL)")
+                                    // 可以使用 UIImage(contentsOfFile: imageURL.path) 来创建 UIImage 对象
+                                }
+                                
+                                if let videoURL = videoUrl {
+                                    print("Successfully extracted video URL: \(videoURL)")
+                                    // 可以使用 AVAsset(url: videoURL) 来创建 AVAsset 对象
+                                }
+                                
+                                
+                                let creationDate = PhotosBackupActions().getCreationDate(from: file)
+                                let mediaItem = MediaItem(asset: PHAsset(), imgUrl: imgUrl, creationDate: creationDate, videoUrl: videoUrl)
+                                print(message: "livephoto videoUrl \(videoUrl)")
+                                self.mediaItems.append(mediaItem)
+                            }
+                        } else if PhotosBackupActions().isMediaFile(file) {
                             let creationDate = PhotosBackupActions().getCreationDate(from: file)
                             let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)
                             mediaItems.append(mediaItem)
