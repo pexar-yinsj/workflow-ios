@@ -9,6 +9,8 @@ import UIKit
 
 class MediaCell: UICollectionViewCell {
     
+    var backuplist: Bool = false
+    
     private let backupStatus: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
@@ -94,7 +96,7 @@ class MediaCell: UICollectionViewCell {
             make.top.equalTo(4)
             make.right.equalTo(-4)
             make.size.equalTo(CGSize(width: 19, height: 19))
-         }
+        }
     }
     
     func configure(listType: PhotosListType, mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
@@ -182,6 +184,14 @@ class MediaCell: UICollectionViewCell {
         }
         
         selectionIndicator.isHidden = !mediaItem.isSelected
+        
+        if backuplist {
+            backupStatus.isHidden = false
+            selectionIndicator.isHidden = true
+            durationLabel.isHidden = true
+            durationBg.isHidden = true
+            livephoto.isHidden = true
+        }
     }
     
     
