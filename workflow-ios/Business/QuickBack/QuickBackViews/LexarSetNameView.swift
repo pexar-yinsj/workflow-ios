@@ -249,25 +249,59 @@ extension LexarSetNameView: UITextFieldDelegate {
                     return false // Do not allow if the first character is a space or period
                 }
             }
-        }
-        
-        // 特殊字符禁止输入
-        let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|"]
-        for itemStr in forbiddenStrs{
-            if string == itemStr{
+            
+            // 特殊字符禁止输入
+            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|"]
+            for itemStr in forbiddenStrs{
+                if string == itemStr{
+                    return false
+                }
+            }
+            
+            // 超过255字符，限制输入
+            guard let textFieldText = textField.text,
+                  let rangeOfTextToReplace = Range(range, in: textFieldText) else {
                 return false
             }
+            let substringToReplace = textFieldText[rangeOfTextToReplace]
+            let count = textFieldText.count - substringToReplace.count + string.count
+            
+            if count <= NameViewConstants.inputMaxLength {
+                // Update current input
+                self.folderName = updatedText
+            }
+            
+            return count <= NameViewConstants.inputMaxLength
         }
         
-        // 超过255字符，限制输入
-        guard let textFieldText = textField.text,
-              let rangeOfTextToReplace = Range(range, in: textFieldText) else {
-            return false
-        }
-        let substringToReplace = textFieldText[rangeOfTextToReplace]
-        let count = textFieldText.count - substringToReplace.count + string.count
-        return count <= NameViewConstants.inputMaxLength
+        return true
     }
+//    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+//        let forbiddenChars = Set(["?", "/", "\\", "*", "<", ">", "|", " "])
+//      
+//        // Handle input restriction on first character and specific characters
+//        if range.location == 0 && (string == "." || string == " ") {
+//            return false
+//        }
+//        
+//        // Combine the current text with the replacement string
+//        if let currentText = textField.text, let textRange = Range(range, in: currentText) {
+//            let updatedText = currentText.replacingCharacters(in: textRange, with: string)
+//            
+//            // Check for forbidden characters in the full string
+//            if updatedText.contains(where: { forbiddenChars.contains(String($0)) }) {
+//                return false
+//            }
+//            
+//            // Update current input
+//            self.folderName = updatedText
+//            print("[LexarSetNameView] Current input: \(self.folderName)")
+//            
+//            // Check length constraint
+//            return updatedText.count <= NameViewConstants.inputMaxLength
+//        }
+//        return true
+//    }
     
     func textFieldDidBeginEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_text0).cgColor
@@ -276,5 +310,17 @@ extension LexarSetNameView: UITextFieldDelegate {
     // UITextFieldDelegate 方法 - 结束编辑
     func textFieldDidEndEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_boarder0).cgColor
+    }
+    
+    // MARK: - UITextFieldDelegate
+
+    func textFieldShouldClear(_ textField: UITextField) -> Bool {
+        print(message: "[LexarSetNameView] textFieldShouldClear")
+        // 在这里执行任何需要的操作，例如数据验证、外部调用等
+        // 清空名称临时变量
+        self.folderName = ""
+        
+        // 返回 true 允许清除操作，返回 false 则不允许
+        return true
     }
 }

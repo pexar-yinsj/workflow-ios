@@ -135,7 +135,8 @@ class LexarActionSheetViewController: UIViewController {
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
-                self.setNameView.folderName = folderName
+                // 名称要拼接上去
+                self.setNameView.folderName = self.setNameView.folderName + folderName
             }
         }
         
