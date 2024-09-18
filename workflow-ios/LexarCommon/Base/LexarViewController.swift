@@ -32,10 +32,23 @@ class LexarViewController: UIViewController {
             dismissToInitialViewController()
         }
         titleView.settingClosure = {
-            // 设置页面
-            let setting = LexarSettingViewController()
-            setting.modalPresentationStyle = .fullScreen
-            self.present(setting, animated: true)
+            // 设置页页面
+            let currentPage = AppStateManager.shared.getCurrentPage()
+            switch currentPage {
+            case .quickBackup:
+                print(message: "Head to Quick Backup page ")
+                let setting = LexarSettingViewController()
+                setting.modalPresentationStyle = .fullScreen
+                self.present(setting, animated: true)
+            case .photoAlbumBackup:
+                print(message: "Head to Photo Album Backup page ")
+                let setting = LexarDestinationSetController()
+                setting.modalPresentationStyle = .fullScreen
+                self.present(setting, animated: true)
+            default:
+                print(message: "Unkown Page ")
+            }
+            
         }
         titleView.backClosure = {
             self.dismiss(animated: true)

@@ -36,6 +36,12 @@ class PhotosBackupViewController: LexarViewController {
         createSubViews()
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 记录页面访问跟踪
+        AppStateManager.shared.visitPage(.photoAlbumBackup)
+    }
+    
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back

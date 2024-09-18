@@ -60,6 +60,12 @@ class LexarQuickBackGuideController: LexarViewController {
         setupSubViews()
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 记录页面访问跟踪
+        AppStateManager.shared.visitPage(.quickBackup)
+    }
+    
     private func setupSubViews() {
         titleView.rightBarType = .r_none
         
