@@ -9,6 +9,8 @@ import UIKit
 
 class LexarViewController: UIViewController {
     
+    var cancelEdge: Bool = false
+    
     lazy var titleView: LexarMiniTitleView = {
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
         titleView.leftBarType = .l_back
@@ -23,6 +25,7 @@ class LexarViewController: UIViewController {
         // Do any additional setup after loading the view.
         view.backgroundColor = getLexarColor(type: .color_background0)
         
+        cancelEdge = false
         
         view.addSubview(titleView)
         titleView.dismissClosure = { [self] in
@@ -45,6 +48,11 @@ class LexarViewController: UIViewController {
             make.left.right.bottom.equalTo(0)
             make.height.equalTo(1)
         }
+        
+        // 添加边缘右滑手势
+        let edgePanGesture = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(handleEdgePanGesture(_:)))
+        edgePanGesture.edges = .left // 从屏幕左侧开始右滑
+        self.view.addGestureRecognizer(edgePanGesture)
     }
     
     @objc func dismissToInitialViewController() {
@@ -52,15 +60,15 @@ class LexarViewController: UIViewController {
     }
     
     
-    /*
-    // MARK: - Navigation
-
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destination.
-        // Pass the selected object to the new view controller.
+    @objc func handleEdgePanGesture(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        if cancelEdge {
+            return
+        }
+        if gesture.state == .recognized {
+            // 当手势被识别时，关闭视图控制器
+            self.dismiss(animated: true, completion: nil)
+        }
     }
-    */
 
 }
 

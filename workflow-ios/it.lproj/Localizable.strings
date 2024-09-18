@@ -15,10 +15,14 @@
 "file_manager_create_backup_folder" = "Nome della cartella di destinazione";
 "file_manager_backup_folder_name_rules" = "Il nome della cartella di destinazione non può contenere i seguenti simboli: '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "Data";
-"file_manager_insufficient_space_tip" = "%@ non ha abbastanza spazio. Libera un po' di spazio e riprova.";
+"file_manager_insufficient_space_tip" = "Lo spazio sul disco di destinazione è insufficiente. Si prega di liberare spazio e riprovare.";
+"file_manager_insufficient_space_tip_insufficient" = "insufficiente";
 "file_manager_backup_source_storage_error" = "Impossibile leggere i dati di origine. Verifica i file di origine e riprova.";
-"file_manager_backup_connection_error" = "Impossibile connettersi. Verifica che il cavo USB sia ancora connesso.";
-"file_manager_backup_md5_check_error" = "Sono stati rilevati dei problemi di integrità in %d file. Verifica i file e riprova.";
+"file_manager_backup_connection_error" = "Disco di destinazione scollegato. Assicurarsi che l'alimentazione sia sufficiente, controllare la connessione e riavviare lo scaricamento.";
+"file_manager_backup_connection_error_powersupply" = "alimentazione";
+"file_manager_backup_connection_error_connection" = "connessione";
+"file_manager_backup_md5_check_error" = "Rilevati problemi di integrità in %d file. Fare clic su 'Riprova' per scaricare nuovamente i file.";
+"file_manager_backup_md5_check_error_integrity" = "problemi di integrità";
 "hour" = "ora";
 "minute" = "min";
 "second" = "sec";
@@ -79,24 +83,30 @@
 //"app_filemanager_user_manual_desc_3" = "Si noti che alcuni dispositivi Android mostrano una stringa ID invece del nome del unità. Si può identificare il unità in base alla sua capacità.";
 //"app_filemanager_user_manual_desc_4" = "Si noti che alcuni dispositivi Android potrebbero creare automaticamente cartelle di sistema per le unità inserite. Ricorda il nome della tua cartella di backup per un facile accesso.";
 "app_filemanager_user_manual_desc_5" = "Una volta confermate l'Origine e la Destinazione, toccare Avviare per iniziare lo scaricamento.";
-"file_manager_backup_fail_other_error" = "Impossibile scrivere il file sull'unità di destinazione:\n1. Si consiglia di formattare l'unità di destinazione con i file system exFAT o FAT32, poiché alcuni file system potrebbero non supportare la scrittura da dispositivi mobili.\n2. Se stai usando una scheda SD, verifica se la scheda è bloccata.\n3. Assicurati che l'unità supporti le operazioni di scrittura.";
+"file_manager_backup_fail_other_error" = "Impossibile scrivere il file sull'unità di destinazione:\n1. File system non supportato, utilizzare FAT32 o exFAT.\n2. Se stai utilizzando una scheda SD, assicurati che non sia bloccata.\n3. Assicurarsi che l'unità di destinazione supporti la scrittura e di avere le autorizzazioni necessarie.";
+"file_manager_backup_fail_other_error_FAT32" = "FAT32";
+"file_manager_backup_fail_other_error_exFAT" = "exFAT";
+"file_manager_backup_fail_other_error_locked" = "bloccata";
+"file_manager_backup_fail_other_error_supports writing" = "supporti la scrittura";
 "app_filemanager_user_manual_title_6" = "Selezione dei unità";
 "app_filemanager_user_manual_desc_6" = "1. Toccare Origine o Destinazione per selezionare un unità.\n2. Toccare la scheda Sfoglia per accedere al unità che si desidera utilizzare per lo scaricamento o il backup.\n3. Toccare “Aprire” in alto a destra per selezionarlo.";
 "app_filemanager_user_manual_desc_7" = "Backup sicuri, affidabili ed efficienti per l'archiviazione da fotocamere, droni e action camera, in ogni momento e ovunque.\n\nPer ottenere prestazioni ottimali, si consiglia di utilizzare l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2) o un dispositivo più recente per garantire una trasmissione veloce di dati.";
 "yes" = "Sì";
 "settings" = "Impostazioni";
-"connection_error_title" = "";
+"connection_error_title" = "Errore di connessione";
 "connection_error_desc" = "Errore di connessione, controlla la tua rete e riprova.";
 "do_not_select_icloud" = "A causa delle restrizioni di iOS, iCloud non può essere utilizzato come sorgente o destinazione.";
-
+"file_manager_backup_driver_disconnect" = "Unità sorgente scollegata. Assicurarsi che l'alimentazione sia sufficiente, controllare la connessione e riavviare lo scaricamento.";
+"file_manager_backup_driver_disconnect_power_supply" = "alimentazione";
+"file_manager_backup_driver_disconnect_connection" = "connessione";
 
 "guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interfaccia USB 3.2)";
 
+"file_manager_backup_source_destination_same_disk_check" = "Il dispositivo di archiviazione di origine e destinazione non possono essere lo stesso. Seleziona un dispositivo di archiviazione diverso.";
+"network_restrict_issue_title" = "Errore di rete";
+"network_restrict_issue_detail" = "La connessione di rete sembra essere limitata. Controlla le impostazioni di rete.";
+"open_setting" = "Vai alle impostazioni";
 
 
-
-
-
-
-
-
+"file_manager_backup_drive_unsupported" = "File system non supportato, utilizzare FAT32 o exFAT.";
+"file_manager_backup_integrity_checking" = "Verifica dell'integrità dei file...";

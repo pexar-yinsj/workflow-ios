@@ -15,10 +15,14 @@
 "file_manager_create_backup_folder" = "Имя целевой папки";
 "file_manager_backup_folder_name_rules" = "Имя не должно содержать следующих символов: '?', '、', '/', '\\', '*', '<', '>', '|'";
 "file_manager_name_by_date" = "Дата";
-"file_manager_insufficient_space_tip" = "В %@ недостаточно памяти. Освободите часть памяти и повторите попытку.";
+"file_manager_insufficient_space_tip" = "На целевом диске недостаточно места. Освободите место и повторите попытку.";
+"file_manager_insufficient_space_tip_insufficient" = "недостаточно места";
 "file_manager_backup_source_storage_error" = "Не удается прочитать исходные данные. Проверьте исходные файлы на наличие ошибок и повторите попытку.";
-"file_manager_backup_connection_error" = "Ошибка соединения. Проверьте, подсоединен ли USB-кабель.";
-"file_manager_backup_md5_check_error" = "Обнаружены нарушения целостности в %d файлах. Проверьте файлы и повторите попытку.";
+"file_manager_backup_connection_error" = "Целевой диск отключен. Убедитесь, что электропитание достаточно, проверьте соединение и перезапустите выгрузку.";
+"file_manager_backup_connection_error_powersupply" = "электропитание";
+"file_manager_backup_connection_error_connection" = "соединение";
+"file_manager_backup_md5_check_error" = "Обнаружены проблемы с целостностью в %d файлах. Нажмите 'Повторить', чтобы выгрузить файлы снова.";
+"file_manager_backup_md5_check_error_integrity" = "проблемы с целостностью";
 "hour" = "час";
 "minute" = "мин";
 "second" = "сек";
@@ -79,24 +83,30 @@
 //"app_filemanager_user_manual_desc_3" = "Обратите внимание на то, что некоторые устройства Android отображают строку идентификатора вместо имени привода. Привод можно опознать по его емкости.";
 //"app_filemanager_user_manual_desc_4" = "Учтите, что некоторые устройства Android могут автоматически создавать системные папки для вставленных дисков. Запомните название вашей папки резервного копирования для облегчения доступа.";
 "app_filemanager_user_manual_desc_5" = "После подтверждения источника и назначения нажмите «Старт», чтобы начать выгрузку.";
-"file_manager_backup_fail_other_error" = "Не удается записать файл на целевой диск:\n1. Рекомендуется отформатировать целевой диск в файловую систему exFAT или FAT32, так как некоторые файловые системы могут не поддерживать запись с мобильных устройств.\n2. Если вы используете SD-карту, проверьте, не заблокирована ли она.\n3. Убедитесь, что диск поддерживает операции записи.";
+"file_manager_backup_fail_other_error" = "Не удается записать файл на целевой диск:\n1. Неподдерживаемая файловая система, используйте FAT32 или exFAT.\n2. Если вы используете SD-карту, убедитесь, что она не заблокирована.\n3. Убедитесь, что целевой диск поддерживает запись и у вас есть необходимые разрешения.";
+"file_manager_backup_fail_other_error_FAT32" = "FAT32";
+"file_manager_backup_fail_other_error_exFAT" = "exFAT";
+"file_manager_backup_fail_other_error_locked" = "заблокирована";
+"file_manager_backup_fail_other_error_supports writing" = "поддерживает запись";
 "app_filemanager_user_manual_title_6" = "Выбор приводов";
 "app_filemanager_user_manual_desc_6" = "1. Коснитесь «Источник» или «Назначение», чтобы выбрать привод.\n2. Нажмите вкладку «Обзор», чтобы получить доступ к приводу, который вы хотите использовать для выгрузки или резервного копирования.\n3. Коснитесь «Открыть» в верхнем правом углу, чтобы ее выбрать.";
 "app_filemanager_user_manual_desc_7" = "Безопасное, надежное и эффективное резервное копирование данных с камер, дронов и экшн-камер в любое время и в любом месте.\n\nДля оптимальной производительности рекомендуется использовать iPhone 15 Pro / Pro Max (интерфейс USB 3.2) или новейшее устройство, обеспечивающее быструю передачу данных.";
 "yes" = "Да";
 "settings" = "Настройки";
-"connection_error_title" = "";
+"" = "";
+"connection_error_title" = "Ошибка подключения";
 "connection_error_desc" = "Ошибка подключения, пожалуйста, проверьте сеть и попробуйте снова.";
 "do_not_select_icloud" = "Из-за ограничений iOS iCloud нельзя использовать в качестве источника или места назначения.";
-
+"file_manager_backup_driver_disconnect" = "Источник данных отключен. Убедитесь, что электропитание достаточно, проверьте соединение и перезапустите выгрузку.";
+"file_manager_backup_driver_disconnect_power_supply" = "электропитание";
+"file_manager_backup_driver_disconnect_connection" = "соединение";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (интерфейс USB 3.2)";
 
+"file_manager_backup_source_destination_same_disk_check" = "Исходное и целевое устройства хранения не могут быть одинаковыми. Пожалуйста, выберите другое устройство хранения.";
+"network_restrict_issue_title" = "Ошибка сети";
+"network_restrict_issue_detail" = "Ваше сетевое подключение кажется ограниченным. Пожалуйста, проверьте настройки сети.";
+"open_setting" = "Перейти к настройкам";
 
-
-
-
-
-
-
-
+"file_manager_backup_drive_unsupported" = "Неподдерживаемая файловая система. Используйте FAT32 или exFAT.";
+"file_manager_backup_integrity_checking" = "Проверка целостности файлов...";

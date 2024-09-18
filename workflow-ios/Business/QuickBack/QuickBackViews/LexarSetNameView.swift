@@ -7,6 +7,10 @@
 
 import UIKit
 
+struct NameViewConstants {
+    static let inputMaxLength = 255
+}
+
 class LexarSetNameView: UIView {
     
     var dismissClosure: (() -> Void)?
@@ -15,10 +19,7 @@ class LexarSetNameView: UIView {
     
     var folderName : String = "" {
         didSet {
-            if folderName.count > 0 {
-                nameTextfield.text = folderName
-                nextButton.isEnabled = true
-            }
+            updateTextFieldAndButton()
         }
     }
     
@@ -192,6 +193,16 @@ class LexarSetNameView: UIView {
             make.bottom.equalTo(-54)
         }
     }
+    
+    private func updateTextFieldAndButton() {
+        // 防止重复设置或循环调用
+        if nameTextfield.text != folderName {
+            nameTextfield.text = folderName
+        }
+        
+        // 仅当folderName非空时启用按钮
+        nextButton.isEnabled = !folderName.isEmpty
+    }
 
     @objc func cancelActionSheet() {
         dismissClosure?()
@@ -219,11 +230,14 @@ class LexarSetNameView: UIView {
 extension LexarSetNameView: UITextFieldDelegate {
     
     func textFieldDidChangeSelection(_ textField: UITextField) {
-        if let text = textField.text {
-            if text.count > 0 && text.count < 255 {
-                nextButton.isEnabled = true
-            } else {
-                nextButton.isEnabled = false
+        if textField === nameTextfield {
+            folderName = textField.text ?? ""
+            if let text = textField.text {
+                if text.count > 0 && text.count < NameViewConstants.inputMaxLength {
+                    nextButton.isEnabled = true
+                } else {
+                    nextButton.isEnabled = false
+                }
             }
         }
     }
@@ -231,6 +245,38 @@ extension LexarSetNameView: UITextFieldDelegate {
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         if range.location == 0 && (string == "." || string == " ") {
             return false
+        }
+        
+        // 不能空格和小数点开头，但是中间可以输入
+        if let currentText = textField.text, let textRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: textRange, with: string)
+            
+            // Check if the updated text starts with a space or period when there is actually text
+            if !updatedText.isEmpty {
+                // Check the first character of the updated string
+                let firstCharacter = updatedText.prefix(1)
+                if firstCharacter == " " || firstCharacter == "." {
+                    return false // Do not allow if the first character is a space or period
+                }
+            }
+            
+            // 特殊字符禁止输入
+            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|"]
+            for itemStr in forbiddenStrs{
+                if string == itemStr{
+                    return false
+                }
+            }
+            
+            // 超过255字符，限制输入
+            guard let textFieldText = textField.text,
+                  let rangeOfTextToReplace = Range(range, in: textFieldText) else {
+                return false
+            }
+            let substringToReplace = textFieldText[rangeOfTextToReplace]
+            let count = textFieldText.count - substringToReplace.count + string.count
+            
+            return count <= NameViewConstants.inputMaxLength
         }
         
         return true
@@ -243,5 +289,17 @@ extension LexarSetNameView: UITextFieldDelegate {
     // UITextFieldDelegate 方法 - 结束编辑
     func textFieldDidEndEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_boarder0).cgColor
+    }
+    
+    // MARK: - UITextFieldDelegate
+
+    func textFieldShouldClear(_ textField: UITextField) -> Bool {
+        print(message: "[LexarSetNameView] textFieldShouldClear")
+        // 在这里执行任何需要的操作，例如数据验证、外部调用等
+        // 清空名称临时变量
+        self.folderName = ""
+        
+        // 返回 true 允许清除操作，返回 false 则不允许
+        return true
     }
 }

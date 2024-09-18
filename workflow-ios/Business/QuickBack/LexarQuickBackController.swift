@@ -17,8 +17,8 @@ class LexarQuickBackController: LexarViewController {
     private let sectionTitles = [NSLocalizedString("app_filemanager_source", comment: ""), NSLocalizedString("app_filemanager_destination", comment: "")]
     
     private lazy var infoItems:Array = {
-        let diskInfo_s = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
-        let diskInfo_d = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
+        let diskInfo_s = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo_d = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
         diskInfo_d.isSourceUrl = false
         let array = [diskInfo_s, diskInfo_d]
         return array
@@ -31,6 +31,11 @@ class LexarQuickBackController: LexarViewController {
     
     private var source_setted = false
     private var destination_setted = false
+    
+    private var source_cell_isloading = false
+    private var destination_cell_isloading = false
+    
+    private var isDocumentPickerPresented = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -83,15 +88,22 @@ class LexarQuickBackController: LexarViewController {
             make.size.equalTo(CGSizeMake(14, 160))
         }
     }
-    
+     
     @objc func backupAction() {
         let setname = LexarActionSheetViewController()
         setname.actionSheetType = .setFolderName
         setname.item_from = infoItems[0]
         setname.item_to = infoItems[1]
         setname.modalPresentationStyle = .overFullScreen
-        self.present(setname, animated: true) {
+       
+        // 弹出动体验优化
+        setname.view.alpha = 0
+        self.present(setname, animated: false) {
+            UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                setname.view.alpha = 1.0
+            }, completion: nil)
         }
+        
     }
     
     deinit {
@@ -114,22 +126,54 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         cell.selectionStyle = .none
         cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
         
+        // 刷新table view , 展示loading动画或停止
+        let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
+        isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
+        
         cell.onOpenFilesClosure = { [self] in
+            if isDocumentPickerPresented {
+                print("[LexarQuickBackController] -- onOpenFilesClosure: Picker is already presented.")
+                return
+            }
+    
             isSRC_URL = indexPath.section == 0
             let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+            documentPicker.isModalInPresentation = true
+            documentPicker.presentationController?.delegate = self
             documentPicker.delegate = self
-            self.present(documentPicker, animated: true, completion: nil)
+            
+            // 设置loading 状态
+            isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
+            print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
+            
+            // 弹出Picker之后，再刷启动loading动画
+            isDocumentPickerPresented = true
+            self.present(documentPicker, animated: true) { [weak self] in
+                self?.tableView.reloadData()
+                print("[UIDocumentPickerViewController] begin.........")
+            }
+            
         }
             
         cell.onClearFilesClosure = { [self] in
+            if isDocumentPickerPresented {
+                print("[LexarQuickBackController] -- onClearFilesClosure: Picker is already presented.")
+                return
+            }
+            
             isSRC_URL = indexPath.section == 0
-            let info = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
+            let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
             if isSRC_URL == true {
                 changeBackupButtonStatus(source: false, des: destination_setted)
             } else {
                 changeBackupButtonStatus(source: source_setted, des: false)
             }
+        
+            // 设置loading 状态
+            isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+            
+            print(message: "[LexarQuickBackController] -- onClearFilesClosure: isSRC_URL:\(isSRC_URL)")
         }
         
         cell.contentView.Lexar_shadow0()
@@ -169,32 +213,66 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
     func changeBackupButtonStatus(source: Bool, des: Bool) {
         source_setted = source
         destination_setted = des
-        startBackUp.isEnabled = source_setted && destination_setted && infoItems.first?.path != infoItems.last?.path
-        if source_setted == true && destination_setted == true && infoItems.first?.path == infoItems.last?.path {
-            LexarAlertController.alert("", message: "目标盘与源盘不能选择同一个")
+        
+        let isSameVolume = (infoItems.first?.diskId.isEqual(infoItems.last?.diskId) == true)
+
+        if source_setted == true && destination_setted == true && isSameVolume == true
+        {
+            print(message: "[目标盘与源盘] 相同")
+            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: "")
+            )
         }
+        
+        startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume)
     }
 }
 
-extension LexarQuickBackController: UIDocumentPickerDelegate {
+extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresentationControllerDelegate{
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        
+        print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
         guard let url = urls.first else { return }
-        ProgressHUD.animate()
         fixItemsSize(url: url)
+        // 设置loading 状态
+        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+       
+        // [UIDocumentPickerViewController] End.........
+        self.isDocumentPickerPresented = false
         tableView.reloadData()
-        ProgressHUD.dismiss()
+    }
+    
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
+        // 设置loading 状态
+        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+        
+        // [UIDocumentPickerViewController] End.........
+        self.isDocumentPickerPresented = false
+        tableView.reloadData()
     }
     
     func fixItemsSize(url: URL) {
-        var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+        var volumeId: NSObject?
+        var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                                   .volumeTypeNameKey,
                                                                   .volumeTotalCapacityKey,
-                                                                  .volumeAvailableCapacityKey])
-            if let volumeName = resourceValues.localizedName {
-                name = volumeName
+                                                                  .volumeAvailableCapacityKey,
+                                                                  .volumeNameKey,
+                                                                  .volumeIdentifierKey])
+            if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
+                volumeId = volumeIdentifier
             }
+            
+            if let volumeName = resourceValues.volumeName {
+                mainVolumeName = volumeName
+            }
+            
+            if let localizedName = resourceValues.localizedName {
+                name = localizedName
+            }
+            
             if let volumeTypeName = resourceValues.volumeTypeName {
                 format = volumeTypeName
             }
@@ -204,6 +282,8 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
             if let availableCapacity = resourceValues.volumeAvailableCapacity {
                 available = Int64(availableCapacity)
             }
+            
+            print(message: "[QuickBack] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
             LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
@@ -211,11 +291,12 @@ extension LexarQuickBackController: UIDocumentPickerDelegate {
         }
         
         if format.lowercased() == "ntfs" {
-            LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
+            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_drive_unsupported", comment: ""))
             return
         }
         
-        let info = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        
         if isSRC_URL == true {
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {

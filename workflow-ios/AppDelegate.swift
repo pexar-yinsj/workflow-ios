@@ -7,6 +7,19 @@
 
 import UIKit
 
+let supportedLanguages = [
+    "zh-Hans", // Simplified Chinese
+    "en", // English
+    "zh-Hant-TW", // Traditional Chinese (Taiwan)
+    "de", // German
+    "es", // Spanish
+    "fr", // French
+    "it", // Italian
+    "ja", // Japanese
+    "ko", // Korean
+    "ru"  // Russian
+]
+
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
@@ -14,7 +27,25 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        // 启动App，beginning
+        logAppStart()
+        
+        setAppLanguage()
+        
         return true
+    }
+    
+    func setAppLanguage() {
+        if let preferredLanguage = Locale.preferredLanguages.first {
+            let isSupported = supportedLanguages.contains { supportedLanguage in
+                preferredLanguage.hasPrefix(supportedLanguage)
+            }
+            
+            if !isSupported {
+                UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
+                UserDefaults.standard.synchronize()
+            }
+        }
     }
 
     // MARK: UISceneSession Lifecycle
@@ -31,6 +62,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
 
+    // 启动日志打印方法，待完善
+    func logAppStart() {
+        #if DEBUG
+                print("[Lexar-WorkFlow] App started in Debug mode")
+        #elseif TESTFLIGHT
+                print("[Lexar-WorkFlow] App started in TestFlight mode")
+        #elseif RELEASE
+                print("[Lexar-WorkFlow] App started in Release mode")
+        #else
+                print("[Lexar-WorkFlow] App started in unknown mode")
+        #endif
+    }
 
 }
 

@@ -19,7 +19,7 @@ class LexarDestinationSetController: LexarViewController {
     let setup = LexarBackupSetupView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight))
     
     // data
-    private var diskInfo = LexarDiskInfo(name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+    private var diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -154,5 +154,4 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
         }
         ProgressHUD.dismiss()
     }
-    
 }

@@ -39,7 +39,10 @@ class LexarActionSheetViewController: UIViewController {
     }()
     
     private lazy var calendarBottomView: UIView = {
-        let view = UIView(frame: CGRectMake(0, 0, 356, 391))
+        let containerView = UIView(frame: CGRectMake(0, 0, kScreenWidth, 391))
+        containerView.backgroundColor = .clear
+        
+        let view = UIView(frame: CGRectMake((containerView.width - 356)/2, 0, 356, 391))
         view.backgroundColor = getLexarColor(type: .color_card0)
         view.layer.cornerRadius = 6
         view.layer.masksToBounds = true
@@ -62,7 +65,8 @@ class LexarActionSheetViewController: UIViewController {
             make.width.equalTo(82)
         }
         
-        return view
+        containerView.addSubview(view)
+        return containerView
     }()
     
     private var folderName: String = ""
@@ -76,19 +80,25 @@ class LexarActionSheetViewController: UIViewController {
         initView()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        switch actionSheetType {
+            case .calendarPicker:
+                // 日历
+                calendarPicker()
+            case .setFolderName:
+                // 文夹名选择
+                setFolderName()
+            default:
+                print(message: "Unknow actionSheetType")
+        }
+    }
+    
     func initView() {
         let topButton = UIButton()
         topButton.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
         view.addSubview(topButton)
         topButton.snp.makeConstraints { make in
             make.edges.equalTo(0)
-        }
-        if actionSheetType == .setFolderName {
-            setFolderName()
-        }
-        
-        if actionSheetType == .calendarPicker {
-            calendarPicker()
         }
         
         if actionSheetType == .backupRules {
@@ -108,6 +118,17 @@ class LexarActionSheetViewController: UIViewController {
             backupRules.configDataSource(items: filterData, acType: .filterTypes)
         }
     }
+ 
+    // 消失动画体验优化
+    func dismissPresentVC(animated flag: Bool)
+    {
+        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: { [weak self] in
+            self?.view.alpha = 0.0
+        }, completion: {_ in 
+            self.dismiss(animated: false, completion: nil)
+        })
+    }
+
     
     func setFolderName() {
         view.addSubview(setNameView)
@@ -117,7 +138,7 @@ class LexarActionSheetViewController: UIViewController {
         }
         
         setNameView.dismissClosure = {
-            self.dismiss(animated: true)
+            self.dismissPresentVC(animated: true)
         }
         
         setNameView.datePickerClosure = { [self] in
@@ -126,10 +147,11 @@ class LexarActionSheetViewController: UIViewController {
             pick.item_from = item_from
             pick.item_to = item_to
             pick.modalPresentationStyle = .overFullScreen
-            self.present(pick, animated: true)
+            self.present(pick, animated: false)
             pick.backClosure = { [self] (name: String) -> Void in
                 folderName = name
                 print(message: folderName)
+                // 名称要拼接上去
                 self.setNameView.folderName = self.setNameView.folderName + folderName
             }
         }
@@ -144,6 +166,15 @@ class LexarActionSheetViewController: UIViewController {
                 }
             }
         }
+        
+        self.setNameView.y = self.view.height
+        // 名称选择器
+        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
+            self.setNameView.y = self.view.height - self.setNameView.height
+        }, completion: { _ in
+            print(message: "[setFolderName] show nameView animation complete")
+        })
+    
     }
     
     func checkFolder(name: String) {
@@ -212,7 +243,7 @@ class LexarActionSheetViewController: UIViewController {
         calendarBottomView.addSubview(picker)
                 
         calendarBottomView.snp.makeConstraints { make in
-            make.size.equalTo(CGSizeMake(356, 391))
+            make.size.equalTo(CGSizeMake(kScreenWidth, 391))
             make.center.equalTo(view.snp.center)
         }
 
@@ -222,6 +253,13 @@ class LexarActionSheetViewController: UIViewController {
             make.top.equalTo(12)
         }
         
+        // 动画显示日期选择器
+        calendarBottomView.y = self.view.height;
+        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: {
+            self.calendarBottomView.y = (self.view.height - self.calendarBottomView.height)/2
+        }, completion: { _ in
+            print(message: "[calendarPicker] show datepicker animation complete")
+        })
     }
     
     func backupRulesSet() {
@@ -232,7 +270,7 @@ class LexarActionSheetViewController: UIViewController {
         }
         
         backupRules.dismissClosure = {
-            self.dismiss(animated: true)
+            self.dismissPresentVC(animated: true)
         }
         
         backupRules.selectRuleClosure = {[self] type in
@@ -246,7 +284,7 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     @objc func topTapped() {
-        self.dismiss(animated: true)
+        self.dismissPresentVC(animated: true)
     }
     
     @objc func dateSelect() {
@@ -256,7 +294,7 @@ class LexarActionSheetViewController: UIViewController {
         if backClosure != nil {
             backClosure!(folderName)
         }
-        self.dismiss(animated: true)
+        self.dismissPresentVC(animated: true)
     }
     
     @objc func datePickerValueChanged(_ sender: UIDatePicker) {
@@ -271,10 +309,18 @@ extension LexarActionSheetViewController {
             return false
         }
         
-        let array = ["?", ".", "/", "╲", "*", "<", ">", "|", " "]
-        for item in array {
-            if name.contains(item) {
-                return false
+        let pattern = "^[^ .].*$"
+        let regex = try! NSRegularExpression(pattern: pattern, options: [])
+        
+        // ensures the first character is neither a space ( ) nor a period (.).
+        let range = NSRange(location: 0, length: name.utf16.count)
+        if regex.firstMatch(in: name, options: [], range: range) != nil {
+            // The string does not start with a space or period
+            let array = ["?", "/", "\\", "*", "<", ">", "|"]
+            for item in array {
+                if name.contains(item) {
+                    return false
+                }
             }
         }
         

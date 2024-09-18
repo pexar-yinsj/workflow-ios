@@ -192,8 +192,9 @@ public func formatFileSize(bytes: String) -> String {
     }
     return result
 }
+
 /// 是否使用单位
-public func formatSecondsToString(seconds: Int64, useUnit: Bool) -> String {
+public func formatSecondsToString(seconds: Int64, useUnit: Bool) -> String{
     if seconds < 60 {
         // 小于60秒，直接显示秒
         return useUnit ? "\(seconds) sec" : "0:\(seconds)"
@@ -225,6 +226,7 @@ public func formatSecondsToString(seconds: Int64, useUnit: Bool) -> String {
         }
     }
 }
+
 /// Int 类型的数字转换为带逗号的字符串 - 12345 -> 12,345
 public func formatNumberWithComma(_ number: Int64) -> String {
     let numberFormatter = NumberFormatter()

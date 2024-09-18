@@ -31,7 +31,6 @@
 		125E1CC72C2AAC44008AEC09 /* LexarMMKVManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125E1CC62C2AAC44008AEC09 /* LexarMMKVManager.swift */; };
 		1283BD7A2C86B934001A6833 /* PhotosBackupStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD792C86B934001A6833 /* PhotosBackupStatusView.swift */; };
 		1283BD7E2C872FB2001A6833 /* ItemsSlideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD7D2C872FB2001A6833 /* ItemsSlideMenu.swift */; };
-		1283BD802C87301E001A6833 /* ItemsMenuTestViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD7F2C87301E001A6833 /* ItemsMenuTestViewController.swift */; };
 		1283BD822C8801C4001A6833 /* PhotosListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD812C8801C4001A6833 /* PhotosListViewController.swift */; };
 		1283BD842C8864CE001A6833 /* StorageSummaryReusableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD832C8864CE001A6833 /* StorageSummaryReusableView.swift */; };
 		1283BD882C8ADFE9001A6833 /* MediaCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283BD872C8ADFE9001A6833 /* MediaCell.swift */; };
@@ -107,6 +106,7 @@
 		12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */; };
 		12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */; };
 		336B762A2AAC5F089B401282 /* libPods-workflow-ios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F0C6541EF861E078BCBCCF1 /* libPods-workflow-ios.a */; };
+		E9C12DC22C9AD1CA0009E939 /* BackupListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -157,7 +157,6 @@
 		125E1CC62C2AAC44008AEC09 /* LexarMMKVManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarMMKVManager.swift; sourceTree = "<group>"; };
 		1283BD792C86B934001A6833 /* PhotosBackupStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBackupStatusView.swift; sourceTree = "<group>"; };
 		1283BD7D2C872FB2001A6833 /* ItemsSlideMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemsSlideMenu.swift; sourceTree = "<group>"; };
-		1283BD7F2C87301E001A6833 /* ItemsMenuTestViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemsMenuTestViewController.swift; sourceTree = "<group>"; };
 		1283BD812C8801C4001A6833 /* PhotosListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosListViewController.swift; sourceTree = "<group>"; };
 		1283BD832C8864CE001A6833 /* StorageSummaryReusableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageSummaryReusableView.swift; sourceTree = "<group>"; };
 		1283BD872C8ADFE9001A6833 /* MediaCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaCell.swift; sourceTree = "<group>"; };
@@ -269,6 +268,7 @@
 		308A88E26FDA795BAD3CABF8 /* Pods-workflow-ios.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.debug.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.debug.xcconfig"; sourceTree = "<group>"; };
 		31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.release.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.release.xcconfig"; sourceTree = "<group>"; };
 		3F0C6541EF861E078BCBCCF1 /* libPods-workflow-ios.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-workflow-ios.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackupListViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -628,6 +628,7 @@
 		12E558782C7732F8002CFB83 /* PhotosBackup */ = {
 			isa = PBXGroup;
 			children = (
+				E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */,
 				12FB558D2C7D5EBD00C4529E /* View */,
 				12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */,
 				12E5587D2C7760BD002CFB83 /* AlbumCollectionViewController.swift */,
@@ -635,7 +636,6 @@
 				12E558BA2C787250002CFB83 /* LexarDestinationSetController.swift */,
 				12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */,
 				1283BD812C8801C4001A6833 /* PhotosListViewController.swift */,
-				1283BD7F2C87301E001A6833 /* ItemsMenuTestViewController.swift */,
 			);
 			path = PhotosBackup;
 			sourceTree = "<group>";
@@ -813,6 +813,7 @@
 				1283BD842C8864CE001A6833 /* StorageSummaryReusableView.swift in Sources */,
 				12D0EB4E2C2AC58400E6E84A /* LexarDiskListView.swift in Sources */,
 				1236148A2C5B9523001216B4 /* LexarSupperView.swift in Sources */,
+				E9C12DC22C9AD1CA0009E939 /* BackupListViewController.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */,
 				12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */,
 				12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */,
@@ -880,7 +881,6 @@
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,
 				12E54C712C75C30C00B1CBF0 /* LexarTabBarBadgeView.swift in Sources */,
 				12D4AB7A2C22C5EF00D0A5CA /* LexarDiskInfo.swift in Sources */,
-				1283BD802C87301E001A6833 /* ItemsMenuTestViewController.swift in Sources */,
 				12FB558E2C7D5EBD00C4529E /* AlbumHeader.swift in Sources */,
 				123614882C5A631A001216B4 /* LexarTransferOverView.swift in Sources */,
 				12E54C742C75C30C00B1CBF0 /* LexarTabBarController.swift in Sources */,
@@ -1090,9 +1090,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = Y8HM6WR2DV;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1111,6 +1113,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "workflow-iosprofile_dev";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -1131,9 +1134,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = Y8HM6WR2DV;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;

@@ -64,7 +64,7 @@ class LexarQuickBackProgressController: LexarViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+        self.cancelEdge = true
         initViews()
     }
     
@@ -133,9 +133,10 @@ class LexarQuickBackProgressController: LexarViewController {
     // 恢复文件夹结构并传输文件
     func transferFiles() {
         autoreleasepool {
+            var filesCount = 0 // 文件计数
             for file in filesToTransfer {
                 if self.transfer_cancel {return}
-                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + folderName + "/"
+                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
                 var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
                 do {
                     print(message: destinationPath)
@@ -151,6 +152,7 @@ class LexarQuickBackProgressController: LexarViewController {
                                 destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
                             }
                             print(message: destinationPath)
+                            filesCount += 1
                             copyFile(at: file, to: URL(string: destinationPath)!)
                         }
                     }
@@ -159,8 +161,12 @@ class LexarQuickBackProgressController: LexarViewController {
                     
                 }
             }
-            if totalFileSize == 0 {
+            if totalFileSize == 0 && filesCount == 0 {
                 transferFinish(finishStatus: true, error: .error_nofile)
+                return
+            }
+            if totalFileSize == 0 && filesToTransfer.count > 0 {
+                transferFinish(finishStatus: true, error: .error_none)
             }
         }
     }
@@ -181,7 +187,10 @@ class LexarQuickBackProgressController: LexarViewController {
 
         while inputStream.hasBytesAvailable {
             
-            if transfer_cancel == true {return}
+            if transfer_cancel == true {
+                try? fileManager.removeItem(at: destinationURL)
+                return
+            }
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
@@ -322,6 +331,8 @@ class LexarQuickBackProgressController: LexarViewController {
             
             tfModel.finish_error_reason = error
             
+            tfModel.file_integrity_count = self.file_integrity_count
+            
             let transferfinish = LexarTransferFinishViewController()
             transferfinish.modalPresentationStyle = .fullScreen
             transferfinish.tfModel = tfModel
@@ -457,10 +468,8 @@ extension LexarQuickBackProgressController {
             }
         } catch {
             print(message: error.localizedDescription)
-            LexarAlertController.alert("", message: error.localizedDescription, buttons: [NSLocalizedString("ok", comment: "")]) { [self] action, idx in
-                transfer_cancel = true
-                transferFinish(finishStatus: false, error: .error_connection)
-            }
+            transfer_cancel = true
+            transferFinish(finishStatus: false, error: .error_connection)
             return
         }
     }

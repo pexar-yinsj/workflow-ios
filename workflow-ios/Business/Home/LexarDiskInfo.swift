@@ -23,7 +23,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         return true
     }
     
-    
+    public var diskId: NSObject                       // diskId 唯一标识
+    public var diskName: String = ""                    // 主磁盘名
     public var name: String = ""                        // name
     public var path: URL = URL(filePath: "")            // url
     public var format: String = ""                      // 磁盘格式
@@ -32,12 +33,16 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     public var isSourceUrl: Bool = false
     
         
-    init(name: String,
+    init(diskId: NSObject,
+         diskName: String,
+         name: String,
          path: URL,
          format: String,
          total: Int64,
          available: Int64,
          isSourceUrl: Bool) {
+        self.diskId = diskId
+        self.diskName = diskName
         self.name = name
         self.path = path
         self.format = format
@@ -48,6 +53,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     }
     
     func encode(with coder: NSCoder) {
+        coder.encode(diskId, forKey: "diskId")
+        coder.encode(diskName, forKey: "diskName")
         coder.encode(name, forKey: "name")
         coder.encode(path, forKey: "path")
         coder.encode(format, forKey: "format")
@@ -57,6 +64,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     }
     
     enum CodingKeys: String, CodingKey {
+        case diskId
+        case diskName
         case name
         case path
         case format
@@ -64,8 +73,11 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         case available
         case isSourceUrl
     }
+    
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(diskId as! String, forKey: .diskId)
+        try container.encode(diskName, forKey: .diskName)
         try container.encode(name, forKey: .name)
         try container.encode(path, forKey: .path)
         try container.encode(format, forKey: .format)
@@ -73,8 +85,12 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         try container.encode(available, forKey: .available)
         try container.encode(isSourceUrl, forKey: .isSourceUrl)
     }
+    
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let diskIdString = try container.decode(String.self, forKey: .diskId)
+           diskId = diskIdString as NSObject
+        diskName = try container.decode(String.self, forKey: .diskName)
         name = try container.decode(String.self, forKey: .name)
         path = try container.decode(URL.self, forKey: .path)
         format = try container.decode(String.self, forKey: .format)
@@ -84,6 +100,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     }
     
     required convenience init?(coder: NSCoder) {
+        guard let diskId = coder.decodeObject(forKey: "diskId") as? NSObject else { return nil }
+        guard let diskName = coder.decodeObject(forKey: "diskName") as? String else { return nil }
         guard let name = coder.decodeObject(forKey: "name") as? String else { return nil }
         guard let path = coder.decodeObject(forKey: "path") as? URL else { return nil }
         guard let format = coder.decodeObject(forKey: "format") as? String else { return nil }
@@ -91,7 +109,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         let available = coder.decodeInt64(forKey: "available")
         let isSourceUrl = coder.decodeBool(forKey: "isSourceUrl")
         
-        self.init(name: name, path: path, format: format, total: total, available: available, isSourceUrl: isSourceUrl)
+        self.init(diskId: diskId,diskName: diskName,name: name, path: path, format: format, total: total, available: available, isSourceUrl: isSourceUrl)
     }
     
     public func formatString() -> String {
@@ -140,14 +158,27 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
 }
 
 internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
-    var name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+    var volumeId: NSObject?
+    var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
     do {
         let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                               .volumeTypeNameKey,
                                                               .volumeTotalCapacityKey,
-                                                              .volumeAvailableCapacityKey])
-        if let volumeName = resourceValues.localizedName {
-            name = volumeName
+                                                              .volumeAvailableCapacityKey,
+                                                              .volumeNameKey,
+                                                              .volumeIdentifierKey,
+                                                              .volumeIsRemovableKey])
+        
+        if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
+            volumeId = volumeIdentifier
+        }
+        
+        if let volumeName = resourceValues.volumeName {
+            mainVolumeName = volumeName
+        }
+        
+        if let localizedName = resourceValues.localizedName {
+            name = localizedName
         }
         if let volumeTypeName = resourceValues.volumeTypeName {
             format = volumeTypeName
@@ -158,6 +189,15 @@ internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
         if let availableCapacity = resourceValues.volumeAvailableCapacity {
             available = Int64(availableCapacity)
         }
+        
+        // 检查是否为可移除卷，并且没有父目录，即为根目录
+        if let isRemovable = resourceValues.volumeIsRemovable,!isRemovable {
+            print(message: "选择了非外接硬盘")
+            LexarAlertController.alert("", message: "Unsupported Volume, Please choose external drive.")
+            return nil
+        }
+        print(message: "[DestinationSet] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
+        
     } catch {
         print(message: "获取资源值出错：\(error.localizedDescription)")
         LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
@@ -165,11 +205,12 @@ internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
     }
     
     if format.lowercased() == "ntfs" {
-        LexarAlertController.alert("", message: "Unsupported file system, Please use FAT32 or exFAT.")
+        LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_drive_unsupported", comment: ""))
         return nil
     }
     
-    let diskInfo = LexarDiskInfo(name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+    let diskInfo = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+    print(message: diskInfo)
     
     return diskInfo
 }
