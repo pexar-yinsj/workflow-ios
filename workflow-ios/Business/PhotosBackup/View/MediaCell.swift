@@ -126,7 +126,7 @@ class MediaCell: UICollectionViewCell {
                     }
                     
                     checkUrlType(url: url) { type in
-                        if type == .type_image {
+                        if type == .MediaItem_image {
                             fetchAssetThumbnailCachingManager().fetchImageUrlThumbnail(from: url, targetSize: targetSize, completion: { image in
                                 runOnMainThread {
                                     self.imageView.image = image
@@ -134,7 +134,7 @@ class MediaCell: UICollectionViewCell {
                             })
                         }
                         
-                        if type == .type_video {
+                        if type == .MediaItem_video {
                             fetchAssetThumbnailCachingManager().fetchVideoUrlThumbnail(for: url, targetSize: targetSize) { image in
                                 runOnMainThread {
                                     self.imageView.image = image
@@ -152,15 +152,15 @@ class MediaCell: UICollectionViewCell {
         }
         if listType == .phone {
             if let asset = mediaItem.asset {
-                let type = checkAssetType(asset: asset)
-                if type == .type_image {
+                let type = LXPhotosAccess.getAssetType(asset: asset)
+                if type == .MediaItem_image {
                     fetchAssetThumbnailCachingManager().fetchImageAssetThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {
                             self.imageView.image = image
                         }
                     }
                 }
-                if type == .type_video {
+                if type == .MediaItem_video {
                     fetchAssetThumbnailCachingManager().fetchVideoAssetThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {
                             self.imageView.image = image
@@ -172,7 +172,7 @@ class MediaCell: UICollectionViewCell {
                     durationLabel.text = formatSecondsToString(seconds: Int64(asset.duration), useUnit: false)
                 }
                 
-                if type == .type_livephoto {
+                if type == .MediaItem_livephoto {
                     livephoto.isHidden = false
                     fetchAssetThumbnailCachingManager().fetchLivePhotoThumbnail(for: asset, targetSize: targetSize) { image in
                         runOnMainThread {

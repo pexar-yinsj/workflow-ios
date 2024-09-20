@@ -33,7 +33,7 @@ class LexarMiniTitleView: UIView {
             if leftBarType == .l_back_title {
                 addSubview(backButton)
                 backButton.snp.makeConstraints { make in
-                    make.left.equalTo(24)
+                    make.left.equalTo(20)
                     make.width.equalTo(24)
                     make.top.bottom.equalTo(0)
                 }

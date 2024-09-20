@@ -96,7 +96,7 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
         if finish {// 完成设置
-            let albums = photosBackupAlbums_get()
+            let albums = LXPhotosAccess.shared.photosBackupAlbums_get()
             guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
                 return
             }

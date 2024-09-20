@@ -21,7 +21,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     // 相册数据源
     private var albumsWithAssets: [Album] = []
     
-    private let itemSize = floor((kScreenWidth - (22 + 24) * 2 ) / 3)
+    private let itemSize = floor((kScreenWidth - (11 + 12) * 2 ) / 3)
     
     private var header = AlbumHeader()
     
@@ -67,11 +67,27 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
-        requestPhotoLibraryAccess { [self] granted in
+//        requestPhotoLibraryAccess { [self] granted in
+//            if granted {
+//                // 获取所有相册及图片
+//                albumsWithAssets = loadAlbums()
+//                setIndexes(select: true)
+//                DispatchQueue.main.async {
+//                    self.collection.reloadData()
+//                }
+//            } else {
+//                print("没有访问相册的权限")
+//            }
+//        }
+        
+        // 使用LXPhotosAccess单例请求照片库访问权限
+        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+            guard let self = self else { return }
             if granted {
                 // 获取所有相册及图片
-                albumsWithAssets = loadAlbums()
-                setIndexes(select: true)
+                let albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+                self.albumsWithAssets = albumsWithAssets
+                self.setIndexes(select: true)
                 DispatchQueue.main.async {
                     self.collection.reloadData()
                 }
@@ -132,10 +148,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
         let album = albumsWithAssets[indexPath.row]
-        if let collection = fetchAlbum(with: album.localIdentifier) {
-            let assets = fetchAssets(in: collection)
+        if let collection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) {
+            let assets = LXPhotosAccess.shared.fetchAssets(in: collection)
             if let lastAsset = assets.first {
-                getImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
+                LXPhotosAccess.shared.getThumbnailImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
                     DispatchQueue.main.async {
                         if let img = image {
                             var select = album.select

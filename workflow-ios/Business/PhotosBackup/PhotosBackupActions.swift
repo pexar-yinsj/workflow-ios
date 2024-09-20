@@ -32,12 +32,12 @@ enum VideoFormat: String {
     case mp4 = "mp4"
 }
 
-enum MediaItemType {
-    case type_image
-    case type_livephoto
-    case type_video
-    case type_unknow
-}
+//enum MediaItemType {
+//    case type_image
+//    case type_livephoto
+//    case type_video
+//    case type_unknow
+//}
 
 let photoFormats = [PhotoFormat.heif, 
                     PhotoFormat.jpeg,
@@ -82,17 +82,17 @@ func checkUrlType(url: URL, completion: @escaping (MediaItemType) -> Void) {
 //            if result {
 //                completion(.type_livephoto)
 //            } else {
-                completion(.type_image)
+                completion(.MediaItem_image)
 //            }
 //        }
     }
     
     // 检查是否属于支持的视频格式
     if videoFormats.contains(where: { $0.rawValue == fileExtension }) {
-        return completion(.type_video)
+        return completion(.MediaItem_video)
     }
     
-    return completion(.type_unknow)
+    return completion(.MediaItem_unknow)
 }
 
 func checkIfLivePhoto(for url: URL, completion: @escaping (Bool) -> Void) {
@@ -119,22 +119,22 @@ func checkIfLivePhoto(for url: URL, completion: @escaping (Bool) -> Void) {
     completion(false)
 }
 
-internal func checkAssetType(asset: PHAsset) -> MediaItemType {
-    switch asset.mediaType {
-    case .image:
-        if asset.mediaSubtypes.contains(.photoLive) {
-            return .type_livephoto
-        } else {
-            return .type_image
-        }
-    case .video:
-        return .type_video
-//    case .audio:
-//        print("This asset is an audio")
-    default:
-        return .type_unknow
-    }
-}
+//internal func checkAssetType(asset: PHAsset) -> MediaItemType {
+//    switch asset.mediaType {
+//    case .image:
+//        if asset.mediaSubtypes.contains(.photoLive) {
+//            return .type_livephoto
+//        } else {
+//            return .type_image
+//        }
+//    case .video:
+//        return .type_video
+////    case .audio:
+////        print("This asset is an audio")
+//    default:
+//        return .type_unknow
+//    }
+//}
 
 private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
     let options = PHImageRequestOptions()

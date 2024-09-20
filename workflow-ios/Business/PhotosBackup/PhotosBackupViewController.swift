@@ -48,6 +48,7 @@ class PhotosBackupViewController: LexarViewController {
         titleView.title = "Photos Backup"
         view.addSubview(titleView)
         
+        connectView.isUserInteractionEnabled = true
         view.addSubview(disconnectView)
         disconnectView.diskConnectedClosure = { 
             // TODO
@@ -72,6 +73,10 @@ class PhotosBackupViewController: LexarViewController {
     }
     /// 设置备份状态栏视图
     private func setupStatusView() {
+        let tapStatusViewGesture = UITapGestureRecognizer(target: self, action: #selector(handleTapStatusView(_:)))
+        statusContainerView.isUserInteractionEnabled = true
+        statusContainerView.addGestureRecognizer(tapStatusViewGesture)
+        
         connectView.addSubview(statusContainerView)
         statusContainerView.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -141,6 +146,13 @@ class PhotosBackupViewController: LexarViewController {
         }
     }
     
+    @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {
+        print(message: "[handleTapStatusView]")
+        // 视图控制器内的逻辑，例如呈现一个新的视图控制器
+        let backListVC = BackupListViewController()
+        backListVC.modalPresentationStyle = .fullScreen
+        self.present(backListVC, animated: true)
+    }
+    
 }
-
 

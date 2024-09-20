@@ -26,9 +26,11 @@ class PhotosListViewController: LexarViewController {
     var mediaSections: [MediaSection] = []
     
     let topView = UIView()
+    let topPhoneView = UIView()
     var storageView = StorageSummaryReusableView()
-    var phoneView = filterView()
+    var phoneView : LXPhotoFilterView?
     var collectionView: UICollectionView!
+    private var mediaListView: LXPhoneMediaListView?
     
     private let fileManager = FileManager.default
     
@@ -42,8 +44,36 @@ class PhotosListViewController: LexarViewController {
         titleView.isHidden = true
         
         setupScrollViewAndCollectionView()
-        
+   
         loadData()
+    }
+    
+    
+    private func setupPhoneView() {
+        
+        // Snp手势冲突，TODO
+        topPhoneView.frame = CGRectMake(0,0, self.view.width , 24)
+        view.addSubview(topPhoneView)
+        
+        // 确定视图的位置和大小
+        phoneView = LXPhotoFilterView(frame:  CGRectMake(12,topView.y + topView.height + 16, self.view.width - 24, 24))
+        if let phoneView = phoneView {
+            // 添加到视图控制器的视图中
+            topPhoneView.addSubview(phoneView)
+        }
+    }
+    
+    private func setupMediaListView() {
+        // 确定视图的位置和大小
+        mediaListView = LXPhoneMediaListView(frame: CGRectMake(0,phoneView!.y + phoneView!.height, self.view.width, self.view.height - phoneView!.y + phoneView!.height),viewType: .grouped)
+        
+        if let mediaListView = mediaListView {
+            // 添加到视图控制器的视图中
+            view.addSubview(mediaListView)
+        }
+
+        // 如果需要改变过滤类型
+        mediaListView?.changeFilterType(to: .filter_view_day)
     }
     
     private func loadData() {
@@ -62,28 +92,34 @@ class PhotosListViewController: LexarViewController {
                 }
             }
             
-            if listType == .phone {
-                loadMediaFromPhone()
-                mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
-                reloadDatasOnMainThread()
-            }
+//            if listType == .phone {
+//                loadMediaFromPhone()
+//                mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
+//                reloadDatasOnMainThread()
+//            }
         }
     }
     
     private func reloadDatasOnMainThread() {
-        runOnMainThread { [self] in
-            collectionView.reloadData()
+        if listType == .drive {
+            runOnMainThread { [self] in
+                collectionView.reloadData()
+            }
+        }
+        else if listType == .phone
+        {
+            runOnMainThread { [self] in
+                mediaListView?.changeFilterType(to: currentViewType)
+            }
         }
     }
     
     private func setupScrollViewAndCollectionView() {
-        
-        view.addSubview(topView)
-        topView.snp.makeConstraints { make in
-            make.left.top.right.equalToSuperview()
-        }
-        
         if listType == .drive {
+            view.addSubview(topView)
+            topView.snp.makeConstraints { make in
+                make.left.top.right.equalToSuperview()
+            }
             topView.addSubview(storageView)
             storageView.filterActionClosure = {
                 
@@ -117,11 +153,39 @@ class PhotosListViewController: LexarViewController {
                 make.left.right.bottom.equalToSuperview()
                 make.top.equalTo(16)
             }
+            
+            
+            // TODO:Comic
+            let layout = UICollectionViewFlowLayout()
+            layout.sectionHeadersPinToVisibleBounds = true
+            layout.scrollDirection = .vertical
+            layout.minimumInteritemSpacing = 2
+            layout.minimumLineSpacing = 2
+            layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
+            //        layout.itemSize = CGSizeMake(itemSize, itemSize)
+            layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
+            
+            collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+            collectionView.backgroundColor = getLexarColor(type: .color_background0)
+            collectionView.dataSource = self
+            collectionView.delegate = self
+            collectionView.showsHorizontalScrollIndicator = false
+            collectionView.showsVerticalScrollIndicator = false
+            collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell")
+            collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
+            
+            view.addSubview(collectionView)
+            collectionView.snp.makeConstraints { make in
+                //            make.edges.equalToSuperview()
+                make.left.right.equalToSuperview()
+                make.top.equalTo(topView.snp.bottom)
+                make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(listType == .drive ? 100 : 0)
+            }
         }
         
-        if listType == .phone {
-            topView.addSubview(phoneView)
-            phoneView.filterActionClosure = {
+        else if listType == .phone {
+            setupPhoneView()
+            phoneView?.filterActionClosure = {
                 
                 let filterTypes: Array<filterRuleType> = [.filter_type_all, .filter_type_photo, .filter_type_video]
                 
@@ -141,47 +205,24 @@ class PhotosListViewController: LexarViewController {
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
                         
-                        phoneView.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
+                        phoneView?.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
                     }
                     
-                    collectionView.reloadData()
+                    //                    collectionView.reloadData()
+                    mediaListView?.changeFilterType(to: currentViewType)
                 }
                 filter.modalPresentationStyle = .overFullScreen
                 self.present(filter, animated: true) {
                 }
             }
-            phoneView.snp.makeConstraints { make in
-                make.top.bottom.equalToSuperview()
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-            }
-        }
-        
-        
-        let layout = UICollectionViewFlowLayout()
-        layout.sectionHeadersPinToVisibleBounds = true
-        layout.scrollDirection = .vertical
-        layout.minimumInteritemSpacing = 2
-        layout.minimumLineSpacing = 2
-        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
-//        layout.itemSize = CGSizeMake(itemSize, itemSize)
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
-        
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = getLexarColor(type: .color_background0)
-        collectionView.dataSource = self
-        collectionView.delegate = self
-        collectionView.showsHorizontalScrollIndicator = false
-        collectionView.showsVerticalScrollIndicator = false
-        collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell")
-        collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
-        
-        view.addSubview(collectionView)
-        collectionView.snp.makeConstraints { make in
-//            make.edges.equalToSuperview()
-            make.left.right.equalToSuperview()
-            make.top.equalTo(topView.snp.bottom)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(listType == .drive ? 100 : 0)
+            
+//            phoneView.snp.makeConstraints { make in
+//                make.top.bottom.equalToSuperview()
+//                make.left.equalTo(24)
+//                make.right.equalTo(-24)
+//            }
+            
+            setupMediaListView()
         }
     }
 
@@ -301,16 +342,16 @@ extension PhotosListViewController: UICollectionViewDataSource {
         }
     }
         
-    func loadMediaFromPhone() {
-        for album in albums {
-            guard let assetCollection = fetchAlbum(with: album.localIdentifier) else { return }
-            let assets = fetchAssets(in: assetCollection)
-            for item in assets {
-                let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date())
-                mediaItems.append(mediaItem)
-            }
-        }
-    }
+//    func loadMediaFromPhone() {
+//        for album in albums {
+//            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { return }
+//            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
+//            for item in assets {
+//                let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date())
+//                mediaItems.append(mediaItem)
+//            }
+//        }
+//    }
     
 }
 

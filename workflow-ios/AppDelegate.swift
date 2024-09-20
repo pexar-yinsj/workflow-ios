@@ -74,6 +74,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 print("[Lexar-WorkFlow] App started in unknown mode")
         #endif
     }
-
+    
+    static func getSafeAreaInsets() -> UIEdgeInsets? {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let keyWindow = windowScene.windows.first(where: { $0.isKeyWindow }) else {
+            return nil
+        }
+        return keyWindow.safeAreaInsets
+    }
 }
 

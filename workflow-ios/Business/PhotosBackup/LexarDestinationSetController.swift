@@ -47,7 +47,7 @@ class LexarDestinationSetController: LexarViewController {
         
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
-            photosBackupAlbums_save(selectedAlbumsWithAssets) // 保存用户选择备份的相册
+            LXPhotosAccess.shared.photosBackupAlbums_save(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             stepper.nextAction()
         }
         
@@ -83,7 +83,7 @@ class LexarDestinationSetController: LexarViewController {
             for item in selectedAlbumsWithAssets {
                 print(message: item.localIdentifier)
                 autoreleasepool {
-                    if let album = fetchAlbum(with: item.localIdentifier) {
+                    if let album = LXPhotosAccess.shared.fetchAlbum(with: item.localIdentifier) {
                         print("找到相册: \(album.localizedTitle ?? "未知相册")")
                         
                         let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)

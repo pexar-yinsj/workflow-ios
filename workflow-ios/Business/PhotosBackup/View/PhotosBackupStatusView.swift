@@ -27,7 +27,8 @@ class PhotosBackupStatusView: UIView {
     
     private var currentStatus: BackupState = .unknown {
         didSet {
-            self.isUserInteractionEnabled = !(currentStatus == .newItemsChecking || currentStatus == .noNewItems || currentStatus == .unknown)
+            // TODO:Comic
+//            self.isUserInteractionEnabled = !(currentStatus == .newItemsChecking || currentStatus == .noNewItems || currentStatus == .unknown)
         }
     }
 
@@ -56,7 +57,7 @@ class PhotosBackupStatusView: UIView {
         
         iconImageView.contentMode = .center
         arrowImageView.contentMode = .center
-        
+                
         addSubview(iconImageView)
         addSubview(titleLabel)
         addSubview(descriptionLabel)
@@ -86,10 +87,10 @@ class PhotosBackupStatusView: UIView {
             make.right.equalTo(arrowImageView.snp.left).offset(-12)
             make.bottom.equalTo(-12)
         }
-        
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-        self.addGestureRecognizer(tapGesture)
-        self.isUserInteractionEnabled = true
+                
+//        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+//        self.addGestureRecognizer(tapGesture)
+//        self.isUserInteractionEnabled = true
     }
     
     public func configure(with state: BackupState) {
