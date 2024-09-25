@@ -42,13 +42,17 @@ class BackupListViewController: LexarViewController ,UIGestureRecognizerDelegate
             // 添加到视图控制器的视图中
             view.addSubview(mediaListView)
         }
+        
+        mediaListView?.didSelectItemClosure = { indexPath in
+            print(message: "PhotosListViewController.didSelectItemClosure : \(indexPath)")
+        }
 
         // 如果需要改变过滤类型
         mediaListView?.changeFilterType(to: .filter_view_day)
     }
     
     
-//    /// 设置备份状态栏视图
+    /// 设置备份状态栏视图
     private func setupStatusView() {
         let safeInsets = AppDelegate.getSafeAreaInsets()
         statusView = PhotosBackupStatusView(frame:CGRectMake(12, safeInsets!.top + kUIStatusBarHeight , self.view.width - 24, 56))

@@ -13,5 +13,9 @@ target 'workflow-ios' do
   
   pod 'FLAnimatedImage', '1.0.17'
   
+  use_frameworks!
+  pod 'SDWebImage', '5.19.7'
+  
 end
+
 

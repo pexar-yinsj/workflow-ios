@@ -154,6 +154,51 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
             return input
         }
     }
+        
+    // 找根目录
+    func findRootDirectory() -> URL {
+        var currentURL = self.path
+        
+        while true {
+            do {
+                let resourceValues = try currentURL.resourceValues(forKeys: [.localizedNameKey, .volumeNameKey])
+                // 检查是否为可移除卷，并且没有父目录，即为根目录
+                if let volumeName = resourceValues.volumeName, let localizedName = resourceValues.localizedName {
+                    if volumeName == localizedName {
+                        return currentURL // Found the root directory and return it
+                    }
+                }
+            } catch {
+                print("Error retrieving resource values:", error)
+                return currentURL // Return the current URL if there's an error
+            }
+            
+            // Check if the current URL is already at the root to avoid infinite loop
+            if currentURL.pathComponents.count <= 1 {
+                break
+            }
+            
+            // Move up one directory level
+            currentURL = currentURL.deletingLastPathComponent()
+        }
+        
+        return currentURL // Return the highest level reached if no explicit root matched
+    }
+    
+    // Generate a backup directory URL by appending a subpath to the root directory
+    func generateBackupDirectoryPath(subpath: String) -> URL {
+        let rootDirectory = findRootDirectory()
+        let backupDirectoryPath = rootDirectory.appendingPathComponent(subpath, isDirectory: true)
+        
+        // Ensure the directory exists
+        do {
+            try FileManager.default.createDirectory(at: backupDirectoryPath, withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            print("Failed to create directory at \(backupDirectoryPath): \(error)")
+        }
+        
+        return backupDirectoryPath
+    }
     
 }
 

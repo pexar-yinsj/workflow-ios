@@ -40,6 +40,15 @@ class PhotosListViewController: LexarViewController {
         createSubViews()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // TODO:Comic 自动备份
+        // Start scanning
+        LXPhonePhotoBackupManager.shared.scanForUnbackedAssets(ssdURL: desUrl) { unbackedAssets in
+            print("Unbacked assets: \(unbackedAssets)")
+        }
+    }
+    
     private func createSubViews() {
         titleView.isHidden = true
         
@@ -71,6 +80,25 @@ class PhotosListViewController: LexarViewController {
             // 添加到视图控制器的视图中
             view.addSubview(mediaListView)
         }
+        
+        mediaListView?.didSelectItemClosure = { [weak self] indexPath in
+            guard let self = self, let mediaSections = self.mediaListView?.mediaSections else {
+                print("Failed to retrieve media sections.")
+                return
+            }
+            
+            print("PhotosListViewController.didSelectItemClosure: \(indexPath)")
+            
+            let photoPreviewVC = LXPhotoPreviewViewController(
+                mediaSourceType: .systemAlbum,
+                mediaSections: mediaSections,
+                initialIndex: indexPath
+            )
+            
+            // Present the view controller
+            photoPreviewVC.modalPresentationStyle = .fullScreen
+            self.present(photoPreviewVC, animated: true)
+        }
 
         // 如果需要改变过滤类型
         mediaListView?.changeFilterType(to: .filter_view_day)
@@ -79,24 +107,20 @@ class PhotosListViewController: LexarViewController {
     private func loadData() {
         mediaItems = []
         mediaSections = []
-        let customQueue = DispatchQueue(label: "com.lexar.loadDataQueue")
-        customQueue.async { [self] in
-            if listType == .drive {
-                if desUrl.startAccessingSecurityScopedResource() {
-                    defer {
-                        desUrl.stopAccessingSecurityScopedResource()
-                    }
-                    loadMediaFromDisk(url: desUrl)
-                    mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
-                    reloadDatasOnMainThread()
-                }
+        
+        if listType == .drive {
+            let isResourceAccessible = desUrl.startAccessingSecurityScopedResource()
+            
+            // Ensuring the resource accessibility before proceeding
+            guard isResourceAccessible else {
+                print("Failed to access the resource.")
+                return
             }
             
-//            if listType == .phone {
-//                loadMediaFromPhone()
-//                mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
-//                reloadDatasOnMainThread()
-//            }
+            loadExternalSSDMedia(ssdURL: desUrl)
+            
+            // Moved to inside the completion handler of loadExternalSSDMedia to ensure all tasks complete before stopping access
+            // desUrl.stopAccessingSecurityScopedResource()
         }
     }
     
@@ -171,7 +195,9 @@ class PhotosListViewController: LexarViewController {
             collectionView.delegate = self
             collectionView.showsHorizontalScrollIndicator = false
             collectionView.showsVerticalScrollIndicator = false
-            collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell")
+            collectionView.alwaysBounceVertical = true
+//            collectionView.register(MediaCell.self, forCellWithReuseIdentifier: "MediaCell")
+            collectionView.register(LXPhotoCollectionViewCell.self, forCellWithReuseIdentifier: "LXPhotoCollectionViewCell")
             collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
             
             view.addSubview(collectionView)
@@ -278,9 +304,10 @@ extension PhotosListViewController: UICollectionViewDataSource {
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "MediaCell", for: indexPath) as! MediaCell
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXPhotoCollectionViewCell", for: indexPath) as! LXPhotoCollectionViewCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-        cell.configure(listType: listType, mediaItem: mediaItem, targetSize: changeSize(), desUrl: desUrl)
+        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: changeSize(), desUrl: desUrl)
+//        cell.configure(listType: listType, mediaItem: mediaItem, targetSize: changeSize(), desUrl: desUrl)
         
         return cell
     }
@@ -294,54 +321,86 @@ extension PhotosListViewController: UICollectionViewDataSource {
         return UICollectionReusableView()
     }
     
-    func loadMediaFromDisk(url: URL) {
-        do {
-            let fileURLs = try fileManager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-            for file in fileURLs {
-                var isDirectory: ObjCBool = false
-                if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
-                    if isDirectory.boolValue {
-                        // 如果是目录，递归扫描
-                        loadMediaFromDisk(url: file)
-                    } else {
-                        
-                        if file.absoluteString.contains(".livephoto") {
-                            PhotosBackupActions().readLivePhoto(from: file) { imgUrl, videoUrl, error in
-                                if let error = error {
-                                    print("Error extracting live photo resources: \(error.localizedDescription)")
-                                    return
-                                }
-                                
-                                if let imageURL = imgUrl {
-                                    print("Successfully extracted image URL: \(imageURL)")
-                                    // 可以使用 UIImage(contentsOfFile: imageURL.path) 来创建 UIImage 对象
-                                }
-                                
-                                if let videoURL = videoUrl {
-                                    print("Successfully extracted video URL: \(videoURL)")
-                                    // 可以使用 AVAsset(url: videoURL) 来创建 AVAsset 对象
-                                }
-                                
-                                
-                                let creationDate = PhotosBackupActions().getCreationDate(from: file)
-                                let mediaItem = MediaItem(asset: PHAsset(), imgUrl: imgUrl, creationDate: creationDate, videoUrl: videoUrl)
-                                print(message: "livephoto videoUrl \(videoUrl)")
-                                self.mediaItems.append(mediaItem)
-                            }
-                        } else if PhotosBackupActions().isMediaFile(file) {
-                            let creationDate = PhotosBackupActions().getCreationDate(from: file)
-                            let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)
-                            mediaItems.append(mediaItem)
-                        }
-                    }
-                }
+//    func loadMediaFromDisk(url: URL) {
+//        do {
+//            let fileURLs = try fileManager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+//            for file in fileURLs {
+//                var isDirectory: ObjCBool = false
+//                if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
+//                    if isDirectory.boolValue {
+//                        // 如果是目录，递归扫描
+//                        loadMediaFromDisk(url: file)
+//                    } else {
+//                        
+//                        if file.absoluteString.contains(".livephoto") {
+//                            PhotosBackupActions().readLivePhoto(from: file) { imgUrl, videoUrl, error in
+//                                if let error = error {
+//                                    print("Error extracting live photo resources: \(error.localizedDescription)")
+//                                    return
+//                                }
+//                                
+//                                if let imageURL = imgUrl {
+//                                    print("Successfully extracted image URL: \(imageURL)")
+//                                    // 可以使用 UIImage(contentsOfFile: imageURL.path) 来创建 UIImage 对象
+//                                }
+//                                
+//                                if let videoURL = videoUrl {
+//                                    print("Successfully extracted video URL: \(videoURL)")
+//                                    // 可以使用 AVAsset(url: videoURL) 来创建 AVAsset 对象
+//                                }
+//                                
+//                                
+//                                let creationDate = PhotosBackupActions().getCreationDate(from: file)
+//                                let mediaItem = MediaItem(asset: PHAsset(), imgUrl: imgUrl, creationDate: creationDate, videoUrl: videoUrl)
+//                                print(message: "livephoto videoUrl \(videoUrl)")
+//                                self.mediaItems.append(mediaItem)
+//                            }
+//                        } else if PhotosBackupActions().isMediaFile(file) {
+//                            let creationDate = PhotosBackupActions().getCreationDate(from: file)
+//                            let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)
+//                            mediaItems.append(mediaItem)
+//                        }
+//                    }
+//                }
+//            }
+//            
+//        } catch  {
+//            print("Failed to load files from USB: \(error.localizedDescription)")
+//        }
+//    }
+        
+    
+//    private func loadExternalSSDMedia(ssdURL: URL) {
+//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdURL) { [weak self] mediaItems in
+//            LXExternalSSDMediaAccess.shared.mediaItems = mediaItems
+//            
+//            // TODO:Comic
+//            self?.mediaItems = mediaItems
+//            self?.mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: self!.currentViewType)
+//            self?.reloadDatasOnMainThread()
+//        }
+//    }
+    
+    
+    private func loadExternalSSDMedia(ssdURL: URL) {
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdURL) { [weak self] mediaItems in
+            defer {
+                // TODO:Comic
+//                ssdURL.stopAccessingSecurityScopedResource() // Ensure we stop accessing the resource after all operations are done
             }
-            
-        } catch  {
-            print("Failed to load files from USB: \(error.localizedDescription)")
+
+            guard let strongSelf = self else {
+                print("Self is nil after loading media from disk")
+                return
+            }
+
+            strongSelf.mediaItems = mediaItems
+            strongSelf.mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: strongSelf.currentViewType)
+            strongSelf.reloadDatasOnMainThread()
         }
     }
-        
+    
+    
 //    func loadMediaFromPhone() {
 //        for album in albums {
 //            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { return }
@@ -363,23 +422,18 @@ extension PhotosListViewController: UICollectionViewDelegate {
             return
         }
         // TODO 预览页面跳转
+        print("PhotosListViewController.didSelectItemClosure: \(indexPath)")
         
-    }
-}
-
-extension PhotosListViewController : UIScrollViewDelegate {
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if listType == .drive {
-            let offsetY = scrollView.contentOffset.y
-            if offsetY >= 0 {
-                let offset = offsetY > 110 ? 110 : offsetY
-                UIView.animate(withDuration: 0.5) {
-                    self.topView.transform = CGAffineTransform(translationX: 0, y: -offset)
-                    self.collectionView.transform = CGAffineTransform(translationX: 0, y: -offset)
-                }
-                view.layoutIfNeeded()
-            }
-        }
+        let photoPreviewVC = LXPhotoPreviewViewController(
+            mediaSourceType: .externalSSD,
+            mediaSections: mediaSections,
+            initialIndex: indexPath
+        )
+        
+        // Present the view controller
+        photoPreviewVC.modalPresentationStyle = .fullScreen
+        self.present(photoPreviewVC, animated: true)
+        
     }
 }
 

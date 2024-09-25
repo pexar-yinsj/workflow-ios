@@ -1,0 +1,148 @@
+//
+//  LXVideoPlayController.swift
+//  workflow-ios
+//
+//  Created by Comic Zhang on 2024/9/21.
+//
+
+import UIKit
+
+class LXVideoPlayController: UIView {
+
+    // UI Elements
+    var playPauseButton: UIButton!
+    var progressSlider: UISlider!
+    var currentTimeLabel: UILabel!
+    var totalTimeLabel: UILabel!
+    var isPlaying = false {
+        didSet {
+            playPauseButton.setTitle(isPlaying ? "Pause" : "Play", for: .normal)
+            playPauseAction?(isPlaying)  // Trigger play/pause closure
+        }
+    }
+
+    // Closures for external callbacks
+    var playPauseAction: ((Bool) -> Void)? // isPlaying
+    var progressSliderAction: ((Float) -> Void)? // Slider progress value
+
+    // Bottom bar component
+    private let bottomBar = LXPhotoPreviewBottomBar()
+
+    // Closures for bottom bar actions
+    var saveAction: (() -> Void)?
+    var deleteAction: (() -> Void)?
+    var backupAction: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupBottomBar()
+        setupControls()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupBottomBar()
+        setupControls()
+    }
+
+    private func setupControls() {
+        playPauseButton = UIButton(type: .system)
+        playPauseButton.backgroundColor = .blue
+        playPauseButton.setTitle("Play", for: .normal)
+        playPauseButton.addTarget(self, action: #selector(didTapPlayPause), for: .touchUpInside)
+        addSubview(playPauseButton)
+
+        // Center playPauseButton and set size to 100x100
+        playPauseButton.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            playPauseButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            playPauseButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            playPauseButton.widthAnchor.constraint(equalToConstant: 100),
+            playPauseButton.heightAnchor.constraint(equalToConstant: 100)
+        ])
+
+        progressSlider = UISlider()
+        progressSlider.minimumValue = 0
+        progressSlider.maximumValue = 1
+        progressSlider.addTarget(self, action: #selector(didSlideProgress), for: .valueChanged)
+
+        currentTimeLabel = UILabel()
+        currentTimeLabel.text = "00:00"
+        currentTimeLabel.textAlignment = .left
+
+        totalTimeLabel = UILabel()
+        totalTimeLabel.text = "00:00"
+        totalTimeLabel.textAlignment = .right
+
+        let stackView = UIStackView(arrangedSubviews: [currentTimeLabel, progressSlider, totalTimeLabel])
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.spacing = 8
+        addSubview(stackView)
+
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stackView.bottomAnchor.constraint(equalTo: bottomBar.topAnchor, constant: -10),  // 10px above bottomBar
+            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
+            stackView.heightAnchor.constraint(equalToConstant: 50)
+        ])
+    }
+
+    @objc private func didTapPlayPause() {
+        isPlaying.toggle()
+    }
+
+    @objc private func didSlideProgress() {
+        progressSliderAction?(progressSlider.value)  // Trigger progress slider closure
+    }
+
+    // Setup bottom bar
+    private func setupBottomBar() {
+        addSubview(bottomBar)
+        bottomBar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bottomBar.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+            bottomBar.heightAnchor.constraint(equalToConstant: 80)
+        ])
+
+        bottomBar.updateButtonsState(canSave: true, canDelete: true, canBackup: true)
+
+        bottomBar.saveAction = { [weak self] in
+            self?.saveMedia()
+        }
+
+        bottomBar.deleteAction = { [weak self] in
+            self?.deleteMedia()
+        }
+
+        bottomBar.backupAction = { [weak self] in
+            self?.backupMedia()
+        }
+    }
+
+    private func saveMedia() {
+        saveAction?()  // Trigger external save closure
+    }
+
+    private func deleteMedia() {
+        deleteAction?()  // Trigger external delete closure
+    }
+
+    private func backupMedia() {
+        backupAction?()  // Trigger external backup closure
+    }
+
+    // Function to update the current time and total time
+    func updateTime(currentTime: String, totalTime: String) {
+        currentTimeLabel.text = currentTime
+        totalTimeLabel.text = totalTime
+    }
+
+    // Function to update the state of the buttons on the bottom bar
+    func updateBottomBarState(canSave: Bool, canDelete: Bool, canBackup: Bool) {
+        bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
+    }
+}

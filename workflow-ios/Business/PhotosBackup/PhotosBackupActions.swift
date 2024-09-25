@@ -12,25 +12,25 @@ import ImageIO
 import UniformTypeIdentifiers
 import MobileCoreServices
 
-// 照片格式枚举
-enum PhotoFormat: String {
-    case heif = "heif"
-    case heic = "heic"
-    case jpeg = "jpeg"
-    case jpg = "jpg"
-    case png = "png"
-    case raw = "rawImage"
-    case gif = "gif"
-    case livePhotos = "livephoto" // 实际上 LivePhotos 会有多种文件，简化为单一处理
-}
-
-// 视频格式枚举
-enum VideoFormat: String {
-    case hevc = "hevc"
-    case h264 = "h264"
-    case mov = "mov"
-    case mp4 = "mp4"
-}
+//// 照片格式枚举
+//enum PhotoFormat: String {
+//    case heif = "heif"
+//    case heic = "heic"
+//    case jpeg = "jpeg"
+//    case jpg = "jpg"
+//    case png = "png"
+//    case raw = "rawImage"
+//    case gif = "gif"
+//    case livePhotos = "livephoto" // 实际上 LivePhotos 会有多种文件，简化为单一处理
+//}
+//
+//// 视频格式枚举
+//enum VideoFormat: String {
+//    case hevc = "hevc"
+//    case h264 = "h264"
+//    case mov = "mov"
+//    case mp4 = "mp4"
+//}
 
 //enum MediaItemType {
 //    case type_image
@@ -162,147 +162,147 @@ class PhotosBackupActions: NSObject {
     var allSize: CGFloat = 0
     var allComplete: CGFloat = 0
     
-    /// 获取相册中新增加的照片
-    func fetchNewPhotos(from album: PHAssetCollection) -> [PHAsset] {
-        let fetchOptions = PHFetchOptions()
-        
-        // 设置时间过滤条件，从上次备份的时间开始
-        if let lastBackupDate = UserDefaults.standard.object(forKey: "lastBackupDate") as? Date {
-            fetchOptions.predicate = NSPredicate(format: "creationDate > %@", lastBackupDate as NSDate)
-        }
-        
-        // 获取相册中的新照片
-        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-        return assets.objects(at: IndexSet(0..<assets.count))
-    }
+//    /// 获取相册中新增加的照片
+//    func fetchNewPhotos(from album: PHAssetCollection) -> [PHAsset] {
+//        let fetchOptions = PHFetchOptions()
+//        
+//        // 设置时间过滤条件，从上次备份的时间开始
+//        if let lastBackupDate = UserDefaults.standard.object(forKey: "lastBackupDate") as? Date {
+//            fetchOptions.predicate = NSPredicate(format: "creationDate > %@", lastBackupDate as NSDate)
+//        }
+//        
+//        // 获取相册中的新照片
+//        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
+//        return assets.objects(at: IndexSet(0..<assets.count))
+//    }
 
     // 备份照片到指定的U盘路径
-    func backupPhotosToUSB(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL) {
-        if diskPath.startAccessingSecurityScopedResource() {
-            defer {
-                diskPath.stopAccessingSecurityScopedResource()
-            }
-            let fileManager = FileManager.default
-            
-            for asset in photos {
-                let resourceManager = PHAssetResourceManager.default()
-                let options = PHAssetResourceRequestOptions()
-                options.isNetworkAccessAllowed = true
-                
-                if asset.mediaType == .image {
-                    let resources = PHAssetResource.assetResources(for: asset)
-                    for resource in resources {
-                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\(resource.originalFilename)")
-                        let directoryURL = fileURL.deletingLastPathComponent()
-                        
-                        // Ensure directory exists
-                        if !fileManager.fileExists(atPath: directoryURL.path) {
-                            do {
-                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
-                            } catch {
-                                print("Failed to create directory: \(error.localizedDescription)")
-                                continue
-                            }
-                        }
-                        
-                        // Use OutputStream for data transfer
-                        resourceManager.requestData(for: resource, options: options) { data in
-                            self.outStream(data: data, fileURL: fileURL)
-                        } completionHandler: { error in
-                            print("Completion handler: \(String(describing: error?.localizedDescription))")
-                            if let createTime = asset.creationDate {
-//                                self.updateFileCreationDate(fileURL: fileURL, newDate: createTime)
-                            }
-                            print("Backup complete: \(fileURL.path)")
-                        }
-                    }
-                }
-                if asset.mediaType == .video {
-                    let videoOptions = PHVideoRequestOptions()
-                    videoOptions.isNetworkAccessAllowed = true
-                    videoOptions.version = .current
-                    getVideoAssetDetails(videoOptions: videoOptions, asset: asset) { filename, fileextension in
-                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\((filename ?? ""))")
-                        let directoryURL = fileURL.deletingLastPathComponent()
-                        
-                        // Ensure directory exists
-                        if !fileManager.fileExists(atPath: directoryURL.path) {
-                            do {
-                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
-                            } catch {
-                                print("Failed to create directory: \(error.localizedDescription)")
-                            }
-                        }
-                        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, _, _ in
-                            guard let avAsset = avAsset as? AVURLAsset else {
-                                print("Failed to get AVAsset for video: \(asset.localIdentifier)")
-                                return
-                            }
-                            
-                            let sourceURL = avAsset.url
-                            do {
-                                let fileData = try Data(contentsOf: sourceURL)
-                                self.outStream(data: fileData, fileURL: fileURL)
-                            } catch {
-                                print("Failed to write video data to file: \(error)--\(fileURL.lastPathComponent)")
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            print("Failed to access security-scoped resource.")
-        }
-    }
+//    func backupPhotosToUSB(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL) {
+//        if diskPath.startAccessingSecurityScopedResource() {
+//            defer {
+//                diskPath.stopAccessingSecurityScopedResource()
+//            }
+//            let fileManager = FileManager.default
+//            
+//            for asset in photos {
+//                let resourceManager = PHAssetResourceManager.default()
+//                let options = PHAssetResourceRequestOptions()
+//                options.isNetworkAccessAllowed = true
+//                
+//                if asset.mediaType == .image {
+//                    let resources = PHAssetResource.assetResources(for: asset)
+//                    for resource in resources {
+//                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\(resource.originalFilename)")
+//                        let directoryURL = fileURL.deletingLastPathComponent()
+//                        
+//                        // Ensure directory exists
+//                        if !fileManager.fileExists(atPath: directoryURL.path) {
+//                            do {
+//                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
+//                            } catch {
+//                                print("Failed to create directory: \(error.localizedDescription)")
+//                                continue
+//                            }
+//                        }
+//                        
+//                        // Use OutputStream for data transfer
+//                        resourceManager.requestData(for: resource, options: options) { data in
+//                            self.outStream(data: data, fileURL: fileURL)
+//                        } completionHandler: { error in
+//                            print("Completion handler: \(String(describing: error?.localizedDescription))")
+//                            if let createTime = asset.creationDate {
+////                                self.updateFileCreationDate(fileURL: fileURL, newDate: createTime)
+//                            }
+//                            print("Backup complete: \(fileURL.path)")
+//                        }
+//                    }
+//                }
+//                if asset.mediaType == .video {
+//                    let videoOptions = PHVideoRequestOptions()
+//                    videoOptions.isNetworkAccessAllowed = true
+//                    videoOptions.version = .current
+//                    getVideoAssetDetails(videoOptions: videoOptions, asset: asset) { filename, fileextension in
+//                        let fileURL = diskPath.appendingPathComponent("\(album.localizedTitle ?? "Unknown Album")/\((filename ?? ""))")
+//                        let directoryURL = fileURL.deletingLastPathComponent()
+//                        
+//                        // Ensure directory exists
+//                        if !fileManager.fileExists(atPath: directoryURL.path) {
+//                            do {
+//                                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
+//                            } catch {
+//                                print("Failed to create directory: \(error.localizedDescription)")
+//                            }
+//                        }
+//                        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, _, _ in
+//                            guard let avAsset = avAsset as? AVURLAsset else {
+//                                print("Failed to get AVAsset for video: \(asset.localIdentifier)")
+//                                return
+//                            }
+//                            
+//                            let sourceURL = avAsset.url
+//                            do {
+//                                let fileData = try Data(contentsOf: sourceURL)
+//                                self.outStream(data: fileData, fileURL: fileURL)
+//                            } catch {
+//                                print("Failed to write video data to file: \(error)--\(fileURL.lastPathComponent)")
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//        } else {
+//            print("Failed to access security-scoped resource.")
+//        }
+//    }
     
-    private func outStream(data: Data, fileURL: URL) {
-        guard let outputStream = OutputStream(url: fileURL, append: false) else {
-            print("Failed to create output stream for: \(fileURL.path)")
-            return
-        }
-
-        outputStream.open()
-        let bufferSize = 4096
-        var offset = 0
-        while offset < data.count {
-            let chunkSize = min(bufferSize, data.count - offset)
-            let chunk = data.subdata(in: offset..<offset + chunkSize)
-            
-            let bytesWritten = chunk.withUnsafeBytes { (unsafeBufferPointer: UnsafeRawBufferPointer) -> Int in
-                guard let baseAddress = unsafeBufferPointer.baseAddress else {
-                    return -1
-                }
-                let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
-                return outputStream.write(pointer, maxLength: chunk.count)
-            }
-            
-            if bytesWritten < 0 {
-                // Handle write error
-                print(message: "Failed to write data to output stream.---\(fileURL.lastPathComponent)")
-                outputStream.close()
-                return
-            }
-            
-            offset += bytesWritten
-        }
-        outputStream.close()
-    }
-    
-    private func getVideoAssetDetails(videoOptions: PHVideoRequestOptions, asset: PHAsset, completion: @escaping (String?, String?) -> Void) {
-        
-        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, audioMix, info in
-            guard let avAsset = avAsset as? AVURLAsset else {
-                completion(nil, nil)
-                return
-            }
-            
-            let fileURL = avAsset.url
-            let fileName = fileURL.lastPathComponent
-            let fileExtension = fileURL.pathExtension
-            
-            completion(fileName, fileExtension)
-        }
-    }
+//    private func outStream(data: Data, fileURL: URL) {
+//        guard let outputStream = OutputStream(url: fileURL, append: false) else {
+//            print("Failed to create output stream for: \(fileURL.path)")
+//            return
+//        }
+//
+//        outputStream.open()
+//        let bufferSize = 4096
+//        var offset = 0
+//        while offset < data.count {
+//            let chunkSize = min(bufferSize, data.count - offset)
+//            let chunk = data.subdata(in: offset..<offset + chunkSize)
+//            
+//            let bytesWritten = chunk.withUnsafeBytes { (unsafeBufferPointer: UnsafeRawBufferPointer) -> Int in
+//                guard let baseAddress = unsafeBufferPointer.baseAddress else {
+//                    return -1
+//                }
+//                let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
+//                return outputStream.write(pointer, maxLength: chunk.count)
+//            }
+//            
+//            if bytesWritten < 0 {
+//                // Handle write error
+//                print(message: "Failed to write data to output stream.---\(fileURL.lastPathComponent)")
+//                outputStream.close()
+//                return
+//            }
+//            
+//            offset += bytesWritten
+//        }
+//        outputStream.close()
+//    }
+//    
+//    private func getVideoAssetDetails(videoOptions: PHVideoRequestOptions, asset: PHAsset, completion: @escaping (String?, String?) -> Void) {
+//        
+//        PHImageManager.default().requestAVAsset(forVideo: asset, options: videoOptions) { avAsset, audioMix, info in
+//            guard let avAsset = avAsset as? AVURLAsset else {
+//                completion(nil, nil)
+//                return
+//            }
+//            
+//            let fileURL = avAsset.url
+//            let fileName = fileURL.lastPathComponent
+//            let fileExtension = fileURL.pathExtension
+//            
+//            completion(fileName, fileExtension)
+//        }
+//    }
     /*====================================================================*/
     
     /// 在 U 盘中创建与每个相册对应的文件夹，并确保访问权限。

@@ -2,8 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need to access your photos</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>de</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>ru</string>
+	</array>
 	<key>NSFileManagerVolumeUsageDescription</key>
 	<string>We need to access your files on the USB drive</string>
 	<key>UIAppFonts</key>
@@ -34,20 +45,5 @@
 	</dict>
 	<key>UIFileSharingEnabled</key>
 	<true/>
-	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
-    <key>CFBundleLocalizations</key>
-    <array>
-      <string>en</string>
-      <string>zh-Hans</string>
-      <string>zh-Hant</string>
-      <string>de</string>
-      <string>es</string>
-      <string>fr</string>
-      <string>it</string>
-      <string>ja</string>
-      <string>ko</string>
-      <string>ru</string>
-    </array>
 </dict>
 </plist>

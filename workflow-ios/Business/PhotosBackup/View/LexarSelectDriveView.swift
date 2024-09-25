@@ -122,6 +122,12 @@ class LexarSelectDriveView: UIView {
         nextButton.isEnabled = enable
     }
     
+    // Method to update the title of the selectDrive button and optionally enable or disable it
+    public func updateSelectDriveButton(title: String, enabled: Bool = true) {
+        selectDrive.setTitle(title, for: .normal)
+        nextButton.isEnabled = enabled
+    }
+    
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         createSubViews()

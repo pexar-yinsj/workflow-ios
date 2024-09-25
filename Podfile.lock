@@ -6,8 +6,11 @@ PODS:
   - IQKeyboardManager (6.5.19)
   - MMKV (1.3.5):
     - MMKVCore (~> 1.3.5)
-  - MMKVCore (1.3.5)
+  - MMKVCore (1.3.9)
   - ProgressHUD (14.1.1)
+  - SDWebImage (5.19.7):
+    - SDWebImage/Core (= 5.19.7)
+  - SDWebImage/Core (5.19.7)
   - SnapKit (5.7.1)
 
 DEPENDENCIES:
@@ -16,6 +19,7 @@ DEPENDENCIES:
   - IQKeyboardManager (= 6.5.19)
   - MMKV (= 1.3.5)
   - ProgressHUD (= 14.1.1)
+  - SDWebImage (= 5.19.7)
   - SnapKit (= 5.7.1)
 
 SPEC REPOS:
@@ -26,6 +30,7 @@ SPEC REPOS:
     - MMKV
     - MMKVCore
     - ProgressHUD
+    - SDWebImage
     - SnapKit
 
 SPEC CHECKSUMS:
@@ -33,10 +38,11 @@ SPEC CHECKSUMS:
   FLAnimatedImage: bbf914596368867157cc71b38a8ec834b3eeb32b
   IQKeyboardManager: c8665b3396bd0b79402b4c573eac345a31c7d485
   MMKV: 506311d0494023c2f7e0b62cc1f31b7370fa3cfb
-  MMKVCore: 9e2e5fd529b64a9fe15f1a7afb3d73b2e27b4db9
+  MMKVCore: af055b00e27d88cd92fad301c5fecd1ff9b26dd9
   ProgressHUD: abb9136ae23c85204236828562cb9a8ec98efb44
+  SDWebImage: 8a6b7b160b4d710e2a22b6900e25301075c34cb3
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
 
-PODFILE CHECKSUM: d6045a90047d0fe7795e405dceb1fa871e275474
+PODFILE CHECKSUM: f20049a0bbfe697e6c12526cf74386eeefa7e0c7
 
 COCOAPODS: 1.15.2

@@ -7,6 +7,7 @@
 
 import Photos
 import UIKit
+import MMKV
 
 struct Album: Codable {
     let title: String
@@ -20,6 +21,8 @@ struct MediaItem {
     let creationDate: Date
     var isSelected: Bool = false
     var videoUrl: URL?
+    var videoDuration: Double = 0.0
+    var mediaItemType: MediaItemType?
 }
 
 struct MediaSection {
@@ -169,76 +172,32 @@ class LXPhotosAccess {
         collection.assetCollectionSubtype == .smartAlbumUserLibrary
     }
     
-    // 根据资源获取图片 // TODO:Comic 待删除
-//    func getImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        let options = PHImageRequestOptions()
-//        options.isSynchronous = false
-//        options.deliveryMode = .highQualityFormat
-//        
-//        imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, _ in
-//            completion(image)
-//        }
-//    }
-    
-    
-//    // 获取低分辨率图片，适用于缩略图或列表显示
-//    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        let options = PHImageRequestOptions()
-//        options.isSynchronous = false
-//        options.deliveryMode = .fastFormat  // 快速加载低质量图片
-//       
-//        let scaleFactor = UIScreen.main.scale
-//        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-//        
-//        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: .aspectFill, options: options) { image, _ in
-//            DispatchQueue.main.async {
-//                completion(image)
-//            }
-//        }
-//    }
-//    
-//    // 获取高分辨率图片，适用于详细预览
-//    func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        let options = PHImageRequestOptions()
-//        options.isSynchronous = false
-//        options.deliveryMode = .highQualityFormat  // 加载高质量图片
-//        
-//        let scaleFactor = UIScreen.main.scale
-//        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-//
-//        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: .aspectFit, options: options) { image, _ in
-//            DispatchQueue.main.async {
-//                completion(image)
-//            }
-//        }
-//    }
-//    
     // 内部方法，用于请求图片
-       private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
-           let options = PHImageRequestOptions()
-           options.isSynchronous = false
-           options.deliveryMode = deliveryMode
-           
-//           let scaleFactor = UIScreen.main.scale
-           let scaleFactor = 1.0
-           let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-           
-           imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: contentMode, options: options) { image, _ in
-               DispatchQueue.main.async {
-                   completion(image)
-               }
-           }
-       }
+    private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
+        let options = PHImageRequestOptions()
+        options.isSynchronous = false
+        options.deliveryMode = deliveryMode
+        
+        //           let scaleFactor = UIScreen.main.scale
+        let scaleFactor = 1.0
+        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
+        
+        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: contentMode, options: options) { image, _ in
+            DispatchQueue.main.async {
+                completion(image)
+            }
+        }
+    }
        
-       // 获取低分辨率图片，适用于缩略图或列表显示
-       func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-           requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
-       }
-       
-       // 获取高分辨率图片，适用于详细预览
-       func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-           requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
-       }
+    // 获取低分辨率图片，适用于缩略图或列表显示
+    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
+    }
+    
+    // 获取高分辨率图片，适用于详细预览
+    func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
+    }
     
     // 获取
     func getLivePhoto(from asset: PHAsset, targetSize: CGSize, completion: @escaping (PHLivePhoto?, [AnyHashable: Any]?) -> Void) {
@@ -338,5 +297,54 @@ class LXPhotosAccess {
             return nil
         }
     }
-
+    
+    
+    
+    // 获取所有相册中的所有 PHAsset，并将其存储在本地（这里仅存储 localIdentifier，后续可扩展）
+    func fetchAndStoreAllAssets(completion: @escaping ([PHAsset]) -> Void) {
+        var allAssets: [PHAsset] = []
+        
+        // 获取所有相册
+        let allAlbums = fetchAllAlbums()
+        
+        // 遍历每个相册
+        for album in allAlbums {
+            let assets = fetchAssets(in: album)
+            allAssets.append(contentsOf: assets)
+        }
+        
+        // 存储所有 PHAsset 的 localIdentifier
+        storeAllSystemAssets(allAssets)
+        
+        // 完成回调
+        completion(allAssets)
+    }
+    
+   
+    // 存储所有 PHAsset 的 localIdentifier 用于后续比对
+    private func storeAllSystemAssets(_ assets: [PHAsset]) {
+        let assetIdentifiers = assets.map { $0.localIdentifier }
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        
+        // Encode the array into JSON before storing
+        if let jsonData = try? JSONEncoder().encode(assetIdentifiers),
+           let jsonString = String(data: jsonData, encoding: .utf8) {
+            mmkv.set(jsonString, forKey: Module_FilesManager_keys.k_photos_all_system_assets)
+        }
+    }
+    
+    // 读取存储的 PHAsset localIdentifier 用于对比
+    private func getAllSystemStoredAssets() -> [String]? {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        
+        // Retrieve the JSON string
+        if let jsonString = mmkv.string(forKey: Module_FilesManager_keys.k_photos_all_system_assets),
+           let jsonData = jsonString.data(using: .utf8) {
+            // Decode the JSON string into an array of Strings
+            if let assetIdentifiers = try? JSONDecoder().decode([String].self, from: jsonData) {
+                return assetIdentifiers
+            }
+        }
+        return nil
+    }
 }

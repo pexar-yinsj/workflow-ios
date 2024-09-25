@@ -80,31 +80,81 @@ class LexarDestinationSetController: LexarViewController {
              存储 盘url
              存储 选中的相册
              */
-            for item in selectedAlbumsWithAssets {
-                print(message: item.localIdentifier)
-                autoreleasepool {
-                    if let album = LXPhotosAccess.shared.fetchAlbum(with: item.localIdentifier) {
-                        print("找到相册: \(album.localizedTitle ?? "未知相册")")
-                        
-                        let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
-                        //                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
-                        if diskInfo.path.startAccessingSecurityScopedResource() {
-                            PhotosBackupActions().backupAlbumToUSB(album: album, usbURL: diskInfo.path) { filename, single, all in
-                                print(message: "filename: \(filename), single:\(single), all : \(all)")
-                            } completion: { complete, error in
-                                if !complete {
-                                    print(message: "complete With error \(String(describing: error?.localizedDescription))")
-                                } else {
-                                    print(message: complete)
-                                }
-                            }
-                        }
-                        
+//            for item in selectedAlbumsWithAssets {
+//                print(message: item.localIdentifier)
+//                autoreleasepool {
+//                    if let album = LXPhotosAccess.shared.fetchAlbum(with: item.localIdentifier) {
+//                        print("找到相册: \(album.localizedTitle ?? "未知相册")")
+//                        
+//                        let newPhotos = PhotosBackupActions().fetchNewPhotos(from: album)
+//                        //                    PhotosBackupActions().backupPhotosToUSB(newPhotos, forAlbum: album, diskPath: diskInfo.path)
+//                        if diskInfo.path.startAccessingSecurityScopedResource() {
+//                            PhotosBackupActions().backupAlbumToUSB(album: album, usbURL: diskInfo.path) { filename, single, all in
+//                                print(message: "filename: \(filename), single:\(single), all : \(all)")
+//                            } completion: { complete, error in
+//                                if !complete {
+//                                    print(message: "complete With error \(String(describing: error?.localizedDescription))")
+//                                } else {
+//                                    print(message: complete)
+//                                }
+//                            }
+//                        }
+//                        
+//                    } else {
+//                        print("未找到指定的相册")
+//                    }
+//                }
+//            }
+            
+//            for item in selectedAlbumsWithAssets
+//            {
+//                print(message: item.localIdentifier)
+//                if let album = LXPhotosAccess.shared.fetchAlbum(with: item.localIdentifier) {
+//                    let rootURL = diskInfo.findRootDirectory()
+//                    
+//                    // TODO:Comic
+//                    if rootURL.startAccessingSecurityScopedResource() {
+//                        LXPhonePhotoBackupManager.shared.backupAlbumToSSD(album: album, usbURL: rootURL,
+//                                                                          progressHandler: { file, progress, total in
+//                            print("Backing up \(file): \(progress * 100)% complete of \(total) items")
+//                            // Update a progress bar or other UI elements here
+//                            // 更新进度
+//                        },
+//                                                                          completion: { success, error in
+//                            if let error = error {
+//                                print("Backup failed with error: \(error)")
+//                            } else if success {
+//                                print("Backup completed successfully")
+//                                // Update the UI to reflect the backup is complete
+//                            }
+//                        })
+//                    }
+//                    else
+//                    {
+//                        
+//                    }
+//                    
+//                }
+//            }
+            let rootURL = diskInfo.findRootDirectory()
+            
+            if rootURL.startAccessingSecurityScopedResource(){
+                LXPhonePhotoBackupManager.shared.backupAlbumsToSSD(selectedAlbumsWithAssets: selectedAlbumsWithAssets, usbURL: rootURL, progressHandler: { (assetId, completedAssets, progress) in
+                    print("Backup progress: \(progress * 100)%")
+                }, completion: { success, error in
+                    if success {
+                        print("Backup completed successfully!")
                     } else {
-                        print("未找到指定的相册")
+                        print("Backup failed with error: \(error?.localizedDescription ?? "Unknown error")")
                     }
-                }
+                })
             }
+            
+            // 点完Finish,需要立马跳出当前，LXPhonePhotoBackupManager 异步处理备份，
+            self.dismiss(animated: true) {
+                // TODO:comic
+            }
+            
         }
         
         view.addSubview(stepper)
@@ -134,7 +184,7 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        ProgressHUD.animate()
+        
         if url.startAccessingSecurityScopedResource() {
             defer {
                 url.stopAccessingSecurityScopedResource()
@@ -143,15 +193,17 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
                 diskInfo = diskInfor
                 let mmkv = LexarMMKVManager().MMKV_Module_Files()
                 do {
-                    let bookmarkData = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                    // TODO:Comic
+                    let rootBackupUrl = diskInfo.generateBackupDirectoryPath(subpath: "Lexar Photos Backup/iPhone15")
+                    let bookmarkData = try rootBackupUrl.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
                     mmkv.set(bookmarkData, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
-                    mmkv.set(diskInfo.name, forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
+                    mmkv.set(diskInfo.diskName, forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
                 } catch {
                     print(message: "diskinfo encode error : \(error.localizedDescription)")
                 }
-                selectDrive.configNextButtonStatus(enable: true)
+//                selectDrive.configNextButtonStatus(enable: true)
+                selectDrive.updateSelectDriveButton(title: diskInfo.diskName, enabled: true)
             }
         }
-        ProgressHUD.dismiss()
     }
 }

@@ -23,6 +23,9 @@ class LXPhoneMediaListView: UIView {
     var currentViewType: MediaViewType = .normal
     var currentFilterType: filterRuleType = .filter_view_day
     
+    // Closure to handle preview action
+    var didSelectItemClosure: ((IndexPath) -> Void)?
+    
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.sectionInset = UIEdgeInsets(top: 8, left: 12, bottom: 0, right: 12)
@@ -36,6 +39,7 @@ class LXPhoneMediaListView: UIView {
         collectionView.delegate = self
         collectionView.isScrollEnabled = true
         collectionView.isUserInteractionEnabled = true
+        collectionView.alwaysBounceVertical = true
 
         // 注册单元格
         collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
@@ -99,16 +103,23 @@ class LXPhoneMediaListView: UIView {
     func loadPhotos() {
         // 获取所有相册
         albums = LXPhotosAccess.shared.loadAlbums()
-        //                self.albumsWithAssets = albumsWithAssets
-        //                self.setIndexes(select: true)
+        
+        // 使用集合来去重
+        var processedAssets = Set<String>() // 存储已处理的 PHAsset 的 localIdentifier
         
         // 获取所有相册的图片
         for album in albums {
-            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { return }
+            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { continue }
             let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
             for item in assets {
-                let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date())
-                mediaItems.append(mediaItem)
+                // 检查是否已经处理过
+                if !processedAssets.contains(item.localIdentifier) {
+                    let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date(), mediaItemType: LXPhotosAccess.getAssetType(asset: item))
+                    mediaItems.append(mediaItem)
+                    
+                    // 将 asset 的 localIdentifier 添加到集合中
+                    processedAssets.insert(item.localIdentifier)
+                }
             }
         }
         
@@ -118,9 +129,10 @@ class LXPhoneMediaListView: UIView {
         } else {
             mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
         }
-
+        
         self.updateCollectionView()
     }
+    
     
     private func updateCollectionView() {
         // 此处编写更新UI的代码，例如重载CollectionView
@@ -168,11 +180,15 @@ extension LXPhoneMediaListView: UICollectionViewDelegate, UICollectionViewDataSo
        
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         // 年 视图点击切换月
-        if currentFilterType == .filter_view_year {
-            filterTypeChanged(viewType: 11)
-            return
-        }
+//        if currentFilterType == .filter_view_year {
+//            filterTypeChanged(viewType: 11)
+//            return
+//        }
         // TODO 预览页面跳转
+        
+        if let didSelectItemClosure = didSelectItemClosure {
+            didSelectItemClosure(indexPath)
+        }
     }
 }
 

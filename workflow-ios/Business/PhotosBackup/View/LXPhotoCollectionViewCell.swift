@@ -7,6 +7,7 @@
 
 import Foundation
 import UIKit
+import AVFoundation
 
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     
@@ -127,6 +128,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
                 print("Handle image processing")
             case .MediaItem_livephoto:
                 print("Handle live photo processing")
+                livephoto.isHidden = false
             case .MediaItem_video:
                 print("Handle video processing")
                 durationBg.isHidden = false
@@ -149,7 +151,69 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         }
     }
     
-    
+    // External SSD展示
+    func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
+        // Hide all UI elements initially
+        backupStatus.isHidden = true
+        selectionIndicator.isHidden = true
+        durationLabel.isHidden = true
+        durationBg.isHidden = true
+        livephoto.isHidden = true
+
+        // Load thumbnail for external media
+        LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
+            guard let self = self else { return }
+            if let thumbnail = thumbnail {
+                self.imageView.image = thumbnail
+            } else {
+                print("Failed to load thumbnail")
+            }
+        }
+
+        // Handle different media types
+        switch mediaItem.mediaItemType {
+        case .MediaItem_unknow:
+            print("Unknown media type")
+            
+        case .MediaItem_image:
+            print("Handle image processing")
+            
+        case .MediaItem_livephoto:
+            print("Handle live photo processing")
+            livephoto.isHidden = false
+            
+        case .MediaItem_video:
+            print("Handle video processing")
+            durationBg.isHidden = false
+            durationLabel.isHidden = false
+            // Set video duration (use appropriate duration value from the media item)
+            // TODO:Comic
+            if  mediaItem.videoDuration > 0.0 {
+                durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.videoDuration), useUnit: false)
+            }
+            else{
+                durationLabel.text = ""
+            }
+
+        case .MediaItem_audio:
+            print("Handle audio processing")
+            
+        case .none:
+            print("No media type to handle")
+        }
+
+        // Handle selection state
+        selectionIndicator.isHidden = !mediaItem.isSelected
+
+        // If backuplist is active, adjust the visibility of certain elements
+        if backuplist {
+            backupStatus.isHidden = false
+            selectionIndicator.isHidden = true
+            durationLabel.isHidden = true
+            durationBg.isHidden = true
+            livephoto.isHidden = true
+        }
+    }
  
     
 }
