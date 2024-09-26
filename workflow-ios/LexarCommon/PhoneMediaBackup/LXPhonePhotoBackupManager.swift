@@ -43,8 +43,9 @@ class LXPhonePhotoBackupManager {
     private init() {}
     
     // Create a backup folder in the SSD root directory
-    func createBackupFolderInSSD(usbURL: URL, folderName: String = "Lexar Photos Backup/iPhone15") -> URL? {
-        let backupFolderURL = usbURL.appendingPathComponent(folderName)
+    func createBackupFolderInSSD(usbURL: URL) -> URL? {
+        let rootBackupFolerName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
+        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolerName)
         
         // Check if the folder exists
         if !fileManager.fileExists(atPath: backupFolderURL.path) {
@@ -679,5 +680,58 @@ class LXPhonePhotoBackupManager {
     
     func clearUnbackedAssets() {
         unbackedAssets.removeAll()
+    }
+    
+    
+    func generateBackupFolderName() -> String {
+        let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
+        let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
+        return backupFolderName
+    }
+
+}
+
+extension UIDevice {
+    var modelName: String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        let machineMirror = Mirror(reflecting: systemInfo.machine)
+        let identifier = machineMirror.children.reduce("") { identifier, element in
+            guard let value = element.value as? Int8, value != 0 else { return identifier }
+            return identifier + String(UnicodeScalar(UInt8(value)))
+        }
+        
+        return mapToDevice(identifier: identifier)
+    }
+    
+    private func mapToDevice(identifier: String) -> String {
+        let deviceMap: [String: String] = [
+            // iPhone 15 series
+            "iPhone16,1": "iPhone 15",
+            "iPhone16,2": "iPhone 15 Plus",
+            "iPhone16,3": "iPhone 15 Pro",
+            "iPhone16,4": "iPhone 15 Pro Max",
+            // iPhone 14 series
+            "iPhone15,2": "iPhone 14 Pro",
+            "iPhone15,3": "iPhone 14 Pro Max",
+            "iPhone15,4": "iPhone 15",
+            "iPhone15,5": "iPhone 15 Plus",
+            "iPhone14,7": "iPhone 14",
+            "iPhone14,8": "iPhone 14 Plus",
+            // Add mappings for other models as needed
+            "iPhone14,2": "iPhone 13 Pro",
+            "iPhone14,3": "iPhone 13 Pro Max",
+            "iPhone13,4": "iPhone 12 Pro Max",
+            "iPhone13,3": "iPhone 12 Pro",
+            "iPhone13,2": "iPhone 12",
+            "iPhone13,1": "iPhone 12 Mini",
+            // Add other models below
+            // ...
+            "i386": "Simulator",
+            "x86_64": "Simulator",
+            "arm64": "Simulator"
+        ]
+        
+        return deviceMap[identifier] ?? identifier // Return identifier if not found
     }
 }

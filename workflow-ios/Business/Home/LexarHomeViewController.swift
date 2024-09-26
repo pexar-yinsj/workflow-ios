@@ -115,7 +115,7 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             photoBack.modalPresentationStyle = .fullScreen
             self.present(photoBack, animated: true)
         } else {// 未设置或者未完成设置
-            let desSet = LexarDestinationSetController()
+            let desSet = LexarDestinationSetController(pageSource: .initialSetup)
             desSet.modalPresentationStyle = .fullScreen
             self.present(desSet, animated: true)
         }

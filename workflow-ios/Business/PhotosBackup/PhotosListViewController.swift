@@ -38,6 +38,8 @@ class PhotosListViewController: LexarViewController {
         super.viewDidLoad()
 
         createSubViews()
+        
+        print(message: "generateBackupFolderName - \(LXPhonePhotoBackupManager.shared.generateBackupFolderName())")
     }
     
     override func viewDidAppear(_ animated: Bool) {

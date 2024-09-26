@@ -11,10 +11,17 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
     
     var setRulesClosure: (() -> Void)?
     var finishClosure: (() -> Void)?
+    var selectBackupAlbumClosure: (() -> Void)?
+    
+    var pageSource: PageSource // Add PageSource property
     
     lazy var tableView: UITableView = {
-        let tableView = UITableView(frame: CGRectZero, style: .grouped)
-        tableView.register(LexarAutoCell.self, forCellReuseIdentifier: "LexarAutoCell")
+        let tableView = UITableView(frame: CGRectZero, style: .plain)
+        tableView.register(LXAutoBackupSetupCell.self, forCellReuseIdentifier: "LXAutoBackupSetupCell")
+        tableView.register(LXAutoBackupSetupRuleCell.self, forCellReuseIdentifier: "LXAutoBackupSetupRuleCell")
+        tableView.register(LXBackupSetupDriveCell.self, forCellReuseIdentifier: "LXBackupSetupDriveCell")
+        tableView.register(LXBackupSetupAlbumsCell.self, forCellReuseIdentifier: "LXBackupSetupAlbumsCell")
+        
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
@@ -32,14 +39,24 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         return btn
     }()
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    // Initialize with PageSource
+    init(frame: CGRect, source: PageSource) {
+        self.pageSource = source // Initialize the property first
+        super.init(frame: frame)  // Then call the superclass initializer
         createSubViews()
     }
     
+    required init?(coder: NSCoder) {
+        self.pageSource = .settingPage // Provide a default value, or handle this according to your logic
+        super.init(coder: coder)
+        createSubViews()
+    }
+        
     private func createSubViews() {
         addSubview(finishButton)
         addSubview(tableView)
+        
+        self.backgroundColor = .white
         
         finishButton.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -49,7 +66,8 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         }
         
         tableView.snp.makeConstraints { make in
-            make.left.right.top.equalTo(0)
+            make.top.equalTo(30)
+            make.left.right.equalTo(0)
             make.bottom.equalTo(finishButton.snp.top).offset(-8)
         }
     }
@@ -59,30 +77,154 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 2
+        let autoBackupSupport = isSupportAutoBackup() ? 1 : 0
+        switch self.pageSource {
+        case .settingPage:
+            return 3 + autoBackupSupport
+        case .initialSetup:
+            return 1 + autoBackupSupport
+        default:
+            return 0
+        }
     }
     
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "LexarAutoCell") as! LexarAutoCell
-        cell.selectionStyle = .none
-        if indexPath.row == 0 {
-            cell.configContainView(type: .right_switch, title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
-        } else if indexPath.row == 1 {
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
-            
-            cell.configContainView(type: .right_img, title: "Backup Rules", des: desFrom(type: filterRuleType(rawValue: type) ?? .rule_photo_video))
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        var cellHeight: CGFloat = 0.0
+        if self.pageSource == .settingPage {
+                switch indexPath.row {
+                case 0:
+                    cellHeight = 78
+                case 1:
+                    // Handle Backup Albums selection
+                    cellHeight = 104
+                case 2:
+                    cellHeight = 78
+                case 3:
+                    cellHeight = 36
+                default:
+                    break
+                }
+            } else if self.pageSource == .initialSetup {
+                switch indexPath.row {
+                case 0:
+                    cellHeight = 78
+                case 1:
+                    cellHeight = 36
+                default:
+                    break
+                }
+            }
+        
+            return cellHeight
         }
         
-        return cell
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if self.pageSource == .settingPage {
+            switch indexPath.row {
+            case 0:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupDriveCell", for: indexPath) as! LXBackupSetupDriveCell
+                cell.selectionStyle = .none
+                
+                if let rootBackupFolerName = getBackupMainFolderName() {
+                    cell.configContainView(title: "Backup Drive", des: "Your photos and videos will back up to \(rootBackupFolerName)")
+                } else {
+                    // TODO:Comic
+                    cell.configContainView(title: "Backup Drive", des: "Your photos and videos will back up to Default Folder")
+                }
+
+                return cell
+            case 1:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupAlbumsCell", for: indexPath) as! LXBackupSetupAlbumsCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "Select Albums", des: "Selected 3 albums")
+                return cell
+            case 2:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
+                cell.switchAutoBackupClosure = {
+                    self.switchSupportAutoBackup()
+                }
+                return cell
+            case 3:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "Back up all photos and videos ")
+                return cell
+            default:
+                fatalError("Invalid row in Initial Setup")
+            }
+        } else if self.pageSource == .initialSetup {
+            switch indexPath.row {
+            case 0:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
+                return cell
+            case 1:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "Back up all photos and videos ")
+                return cell
+            default:
+                fatalError("Invalid row in Setting Page")
+            }
+        }
+        fatalError("Unexpected pageSource")
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if indexPath.row == 1 {
-            if let setRules = setRulesClosure {
-                setRules()
+        if self.pageSource == .settingPage {
+            switch indexPath.row {
+            case 0:
+                // Handle Backup Drive selection
+                print("Backup Drive selected")
+            case 1:
+                // Handle Backup Albums selection
+                print("Backup Albums selected")
+                if let selectBackupAlbum = selectBackupAlbumClosure {
+                    selectBackupAlbum()
+                }
+            case 2:
+                // Handle Backup Albums selection
+                print("Backup Albums selected")
+            case 3:
+                // Handle Backup Rules selection
+                if let setRules = setRulesClosure {
+                    setRules()
+                }
+            default:
+                break
+            }
+        } else if self.pageSource == .initialSetup {
+            switch indexPath.row {
+            case 0:
+                // Handle Automatically Backup option
+                print("Automatically Backup option selected")
+            case 1:
+                // Handle Backup Rules
+                if let setRules = setRulesClosure {
+                    setRules()
+                }
+            default:
+                break
             }
         }
+    }
+
+    func isSupportAutoBackup()-> Bool{
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
+    }
+    
+    func getBackupMainFolderName()-> String?{
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
+    }
+
+    func switchSupportAutoBackup(){
+        self.tableView.reloadData()
     }
     
     func desFrom(type: filterRuleType) -> String {
@@ -106,118 +248,5 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             finish()
         }
     }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        createSubViews()
-    }
 }
 
-class LexarAutoCell: UITableViewCell {
-    
-    enum cellType {
-        case right_switch
-        case right_img
-    }
-    
-    private let containView = UIView()
-    private var autoTitle = UILabel()
-    private var autoDes = UILabel()
-    private var sw = UISwitch()
-    
-    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-        createSubViews()
-    }
-    
-    private func createSubViews() {
-        
-        autoTitle = titleLabel()
-        autoDes = desLabel()
-        
-        let line = UIView()
-        line.backgroundColor = .green
-
-        contentView.addSubview(containView)
-        contentView.addSubview(autoTitle)
-        contentView.addSubview(autoDes)
-        contentView.addSubview(line)
-        
-        containView.snp.makeConstraints { make in
-            make.right.equalTo(-24)
-            make.size.equalTo(CGSize(width: 54, height: 32))
-            make.centerY.equalTo(contentView.snp.centerY)
-        }
-        autoTitle.snp.makeConstraints { make in
-            make.top.equalTo(12)
-            make.left.equalTo(24)
-            make.right.equalTo(containView.snp.left).offset(-12)
-        }
-        autoDes.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.bottom.equalTo(-12)
-            make.top.equalTo(autoTitle.snp.bottom).offset(8)
-            make.right.equalTo(containView.snp.left).offset(-12)
-        }
-        line.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(0)
-            make.height.equalTo(1)
-        }
-    }
-    
-    public func configContainView(type: cellType, title: String, des: String) {
-        for subview in containView.subviews {
-            subview.removeFromSuperview()
-        }
-        
-        autoTitle.text = title
-        autoDes.text = des
-        
-        if type == .right_switch {
-            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-            let swIsOn = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
-            sw = getLexarSwitch()
-            sw.isOn = swIsOn
-            sw.addTarget(self, action: #selector(swichValueChange), for: .valueChanged)
-            containView.addSubview(sw)
-            sw.snp.makeConstraints { make in
-                make.edges.equalTo(0)
-            }
-        } else if type == .right_img {
-            let img = UIImageView(image: UIImage(named: "chevron_right"))
-            containView.addSubview(img)
-            img.snp.makeConstraints { make in
-                make.size.equalTo(CGSizeMake(20, 20))
-                make.centerY.equalTo(containView.snp.centerY)
-                make.right.equalTo(0)
-            }
-        }
-    }
-    
-    private func titleLabel() -> UILabel {
-        let label = UILabel()
-        label.textColor = .red
-        label.font = getLexarFont(type: .font_body_semibold3)
-        return label
-    }
-    
-    private func desLabel() -> UILabel {
-        let label = UILabel()
-        label.textColor = .red
-        label.numberOfLines = 0
-        label.font = getLexarFont(type: .font_body_semibold3)
-        return label
-    }
-    
-    @objc func swichValueChange() {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        kv.set(sw.isOn, forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup)
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        createSubViews()
-    }
-}

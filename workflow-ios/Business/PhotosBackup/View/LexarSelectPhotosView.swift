@@ -14,6 +14,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     var selectPhotosNextClosure: (([Album]) -> Void)?
     
+    private var pageSource: PageSource = .initialSetup
+    
     // 全选
     private var actionSelectAll: Bool = false
     // 选中的相册index
@@ -30,19 +32,20 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         label.text = "Select the albums you want to back up"
         label.textColor = getLexarColor(type: .color_text0)
         label.font = getLexarFont(type: .font_body_semibold2)
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         return label
     }()
     
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.itemSize = CGSize(width: itemSize, height: itemSize+54)
-        layout.sectionInset = UIEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 20
+        layout.itemSize = CGSize(width: itemSize, height: itemSize + 54)
+//        layout.sectionInset = UIEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 12, bottom: 0, right: 12)
+        layout.minimumInteritemSpacing = 2
+        layout.minimumLineSpacing = 2
         layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
-
+        
         collection = UICollectionView(frame: CGRectZero, collectionViewLayout: layout)
         collection.dataSource = self
         collection.delegate = self
@@ -57,45 +60,52 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }()
     
     lazy var nextButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Next", sizeType: .s_large)
+        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
+        let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
         btn.isEnabled = true
         btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
         return btn
     }()
     
     
+    // Custom initializer that accepts pageSource
+    init(frame: CGRect, pageSource: PageSource) {
+        self.pageSource = pageSource
+        super.init(frame: frame)
+        createSubViews()
+        requestAlbums()
+    }
+    
+    // Default init for when pageSource is not explicitly passed
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
-//        requestPhotoLibraryAccess { [self] granted in
-//            if granted {
-//                // 获取所有相册及图片
-//                albumsWithAssets = loadAlbums()
-//                setIndexes(select: true)
-//                DispatchQueue.main.async {
-//                    self.collection.reloadData()
-//                }
-//            } else {
-//                print("没有访问相册的权限")
-//            }
-//        }
-        
-        // 使用LXPhotosAccess单例请求照片库访问权限
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
-            guard let self = self else { return }
-            if granted {
-                // 获取所有相册及图片
-                let albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
-                self.albumsWithAssets = albumsWithAssets
-                self.setIndexes(select: true)
-                DispatchQueue.main.async {
-                    self.collection.reloadData()
-                }
-            } else {
-                print("没有访问相册的权限")
-            }
-        }
+        requestAlbums()
     }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        createSubViews()
+    }
+
+    private func requestAlbums() {
+          // 使用LXPhotosAccess单例请求照片库访问权限
+          LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+              guard let self = self else { return }
+              if granted {
+                  // 获取所有相册及图片
+                  let albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+                  self.albumsWithAssets = albumsWithAssets
+                  self.setIndexes(select: true)
+                  DispatchQueue.main.async {
+                      self.collection.reloadData()
+                  }
+              } else {
+                  print("没有访问相册的权限")
+              }
+          }
+      }
+
     /// 初始化 下标set
     private func setIndexes(select: Bool) {
         if select {
@@ -111,6 +121,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         addSubview(desLabel)
         addSubview(collection)
         addSubview(nextButton)
+        
+        self.backgroundColor = .white
         
         desLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -206,10 +218,12 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             }
         }
     }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        createSubViews()
+} 
+
+
+extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+        return CGSize(width: itemSize, height: itemSize + 54)
     }
     
-} 
+}
