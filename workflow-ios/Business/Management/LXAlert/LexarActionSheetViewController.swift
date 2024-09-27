@@ -75,22 +75,38 @@ class LexarActionSheetViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = getLexarColor(type: .color_view_clear)
-        
+//        view.backgroundColor = getLexarColor(type:.color_view_clear)
         initView()
     }
     
     override func viewDidAppear(_ animated: Bool) {
+        view.backgroundColor = getLexarColor(type:.color_view_clear)
+        
         switch actionSheetType {
-            case .calendarPicker:
-                // 日历
-                calendarPicker()
-            case .setFolderName:
-                // 文夹名选择
-                setFolderName()
-            default:
-                print(message: "Unknow actionSheetType")
+        case .calendarPicker:
+            // 日历
+            calendarPicker()
+        case .setFolderName:
+            // 文夹名选择
+            setFolderName()
+        case .backupRules:
+            // 备份规则
+            backupRulesSet()
+            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
+            backupRules.configDataSource(items: [item], acType: .backupRules)
+        case .filterTypes:
+//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+//            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+//            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+            
+            backupRulesSet()
+            backupRules.configDataSource(items: filterData, acType: .filterTypes)
+            
+        default:
+            print(message: "Unknow actionSheetType")
         }
+        
     }
     
     func initView() {
@@ -101,29 +117,31 @@ class LexarActionSheetViewController: UIViewController {
             make.edges.equalTo(0)
         }
         
-        if actionSheetType == .backupRules {
-            backupRulesSet()
-            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
-            backupRules.configDataSource(items: [item], acType: .backupRules)
-        }
+//        if actionSheetType == .backupRules {
+//            backupRulesSet()
+//            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
+//            backupRules.configDataSource(items: [item], acType: .backupRules)
+//        }
         
-        if actionSheetType == .filterTypes {
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
-            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-            
-            backupRulesSet()
-            
-            backupRules.configDataSource(items: filterData, acType: .filterTypes)
-        }
+//        if actionSheetType == .filterTypes {
+//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+//            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+//            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+//            
+//            backupRulesSet()
+//            
+//            backupRules.configDataSource(items: filterData, acType: .filterTypes)
+//        }
     }
  
     // 消失动画体验优化
     func dismissPresentVC(animated flag: Bool)
     {
+        // TODO:Comic 待优化显示动画
+        self.view.alpha = 0.0
         UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: { [weak self] in
-            self?.view.alpha = 0.0
+//            self?.view.alpha = 0.0
         }, completion: {_ in 
             self.dismiss(animated: false, completion: nil)
         })
@@ -255,7 +273,7 @@ class LexarActionSheetViewController: UIViewController {
         
         // 动画显示日期选择器
         calendarBottomView.y = self.view.height;
-        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: {
+        UIView.animate(withDuration: 0.3, delay: 0, options: [], animations: {
             self.calendarBottomView.y = (self.view.height - self.calendarBottomView.height)/2
         }, completion: { _ in
             print(message: "[calendarPicker] show datepicker animation complete")
@@ -281,6 +299,13 @@ class LexarActionSheetViewController: UIViewController {
                 }
             }
         }
+        // 动画显示日期选择器
+        backupRules.y = self.view.height;
+        UIView.animate(withDuration: 0.3, delay: 0, options: [], animations: {
+            self.backupRules.y = (self.view.height - self.backupRules.height)/2
+        }, completion: { _ in
+            print(message: "[BackupRules] show BackupRules animation complete")
+        })
     }
     
     @objc func topTapped() {

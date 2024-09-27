@@ -41,7 +41,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
-            LXPhotosAccess.shared.photosBackupAlbums_save(selectedAlbumsWithAssets) // 保存用户选择备份的相册
+            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             
             // TODO:Comic
             self.dismiss(animated: true)

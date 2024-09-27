@@ -11,11 +11,12 @@ import Photos
 class PhotosBackupViewController: LexarViewController {
     
     var isStale: Bool = false // 存储的 url 是否过期
+    var isBackupSSDAcessable: Bool = false // 备份的 SSD是否能访问
     
     var desUrl: URL!
     var albums: [Album] = []
-    
-    private var disconnectView = PhotosBackupNotConnectView()
+        
+    var disconnectView: PhotosBackupNotConnectView?
     
     private let connectView = UIView()
     
@@ -49,15 +50,6 @@ class PhotosBackupViewController: LexarViewController {
         view.addSubview(titleView)
         
         connectView.isUserInteractionEnabled = true
-        view.addSubview(disconnectView)
-        disconnectView.diskConnectedClosure = { 
-            // TODO
-        }
-        disconnectView.snp.makeConstraints { make in
-            make.left.right.bottom.equalTo(0)
-            make.top.equalTo(titleView.snp.bottom).offset(0)
-        }
-        
         view.addSubview(connectView)
         connectView.backgroundColor = getLexarColor(type: .color_background0)
         connectView.snp.makeConstraints { make in
@@ -66,9 +58,7 @@ class PhotosBackupViewController: LexarViewController {
         }
         
         setupStatusView()
-        
         setupConnectView()
-        
         connectStatusChange(isStale: isStale)
     }
     /// 设置备份状态栏视图
@@ -133,16 +123,60 @@ class PhotosBackupViewController: LexarViewController {
         bottomContainerView.addSubview(slideMenu)
     }
     
+    private func setupDisconnectView()
+    {
+        disconnectView = PhotosBackupNotConnectView()
+        if let disconnectView = disconnectView {
+            view.addSubview(disconnectView)
+            
+            disconnectView.diskConnectedClosure = {
+                // TODO: Handle disk connected action
+                disconnectView.removeFromSuperview()
+            }
+            
+            disconnectView.refreshClosure = {
+                let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+                guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+                    return
+                }
+                // 重新扫描一下 Check if the SSD is accessible
+                // TODO:Comic
+                if LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData) {
+                    disconnectView.removeFromSuperview()
+                }
+                else
+                {
+                    print(message: "Failed to Access SSDAccessible")
+                }
+            }
+            
+            disconnectView.changeDriveClosure = {
+                //  重新扫描一下
+                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+                desSet.modalPresentationStyle = .fullScreen
+                self.present(desSet, animated: true)
+            }
+            
+            disconnectView.snp.makeConstraints { make in
+                make.left.right.bottom.equalTo(0)
+                make.top.equalTo(titleView.snp.bottom).offset(0)
+            }
+        }
+        
+    }
+
+    
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         slideMenu.bodyFrame = CGRect.init(x: 0, y: 34 , width: kScreenWidth, height: bottomContainerView.height)
     }
     
     private func connectStatusChange(isStale: Bool) {
-        if isStale {
-            view.bringSubviewToFront(disconnectView)
+        if !isStale && isBackupSSDAcessable {
+            disconnectView?.removeFromSuperview() // URL没有过期，SSD可以访问，移除连接失败页
         } else {
-            view.bringSubviewToFront(connectView)
+            // 添加断开连接视图
+            setupDisconnectView()
         }
     }
     

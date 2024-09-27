@@ -113,7 +113,7 @@ class LexarDestinationSetController: LexarViewController {
         
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
-            LXPhotosAccess.shared.photosBackupAlbums_save(selectedAlbumsWithAssets) // 保存用户选择备份的相册
+            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             stepper.nextAction()
         }
         
@@ -134,8 +134,14 @@ class LexarDestinationSetController: LexarViewController {
                 backSetupView.tableView.reloadData()
             }
             ruleSelect.modalPresentationStyle = .overFullScreen
-            self.present(ruleSelect, animated: true) {
+         
+            // TODO:Comic 待重构，抽成通用方法
+            self.present(ruleSelect, animated: false) {
+                UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                    ruleSelect.view.alpha = 1.0
+                }, completion: nil)
             }
+            
         }
         backSetupView.finishClosure = { [self] in
             // 完成初始化设置
@@ -209,7 +215,10 @@ class LexarDestinationSetController: LexarViewController {
                 backSetupView.tableView.reloadData()
             }
             ruleSelect.modalPresentationStyle = .overFullScreen
-            self.present(ruleSelect, animated: true) {
+            self.present(ruleSelect, animated: false) {
+                UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                    ruleSelect.view.alpha = 1.0
+                }, completion: nil)
             }
         }
         backSetupView.finishClosure = { [self] in
@@ -255,25 +264,44 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
+        
         if url.startAccessingSecurityScopedResource() {
             defer {
                 url.stopAccessingSecurityScopedResource()
             }
-            if let diskInfor = loadDiskSize(url: url) {
-                diskInfo = diskInfor
-                let mmkv = LexarMMKVManager().MMKV_Module_Files()
-                do {
-                    // TODO:Comic
-                    let rootBackupFolerName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
-                    let rootBackupUrl = diskInfo.generateBackupDirectoryPath(subpath: rootBackupFolerName)
-                    let bookmarkData = try rootBackupUrl.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-                    mmkv.set(bookmarkData, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
-                    mmkv.set(diskInfo.diskName, forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
-                    mmkv.set(rootBackupFolerName, forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
-                } catch {
-                    print(message: "diskinfo encode error : \(error.localizedDescription)")
+            
+            // Try to access the SSD and check if it's accessible using the bookmark data
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            do {
+                if let diskInfo = loadDiskSize(url: url) {
+                    self.diskInfo = diskInfo
+                    
+                    let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
+                    let backupDiskURL = diskInfo.findRootDirectory()
+                    let backupRootURLbackupRootURL = LXPhonePhotoBackupManager.shared.generateBackupRootFolderURL(usbURL: backupDiskURL)
+                    
+                    // Create bookmark data for the selected SSD path
+                    let backupDiskBookmarkData = try backupDiskURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                    
+                    let backupRootURLBookmarkData = try backupRootURLbackupRootURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                    
+                    // Check if SSD is accessible using the bookmark data
+                    if LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: backupDiskBookmarkData) {
+                        // Save the bookmark data and disk info
+                        mmkv.set(backupDiskBookmarkData, forKey: Module_FilesManager_keys.k_photos_backup_disk_url)
+                        mmkv.set(backupRootURLBookmarkData, forKey: Module_FilesManager_keys.k_photos_backup_root_url)
+                        mmkv.set(diskInfo.diskName, forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
+                        mmkv.set(rootBackupFolderName, forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
+                        
+                        // Update the drive selection button
+                        selectDrive.updateSelectDriveButton(title: diskInfo.diskName, enabled: true)
+                    } else {
+                        print("SSD is not accessible.")
+                        // You may want to show an alert or handle this error
+                    }
                 }
-                selectDrive.updateSelectDriveButton(title: diskInfo.diskName, enabled: true)
+            } catch {
+                print("Error creating bookmark data or loading disk info: \(error.localizedDescription)")
             }
         }
     }

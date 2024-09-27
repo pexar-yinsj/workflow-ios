@@ -119,6 +119,17 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             return cellHeight
         }
         
+    private func generateBackupAlbumsDescription() -> String {
+        // Retrieve the selected albums
+        let selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
+        
+        // Use nil-coalescing to handle the optional and provide default values
+        let albumCount = selectedAlbums?.count ?? 0
+        
+        // Return the appropriate description based on the album count
+        return albumCount > 0 ? "Selected \(albumCount) albums" : "No albums selected"
+    }
+    
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if self.pageSource == .settingPage {
             switch indexPath.row {
@@ -137,7 +148,9 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupAlbumsCell", for: indexPath) as! LXBackupSetupAlbumsCell
                 cell.selectionStyle = .none
-                cell.configContainView(title: "Select Albums", des: "Selected 3 albums")
+               
+                let desc = generateBackupAlbumsDescription()
+                cell.configContainView(title: "Select Albums", des: desc)
                 return cell
             case 2:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
@@ -150,7 +163,8 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             case 3:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                cell.configContainView(title: "Back up all photos and videos ")
+                let ruleDesc = getBackupPhotosBackupRule()
+                cell.configContainView(title: ruleDesc)
                 return cell
             default:
                 fatalError("Invalid row in Initial Setup")
@@ -165,7 +179,8 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                cell.configContainView(title: "Back up all photos and videos ")
+                let ruleDesc = getBackupPhotosBackupRule()
+                cell.configContainView(title: "\(String(describing: ruleDesc))")
                 return cell
             default:
                 fatalError("Invalid row in Setting Page")
@@ -222,7 +237,22 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
     }
-
+    
+    func getBackupPhotosBackupRule() -> String{
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let ruleValue = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+        
+        // Safely convert the rule value to filterRuleType
+        if let rule = filterRuleType(rawValue: ruleValue) {
+            let ruleDesc = titleFromRuleType(type: rule.rawValue)
+            return ruleDesc
+        } else {
+            // Handle the case where the rule value is not a valid filterRuleType
+            // TODO:Comic 异常处理
+            return "Unknown Backup Rule"
+        }
+    }
+    
     func switchSupportAutoBackup(){
         self.tableView.reloadData()
     }

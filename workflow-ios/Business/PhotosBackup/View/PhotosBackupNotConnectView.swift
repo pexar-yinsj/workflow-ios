@@ -10,10 +10,12 @@ import UIKit
 class PhotosBackupNotConnectView: UIView {
     
     var diskConnectedClosure: (() -> Void)?
+    var refreshClosure: (() -> Void)?
+    var changeDriveClosure: (() -> Void)?
     
     public var diskInfo: LexarDiskInfo! {
         didSet {
-            titleLabel.text = diskInfo.name + "Not Detected"
+            titleLabel.text = diskInfo.diskName + "Not Detected"
         }
     }
     
@@ -30,15 +32,26 @@ class PhotosBackupNotConnectView: UIView {
         return title
     }()
     
-    private lazy var reasonLabel: UILabel = {
-        let label = UILabel()
+//    private lazy var reasonLabel: UILabel = {
+//        let label = UILabel()
+//        label.textColor = getLexarColor(type: .color_guide_title)
+//        label.font = getLexarFont(type: .font_body_regular2)
+//        label.numberOfLines = 0
+//        label.text = """
+//        1.Connect your external drive, and tap “Refresh”.
+//        2.Tap Change Drive if you want to select a different drive for backing up your photos.
+//        """
+//        return label
+//    }()
+    
+    private lazy var reasonLabel: LXClickableLabel = {
+        let label = LXClickableLabel(frame: .zero, fullText: """
+        1.Connect your external drive, and tap “Refresh”.
+        2.Tap Change Drive if you want to select a different drive for backing up your photos.
+        """, clickableText: "Change Drive")
         label.textColor = getLexarColor(type: .color_guide_title)
         label.font = getLexarFont(type: .font_body_regular2)
         label.numberOfLines = 0
-        label.text = """
-        1.Connect your external drive, and tap “Refresh”.
-        2.Tap Change Drive if you want to select a different drive for backing up your photos.
-        """
         return label
     }()
     
@@ -55,10 +68,18 @@ class PhotosBackupNotConnectView: UIView {
     }
     
     private func createSubViews() {
+        self.backgroundColor = .white
         addSubview(img)
         addSubview(titleLabel)
         addSubview(reasonLabel)
         addSubview(refreshButton)
+        
+        reasonLabel.onTextTapped = {
+            print("Clickable text was tapped")
+            if let changeDrive = self.changeDriveClosure {
+                changeDrive()
+            }
+        }
         
         img.snp.makeConstraints { make in
             make.size.equalTo(CGSizeMake(100, 100))
@@ -87,8 +108,8 @@ class PhotosBackupNotConnectView: UIView {
     }
     
     @objc func refreshAction() {
-        if let connect = diskConnectedClosure {
-            connect()
+        if let refresh = refreshClosure {
+            refresh()
         }
     }
     

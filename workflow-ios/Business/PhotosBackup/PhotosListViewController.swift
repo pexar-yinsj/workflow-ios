@@ -44,7 +44,11 @@ class PhotosListViewController: LexarViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // TODO:Comic 自动备份
+       
+        // 加载数据
+        loadData()
+        
+        // TODO:Comic 找个时机放一下
         // Start scanning
         LXPhonePhotoBackupManager.shared.scanForUnbackedAssets(ssdURL: desUrl) { unbackedAssets in
             print("Unbacked assets: \(unbackedAssets)")
@@ -55,8 +59,6 @@ class PhotosListViewController: LexarViewController {
         titleView.isHidden = true
         
         setupScrollViewAndCollectionView()
-   
-        loadData()
     }
     
     
@@ -111,7 +113,8 @@ class PhotosListViewController: LexarViewController {
         mediaSections = []
         
         if listType == .drive {
-            let isResourceAccessible = desUrl.startAccessingSecurityScopedResource()
+            let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+            let isResourceAccessible = backupDiskURL?.startAccessingSecurityScopedResource() ?? false
             
             // Ensuring the resource accessibility before proceeding
             guard isResourceAccessible else {
@@ -120,9 +123,6 @@ class PhotosListViewController: LexarViewController {
             }
             
             loadExternalSSDMedia(ssdURL: desUrl)
-            
-            // Moved to inside the completion handler of loadExternalSSDMedia to ensure all tasks complete before stopping access
-            // desUrl.stopAccessingSecurityScopedResource()
         }
     }
     
@@ -172,7 +172,12 @@ class PhotosListViewController: LexarViewController {
                     collectionView.reloadData()
                 }
                 filter.modalPresentationStyle = .overFullScreen
-                self.present(filter, animated: true) {
+                
+                filter.view.alpha = 0.0
+                self.present(filter, animated: false) {
+                    UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                        filter.view.alpha = 1.0
+                    }, completion: nil)
                 }
             }
             storageView.snp.makeConstraints { make in
@@ -236,19 +241,19 @@ class PhotosListViewController: LexarViewController {
                         phoneView?.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
                     }
                     
-                    //                    collectionView.reloadData()
                     mediaListView?.changeFilterType(to: currentViewType)
                 }
                 filter.modalPresentationStyle = .overFullScreen
-                self.present(filter, animated: true) {
+                
+                
+                // 弹出动体验优化
+                filter.view.alpha = 0
+                self.present(filter, animated: false) {
+                    UIView.animate(withDuration: 0.2, delay: 0.0, options: [], animations: {
+                        filter.view.alpha = 1.0
+                    }, completion: nil)
                 }
             }
-            
-//            phoneView.snp.makeConstraints { make in
-//                make.top.bottom.equalToSuperview()
-//                make.left.equalTo(24)
-//                make.right.equalTo(-24)
-//            }
             
             setupMediaListView()
         }

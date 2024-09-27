@@ -270,33 +270,31 @@ class LXPhotosAccess {
 //        }
 //    }
     
-    // TODO:Comic,现在主线程运行，卡，待优化
-    /// 存储 用户选择备份的相册
-    func photosBackupAlbums_save(_ albums: [Album]) {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        do {
-            let data = try JSONEncoder().encode(albums)
-            mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
-        } catch {
-            print("Failed to encode albums: \(error)")
-        }
-    }
-    
-    // TODO:Comic,现在主线程运行，卡，待优化
-    /// 读取 用户选择备份的相册
-    func photosBackupAlbums_get() -> [Album]? {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
-            return nil
-        }
-        do {
-            let albums = try JSONDecoder().decode([Album].self, from: data)
-            return albums
-        } catch {
-            print("Failed to decode albums: \(error)")
-            return nil
-        }
-    }
+//    /// 存储 用户选择备份的相册
+//    func photosBackupAlbums_save(_ albums: [Album]) {
+//        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+//        do {
+//            let data = try JSONEncoder().encode(albums)
+//            mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
+//        } catch {
+//            print("Failed to encode albums: \(error)")
+//        }
+//    }
+//    
+//    /// 读取 用户选择备份的相册
+//    func photosBackupAlbums_get() -> [Album]? {
+//        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+//        guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
+//            return nil
+//        }
+//        do {
+//            let albums = try JSONDecoder().decode([Album].self, from: data)
+//            return albums
+//        } catch {
+//            print("Failed to decode albums: \(error)")
+//            return nil
+//        }
+//    }
     
     
     

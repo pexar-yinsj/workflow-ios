@@ -1,0 +1,94 @@
+//
+//  LXClickableLabel.swift
+//  workflow-ios
+//
+//  Created by Comic Zhang on 2024/9/26.
+//
+
+import UIKit
+
+class LXClickableLabel: UILabel {
+    
+    // Closure for handling the tap on the clickable text
+    var onTextTapped: (() -> Void)?
+    
+    // Clickable text and full text properties
+    private var clickableText: String
+    private var fullText: String
+    
+    // Initializer with customizable clickable text and full text
+    init(frame: CGRect, fullText: String, clickableText: String) {
+        self.fullText = fullText
+        self.clickableText = clickableText
+        super.init(frame: frame)
+        setupLabel()
+    }
+    
+    required init?(coder: NSCoder) {
+        self.fullText = "You can now switch between drives. Change Drive"
+        self.clickableText = "Change Drive"
+        super.init(coder: coder)
+        setupLabel()
+    }
+    
+    private func setupLabel() {
+        // Enable user interaction
+        self.isUserInteractionEnabled = true
+        
+        // Create attributed string
+        let attributedString = NSMutableAttributedString(string: fullText)
+        
+        // Range of the clickable text
+        let clickableRange = (fullText as NSString).range(of: clickableText)
+        
+        // Make the clickable text blue and clickable
+        // TODO:Comic 文字颜色蓝色，不生效
+        attributedString.addAttribute(.foregroundColor, value: UIColor.blue, range: clickableRange)
+        attributedString.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: clickableRange)
+        
+        // Set the attributed string to the label
+        self.attributedText = attributedString
+        
+        // Add tap gesture recognizer
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTapGesture(_:)))
+        self.addGestureRecognizer(tapGesture)
+    }
+    
+    @objc private func handleTapGesture(_ gesture: UITapGestureRecognizer) {
+        let fullText = self.text ?? ""
+        let range = (fullText as NSString).range(of: clickableText)
+        
+        // Get the tapped location
+        let tapLocation = gesture.location(in: self)
+        
+        // Convert the label's frame into the text bounding rect
+        guard let textBoundingBox = self.boundingRectForCharacterRange(range: range) else { return }
+        
+        // Check if the tap is within the bounds of the clickable text
+        if textBoundingBox.contains(tapLocation) {
+            // Trigger the closure if the clickable text was tapped
+            onTextTapped?()
+        }
+    }
+    
+    // Helper method to get the bounding box for a text range
+    private func boundingRectForCharacterRange(range: NSRange) -> CGRect? {
+        guard let attributedText = self.attributedText else { return nil }
+        
+        let textStorage = NSTextStorage(attributedString: attributedText)
+        let layoutManager = NSLayoutManager()
+        let textContainer = NSTextContainer(size: self.bounds.size)
+        
+        textStorage.addLayoutManager(layoutManager)
+        layoutManager.addTextContainer(textContainer)
+        
+        textContainer.lineFragmentPadding = 0.0
+        textContainer.lineBreakMode = self.lineBreakMode
+        textContainer.maximumNumberOfLines = self.numberOfLines
+        
+        var glyphRange = NSRange()
+        layoutManager.characterRange(forGlyphRange: range, actualGlyphRange: &glyphRange)
+        
+        return layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+    }
+}

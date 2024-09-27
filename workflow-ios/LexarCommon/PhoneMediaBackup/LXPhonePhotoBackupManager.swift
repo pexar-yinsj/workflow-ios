@@ -682,11 +682,46 @@ class LXPhonePhotoBackupManager {
         unbackedAssets.removeAll()
     }
     
-    
     func generateBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
         let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
         return backupFolderName
+    }
+    
+    func generateBackupRootFolderURL(usbURL: URL) -> URL{
+        // Generate the backup folder name using your LXPhonePhotoBackupManager
+        let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
+        
+        // Append the generated backup folder name to the USB URL
+        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
+        
+        return backupFolderURL
+    }
+    
+    /// 存储 用户选择备份的相册
+    func storeUserSelectedPhotosBackupAlbums(_ albums: [Album]) {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        do {
+            let data = try JSONEncoder().encode(albums)
+            mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
+        } catch {
+            print("Failed to encode albums: \(error)")
+        }
+    }
+    
+    /// 读取 用户选择备份的相册
+    func retriveUserSelectedPhotosBackupAlbums() -> [Album]? {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
+            return nil
+        }
+        do {
+            let albums = try JSONDecoder().decode([Album].self, from: data)
+            return albums
+        } catch {
+            print("Failed to decode albums: \(error)")
+            return nil
+        }
     }
 
 }
