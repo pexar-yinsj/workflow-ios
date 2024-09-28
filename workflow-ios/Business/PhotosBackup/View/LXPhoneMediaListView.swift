@@ -99,41 +99,86 @@ class LXPhoneMediaListView: UIView {
             }
         }
     }
+//    
+//    func loadPhotos() {
+//        // 获取所有相册
+//        albums = LXPhotosAccess.shared.loadAlbums()
+//        
+//        // 使用集合来去重
+//        var processedAssets = Set<String>() // 存储已处理的 PHAsset 的 localIdentifier
+//        
+//        // 获取所有相册的图片
+//        for album in albums {
+//            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { continue }
+//            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
+//            for item in assets {
+//                // 检查是否已经处理过
+//                if !processedAssets.contains(item.localIdentifier) {
+//                    let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date(), mediaItemType: LXPhotosAccess.getAssetType(asset: item))
+//                    mediaItems.append(mediaItem)
+//                    
+//                    // 将 asset 的 localIdentifier 添加到集合中
+//                    processedAssets.insert(item.localIdentifier)
+//                }
+//            }
+//        }
+//        
+//        // 过滤分组，数据源区分
+//        if self.currentViewType == .grouped {
+//            mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
+//        } else {
+//            mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
+//        }
+//        
+//        self.updateCollectionView()
+//    }
     
+    // [同步]
+//    func loadPhotos() {
+//        // Get all albums
+//        albums = LXPhotosAccess.shared.loadAlbums()
+//        
+//        // Use the helper function to fetch albums and assets, and it will handle duplicates internally
+//        mediaItems = LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: albums)
+//        
+//        // Filter and group the media items by view type if necessary
+//        if self.currentViewType == .grouped {
+//            mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
+//        } else {
+//            mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
+//        }
+//        
+//        // Update the collection view
+//        self.updateCollectionView()
+//    }
+    
+    // [异步]
     func loadPhotos() {
-        // 获取所有相册
+        // Get all albums
         albums = LXPhotosAccess.shared.loadAlbums()
         
-        // 使用集合来去重
-        var processedAssets = Set<String>() // 存储已处理的 PHAsset 的 localIdentifier
-        
-        // 获取所有相册的图片
-        for album in albums {
-            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { continue }
-            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
-            for item in assets {
-                // 检查是否已经处理过
-                if !processedAssets.contains(item.localIdentifier) {
-                    let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date(), mediaItemType: LXPhotosAccess.getAssetType(asset: item))
-                    mediaItems.append(mediaItem)
-                    
-                    // 将 asset 的 localIdentifier 添加到集合中
-                    processedAssets.insert(item.localIdentifier)
-                }
+        // Fetch albums and assets asynchronously
+        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: albums) { [weak self] mediaItems in
+            guard let self = self else { return }
+            
+            // Store the fetched media items
+            self.mediaItems = mediaItems
+            
+            // Filter and group the media items by view type if necessary
+            if self.currentViewType == .grouped {
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
+            } else {
+                self.mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
+            }
+            
+            // Update the collection view on the main thread
+            DispatchQueue.main.async {
+                self.updateCollectionView()
             }
         }
-        
-        // 过滤分组，数据源区分
-        if self.currentViewType == .grouped {
-            mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentFilterType)
-        } else {
-            mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
-        }
-        
-        self.updateCollectionView()
     }
     
-    
+
     private func updateCollectionView() {
         // 此处编写更新UI的代码，例如重载CollectionView
         DispatchQueue.main.async {
@@ -227,7 +272,7 @@ extension LXPhoneMediaListView: UICollectionViewDelegateFlowLayout {
             break
         }
         mediaSections = []
-        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentFilterType)
+        mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
         self.updateCollectionView()
     }
 }

@@ -8,19 +8,13 @@
 class LXSelectSystemPhotoAlbumsVC: LexarViewController {
     
     private var selectedAlbumsWithAssets: [Album] = []
+    
+    var selectAlbumsClosure: (() -> Void)?
       
     private lazy var selectPhotos: LexarSelectPhotosView = {
         let selectPhotos = LexarSelectPhotosView(frame: CGRectMake(0, 0, kScreenWidth, kScreenHeight), pageSource: .settingPage)
         return selectPhotos
     }()
-   
-//    override init(frame: CGRect) {
-//        super.init(frame: frame)
-//    }
-    
-//    required init?(coder: NSCoder) {
-//        fatalError("init(coder:) has not been implemented")
-//    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -42,6 +36,11 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
             LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
+            
+            // 更新完刷新设置页数据
+            if let selectAlbums = selectAlbumsClosure {
+                selectAlbums()
+            }
             
             // TODO:Comic
             self.dismiss(animated: true)

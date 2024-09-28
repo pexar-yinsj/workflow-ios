@@ -8,8 +8,6 @@
 import UIKit
 import Photos
 
-
-
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     
     var selectPhotosNextClosure: (([Album]) -> Void)?
@@ -89,22 +87,57 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
 
     private func requestAlbums() {
-          // 使用LXPhotosAccess单例请求照片库访问权限
-          LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
-              guard let self = self else { return }
-              if granted {
-                  // 获取所有相册及图片
-                  let albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
-                  self.albumsWithAssets = albumsWithAssets
-                  self.setIndexes(select: true)
-                  DispatchQueue.main.async {
-                      self.collection.reloadData()
-                  }
-              } else {
-                  print("没有访问相册的权限")
-              }
-          }
-      }
+        // 使用LXPhotosAccess单例请求照片库访问权限
+        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+            guard let self = self else { return }
+            if granted {
+                if self.pageSource == .initialSetup {
+                    // 获取所有相册及图片
+                    self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+                    self.setIndexes(select: true) // Default select all in initial setup
+                } else if self.pageSource == .settingPage {
+                    // Retrieve previously saved user-selected albums
+                    if let savedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
+                        // Load all albums
+                        let allAlbums = LXPhotosAccess.shared.loadAlbums()
+                        // Filter and mark saved albums as selected
+                        self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
+                        self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
+                    } else {
+                        self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums() // Load all if nothing is saved
+                        self.setIndexes(select: true)
+                    }
+                }
+                DispatchQueue.main.async {
+                    self.collection.reloadData()
+                }
+            } else {
+                print("没有访问相册的权限")
+            }
+        }
+    }
+    
+    
+    private func markSavedAlbumsAsSelected(allAlbums: [Album], savedAlbums: [Album]) -> [Album] {
+        var updatedAlbums = allAlbums
+        for savedAlbum in savedAlbums {
+            if let index = updatedAlbums.firstIndex(where: { $0.localIdentifier == savedAlbum.localIdentifier }) {
+                updatedAlbums[index].select = true // Mark this album as selected
+            }
+        }
+        return updatedAlbums
+    }
+    
+    private func setIndexesForSavedAlbums(savedAlbums: [Album]) {
+        indexesOfSelectedAlbum.removeAll()
+        for (index, album) in albumsWithAssets.enumerated() {
+            if savedAlbums.contains(where: { $0.localIdentifier == album.localIdentifier }) {
+                indexesOfSelectedAlbum.insert(index)
+            }
+        }
+    }
+    
+    
 
     /// 初始化 下标set
     private func setIndexes(select: Bool) {
@@ -142,6 +175,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             make.bottom.equalTo(nextButton.snp.top).offset(-8)
             make.top.equalTo(desLabel.snp.bottom).offset(26)
         }
+        
+        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
+        nextButton.setTitle(btnTitle, for: .normal)
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -157,6 +193,28 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         collection.reloadItems(at: [indexPath])
     }
     
+//    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+//        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
+//        let album = albumsWithAssets[indexPath.row]
+//        if let collection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) {
+//            let assets = LXPhotosAccess.shared.fetchAssets(in: collection)
+//            if let lastAsset = assets.first {
+//                LXPhotosAccess.shared.getThumbnailImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
+//                    DispatchQueue.main.async {
+//                        if let img = image {
+//                            var select = album.select
+//                            if self.indexesOfSelectedAlbum.contains(indexPath.item) {
+//                                select = true
+//                            }
+//                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//        return cell
+//    }
+    
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
         let album = albumsWithAssets[indexPath.row]
@@ -166,11 +224,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 LXPhotosAccess.shared.getThumbnailImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
                     DispatchQueue.main.async {
                         if let img = image {
-                            var select = album.select
-                            if self.indexesOfSelectedAlbum.contains(indexPath.item) {
-                                select = true
-                            }
-                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
+                            let isSelected = self.indexesOfSelectedAlbum.contains(indexPath.item)
+                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: isSelected)
                         }
                     }
                 }
@@ -218,7 +273,25 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             }
         }
     }
-} 
+    
+//    @objc private func nextAction() {
+//        var selectedAlbums: [Album] = []
+//        
+//        let indexArr = indexesOfSelectedAlbum.sorted()
+//        for item in indexArr {
+//            selectedAlbums.append(albumsWithAssets[item])
+//        }
+//        
+//        if let next = selectPhotosNextClosure {
+//            next(selectedAlbums)
+//        }
+//        
+//        if pageSource == .settingPage {
+//            // Save selected albums if we are in the settingPage
+//            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbums)
+//        }
+//    }
+}
 
 
 extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {

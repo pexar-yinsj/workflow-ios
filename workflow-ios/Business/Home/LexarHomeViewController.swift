@@ -8,11 +8,15 @@
 import UIKit
 import MobileCoreServices
 
-class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
-    
+extension Notification.Name {
+    static let backupProgressUpdated = Notification.Name("backupProgressUpdated")
+    static let backupCompleted = Notification.Name("backupCompleted")
+    static let backupFailed = Notification.Name("backupFailed")
+}
+
+class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate, LexarDestinationSetControllerDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
-        
         initView()
     }
     
@@ -65,7 +69,6 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
         qk_button.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-//            make.bottom.equalTo(-135)
             make.bottom.equalTo(ph_button.snp.top).offset(-24)
         }
     }
@@ -92,41 +95,11 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
         self.present(quickBack, animated: true)
     }
     
-//    func photosBackupAction() {
-//        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-//        let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
-//        if finish {// 完成设置
-//            let albums = LXPhotosAccess.shared.photosBackupAlbums_get()
-//            guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
-//                return
-//            }
-//            var url = URL(string: "-")
-//            var isStale = false
-//            do {
-//                url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-//                
-//            } catch {
-//                // TODO:Comic PhotosBackupNotConnectView
-//                print(message: "Failed to resolve bookmark data: \(error.localizedDescription)")
-//            }
-//            let photoBack = PhotosBackupViewController()
-//            photoBack.desUrl = url
-//            photoBack.albums = albums ?? []
-//            photoBack.isStale = isStale
-//            photoBack.modalPresentationStyle = .fullScreen
-//            self.present(photoBack, animated: true)
-//        } else {// 未设置或者未完成设置
-//            let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-//            desSet.modalPresentationStyle = .fullScreen
-//            self.present(desSet, animated: true)
-//        }
-//    }
-    
     func photosBackupAction() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
         
-        if finish { // 完成初始设置
+        if finish { // Completed initial setup
             let albums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
             guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
                 return
@@ -141,18 +114,15 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             if LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData) {
                 do {
                     url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-                    
-                    // Safely unwrap 'url' before using it
                     if let resolvedUrl = url {
-                        desUrl = LXPhonePhotoBackupManager.shared.generateBackupRootFolderURL(usbURL: resolvedUrl)
+                        desUrl = LXPhonePhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
                     } else {
                         print("Failed to resolve the URL from bookmark data")
                         return
                     }
                     isSSDAccessable = true
                 } catch {
-                    // TODO:Comic PhotosBackupNotConnectView
-                    print(message: "Failed to resolve bookmark data: \(error.localizedDescription)")
+                    print("Failed to resolve bookmark data: \(error.localizedDescription)")
                     return
                 }
             }
@@ -161,15 +131,24 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             photoBack.desUrl = desUrl
             photoBack.albums = albums ?? []
             photoBack.isStale = isStale
-            photoBack.isBackupSSDAcessable = isSSDAccessable
+            photoBack.isBackupSSDAccessible = isSSDAccessable
             photoBack.modalPresentationStyle = .fullScreen
-            self.present(photoBack, animated: true)
-            
-        
-        } else { // 未设置或者未完成设置
+//            self.present(photoBack, animated: true)
+            DispatchQueue.main.async {
+                self.present(photoBack, animated: true, completion: nil)
+            }
+        } else {
+            // Initial setup not complete, navigate to setup controller
             let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+            desSet.delegate = self // Set the delegate
             desSet.modalPresentationStyle = .fullScreen
             self.present(desSet, animated: true)
         }
+    }
+    
+    // Delegate method to be called when setup is complete
+    func setupDidFinishSuccessfully() {
+        // Automatically trigger photos backup action
+        photosBackupAction()
     }
 }

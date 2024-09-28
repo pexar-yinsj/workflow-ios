@@ -115,6 +115,72 @@ class LXPhotosAccess {
         return fetchResult.firstObject
     }
     
+//    // 加载指定的相册照片 [同步]
+//    func fetchAlbumsWithSelectedAlbums(albums: [Album]) -> [MediaItem] {
+//        var mediaItems: [MediaItem] = []
+//        
+//        // Set to track processed assets to avoid duplicates
+//        var processedAssets = Set<String>()
+//        
+//        for album in albums {
+//            guard let assetCollection = fetchAlbum(with: album.localIdentifier) else { continue }
+//            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
+//            
+//            for item in assets {
+//                // Check if the asset's localIdentifier has already been processed
+//                if !processedAssets.contains(item.localIdentifier) {
+//                    let mediaItem = MediaItem(
+//                        asset: item,
+//                        imgUrl: URL(string: "-"),
+//                        creationDate: item.creationDate ?? Date(),
+//                        mediaItemType: LXPhotosAccess.getAssetType(asset: item)
+//                    )
+//                    mediaItems.append(mediaItem)
+//                    
+//                    // Mark the asset as processed by adding its localIdentifier to the set
+//                    processedAssets.insert(item.localIdentifier)
+//                }
+//            }
+//        }
+//        
+//        return mediaItems
+//    }
+    
+    // 加载指定的相册照片 [异步]
+    // Load selected album photos asynchronously
+    func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var mediaItems: [MediaItem] = []
+            var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
+
+            for album in albums {
+                guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
+                let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
+                
+                for item in assets {
+                    // Check if the asset's localIdentifier has already been processed
+                    if !processedAssets.contains(item.localIdentifier) {
+                        let mediaItem = MediaItem(
+                            asset: item,
+                            imgUrl: URL(string: "-"),
+                            creationDate: item.creationDate ?? Date(),
+                            mediaItemType: LXPhotosAccess.getAssetType(asset: item)
+                        )
+                        mediaItems.append(mediaItem)
+                        
+                        // Mark the asset as processed by adding its localIdentifier to the set
+                        processedAssets.insert(item.localIdentifier)
+                    }
+                }
+            }
+            
+            // Switch back to the main thread to execute the completion handler
+            DispatchQueue.main.async {
+                completion(mediaItems)
+            }
+        }
+    }
+    
     
 //    // 获取collection的 assets，异步执行
 //    func fetchAssets(in collection: PHAssetCollection, completion: @escaping ([PHAsset]) -> Void) {
@@ -296,29 +362,40 @@ class LXPhotosAccess {
 //        }
 //    }
     
-    
-    
-    // 获取所有相册中的所有 PHAsset，并将其存储在本地（这里仅存储 localIdentifier，后续可扩展）
+
     func fetchAndStoreAllAssets(completion: @escaping ([PHAsset]) -> Void) {
         var allAssets: [PHAsset] = []
         
-        // 获取所有相册
+        // A set to keep track of already processed asset localIdentifiers
+        var processedAssets = Set<String>()
+        
+        // Get all albums
         let allAlbums = fetchAllAlbums()
         
-        // 遍历每个相册
+        // Iterate through each album
         for album in allAlbums {
             let assets = fetchAssets(in: album)
-            allAssets.append(contentsOf: assets)
+            
+            // Iterate through each asset in the album
+            for asset in assets {
+                // Check if the asset's localIdentifier has already been processed
+                if !processedAssets.contains(asset.localIdentifier) {
+                    // Add the asset to the allAssets array
+                    allAssets.append(asset)
+                    
+                    // Mark the asset as processed by adding its localIdentifier to the set
+                    processedAssets.insert(asset.localIdentifier)
+                }
+            }
         }
         
-        // 存储所有 PHAsset 的 localIdentifier
+        // Store all unique PHAssets' localIdentifiers
         storeAllSystemAssets(allAssets)
         
-        // 完成回调
+        // Completion callback with unique assets
         completion(allAssets)
     }
     
-   
     // 存储所有 PHAsset 的 localIdentifier 用于后续比对
     private func storeAllSystemAssets(_ assets: [PHAsset]) {
         let assetIdentifiers = assets.map { $0.localIdentifier }

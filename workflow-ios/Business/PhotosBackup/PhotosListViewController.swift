@@ -48,11 +48,52 @@ class PhotosListViewController: LexarViewController {
         // 加载数据
         loadData()
         
-        // TODO:Comic 找个时机放一下
-        // Start scanning
-        LXPhonePhotoBackupManager.shared.scanForUnbackedAssets(ssdURL: desUrl) { unbackedAssets in
-            print("Unbacked assets: \(unbackedAssets)")
-        }
+//        // Call checkAndScanForUnbackedAssets to scan for unbacked assets
+//        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
+//            // Check if there are any unbacked assets
+//            if unbackedAssets.isEmpty {
+//                print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
+//                return
+//            }
+//            
+//            // If scanning is complete, print the results
+//            print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
+//            print("[checkAndScanForUnbackedAssets]-- Total size of unbacked assets: \(totalSize) bytes.")
+//            print("[checkAndScanForUnbackedAssets]-- Estimated time to backup: \(estimatedTime) seconds.")
+//            
+//            // Now that we have the unbacked assets, we can start the backup process
+//            print("[checkAndScanForUnbackedAssets]-- Starting backup of unbacked assets...")
+//            
+//            if self.isSupportAutoBackup() {
+//                print("[checkAndScanForUnbackedAssets]-- 自动备份")
+//                
+//                // Start the backup process using backupPhotosToSSD
+//                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, forAlbum: PHAssetCollection(), diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+//                    // This is the progress handler that will get called as assets are being backed up
+//                    print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
+//                    print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec")
+//                    
+//                }, completion: { success, error in
+//                    // Completion handler called when backup is done
+//                    if success {
+//                        print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
+//                        // Reload the data after the backup process is completed
+//                        self.loadData()
+//                    } else {
+//                        if let error = error {
+//                            print("[checkAndScanForUnbackedAssets]-- Backup failed with error: \(error.localizedDescription)")
+//                        } else {
+//                            print("[checkAndScanForUnbackedAssets]-- Backup failed.")
+//                        }
+//                        // Optionally, you can still refresh the data even if the backup fails
+//                        self.loadData()
+//                    }
+//                })
+//            } else {
+//                print("[checkAndScanForUnbackedAssets]-- 非自动备份")
+//            }
+//        
+//        }
     }
     
     private func createSubViews() {
@@ -108,7 +149,7 @@ class PhotosListViewController: LexarViewController {
         mediaListView?.changeFilterType(to: .filter_view_day)
     }
     
-    private func loadData() {
+    func loadData() {
         mediaItems = []
         mediaSections = []
         
@@ -138,6 +179,11 @@ class PhotosListViewController: LexarViewController {
                 mediaListView?.changeFilterType(to: currentViewType)
             }
         }
+    }
+    
+    private func isSupportAutoBackup()-> Bool{
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
     }
     
     private func setupScrollViewAndCollectionView() {
@@ -296,7 +342,7 @@ extension PhotosListViewController: UICollectionViewDelegateFlowLayout {
             break
         }
         mediaSections = []
-        mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: currentViewType)
+        mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentViewType)
         reloadDatasOnMainThread()
     }
 }
@@ -402,7 +448,7 @@ extension PhotosListViewController: UICollectionViewDataSource {
             }
 
             strongSelf.mediaItems = mediaItems
-            strongSelf.mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: strongSelf.currentViewType)
+            strongSelf.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: strongSelf.currentViewType)
             strongSelf.reloadDatasOnMainThread()
         }
     }

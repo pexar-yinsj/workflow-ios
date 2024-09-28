@@ -70,6 +70,7 @@ class LXExternalSSDMediaAccess {
                     
                     if mediaType == .MediaItem_video {
                         let asset = AVAsset(url: fileURL)
+                        // TODO:Comic API同步变异步
                         let duration = CMTimeGetSeconds(asset.duration)
                         mediaItem.videoDuration = duration
                         mediaItem.videoUrl = fileURL
