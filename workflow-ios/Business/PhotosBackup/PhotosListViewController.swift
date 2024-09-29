@@ -34,6 +34,8 @@ class PhotosListViewController: LexarViewController {
     
     private let fileManager = FileManager.default
     
+    private var hasLoadedData = false
+    
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -44,56 +46,15 @@ class PhotosListViewController: LexarViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-       
-        // 加载数据
-        loadData()
-        
-//        // Call checkAndScanForUnbackedAssets to scan for unbacked assets
-//        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
-//            // Check if there are any unbacked assets
-//            if unbackedAssets.isEmpty {
-//                print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
-//                return
-//            }
-//            
-//            // If scanning is complete, print the results
-//            print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
-//            print("[checkAndScanForUnbackedAssets]-- Total size of unbacked assets: \(totalSize) bytes.")
-//            print("[checkAndScanForUnbackedAssets]-- Estimated time to backup: \(estimatedTime) seconds.")
-//            
-//            // Now that we have the unbacked assets, we can start the backup process
-//            print("[checkAndScanForUnbackedAssets]-- Starting backup of unbacked assets...")
-//            
-//            if self.isSupportAutoBackup() {
-//                print("[checkAndScanForUnbackedAssets]-- 自动备份")
-//                
-//                // Start the backup process using backupPhotosToSSD
-//                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, forAlbum: PHAssetCollection(), diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
-//                    // This is the progress handler that will get called as assets are being backed up
-//                    print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-//                    print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec")
-//                    
-//                }, completion: { success, error in
-//                    // Completion handler called when backup is done
-//                    if success {
-//                        print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-//                        // Reload the data after the backup process is completed
-//                        self.loadData()
-//                    } else {
-//                        if let error = error {
-//                            print("[checkAndScanForUnbackedAssets]-- Backup failed with error: \(error.localizedDescription)")
-//                        } else {
-//                            print("[checkAndScanForUnbackedAssets]-- Backup failed.")
-//                        }
-//                        // Optionally, you can still refresh the data even if the backup fails
-//                        self.loadData()
-//                    }
-//                })
-//            } else {
-//                print("[checkAndScanForUnbackedAssets]-- 非自动备份")
-//            }
-//        
-//        }
+        // Only load data if it hasn't been loaded yet
+        if !hasLoadedData {
+            loadData()
+            hasLoadedData = true
+        }
+    }
+    
+    func refreshData() {
+        loadData()  // You can add checks or additional logic here if needed
     }
     
     private func createSubViews() {
@@ -374,96 +335,36 @@ extension PhotosListViewController: UICollectionViewDataSource {
         return UICollectionReusableView()
     }
     
-//    func loadMediaFromDisk(url: URL) {
-//        do {
-//            let fileURLs = try fileManager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-//            for file in fileURLs {
-//                var isDirectory: ObjCBool = false
-//                if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
-//                    if isDirectory.boolValue {
-//                        // 如果是目录，递归扫描
-//                        loadMediaFromDisk(url: file)
-//                    } else {
-//                        
-//                        if file.absoluteString.contains(".livephoto") {
-//                            PhotosBackupActions().readLivePhoto(from: file) { imgUrl, videoUrl, error in
-//                                if let error = error {
-//                                    print("Error extracting live photo resources: \(error.localizedDescription)")
-//                                    return
-//                                }
-//                                
-//                                if let imageURL = imgUrl {
-//                                    print("Successfully extracted image URL: \(imageURL)")
-//                                    // 可以使用 UIImage(contentsOfFile: imageURL.path) 来创建 UIImage 对象
-//                                }
-//                                
-//                                if let videoURL = videoUrl {
-//                                    print("Successfully extracted video URL: \(videoURL)")
-//                                    // 可以使用 AVAsset(url: videoURL) 来创建 AVAsset 对象
-//                                }
-//                                
-//                                
-//                                let creationDate = PhotosBackupActions().getCreationDate(from: file)
-//                                let mediaItem = MediaItem(asset: PHAsset(), imgUrl: imgUrl, creationDate: creationDate, videoUrl: videoUrl)
-//                                print(message: "livephoto videoUrl \(videoUrl)")
-//                                self.mediaItems.append(mediaItem)
-//                            }
-//                        } else if PhotosBackupActions().isMediaFile(file) {
-//                            let creationDate = PhotosBackupActions().getCreationDate(from: file)
-//                            let mediaItem = MediaItem(asset: PHAsset(), imgUrl: file, creationDate: creationDate)
-//                            mediaItems.append(mediaItem)
-//                        }
-//                    }
-//                }
-//            }
-//            
-//        } catch  {
-//            print("Failed to load files from USB: \(error.localizedDescription)")
-//        }
-//    }
-        
-    
 //    private func loadExternalSSDMedia(ssdURL: URL) {
 //        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdURL) { [weak self] mediaItems in
-//            LXExternalSSDMediaAccess.shared.mediaItems = mediaItems
-//            
-//            // TODO:Comic
-//            self?.mediaItems = mediaItems
-//            self?.mediaSections = PhotosBackupActions().groupMediaByViewType(mediaItems, viewType: self!.currentViewType)
-//            self?.reloadDatasOnMainThread()
+//            defer {
+//                // TODO:Comic
+////                ssdURL.stopAccessingSecurityScopedResource() // Ensure we stop accessing the resource after all operations are done
+//            }
+//
+//            guard let strongSelf = self else {
+//                print("Self is nil after loading media from disk")
+//                return
+//            }
+//
+//            strongSelf.mediaItems = mediaItems
+//            strongSelf.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: strongSelf.currentViewType)
+//            strongSelf.reloadDatasOnMainThread()
 //        }
 //    }
     
-    
     private func loadExternalSSDMedia(ssdURL: URL) {
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdURL) { [weak self] mediaItems in
-            defer {
-                // TODO:Comic
-//                ssdURL.stopAccessingSecurityScopedResource() // Ensure we stop accessing the resource after all operations are done
-            }
-
-            guard let strongSelf = self else {
-                print("Self is nil after loading media from disk")
-                return
-            }
-
-            strongSelf.mediaItems = mediaItems
-            strongSelf.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: strongSelf.currentViewType)
+        mediaItems = [] // Clear existing mediaItems
+        
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdURL) { [weak self] newMediaItems in
+            guard let strongSelf = self else { return }
+            
+            // Append new items and refresh the UI
+            strongSelf.mediaItems.append(contentsOf: newMediaItems)
+            strongSelf.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(strongSelf.mediaItems, viewType: strongSelf.currentViewType)
             strongSelf.reloadDatasOnMainThread()
         }
     }
-    
-    
-//    func loadMediaFromPhone() {
-//        for album in albums {
-//            guard let assetCollection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) else { return }
-//            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
-//            for item in assets {
-//                let mediaItem = MediaItem(asset: item, imgUrl: URL(string: "-"), creationDate: item.creationDate ?? Date())
-//                mediaItems.append(mediaItem)
-//            }
-//        }
-//    }
     
 }
 
