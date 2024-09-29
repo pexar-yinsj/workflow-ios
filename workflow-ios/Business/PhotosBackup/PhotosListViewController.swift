@@ -54,6 +54,7 @@ class PhotosListViewController: LexarViewController {
     }
     
     func refreshData() {
+        // TODO：Comic 控制刷新频率【性能】
         loadData()  // You can add checks or additional logic here if needed
     }
     
@@ -110,7 +111,8 @@ class PhotosListViewController: LexarViewController {
         mediaListView?.changeFilterType(to: .filter_view_day)
     }
     
-    func loadData() {
+   // 内部刷新方法，不对外暴露
+   private  func loadData() {
         mediaItems = []
         mediaSections = []
         

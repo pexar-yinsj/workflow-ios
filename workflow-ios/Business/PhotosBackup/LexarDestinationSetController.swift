@@ -352,6 +352,7 @@ class LexarDestinationSetController: LexarViewController {
         // 完成初始化设置
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
+        print(message: "[加载顺序测试] --handleFinishSetup--k_photos_backup_setFinish == true")
        
         // 设置完成 TODO:Comic
         self.delegate?.setupDidFinishSuccessfully()

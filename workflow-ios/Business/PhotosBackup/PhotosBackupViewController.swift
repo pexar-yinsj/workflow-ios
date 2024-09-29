@@ -34,6 +34,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         
         // Check if initial setup is done
         checkInitialSetup()
+        print(message: "[加载顺序测试] --PhotosBackupViewController--checkInitialSetup")
         
         createSubViews()
         
@@ -63,10 +64,10 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
 //        checkInitialSetup()
         
         // TODO:Comic
-        let finish = LXPhonePhotoBackupManager.shared.isBackupSetupFinished()
-//        if finish {
-//            scanExternalSSD()
-//        }
+        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+            print(message: "[加载顺序测试] --scanExternalSSD")
+            scanExternalSSD()
+        }
     }
 
     
@@ -253,7 +254,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
                     if success {
                         print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
                         self.statusView.configure(with: .completed)
-                        self.vc1?.loadData()
+                        self.vc1?.refreshData()
                     } else {
                         print("[checkAndScanForUnbackedAssets]-- Backup failed.")
                         self.statusView.configure(with: .failed(error: error))
@@ -324,6 +325,7 @@ extension PhotosBackupViewController {
     func setupDidFinishSuccessfully() {
         // Re-check setup status and proceed with the backup
         // TODO:Comic
+        print(message: "[加载顺序测试] --setupDidFinishSuccessfully--checkInitialSetup")
         checkInitialSetup()
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
         
@@ -351,7 +353,7 @@ extension PhotosBackupViewController {
       @objc private func handleBackupCompletion(_ notification: Notification) {
           print(message: "[PhotosBackupViewController] handleBackupCompletion")
           statusView.configure(with: .completed)
-          vc1?.loadData()
+          vc1?.refreshData()
       }
 
       // Handle backup failure notification
