@@ -89,13 +89,225 @@ class LXExternalSSDMediaAccess {
 //        }
 //    }
     
+//    func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
+//        var loadedMediaItems: [MediaItem] = []
+//        
+//        // Ensure the URL is a directory
+//        var isDir: ObjCBool = false
+//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+//            print("[loadMediaFromDisk] The path specified is not a directory.\(url)")
+//            completion([])
+//            return
+//        }
+//        
+//        // Dispatch the file loading to a background queue
+//        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
+//        
+//        loadingQueue.async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            do {
+//                // Create an enumerator to go through all files in the directory and its subdirectories
+//                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+//                    print("Error enumerating files at \(url): \(error)")
+//                    return true
+//                })
+//                
+//                var batch: [MediaItem] = []
+//                
+//                while let fileURL = fileEnumerator?.nextObject() as? URL {
+//                    var isDir: ObjCBool = false
+//                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
+//                    
+//                    // Skip directories, we only want files
+//                    if isDir.boolValue { continue }
+//                    
+//                    let mediaType = self.determineMediaType(fileURL)
+//                    
+//                    // De-duplication logic for Live Photos
+//                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
+//                    if loadedMediaItems.contains(where: { $0.imgUrl?.deletingPathExtension().lastPathComponent == baseFileName }) {
+//                        // Skip duplicate Live Photo items (based on base file name)
+//                        continue
+//                    }
+//                    
+//                    if mediaType != .MediaItem_unknow {
+//                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
+//                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
+//                        
+//                        // Handle Live Photo pairing
+//                        if mediaType == .MediaItem_livephoto {
+//                            if let pairedURL = self.findPairedFile(for: fileURL) {
+//                                mediaItem.videoUrl = pairedURL
+//                            }
+//                        }
+//                        
+//                        // Handle video duration for video items
+////                        if mediaType == .MediaItem_video {
+////                            let asset = AVAsset(url: fileURL)
+////                            asset.load(.duration) { time, error in
+////                                if error == nil {
+////                                    let duration = CMTimeGetSeconds(time)
+////                                    mediaItem.videoDuration = duration
+////                                    mediaItem.videoUrl = fileURL
+////                                    print("Video duration: \(duration) seconds")
+////                                }
+////                            }
+////                        }
+//                        
+//                        if mediaType == .MediaItem_video {
+//                            let asset = AVAsset(url: fileURL)
+//                            // TODO:Comic API同步变异步
+//                            let duration = CMTimeGetSeconds(asset.duration)
+//                            mediaItem.videoDuration = duration
+//                            mediaItem.videoUrl = fileURL
+//                            print("Video duration: \(duration) seconds")
+//                        }
+//                        
+//                        
+//                        // Add mediaItem to batch
+//                        batch.append(mediaItem)
+//                        
+//                        // If batch size is reached, call the completion handler with current batch
+//                        if batch.count >= 100 {
+//                            DispatchQueue.main.async {
+//                                completion(batch)
+//                            }
+//                            loadedMediaItems.append(contentsOf: batch)
+//                            batch.removeAll()
+//                        }
+//                    }
+//                }
+//                
+//                // Handle the remaining batch
+//                if !batch.isEmpty {
+//                    DispatchQueue.main.async {
+//                        completion(batch)
+//                    }
+//                    loadedMediaItems.append(contentsOf: batch)
+//                }
+//            } catch {
+//                print("Error reading directory contents: \(error)")
+//                DispatchQueue.main.async {
+//                    completion([])
+//                }
+//            }
+//        }
+//    }
+    
+//    func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
+//        var loadedMediaItems: [MediaItem] = []
+//        
+//        // Ensure the URL is a directory
+//        var isDir: ObjCBool = false
+//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+//            print("[loadMediaFromDisk] The path specified is not a directory.\(url)")
+//            completion([])
+//            return
+//        }
+//        
+//        // Dispatch the file loading to a background queue
+//        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
+//        
+//        loadingQueue.async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            do {
+//                // Create an enumerator to go through all files in the directory and its subdirectories
+//                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+//                    print("Error enumerating files at \(url): \(error)")
+//                    return true
+//                })
+//                
+//                var batch: [MediaItem] = []
+//                
+//                while let fileURL = fileEnumerator?.nextObject() as? URL {
+//                    var isDir: ObjCBool = false
+//                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
+//                    
+//                    // Skip directories, we only want files
+//                    if isDir.boolValue { continue }
+//                    
+//                    let mediaType = self.determineMediaType(fileURL)
+//                    
+//                    // De-duplication logic for Live Photos
+//                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
+//                    if loadedMediaItems.contains(where: { $0.imgUrl?.deletingPathExtension().lastPathComponent == baseFileName }) {
+//                        // Skip duplicate Live Photo items (based on base file name)
+//                        continue
+//                    }
+//                    
+//                    if mediaType != .MediaItem_unknow {
+//                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
+//                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
+//                        
+//                        // Handle Live Photo pairing
+//                        if mediaType == .MediaItem_livephoto {
+//                            if let pairedURL = self.findPairedFile(for: fileURL) {
+//                                mediaItem.videoUrl = pairedURL
+//                            }
+//                        }
+//                        
+//                        // Handle video duration for video items
+////                        if mediaType == .MediaItem_video {
+////                            let asset = AVAsset(url: fileURL)
+////                            asset.load(.duration) { time, error in
+////                                if error == nil {
+////                                    let duration = CMTimeGetSeconds(time)
+////                                    mediaItem.videoDuration = duration
+////                                    mediaItem.videoUrl = fileURL
+////                                    print("Video duration: \(duration) seconds")
+////                                }
+////                            }
+////                        }
+//                        
+//                        if mediaType == .MediaItem_video {
+//                            let asset = AVAsset(url: fileURL)
+//                            // TODO:Comic API同步变异步
+//                            let duration = CMTimeGetSeconds(asset.duration)
+//                            mediaItem.videoDuration = duration
+//                            mediaItem.videoUrl = fileURL
+//                            print("Video duration: \(duration) seconds")
+//                        }
+//                        
+//                        // Add mediaItem to batch
+//                        batch.append(mediaItem)
+//                        
+//                        // If batch size is reached, call the completion handler with current batch
+//                        if batch.count >= 100 {
+//                            DispatchQueue.main.async {
+//                                completion(batch)
+//                            }
+//                            loadedMediaItems.append(contentsOf: batch)
+//                            batch.removeAll()
+//                        }
+//                    }
+//                }
+//                
+//                // Handle the remaining batch
+//                if !batch.isEmpty {
+//                    DispatchQueue.main.async {
+//                        completion(batch)
+//                    }
+//                    loadedMediaItems.append(contentsOf: batch)
+//                }
+//            } catch {
+//                print("Error reading directory contents: \(error)")
+//                DispatchQueue.main.async {
+//                    completion([])
+//                }
+//            }
+//        }
+//    }
+    
     func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
         var loadedMediaItems: [MediaItem] = []
+        var processedFileNames = Set<String>()  // Set to track processed base file names
         
         // Ensure the URL is a directory
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-            print("The path specified is not a directory.")
+            print("[loadMediaFromDisk] The path specified is not a directory.\(url)")
             completion([])
             return
         }
@@ -124,10 +336,17 @@ class LXExternalSSDMediaAccess {
                     
                     let mediaType = self.determineMediaType(fileURL)
                     
-                    // Check if the file has already been processed (de-duplication logic)
+                    // Get base file name
                     let baseFileName = fileURL.deletingPathExtension().lastPathComponent
-                    if loadedMediaItems.contains(where: { $0.imgUrl?.deletingPathExtension().lastPathComponent == baseFileName }) {
+                    
+                    // De-duplication logic for Live Photos using the Set
+                    if processedFileNames.contains(baseFileName) {
+                        // Skip duplicate Live Photo items (based on base file name)
+                        print("[loadedMediaItems] Skip duplicate-- \(baseFileName)")
                         continue
+                    } else {
+                        print("[loadedMediaItems] Processing-- \(baseFileName)")
+                        processedFileNames.insert(baseFileName)  // Mark as processed
                     }
                     
                     if mediaType != .MediaItem_unknow {
@@ -139,6 +358,15 @@ class LXExternalSSDMediaAccess {
                             if let pairedURL = self.findPairedFile(for: fileURL) {
                                 mediaItem.videoUrl = pairedURL
                             }
+                        }
+                        
+                        // Handle video duration for video items
+                        if mediaType == .MediaItem_video {
+                            let asset = AVAsset(url: fileURL)
+                            // TODO:Comic API同步变异步
+//                            let duration = CMTimeGetSeconds(asset.duration)
+//                            mediaItem.videoDuration = duration
+                            mediaItem.videoUrl = fileURL
                         }
                         
                         // Add mediaItem to batch

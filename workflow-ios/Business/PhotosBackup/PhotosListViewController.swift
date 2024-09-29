@@ -40,8 +40,6 @@ class PhotosListViewController: LexarViewController {
         super.viewDidLoad()
 
         createSubViews()
-        
-        print(message: "generateBackupFolderName - \(LXPhonePhotoBackupManager.shared.generateBackupFolderName())")
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -51,6 +49,8 @@ class PhotosListViewController: LexarViewController {
             loadData()
             hasLoadedData = true
         }
+        
+//        refreshData()
     }
     
     func refreshData() {
@@ -120,7 +120,7 @@ class PhotosListViewController: LexarViewController {
             
             // Ensuring the resource accessibility before proceeding
             guard isResourceAccessible else {
-                print("Failed to access the resource.")
+                print("[loadData] Failed to access the resource.")
                 return
             }
             

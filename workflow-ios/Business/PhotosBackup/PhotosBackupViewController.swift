@@ -8,7 +8,7 @@
 import UIKit
 import Photos
 
-class PhotosBackupViewController: LexarViewController {
+class PhotosBackupViewController: LexarViewController ,LexarDestinationSetControllerDelegate{
     
     var vc1: PhotosListViewController? // Store vc1 for refreshing later
     var isStale: Bool = false // Whether the stored URL has expired
@@ -31,6 +31,10 @@ class PhotosBackupViewController: LexarViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        // Check if initial setup is done
+        checkInitialSetup()
+        
         createSubViews()
         
         // Register notification observers for backup status
@@ -54,8 +58,17 @@ class PhotosBackupViewController: LexarViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        scanExternalSSD()
+        
+        // Check if initial setup is done
+//        checkInitialSetup()
+        
+        // TODO:Comic
+        let finish = LXPhonePhotoBackupManager.shared.isBackupSetupFinished()
+//        if finish {
+//            scanExternalSSD()
+//        }
     }
+
     
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
@@ -121,7 +134,15 @@ class PhotosBackupViewController: LexarViewController {
         self.addChild(vc2)
         controllers.append(vc2)
         
-        vc1?.desUrl = desUrl
+        // TODI:Comic
+        if let desUrl = desUrl {
+            vc1?.desUrl = desUrl
+        }
+        else
+        {
+            vc1?.desUrl =  URL(string: "-")!
+        }
+        
         vc2.albums = albums
         
         let menuHeight = 34.0
@@ -181,10 +202,17 @@ class PhotosBackupViewController: LexarViewController {
     }
     
     private func connectStatusChange(isStale: Bool) {
+        // Check if the backup setup is finished
+        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+            disconnectView?.removeFromSuperview()
+            return
+        }
+        
+        // If backup setup is not finished, check if the URL is valid and SSD is accessible
         if !isStale && isBackupSSDAccessible {
-            disconnectView?.removeFromSuperview() // URL is valid and SSD is accessible
+            disconnectView?.removeFromSuperview() // SSD is accessible
         } else {
-            setupDisconnectView()
+            setupDisconnectView() // SSD is not accessible or URL is stale
         }
     }
     
@@ -246,6 +274,61 @@ class PhotosBackupViewController: LexarViewController {
 
 
 extension PhotosBackupViewController {
+    
+    /// Check if initial setup is completed
+    private func checkInitialSetup() {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let finish = LXPhonePhotoBackupManager.shared.isBackupSetupFinished()
+        
+        if finish {
+            // Proceed with backup process
+            let albums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
+            guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+                return
+            }
+            
+            // Check if the SSD is accessible
+            var isStale = true
+            var isSSDAccessable = false
+            var url = URL(string: "-")
+            var desUrl = URL(string: "-")
+            
+            if LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData) {
+                do {
+                    url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
+                    if let resolvedUrl = url {
+                        desUrl = LXPhonePhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
+                    } else {
+                        print("Failed to resolve the URL from bookmark data")
+                        return
+                    }
+                    isSSDAccessable = true
+                } catch {
+                    print("Failed to resolve bookmark data: \(error.localizedDescription)")
+                    return
+                }
+            }
+            
+            self.desUrl = desUrl
+            self.albums = albums ?? []
+            self.isStale = isStale
+            self.isBackupSSDAccessible = isSSDAccessable
+            self.vc1?.desUrl = desUrl ?? URL(string: "-")!
+            
+//            // Refresh the UI with the newly loaded data
+//            self.vc1?.loadData()
+        }
+    }
+    
+    // Delegate method called when setup is completed
+    func setupDidFinishSuccessfully() {
+        // Re-check setup status and proceed with the backup
+        // TODO:Comic
+        checkInitialSetup()
+        // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
+        
+    }
+    
     @objc private func handleBackupProgress(_ notification: Notification) {
           guard let userInfo = notification.userInfo,
                 let overallProgress = userInfo["overallProgress"] as? Double,
@@ -260,6 +343,8 @@ extension PhotosBackupViewController {
           // Refresh the PhotosListViewController
         // TODO:Comic
 //          vc1?.loadData()
+        // TODO:Comic 一边存一边加载SSD数据
+//        self.vc1?.loadData()
       }
 
       // Handle backup completion notification

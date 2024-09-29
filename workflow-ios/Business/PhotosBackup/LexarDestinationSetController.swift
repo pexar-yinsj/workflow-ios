@@ -352,6 +352,9 @@ class LexarDestinationSetController: LexarViewController {
         // 完成初始化设置
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
+       
+        // 设置完成 TODO:Comic
+        self.delegate?.setupDidFinishSuccessfully()
         
         let rootURL = diskInfo.findRootDirectory()
         if rootURL.startAccessingSecurityScopedResource() {
@@ -381,12 +384,11 @@ class LexarDestinationSetController: LexarViewController {
                 }
             )
         }
-        
-        // Notify delegate
-        delegate?.setupDidFinishSuccessfully()
-        
-        // Dismiss and allow backup to continue asynchronously
-        self.dismiss(animated: true)
+
+        self.dismiss(animated: true) {
+            // Notify delegate
+//            self.delegate?.setupDidFinishSuccessfully()
+        }
     }
     
     // Present rule selection sheet

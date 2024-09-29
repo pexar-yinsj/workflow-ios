@@ -790,6 +790,12 @@ class LXPhonePhotoBackupManager {
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
     }
     
+    // Helper method to check if the photos backup setup is complete
+    func isBackupSetupFinished() -> Bool {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
+    }
+    
     // Method to check and scan for unbacked assets and calculate the size & copy time
     func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
         // Ensure we are not already in checking, scanning, or backuping states

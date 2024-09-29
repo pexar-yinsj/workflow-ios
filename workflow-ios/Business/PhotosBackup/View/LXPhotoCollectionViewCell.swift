@@ -123,19 +123,24 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             // TODO:Comic
             switch type {
             case .MediaItem_unknow:
-                print("Unknown media type")
+                break
+//                print("Unknown media type")
             case .MediaItem_image:
-                print("Handle image processing")
+                break
+//                print("Handle image processing")
             case .MediaItem_livephoto:
-                print("Handle live photo processing")
+//                print("Handle live photo processing")
                 livephoto.isHidden = false
             case .MediaItem_video:
-                print("Handle video processing")
+//                print("Handle video processing")
                 durationBg.isHidden = false
                 durationLabel.isHidden = false
                 durationLabel.text = formatSecondsToString(seconds: Int64(asset.duration), useUnit: false)
             case .MediaItem_audio:
-                print("Handle audio processing")
+                break
+//                print("Handle audio processing")
+            default:
+                break
             }
        
         }
@@ -172,11 +177,13 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
 
         // Handle different media types
         switch mediaItem.mediaItemType {
-        case .MediaItem_unknow:
-            print("Unknown media type")
+        case .MediaItem_unknow: 
+            break
+//            print("Unknown media type")
             
-        case .MediaItem_image:
-            print("Handle image processing")
+        case .MediaItem_image: 
+            break
+//            print("Handle image processing")
             
         case .MediaItem_livephoto:
             print("Handle live photo processing")
@@ -188,18 +195,29 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             durationLabel.isHidden = false
             // Set video duration (use appropriate duration value from the media item)
             // TODO:Comic
-            if  mediaItem.videoDuration > 0.0 {
-                durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.videoDuration), useUnit: false)
-            }
-            else{
-                durationLabel.text = ""
+            durationLabel.text = "00:00"
+            
+            if let videoUrl = mediaItem.videoUrl {
+                let asset = AVAsset(url: videoUrl)
+                // TODO:Comic 将时间保存回mediaItem ，减少系统计算时间
+                Task {
+                    do {
+                        let time = try await asset.load(.duration)
+                        let duration = CMTimeGetSeconds(time)
+                        print("Video duration: \(duration) seconds")
+                        durationLabel.text = formatSecondsToString(seconds: Int64(duration), useUnit: false)
+                    } catch {
+                        print("Failed to load duration: \(error)")
+                    }
+                }
             }
 
         case .MediaItem_audio:
-            print("Handle audio processing")
+            break
+            //print("Handle audio processing")
             
-        case .none:
-            print("No media type to handle")
+        default:
+            break
         }
 
         // Handle selection state

@@ -14,10 +14,18 @@ extension Notification.Name {
     static let backupFailed = Notification.Name("backupFailed")
 }
 
-class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate, LexarDestinationSetControllerDelegate {
+class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
+    // Make `photoBack` a property of LexarHomeViewController
+    var photoBack: PhotosBackupViewController?
+    private var isPresentingPhotoBack: Bool = false // Track if the photoBack is already being presented
+
+
     override func viewDidLoad() {
         super.viewDidLoad()
         initView()
+        
+        // Initialize the photoBack instance at startup
+        photoBack = PhotosBackupViewController()
     }
     
     func initView() {
@@ -96,59 +104,27 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate, Le
     }
     
     func photosBackupAction() {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        let finish = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
-        
-        if finish { // Completed initial setup
-            let albums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
-            guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
-                return
-            }
-            
-            // Check if the SSD is accessible
-            var isStale = true
-            var isSSDAccessable = false
-            var url = URL(string: "-")
-            var desUrl = URL(string: "-")
-            
-            if LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData) {
-                do {
-                    url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-                    if let resolvedUrl = url {
-                        desUrl = LXPhonePhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
-                    } else {
-                        print("Failed to resolve the URL from bookmark data")
-                        return
-                    }
-                    isSSDAccessable = true
-                } catch {
-                    print("Failed to resolve bookmark data: \(error.localizedDescription)")
-                    return
-                }
-            }
-            
-            let photoBack = PhotosBackupViewController()
-            photoBack.desUrl = desUrl
-            photoBack.albums = albums ?? []
-            photoBack.isStale = isStale
-            photoBack.isBackupSSDAccessible = isSSDAccessable
-            photoBack.modalPresentationStyle = .fullScreen
-//            self.present(photoBack, animated: true)
-            DispatchQueue.main.async {
-                self.present(photoBack, animated: true, completion: nil)
-            }
-        } else {
-            // Initial setup not complete, navigate to setup controller
-            let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-            desSet.delegate = self // Set the delegate
-            desSet.modalPresentationStyle = .fullScreen
-            self.present(desSet, animated: true)
+        guard let photoBack = photoBack, !isPresentingPhotoBack else {
+            print("photoBack instance is nil or already being presented")
+            return
         }
-    }
-    
-    // Delegate method to be called when setup is complete
-    func setupDidFinishSuccessfully() {
-        // Automatically trigger photos backup action
-        photosBackupAction()
+        
+        // Set the flag to true to avoid presenting multiple times
+        isPresentingPhotoBack = true
+        
+        // Present the PhotosBackupViewController
+        photoBack.modalPresentationStyle = .fullScreen
+        self.present(photoBack, animated: true, completion: {
+            // Reset the flag after presentation is completed
+            self.isPresentingPhotoBack = false
+            
+            // After PhotosBackupViewController has been presented, check if initial setup is required
+            if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+                desSet.delegate = photoBack // Set the delegate to photoBack for setup completion handling
+                desSet.modalPresentationStyle = .fullScreen
+                photoBack.present(desSet, animated: true, completion: nil)
+            }
+        })
     }
 }
