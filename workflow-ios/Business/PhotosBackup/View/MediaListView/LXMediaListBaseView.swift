@@ -13,6 +13,7 @@ enum MediaViewType {
     case grouped
 }
 
+
 class MediaHeaderView: UICollectionReusableView {
     var titleLabel = UILabel()
     
@@ -37,7 +38,6 @@ class MediaHeaderView: UICollectionReusableView {
 
 
 class LXMediaListBaseView: UIView {
-    
     // Shared properties
     var mediaItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
@@ -50,6 +50,13 @@ class LXMediaListBaseView: UIView {
     
     var desUrl: URL = URL(string: "-")!
     var albums: [Album] = []
+   
+    // Add a flag to track whether selection mode is enabled
+    var isSelectable: Bool = false {
+        didSet {
+            collectionView.reloadData()
+        }
+    }
 
 
     // CollectionView is shared between the two views
@@ -66,6 +73,7 @@ class LXMediaListBaseView: UIView {
         collectionView.alwaysBounceVertical = true
         collectionView.register(LXPhotoCollectionViewCell.self, forCellWithReuseIdentifier: "LXPhotoCollectionViewCell")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
+        collectionView.allowsMultipleSelection = true
         
         return collectionView
     }()
@@ -134,10 +142,18 @@ class LXMediaListBaseView: UIView {
         }
     }
     
-    // Method to be overridden by subclasses
+    // Update `configureCell` to handle selection mode
     func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
-        fatalError("Subclasses must implement configureCell(_:with:at:)")
+        // Pass the selection mode state to the cell
+        cell.updateSelectionMode(isSelectable: isSelectable)
     }
+    
+    // Method to toggle selection mode
+    func toggleSelectionMode() {
+        isSelectable.toggle()
+        collectionView.reloadData()
+    }
+    
     
     // 修改当前的过滤类型并刷新视图
     func changeFilterType(to newFilterType: filterRuleType) {
@@ -177,6 +193,9 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXPhotoCollectionViewCell", for: indexPath) as! LXPhotoCollectionViewCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        if isSelectable{
+            cell.updateSelection(isSelected: mediaItem.isSelected)
+        }
         configureCell(cell, with: mediaItem, at: indexPath)
         return cell
     }
@@ -191,7 +210,20 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        didSelectItemClosure?(indexPath)
+        if isSelectable {
+            // If in selection mode, toggle the selected state of the item
+            // TODO:Comic
+//            mediaItem.isSelected.toggle()
+            // Directly update the data source
+            mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
+            let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
+//            cell.updateSelection(isSelected: mediaItem.isSelected)
+            cell.updateSelection(isSelected: mediaSections[indexPath.section].items[indexPath.item].isSelected)
+//            collectionView.reloadItems(at: [indexPath]) // Reload the specific cell to update the selection state
+        } else {
+            // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
+            didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
+        }
     }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {

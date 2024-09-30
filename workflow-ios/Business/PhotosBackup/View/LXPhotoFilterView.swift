@@ -15,6 +15,13 @@ class LXPhotoFilterView: UIView {
     private let filterButton = UIButton()
     private let selectButton = UIButton()
     
+    var isSelectable = false
+    var selectedCount: Int = 0 {
+        didSet {
+            updateSelectButtonText()
+        }
+    }
+    
     lazy var filterContent: UILabel = {
         let label = UILabel()
         label.text = " Photos Only "
@@ -52,27 +59,10 @@ class LXPhotoFilterView: UIView {
         addSubview(filterButton)
         addSubview(selectButton)
         addSubview(filterContent)
-        
-//        filterContent.text = " \(titleFromRuleType(type: filterRuleType.RawValue(type))) "
-//        filterContent.text = " \(titleFromRuleType(type: filterRuleType(rawValue: Int(type)) ?? .filter_type_all)) "
-//        filterButton.snp.makeConstraints { make in
-//            make.left.top.bottom.equalTo(0)
-//            make.size.equalTo(CGSizeMake(24, 24))
-//        }
-//        
-//        selectButton.snp.makeConstraints { make in
-//            make.top.right.bottom.equalTo(0)
-//        }
-//        filterContent.snp.makeConstraints { make in
-//            make.top.bottom.equalTo(0)
-//            make.left.equalTo(filterButton.snp.right).offset(4)
-//        }
-//        
+       
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
         let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
         filterContent.text = "\(titleFromRuleType(type: filterRuleType.RawValue(type)))"
-        
-        
     }
     
     @objc private func filterAction() {
@@ -86,4 +76,18 @@ class LXPhotoFilterView: UIView {
             select()
         }
     }
+    
+    func updateSelectButtonText() {
+        if isSelectable {
+            selectButton.setTitle("X (\(selectedCount))", for: .normal)
+        } else {
+            selectButton.setTitle("Select", for: .normal)
+        }
+    }
+    
+    func toggleSelectableMode() {
+        isSelectable.toggle()
+        updateSelectButtonText()
+    }
+   
 }

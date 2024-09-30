@@ -12,6 +12,17 @@ import AVFoundation
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     var backuplist: Bool = false
+    var isSelectable: Bool = false {
+           didSet {
+               selectionIndicator.isHidden = !isSelectable
+           }
+       }
+    
+//    var isSelectedItem: Bool = false {
+//        didSet {
+//            selectionIndicator.image = isSelectedItem ? UIImage(named: "cell_choose_selected") : UIImage(named: "cell_choose_normal")
+//        }
+//    }
     
     private let backupStatus: UIImageView = {
         let imageView = UIImageView()
@@ -22,6 +33,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     private let selectionIndicator: UIImageView = {
         let imageView = UIImageView()
+        imageView.image = UIImage(named: "cell_choose_normal")
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
@@ -71,11 +83,11 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     private func creatSubviews() {
         contentView.addSubview(imageView)
-        contentView.addSubview(selectionIndicator)
         contentView.addSubview(livephoto)
         contentView.addSubview(backupStatus)
         contentView.addSubview(durationBg)
         durationBg.addSubview(durationLabel)
+        contentView.addSubview(selectionIndicator)
         
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -107,8 +119,11 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
         
+        // If selection mode is active, show the selection indicator
+//        selectionIndicator.isHidden = !isSelectable || !mediaItem.isSelected
+        
         backupStatus.isHidden = true
-        selectionIndicator.isHidden = true
+//        selectionIndicator.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
@@ -145,11 +160,11 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
        
         }
 
-        selectionIndicator.isHidden = !mediaItem.isSelected
+//        selectionIndicator.isHidden = !mediaItem.isSelected
         
         if backuplist {
             backupStatus.isHidden = false
-            selectionIndicator.isHidden = true
+//            selectionIndicator.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
@@ -158,9 +173,13 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     // External SSD展示
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
+        
+        // If selection mode is active, show the selection indicator
+//        selectionIndicator.isHidden = !isSelectable || !mediaItem.isSelected
+        
         // Hide all UI elements initially
         backupStatus.isHidden = true
-        selectionIndicator.isHidden = true
+//        selectionIndicator.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
@@ -190,7 +209,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             livephoto.isHidden = false
             
         case .MediaItem_video:
-            print("Handle video processing")
+//            print("Handle video processing")
             durationBg.isHidden = false
             durationLabel.isHidden = false
             // Set video duration (use appropriate duration value from the media item)
@@ -221,17 +240,35 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         }
 
         // Handle selection state
-        selectionIndicator.isHidden = !mediaItem.isSelected
+//        selectionIndicator.isHidden = !mediaItem.isSelected
 
         // If backuplist is active, adjust the visibility of certain elements
         if backuplist {
             backupStatus.isHidden = false
-            selectionIndicator.isHidden = true
+//            selectionIndicator.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
         }
     }
- 
     
+    // Update the selection mode and update selection image
+    func updateSelectionMode(isSelectable: Bool) {
+        self.isSelectable = isSelectable
+//        selectionIndicator.image = isSelectedItem ? UIImage(named: "cell_choose_selected") : UIImage(named: "cell_choose_normal")
+    }
+    
+    func updateSelection(isSelected: Bool) {
+        if isSelected {
+            selectionIndicator.image = UIImage(named: "cell_choose_selected")
+        } else {
+            selectionIndicator.image = UIImage(named: "cell_choose_normal")
+        }
+    }
+    
+    override var isSelected: Bool {
+        didSet {
+            updateSelection(isSelected: isSelected)
+        }
+    }
 }

@@ -130,6 +130,13 @@ class filterView: UIView {
     private let filterButton = UIButton()
     private let selectButton = UIButton()
     
+    var isSelectable = false // Track whether we are in selectable mode
+    var selectedCount: Int = 0 {
+        didSet {
+            updateSelectButtonText()
+        }
+    }
+    
     lazy var filterContent: UILabel = {
         let label = UILabel()
         label.text = " Photos Only "
@@ -194,5 +201,18 @@ class filterView: UIView {
         if let select = selectActionClosure {
             select()
         }
+    }
+    
+    func updateSelectButtonText() {
+        if isSelectable {
+            selectButton.setTitle("X (\(selectedCount))", for: .normal)
+        } else {
+            selectButton.setTitle("Select", for: .normal)
+        }
+    }
+    
+    func toggleSelectableMode() {
+        isSelectable.toggle()
+        updateSelectButtonText()
     }
 }

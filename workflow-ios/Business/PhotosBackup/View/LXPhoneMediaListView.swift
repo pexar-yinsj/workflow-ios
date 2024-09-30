@@ -277,6 +277,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
 
     // Configures the cell with the correct media item
     override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
+        // First call the parent class's implementation
+        super.configureCell(cell, with: mediaItem, at: indexPath)
+        
         let targetSize = changeSize() // Calculate the appropriate size
         cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: desUrl)
     }

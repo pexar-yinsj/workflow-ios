@@ -116,6 +116,8 @@ class ItemsSlideMenu: UIView {
         tabScrollView.showsVerticalScrollIndicator = false
         tabScrollView.showsHorizontalScrollIndicator = false
         tabScrollView.backgroundColor = UIColor.clear
+        tabScrollView.delaysContentTouches = false
+        tabScrollView.canCancelContentTouches = true
         return tabScrollView
     }()
     
@@ -127,6 +129,9 @@ class ItemsSlideMenu: UIView {
         bodyScrollView.showsHorizontalScrollIndicator = false
         bodyScrollView.isPagingEnabled = true
         bodyScrollView.bounces = false
+        bodyScrollView.delegate = self
+        bodyScrollView.delaysContentTouches = false
+        bodyScrollView.canCancelContentTouches = true
         bodyScrollView.delegate = self
         return bodyScrollView
     }()
@@ -169,7 +174,25 @@ class ItemsSlideMenu: UIView {
         line.backgroundColor = UIColor(white: 0.9, alpha: 1)
         line.isHidden = true
         self.addSubview(line)
+        addGestureRecognizers()
     }
+    
+    private func addGestureRecognizers() {
+          // Add gesture recognizer to the view, which will apply to both the scroll view and collection views
+          let panGesture = UIPanGestureRecognizer(target: self, action: nil)
+          panGesture.delegate = self
+          self.addGestureRecognizer(panGesture)
+      }
+
+      // Gesture recognizer delegate method to allow simultaneous gestures
+      func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+          // Allow simultaneous gesture handling if the other recognizer is for a UICollectionView
+          if let otherView = otherGestureRecognizer.view, otherView is UICollectionView {
+              return true
+          }
+          return false
+      }
+    
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -582,6 +605,20 @@ extension ItemsSlideMenu {
         
         return UIColor(red: nowRed, green: nowGreen, blue: nowBlue, alpha: nowAlpha)
     }
+}
+
+extension ItemsSlideMenu: UIGestureRecognizerDelegate {
+    
+//    // Allow both the UIScrollView and UICollectionView to recognize gestures simultaneously
+//    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+//        // Only allow simultaneous recognition if the other recognizer is a pan gesture from the UICollectionView
+//        if gestureRecognizer is UIPanGestureRecognizer, let otherGesture = otherGestureRecognizer as? UIPanGestureRecognizer {
+//            if let scrollView = otherGesture.view as? UIScrollView, scrollView == bodyScrollView {
+//                return true
+//            }
+//        }
+//        return false
+//    }
 }
 
     
