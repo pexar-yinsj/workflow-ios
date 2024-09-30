@@ -7,7 +7,10 @@
 
 class LXSSDMediaListView: LXMediaListBaseView {
     
-    override init(frame: CGRect, viewType: MediaViewType) {
+    var ssdUrl: URL
+    
+    init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
+        self.ssdUrl = ssdUrl
         super.init(frame: frame, viewType: viewType)
         
         // Initialize as per the requirements
@@ -30,14 +33,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: desUrl) { [weak self] mediaItems in
-            guard let self = self else { return }
-            self.mediaItems = mediaItems
-            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-            DispatchQueue.main.async {
-                self.updateCollectionView()
-            }
-        }
+        loadMediaFromSSD()
     }
 
     // Configure the cell with external SSD media
@@ -48,17 +44,13 @@ class LXSSDMediaListView: LXMediaListBaseView {
 
     // Load media from the external SSD
     private func loadMediaFromSSD() {
-        let ssdURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
-        guard let url = ssdURL else {
-            print("Failed to access SSD URL.")
-            return
-        }
-
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: url) { [weak self] mediaItems in
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdUrl) { [weak self] mediaItems in
             guard let self = self else { return }
             self.mediaItems = mediaItems
             self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-            self.updateCollectionView()
+            DispatchQueue.main.async {
+                self.updateCollectionView()
+            }
         }
     }
 }

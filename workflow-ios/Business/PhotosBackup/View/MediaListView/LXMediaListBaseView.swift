@@ -13,6 +13,29 @@ enum MediaViewType {
     case grouped
 }
 
+class MediaHeaderView: UICollectionReusableView {
+    var titleLabel = UILabel()
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        self.backgroundColor = getLexarColor(type: .color_background0)
+        
+        titleLabel.textColor = getLexarColor(type: .color_text3)
+        titleLabel.font = getLexarFont(type: .font_body_semibold3)
+        addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.top.bottom.equalToSuperview()
+            make.right.equalTo(-24)
+        }
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+
 class LXMediaListBaseView: UIView {
     
     // Shared properties
@@ -35,7 +58,7 @@ class LXMediaListBaseView: UIView {
         layout.sectionInset = UIEdgeInsets(top: 8, left: 12, bottom: 0, right: 12)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
-        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
+        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.dataSource = self
@@ -120,9 +143,6 @@ class LXMediaListBaseView: UIView {
     func changeFilterType(to newFilterType: filterRuleType) {
         guard currentViewType == .grouped else { return }
         currentFilterType = newFilterType
-        
-        // Invalidate layout to ensure new sizes are applied
-//        collectionView.collectionViewLayout.invalidateLayout()
         
         self.updateCollectionView()
     }

@@ -186,7 +186,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
 //            print("Handle image processing")
             
         case .MediaItem_livephoto:
-            print("Handle live photo processing")
+//            print("Handle live photo processing")
             livephoto.isHidden = false
             
         case .MediaItem_video:
@@ -204,7 +204,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
                     do {
                         let time = try await asset.load(.duration)
                         let duration = CMTimeGetSeconds(time)
-                        print("Video duration: \(duration) seconds")
+//                        print("Video duration: \(duration) seconds")
                         durationLabel.text = formatSecondsToString(seconds: Int64(duration), useUnit: false)
                     } catch {
                         print("Failed to load duration: \(error)")
