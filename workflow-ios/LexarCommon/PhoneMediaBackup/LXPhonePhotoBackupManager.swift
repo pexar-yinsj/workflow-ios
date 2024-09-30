@@ -1205,160 +1205,162 @@ extension LXPhonePhotoBackupManager {
 extension LXPhonePhotoBackupManager
 {
     func backupPhotosToSSD_V2(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-        
-        // Check if a backup operation is already running
-        guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
-            print("[backupPhotosToSSD_V2] Already performing a backup operation.")
-            completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
-            return
-        }
-        
-        // Set status to backuping
-        currentBackupStatus = .backuping
-
-        let totalPhotos = photos.count
-        var overallCompletedPhotos = 0
-
-        // Use a Set to track backed-up asset identifiers to avoid duplicates
-        var backedUpIdentifiers = Set<String>()
-
-        // Progress manager to handle progress tracking
-        let progressManager = BackupProgressManager(totalAssets: totalPhotos)
-
-        // Track remaining photos
-        var remainingPhotos = photos
-        var itemsToRemove = [String]() // Track items for removal after iteration
-
-        // Iterate through each photo
-        for i in 0..<totalPhotos {
-            let asset = photos[i]
-            let identifier = asset.localIdentifier
-
-            // Skip if the asset is already backed up
-            if backedUpIdentifiers.contains(identifier) {
-                print("Skipping duplicate asset with identifier: \(identifier)")
-                continue
+        // 确保备份操作在异步线程中执行
+        DispatchQueue.global(qos: .background).async {
+            // Check if a backup operation is already running
+            guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
+                print("[backupPhotosToSSD_V2] Already performing a backup operation.")
+                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                return
             }
-
-            // Start tracking time for the backup process
-            let startTime = Date()
-            let fileSize: Int64
-
-            // Check the media type and perform appropriate backup
-            switch asset.mediaType {
-            case .image:
-                fileSize = estimateImageSize(asset)
-                if asset.mediaSubtypes.contains(.photoLive) {
-                    // Backup Live Photo
-                    backupLivePhoto_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                        // Update progress and speed for this asset
-                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
-                    }) { success in
-                        if success {
-                            let endTime = Date()
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            // Update progress manager with copy details
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            overallCompletedPhotos += 1
-
-                            // Mark the asset for removal instead of modifying the array during iteration
-                            itemsToRemove.append(identifier)
-
-                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                            progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-
-                            // Check if all assets are completed
-                            if overallCompletedPhotos == totalPhotos {
-                                completion(true, nil)
-                            }
-                        } else {
-                            backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                } else {
-                    // Backup normal image
-                    backupImage_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                        // Update progress and speed for this asset
-                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
-                    }) { success in
-                        if success {
-                            let endTime = Date()
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            // Update progress manager with copy details
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            overallCompletedPhotos += 1
-
-                            // Mark the asset for removal instead of modifying the array during iteration
-                            itemsToRemove.append(identifier)
-
-                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                            progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-
-                            // Check if all assets are completed
-                            if overallCompletedPhotos == totalPhotos {
-                                completion(true, nil)
-                            }
-                        } else {
-                            backedUpIdentifiers.remove(identifier)
-                        }
-                    }
+            
+            // Set status to backuping
+            self.currentBackupStatus = .backuping
+            
+            let totalPhotos = photos.count
+            var overallCompletedPhotos = 0
+            
+            // Use a Set to track backed-up asset identifiers to avoid duplicates
+            var backedUpIdentifiers = Set<String>()
+            
+            // Progress manager to handle progress tracking
+            let progressManager = BackupProgressManager(totalAssets: totalPhotos)
+            
+            // Track remaining photos
+            var remainingPhotos = photos
+            var itemsToRemove = [String]() // Track items for removal after iteration
+            
+            // Iterate through each photo
+            for i in 0..<totalPhotos {
+                let asset = photos[i]
+                let identifier = asset.localIdentifier
+                
+                // Skip if the asset is already backed up
+                if backedUpIdentifiers.contains(identifier) {
+                    print("Skipping duplicate asset with identifier: \(identifier)")
+                    continue
                 }
-
-            case .video:
-                fileSize = estimateVideoSize(asset)
-                backupVideo_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                    // Update progress and speed for this asset
-                    progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
-                }) { success in
-                    if success {
-                        let endTime = Date()
-                        let copyTime = endTime.timeIntervalSince(startTime)
-
-                        // Update progress manager with copy details
-                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                        overallCompletedPhotos += 1
-
-                        // Mark the asset for removal instead of modifying the array during iteration
-                        itemsToRemove.append(identifier)
-
-                        let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                        let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                        progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-
-                        // Check if all assets are completed
-                        if overallCompletedPhotos == totalPhotos {
-                            completion(true, nil)
+                
+                // Start tracking time for the backup process
+                let startTime = Date()
+                let fileSize: Int64
+                
+                // Check the media type and perform appropriate backup
+                switch asset.mediaType {
+                case .image:
+                    fileSize = self.estimateImageSize(asset)
+                    if asset.mediaSubtypes.contains(.photoLive) {
+                        // Backup Live Photo
+                        self.backupLivePhoto_V2(asset, to: diskPath, progressHandler: { progress, speed in
+                            // Update progress and speed for this asset
+                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                        }) { success in
+                            if success {
+                                let endTime = Date()
+                                let copyTime = endTime.timeIntervalSince(startTime)
+                                
+                                // Update progress manager with copy details
+                                progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+                                overallCompletedPhotos += 1
+                                
+                                // Mark the asset for removal instead of modifying the array during iteration
+                                itemsToRemove.append(identifier)
+                                
+                                let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
+                                let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+                                progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
+                                
+                                // Check if all assets are completed
+                                if overallCompletedPhotos == totalPhotos {
+                                    completion(true, nil)
+                                }
+                            } else {
+                                backedUpIdentifiers.remove(identifier)
+                            }
                         }
                     } else {
-                        backedUpIdentifiers.remove(identifier)
+                        // Backup normal image
+                        self.backupImage_V2(asset, to: diskPath, progressHandler: { progress, speed in
+                            // Update progress and speed for this asset
+                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                        }) { success in
+                            if success {
+                                let endTime = Date()
+                                let copyTime = endTime.timeIntervalSince(startTime)
+                                
+                                // Update progress manager with copy details
+                                progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+                                overallCompletedPhotos += 1
+                                
+                                // Mark the asset for removal instead of modifying the array during iteration
+                                itemsToRemove.append(identifier)
+                                
+                                let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
+                                let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+                                progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
+                                
+                                // Check if all assets are completed
+                                if overallCompletedPhotos == totalPhotos {
+                                    completion(true, nil)
+                                }
+                            } else {
+                                backedUpIdentifiers.remove(identifier)
+                            }
+                        }
                     }
+                    
+                case .video:
+                    fileSize = self.estimateVideoSize(asset)
+                    self.backupVideo_V2(asset, to: diskPath, progressHandler: { progress, speed in
+                        // Update progress and speed for this asset
+                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                    }) { success in
+                        if success {
+                            let endTime = Date()
+                            let copyTime = endTime.timeIntervalSince(startTime)
+                            
+                            // Update progress manager with copy details
+                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+                            overallCompletedPhotos += 1
+                            
+                            // Mark the asset for removal instead of modifying the array during iteration
+                            itemsToRemove.append(identifier)
+                            
+                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
+                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+                            progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
+                            
+                            // Check if all assets are completed
+                            if overallCompletedPhotos == totalPhotos {
+                                completion(true, nil)
+                            }
+                        } else {
+                            backedUpIdentifiers.remove(identifier)
+                        }
+                    }
+                    
+                default:
+                    print("Unknown asset type")
                 }
-
-            default:
-                print("Unknown asset type")
             }
-        }
-
-        // Remove the processed items after iteration is complete
-        DispatchQueue.main.async {
-            for assetId in itemsToRemove {
-                remainingPhotos.removeAll { $0.localIdentifier == assetId }
-            }
-
-            // Check if there are no more items to back up, call completion
-            if remainingPhotos.isEmpty {
-                self.currentBackupStatus = .backupDone
-                completion(true, nil)
-            }
-            else
-            {
-                self.currentBackupStatus = .backupedWithError
-                completion(true, nil)
-                print("[backupPhotosToSSD_V2] remainingMediaItems \(remainingPhotos.count).")
+            
+            // Remove the processed items after iteration is complete
+            DispatchQueue.main.async {
+                for assetId in itemsToRemove {
+                    remainingPhotos.removeAll { $0.localIdentifier == assetId }
+                }
+                
+                // Check if there are no more items to back up, call completion
+                if remainingPhotos.isEmpty {
+                    self.currentBackupStatus = .backupDone
+                    completion(true, nil)
+                }
+                else
+                {
+                    self.currentBackupStatus = .backupedWithError
+                    completion(true, nil)
+                    print("[backupPhotosToSSD_V2] remainingMediaItems \(remainingPhotos.count).")
+                }
             }
         }
     }
@@ -1463,88 +1465,92 @@ extension LXPhonePhotoBackupManager
     
     
     func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-        // Check if a backup operation is already running
-        guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
-            print("[backupAlbumsToSSD_V2] Already performing a backup operation.")
-            completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
-            return
-        }
-        
-        // Set the current status to 'backuping'
-        currentBackupStatus = .backuping
-        
-        
-        // Fetch all assets from selected albums asynchronously
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
-            guard let self = self else { return }
-
-            // Use a Set to track backed-up asset identifiers to avoid duplicates
-            var backedUpIdentifiers = Set<String>()
-
-            // Track total assets and overall progress
-            let totalAssets = mediaItems.count
-            var overallCompletedAssets = 0
-
-            // Progress manager to handle progress tracking
-            let progressManager = BackupProgressManager(totalAssets: totalAssets)
-
-            // Remove backed-up items from mediaItems as they are processed
-            var remainingMediaItems = mediaItems
-            var itemsToRemove = [String]() // Track items for removal after iteration
-
-            // Iterate through each album for backup
-            for albumData in selectedAlbumsWithAssets {
-                guard let album = LXPhotosAccess.shared.fetchAlbum(with: albumData.localIdentifier) else {
-                    print("Failed to fetch album with identifier: \(albumData.localIdentifier)")
-                    continue
-                }
+       
+        // 确保备份操作在异步线程中执行
+        DispatchQueue.global(qos: .background).async {
+            // Check if a backup operation is already running
+            guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
+                print("[backupAlbumsToSSD_V2] Already performing a backup operation.")
+                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                return
+            }
+            
+            // Set the current status to 'backuping'
+            self.currentBackupStatus = .backuping
+            
+            
+            // Fetch all assets from selected albums asynchronously
+            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
+                guard let self = self else { return }
                 
-                // Call backupAlbumToSSD for each album
-                self.backupAlbumToSSD_V2(album: album, usbURL: usbURL, progressHandler: { assetId, progress, completed, remaining, speed in
-                    
-                    // Check if the asset was already backed up to avoid duplicates
-                    if !backedUpIdentifiers.contains(assetId) {
-                        backedUpIdentifiers.insert(assetId)
-                        
-                        overallCompletedAssets += 1
-                        
-                        // Mark the asset for removal instead of modifying the array during iteration
-                        itemsToRemove.append(assetId)
-                        
-                        let overallProgress = Double(overallCompletedAssets) / Double(totalAssets)
-                        
-                        // Real-time progress and speed updates
-                        progressHandler(assetId, overallProgress, overallCompletedAssets, totalAssets - overallCompletedAssets, speed)
+                // Use a Set to track backed-up asset identifiers to avoid duplicates
+                var backedUpIdentifiers = Set<String>()
+                
+                // Track total assets and overall progress
+                let totalAssets = mediaItems.count
+                var overallCompletedAssets = 0
+                
+                // Progress manager to handle progress tracking
+                let progressManager = BackupProgressManager(totalAssets: totalAssets)
+                
+                // Remove backed-up items from mediaItems as they are processed
+                var remainingMediaItems = mediaItems
+                var itemsToRemove = [String]() // Track items for removal after iteration
+                
+                // Iterate through each album for backup
+                for albumData in selectedAlbumsWithAssets {
+                    guard let album = LXPhotosAccess.shared.fetchAlbum(with: albumData.localIdentifier) else {
+                        print("Failed to fetch album with identifier: \(albumData.localIdentifier)")
+                        continue
                     }
                     
-                    // Check if all assets are completed
-                    if overallCompletedAssets == totalAssets {
+                    // Call backupAlbumToSSD for each album
+                    self.backupAlbumToSSD_V2(album: album, usbURL: usbURL, progressHandler: { assetId, progress, completed, remaining, speed in
+                        
+                        // Check if the asset was already backed up to avoid duplicates
+                        if !backedUpIdentifiers.contains(assetId) {
+                            backedUpIdentifiers.insert(assetId)
+                            
+                            overallCompletedAssets += 1
+                            
+                            // Mark the asset for removal instead of modifying the array during iteration
+                            itemsToRemove.append(assetId)
+                            
+                            let overallProgress = Double(overallCompletedAssets) / Double(totalAssets)
+                            
+                            // Real-time progress and speed updates
+                            progressHandler(assetId, overallProgress, overallCompletedAssets, totalAssets - overallCompletedAssets, speed)
+                        }
+                        
+                        // Check if all assets are completed
+                        if overallCompletedAssets == totalAssets {
+                            completion(true, nil)
+                        }
+                    }, completion: { success, error in
+                        if !success {
+                            completion(false, error)
+                        }
+                    })
+                }
+                
+                // Remove the processed items after iteration is complete
+                DispatchQueue.main.async {
+                    for assetId in itemsToRemove {
+                        remainingMediaItems.removeAll { $0.asset?.localIdentifier == assetId }
+                    }
+                    
+                    // Check if there are no more items to back up, call completion
+                    if remainingMediaItems.isEmpty {
+                        self.currentBackupStatus = .backupDone
                         completion(true, nil)
                     }
-                }, completion: { success, error in
-                    if !success {
-                        completion(false, error)
+                    else
+                    {
+                        // TODO:Comic 这里有iCloud网络图片不能拷贝，需要下载权限，待完成
+                        self.currentBackupStatus = .backupedWithError
+                        completion(true, nil)
+                        print("[backupAlbumsToSSD_V2] remainingMediaItems \(remainingMediaItems.count).")
                     }
-                })
-            }
-
-            // Remove the processed items after iteration is complete
-            DispatchQueue.main.async {
-                for assetId in itemsToRemove {
-                    remainingMediaItems.removeAll { $0.asset?.localIdentifier == assetId }
-                }
-                
-                // Check if there are no more items to back up, call completion
-                if remainingMediaItems.isEmpty {
-                    self.currentBackupStatus = .backupDone
-                    completion(true, nil)
-                }
-                else
-                {
-                    // TODO:Comic 这里有iCloud网络图片不能拷贝，需要下载权限，待完成
-                    self.currentBackupStatus = .backupedWithError
-                    completion(true, nil)
-                    print("[backupAlbumsToSSD_V2] remainingMediaItems \(remainingMediaItems.count).")
                 }
             }
         }
