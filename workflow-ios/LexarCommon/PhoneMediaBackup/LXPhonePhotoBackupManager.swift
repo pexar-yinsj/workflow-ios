@@ -28,12 +28,14 @@ enum VideoFormat: String {
 }
 
 enum BackupStatus: Equatable {
-    case initial
+    case idle
     case checking
+    case checkDone // New status to indicate checking is done and system is ready to scan
     case scanning // 仅自动备启用scan
     case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件
     case backuping
     case backupDone
+    case backupedWithError
 }
 
 class LXPhonePhotoBackupManager {
@@ -48,7 +50,7 @@ class LXPhonePhotoBackupManager {
     
     private var unbackedAssets: [PHAsset] = []
     
-    private var currentBackupStatus: BackupStatus = .initial
+    private var currentBackupStatus: BackupStatus = .idle
     
     private init() {}
     
@@ -837,6 +839,9 @@ class LXPhonePhotoBackupManager {
 
                     // After checking, move to the scanning stage if auto-backup is enabled
                     DispatchQueue.main.async {
+                        // Once checking is done, transition to `checkDone` status
+                        self.currentBackupStatus = .checkDone
+                        
                         if self.isSupportAutoBackup() {
                             self.currentBackupStatus = .scanning
                             self.scanAssetsForSizeAndTime(unbackedAssets, completion: completion)
@@ -852,6 +857,15 @@ class LXPhonePhotoBackupManager {
 
     // Method to scan the unbacked assets and calculate size & time
     private func scanAssetsForSizeAndTime(_ assets: [PHAsset], completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
+        // Ensure scanning is not interrupted by other operations and checkDone state exists
+        guard currentBackupStatus == .checkDone || currentBackupStatus == .scanning else {
+            print("[scanAssetsForSizeAndTime] Invalid operation. Current status: \(currentBackupStatus)")
+            return
+        }
+        
+        // Transition from checkDone to scanning
+        currentBackupStatus = .scanning
+        
         // Calculate the total size and estimated time to backup these assets
         DispatchQueue.global(qos: .background).async {
             var totalSize: Int64 = 0 // in bytes
@@ -870,8 +884,8 @@ class LXPhonePhotoBackupManager {
 
             // Return the list of unbacked assets, total size, and estimated copy time
             DispatchQueue.main.async {
+                self.currentBackupStatus = .idle // Scanning complete
                 completion(assets, totalSize, estimatedCopyTime)
-                self.currentBackupStatus = .backupDone // Scanning complete
             }
         }
     }
@@ -925,7 +939,7 @@ class LXPhonePhotoBackupManager {
     // Helper method to clear any unbacked assets before scanning
     func clearUnbackedAssets() {
         unbackedAssets.removeAll()
-        currentBackupStatus = .initial // Reset the backup status
+        currentBackupStatus = .idle // Reset the backup status
     }
     
     // Method to retrieve saved unbacked assets
@@ -1198,6 +1212,9 @@ extension LXPhonePhotoBackupManager
             completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
             return
         }
+        
+        // Set status to backuping
+        currentBackupStatus = .backuping
 
         let totalPhotos = photos.count
         var overallCompletedPhotos = 0
@@ -1334,10 +1351,14 @@ extension LXPhonePhotoBackupManager
 
             // Check if there are no more items to back up, call completion
             if remainingPhotos.isEmpty {
-                DispatchQueue.main.async {
-                    self.currentBackupStatus = .backupDone
-                    completion(true, nil)
-                }
+                self.currentBackupStatus = .backupDone
+                completion(true, nil)
+            }
+            else
+            {
+                self.currentBackupStatus = .backupedWithError
+                completion(true, nil)
+                print("[backupPhotosToSSD_V2] remainingMediaItems \(remainingPhotos.count).")
             }
         }
     }
@@ -1521,7 +1542,7 @@ extension LXPhonePhotoBackupManager
                 else
                 {
                     // TODO:Comic 这里有iCloud网络图片不能拷贝，需要下载权限，待完成
-                    self.currentBackupStatus = .backupDone
+                    self.currentBackupStatus = .backupedWithError
                     completion(true, nil)
                     print("[backupAlbumsToSSD_V2] remainingMediaItems \(remainingMediaItems.count).")
                 }

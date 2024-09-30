@@ -104,6 +104,8 @@
 		12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */; };
 		12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */; };
 		743B4D78CFA33B8D1D03773F /* Pods_workflow_ios.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A160ED65881BDE2D7EF9A6F6 /* Pods_workflow_ios.framework */; };
+		E92A70392CA95BC0006851BB /* LXMediaListBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */; };
+		E92A703B2CA9793E006851BB /* LXSSDMediaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */; };
 		E9C12DC22C9AD1CA0009E939 /* BackupListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */; };
 		E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC32C9AD9710009E939 /* LXAppStateManager.swift */; };
 		E9C12DC82C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC72C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift */; };
@@ -281,6 +283,8 @@
 		308A88E26FDA795BAD3CABF8 /* Pods-workflow-ios.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.debug.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.debug.xcconfig"; sourceTree = "<group>"; };
 		31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-workflow-ios.release.xcconfig"; path = "Target Support Files/Pods-workflow-ios/Pods-workflow-ios.release.xcconfig"; sourceTree = "<group>"; };
 		A160ED65881BDE2D7EF9A6F6 /* Pods_workflow_ios.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_workflow_ios.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
+		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
 		E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackupListViewController.swift; sourceTree = "<group>"; };
 		E9C12DC32C9AD9710009E939 /* LXAppStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAppStateManager.swift; sourceTree = "<group>"; };
 		E9C12DC72C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoCollectionViewCell.swift; sourceTree = "<group>"; };
@@ -680,6 +684,7 @@
 		12FB558D2C7D5EBD00C4529E /* View */ = {
 			isa = PBXGroup;
 			children = (
+				E92A70372CA95B94006851BB /* MediaListView */,
 				E9C12DE82CA417290009E939 /* BackupSetupCell */,
 				12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */,
 				12FB55882C7D5EBD00C4529E /* AlbumItem.swift */,
@@ -708,6 +713,15 @@
 				31F110EDE97D375EF2DA6031 /* Pods-workflow-ios.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		E92A70372CA95B94006851BB /* MediaListView */ = {
+			isa = PBXGroup;
+			children = (
+				E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */,
+				E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */,
+			);
+			path = MediaListView;
 			sourceTree = "<group>";
 		};
 		E9C12DC92C9C0FFB0009E939 /* PhotoManager */ = {
@@ -933,7 +947,9 @@
 				12FB55972C7F1D3600C4529E /* BackupRulesSelectView.swift in Sources */,
 				12FB558F2C7D5EBD00C4529E /* AlbumItem.swift in Sources */,
 				12D0EB4C2C2AC4C300E6E84A /* LexarDiskListCell.swift in Sources */,
+				E92A70392CA95BC0006851BB /* LXMediaListBaseView.swift in Sources */,
 				122D62EB2C4FD69000FD96C3 /* LexarSettingViewController.swift in Sources */,
+				E92A703B2CA9793E006851BB /* LXSSDMediaListView.swift in Sources */,
 				12FB55922C7D5EBD00C4529E /* LexarSelectPhotosView.swift in Sources */,
 				12E54C722C75C30C00B1CBF0 /* LexarTabBar.swift in Sources */,
 				12E54C752C75C30C00B1CBF0 /* LexarTabBarItem.swift in Sources */,
