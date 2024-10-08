@@ -19,7 +19,6 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
     var photoBack: PhotosBackupViewController?
     private var isPresentingPhotoBack: Bool = false // Track if the photoBack is already being presented
 
-
     override func viewDidLoad() {
         super.viewDidLoad()
         initView()
@@ -127,4 +126,46 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             }
         })
     }
+    
+//    /// Show PhotosBackupNotConnectView directly on the top-most window
+//    func showNoExternalSSDDetected() {
+//        // Get the active window scene
+//        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+//           let topWindow = windowScene.windows.last {
+//            
+//            // Create the disconnect view
+//            let disconnectView = PhotosBackupNotConnectView()
+//            
+//            disconnectView.diskConnectedClosure = {
+//                print("Disk connected, removing disconnect view.")
+//                disconnectView.removeFromSuperview() // Remove the view when the disk is connected
+//            }
+//            
+//            disconnectView.refreshClosure = {
+//                print("Refreshing external disk detection...")
+//                if LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+//                    print("External SSD is accessible, removing disconnect view.")
+//                    disconnectView.removeFromSuperview() // Remove the view if SSD becomes accessible
+//                } else {
+//                    print("Failed to access SSD")
+//                }
+//            }
+//            
+//            disconnectView.changeDriveClosure = {
+//                print("Changing drive...")
+//                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+//                desSet.modalPresentationStyle = .fullScreen
+//                topWindow.rootViewController?.present(desSet, animated: true)
+//            }
+//            
+//            // Add the disconnect view to the top-most window and set constraints
+//            topWindow.addSubview(disconnectView)
+//            disconnectView.snp.makeConstraints { make in
+//                make.left.right.bottom.equalToSuperview()
+//                make.top.equalTo(topWindow.safeAreaLayoutGuide.snp.top)
+//            }
+//        } else {
+//            print("Unable to find an active window scene or top window.")
+//        }
+//    }
 }

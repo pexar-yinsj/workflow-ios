@@ -11,6 +11,8 @@ class LexarViewController: UIViewController {
     
     var cancelEdge: Bool = false
     
+    var disconnectView : PhotosBackupNotConnectView?
+    
     lazy var titleView: LexarMiniTitleView = {
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
         titleView.leftBarType = .l_back
@@ -69,6 +71,7 @@ class LexarViewController: UIViewController {
     }
     
     @objc func dismissToInitialViewController() {
+        disconnectView?.removeFromSuperview()
         dismissToRootViewController(animated: true)
     }
     
@@ -82,7 +85,20 @@ class LexarViewController: UIViewController {
             self.dismiss(animated: true, completion: nil)
         }
     }
-
+    
+    /// Find the top-most view controller in the current hierarchy
+    func getTopMostViewController() -> UIViewController? {
+        // Use UIWindowScene.windows to get the correct window
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let topWindow = windowScene.windows.first(where: { $0.isKeyWindow }) {
+            var topController = topWindow.rootViewController
+            while let presentedViewController = topController?.presentedViewController {
+                topController = presentedViewController
+            }
+            return topController
+        }
+        return nil
+    }
 }
 
 extension UIViewController {

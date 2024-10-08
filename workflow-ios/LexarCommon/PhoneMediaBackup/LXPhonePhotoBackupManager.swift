@@ -143,7 +143,8 @@ class LXPhonePhotoBackupManager {
             
             let yearFolderURL = backupFolderURL.appendingPathComponent("\(year)")
             let monthFolderURL = yearFolderURL.appendingPathComponent(String(format: "%02d", month))
-            
+            // TODO:Comic  error:
+            // TODO:"Failed to create folder: The file couldn’t be saved because the specified URL type isn’t supported."
             // Check if the folder exists, if not create the folder
             if !fileManager.fileExists(atPath: monthFolderURL.path) {
                 do {
@@ -1253,7 +1254,7 @@ extension LXPhonePhotoBackupManager
                         // Backup Live Photo
                         self.backupLivePhoto_V2(asset, to: diskPath, progressHandler: { progress, speed in
                             // Update progress and speed for this asset
-                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
                         }) { success in
                             if success {
                                 let endTime = Date()
@@ -1282,7 +1283,7 @@ extension LXPhonePhotoBackupManager
                         // Backup normal image
                         self.backupImage_V2(asset, to: diskPath, progressHandler: { progress, speed in
                             // Update progress and speed for this asset
-                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
                         }) { success in
                             if success {
                                 let endTime = Date()
@@ -1313,7 +1314,7 @@ extension LXPhonePhotoBackupManager
                     fileSize = self.estimateVideoSize(asset)
                     self.backupVideo_V2(asset, to: diskPath, progressHandler: { progress, speed in
                         // Update progress and speed for this asset
-                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos, speed)
+                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
                     }) { success in
                         if success {
                             let endTime = Date()
@@ -1825,6 +1826,21 @@ extension LXPhonePhotoBackupManager
             completion(true)
         }
     }
+    
+    // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
+    func isBackupedSSDAccessible() -> Bool {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        
+        // Retrieve the bookmark data for the backup disk URL
+        guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+            return false
+        }
+        
+        // Check if the external SSD is accessible
+        return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
+    }
+    
+
     
 }
 

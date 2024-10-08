@@ -13,7 +13,6 @@ enum MediaViewType {
     case grouped
 }
 
-
 class MediaHeaderView: UICollectionReusableView {
     var titleLabel = UILabel()
     
@@ -57,12 +56,20 @@ class LXMediaListBaseView: UIView {
             collectionView.reloadData()
         }
     }
+    
+    // TODO:Comic
+    public var listType: PhotosListType = .drive
+    
+    // UI elements for filtering and displaying information
+    let topView = UIView()
+    var storageView = LXStorageSummaryView() // For the Backup Drive
+    var filterView = LXPhotoFilterView()        // Used for both Backup Drive and Phone
 
 
     // CollectionView is shared between the two views
     private(set) lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 12, bottom: 0, right: 12)
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
         layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
@@ -78,14 +85,20 @@ class LXMediaListBaseView: UIView {
         return collectionView
     }()
     
-    // Initialization
-    init(frame: CGRect, viewType: MediaViewType) {
+    // Updated initializer with `listType` parameter
+    init(frame: CGRect, viewType: MediaViewType, listType: PhotosListType) {
+        self.listType = listType
         super.init(frame: frame)
         self.currentViewType = viewType
         if self.currentViewType == .normal {
             // normal模式，强制使用按天筛选
             self.currentFilterType = .filter_view_day
         }
+        
+        // First, setup the top view
+        setupTopViewForListType() // This needs to be called first
+        
+        // Then setup the collection view
         setupCollectionView()
     }
     
@@ -93,14 +106,64 @@ class LXMediaListBaseView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        
+        // Ensure topView gets laid out before we calculate its frame size
+        layoutTopViewForListType()
+        collectionView.frame = CGRect(x: 0, y: topView.frame.maxY, width: bounds.width, height: bounds.height - topView.frame.maxY)
+    }
+    
     // Setup collection view layout and constraints
     private func setupCollectionView() {
         addSubview(collectionView)
-        collectionView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
+        collectionView.frame = CGRect(x: 0, y: topView.frame.maxY, width: bounds.width, height: bounds.height - topView.frame.maxY)
     }
     
+    // Setup top view with storage and filter views
+    private func setupTopViewForListType() {
+        if self.listType == .drive {
+            // drive
+//            topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 140)
+//            storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 24, height: 102)
+//            filterView.frame = CGRect(x: 24, y: storageView.y + storageView.height + 8, width: topView.bounds.width - 48, height: 24)
+            
+            topView.addSubview(storageView)
+            topView.addSubview(filterView)
+        } else {
+            // phone
+//            topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 40)
+//            filterView.frame = CGRect(x: 24, y: 16, width: topView.bounds.width - 48, height: 24)
+            topView.addSubview(filterView)
+        }
+        addSubview(topView)
+    }
+    
+    private func layoutTopViewForListType() {
+        if self.listType == .drive {
+            // If filterView is hidden, don't account for its height
+            if filterView.isHidden {
+                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 102)
+                storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 48, height: 102)
+            } else {
+                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 140)
+                storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 48, height: 102)
+                filterView.frame = CGRect(x: 24, y: storageView.frame.maxY + 8, width: topView.bounds.width - 48, height: 24)
+            }
+        } else {
+            // phone
+            if filterView.isHidden {
+                // Set topView to smaller height if filterView is hidden
+                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 16)
+            } else {
+                // Normal layout when filterView is shown
+                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 40)
+                filterView.frame = CGRect(x: 24, y: 16, width: topView.bounds.width - 48, height: 24)
+            }
+        }
+    }
+
+
     // 设置 CollectionView 布局
     private func configureLayout(for viewType: MediaViewType) {
         let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
@@ -116,6 +179,18 @@ class LXMediaListBaseView: UIView {
         fatalError("Subclasses should override this method to load media.")
     }
     
+    // Method to clear all selected items
+    func clearSelectedItems() {
+        for (sectionIndex, section) in mediaSections.enumerated() {
+            for (itemIndex, _) in section.items.enumerated() {
+                mediaSections[sectionIndex].items[itemIndex].isSelected = false // Reset selection for each item
+            }
+        }
+        
+        updateCollectionView()
+        filterView.selectedCount = 0 // Reset the selected count in the filter view
+    }
+    
     // Update the collection view
     func updateCollectionView() {
         DispatchQueue.main.async {
@@ -128,16 +203,16 @@ class LXMediaListBaseView: UIView {
     func changeSize() -> CGSize {
         switch currentFilterType {
         case .filter_view_day:
-            let dayWidth = floor((kScreenWidth - 2 * 10 - 24) / 3)
+            let dayWidth = floor((kScreenWidth - 2 * 10 - 48) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         case .filter_view_month:
-            let monthWidth = floor((kScreenWidth - 2 * 8 - 24 ) / 4)
+            let monthWidth = floor((kScreenWidth - 2 * 8 - 48 ) / 4)
             return CGSize(width: monthWidth, height: monthWidth)
         case .filter_view_year:
-            let yearWidth = floor((kScreenWidth - 2 * 5 - 24 ) / 9)
+            let yearWidth = floor((kScreenWidth - 2 * 5 - 48 ) / 9)
             return CGSize(width: yearWidth, height: yearWidth)
         default:
-            let dayWidth = floor((kScreenWidth - 2 * 10 - 24) / 3)
+            let dayWidth = floor((kScreenWidth - 2 * 10 - 48) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         }
     }
@@ -220,6 +295,9 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
 //            cell.updateSelection(isSelected: mediaItem.isSelected)
             cell.updateSelection(isSelected: mediaSections[indexPath.section].items[indexPath.item].isSelected)
 //            collectionView.reloadItems(at: [indexPath]) // Reload the specific cell to update the selection state
+            
+            // Update the selected count in the filter view
+            updateSelectedCountInFilterView()
         } else {
             // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
             didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
@@ -229,5 +307,10 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return changeSize()
     }
-        
+    
+    // Helper function to update the selected count in filter view
+    private func updateSelectedCountInFilterView() {
+        let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+        filterView.selectedCount = selectedCount
+    }
 }

@@ -11,14 +11,17 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         self.ssdUrl = ssdUrl
-        super.init(frame: frame, viewType: viewType)
+        
+        // Pass listType to the parent class
+        super.init(frame: frame, viewType: viewType, listType: .drive)
         
         // Initialize as per the requirements
         if self.currentViewType == .grouped {
             self.currentFilterType = .filter_view_day
         }
         
-        loadMediaFromSSD()
+        // TODO:Comic
+        // loadMediaFromSSD()
     }
     
     required init?(coder: NSCoder) {

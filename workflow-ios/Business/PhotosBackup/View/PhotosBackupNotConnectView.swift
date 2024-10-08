@@ -31,19 +31,7 @@ class PhotosBackupNotConnectView: UIView {
         title.textAlignment = .center
         return title
     }()
-    
-//    private lazy var reasonLabel: UILabel = {
-//        let label = UILabel()
-//        label.textColor = getLexarColor(type: .color_guide_title)
-//        label.font = getLexarFont(type: .font_body_regular2)
-//        label.numberOfLines = 0
-//        label.text = """
-//        1.Connect your external drive, and tap “Refresh”.
-//        2.Tap Change Drive if you want to select a different drive for backing up your photos.
-//        """
-//        return label
-//    }()
-    
+        
     private lazy var reasonLabel: LXClickableLabel = {
         let label = LXClickableLabel(frame: .zero, fullText: """
         1.Connect your external drive, and tap “Refresh”.
@@ -56,7 +44,7 @@ class PhotosBackupNotConnectView: UIView {
     }()
     
     private lazy var refreshButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Refesh", sizeType: .s_large)
+        let btn = getLexarPriaryButton(title: "Refresh", sizeType: .s_large)
         btn.isEnabled = true
         btn.addTarget(self, action: #selector(refreshAction), for: .touchUpInside)
         return btn

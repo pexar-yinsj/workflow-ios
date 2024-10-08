@@ -8,10 +8,10 @@
 import UIKit
 import Photos
 
-enum PhotosListType: Int {
-    case drive
-    case phone
-}
+//enum PhotosListType: Int {
+//    case drive
+//    case phone
+//}
 
 class PhotosListViewController: LexarViewController {
     
@@ -226,7 +226,7 @@ class PhotosListViewController: LexarViewController {
                     }
                     if types.count > 1 {
                         mmkv.set(Int32(types[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-                        phoneView?.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
+                        phoneView?.filterContentLabel.text = titleFromRuleType(type: filterRuleType.RawValue(types[1]))
                     }
                     
                     mediaListView?.changeFilterType(to: currentViewType)

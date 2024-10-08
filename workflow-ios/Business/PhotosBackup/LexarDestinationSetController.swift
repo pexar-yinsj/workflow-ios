@@ -364,7 +364,7 @@ class LexarDestinationSetController: LexarViewController {
                 usbURL: rootURL,
                 progressHandler: { assetId, overallProgress, backedUp, remaining, speed in
                     print("[backupAlbumsToSSD] Backing up asset \(assetId)")
-                    print("[backupAlbumsToSSD] Overall Progress: \(overallProgress * 100)%")
+                    print("[backupAlbumsToSSD] Overall Progress: \(overallProgress * 100)%  backuped:\(backedUp) remaining:\(remaining)")
                     
                     // Post progress update notification
                     NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
