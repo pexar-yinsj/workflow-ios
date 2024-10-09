@@ -7,10 +7,16 @@
 
 import UIKit
 
+protocol LXPhotoFilterViewDelegate: AnyObject {
+    func didToggleSelectionMode(isSelectable: Bool)
+    func clearAllSelectedItems()
+}
+
 class LXPhotoFilterView: UIView {
+    weak var delegate: LXPhotoFilterViewDelegate? // Add a delegate property
     
     var filterActionClosure: (() -> Void)?
-    var selectActionClosure: (() -> Void)?
+//    var selectActionClosure: (() -> Void)?
     var clearSelectionClosure: (() -> Void)? // Closure to handle clearing the selected items
     
     private let filterButton = UIButton()
@@ -34,7 +40,7 @@ class LXPhotoFilterView: UIView {
     
     var isSelectable = false {
         didSet {
-            toggleSelectableMode()
+            updateUIForSelectableMode()
         }
     }
     
@@ -130,22 +136,31 @@ class LXPhotoFilterView: UIView {
     }
     
     @objc private func selectAction() {
-        isSelectable.toggle()
+//        isSelectable.toggle()
+//        
+//        if let select = selectActionClosure {
+//            // If currently selectable, exit selection mode when "Select" is pressed again
+//            select()
+//        }
         
-        if let select = selectActionClosure {
-            // If currently selectable, exit selection mode when "Select" is pressed again
-            select()
-        }
+        // Notify LXMediaListBaseView about the selection mode toggle
+        isSelectable.toggle()
+        delegate?.didToggleSelectionMode(isSelectable: isSelectable)
     }
     
     // New method: Clear selection when selectedCountButton is clicked
     @objc private func clearSelection() {
+//        selectedCount = 0
+//        isSelectable = false
+//        
+//        if let clearSelection = clearSelectionClosure {
+//            clearSelection() // Invoke the closure to refresh the page
+//        }
+        
         selectedCount = 0
         isSelectable = false
-        
-        if let clearSelection = clearSelectionClosure {
-            clearSelection() // Invoke the closure to refresh the page
-        }
+        delegate?.clearAllSelectedItems() // Notify LXMediaListBaseView to clear all selected items
+        clearSelectionClosure?() // Additional custom behavior if needed
     }
     
     // Helper method to fetch the filter type title from MMKV
@@ -179,18 +194,35 @@ class LXPhotoFilterView: UIView {
         selectedCountButton.frame.size.width = buttonWidth
     }
     
-    // Toggle between selectable and normal mode
-    func toggleSelectableMode() {
+//    // Toggle between selectable and normal mode
+//    func toggleSelectableMode() {
+//        let showSelectionCount = isSelectable
+//        
+//        // Hide filterButton, selectButton, and filterContent when selectable mode is active
+//        filterButton.isHidden = showSelectionCount
+//        selectButton.isHidden = showSelectionCount
+//        filterContentLabel.isHidden = showSelectionCount
+//        
+//        // Show or hide the selectedCountButton based on selectable mode
+//        selectedCountButton.isHidden = !showSelectionCount
+//        
+//        delegate?.didToggleSelectionMode(isSelectable: isSelectable)
+//        
+//        updateFilterContentOrSelectionCount()
+//    }
+    
+    private func updateUIForSelectableMode() {
         let showSelectionCount = isSelectable
         
-        // Hide filterButton, selectButton, and filterContent when selectable mode is active
         filterButton.isHidden = showSelectionCount
         selectButton.isHidden = showSelectionCount
         filterContentLabel.isHidden = showSelectionCount
-        
-        // Show or hide the selectedCountButton based on selectable mode
         selectedCountButton.isHidden = !showSelectionCount
         
-        updateFilterContentOrSelectionCount()
+        // If we're exiting selectable mode, clear the selected items
+        if !isSelectable {
+            delegate?.clearAllSelectedItems() // Notify the delegate to clear selected items
+        }
     }
 }
+

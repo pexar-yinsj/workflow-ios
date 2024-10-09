@@ -46,12 +46,6 @@ class LXBackupPhotolistView: UIView {
         }
     }
     
-    
-    // Top Views for filtering and displaying information
-//    let topView = UIView()
-//    var storageView = LXStorageSummaryView() // For the Backup Drive
-//    var filterView: LXPhotoFilterView?        // Used for both Backup Drive and Phone
-    
     var currentViewType: filterRuleType = .filter_view_day
     var isDriveSelected = true  // Boolean to keep track of whether Drive or Phone is selected
     
@@ -165,65 +159,6 @@ class LXBackupPhotolistView: UIView {
         }
     }
     
-    // This method sets up the views for filtering and lists based on whether Backup Drive or Phone is selected
-//    private func setupScrollViewAndMediaListView() {
-//            // If the backup drive is visible, configure filterView for the SSD
-//            if ssdMediaListView?.isHidden == false {
-////                topView.addSubview(storageView)
-//                ssdMediaListView?.filterView.filterActionClosure = { [self] in
-//                    let filterTypes: [filterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
-//                    let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
-//                    let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
-//
-//                    let filter = LexarActionSheetViewController()
-//                    filter.filterData = [views, types]
-//                    filter.actionSheetType = .filterTypes
-//                    filter.ruleSelectedClosure = { [self] selectedTypes in
-//                        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//                        if selectedTypes.count > 0 {
-//                            mmkv.set(Int32(selectedTypes[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-//                            viewTypeChanged(viewType: Int32(selectedTypes[0]))
-//                        }
-//                        if selectedTypes.count > 1 {
-//                            mmkv.set(Int32(selectedTypes[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-//                            ssdMediaListView?.filterView.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(selectedTypes[1]))
-//                        }
-//                        ssdMediaListView?.changeFilterType(to: currentViewType)
-//                    }
-//
-//                    filter.modalPresentationStyle = .overFullScreen
-//                    filter.view.alpha = 0.0
-//                    presentControllerClosure?(filter) // Trigger the closure instead of directly presenting
-//                }
-//            } else if mediaListView?.isHidden == false {
-//                // Configure for phone view
-//                mediaListView?.filterView.filterActionClosure = { [self] in
-//                    let filterTypes: [filterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
-//                    let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
-//                    let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
-//
-//                    let filter = LexarActionSheetViewController()
-//                    filter.filterData = [views, types]
-//                    filter.actionSheetType = .filterTypes
-//                    filter.ruleSelectedClosure = { [self] selectedTypes in
-//                        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//                        if selectedTypes.count > 0 {
-//                            mmkv.set(Int32(selectedTypes[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-//                            viewTypeChanged(viewType: Int32(selectedTypes[0]))
-//                        }
-//                        if selectedTypes.count > 1 {
-//                            mmkv.set(Int32(selectedTypes[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-//                            mediaListView?.filterView.filterContent.text = titleFromRuleType(type: filterRuleType.RawValue(selectedTypes[1]))
-//                        }
-//                        mediaListView?.changeFilterType(to: currentViewType)
-//                    }
-//
-//                    filter.modalPresentationStyle = .overFullScreen
-//                    filter.view.alpha = 0.0
-//                    presentControllerClosure?(filter) // Trigger the closure for presentation
-//                }
-//            }
-//        }
     
     // This method sets up the views for filtering and lists based on whether Backup Drive or Phone is selected
     private func setupScrollViewAndMediaListView() {
@@ -232,15 +167,15 @@ class LXBackupPhotolistView: UIView {
                 showFilterActionSheet(for: ssdMediaListView)
             }
             
-            ssdMediaListView?.filterView.selectActionClosure = { [weak self] in
-                guard let self = self else { return }
-                self.toggleSelectionMode()
-            }
+//            ssdMediaListView?.filterView.selectActionClosure = { [weak self] in
+//                guard let self = self else { return }
+//                self.toggleSelectionMode()
+//            }
             
             // TODO:Comic
             ssdMediaListView?.filterView.clearSelectionClosure = { [weak self] in
-                guard let self = self else { return }
-                self.clearSelectionInView(ssdMediaListView)
+//                guard let self = self else { return }
+//                self.clearSelectionInView(ssdMediaListView)
             }
             
         } else if mediaListView?.isHidden == false {
@@ -248,15 +183,15 @@ class LXBackupPhotolistView: UIView {
                 showFilterActionSheet(for: mediaListView)
             }
             
-            mediaListView?.filterView.selectActionClosure = { [weak self] in
-                guard let self = self else { return }
-                self.toggleSelectionMode()
-            }
+//            mediaListView?.filterView.selectActionClosure = { [weak self] in
+//                guard let self = self else { return }
+//                self.toggleSelectionMode()
+//            }
             
             // TODO:Comic
             mediaListView?.filterView.clearSelectionClosure = { [weak self] in
-                guard let self = self else { return }
-                self.clearSelectionInView(mediaListView)
+//                guard let self = self else { return }
+//                self.clearSelectionInView(mediaListView)
             }
         }
     }
@@ -311,12 +246,12 @@ class LXBackupPhotolistView: UIView {
         }
     }
 
-    // Clear selection and update the UI for the given media list view
-    private func clearSelectionInView(_ mediaListView: LXMediaListBaseView?) {
-        mediaListView?.clearSelectedItems() // Clear all selected items in the media list view
-        mediaListView?.filterView.selectedCount = 0 // Reset selected count
-        mediaListView?.toggleSelectionMode() // Exit selection mode
-    }
+//    // Clear selection and update the UI for the given media list view
+//    private func clearSelectionInView(_ mediaListView: LXMediaListBaseView?) {
+//        mediaListView?.clearSelectedItems() // Clear all selected items in the media list view
+//        mediaListView?.filterView.selectedCount = 0 // Reset selected count
+//        mediaListView?.toggleSelectionMode() // Exit selection mode
+//    }
     
     // Toggle selection mode in both views
     private func toggleSelectionMode() {
@@ -345,7 +280,6 @@ class LXBackupPhotolistView: UIView {
             print("[loadDiskData] Failed to access the resource.")
             return
         }
-        
         
         ssdMediaListView?.loadMedia()
     }

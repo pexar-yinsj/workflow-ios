@@ -240,10 +240,10 @@ class PhotosListViewController: LexarViewController {
                 }
             }
             
-            phoneView?.selectActionClosure = { [weak self] in
-                guard let self = self else { return }
-                self.toggleSelectionMode()
-            }
+//            phoneView?.selectActionClosure = { [weak self] in
+//                guard let self = self else { return }
+//                self.toggleSelectionMode()
+//            }
             
             // Setup Phone Media List View
             setupPhoneMediaListView()

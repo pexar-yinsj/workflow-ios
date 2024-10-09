@@ -36,7 +36,7 @@ class MediaHeaderView: UICollectionReusableView {
 }
 
 
-class LXMediaListBaseView: UIView {
+class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Shared properties
     var mediaItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
@@ -51,8 +51,10 @@ class LXMediaListBaseView: UIView {
     var albums: [Album] = []
    
     // Add a flag to track whether selection mode is enabled
-    var isSelectable: Bool = false {
-        didSet {
+    var isSelectable: Bool {
+        get { return filterView.isSelectable }
+        set {
+            filterView.isSelectable = newValue
             collectionView.reloadData()
         }
     }
@@ -82,6 +84,10 @@ class LXMediaListBaseView: UIView {
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
         collectionView.allowsMultipleSelection = true
         
+        // Add long press gesture recognizer to the collection view
+        let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        collectionView.addGestureRecognizer(longPressRecognizer)
+        
         return collectionView
     }()
     
@@ -94,6 +100,8 @@ class LXMediaListBaseView: UIView {
             // normal模式，强制使用按天筛选
             self.currentFilterType = .filter_view_day
         }
+        
+        filterView.delegate = self
         
         // First, setup the top view
         setupTopViewForListType() // This needs to be called first
@@ -180,16 +188,16 @@ class LXMediaListBaseView: UIView {
     }
     
     // Method to clear all selected items
-    func clearSelectedItems() {
-        for (sectionIndex, section) in mediaSections.enumerated() {
-            for (itemIndex, _) in section.items.enumerated() {
-                mediaSections[sectionIndex].items[itemIndex].isSelected = false // Reset selection for each item
-            }
-        }
-        
-        updateCollectionView()
-        filterView.selectedCount = 0 // Reset the selected count in the filter view
-    }
+//    func clearSelectedItems() {
+//        for (sectionIndex, section) in mediaSections.enumerated() {
+//            for (itemIndex, _) in section.items.enumerated() {
+//                mediaSections[sectionIndex].items[itemIndex].isSelected = false // Reset selection for each item
+//            }
+//        }
+//        
+//        updateCollectionView()
+//        filterView.selectedCount = 0 // Reset the selected count in the filter view
+//    }
     
     // Update the collection view
     func updateCollectionView() {
@@ -223,13 +231,44 @@ class LXMediaListBaseView: UIView {
         cell.updateSelectionMode(isSelectable: isSelectable)
     }
     
-    // Method to toggle selection mode
+    
+    // Long press handler
+    @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
+        guard gestureRecognizer.state == .began else { return }
+        
+        // Ignore long press if already in selection mode
+        if isSelectable {
+            return
+        }
+        
+        // Get the location of the long press and find the corresponding index path
+        let location = gestureRecognizer.location(in: collectionView)
+        if let indexPath = collectionView.indexPathForItem(at: location) {
+            // Enter selection mode and select the item at the long-pressed location
+            toggleSelectionMode()
+            collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
+            mediaSections[indexPath.section].items[indexPath.item].isSelected = true
+            updateSelectedCountInFilterView()
+        }
+    }
+    
+    // Toggle selection mode
+//    func toggleSelectionMode() {
+//        isSelectable.toggle() // This will sync the filterView's state as well
+//        filterView.toggleSelectableMode() // Trigger UI update in filterView
+//        collectionView.reloadData()
+//    }
     func toggleSelectionMode() {
         isSelectable.toggle()
         collectionView.reloadData()
     }
     
-    
+    // Update the selected count in the filter view
+    private func updateSelectedCountInFilterView() {
+        let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+        filterView.selectedCount = selectedCount
+    }
+
     // 修改当前的过滤类型并刷新视图
     func changeFilterType(to newFilterType: filterRuleType) {
         guard currentViewType == .grouped else { return }
@@ -253,6 +292,44 @@ class LXMediaListBaseView: UIView {
         mediaSections = []
         mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
         self.updateCollectionView()
+    }
+    
+//    // Delegate method implementation to respond to changes in the filter view's selection mode
+//    func didToggleSelectionMode(isSelectable: Bool) {
+//        self.isSelectable = isSelectable
+//        collectionView.reloadData() // Refresh the collection view
+//    }
+    
+//    func clearSelectedItems() {
+//        for section in mediaSections {
+//            for item in section.items {
+//                item.isSelected = false
+//            }
+//        }
+//        filterView.selectedCount = 0
+//        updateCollectionView()
+//    }
+    
+    func clearSelectedItems() {
+        for (sectionIndex, section) in mediaSections.enumerated() {
+            for (itemIndex, _) in section.items.enumerated() {
+                mediaSections[sectionIndex].items[itemIndex].isSelected = false // Reset selection for each item
+            }
+        }
+        
+        filterView.selectedCount = 0 // Reset the selected count in the filter view
+        updateCollectionView()
+    }
+    
+    
+    // MARK: - LXPhotoFilterViewDelegate methods
+    
+    func didToggleSelectionMode(isSelectable: Bool) {
+        self.isSelectable = isSelectable
+    }
+    
+    func clearAllSelectedItems() {
+        clearSelectedItems() // Clear selected items when switching out of selection mode
     }
 }
 
@@ -307,10 +384,5 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return changeSize()
     }
-    
-    // Helper function to update the selected count in filter view
-    private func updateSelectedCountInFilterView() {
-        let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
-        filterView.selectedCount = selectedCount
-    }
+
 }
