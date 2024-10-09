@@ -10,6 +10,11 @@ import Photos
 import AVKit
 import PhotosUI
 
+extension NSNotification.Name {
+    static let videoPlayPauseStateUpdated = NSNotification.Name("videoPlayPauseStateUpdated")
+    static let videoProgressUpdated = NSNotification.Name("videoProgressUpdated")
+}
+
 class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     static let identifier = "LXMediaPreviewCell"
@@ -19,6 +24,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     private let livePhotoView = PHLivePhotoView()
     private var playerLayer: AVPlayerLayer?
     private var player: AVPlayer?
+    private var timeObserverToken: Any?
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -62,16 +68,23 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
     }
     
-    // Reset zoom scale when cell is reused
     override func prepareForReuse() {
         super.prepareForReuse()
         scrollView.setZoomScale(1.0, animated: false)
-        playerLayer?.removeFromSuperlayer() // Remove any existing video player
-        playerLayer = nil
-        player?.pause()
-        player = nil
+        removePlayer()
         livePhotoView.isHidden = true
         imageView.isHidden = true
+    }
+    
+    private func removePlayer() {
+        if let timeObserverToken = timeObserverToken {
+            player?.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
+        }
+        playerLayer?.removeFromSuperlayer()
+        playerLayer = nil
+        pauseVideo()
+        player = nil
     }
     
     // Configure with PHAsset (for system photos or live photos)
@@ -121,28 +134,30 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     // Setup AVPlayer for videos
     private func setupVideoPlayer(with avAsset: AVAsset) {
+        // Remove any existing player or player layer to avoid overlapping
+        removePlayer()
+        
+        // Initialize AVPlayer with the provided AVAsset
         let playerItem = AVPlayerItem(asset: avAsset)
         player = AVPlayer(playerItem: playerItem)
+        
+        // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
-        playerLayer?.frame = bounds
-        playerLayer?.videoGravity = .resizeAspect
+        playerLayer?.frame = bounds  // Set the frame to the cell's bounds
+        playerLayer?.videoGravity = .resizeAspect  // Ensure proper video aspect ratio
+        
+        // Add playerLayer to the cell's layer hierarchy
         if let playerLayer = playerLayer {
             layer.addSublayer(playerLayer)
         }
-        player?.play()
+        
+        // Start observing the video progress
+        addPeriodicTimeObserver()
+        
+        // Optionally auto-play the video after setting it up
+        playVideo()
     }
-    
-    // Configure with SSD URL (for external SSD photos or videos)
-//    func configureWithSSDURL(_ url: URL) {
-//        if url.pathExtension.lowercased() == "mp4" { // Assuming video file
-//            setupVideoPlayer(url)
-//        } else { // Assuming image file
-//            imageView.isHidden = false
-//            imageView.image = UIImage(contentsOfFile: url.path)
-//        }
-//    }
-//    
-    
+ 
     // Configure with PHAsset (for system photos or live photos)
     func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
         let options = PHImageRequestOptions()
@@ -174,16 +189,29 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
     }
     
-    // Set up AVPlayer for SSD video
+    // Set up AVPlayer for videos from URL
     private func setupVideoPlayer(_ url: URL) {
-        let player = AVPlayer(url: url)
+        // Remove any existing player or player layer to avoid overlapping
+        removePlayer()
+        
+        // Initialize AVPlayer with the video URL
+        player = AVPlayer(url: url)
+        
+        // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
-        playerLayer?.frame = bounds
-        playerLayer?.videoGravity = .resizeAspect
-        if let layer = playerLayer {
-            self.layer.addSublayer(layer)
+        playerLayer?.frame = bounds  // Set the frame to the cell's bounds
+        playerLayer?.videoGravity = .resizeAspect  // Ensure proper video aspect ratio
+        
+        // Add playerLayer to the cell's layer hierarchy
+        if let playerLayer = playerLayer {
+            layer.addSublayer(playerLayer)
         }
-        player.play()
+        
+        // Start observing the video progress
+        addPeriodicTimeObserver()
+        
+        // Optionally auto-play the video after setting it up
+        playVideo()
     }
     
     func playLivePhotoWithMediaItem(from mediaItem: MediaItem) {
@@ -216,5 +244,73 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     func togglePlayControlView() {
         print(message: "cell-togglePlayControlView")
+    }
+    
+    //MARK: --
+    
+  
+    // Add periodic time observer to track video progress
+    private func addPeriodicTimeObserver() {
+        let interval = CMTime(seconds: 1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+        
+        if let timeObserverToken = timeObserverToken {
+            player?.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
+        }
+        
+        // Add a new periodic time observer
+        timeObserverToken = player?.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            guard let self = self, let currentItem = self.player?.currentItem else { return }
+            
+            // Get the current time and total duration of the video
+            let currentTime = CMTimeGetSeconds(time)
+            let totalDuration = CMTimeGetSeconds(currentItem.duration)
+            
+            if totalDuration > 0 {
+                let progress = Float(currentTime / totalDuration)
+                // Call updateTime with formatted time strings
+                let currentTimeString = self.formatTime(seconds: currentTime)
+                let totalTimeString = self.formatTime(seconds: totalDuration)
+                
+                // Send the formatted time to LXVideoPlayController
+                NotificationCenter.default.post(name: .videoProgressUpdated, object: self, userInfo: [
+                    "progress": progress,
+                    "currentTime": currentTimeString,
+                    "totalTime": totalTimeString
+                ])
+            }
+        }
+    }
+
+    // Helper method to format time in mm:ss
+    private func formatTime(seconds: Double) -> String {
+        let minutes = Int(seconds) / 60
+        let seconds = Int(seconds) % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+    
+    // MARK: - Control Video Playback
+    
+    func playVideo() {
+        guard let player = player else { return }
+        player.play()
+        notifyPlayPauseState(isPlaying: true)
+    }
+    
+    func pauseVideo() {
+        player?.pause()
+        notifyPlayPauseState(isPlaying: false)
+    }
+    
+    func seekVideo(to progress: Float) {
+        guard let duration = player?.currentItem?.duration else { return }
+        let totalDuration = CMTimeGetSeconds(duration)
+        let newTime = totalDuration * Double(progress)
+        player?.seek(to: CMTime(seconds: newTime, preferredTimescale: CMTimeScale(NSEC_PER_SEC)))
+    }
+    
+    // Notify the play/pause state
+    private func notifyPlayPauseState(isPlaying: Bool) {
+        NotificationCenter.default.post(name: .videoPlayPauseStateUpdated, object: self, userInfo: ["isPlaying": isPlaying])
     }
 }

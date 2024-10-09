@@ -129,6 +129,22 @@ class LXBackupPhotolistView: UIView {
 //                self.toggleSelectionMode()
 //            }
             
+            ssdMediaListView?.didSelectItemClosure = { [weak self] indexPath in
+                guard let self = self, let mediaSections = self.ssdMediaListView?.mediaSections else {
+                    print("Failed to retrieve media sections.")
+                    return
+                }
+                
+                let photoPreviewVC = LXPhotoPreviewViewController(
+                    mediaSourceType: .externalSSD,
+                    mediaSections: mediaSections,
+                    initialIndex: indexPath
+                )
+                
+                photoPreviewVC.modalPresentationStyle = .fullScreen
+                presentControllerClosure?(photoPreviewVC) // Trigger the closure for presentation
+            }
+            
             // TODO:Comic
             ssdMediaListView?.filterView.clearSelectionClosure = { [weak self] in
 //                guard let self = self else { return }
@@ -144,6 +160,23 @@ class LXBackupPhotolistView: UIView {
 //                guard let self = self else { return }
 //                self.toggleSelectionMode()
 //            }
+            
+            mediaListView?.didSelectItemClosure = { [weak self] indexPath in
+                guard let self = self, let mediaSections = self.mediaListView?.mediaSections else {
+                    print("Failed to retrieve media sections.")
+                    return
+                }
+                
+                let photoPreviewVC = LXPhotoPreviewViewController(
+                    mediaSourceType: .systemAlbum,
+                    mediaSections: mediaSections,
+                    initialIndex: indexPath
+                )
+                
+                photoPreviewVC.modalPresentationStyle = .fullScreen
+                presentControllerClosure?(photoPreviewVC)
+            }
+            
             
             // TODO:Comic
             mediaListView?.filterView.clearSelectionClosure = { [weak self] in

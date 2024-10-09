@@ -16,8 +16,8 @@ class LXVideoPlayController: UIView {
     var totalTimeLabel: UILabel!
     var isPlaying = false {
         didSet {
-            playPauseButton.setTitle(isPlaying ? "Pause" : "Play", for: .normal)
-            playPauseAction?(isPlaying)  // Trigger play/pause closure
+            updatePlayPauseButtonImage()
+//            playPauseAction?(isPlaying)  // Trigger play/pause closure
         }
     }
 
@@ -46,9 +46,8 @@ class LXVideoPlayController: UIView {
     }
 
     private func setupControls() {
-        playPauseButton = UIButton(type: .system)
-        playPauseButton.backgroundColor = .blue
-        playPauseButton.setTitle("Play", for: .normal)
+        playPauseButton = UIButton(type: .custom)
+        updatePlayPauseButtonImage()
         playPauseButton.addTarget(self, action: #selector(didTapPlayPause), for: .touchUpInside)
         addSubview(playPauseButton)
 
@@ -89,8 +88,15 @@ class LXVideoPlayController: UIView {
         ])
     }
 
+    // Update the play/pause button image based on the isPlaying state
+    private func updatePlayPauseButtonImage() {
+        let imageName = isPlaying ? "preview_video_pause" : "preview_video_play"
+        playPauseButton.setImage(UIImage(named: imageName), for: .normal)
+    }
+
     @objc private func didTapPlayPause() {
-        isPlaying.toggle()
+        isPlaying.toggle()  // Toggle the playing state
+        playPauseAction?(isPlaying)  // Notify any listeners about the state change
     }
 
     @objc private func didSlideProgress() {
@@ -104,8 +110,8 @@ class LXVideoPlayController: UIView {
         NSLayoutConstraint.activate([
             bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor),
             bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor),
-            bottomBar.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
-            bottomBar.heightAnchor.constraint(equalToConstant: 80)
+            bottomBar.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bottomBar.heightAnchor.constraint(equalToConstant: 98)
         ])
 
         bottomBar.updateButtonsState(canSave: true, canDelete: true, canBackup: true)
@@ -144,5 +150,20 @@ class LXVideoPlayController: UIView {
     // Function to update the state of the buttons on the bottom bar
     func updateBottomBarState(canSave: Bool, canDelete: Bool, canBackup: Bool) {
         bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
+    }
+    
+    func setPlayPauseState(isPlaying: Bool) {
+        // Only update if there's an actual change in state
+        if self.isPlaying != isPlaying {
+            self.isPlaying = isPlaying
+        }
+    }
+    
+    // Hide controls for non-video media
+    func setVideoControlsHidden(_ hidden: Bool) {
+        playPauseButton.isHidden = hidden
+        progressSlider.isHidden = hidden
+        currentTimeLabel.isHidden = hidden
+        totalTimeLabel.isHidden = hidden
     }
 }

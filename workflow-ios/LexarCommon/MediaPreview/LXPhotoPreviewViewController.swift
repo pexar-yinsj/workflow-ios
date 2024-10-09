@@ -15,19 +15,17 @@ enum MediaSourceType {
     case externalSSD
 }
 
-class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout,UIGestureRecognizerDelegate {
+class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIGestureRecognizerDelegate {
     
-    // Properties to hold the data source type, and the initial index to be displayed
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
-    
-    // Data sources
-//    var photoAssets: [PHAsset] = [] // System album assets
-//    var ssdMediaURLs: [URL] = []    // External SSD media URLs (image, video)
-    
     var mediaSections: [MediaSection] = []
     
     private var videoPlayController: LXVideoPlayController!
+    private var currentPlayingCell: LXMediaPreviewCell?
+    private var currentPlayingMediaItem: MediaItem?
+    
+    private var topMaskView: UIView!
     
     // CollectionView for browsing media
     private lazy var collectionView: UICollectionView = {
@@ -39,19 +37,17 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         collectionView.isPagingEnabled = true
         collectionView.delegate = self
         collectionView.dataSource = self
-        collectionView.register(LXMediaPreviewCell.self, forCellWithReuseIdentifier: "LXMediaPreviewCell")
+        collectionView.register(LXMediaPreviewCell.self, forCellWithReuseIdentifier: LXMediaPreviewCell.identifier)
         return collectionView
     }()
-        
-    // Custom initializer to pass data and set the initial index
-    init(mediaSourceType: MediaSourceType, mediaSections: [MediaSection] = [], ssdMediaURLs: [URL] = [], initialIndex: IndexPath) {
+    
+    init(mediaSourceType: MediaSourceType, mediaSections: [MediaSection] = [], initialIndex: IndexPath) {
         self.mediaSourceType = mediaSourceType
         self.mediaSections = mediaSections
-//        self.ssdMediaURLs = ssdMediaURLs
         self.initialIndex = initialIndex
         super.init(nibName: nil, bundle: nil)
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -59,10 +55,24 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // Register for video play/pause state updates
+        NotificationCenter.default.addObserver(self, selector: #selector(handlePlayPauseStateUpdate(_:)), name: .videoPlayPauseStateUpdated, object: nil)
+        
+        // Register for video progress updates
+        NotificationCenter.default.addObserver(self, selector: #selector(handleVideoProgressUpdate(_:)), name: .videoProgressUpdated, object: nil)
+        
+        // Create a topMaskView with a white background
+        topMaskView = UIView()
+        topMaskView.backgroundColor = .white
+        view.addSubview(topMaskView)
+        
+        view.backgroundColor = .black
         titleView.leftBarType = .l_back_title
-        titleView.title = "Backup Photos Backup"
         view.addSubview(titleView)
         
+        // Set the frame of topMaskView to align with titleView
+        topMaskView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: titleView.frame.maxY)
+
         setupUI()
         
         // Add tap gesture to hide/show topBar, bottomBar, and playPauseButton
@@ -70,18 +80,29 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         tapGesture.delegate = self
         view.addGestureRecognizer(tapGesture)
         
+        // Scroll to initial index
         let indexPath = initialIndex
         DispatchQueue.main.async {
             self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
+            self.updateTitleForIndexPath(indexPath)
         }
+    }
+    
+    deinit {
+        // Remove observers
+        NotificationCenter.default.removeObserver(self, name: .videoPlayPauseStateUpdated, object: nil)
+        NotificationCenter.default.removeObserver(self, name: .videoProgressUpdated, object: nil)
     }
     
     private func setupUI() {
         view.addSubview(collectionView)
-        view.sendSubviewToBack(collectionView)
-        collectionView.frame = view.bounds
+        collectionView.frame = CGRect(
+            x: 0,
+            y: titleView.frame.maxY,
+            width: view.bounds.width,
+            height: view.bounds.height - titleView.frame.maxY - 98
+        )
         setupVideoPlayController()
-        
         view.bringSubviewToFront(titleView)
     }
     
@@ -90,7 +111,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         view.addSubview(videoPlayController)
         videoPlayController.translatesAutoresizingMaskIntoConstraints = false
         
-        // Add constraints to make videoPlayController the same size as the view
         NSLayoutConstraint.activate([
             videoPlayController.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             videoPlayController.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -100,13 +120,16 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         
         videoPlayController.isHidden = true  // Initially hidden
         
-        // Set button actions
         videoPlayController.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
-                self?.playVideo()
+                self?.currentPlayingCell?.playVideo() // Notify the cell to play video
             } else {
-                self?.pauseVideo()
+                self?.currentPlayingCell?.pauseVideo() // Notify the cell to pause video
             }
+        }
+        
+        videoPlayController.progressSliderAction = { [weak self] progress in
+            self?.currentPlayingCell?.seekVideo(to: progress) // Notify the cell to seek video
         }
         
         videoPlayController.saveAction = { [weak self] in
@@ -122,16 +145,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         }
     }
     
-    private func playVideo() {
-        // Implement logic to play video
-        print("Play video")
-    }
-    
-    private func pauseVideo() {
-        // Implement logic to pause video
-        print("Pause video")
-    }
-    
     private func saveMedia() {
         print("Save media")
     }
@@ -143,18 +156,32 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     private func backupMedia() {
         print("Backup media")
     }
-
+    
     // Toggle UI elements visibility
     @objc private func toggleUIElements() {
         let isHidden = titleView.isHidden
         titleView.isHidden = !isHidden
+        topMaskView.isHidden = !isHidden
         videoPlayController.isHidden = !isHidden
     }
     
-    @objc private func didTapBackButton() {
-        dismiss(animated: true, completion: nil)
+    private func updateTitleForIndexPath(_ indexPath: IndexPath) {
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        currentPlayingMediaItem = mediaItem
+        
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .short
+        titleView.title = dateFormatter.string(from: mediaItem.creationDate)
+        
+        // Hide video controls if media is not a video
+        if mediaItem.mediaItemType != .MediaItem_video {
+            videoPlayController.setVideoControlsHidden(true)
+        } else {
+            videoPlayController.setVideoControlsHidden(false)
+        }
     }
-
+    
     // MARK: - UICollectionView DataSource
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
@@ -162,52 +189,61 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     }
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        if mediaSourceType == .systemAlbum {
-            // systemAlbum
-             return mediaSections[section].items.count
-        } else if mediaSourceType == .externalSSD{
-            //externalSSD
-            return mediaSections[section].items.count
-        }
-        
-        return 0
+        return mediaSections[section].items.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LXMediaPreviewCell.identifier, for: indexPath) as! LXMediaPreviewCell
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        
         if mediaSourceType == .systemAlbum {
-            // systemAlbum
-            let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-            cell.configureWithPHAsset(mediaItem.asset!,targetSize: collectionView.size)
-            
-            
-        } else if mediaSourceType == .externalSSD{
-//            let mediaURL = ssdMediaURLs[indexPath.item]
-            let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-            cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size) // Configure for SSD photos or videos
+            cell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
+        } else if mediaSourceType == .externalSSD {
+            cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
         }
+        
+        // Keep reference to the cell that is playing the video
+        currentPlayingCell = cell
         return cell
     }
-
-    // UICollectionViewDelegateFlowLayout for size configuration
+    
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return collectionView.bounds.size
     }
     
-    
-    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        guard let cell = collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell else { return }
-        
-        // Toggle the visibility of the playControlView in the tapped cell
-        cell.togglePlayControlView()
+    // Update title when scrolling
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        if let visibleIndexPath = visibleIndexPaths.first {
+            updateTitleForIndexPath(visibleIndexPath)
+        }
     }
-
-    // UIGestureRecognizerDelegate to ignore taps on titleView
+    
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        // Ignore taps on titleView or its subviews (like buttons)
         if touch.view?.isDescendant(of: titleView) == true {
             return false
         }
         return true
+    }
+    
+    @objc private func handleVideoProgressUpdate(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let progress = userInfo["progress"] as? Float,
+              let currentTime = userInfo["currentTime"] as? String,
+              let totalTime = userInfo["totalTime"] as? String else { return }
+        
+        // Update the progress slider in the videoPlayController
+        videoPlayController.progressSlider.value = progress
+        
+        // Call updateTime to update the time labels
+        videoPlayController.updateTime(currentTime: currentTime, totalTime: totalTime)
+    }
+    
+    @objc private func handlePlayPauseStateUpdate(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let isPlaying = userInfo["isPlaying"] as? Bool else { return }
+        
+        // Update the play/pause button state
+        videoPlayController.setPlayPauseState(isPlaying: isPlaying)
     }
 }
