@@ -93,6 +93,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true
         
+        LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
+            self?.imageView.isHidden = false
+            self?.imageView.image = image
+        }
+        
         if asset.mediaSubtypes.contains(.photoLive) {
             // Live photo handling
             let livePhotoOptions = PHLivePhotoRequestOptions()
@@ -104,18 +109,20 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 self?.livePhotoView.isHidden = false
                 self?.livePhotoView.livePhoto = livePhoto
                 self?.livePhotoView.startPlayback(with: .full)
+                self?.imageView.isHidden = true
             }
             
         } else if asset.mediaType == .image {
             // Normal photo handling
-            LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
-                self?.imageView.isHidden = false
-                self?.imageView.image = image
-            }
+//            LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
+//                self?.imageView.isHidden = false
+//                self?.imageView.image = image
+//            }
+            
+            imageView.isHidden = false
         } else if asset.mediaType == .video {
             // Video handling
             configureVideo(with: asset)
-        
         }
     }
     
@@ -156,6 +163,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Optionally auto-play the video after setting it up
         playVideo()
+        
+        imageView.isHidden = true // Hide static image after loading video
     }
  
     // Configure with PHAsset (for system photos or live photos)
@@ -163,6 +172,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true
+        
+        // 视频和live photo 优先加载静态图
+        if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video {
+            LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
+                guard let self = self else { return }
+                if let thumbnail = thumbnail {
+                    self.imageView.image = thumbnail
+                } else {
+                    print("Failed to load thumbnail")
+                }
+            }
+        }
+       
         
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:
@@ -212,6 +234,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Optionally auto-play the video after setting it up
         playVideo()
+        
+        self.imageView.isHidden = true
     }
     
     func playLivePhotoWithMediaItem(from mediaItem: MediaItem) {
@@ -238,6 +262,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             self.livePhotoView.isHidden = false
             self.livePhotoView.livePhoto = livePhoto
             self.livePhotoView.startPlayback(with: .full)
+            self.imageView.isHidden = true // Hide static image after loading live photo
         }
     }
     
@@ -247,8 +272,6 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     //MARK: --
-    
-  
     // Add periodic time observer to track video progress
     private func addPeriodicTimeObserver() {
         let interval = CMTime(seconds: 1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))

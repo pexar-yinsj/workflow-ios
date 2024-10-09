@@ -159,62 +159,140 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-
+    // Load thumbnail for media items (video or live photo)
     func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-            // Load image thumbnail using SDWebImage for photos
-            let options = SDWebImageOptions.scaleDownLargeImages.union(.highPriority)
-            let context = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
-            
-            SDWebImageManager.shared.loadImage(
-                with: imageUrl,
-                options: options,
-                context: context,
-                progress: nil
-            ) { image, _, _, _, _, _ in
-                completion(image)
-            }
+            // Load image thumbnail for photo or live photo
+            loadImageThumbnail(from: imageUrl, targetSize: targetSize, completion: completion)
             
         } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
-            // Generate a unique cache key for the video URL
-            let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
-            
-            // Check if the thumbnail is already cached
-            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-                completion(cachedImage)
-            } else {
-                // Generate the first frame of the video as a thumbnail
-                let asset = AVAsset(url: videoUrl)
-                let imageGenerator = AVAssetImageGenerator(asset: asset)
-                imageGenerator.appliesPreferredTrackTransform = true
-                imageGenerator.maximumSize = targetSize
-                
-                // Capture the first frame (0 seconds)
-                let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-                
-                DispatchQueue.global().async {
-                    do {
-                        let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-                        let thumbnail = UIImage(cgImage: cgImage)
-                        
-                        // Cache the generated thumbnail
-                        SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
-                        
-                        DispatchQueue.main.async {
-                            completion(thumbnail)
-                        }
-                    } catch {
-                        print("Failed to generate video thumbnail: \(error)")
-                        DispatchQueue.main.async {
-                            completion(nil)
-                        }
-                    }
-                }
-            }
+            // Load thumbnail for video
+            loadVideoThumbnail(from: videoUrl, targetSize: targetSize, completion: completion)
         } else {
-            completion(nil) // Unsupported media type
+            completion(nil)
         }
     }
+    
+    // Load image thumbnail
+    private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority]
+        let context: [SDWebImageContextOption: Any] = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
+        
+        SDWebImageManager.shared.loadImage(
+            with: imageUrl,
+            options: options,
+            context: context,
+            progress: nil
+        ) { image, _, _, _, _, _ in
+            completion(image)
+        }
+    }
+    
+    // Load video thumbnail
+    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
+        
+        // Check cache first
+        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+            completion(cachedImage)
+            return
+        }
+        
+        // Generate video thumbnail from first frame
+        let asset = AVAsset(url: videoUrl)
+        let imageGenerator = AVAssetImageGenerator(asset: asset)
+        imageGenerator.appliesPreferredTrackTransform = true
+        imageGenerator.maximumSize = targetSize
+        
+        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+        
+        DispatchQueue.global().async {
+            do {
+                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+                let thumbnail = UIImage(cgImage: cgImage)
+                
+                // Cache the thumbnail
+                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+                
+                DispatchQueue.main.async {
+                    completion(thumbnail)
+                }
+            } catch {
+                print("Failed to generate video thumbnail: \(error)")
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
+            }
+        }
+    }
+    
+    // Generate preview image for media loading
+    func generatePreviewImage(for mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+        loadThumbnail(from: mediaItem, targetSize: targetSize) { thumbnailImage in
+            if let image = thumbnailImage {
+                completion(image)
+            } else {
+                // If unable to generate a preview, return a default placeholder image
+                completion(UIImage(named: "placeholder_image"))
+            }
+        }
+    }
+
+//    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//        if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
+//            // Load image thumbnail using SDWebImage for photos
+//            let options = SDWebImageOptions.scaleDownLargeImages.union(.highPriority)
+//            let context = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
+//            
+//            SDWebImageManager.shared.loadImage(
+//                with: imageUrl,
+//                options: options,
+//                context: context,
+//                progress: nil
+//            ) { image, _, _, _, _, _ in
+//                completion(image)
+//            }
+//            
+//        } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
+//            // Generate a unique cache key for the video URL
+//            let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
+//            
+//            // Check if the thumbnail is already cached
+//            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+//                completion(cachedImage)
+//            } else {
+//                // Generate the first frame of the video as a thumbnail
+//                let asset = AVAsset(url: videoUrl)
+//                let imageGenerator = AVAssetImageGenerator(asset: asset)
+//                imageGenerator.appliesPreferredTrackTransform = true
+//                imageGenerator.maximumSize = targetSize
+//                
+//                // Capture the first frame (0 seconds)
+//                let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+//                
+//                DispatchQueue.global().async {
+//                    do {
+//                        let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+//                        let thumbnail = UIImage(cgImage: cgImage)
+//                        
+//                        // Cache the generated thumbnail
+//                        SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+//                        
+//                        DispatchQueue.main.async {
+//                            completion(thumbnail)
+//                        }
+//                    } catch {
+//                        print("Failed to generate video thumbnail: \(error)")
+//                        DispatchQueue.main.async {
+//                            completion(nil)
+//                        }
+//                    }
+//                }
+//            }
+//        } else {
+//            completion(nil) // Unsupported media type
+//        }
+//    }
     
     
     // Load high-quality image for detailed viewing

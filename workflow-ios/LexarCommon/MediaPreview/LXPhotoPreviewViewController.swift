@@ -68,6 +68,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         
         view.backgroundColor = .black
         titleView.leftBarType = .l_back_title
+        titleView.backgroundColor = .white
         view.addSubview(titleView)
         
         // Set the frame of topMaskView to align with titleView
@@ -118,7 +119,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             videoPlayController.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        videoPlayController.isHidden = true  // Initially hidden
+        videoPlayController.isHidden = false  // Initially hidden
         
         videoPlayController.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
