@@ -17,10 +17,7 @@ class LXBackupPhotolistView: UIView {
     var ssdMediaListView: LXSSDMediaListView?
     
     // Custom Tab Bar
-    private let tabBar = UIView()
-    private let backupDriveButton = UIButton()
-    private let phoneButton = UIButton()
-    private let underlineView = UIView()
+    private let customTabBar = LXBackupTabBar()
     
     var albums: [Album] = []
     
@@ -66,43 +63,21 @@ class LXBackupPhotolistView: UIView {
     }
     
     private func setupTabBar() {
-        addSubview(tabBar)
+        addSubview(customTabBar)
         
-        // Tab Bar UI Setup
-        backupDriveButton.setTitle("Backup Drive", for: .normal)
-        backupDriveButton.setTitleColor(.gray, for: .normal)
-        backupDriveButton.addTarget(self, action: #selector(switchToBackupDrive), for: .touchUpInside)
+        // Handle tab switch using the custom tab bar's closure
+        customTabBar.onTabSelected = { [weak self] isBackupDriveSelected in
+            guard let self = self else { return }
+            if isBackupDriveSelected {
+                self.switchToBackupDrive()
+            } else {
+                self.switchToPhone()
+            }
+        }
         
-        phoneButton.setTitle("Phone", for: .normal)
-        phoneButton.setTitleColor(.black, for: .normal)
-        phoneButton.addTarget(self, action: #selector(switchToPhone), for: .touchUpInside)
-        
-        underlineView.backgroundColor = .red
-        
-        tabBar.addSubview(backupDriveButton)
-        tabBar.addSubview(phoneButton)
-        tabBar.addSubview(underlineView)
-        
-        tabBar.snp.makeConstraints { make in
+        customTabBar.snp.makeConstraints { make in
             make.top.left.right.equalToSuperview()
             make.height.equalTo(40)
-        }
-        
-        backupDriveButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.centerY.equalToSuperview()
-        }
-        
-        phoneButton.snp.makeConstraints { make in
-            make.left.equalTo(backupDriveButton.snp.right).offset(32)
-            make.centerY.equalToSuperview()
-        }
-        
-        underlineView.snp.makeConstraints { make in
-            make.left.equalTo(backupDriveButton)
-            make.top.equalTo(backupDriveButton.snp.bottom).offset(2)
-            make.width.equalTo(backupDriveButton)
-            make.height.equalTo(2)
         }
     }
     
@@ -112,7 +87,7 @@ class LXBackupPhotolistView: UIView {
         if let ssdMediaListView = ssdMediaListView {
             addSubview(ssdMediaListView)
             ssdMediaListView.snp.makeConstraints { make in
-                make.top.equalTo(tabBar.snp.bottom).offset(8)
+                make.top.equalTo(customTabBar.snp.bottom).offset(8)
                 make.left.right.bottom.equalToSuperview()
             }
         }
@@ -122,43 +97,25 @@ class LXBackupPhotolistView: UIView {
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.snp.makeConstraints { make in
-                make.top.equalTo(tabBar.snp.bottom).offset(8)
+                make.top.equalTo(customTabBar.snp.bottom).offset(8)
                 make.left.right.bottom.equalToSuperview()
             }
         }
     }
     
     // Switch to Backup Drive
-    @objc private func switchToBackupDrive() {
+    private func switchToBackupDrive() {
         mediaListView?.isHidden = true
         ssdMediaListView?.isHidden = false
-        isDriveSelected = true
-        updateTabBar(for: backupDriveButton)
         setupScrollViewAndMediaListView() // Setup the top view and list
     }
     
     // Switch to Phone
-    @objc private func switchToPhone() {
+    private func switchToPhone() {
         mediaListView?.isHidden = false
         ssdMediaListView?.isHidden = true
-        isDriveSelected = false
-        updateTabBar(for: phoneButton)
         setupScrollViewAndMediaListView() // Setup the top view and list
     }
-    
-    // Update Tab Bar Underline
-    private func updateTabBar(for selectedButton: UIButton) {
-        UIView.animate(withDuration: 0.3) {
-            self.underlineView.snp.remakeConstraints { make in
-                make.left.equalTo(selectedButton)
-                make.top.equalTo(selectedButton.snp.bottom).offset(2)
-                make.width.equalTo(selectedButton)
-                make.height.equalTo(2)
-            }
-            self.layoutIfNeeded()
-        }
-    }
-    
     
     // This method sets up the views for filtering and lists based on whether Backup Drive or Phone is selected
     private func setupScrollViewAndMediaListView() {
