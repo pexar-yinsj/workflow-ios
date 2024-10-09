@@ -37,6 +37,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         
         loadMediaFromSSD()
+        
+        // TODO:Comic
+        self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
 
     // Configure the cell with external SSD media

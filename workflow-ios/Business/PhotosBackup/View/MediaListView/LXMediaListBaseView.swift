@@ -132,16 +132,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     private func setupTopViewForListType() {
         if self.listType == .drive {
             // drive
-//            topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 140)
-//            storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 24, height: 102)
-//            filterView.frame = CGRect(x: 24, y: storageView.y + storageView.height + 8, width: topView.bounds.width - 48, height: 24)
-            
             topView.addSubview(storageView)
             topView.addSubview(filterView)
         } else {
             // phone
-//            topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 40)
-//            filterView.frame = CGRect(x: 24, y: 16, width: topView.bounds.width - 48, height: 24)
             topView.addSubview(filterView)
         }
         addSubview(topView)
@@ -186,18 +180,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func loadMedia() {
         fatalError("Subclasses should override this method to load media.")
     }
-    
-    // Method to clear all selected items
-//    func clearSelectedItems() {
-//        for (sectionIndex, section) in mediaSections.enumerated() {
-//            for (itemIndex, _) in section.items.enumerated() {
-//                mediaSections[sectionIndex].items[itemIndex].isSelected = false // Reset selection for each item
-//            }
-//        }
-//        
-//        updateCollectionView()
-//        filterView.selectedCount = 0 // Reset the selected count in the filter view
-//    }
     
     // Update the collection view
     func updateCollectionView() {
@@ -253,11 +235,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     }
     
     // Toggle selection mode
-//    func toggleSelectionMode() {
-//        isSelectable.toggle() // This will sync the filterView's state as well
-//        filterView.toggleSelectableMode() // Trigger UI update in filterView
-//        collectionView.reloadData()
-//    }
     func toggleSelectionMode() {
         isSelectable.toggle()
         collectionView.reloadData()
@@ -293,23 +270,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
         self.updateCollectionView()
     }
-    
-//    // Delegate method implementation to respond to changes in the filter view's selection mode
-//    func didToggleSelectionMode(isSelectable: Bool) {
-//        self.isSelectable = isSelectable
-//        collectionView.reloadData() // Refresh the collection view
-//    }
-    
-//    func clearSelectedItems() {
-//        for section in mediaSections {
-//            for item in section.items {
-//                item.isSelected = false
-//            }
-//        }
-//        filterView.selectedCount = 0
-//        updateCollectionView()
-//    }
-    
+
     func clearSelectedItems() {
         for (sectionIndex, section) in mediaSections.enumerated() {
             for (itemIndex, _) in section.items.enumerated() {
@@ -321,9 +282,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         updateCollectionView()
     }
     
-    
     // MARK: - LXPhotoFilterViewDelegate methods
-    
     func didToggleSelectionMode(isSelectable: Bool) {
         self.isSelectable = isSelectable
     }

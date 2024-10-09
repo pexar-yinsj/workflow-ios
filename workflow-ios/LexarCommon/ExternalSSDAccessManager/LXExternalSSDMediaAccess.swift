@@ -14,111 +14,15 @@ class LXExternalSSDMediaAccess {
     
     static let shared = LXExternalSSDMediaAccess()
     
+    // Cache for file counts based on URL (as String)
+    private var fileCountCache: [String: Int] = [:]
+    
     // This is where you would store the media items loaded from SSD
     var mediaItems: [MediaItem] = []
     
     // Store all file names from SSD for comparison with already backed-up data
     var allFileNames: Set<String> = []
-    
-//    func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
-//        var loadedMediaItems: [MediaItem] = []
-//        var processedFileNames = Set<String>()  // Set to track processed base file names
-//        
-//        // Ensure the URL is a directory
-//        var isDir: ObjCBool = false
-//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-//            print("[loadMediaFromDisk] The path specified is not a directory.\(url)")
-//            completion([])
-//            return
-//        }
-//        
-//        // Dispatch the file loading to a background queue
-//        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
-//        
-//        loadingQueue.async { [weak self] in
-//            guard let self = self else { return }
-//            
-//            do {
-//                // Create an enumerator to go through all files in the directory and its subdirectories
-//                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
-//                    print("Error enumerating files at \(url): \(error)")
-//                    return true
-//                })
-//                
-//                var batch: [MediaItem] = []
-//                
-//                while let fileURL = fileEnumerator?.nextObject() as? URL {
-//                    var isDir: ObjCBool = false
-//                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
-//                    
-//                    // Skip directories, we only want files
-//                    if isDir.boolValue { continue }
-//                    
-//                    let mediaType = self.determineMediaType(fileURL)
-//                    
-//                    // Get base file name
-//                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
-//                    
-//                    // De-duplication logic for Live Photos using the Set
-//                    if processedFileNames.contains(baseFileName) {
-//                        // Skip duplicate Live Photo items (based on base file name)
-//                        print("[loadedMediaItems] Skip duplicate-- \(baseFileName)")
-//                        continue
-//                    } else {
-////                        print("[loadedMediaItems] Processing-- \(baseFileName)")
-//                        processedFileNames.insert(baseFileName)  // Mark as processed
-//                    }
-//                    
-//                    if mediaType != .MediaItem_unknow {
-//                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
-//                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
-//                        
-//                        // Handle Live Photo pairing
-//                        if mediaType == .MediaItem_livephoto {
-//                            if let pairedURL = self.findPairedFile(for: fileURL) {
-//                                mediaItem.videoUrl = pairedURL
-//                            }
-//                        }
-//                        
-//                        // Handle video duration for video items
-//                        if mediaType == .MediaItem_video {
-//                            let asset = AVAsset(url: fileURL)
-//                            // TODO:Comic API同步变异步
-////                            let duration = CMTimeGetSeconds(asset.duration)
-////                            mediaItem.videoDuration = duration
-//                            mediaItem.videoUrl = fileURL
-//                        }
-//                        
-//                        // Add mediaItem to batch
-//                        batch.append(mediaItem)
-//                        
-//                        // If batch size is reached, call the completion handler with current batch
-//                        if batch.count >= 100 {
-//                            DispatchQueue.main.async {
-//                                completion(batch)
-//                            }
-//                            loadedMediaItems.append(contentsOf: batch)
-//                            batch.removeAll()
-//                        }
-//                    }
-//                }
-//                
-//                // Handle the remaining batch
-//                if !batch.isEmpty {
-//                    DispatchQueue.main.async {
-//                        completion(batch)
-//                    }
-//                    loadedMediaItems.append(contentsOf: batch)
-//                }
-//            } catch {
-//                print("Error reading directory contents: \(error)")
-//                DispatchQueue.main.async {
-//                    completion([])
-//                }
-//            }
-//        }
-//    }
-    
+        
     func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
         var loadedMediaItems: [MediaItem] = []
         var processedFileNames = Set<String>()  // Set to track processed base file names
@@ -396,5 +300,98 @@ class LXExternalSSDMediaAccess {
             print("Failed to resolve bookmark data: \(error.localizedDescription)")
         }
         return ssdURL
+    }
+    
+    
+    // MARK: - LexarDiskInfo
+    
+    // Fetch total file count from the SSD (in a background task to prevent blocking the UI), with caching.
+    func getFileCount(from url: URL, completion: @escaping (Int) -> Void) {
+        let urlString = url.absoluteString
+        
+        // Check if the file count is already cached
+        if let cachedCount = fileCountCache[urlString] {
+            print("Returning cached file count for \(urlString)")
+            completion(cachedCount)
+            return
+        }
+        
+        // If not cached, calculate the file count
+        DispatchQueue.global(qos: .background).async {
+            let fileCount = self.enumerateFiles(at: url)
+            
+            // Cache the result for future use
+            self.fileCountCache[urlString] = fileCount
+            
+            DispatchQueue.main.async {
+                completion(fileCount)
+            }
+        }
+    }
+    
+    // Generalized method for file enumeration that can be reused for various purposes.
+    private func enumerateFiles(at url: URL) -> Int {
+        var fileCount = 0
+        
+        // Create an enumerator to go through all files in the directory and its subdirectories
+        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+            print("Error enumerating files at \(url): \(error)")
+            return true // Continue enumeration in case of error
+        })
+        
+        // Loop through the file enumerator
+        while let fileURL = fileEnumerator?.nextObject() as? URL {
+            var isDir: ObjCBool = false
+            FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
+            
+            // Count only files (ignore directories)
+            if !isDir.boolValue {
+                fileCount += 1
+            }
+        }
+        
+        return fileCount
+    }
+    
+    // Invalidate the cache for a specific URL
+    func invalidateCache(for url: URL) {
+        let urlString = url.absoluteString
+        fileCountCache[urlString] = nil
+    }
+    
+    // Invalidate all cached file counts
+    func invalidateAllCache() {
+        fileCountCache.removeAll()
+    }
+        
+    // Fetch disk info including total, used, and available sizes.
+    func getSSDDiskInfo(from url: URL) -> LexarDiskInfo? {
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeNameKey, .volumeTypeNameKey, .volumeIdentifierKey,.localizedNameKey])
+            
+            guard let totalSize = resourceValues.volumeTotalCapacity,
+                  let availableSize = resourceValues.volumeAvailableCapacity else {
+                print("Failed to retrieve SSD disk info")
+                return nil
+            }
+            
+            let diskInfo = LexarDiskInfo(
+                diskId: resourceValues.volumeIdentifier as! NSObject,
+                diskName: resourceValues.volumeName ?? "Unknown",
+                name: resourceValues.localizedName ?? "Unknown",
+                path: url,
+                format: resourceValues.volumeTypeName ?? "Unknown",
+                total: Int64(totalSize),
+                available: Int64(availableSize),
+                isSourceUrl: false
+            )
+            
+            print("Disk info: Total: \(totalSize), Available: \(availableSize)")
+            return diskInfo
+            
+        } catch {
+            print("Error retrieving SSD disk info: \(error.localizedDescription)")
+            return nil
+        }
     }
 }
