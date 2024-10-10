@@ -7,21 +7,24 @@
 
 import UIKit
 import Photos
+import ProgressHUD
 
 class LXPhoneMediaListView: LXMediaListBaseView {
 
-    init(frame: CGRect, viewType: MediaViewType) {
+    init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         // Pass listType to the parent class
-        super.init(frame: frame, viewType: viewType, listType: .phone)
+        super.init(frame: frame, viewType: viewType, listType: .phone, ssdUrl: ssdUrl)
         
-        if self.currentViewType == .normal {
-            // In normal mode, always use the daily filter view
-            self.currentFilterType = .filter_view_day
-        }
-        
-        //TODO:Comic
-        // Request authorization and load photos
-        //        requestAuthorizationAndLoadPhotos()
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
+    }
+    
+    @objc private func refreshDataFromSSDMedia() {
+        // Refresh the phone media list view when SSD media is updated
+        self.loadPhoneMedias()
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: .LXSSDMediaUpdated, object: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -77,6 +80,95 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         super.configureCell(cell, with: mediaItem, at: indexPath)
         
         let targetSize = changeSize() // Calculate the appropriate size
-        cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: desUrl)
+        cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl)
+    }
+    
+    // MARK:-- 选择模式数据源筛选
+    // 获取选中的 PHAsset 列表
+    private func getSelectedAssets() -> [PHAsset] {
+        var selectedAssets: [PHAsset] = []
+        
+        // 遍历所有的 mediaSections
+        for section in mediaSections {
+            for mediaItem in section.items where mediaItem.isSelected {
+                if let asset = mediaItem.asset {
+                    selectedAssets.append(asset)
+                }
+            }
+        }
+        
+        return selectedAssets
+    }
+    
+    // MARK:-- Actions for the bottom bar : Override 父类方法
+    override func handleDeleteAction() {
+            let assetsToDelete = self.getSelectedAssets()
+            guard !assetsToDelete.isEmpty else {
+                print("No items selected to delete")
+                return
+            }
+            
+            // Request authorization to delete assets
+            LXPhotosAccess.requestPhotoLibraryAccess { granted in
+                if granted {
+                    LXPhotosAccess.shared.deletePhotos(assets: assetsToDelete) { success, error in
+                        self.isProcessing = false // Reset the processing flag after completion
+                        if success {
+                            print("Successfully deleted selected items.")
+                            self.clearSelectedItems()
+                            self.updateCollectionView()
+                            
+                            ProgressHUD.succeed("[TODO] Successfully deleted selected items")
+                            
+                            // TODO:Comic 移除悬浮条
+                            self.removeBottomBar()
+                            
+                        } else if let error = error {
+                            print("Error deleting photos: \(error.localizedDescription)")
+                            
+                            ProgressHUD.error("[TODO] Error deleting photos")
+                        }
+                    }
+                } else {
+                    self.isProcessing = false
+                    print("No permission to delete from the photo library.")
+                    
+                    ProgressHUD.error("[TODO] No permission to delete from the photo library")
+                }
+            }
+    }
+    
+    override func handleBackupAction() {
+            let selectedAssets = self.getSelectedAssets()
+            guard selectedAssets.count == 1 else {
+                print("Only one item can be backed up at a time.")
+                self.isProcessing = false
+                return
+            }
+            
+            let assetToBackup = selectedAssets.first!
+            let diskPath = self.ssdUrl
+            
+            // Perform the backup process
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([assetToBackup], forAlbum: PHAssetCollection(), diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+                // Update UI during backup progress
+            }, completion: { success, error in
+                self.isProcessing = false // Reset the processing flag after completion
+                if success {
+                    print("Backup completed successfully!")
+                    ProgressHUD.succeed("[TODO] Backup completed successfully!")
+                    self.clearSelectedItems()
+                    self.updateCollectionView()
+                    
+                    // Notify the SSD media list view to update its data source
+                    NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
+                    
+                    // TODO:Comic 移除悬浮条
+                    self.removeBottomBar()
+                } else {
+                    print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                    ProgressHUD.error("[TODO] Backup failed")
+                }
+            })
     }
 }

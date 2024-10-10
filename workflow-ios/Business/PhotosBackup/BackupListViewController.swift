@@ -52,7 +52,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
 
     private func setupMediaListView() {
         // Setup the media list view positioning below the status view
-        mediaListView = LXPhoneMediaListView(frame: CGRectMake(0, self.statusView!.y + self.statusView!.height, self.view.width, self.view.height - self.statusView!.y - self.statusView!.height), viewType: .normal)
+        mediaListView = LXPhoneMediaListView(frame: CGRectMake(0, self.statusView!.y + self.statusView!.height, self.view.width, self.view.height - self.statusView!.y - self.statusView!.height), viewType: .normal,ssdUrl: desUrl)
         
         if let mediaListView = mediaListView {
             // Add to the view controller's view

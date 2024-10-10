@@ -53,51 +53,7 @@ class LXPhonePhotoBackupManager {
     private var currentBackupStatus: BackupStatus = .idle
     
     private init() {}
-    
-//    // Create a backup folder in the SSD root directory
-//    func createBackupFolderInSSD(usbURL: URL) -> URL? {
-//        let rootBackupFolerName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
-//        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolerName)
-//        
-//        // Check if the folder exists
-//        if !fileManager.fileExists(atPath: backupFolderURL.path) {
-//            do {
-//                // Create the folder
-//                try fileManager.createDirectory(at: backupFolderURL, withIntermediateDirectories: true, attributes: nil)
-//                print("Backup folder created at \(backupFolderURL)")
-//            } catch {
-//                print("Failed to create backup folder: \(error.localizedDescription)")
-//                return nil
-//            }
-//        }
-//        
-//        return backupFolderURL
-//    }
-    
-    // Create or retrieve the backup folder in the SSD root directory
-    // TODO:Comic
-//    func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL{
-//        // Generate the backup folder name using LXPhonePhotoBackupManager
-//        let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
-//        
-//        // Append the generated backup folder name to the USB URL
-//        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
-//        
-//        // Check if the folder exists, if not create it
-//        if !fileManager.fileExists(atPath: backupFolderURL.path) {
-//            do {
-//                // Create the folder
-//                try fileManager.createDirectory(at: backupFolderURL, withIntermediateDirectories: true, attributes: nil)
-//                print("Backup folder created at \(backupFolderURL)")
-//            } catch {
-//                print("Failed to create backup folder: \(error.localizedDescription)")
-//                return URL(string: "-")!
-//            }
-//        }
-//        
-//        return backupFolderURL
-//    }
-    
+        
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // Generate the backup folder name using LXPhonePhotoBackupManager
         let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
@@ -179,20 +135,6 @@ class LXPhonePhotoBackupManager {
             return unknownFolderURL
         }
     }
-
-    // Backup all photos from the system album
-//    func backupAllPhotos(to ssdUrl: URL, completion: @escaping (Bool) -> Void) {
-//        let fetchOptions = PHFetchOptions()
-//        let allPhotos = PHAsset.fetchAssets(with: fetchOptions)
-//        self.backupAssets(allPhotos, to: ssdUrl, completion: completion)
-//    }
-    
-//    // Backup a single album
-//    func backupAlbum(_ album: PHAssetCollection, to ssdUrl: URL, completion: @escaping (Bool) -> Void) {
-//        let fetchOptions = PHFetchOptions()
-//        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-//        self.backupAssets(assets, to: ssdUrl, completion: completion)
-//    }
     
     // Backup Live Photos (including photo and video components)
     func backupLivePhoto(_ asset: PHAsset, to ssdUrl: URL, completion: @escaping (Bool) -> Void) {

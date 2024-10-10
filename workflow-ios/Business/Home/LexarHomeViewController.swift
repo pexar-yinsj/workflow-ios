@@ -12,6 +12,8 @@ extension Notification.Name {
     static let backupProgressUpdated = Notification.Name("backupProgressUpdated")
     static let backupCompleted = Notification.Name("backupCompleted")
     static let backupFailed = Notification.Name("backupFailed")
+    static let LXSSDMediaUpdated = Notification.Name("LXSSDMediaUpdated")
+    static let LXPhoneMediaUpdated = Notification.Name("LXPhoneMediaUpdated")
 }
 
 class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {

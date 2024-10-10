@@ -33,6 +33,7 @@ class LXBackupPhotolistView: UIView {
                 // Perform additional logic here when desUrl is set
                 print("New URL set: \(validUrl)")
                 ssdMediaListView?.ssdUrl = validUrl
+                mediaListView?.ssdUrl = validUrl
                 // TODO:Comic
 //                refreshDiskData() // Load new media data when the URL changes
             } else {
@@ -48,6 +49,7 @@ class LXBackupPhotolistView: UIView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        registerForMediaUpdates()
         setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
@@ -56,10 +58,15 @@ class LXBackupPhotolistView: UIView {
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
+        registerForMediaUpdates()
         setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
         switchToBackupDrive()
+    }
+    
+    deinit{
+        unregisterForMediaUpdates()
     }
     
     private func setupTabBar() {
@@ -93,7 +100,7 @@ class LXBackupPhotolistView: UIView {
         }
         
         // Phone Media List View
-        mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped)
+        mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!)
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.snp.makeConstraints { make in
@@ -289,5 +296,59 @@ class LXBackupPhotolistView: UIView {
         ssdMediaListView?.loadMedia()
         
         // TODO:Comic 如果拔除磁盘，也需要刷新清空页面
+    }
+    
+    // MARK: - Notification
+    // Register for notifications related to data updates
+    func registerForMediaUpdates() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum), object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .externalSSD), object: nil)
+    }
+    
+    // Unregister from notifications
+    func unregisterForMediaUpdates() {
+        NotificationCenter.default.removeObserver(self, name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum), object: nil)
+        NotificationCenter.default.removeObserver(self, name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .externalSSD), object: nil)
+    }
+    
+    // Handle data updates from notifications without reloading media
+    @objc private func handleBackupListUpdate(notification: Notification) {
+        guard let mediaSourceType = notification.userInfo?["mediaSourceType"] as? MediaSourceType,
+              let updatedMediaSections = notification.userInfo?["updatedMediaSections"] as? [MediaSection],
+              let deletedItem = notification.userInfo?["deletedItem"] as? MediaItem else {
+            print("Invalid data in notification.")
+            return
+        }
+
+        switch mediaSourceType {
+        case .systemAlbum:
+            print("System Album: Data updated.")
+            // Update media data source for system album
+            updateDataSourceForSystemAlbum(with: updatedMediaSections, deletedItem: deletedItem)
+            
+        case .externalSSD:
+            print("External SSD: Data updated.")
+            // Update media data source for SSD
+            updateDataSourceForSSD(with: updatedMediaSections, deletedItem: deletedItem)
+        }
+
+        // Reload the respective collection view to reflect changes
+        if ssdMediaListView?.isHidden == false {
+            ssdMediaListView?.collectionView.reloadData()
+        } else if mediaListView?.isHidden == false {
+            mediaListView?.collectionView.reloadData()
+        }
+    }
+    
+    private func updateDataSourceForSystemAlbum(with updatedMediaSections: [MediaSection], deletedItem: MediaItem) {
+        mediaListView?.mediaSections = updatedMediaSections
+        // Optionally, update any other UI components related to the deleted item
+        // TODO:Comic
+    }
+
+    private func updateDataSourceForSSD(with updatedMediaSections: [MediaSection], deletedItem: MediaItem) {
+        ssdMediaListView?.mediaSections = updatedMediaSections
+        // Optionally, update any other UI components related to the deleted item
+        // TODO:Comic
     }
 }

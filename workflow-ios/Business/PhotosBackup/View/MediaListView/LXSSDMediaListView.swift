@@ -5,27 +5,27 @@
 //  Created by Comic Zhang on 2024/9/29.
 //
 
+import ProgressHUD
+
 class LXSSDMediaListView: LXMediaListBaseView {
-    
-    var ssdUrl: URL
-    
+        
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
-        self.ssdUrl = ssdUrl
+        super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
         
-        // Pass listType to the parent class
-        super.init(frame: frame, viewType: viewType, listType: .drive)
-        
-        // Initialize as per the requirements
-        if self.currentViewType == .grouped {
-            self.currentFilterType = .filter_view_day
-        }
-        
-        // TODO:Comic
-        // loadMediaFromSSD()
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    @objc private func refreshDataFromPhoneMedia() {
+        // Refresh the SSD media list view when phone media is updated
+        self.loadMediaFromSSD()
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: .LXPhoneMediaUpdated, object: nil)
     }
 
     // Logic to load media from the external SSD
@@ -48,23 +48,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         super.configureCell(cell, with: mediaItem, at: indexPath)
         
         let targetSize = changeSize() // Calculate the size
-        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: desUrl)
+        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl)
     }
-
-    // Load media from the external SSD
-//    private func loadMediaFromSSD() {
-//        self.mediaItems.removeAll()
-//        
-//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdUrl) { [weak self] mediaItems in
-//            guard let self = self else { return }
-//            self.mediaItems = mediaItems
-//            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-//            print(message: "[loadMediaFromSSD]--mediaItems.count :\(mediaItems.count)")
-//            DispatchQueue.main.async {
-//                self.updateCollectionView()
-//            }
-//        }
-//    }
     
     // 分页拉取
     private func loadMediaFromSSD() {
@@ -79,5 +64,73 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.updateCollectionView()
             }
         }
+    }
+    
+    // MARK:-- 选择模式数据源筛选
+    // Method to get selected media items
+    func getSelectedItems() -> [MediaItem] {
+        return self.mediaItems.filter { $0.isSelected }
+    }
+    
+    // MARK:-- Actions for the bottom bar : Override 父类方法
+    override func handleSaveAction() {
+            let selectedItems = self.getSelectedItems()
+            
+            // Only allow a single file to be saved at a time
+            guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
+                self.isProcessing = false
+                print("Please select a single item to save.")
+                return
+            }
+            
+            // Call saveMediaItemToAlbum for the selected item
+            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                self.isProcessing = false
+                if success {
+                    print("Media saved to Lexar album successfully!")
+                    ProgressHUD.succeed("Media saved to Lexar album successfully")
+                    
+                    // Notify the phone media list view to update its data source
+                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                    
+                    // TODO:Comic 移除悬浮条
+                    self.removeBottomBar()
+                } else {
+                    print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                    ProgressHUD.error("[TODO] Error saving media")
+                }
+            }
+    }
+    
+    override func handleDeleteAction() {
+            let selectedItems = self.getSelectedItems()
+            
+            // If no items are selected, simply return
+            guard !selectedItems.isEmpty else {
+                print("No items selected for deletion.")
+                self.isProcessing = false
+                return
+            }
+            
+            // Call deleteMediaItems with selected items
+            LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
+                self.isProcessing = false
+                if success {
+                    print("Selected media items deleted successfully.")
+                    // Update the UI after deletion
+                    // TODO:Comic
+                    self.loadMediaFromSSD()
+                    
+                    ProgressHUD.succeed("[TODO] Selected media items deleted successfully")
+                    
+                    // TODO:Comic 移除悬浮条
+                    self.removeBottomBar()
+                } else {
+                    print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
+                    
+                    ProgressHUD.error("[TODO] Error deleting media items")
+                }
+            }
+            
     }
 }

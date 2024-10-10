@@ -69,7 +69,7 @@ class PhotosListViewController: LexarViewController {
     }
     
     private func setupPhoneMediaListView() {
-        mediaListView = LXPhoneMediaListView(frame: CGRect(x: 0, y: phoneView?.frame.maxY ?? 0, width: self.view.frame.width, height: self.view.frame.height - (phoneView?.frame.maxY ?? 0)), viewType: .grouped)
+        mediaListView = LXPhoneMediaListView(frame: CGRect(x: 0, y: phoneView?.frame.maxY ?? 0, width: self.view.frame.width, height: self.view.frame.height - (phoneView?.frame.maxY ?? 0)), viewType: .grouped,ssdUrl: desUrl)
         
         if let mediaListView = mediaListView {
             view.addSubview(mediaListView)

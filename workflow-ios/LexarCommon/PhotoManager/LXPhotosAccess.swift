@@ -42,6 +42,9 @@ class LXPhotosAccess {
     static let shared = LXPhotosAccess()
     private let imageManager = PHCachingImageManager()
     
+    // 定义相册名常量
+    static let lexarAlbumName = "Lexar"
+    
     // 请求照片库访问权限
     static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
         let status = PHPhotoLibrary.authorizationStatus()
@@ -293,76 +296,6 @@ class LXPhotosAccess {
         }
     }
     
-    
-//    // 存储用户选择备份的相册
-//    func photosBackupAlbums_save(_ albums: [Album]) {
-//        DispatchQueue.global(qos: .background).async {
-//            let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-//            do {
-//                let data = try JSONEncoder().encode(albums)
-//                DispatchQueue.main.async {
-//                    mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
-//                }
-//                print("Albums successfully saved.")
-//            } catch {
-//                print("Failed to encode albums: \(error)")
-//            }
-//        }
-//    }
-//    
-//    // 读取用户选择备份的相册
-//    func photosBackupAlbums_get(completion: @escaping ([Album]?) -> Void) {
-//        DispatchQueue.global(qos: .background).async {
-//            let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-//            guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
-//                DispatchQueue.main.async {
-//                    print("No album data found.")
-//                    completion(nil)
-//                }
-//                return
-//            }
-//            do {
-//                let albums = try JSONDecoder().decode([Album].self, from: data)
-//                DispatchQueue.main.async {
-//                    print("Albums successfully retrieved.")
-//                    completion(albums)
-//                }
-//            } catch {
-//                DispatchQueue.main.async {
-//                    print("Failed to decode albums: \(error)")
-//                    completion(nil)
-//                }
-//            }
-//        }
-//    }
-    
-//    /// 存储 用户选择备份的相册
-//    func photosBackupAlbums_save(_ albums: [Album]) {
-//        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-//        do {
-//            let data = try JSONEncoder().encode(albums)
-//            mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
-//        } catch {
-//            print("Failed to encode albums: \(error)")
-//        }
-//    }
-//    
-//    /// 读取 用户选择备份的相册
-//    func photosBackupAlbums_get() -> [Album]? {
-//        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-//        guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
-//            return nil
-//        }
-//        do {
-//            let albums = try JSONDecoder().decode([Album].self, from: data)
-//            return albums
-//        } catch {
-//            print("Failed to decode albums: \(error)")
-//            return nil
-//        }
-//    }
-    
-
     func fetchAndStoreAllAssets(completion: @escaping ([PHAsset]) -> Void) {
         var allAssets: [PHAsset] = []
         
@@ -421,5 +354,157 @@ class LXPhotosAccess {
             }
         }
         return nil
+    }
+    
+    
+    // MARK: -- 操作系统相册方法
+    // 删除系统相册中多个资源
+    func deletePhotos(assets: [PHAsset], completion: @escaping (Bool, Error?) -> Void) {
+        PHPhotoLibrary.shared().performChanges({
+            // 尝试删除多个照片
+            PHAssetChangeRequest.deleteAssets(assets as NSArray)
+        }) { success, error in
+            DispatchQueue.main.async {
+                if success {
+                    print("Photos deleted successfully.")
+                } else {
+                    print("Failed to delete photos: \(error?.localizedDescription ?? "Unknown error")")
+                }
+                completion(success, error)
+            }
+        }
+    }
+    
+    // 保存 MediaItem 到系统相册，根据类型调用不同的保存逻辑
+    func saveMediaItemToAlbum(mediaItem: MediaItem, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        guard let mediaType = mediaItem.mediaItemType else {
+            completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "Media type is unknown"]))
+            return
+        }
+        
+        switch mediaType {
+        case .MediaItem_image:
+            if let imgUrl = mediaItem.imgUrl {
+                saveImageToAlbum(imageUrl: imgUrl, albumName: albumName, completion: completion)
+            } else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Image URL is missing"]))
+            }
+        case .MediaItem_livephoto:
+            if let imgUrl = mediaItem.imgUrl, let videoUrl = mediaItem.videoUrl {
+                saveLivePhotoToAlbum(imageUrl: imgUrl, videoUrl: videoUrl, albumName: albumName, completion: completion)
+            } else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 3, userInfo: [NSLocalizedDescriptionKey: "Live photo resources are missing"]))
+            }
+        case .MediaItem_video:
+            if let videoUrl = mediaItem.videoUrl {
+                saveVideoToAlbum(videoUrl: videoUrl, albumName: albumName, completion: completion)
+            } else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 4, userInfo: [NSLocalizedDescriptionKey: "Video URL is missing"]))
+            }
+        default:
+            completion(false, NSError(domain: "LXPhotosAccess", code: 5, userInfo: [NSLocalizedDescriptionKey: "Unsupported media type"]))
+        }
+    }
+    
+    // 保存图片到系统相册
+    private func saveImageToAlbum(imageUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                PHPhotoLibrary.shared().performChanges({
+                    let options = PHAssetResourceCreationOptions()
+                    PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: imageUrl, options: options)
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+    // 保存视频到系统相册
+    private func saveVideoToAlbum(videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                PHPhotoLibrary.shared().performChanges({
+                    let options = PHAssetResourceCreationOptions()
+                    PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: videoUrl, options: options)
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+    // 保存 Live Photos 到系统相册
+    private func saveLivePhotoToAlbum(imageUrl: URL, videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                PHPhotoLibrary.shared().performChanges({
+                    let creationRequest = PHAssetCreationRequest.forAsset()
+                    let options = PHAssetResourceCreationOptions()
+                    creationRequest.addResource(with: .photo, fileURL: imageUrl, options: options)
+                    creationRequest.addResource(with: .pairedVideo, fileURL: videoUrl, options: options)
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+    // 创建相册，如果不存在则创建
+    private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection) -> Void) {
+        if let album = fetchAlbum(named: albumName) {
+            completion(album)
+        } else {
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumName)
+            }) { success, error in
+                if success, let newAlbum = self.fetchAlbum(named: albumName) {
+                    completion(newAlbum)
+                } else {
+                    print("Failed to create album: \(error?.localizedDescription ?? "Unknown error")")
+                }
+            }
+        }
+    }
+    
+    // 获取指定名称的相册
+    private func fetchAlbum(named: String) -> PHAssetCollection? {
+        let fetchOptions = PHFetchOptions()
+        fetchOptions.predicate = NSPredicate(format: "title = %@", named)
+        let fetchResult = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
+        return fetchResult.firstObject
+    }
+    
+    // 请求相册访问权限
+    private func requestAuthorizationIfNeeded(completion: @escaping (PHAuthorizationStatus) -> Void) {
+        let status = PHPhotoLibrary.authorizationStatus()
+        if status == .notDetermined {
+            PHPhotoLibrary.requestAuthorization { newStatus in
+                completion(newStatus)
+            }
+        } else {
+            completion(status)
+        }
     }
 }

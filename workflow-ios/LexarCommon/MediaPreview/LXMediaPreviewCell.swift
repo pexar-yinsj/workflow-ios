@@ -13,6 +13,15 @@ import PhotosUI
 extension NSNotification.Name {
     static let videoPlayPauseStateUpdated = NSNotification.Name("videoPlayPauseStateUpdated")
     static let videoProgressUpdated = NSNotification.Name("videoProgressUpdated")
+    
+    static func backupPhotolistViewDidUpdate(for mediaSourceType: MediaSourceType) -> NSNotification.Name {
+        switch mediaSourceType {
+        case .systemAlbum:
+            return NSNotification.Name("LXBackupPhotolistViewDidUpdateFromSystemAlbum")
+        case .externalSSD:
+            return NSNotification.Name("LXBackupPhotolistViewDidUpdateFromSSD")
+        }
+    }
 }
 
 class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {

@@ -47,8 +47,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Closure to handle item selection
     var didSelectItemClosure: ((IndexPath) -> Void)?
     
-    var desUrl: URL = URL(string: "-")!
+    // Store the SSD URL
+    var ssdUrl: URL
     var albums: [Album] = []
+    var isProcessing: Bool = false
    
     // Add a flag to track whether selection mode is enabled
     var isInSelectMode: Bool {
@@ -97,8 +99,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         return collectionView
     }()
     
-    // Updated initializer with `listType` parameter
-    init(frame: CGRect, viewType: MediaViewType, listType: PhotosListType) {
+    // Updated initializer with `ssdUrl` parameter
+    init(frame: CGRect, viewType: MediaViewType, listType: PhotosListType, ssdUrl: URL) {
+        self.ssdUrl = ssdUrl
         self.listType = listType
         super.init(frame: frame)
         self.currentViewType = viewType
@@ -295,6 +298,24 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         removeBottomBar()
     }
     
+    // Debounce mechanism to prevent multiple clicks
+    func debouncedAction(_ action: @escaping () -> Void) {
+        guard !isProcessing else {
+            // Ignore action if an operation is already in progress
+            return
+        }
+        
+        // Mark as processing
+        isProcessing = true
+        
+        // Perform the action
+        action()
+        
+        // Reset processing flag after a short delay (or after async completion)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.isProcessing = false
+        }
+    }
     
     // MARK: - bottom bar
     // Setup bottom bar and add it to the view
@@ -307,10 +328,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         bottomBar?.layer.cornerRadius = 8
         bottomBar?.layer.masksToBounds = true
         bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
+        // Assign the action handlers to the buttons
+        bottomBar?.saveAction = { [weak self] in
+            self?.debouncedAction {
+                self?.handleSaveAction()
+            }
+        }
         bottomBar?.deleteAction = { [weak self] in
-            print("Delete action triggered")
-            self?.clearSelectedItems()
-            self?.toggleSelectionMode()  // Exit selection mode after deletion
+            self?.debouncedAction {
+                self?.handleDeleteAction()
+            }
+        }
+        bottomBar?.backupAction = { [weak self] in
+            self?.debouncedAction {
+                self?.handleBackupAction()
+            }
         }
         
         guard let bottomBar = bottomBar else { return }
@@ -326,9 +358,23 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     }
     
     // Remove the bottom bar
-    private func removeBottomBar() {
+    func removeBottomBar() {
         bottomBar?.removeFromSuperview()
         bottomBar = nil
+    }
+    
+    // MARK:-
+    // These methods should be overridden by subclasses
+    func handleSaveAction() {
+        fatalError("Subclasses should implement `handleSaveAction`.")
+    }
+    
+    func handleDeleteAction() {
+        fatalError("Subclasses should implement `handleDeleteAction`.")
+    }
+    
+    func handleBackupAction() {
+        fatalError("Subclasses should implement `handleBackupAction`.")
     }
 }
 

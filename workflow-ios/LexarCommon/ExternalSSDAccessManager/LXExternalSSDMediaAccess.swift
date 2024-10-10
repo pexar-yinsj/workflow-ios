@@ -10,6 +10,16 @@ import AVFoundation
 import Photos
 import SDWebImage
 
+class FileAccessQueueManager {
+    static let shared = FileAccessQueueManager()
+    
+    // 定义一个共享的串行队列
+    let fileAccessQueue = DispatchQueue(label: "com.lxmedia.fileAccessQueue")
+    
+    private init() {}  // 私有化初始化，确保只会有一个实例
+}
+
+
 class LXExternalSSDMediaAccess {
     
     static let shared = LXExternalSSDMediaAccess()
@@ -237,63 +247,6 @@ class LXExternalSSDMediaAccess {
             }
         }
     }
-
-//    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-//            // Load image thumbnail using SDWebImage for photos
-//            let options = SDWebImageOptions.scaleDownLargeImages.union(.highPriority)
-//            let context = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
-//            
-//            SDWebImageManager.shared.loadImage(
-//                with: imageUrl,
-//                options: options,
-//                context: context,
-//                progress: nil
-//            ) { image, _, _, _, _, _ in
-//                completion(image)
-//            }
-//            
-//        } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
-//            // Generate a unique cache key for the video URL
-//            let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
-//            
-//            // Check if the thumbnail is already cached
-//            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-//                completion(cachedImage)
-//            } else {
-//                // Generate the first frame of the video as a thumbnail
-//                let asset = AVAsset(url: videoUrl)
-//                let imageGenerator = AVAssetImageGenerator(asset: asset)
-//                imageGenerator.appliesPreferredTrackTransform = true
-//                imageGenerator.maximumSize = targetSize
-//                
-//                // Capture the first frame (0 seconds)
-//                let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-//                
-//                DispatchQueue.global().async {
-//                    do {
-//                        let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-//                        let thumbnail = UIImage(cgImage: cgImage)
-//                        
-//                        // Cache the generated thumbnail
-//                        SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
-//                        
-//                        DispatchQueue.main.async {
-//                            completion(thumbnail)
-//                        }
-//                    } catch {
-//                        print("Failed to generate video thumbnail: \(error)")
-//                        DispatchQueue.main.async {
-//                            completion(nil)
-//                        }
-//                    }
-//                }
-//            }
-//        } else {
-//            completion(nil) // Unsupported media type
-//        }
-//    }
-    
     
     // Load high-quality image for detailed viewing
     func getHighQualityImage(from mediaURL: URL, completion: @escaping (UIImage?) -> Void) {
@@ -471,5 +424,53 @@ class LXExternalSSDMediaAccess {
             print("Error retrieving SSD disk info: \(error.localizedDescription)")
             return nil
         }
+    }
+    
+    // Method to delete media items from SSD
+    func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
+        FileAccessQueueManager.shared.fileAccessQueue.async {
+            var allDeletionsSuccessful = true
+            var lastError: Error?
+            
+            for media in medias {
+                do {
+                    // Delete based on media type
+                    if media.mediaItemType == .MediaItem_image {
+                        // Delete image
+                        if let imgUrl = media.imgUrl {
+                            try FileManager.default.removeItem(at: imgUrl)
+                            print("Deleted image at \(imgUrl.path)")
+                        }
+                    } else if media.mediaItemType == .MediaItem_video {
+                        // Delete video
+                        if let videoUrl = media.videoUrl {
+                            try FileManager.default.removeItem(at: videoUrl)
+                            print("Deleted video at \(videoUrl.path)")
+                        }
+                    } else if media.mediaItemType == .MediaItem_livephoto {
+                        // Delete both image and video for Live Photo
+                        if let imgUrl = media.imgUrl {
+                            try FileManager.default.removeItem(at: imgUrl)
+                            print("Deleted Live Photo image at \(imgUrl.path)")
+                        }
+                        if let videoUrl = media.videoUrl {
+                            try FileManager.default.removeItem(at: videoUrl)
+                            print("Deleted Live Photo video at \(videoUrl.path)")
+                        }
+                    } else {
+                        print("Unsupported media type for deletion.")
+                    }
+                } catch let error {
+                    allDeletionsSuccessful = false
+                    lastError = error
+                    print("Error deleting media item: \(error.localizedDescription)")
+                }
+            }
+            
+            DispatchQueue.main.async {
+                completion(allDeletionsSuccessful, lastError)
+            }
+        }
+        
     }
 }

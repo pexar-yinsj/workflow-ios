@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import ProgressHUD
 
 class LexarViewController: UIViewController {
     
@@ -98,6 +99,26 @@ class LexarViewController: UIViewController {
             return topController
         }
         return nil
+    }
+    
+    
+    // Function to debounce an action for buttons or operations
+    func debouncedAction(isProcessingFlag: @escaping () -> Bool, setProcessingFlag: @escaping (Bool) -> Void, action: @escaping () -> Void) {
+        guard !isProcessingFlag() else {
+            // Ignore action if already in progress for that specific button
+            return
+        }
+        
+        // Mark as processing
+        setProcessingFlag(true)
+        
+        // Perform the action
+        action()
+        
+        // Reset processing flag after a short delay (or after async completion)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            setProcessingFlag(false)
+        }
     }
 }
 

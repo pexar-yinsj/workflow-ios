@@ -8,6 +8,7 @@
 import UIKit
 import Photos
 import AVKit
+import ProgressHUD
 
 // Enum for source type
 enum MediaSourceType {
@@ -26,6 +27,11 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     private var currentPlayingMediaItem: MediaItem?
     
     private var topMaskView: UIView!
+    
+    // Separate flags for each button
+    private var isSaveProcessing: Bool = false
+    private var isDeleteProcessing: Bool = false
+    private var isBackupProcessing: Bool = false
     
     // CollectionView for browsing media
     private lazy var collectionView: UICollectionView = {
@@ -133,30 +139,169 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             self?.currentPlayingCell?.seekVideo(to: progress) // Notify the cell to seek video
         }
         
+        // Set up the actions with individual debounce logic
         videoPlayController.saveAction = { [weak self] in
-            self?.saveMedia()
+            self?.debouncedAction(
+                isProcessingFlag: { self?.isSaveProcessing ?? false },
+                setProcessingFlag: { self?.isSaveProcessing = $0 },
+                action: { self?.saveMedia() }
+            )
         }
         
         videoPlayController.deleteAction = { [weak self] in
-            self?.deleteMedia()
+            self?.debouncedAction(
+                isProcessingFlag: { self?.isDeleteProcessing ?? false },
+                setProcessingFlag: { self?.isDeleteProcessing = $0 },
+                action: { self?.deleteMedia() }
+            )
         }
         
         videoPlayController.backupAction = { [weak self] in
-            self?.backupMedia()
+            self?.debouncedAction(
+                isProcessingFlag: { self?.isBackupProcessing ?? false },
+                setProcessingFlag: { self?.isBackupProcessing = $0 },
+                action: { self?.backupMedia() }
+            )
         }
     }
     
+    // Method to save media
     private func saveMedia() {
-        print("Save media")
+        guard let mediaItem = currentPlayingMediaItem else {
+            print("No media item available to save.")
+            isSaveProcessing = false
+            return
+        }
+        
+        if mediaSourceType == .externalSSD {
+            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                self.isSaveProcessing = false // Reset after async action completes
+                if success {
+                    print("Media saved successfully to the system album.")
+                    ProgressHUD.succeed("[TODO]Media saved successfully")
+                } else {
+                    print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
+                    ProgressHUD.error("[TODO] Failed to save media")
+                }
+            }
+        } else {
+            // No save operation for systemAlbum
+            isSaveProcessing = false
+        }
     }
     
+    // Method to delete media
     private func deleteMedia() {
-        print("Delete media")
+        guard let mediaItem = currentPlayingMediaItem else {
+            print("No media item available to delete.")
+            isDeleteProcessing = false
+            return
+        }
+        
+        if mediaSourceType == .systemAlbum {
+            if let asset = mediaItem.asset {
+                LXPhotosAccess.shared.deletePhotos(assets: [asset]) { success, error in
+                    self.isDeleteProcessing = false // Reset after async action completes
+                    if success {
+                        print("Media deleted successfully.")
+                        self.handleMediaDeletion()
+                        ProgressHUD.succeed("[TODO] Media deleted successfully")
+                    } else {
+                        print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
+                        ProgressHUD.error("[TODO] Failed to delete media")
+                    }
+                }
+            }
+        } else {
+            LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
+                self.isDeleteProcessing = false // Reset after async action completes
+                if success {
+                    print("Media deleted successfully from SSD.")
+                    self.handleMediaDeletion()
+                    ProgressHUD.succeed("[TODO] Media deleted successfully from SSD")
+                } else {
+                    print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
+                    ProgressHUD.error("[TODO] Failed to delete media from SSD")
+                }
+            }
+        }
     }
     
+    // Method to handle media backup
     private func backupMedia() {
-        print("Backup media")
+        guard let mediaItem = currentPlayingMediaItem else {
+            print("No media item available to backup.")
+            isBackupProcessing = false
+            return
+        }
+        
+        if mediaSourceType == .systemAlbum {
+            let dummyAlbum = PHAssetCollection() // Dummy album
+            if let asset = mediaItem.asset {
+                let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([asset], forAlbum: dummyAlbum, diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _ in
+                    print("[Backup] Progress: \(progress * 100)% for asset: \(assetId)")
+                }) { success, error in
+                    self.isBackupProcessing = false // Reset after async action completes
+                    if success {
+                        print("Backup completed successfully.")
+                        ProgressHUD.succeed("[TODO] Backup completed successfully")
+                    } else {
+                        print("Failed to backup media: \(error?.localizedDescription ?? "Unknown error")")
+                        ProgressHUD.error("[TODO] Failed to backup media")
+                    }
+                }
+            }
+        } else {
+            isBackupProcessing = false
+            print("Backup operation is not applicable for external SSD media.")
+        }
     }
+    
+    private func handleMediaDeletion() {
+        guard let currentItemIndex = collectionView.indexPathsForVisibleItems.first else { return }
+
+        // Remove the current item from the data source
+        var section = mediaSections[currentItemIndex.section]
+        let deletedItem = section.items.remove(at: currentItemIndex.item)
+        
+        if section.items.isEmpty {
+            // Remove the entire section if it's empty
+            mediaSections.remove(at: currentItemIndex.section)
+        } else {
+            mediaSections[currentItemIndex.section] = section
+        }
+
+        if mediaSections.isEmpty {
+            // If no more items are left, close the view controller
+            self.dismiss(animated: true, completion: nil)
+        } else {
+            // Otherwise, update the collection view and scroll to the next item if possible
+            collectionView.performBatchUpdates({
+                collectionView.deleteItems(at: [currentItemIndex])
+            }) { _ in
+                // Scroll to the next item if it exists
+                let nextItemIndex = currentItemIndex.item < section.items.count ? currentItemIndex.item : currentItemIndex.item - 1
+                let nextIndexPath = IndexPath(item: nextItemIndex, section: currentItemIndex.section)
+
+                if self.mediaSections.indices.contains(nextIndexPath.section),
+                   self.mediaSections[nextIndexPath.section].items.indices.contains(nextIndexPath.item) {
+                    self.collectionView.scrollToItem(at: nextIndexPath, at: .centeredHorizontally, animated: true)
+                    self.updateTitleForIndexPath(nextIndexPath)
+                }
+            }
+        }
+
+        // Notify LXBackupPhotolistView with the updated media sections
+        let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: mediaSourceType)
+
+        NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
+            "mediaSourceType": mediaSourceType,
+            "updatedMediaSections": mediaSections,
+            "deletedItem": deletedItem
+        ])
+    }
+    
     
     // Toggle UI elements visibility
     @objc private func toggleUIElements() {

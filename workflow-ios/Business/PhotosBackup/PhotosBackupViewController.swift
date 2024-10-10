@@ -23,7 +23,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     var desUrl: URL!
     var albums: [Album] = []
     
-//    var disconnectView: PhotosBackupNotConnectView?
+    private var isFirstAppearance = true // Track whether this is the first appearance of the view controller
     
     private let connectView = UIView()
     
@@ -44,7 +44,6 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         return vc
     }()
     
-
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -68,6 +67,10 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
         
+        // Register notifications for foreground and screenshot detection
+        NotificationCenter.default.addObserver(self, selector: #selector(scanExternalSSD), name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
+        
         
         if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
         {
@@ -78,9 +81,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     
     deinit {
         // Remove observers to avoid memory leaks
-        NotificationCenter.default.removeObserver(self, name: .backupProgressUpdated, object: nil)
-        NotificationCenter.default.removeObserver(self, name: .backupCompleted, object: nil)
-        NotificationCenter.default.removeObserver(self, name: .backupFailed, object: nil)
+        NotificationCenter.default.removeObserver(self)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -91,15 +92,15 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // 已经初始化过
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() &&  LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
-        {
-            // 有连接，则扫描
-            scanExternalSSD()
+        // Call scanExternalSSD only on the first appearance
+        if isFirstAppearance {
+            isFirstAppearance = false
+            if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+                scanExternalSSD()
+            }
         }
     }
 
-    
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back
@@ -238,7 +239,12 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
 
     // TODO:Comic 没有外接磁盘的时候，不要扫描
     /// Scan the external SSD and handle backup
-    func scanExternalSSD() {
+    @objc func scanExternalSSD() {
+        // Only scan if there is no external disk issue
+        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() || !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+            return
+        }
+        
         LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
@@ -387,6 +393,13 @@ extension PhotosBackupViewController {
           print(message: "[PhotosBackupViewController] handleBackupFailure")
           statusView.configure(with: .failed(error: error))
       }
+    
+    @objc private func handleScreenshotNotification() {
+        print("[handleScreenshotNotification] -- User took a screenshot.")
+        
+        // TODO:Comic reload photos from photo system albums
+        // Optional: Trigger any special behavior on screenshot (e.g., start a backup, log an event, etc.)
+    }
 }
 
 
