@@ -56,8 +56,14 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         set {
             filterView.isSelectable = newValue
             collectionView.reloadData()
+            if !newValue {
+                removeBottomBar()  // Remove the bottom bar if selection mode is disabled
+            }
         }
     }
+    
+    // Bottom bar for actions (hidden initially)
+    private var bottomBar: LXPhotoPreviewBottomBar?
     
     // TODO:Comic
     public var listType: PhotosListType = .drive
@@ -231,6 +237,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
             mediaSections[indexPath.section].items[indexPath.item].isSelected = true
             updateSelectedCountInFilterView()
+            
+            // Show the bottom bar when entering selection mode
+            showBottomBar()
         }
     }
     
@@ -238,12 +247,23 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func toggleSelectionMode() {
         isSelectable.toggle()
         collectionView.reloadData()
+        if !isSelectable {
+            removeBottomBar()  // Remove the bottom bar when exiting selection mode
+        }
     }
     
     // Update the selected count in the filter view
     private func updateSelectedCountInFilterView() {
         let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
         filterView.selectedCount = selectedCount
+        
+        if isSelectable {
+            if selectedCount > 0 {
+                showBottomBar()  // Show bottom bar if there are selected items
+            } else {
+                removeBottomBar()  // Remove bottom bar if no items are selected
+            }
+        }
     }
 
     // 修改当前的过滤类型并刷新视图
@@ -289,7 +309,44 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
+        removeBottomBar()
     }
+    
+    
+    // MARK: - bottom bar
+    // Setup bottom bar and add it to the view
+       private func showBottomBar() {
+           // If bottom bar already exists, don't create a new one
+           guard bottomBar == nil else { return }
+
+           // Initialize the bottom bar with the current listType
+           bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
+           bottomBar?.layer.cornerRadius = 8
+           bottomBar?.layer.masksToBounds = true
+           bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
+           bottomBar?.deleteAction = { [weak self] in
+               print("Delete action triggered")
+               self?.clearSelectedItems()
+               self?.toggleSelectionMode()  // Exit selection mode after deletion
+           }
+
+           guard let bottomBar = bottomBar else { return }
+           addSubview(bottomBar)
+
+           bottomBar.translatesAutoresizingMaskIntoConstraints = false
+           NSLayoutConstraint.activate([
+            bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
+            bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
+            bottomBar.heightAnchor.constraint(equalToConstant: 98),
+            bottomBar.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -34)
+           ])
+       }
+
+       // Remove the bottom bar
+       private func removeBottomBar() {
+           bottomBar?.removeFromSuperview()
+           bottomBar = nil
+       }
 }
 
 extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSource ,UICollectionViewDelegateFlowLayout{

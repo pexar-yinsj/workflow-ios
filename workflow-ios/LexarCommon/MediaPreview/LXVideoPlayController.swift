@@ -32,17 +32,20 @@ class LXVideoPlayController: UIView {
     var saveAction: (() -> Void)?
     var deleteAction: (() -> Void)?
     var backupAction: (() -> Void)?
+    
+    // MediaSourceType (externalSSD or systemAlbum)
+    private let mediaSourceType: MediaSourceType
 
-    override init(frame: CGRect) {
+    // Initialize the controller with a media source type
+    init(frame: CGRect, mediaSourceType: MediaSourceType) {
+        self.mediaSourceType = mediaSourceType
         super.init(frame: frame)
-        setupBottomBar()
-        setupControls()
+        setupBottomBar()  // Setup the bottom bar based on media source type
+        setupControls()   // Setup the video play controls
     }
-
+    
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setupBottomBar()
-        setupControls()
+        fatalError("init(coder:) has not been implemented")
     }
 
     private func setupControls() {
@@ -56,8 +59,8 @@ class LXVideoPlayController: UIView {
         NSLayoutConstraint.activate([
             playPauseButton.centerXAnchor.constraint(equalTo: centerXAnchor),
             playPauseButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            playPauseButton.widthAnchor.constraint(equalToConstant: 100),
-            playPauseButton.heightAnchor.constraint(equalToConstant: 100)
+            playPauseButton.widthAnchor.constraint(equalToConstant: 56),
+            playPauseButton.heightAnchor.constraint(equalToConstant: 56)
         ])
 
         progressSlider = UISlider()
@@ -105,6 +108,7 @@ class LXVideoPlayController: UIView {
 
     // Setup bottom bar
     private func setupBottomBar() {
+        bottomBar.mediaSourceType = self.mediaSourceType
         addSubview(bottomBar)
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

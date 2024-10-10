@@ -108,7 +108,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     }
     
     private func setupVideoPlayController() {
-        videoPlayController = LXVideoPlayController(frame: CGRect.zero)
+        videoPlayController = LXVideoPlayController(frame: CGRect.zero,mediaSourceType: mediaSourceType)
         view.addSubview(videoPlayController)
         videoPlayController.translatesAutoresizingMaskIntoConstraints = false
         
