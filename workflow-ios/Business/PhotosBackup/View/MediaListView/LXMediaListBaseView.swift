@@ -51,7 +51,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     var albums: [Album] = []
    
     // Add a flag to track whether selection mode is enabled
-    var isSelectable: Bool {
+    var isInSelectMode: Bool {
         get { return filterView.isSelectable }
         set {
             filterView.isSelectable = newValue
@@ -216,7 +216,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Update `configureCell` to handle selection mode
     func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         // Pass the selection mode state to the cell
-        cell.updateSelectionMode(isSelectable: isSelectable)
+        cell.updateSelectionMode(isSelectable: isInSelectMode)
     }
     
     
@@ -225,7 +225,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         // Ignore long press if already in selection mode
-        if isSelectable {
+        if isInSelectMode {
             return
         }
         
@@ -245,9 +245,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Toggle selection mode
     func toggleSelectionMode() {
-        isSelectable.toggle()
+        isInSelectMode.toggle()
         collectionView.reloadData()
-        if !isSelectable {
+        if !isInSelectMode {
             removeBottomBar()  // Remove the bottom bar when exiting selection mode
         }
     }
@@ -257,7 +257,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
         filterView.selectedCount = selectedCount
         
-        if isSelectable {
+        if isInSelectMode {
             if selectedCount > 0 {
                 showBottomBar()  // Show bottom bar if there are selected items
             } else {
@@ -274,23 +274,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         self.updateCollectionView()
     }
     
-    // 切换视图类型
-    private func filterTypeChanged(viewType: Int32) {
-        switch viewType {
-        case 10:
-            currentFilterType = .filter_view_day
-        case 11:
-            currentFilterType = .filter_view_month
-        case 12:
-            currentFilterType = .filter_view_year
-        default:
-            break
-        }
-        mediaSections = []
-        mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: currentFilterType)
-        self.updateCollectionView()
-    }
-
     func clearSelectedItems() {
         for (sectionIndex, section) in mediaSections.enumerated() {
             for (itemIndex, _) in section.items.enumerated() {
@@ -304,7 +287,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // MARK: - LXPhotoFilterViewDelegate methods
     func didToggleSelectionMode(isSelectable: Bool) {
-        self.isSelectable = isSelectable
+        self.isInSelectMode = isSelectable
     }
     
     func clearAllSelectedItems() {
@@ -315,38 +298,38 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // MARK: - bottom bar
     // Setup bottom bar and add it to the view
-       private func showBottomBar() {
-           // If bottom bar already exists, don't create a new one
-           guard bottomBar == nil else { return }
-
-           // Initialize the bottom bar with the current listType
-           bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
-           bottomBar?.layer.cornerRadius = 8
-           bottomBar?.layer.masksToBounds = true
-           bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
-           bottomBar?.deleteAction = { [weak self] in
-               print("Delete action triggered")
-               self?.clearSelectedItems()
-               self?.toggleSelectionMode()  // Exit selection mode after deletion
-           }
-
-           guard let bottomBar = bottomBar else { return }
-           addSubview(bottomBar)
-
-           bottomBar.translatesAutoresizingMaskIntoConstraints = false
-           NSLayoutConstraint.activate([
+    private func showBottomBar() {
+        // If bottom bar already exists, don't create a new one
+        guard bottomBar == nil else { return }
+        
+        // Initialize the bottom bar with the current listType
+        bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
+        bottomBar?.layer.cornerRadius = 8
+        bottomBar?.layer.masksToBounds = true
+        bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
+        bottomBar?.deleteAction = { [weak self] in
+            print("Delete action triggered")
+            self?.clearSelectedItems()
+            self?.toggleSelectionMode()  // Exit selection mode after deletion
+        }
+        
+        guard let bottomBar = bottomBar else { return }
+        addSubview(bottomBar)
+        
+        bottomBar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
             bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
             bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
             bottomBar.heightAnchor.constraint(equalToConstant: 98),
             bottomBar.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -34)
-           ])
-       }
-
-       // Remove the bottom bar
-       private func removeBottomBar() {
-           bottomBar?.removeFromSuperview()
-           bottomBar = nil
-       }
+        ])
+    }
+    
+    // Remove the bottom bar
+    private func removeBottomBar() {
+        bottomBar?.removeFromSuperview()
+        bottomBar = nil
+    }
 }
 
 extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSource ,UICollectionViewDelegateFlowLayout{
@@ -361,7 +344,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXPhotoCollectionViewCell", for: indexPath) as! LXPhotoCollectionViewCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-        if isSelectable{
+        if isInSelectMode{
             cell.updateSelection(isSelected: mediaItem.isSelected)
         }
         configureCell(cell, with: mediaItem, at: indexPath)
@@ -378,17 +361,11 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if isSelectable {
+        if isInSelectMode {
             // If in selection mode, toggle the selected state of the item
-            // TODO:Comic
-//            mediaItem.isSelected.toggle()
-            // Directly update the data source
             mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
             let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
-//            cell.updateSelection(isSelected: mediaItem.isSelected)
             cell.updateSelection(isSelected: mediaSections[indexPath.section].items[indexPath.item].isSelected)
-//            collectionView.reloadItems(at: [indexPath]) // Reload the specific cell to update the selection state
-            
             // Update the selected count in the filter view
             updateSelectedCountInFilterView()
         } else {
@@ -397,6 +374,19 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         }
     }
     
+    // Handle deselection of an item
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        if isInSelectMode {
+            // Update the deselected state of the media item
+            mediaSections[indexPath.section].items[indexPath.item].isSelected = false
+            let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
+            cell.updateSelection(isSelected: false)
+            
+            // Update the selected count in the filter view
+            updateSelectedCountInFilterView()
+        }
+    }
+        
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return changeSize()
     }
