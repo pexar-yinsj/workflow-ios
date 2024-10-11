@@ -100,7 +100,7 @@ class LXBackupPhotolistView: UIView {
         }
         
         // Phone Media List View
-        mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!)
+        mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!, pageSource: .backupMainPhotoListView)
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.snp.makeConstraints { make in

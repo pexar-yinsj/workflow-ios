@@ -49,7 +49,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Store the SSD URL
     var ssdUrl: URL
-    var albums: [Album] = []
+    var selectedAlbums: [Album] = []
     var isProcessing: Bool = false
    
     // Add a flag to track whether selection mode is enabled
@@ -183,6 +183,12 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         } else {
             layout.headerReferenceSize = CGSize.zero
         }
+    }
+    
+    // MARK:-- 选择模式数据源筛选
+    // Method to get selected media items
+    func getSelectedItems() -> [MediaItem] {
+        return self.mediaItems.filter { $0.isSelected }
     }
     
     // Placeholder for subclasses to override

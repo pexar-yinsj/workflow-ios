@@ -236,20 +236,18 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         }
         
         if mediaSourceType == .systemAlbum {
-            let dummyAlbum = PHAssetCollection() // Dummy album
-            if let asset = mediaItem.asset {
-                let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
-                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([asset], forAlbum: dummyAlbum, diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _ in
-                    print("[Backup] Progress: \(progress * 100)% for asset: \(assetId)")
-                }) { success, error in
-                    self.isBackupProcessing = false // Reset after async action completes
-                    if success {
-                        print("Backup completed successfully.")
-                        ProgressHUD.succeed("[TODO] Backup completed successfully")
-                    } else {
-                        print("Failed to backup media: \(error?.localizedDescription ?? "Unknown error")")
-                        ProgressHUD.error("[TODO] Failed to backup media")
-                    }
+//            let dummyAlbum = PHAssetCollection() // Dummy album
+            let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItem], diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _ in
+                print("[Backup] Progress: \(progress * 100)% for asset: \(assetId)")
+            }) { success, error in
+                self.isBackupProcessing = false // Reset after async action completes
+                if success {
+                    print("Backup completed successfully.")
+                    ProgressHUD.succeed("[TODO] Backup completed successfully")
+                } else {
+                    print("Failed to backup media: \(error?.localizedDescription ?? "Unknown error")")
+                    ProgressHUD.error("[TODO] Failed to backup media")
                 }
             }
         } else {

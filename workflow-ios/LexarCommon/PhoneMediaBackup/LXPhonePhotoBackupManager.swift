@@ -48,7 +48,7 @@ class LXPhonePhotoBackupManager {
     
     private var backedUpIdentifiers = Set<String>()
     
-    private var unbackedAssets: [PHAsset] = []
+    private var unbackedAssets: [MediaItem] = []
     
     private var currentBackupStatus: BackupStatus = .idle
     
@@ -186,32 +186,7 @@ class LXPhonePhotoBackupManager {
             }
         }
     }
-    
-    // MARK: - Helper Functions
-//    private func backupAssets(_ assets: PHFetchResult<PHAsset>, to ssdUrl: URL, completion: @escaping (Bool) -> Void) {
-//        var completed = 0
-//        for i in 0..<assets.count {
-//            let asset = assets.object(at: i)
-//            if asset.mediaType == .image {
-//                self.backupImage(asset, to: ssdUrl) { success in
-//                    completed += 1
-//                    if completed == assets.count {
-//                        completion(true)
-//                    }
-//                }
-//            } else if asset.mediaType == .video {
-//                self.backupVideo(asset, to: ssdUrl) { success in
-//                    completed += 1
-//                    if completed == assets.count {
-//                        completion(true)
-//                    }
-//                }
-//            } else if asset.mediaType == .unknown {
-//                print("Unknown asset type")
-//            }
-//        }
-//    }
-    
+        
     // generateSubFolderURL for Backup of media to SSD
     private func generateSubFolderURL(_ asset: PHAsset, _ ssdUrl: URL) -> URL {
         // Try to generate the subfolder based on the asset's creation date
@@ -228,83 +203,6 @@ class LXPhonePhotoBackupManager {
         return subSSDUrl ?? ssdUrl
     }
     
-    private func backupImage(_ asset: PHAsset, to ssdUrl: URL, completion: @escaping (Bool) -> Void) {
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .highQualityFormat
-        options.isSynchronous = true
-        
-        let subSSDUrl =  generateSubFolderURL(asset, ssdUrl)
-        let creationDate = asset.creationDate
-        
-        imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
-            guard let imageData = data else {
-                completion(false)
-                return
-            }
-      
-            // Use localIdentifier as the file name, replacing invalid characters with an underscore
-            let safeFileName = self.safeFileName(asset: asset)
-            let fileExtension = self.getImageExtension(asset: asset)
-            let saveUrl = subSSDUrl.appendingPathComponent("\(safeFileName).\(fileExtension)")
-            
-            // Check if the file already exists
-            if self.fileManager.fileExists(atPath: saveUrl.path) {
-                print("File already exists at: \(saveUrl)")
-                completion(false)
-                return
-            }
-            
-            do {
-                try imageData.write(to: saveUrl)
-                
-                // Now, manually set the creation date on the file
-                if let creationDate = creationDate {
-                    var attributes = try self.fileManager.attributesOfItem(atPath: saveUrl.path)
-                    attributes[FileAttributeKey.creationDate] = creationDate
-                    try self.fileManager.setAttributes(attributes, ofItemAtPath: saveUrl.path)
-                    print("Creation date set to: \(creationDate)")
-                }
-                completion(true)
-            } catch {
-                completion(false)
-            }
-        }
-    }
-
-    // Backup a video to SSD
-    private func backupVideo(_ asset: PHAsset, to ssdUrl: URL, completion: @escaping (Bool) -> Void) {
-        let options = PHVideoRequestOptions()
-        options.deliveryMode = .automatic
-        
-        let subSSDUrl =  generateSubFolderURL(asset, ssdUrl)
-        
-        imageManager.requestAVAsset(forVideo: asset, options: options) { (avAsset, _, _) in
-            guard let urlAsset = avAsset as? AVURLAsset else {
-                completion(false)
-                return
-            }
-       
-            // Use localIdentifier as the file name, replacing invalid characters with an underscore
-            let safeFileName = self.safeFileName(asset: asset)
-            let fileExtension = self.getVideoExtension(asset: asset)
-            let saveUrl = subSSDUrl.appendingPathComponent("\(safeFileName).\(fileExtension)")
-            
-            // Check if the file already exists
-            if self.fileManager.fileExists(atPath: saveUrl.path) {
-                print("File already exists at: \(saveUrl)")
-                completion(false)
-                return
-            }
-            
-            do {
-                try self.fileManager.copyItem(at: urlAsset.url, to: saveUrl)
-                completion(true)
-            } catch {
-                completion(false)
-            }
-        }
-    }
-    
     // Helper to get image file extension
     private func getImageExtension(asset: PHAsset) -> String {
         return PhotoFormat.jpeg.rawValue // Defaulting to jpeg, you can customize as needed
@@ -319,417 +217,7 @@ class LXPhonePhotoBackupManager {
     private func safeFileName(asset: PHAsset) -> String {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
- 
-//    // Backup individual album to SSD
-//    func backupAlbumToSSD(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-//        let fetchOptions = PHFetchOptions()
-//        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-//        let backupFolderURL = createBackupFolderInSSD(usbURL: usbURL)
-//        
-//        guard let folderURL = backupFolderURL else {
-//            completion(false, NSError(domain: "BackupError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Could not create backup folder"]))
-//            return
-//        }
-//        
-//        let totalAssets = assets.count
-//        var completedAssets = 0
-//        
-//        for i in 0..<assets.count {
-//            let asset = assets.object(at: i)
-//            let identifier = asset.localIdentifier
-//            let progress = Double(completedAssets) / Double(totalAssets)
-//            
-//            // Check if the asset is already backed up using thread-safe access
-//            if backedUpIdentifiers.contains(identifier) {
-//                print("Skipping duplicate asset with identifier: \(identifier)")
-//                return
-//            }
-//            self.backedUpIdentifiers.insert(identifier)
-//            switch asset.mediaType {
-//            case .image:
-//                if asset.mediaSubtypes.contains(.photoLive) {
-//                    
-//                    // Backup Live Photo
-//                    backupLivePhoto(asset, to: folderURL) { success in
-//                        if !success {
-//                            // Mark as backed up using thread-safe access
-//                            self.backedUpIdentifiers.remove(identifier)
-//                            // TODO:Comic
-//                            // 打印错误日志
-//                        }
-//                        completedAssets += 1
-//                        progressHandler(asset.localIdentifier, Double(i), progress)
-//                        
-//                        if completedAssets == totalAssets {
-//                            completion(true, nil)
-//                        }
-//                    }
-//                } else {
-//                    // Backup normal image
-//                    backupImage(asset, to: folderURL) { success in
-//                        if !success {
-//                            self.backedUpIdentifiers.remove(identifier)
-//                            // TODO:Comic
-//                            // 打印错误日志
-//                        }
-//                        completedAssets += 1
-//                        progressHandler(asset.localIdentifier, Double(i), progress)
-//                        
-//                        if completedAssets == totalAssets {
-//                            completion(true, nil)
-//                        }
-//                    }
-//                }
-//            case .video:
-//                // Backup video
-//                backupVideo(asset, to: folderURL) { success in
-//                    if !success {
-//                        self.backedUpIdentifiers.remove(identifier)
-//                        // TODO:Comic
-//                        // 打印错误日志
-//                    }
-//                    completedAssets += 1
-//                    progressHandler(asset.localIdentifier, Double(i), progress)
-//                    
-//                    if completedAssets == totalAssets {
-//                        completion(true, nil)
-//                    }
-//                }
-//            default:
-//                print("Unknown asset type")
-//            }
-//        }
-//    }
-    
-    func backupAlbumToSSD(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-        let fetchOptions = PHFetchOptions()
-        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-        let backupFolderURL = createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-
-        let folderURL = backupFolderURL
-        let progressManager = BackupProgressManager(totalAssets: assets.count)
-
-        var completedAssets = 0
-        let totalAssets = assets.count
-
-        for i in 0..<assets.count {
-            let asset = assets.object(at: i)
-            let identifier = asset.localIdentifier
-            let progress = Double(completedAssets) / Double(totalAssets)
-
-            if backedUpIdentifiers.contains(identifier) {
-                print("Skipping duplicate asset with identifier: \(identifier)")
-                continue
-            }
-
-            self.backedUpIdentifiers.insert(identifier)
-
-            let startTime = Date() // Start tracking time for this asset
-            let fileSize: Int64
-
-            switch asset.mediaType {
-            case .image:
-                fileSize = estimateImageSize(asset)
-                if asset.mediaSubtypes.contains(.photoLive) {
-                    // Backup Live Photo
-                    backupLivePhoto(asset, to: folderURL) { success in
-                        if success {
-                            let endTime = Date() // End tracking time
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            completedAssets += 1
-
-                            if completedAssets == totalAssets {
-                                completion(true, nil)
-                            }
-                        } else {
-                            self.backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                } else {
-                    // Backup normal image
-                    backupImage(asset, to: folderURL) { success in
-                        if success {
-                            let endTime = Date() // End tracking time
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            completedAssets += 1
-
-                            if completedAssets == totalAssets {
-                                completion(true, nil)
-                            }
-                        } else {
-                            self.backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                }
-
-            case .video:
-                fileSize = estimateVideoSize(asset)
-                backupVideo(asset, to: folderURL) { success in
-                    if success {
-                        let endTime = Date()
-                        let copyTime = endTime.timeIntervalSince(startTime)
-
-                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                        completedAssets += 1
-
-                        if completedAssets == totalAssets {
-                            completion(true, nil)
-                        }
-                    } else {
-                        self.backedUpIdentifiers.remove(identifier)
-                    }
-                }
-
-            default:
-                print("Unknown asset type")
-            }
-        }
-    }
-    
-    // Backup photos to a specific SSD path
-//    func backupPhotosToSSD(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL, progressHandler: @escaping (String, Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
-//        let totalPhotos = photos.count
-//        var completedPhotos = 0
-//        
-//        for i in 0..<photos.count {
-//            let asset = photos[i]
-//            let progress = Double(completedPhotos) / Double(totalPhotos)
-//            
-//            switch asset.mediaType {
-//            case .image:
-//                if asset.mediaSubtypes.contains(.photoLive) {
-//                    // Backup Live Photo
-//                    backupLivePhoto(asset, to: diskPath) { success in
-//                        completedPhotos += 1
-//                        progressHandler(asset.localIdentifier, Double(i), progress)
-//                        
-//                        if completedPhotos == totalPhotos {
-//                            completion(true)
-//                        }
-//                    }
-//                } else {
-//                    // Backup normal image
-//                    backupImage(asset, to: diskPath) { success in
-//                        completedPhotos += 1
-//                        progressHandler(asset.localIdentifier, Double(i), progress)
-//                        
-//                        if completedPhotos == totalPhotos {
-//                            completion(true)
-//                        }
-//                    }
-//                }
-//            case .video:
-//                // Backup video
-//                backupVideo(asset, to: diskPath) { success in
-//                    completedPhotos += 1
-//                    progressHandler(asset.localIdentifier, Double(i), progress)
-//                    
-//                    if completedPhotos == totalPhotos {
-//                        completion(true)
-//                    }
-//                }
-//            default:
-//                print("Unknown asset type")
-//            }
-//        }
-//    }
-    
-    func backupPhotosToSSD(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-        
-        let totalPhotos = photos.count
-        var overallCompletedPhotos = 0
-        
-        // Use a Set to track backed-up asset identifiers to avoid duplicates
-        var backedUpIdentifiers = Set<String>()
-        
-        // Progress manager to handle progress tracking
-        let progressManager = BackupProgressManager(totalAssets: totalPhotos)
-        
-        // Remove backed-up items from mediaItems as they are processed
-        var remainingPhotos = photos
-        
-        for i in 0..<totalPhotos {
-            let asset = photos[i]
-            let identifier = asset.localIdentifier
-            
-            // Skip if the asset is already backed up
-            if backedUpIdentifiers.contains(identifier) {
-                print("Skipping duplicate asset with identifier: \(identifier)")
-                continue
-            }
-            
-            // Start tracking time for the backup process
-            let startTime = Date()
-            let fileSize: Int64
-            
-            // Check the media type and perform appropriate backup
-            switch asset.mediaType {
-            case .image:
-                fileSize = estimateImageSize(asset)
-                if asset.mediaSubtypes.contains(.photoLive) {
-                    // Backup Live Photo
-                    backupLivePhoto(asset, to: diskPath) { success in
-                        if success {
-                            let endTime = Date()
-                            let copyTime = endTime.timeIntervalSince(startTime)
-                            
-                            // Update progress manager with copy details
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            overallCompletedPhotos += 1
-                            
-                            // Remove processed asset
-                            remainingPhotos.removeAll { $0.localIdentifier == identifier }
-                            
-                            // Provide real-time progress and speed updates
-                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                            let remainingAssets = progressManager.getRemainingAssets()
-                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                            progressHandler(identifier, overallProgress, overallCompletedPhotos, remainingAssets, realTimeSpeed)
-                            
-                            // Check if backup is complete
-                            if remainingPhotos.isEmpty {
-                                completion(true, nil)
-                            }
-                        } else {
-                            backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                } else {
-                    // Backup normal image
-                    backupImage(asset, to: diskPath) { success in
-                        if success {
-                            let endTime = Date()
-                            let copyTime = endTime.timeIntervalSince(startTime)
-                            
-                            // Update progress manager with copy details
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            overallCompletedPhotos += 1
-                            
-                            // Remove processed asset
-                            remainingPhotos.removeAll { $0.localIdentifier == identifier }
-                            
-                            // Provide real-time progress and speed updates
-                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                            let remainingAssets = progressManager.getRemainingAssets()
-                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                            progressHandler(identifier, overallProgress, overallCompletedPhotos, remainingAssets, realTimeSpeed)
-                            
-                            // Check if backup is complete
-                            if remainingPhotos.isEmpty {
-                                completion(true, nil)
-                            }
-                        } else {
-                            backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                }
-                
-            case .video:
-                fileSize = estimateVideoSize(asset)
-                backupVideo(asset, to: diskPath) { success in
-                    if success {
-                        let endTime = Date()
-                        let copyTime = endTime.timeIntervalSince(startTime)
-                        
-                        // Update progress manager with copy details
-                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                        overallCompletedPhotos += 1
-                        
-                        // Remove processed asset
-                        remainingPhotos.removeAll { $0.localIdentifier == identifier }
-                        
-                        // Provide real-time progress and speed updates
-                        let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                        let remainingAssets = progressManager.getRemainingAssets()
-                        let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                        progressHandler(identifier, overallProgress, overallCompletedPhotos, remainingAssets, realTimeSpeed)
-                        
-                        // Check if backup is complete
-                        if remainingPhotos.isEmpty {
-                            completion(true, nil)
-                        }
-                    } else {
-                        backedUpIdentifiers.remove(identifier)
-                    }
-                }
-                
-            default:
-                print("Unknown asset type")
-            }
-        }
-        
-        // If no remaining media items, complete the backup process
-        if remainingPhotos.isEmpty {
-            completion(true, nil)
-        }
-    }
-    
-    func backupAlbumsToSSD(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-
-        // Fetch all assets from selected albums asynchronously
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
-            guard let self = self else { return }
-            
-            // Use a Set to track backed-up asset identifiers to avoid duplicates
-            var backedUpIdentifiers = Set<String>()
-            
-            // Track total assets and overall progress
-            let totalAssets = mediaItems.count
-            var overallCompletedAssets = 0
-            
-            // Progress manager to handle progress tracking
-            let progressManager = BackupProgressManager(totalAssets: totalAssets)
-            
-            // Remove backed-up items from mediaItems as they are processed
-            var remainingMediaItems = mediaItems
-            
-            // Iterate through each album for backup
-            for albumData in selectedAlbumsWithAssets {
-                guard let album = LXPhotosAccess.shared.fetchAlbum(with: albumData.localIdentifier) else {
-                    print("Failed to fetch album with identifier: \(albumData.localIdentifier)")
-                    continue
-                }
-                
-                // Call backupAlbumToSSD for each album
-                self.backupAlbumToSSD(album: album, usbURL: usbURL, progressHandler: { assetId, progress, completed, remaining, speed in
-                    
-                    // Check if the asset was already backed up to avoid duplicates
-                    if !backedUpIdentifiers.contains(assetId) {
-                        backedUpIdentifiers.insert(assetId)
-                        
-                        overallCompletedAssets += 1
-                        
-                        // Remove the processed asset from remainingMediaItems
-                        remainingMediaItems.removeAll { $0.asset?.localIdentifier == assetId }
-                        
-                        let overallProgress = Double(overallCompletedAssets) / Double(totalAssets)
-                        
-                        // Real-time progress and speed updates
-                        progressHandler(assetId, overallProgress, overallCompletedAssets, totalAssets - overallCompletedAssets, speed)
-                    }
-                    
-                    // Check if all assets are completed
-                    if remainingMediaItems.isEmpty {
-                        completion(true, nil)
-                    }
-                }, completion: { success, error in
-                    if !success {
-                        completion(false, error)
-                    }
-                })
-            }
-            
-            // If there are no media items to back up, call completion
-            if remainingMediaItems.isEmpty {
-                completion(true, nil)
-            }
-        }
-    }
-    
+     
     private func isSupportAutoBackup()-> Bool{
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
@@ -742,55 +230,114 @@ class LXPhonePhotoBackupManager {
     }
     
     // Method to check and scan for unbacked assets and calculate the size & copy time
-    func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
-        // Ensure we are not already in checking, scanning, or backuping states
+//    func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
+//        // Ensure we are not already in checking, scanning, or backuping states
+//        guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
+//            print("[checkAndScanForUnbackedAssets] Already performing a backup operation.")
+//            return
+//        }
+//        
+//        // Set status to 'checking' for counting unbacked assets
+//        currentBackupStatus = .checking
+//
+//        // Clear any previous unbacked assets
+//        clearUnbackedAssets()
+//
+//        // Perform the checking operation asynchronously
+//        DispatchQueue.global(qos: .background).async { [weak self] in
+//            guard let self = self else { return }
+//
+//            // Load all file names from the SSD
+//            LXExternalSSDMediaAccess.shared.loadMediaFileNamesFromDisk(url: ssdURL) { [weak self] ssdFileNames in
+//                guard let self = self else { return }
+//
+//                // Fetch all system assets from the Photos library
+//                LXPhotosAccess.shared.fetchAndStoreAllAssets { [weak self] systemAssets in
+//                    guard let self = self else { return }
+//
+//                    // Initialize an array to hold the unbacked assets
+//                    var unbackedAssets: [PHAsset] = []
+//
+//                    // Compare each system asset with SSD file names
+//                    for asset in systemAssets {
+//                        let safeAssetFileName = self.safeFileName(asset: asset)
+//
+//                        // If the asset's filename is not in SSD file names, mark it as unbacked
+//                        if !ssdFileNames.contains(safeAssetFileName) {
+//                            unbackedAssets.append(asset)
+//                        }
+//                    }
+//
+//                    // After checking, move to the scanning stage if auto-backup is enabled
+//                    DispatchQueue.main.async {
+//                        // Once checking is done, transition to `checkDone` status
+//                        self.currentBackupStatus = .checkDone
+//                        
+//                        if self.isSupportAutoBackup() {
+//                            self.currentBackupStatus = .scanning
+//                            self.scanAssetsForSizeAndTime(unbackedAssets, completion: completion)
+//                        } else {
+//                            self.currentBackupStatus = .pending
+//                            completion([], 0, 0) // Auto-backup is disabled, set status to pending
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+   
+    func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
+        // 确保我们不处于 checking、scanning 或 backuping 状态
         guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
-            print("[checkAndScanForUnbackedAssets] Already performing a backup operation.")
+            print("[checkAndScanForUnbackedAssets] 已经在执行备份操作。")
             return
         }
         
-        // Set status to 'checking' for counting unbacked assets
+        // 设置状态为 'checking'，以便计算未备份的资产
         currentBackupStatus = .checking
 
-        // Clear any previous unbacked assets
+        // 清除之前的未备份资产
         clearUnbackedAssets()
 
-        // Perform the checking operation asynchronously
+        // 异步执行检查操作
         DispatchQueue.global(qos: .background).async { [weak self] in
             guard let self = self else { return }
 
-            // Load all file names from the SSD
+            // 从 SSD 中加载所有文件名
             LXExternalSSDMediaAccess.shared.loadMediaFileNamesFromDisk(url: ssdURL) { [weak self] ssdFileNames in
                 guard let self = self else { return }
 
-                // Fetch all system assets from the Photos library
+                // 从 Photos 库中获取并存储所有系统资产
                 LXPhotosAccess.shared.fetchAndStoreAllAssets { [weak self] systemAssets in
                     guard let self = self else { return }
 
-                    // Initialize an array to hold the unbacked assets
-                    var unbackedAssets: [PHAsset] = []
+                    // 初始化一个数组来保存未备份的媒体项
+                    var unbackedMediaItems: [MediaItem] = []
 
-                    // Compare each system asset with SSD file names
+                    // 对比每个系统资产与 SSD 文件名
                     for asset in systemAssets {
                         let safeAssetFileName = self.safeFileName(asset: asset)
 
-                        // If the asset's filename is not in SSD file names, mark it as unbacked
+                        // 如果资产的文件名不在 SSD 文件名中，标记为未备份
                         if !ssdFileNames.contains(safeAssetFileName) {
-                            unbackedAssets.append(asset)
+//                            let mediaItem = MediaItem(asset: asset, mediaItemType: .MediaItem_image) // 假设类型是图片
+                            // TODO:Comic 假设类型是图片
+                            let mediaItem = MediaItem(asset: asset, imgUrl: nil, creationDate: Date(), isSelected: false, videoUrl: nil, mediaItemType: .MediaItem_image)
+                            
+                            unbackedMediaItems.append(mediaItem)
                         }
                     }
 
-                    // After checking, move to the scanning stage if auto-backup is enabled
+                    // 检查完成后，如果启用了自动备份，则移动到扫描阶段
                     DispatchQueue.main.async {
-                        // Once checking is done, transition to `checkDone` status
-                        self.currentBackupStatus = .checkDone
-                        
+                        self.currentBackupStatus = .checkDone // 完成检查
+
                         if self.isSupportAutoBackup() {
                             self.currentBackupStatus = .scanning
-                            self.scanAssetsForSizeAndTime(unbackedAssets, completion: completion)
+                            self.scanAssetsForSizeAndTime(unbackedMediaItems, completion: completion)
                         } else {
                             self.currentBackupStatus = .pending
-                            completion([], 0, 0) // Auto-backup is disabled, set status to pending
+                            completion([], 0, 0) // 如果未启用自动备份，则状态设置为待处理
                         }
                     }
                 }
@@ -799,23 +346,59 @@ class LXPhonePhotoBackupManager {
     }
 
     // Method to scan the unbacked assets and calculate size & time
-    private func scanAssetsForSizeAndTime(_ assets: [PHAsset], completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
-        // Ensure scanning is not interrupted by other operations and checkDone state exists
+//    private func scanAssetsForSizeAndTime(_ assets: [PHAsset], completion: @escaping ([PHAsset], Int64, TimeInterval) -> Void) {
+//        // Ensure scanning is not interrupted by other operations and checkDone state exists
+//        guard currentBackupStatus == .checkDone || currentBackupStatus == .scanning else {
+//            print("[scanAssetsForSizeAndTime] Invalid operation. Current status: \(currentBackupStatus)")
+//            return
+//        }
+//        
+//        // Transition from checkDone to scanning
+//        currentBackupStatus = .scanning
+//        
+//        // Calculate the total size and estimated time to backup these assets
+//        DispatchQueue.global(qos: .background).async {
+//            var totalSize: Int64 = 0 // in bytes
+//            var estimatedCopyTime: TimeInterval = 0
+//            
+//            for asset in assets {
+//                // Estimate the size and copy time of each asset (you'll need logic to calculate based on media type)
+//                if asset.mediaType == .image {
+//                    totalSize += self.estimateImageSize(asset)
+//                    estimatedCopyTime += self.estimateCopyTime(asset)
+//                } else if asset.mediaType == .video {
+//                    totalSize += self.estimateVideoSize(asset)
+//                    estimatedCopyTime += self.estimateCopyTime(asset)
+//                }
+//            }
+//
+//            // Return the list of unbacked assets, total size, and estimated copy time
+//            DispatchQueue.main.async {
+//                self.currentBackupStatus = .idle // Scanning complete
+//                completion(assets, totalSize, estimatedCopyTime)
+//            }
+//        }
+//    }
+    
+    private func scanAssetsForSizeAndTime(_ mediaItems: [MediaItem], completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
+        // 确保扫描不会被其他操作中断，并且当前状态为 checkDone 或 scanning
         guard currentBackupStatus == .checkDone || currentBackupStatus == .scanning else {
-            print("[scanAssetsForSizeAndTime] Invalid operation. Current status: \(currentBackupStatus)")
+            print("[scanAssetsForSizeAndTime] 无效操作。当前状态: \(currentBackupStatus)")
             return
         }
         
-        // Transition from checkDone to scanning
+        // 从 checkDone 状态转换为 scanning 状态
         currentBackupStatus = .scanning
         
-        // Calculate the total size and estimated time to backup these assets
+        // 计算这些媒体项目的总大小和预估的复制时间
         DispatchQueue.global(qos: .background).async {
-            var totalSize: Int64 = 0 // in bytes
+            var totalSize: Int64 = 0 // 单位: 字节
             var estimatedCopyTime: TimeInterval = 0
             
-            for asset in assets {
-                // Estimate the size and copy time of each asset (you'll need logic to calculate based on media type)
+            for mediaItem in mediaItems {
+                guard let asset = mediaItem.asset else { continue } // 确保每个 mediaItem 都有一个有效的 PHAsset
+                
+                // 根据媒体类型估算大小和复制时间
                 if asset.mediaType == .image {
                     totalSize += self.estimateImageSize(asset)
                     estimatedCopyTime += self.estimateCopyTime(asset)
@@ -824,11 +407,11 @@ class LXPhonePhotoBackupManager {
                     estimatedCopyTime += self.estimateCopyTime(asset)
                 }
             }
-
-            // Return the list of unbacked assets, total size, and estimated copy time
+            
+            // 返回未备份的媒体项列表、总大小和预估复制时间
             DispatchQueue.main.async {
-                self.currentBackupStatus = .idle // Scanning complete
-                completion(assets, totalSize, estimatedCopyTime)
+                self.currentBackupStatus = .idle // 扫描完成
+                completion(mediaItems, totalSize, estimatedCopyTime)
             }
         }
     }
@@ -879,33 +462,25 @@ class LXPhonePhotoBackupManager {
         return copyTime
     }
 
-    // Helper method to clear any unbacked assets before scanning
-    func clearUnbackedAssets() {
+
+    // Helper method to clear any unbacked media items before scanning
+    private func clearUnbackedAssets() {
         unbackedAssets.removeAll()
         currentBackupStatus = .idle // Reset the backup status
     }
-    
+
     // Method to retrieve saved unbacked assets
-    func getUnbackedAssets() -> [PHAsset] {
+    func getUnbackedAssets() -> [MediaItem] {
         return unbackedAssets
     }
+    
     
     func generateBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
         let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
         return backupFolderName
     }
-    
-//    func generateBackupRootFolderURL(usbURL: URL) -> URL{
-//        // Generate the backup folder name using your LXPhonePhotoBackupManager
-//        let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
-//        
-//        // Append the generated backup folder name to the USB URL
-//        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
-//        
-//        return backupFolderURL
-//    }
-    
+        
     /// 存储 用户选择备份的相册
     func storeUserSelectedPhotosBackupAlbums(_ albums: [Album]) {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
@@ -1147,12 +722,11 @@ extension LXPhonePhotoBackupManager {
 
 extension LXPhonePhotoBackupManager
 {
-    func backupPhotosToSSD_V2(_ photos: [PHAsset], forAlbum album: PHAssetCollection, diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
+    func backupPhotosToSSD_V2(_ mediaItems: [MediaItem], diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         // 确保备份操作在异步线程中执行
         DispatchQueue.global(qos: .background).async {
-            // Check if a backup operation is already running
             guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
-                print("[backupPhotosToSSD_V2] Already performing a backup operation.")
+                print("[backupPhotosToSSD_V2] 已经在执行备份操作.")
                 completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
             }
@@ -1160,346 +734,219 @@ extension LXPhonePhotoBackupManager
             // Set status to backuping
             self.currentBackupStatus = .backuping
             
-            let totalPhotos = photos.count
-            var overallCompletedPhotos = 0
+            let totalItems = mediaItems.count
+            var overallCompletedItems = 0
             
-            // Use a Set to track backed-up asset identifiers to avoid duplicates
             var backedUpIdentifiers = Set<String>()
+            let progressManager = BackupProgressManager(totalAssets: totalItems)
             
-            // Progress manager to handle progress tracking
-            let progressManager = BackupProgressManager(totalAssets: totalPhotos)
-            
-            // Track remaining photos
-            var remainingPhotos = photos
+            var remainingItems = mediaItems
             var itemsToRemove = [String]() // Track items for removal after iteration
             
-            // Iterate through each photo
-            for i in 0..<totalPhotos {
-                let asset = photos[i]
-                let identifier = asset.localIdentifier
+            let dispatchGroup = DispatchGroup() // 用来追踪所有异步操作
+            
+            // Iterate through each media item
+            for i in 0..<totalItems {
+                let mediaItem = mediaItems[i]
+                let identifier = mediaItem.asset?.localIdentifier ?? ""
                 
-                // Skip if the asset is already backed up
+                // Skip if the item is already backed up
                 if backedUpIdentifiers.contains(identifier) {
                     print("Skipping duplicate asset with identifier: \(identifier)")
                     continue
                 }
                 
-                // Start tracking time for the backup process
                 let startTime = Date()
                 let fileSize: Int64
                 
-                // Check the media type and perform appropriate backup
-                switch asset.mediaType {
-                case .image:
-                    fileSize = self.estimateImageSize(asset)
-                    if asset.mediaSubtypes.contains(.photoLive) {
+                dispatchGroup.enter() // Enter group before异步任务
+                
+                switch mediaItem.mediaItemType {
+                case .MediaItem_image:
+                    fileSize = self.estimateImageSize(mediaItem.asset!)
+                    if mediaItem.asset?.mediaSubtypes.contains(.photoLive) ?? false {
                         // Backup Live Photo
-                        self.backupLivePhoto_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                            // Update progress and speed for this asset
-                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
+                        self.backupLivePhoto_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                            progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
                         }) { success in
-                            if success {
-                                let endTime = Date()
-                                let copyTime = endTime.timeIntervalSince(startTime)
-                                
-                                // Update progress manager with copy details
-                                progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                                overallCompletedPhotos += 1
-                                
-                                // Mark the asset for removal instead of modifying the array during iteration
-                                itemsToRemove.append(identifier)
-                                
-                                let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                                let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                                progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-                                
-                                // Check if all assets are completed
-                                if overallCompletedPhotos == totalPhotos {
-                                    completion(true, nil)
-                                }
-                            } else {
-                                backedUpIdentifiers.remove(identifier)
-                            }
+                            self.handleBackupCompletion(success: success, identifier: identifier, mediaItem: mediaItem, totalItems: totalItems, progressManager: progressManager, startTime: startTime, overallCompletedItems: &overallCompletedItems, remainingItems: &remainingItems, completion: completion, progressHandler: progressHandler)
+                            dispatchGroup.leave() // 离开group
                         }
                     } else {
                         // Backup normal image
-                        self.backupImage_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                            // Update progress and speed for this asset
-                            progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
+                        self.backupImage_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                            progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
                         }) { success in
-                            if success {
-                                let endTime = Date()
-                                let copyTime = endTime.timeIntervalSince(startTime)
-                                
-                                // Update progress manager with copy details
-                                progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                                overallCompletedPhotos += 1
-                                
-                                // Mark the asset for removal instead of modifying the array during iteration
-                                itemsToRemove.append(identifier)
-                                
-                                let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                                let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                                progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-                                
-                                // Check if all assets are completed
-                                if overallCompletedPhotos == totalPhotos {
-                                    completion(true, nil)
-                                }
-                            } else {
-                                backedUpIdentifiers.remove(identifier)
-                            }
+                            self.handleBackupCompletion(success: success, identifier: identifier, mediaItem: mediaItem, totalItems: totalItems, progressManager: progressManager, startTime: startTime, overallCompletedItems: &overallCompletedItems, remainingItems: &remainingItems, completion: completion, progressHandler: progressHandler)
+                            dispatchGroup.leave() // 离开group
                         }
                     }
                     
-                case .video:
-                    fileSize = self.estimateVideoSize(asset)
-                    self.backupVideo_V2(asset, to: diskPath, progressHandler: { progress, speed in
-                        // Update progress and speed for this asset
-                        progressHandler(identifier, progress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, speed)
+                case .MediaItem_video:
+                    fileSize = self.estimateVideoSize(mediaItem.asset!)
+                    self.backupVideo_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
                     }) { success in
-                        if success {
-                            let endTime = Date()
-                            let copyTime = endTime.timeIntervalSince(startTime)
-                            
-                            // Update progress manager with copy details
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            overallCompletedPhotos += 1
-                            
-                            // Mark the asset for removal instead of modifying the array during iteration
-                            itemsToRemove.append(identifier)
-                            
-                            let overallProgress = Double(overallCompletedPhotos) / Double(totalPhotos)
-                            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-                            progressHandler(identifier, overallProgress, overallCompletedPhotos, totalPhotos - overallCompletedPhotos, realTimeSpeed)
-                            
-                            // Check if all assets are completed
-                            if overallCompletedPhotos == totalPhotos {
-                                completion(true, nil)
-                            }
-                        } else {
-                            backedUpIdentifiers.remove(identifier)
-                        }
+                        self.handleBackupCompletion(success: success, identifier: identifier, mediaItem: mediaItem, totalItems: totalItems, progressManager: progressManager, startTime: startTime, overallCompletedItems: &overallCompletedItems, remainingItems: &remainingItems, completion: completion, progressHandler: progressHandler)
+                        dispatchGroup.leave() // 离开group
                     }
                     
                 default:
-                    print("Unknown asset type")
+                    print("Unknown media item type")
+                    dispatchGroup.leave() // 确保即使发生异常也调用leave
                 }
             }
             
-            // Remove the processed items after iteration is complete
-            DispatchQueue.main.async {
-                for assetId in itemsToRemove {
-                    remainingPhotos.removeAll { $0.localIdentifier == assetId }
-                }
-                
-                // Check if there are no more items to back up, call completion
-                if remainingPhotos.isEmpty {
-                    self.currentBackupStatus = .backupDone
-                    completion(true, nil)
-                }
-                else
-                {
-                    self.currentBackupStatus = .backupedWithError
-                    completion(true, nil)
-                    print("[backupPhotosToSSD_V2] remainingMediaItems \(remainingPhotos.count).")
-                }
+            // 确保所有的异步操作都完成后，执行completion
+            dispatchGroup.notify(queue: .main) {
+                self.currentBackupStatus = .backupDone
+                completion(true, nil)
             }
         }
     }
     
-    func backupAlbumToSSD_V2(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-        let fetchOptions = PHFetchOptions()
-        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-        let backupFolderURL = createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-
-        let folderURL = backupFolderURL
-        let progressManager = BackupProgressManager(totalAssets: assets.count)
-
-        var completedAssets = 0
-        let totalAssets = assets.count
-
-        for i in 0..<assets.count {
-            let asset = assets.object(at: i)
-            let identifier = asset.localIdentifier
-            let progress = Double(completedAssets) / Double(totalAssets)
-
-            if backedUpIdentifiers.contains(identifier) {
-                print("Skipping duplicate asset with identifier: \(identifier)")
-                continue
+    private func handleBackupCompletion(success: Bool, identifier: String, mediaItem: MediaItem, totalItems: Int, progressManager: BackupProgressManager, startTime: Date, overallCompletedItems: inout Int, remainingItems: inout [MediaItem], completion: @escaping (Bool, Error?) -> Void, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void) {
+        if success {
+            let endTime = Date()
+            let copyTime = endTime.timeIntervalSince(startTime)
+            
+            // 更新进度管理器
+            progressManager.assetExportCompleted(fileSize: Int64(0), copyDuration: copyTime)
+            overallCompletedItems += 1
+            
+            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed)
+            
+            // 如果所有项目都备份完成，调用完成回调
+            if overallCompletedItems == totalItems {
+                self.currentBackupStatus = .backupDone
+                completion(true, nil)
             }
-
-            self.backedUpIdentifiers.insert(identifier)
-
-            let startTime = Date() // Start tracking time for this asset
-            let fileSize: Int64
-
-            switch asset.mediaType {
-            case .image:
-                fileSize = estimateImageSize(asset)
-                if asset.mediaSubtypes.contains(.photoLive) {
-                    // Backup Live Photo
-                    backupLivePhoto_V2(asset, to: folderURL, progressHandler: { progress, speed in
-                        // Update real-time progress and speed
-                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-                    }) { success in
-                        if success {
-                            let endTime = Date() // End tracking time
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            completedAssets += 1
-
-                            if completedAssets == totalAssets {
-                                completion(true, nil)
-                            }
-                        } else {
-                            self.backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                } else {
-                    // Backup normal image
-                    backupImage_V2(asset, to: folderURL, progressHandler: { progress, speed in
-                        // Update real-time progress and speed
-                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-                    }) { success in
-                        if success {
-                            let endTime = Date() // End tracking time
-                            let copyTime = endTime.timeIntervalSince(startTime)
-
-                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                            completedAssets += 1
-
-                            if completedAssets == totalAssets {
-                                completion(true, nil)
-                            }
-                        } else {
-                            self.backedUpIdentifiers.remove(identifier)
-                        }
-                    }
-                }
-
-            case .video:
-                fileSize = estimateVideoSize(asset)
-                backupVideo_V2(asset, to: folderURL, progressHandler: { progress, speed in
-                    // Update real-time progress and speed
-                    progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-                }) { success in
-                    if success {
-                        let endTime = Date()
-                        let copyTime = endTime.timeIntervalSince(startTime)
-
-                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-                        completedAssets += 1
-
-                        if completedAssets == totalAssets {
-                            completion(true, nil)
-                        }
-                    } else {
-                        self.backedUpIdentifiers.remove(identifier)
-                    }
-                }
-
-            default:
-                print("Unknown asset type")
-            }
+        } else {
+            completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to back up asset with identifier \(identifier)."]))
         }
     }
     
+    // --end
     
+//    func backupAlbumToSSD_V2(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
+//        let fetchOptions = PHFetchOptions()
+//        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
+//        let backupFolderURL = createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
+//
+//        let folderURL = backupFolderURL
+//        let progressManager = BackupProgressManager(totalAssets: assets.count)
+//
+//        var completedAssets = 0
+//        let totalAssets = assets.count
+//
+//        for i in 0..<assets.count {
+//            let asset = assets.object(at: i)
+//            let identifier = asset.localIdentifier
+//            let progress = Double(completedAssets) / Double(totalAssets)
+//
+//            if backedUpIdentifiers.contains(identifier) {
+//                print("Skipping duplicate asset with identifier: \(identifier)")
+//                continue
+//            }
+//
+//            self.backedUpIdentifiers.insert(identifier)
+//
+//            let startTime = Date() // Start tracking time for this asset
+//            let fileSize: Int64
+//
+//            switch asset.mediaType {
+//            case .image:
+//                fileSize = estimateImageSize(asset)
+//                if asset.mediaSubtypes.contains(.photoLive) {
+//                    // Backup Live Photo
+//                    backupLivePhoto_V2(asset, to: folderURL, progressHandler: { progress, speed in
+//                        // Update real-time progress and speed
+//                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
+//                    }) { success in
+//                        if success {
+//                            let endTime = Date() // End tracking time
+//                            let copyTime = endTime.timeIntervalSince(startTime)
+//
+//                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+//                            completedAssets += 1
+//
+//                            if completedAssets == totalAssets {
+//                                completion(true, nil)
+//                            }
+//                        } else {
+//                            self.backedUpIdentifiers.remove(identifier)
+//                        }
+//                    }
+//                } else {
+//                    // Backup normal image
+//                    backupImage_V2(asset, to: folderURL, progressHandler: { progress, speed in
+//                        // Update real-time progress and speed
+//                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
+//                    }) { success in
+//                        if success {
+//                            let endTime = Date() // End tracking time
+//                            let copyTime = endTime.timeIntervalSince(startTime)
+//
+//                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+//                            completedAssets += 1
+//
+//                            if completedAssets == totalAssets {
+//                                completion(true, nil)
+//                            }
+//                        } else {
+//                            self.backedUpIdentifiers.remove(identifier)
+//                        }
+//                    }
+//                }
+//
+//            case .video:
+//                fileSize = estimateVideoSize(asset)
+//                backupVideo_V2(asset, to: folderURL, progressHandler: { progress, speed in
+//                    // Update real-time progress and speed
+//                    progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
+//                }) { success in
+//                    if success {
+//                        let endTime = Date()
+//                        let copyTime = endTime.timeIntervalSince(startTime)
+//
+//                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+//                        completedAssets += 1
+//
+//                        if completedAssets == totalAssets {
+//                            completion(true, nil)
+//                        }
+//                    } else {
+//                        self.backedUpIdentifiers.remove(identifier)
+//                    }
+//                }
+//
+//            default:
+//                print("Unknown asset type")
+//            }
+//        }
+//    }
+    
+
     func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-       
+        
         // 确保备份操作在异步线程中执行
         DispatchQueue.global(qos: .background).async {
-            // Check if a backup operation is already running
-            guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
-                print("[backupAlbumsToSSD_V2] Already performing a backup operation.")
-                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
-                return
-            }
-            
-            // Set the current status to 'backuping'
-            self.currentBackupStatus = .backuping
-            
-            
-            // Fetch all assets from selected albums asynchronously
+            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
+            // 获取所有媒体项
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
                 guard let self = self else { return }
                 
-                // Use a Set to track backed-up asset identifiers to avoid duplicates
-                var backedUpIdentifiers = Set<String>()
-                
-                // Track total assets and overall progress
-                let totalAssets = mediaItems.count
-                var overallCompletedAssets = 0
-                
-                // Progress manager to handle progress tracking
-                let progressManager = BackupProgressManager(totalAssets: totalAssets)
-                
-                // Remove backed-up items from mediaItems as they are processed
-                var remainingMediaItems = mediaItems
-                var itemsToRemove = [String]() // Track items for removal after iteration
-                
-                // Iterate through each album for backup
-                for albumData in selectedAlbumsWithAssets {
-                    guard let album = LXPhotosAccess.shared.fetchAlbum(with: albumData.localIdentifier) else {
-                        print("Failed to fetch album with identifier: \(albumData.localIdentifier)")
-                        continue
-                    }
-                    
-                    // Call backupAlbumToSSD for each album
-                    self.backupAlbumToSSD_V2(album: album, usbURL: usbURL, progressHandler: { assetId, progress, completed, remaining, speed in
-                        
-                        // Check if the asset was already backed up to avoid duplicates
-                        if !backedUpIdentifiers.contains(assetId) {
-                            backedUpIdentifiers.insert(assetId)
-                            
-                            overallCompletedAssets += 1
-                            
-                            // Mark the asset for removal instead of modifying the array during iteration
-                            itemsToRemove.append(assetId)
-                            
-                            let overallProgress = Double(overallCompletedAssets) / Double(totalAssets)
-                            
-                            // Real-time progress and speed updates
-                            progressHandler(assetId, overallProgress, overallCompletedAssets, totalAssets - overallCompletedAssets, speed)
-                        }
-                        
-                        // Check if all assets are completed
-                        if overallCompletedAssets == totalAssets {
-                            completion(true, nil)
-                        }
-                    }, completion: { success, error in
-                        if !success {
-                            completion(false, error)
-                        }
-                    })
-                }
-                
-                // Remove the processed items after iteration is complete
-                DispatchQueue.main.async {
-                    for assetId in itemsToRemove {
-                        remainingMediaItems.removeAll { $0.asset?.localIdentifier == assetId }
-                    }
-                    
-                    // Check if there are no more items to back up, call completion
-                    if remainingMediaItems.isEmpty {
-                        self.currentBackupStatus = .backupDone
-                        completion(true, nil)
-                    }
-                    else
-                    {
-                        // TODO:Comic 这里有iCloud网络图片不能拷贝，需要下载权限，待完成
-                        self.currentBackupStatus = .backupedWithError
-                        completion(true, nil)
-                        print("[backupAlbumsToSSD_V2] remainingMediaItems \(remainingMediaItems.count).")
-                    }
-                }
+                // 直接调用 backupPhotosToSSD_V2 来备份所有媒体项
+                self.backupPhotosToSSD_V2(mediaItems, diskPath: backupFolderURL, progressHandler: progressHandler, completion: completion)
             }
         }
     }
     
-    private func backupLivePhoto_V2(_ asset: PHAsset, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+    private func backupLivePhoto_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+        let asset = mediaItem.asset ?? PHAsset()
+        
         let assetResources = PHAssetResource.assetResources(for: asset)
 
         // Get the image and video resources for the live photo
@@ -1601,7 +1048,9 @@ extension LXPhonePhotoBackupManager
         }
     }
     
-    private func backupImage_V2(_ asset: PHAsset, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+    private func backupImage_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+        let asset = mediaItem.asset ?? PHAsset()
+        
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isSynchronous = true
@@ -1685,7 +1134,9 @@ extension LXPhonePhotoBackupManager
         }
     }
     
-    private func backupVideo_V2(_ asset: PHAsset, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+    private func backupVideo_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+        let asset = mediaItem.asset ?? PHAsset()
+        
         let options = PHVideoRequestOptions()
         options.deliveryMode = .automatic
 

@@ -16,7 +16,7 @@ enum PhotosListType: Int {
 
 class PhotosBackupViewController: LexarViewController ,LexarDestinationSetControllerDelegate{
     
-    var vc1: PhotosListViewController? // Store vc1 for refreshing later
+//    var vc1: PhotosListViewController? // Store vc1 for refreshing later
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
     
@@ -270,7 +270,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
                 self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
                 
                 // Start backup
-                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, forAlbum: PHAssetCollection(), diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
                     let totalItems = completedPhotos + remainingAssets
                     print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec")

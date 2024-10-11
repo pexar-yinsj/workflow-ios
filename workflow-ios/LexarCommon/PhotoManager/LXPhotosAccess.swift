@@ -15,15 +15,22 @@ struct Album: Codable {
     var select: Bool
 }
 
-struct MediaItem {
-    let asset: PHAsset?
-    let imgUrl: URL?
-    let creationDate: Date
-    var isSelected: Bool = false
-    var videoUrl: URL?
-    var videoDuration: Double = 0.0
-    var mediaItemType: MediaItemType?
-}
+//struct MediaItem {
+//    let asset: PHAsset?
+//    let imgUrl: URL?
+//    let creationDate: Date
+//    var isSelected: Bool = false
+//    var videoUrl: URL?
+//    var videoDuration: Double = 0.0
+//    var mediaItemType: MediaItemType?
+//   
+//    // 新增变量，用于存储媒体项的备份状态
+//    var backupStatus: MediaItemBackupStatus = .unknown
+//    
+//    mutating func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
+//        self.backupStatus = newStatus
+//    }
+//}
 
 struct MediaSection {
     let title: String  // "YYYY-MM-DD" 或其他分组方式
@@ -38,12 +45,24 @@ enum MediaItemType {
     case MediaItem_audio
 }
 
+enum MediaItemBackupStatus {
+    case unknown // 未知状态
+    case waitingForBackup // 等待备份（自动备份开启）
+    case pending // 未开自动备份
+    case backupCompleted // 备份完成
+    case backupFailed // 备份失败
+}
+
 class LXPhotosAccess {
     static let shared = LXPhotosAccess()
     private let imageManager = PHCachingImageManager()
     
     // 定义相册名常量
     static let lexarAlbumName = "Lexar"
+    
+    // 缓存媒体数据
+    private var cachedMediaItems: [MediaItem] = []
+    private var needToUpdateCache: Bool = false
     
     // 请求照片库访问权限
     static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
@@ -150,15 +169,22 @@ class LXPhotosAccess {
 //    }
     
     // 加载指定的相册照片 [异步]
-    // Load selected album photos asynchronously
+    // 方法：加载用户已选的相册，如果有缓存则使用缓存，同时判断是否需要刷新缓存
     func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
+        // 如果缓存存在且有效，且不需要更新缓存，则直接返回缓存
+        if !cachedMediaItems.isEmpty && !needToUpdateCache {
+            completion(cachedMediaItems)
+            return
+        }
+        
+        // 如果需要更新缓存或缓存不存在，开始加载相册数据
         DispatchQueue.global(qos: .userInitiated).async {
             var mediaItems: [MediaItem] = []
             var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
-
+            
             for album in albums {
                 guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
-                let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
+                let assets = self.fetchAssets(in: assetCollection)
                 
                 for item in assets {
                     // Check if the asset's localIdentifier has already been processed
@@ -177,11 +203,23 @@ class LXPhotosAccess {
                 }
             }
             
-            // Switch back to the main thread to execute the completion handler
+            // 在后台线程中完成数据处理后，切换到主线程进行UI更新和缓存
             DispatchQueue.main.async {
+                self.cachedMediaItems = mediaItems // 更新缓存
+                self.needToUpdateCache = false // 重置缓存更新标志
                 completion(mediaItems)
             }
         }
+    }
+    
+    // 强制更新缓存
+    func forceUpdateCache() {
+        needToUpdateCache = true
+    }
+    
+    // 清除缓存的方法
+    func clearCache() {
+        cachedMediaItems.removeAll()
     }
     
     

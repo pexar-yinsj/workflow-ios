@@ -9,9 +9,19 @@ import UIKit
 import Photos
 import ProgressHUD
 
-class LXPhoneMediaListView: LXMediaListBaseView {
+// 页面来源的枚举类型
+enum PhoneMediaListPageSource {
+    case backupListStatusView
+    case backupMainPhotoListView
+}
 
-    init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
+class LXPhoneMediaListView: LXMediaListBaseView {
+    
+    // 定义一个页面来源属性
+    private var pageSource: PhoneMediaListPageSource
+
+    init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL, pageSource: PhoneMediaListPageSource) {
+        self.pageSource = pageSource
         // Pass listType to the parent class
         super.init(frame: frame, viewType: viewType, listType: .phone, ssdUrl: ssdUrl)
         
@@ -38,12 +48,20 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     // Method to load media from the phone's photo library
     private func loadPhoneMedias() {
         // TODO:Comic
-        albums = LXPhotosAccess.shared.loadAlbums()
+//        albums = LXPhotosAccess.shared.loadAlbums()
+        // 获取用户选择的相册
+        selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
         
         // Logic to load media from the phone
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: albums) { [weak self] mediaItems in
+        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbums) { [weak self] mediaItems in
             guard let self = self else { return }
             self.mediaItems = mediaItems
+            
+            // TODO:Comic
+            // 如果来源是 BackupListViewController，应用过滤逻辑
+            if pageSource == .backupListStatusView {
+                applyFilterForBackupList()
+            }
             
             // Group media by the selected view type
             self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
@@ -72,6 +90,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 print("No permission to access the photo library")
             }
         }
+    }
+    
+    // 添加过滤方法：先定义空方法，后续可以补充具体的过滤逻辑
+    private func applyFilterForBackupList() {
+        // TODO: 添加具体的过滤逻辑
+        print("Filtering media items for BackupListViewController")
+        // 根据你的业务需求，补充过滤逻辑
     }
 
     // Configures the cell with the correct media item
@@ -139,18 +164,18 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     override func handleBackupAction() {
-            let selectedAssets = self.getSelectedAssets()
-            guard selectedAssets.count == 1 else {
+            let selectedMediaItems = self.getSelectedItems()
+            guard selectedMediaItems.count == 1 else {
                 print("Only one item can be backed up at a time.")
                 self.isProcessing = false
                 return
             }
             
-            let assetToBackup = selectedAssets.first!
+            let mediaItemToBackup = selectedMediaItems.first!
             let diskPath = self.ssdUrl
             
             // Perform the backup process
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([assetToBackup], forAlbum: PHAssetCollection(), diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItemToBackup], diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
                 // Update UI during backup progress
             }, completion: { success, error in
                 self.isProcessing = false // Reset the processing flag after completion

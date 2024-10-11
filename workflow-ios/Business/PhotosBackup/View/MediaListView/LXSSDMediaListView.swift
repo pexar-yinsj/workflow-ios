@@ -38,7 +38,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         loadMediaFromSSD()
         
-        // TODO:Comic
+        // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描 
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
 
@@ -65,13 +65,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
         }
     }
-    
-    // MARK:-- 选择模式数据源筛选
-    // Method to get selected media items
-    func getSelectedItems() -> [MediaItem] {
-        return self.mediaItems.filter { $0.isSelected }
-    }
-    
+
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
             let selectedItems = self.getSelectedItems()
