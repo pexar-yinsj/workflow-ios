@@ -122,9 +122,10 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     
     /// Set up backup status view
     private func setupStatusView() {
-        let tapStatusViewGesture = UITapGestureRecognizer(target: self, action: #selector(handleTapStatusView(_:)))
-        statusContainerView.isUserInteractionEnabled = true
-        statusContainerView.addGestureRecognizer(tapStatusViewGesture)
+        // TODO:Comic
+//        let tapStatusViewGesture = UITapGestureRecognizer(target: self, action: #selector(handleTapStatusView(_:)))
+//        statusContainerView.isUserInteractionEnabled = true
+//        statusContainerView.addGestureRecognizer(tapStatusViewGesture)
         
         connectView.addSubview(statusContainerView)
         statusContainerView.snp.makeConstraints { make in
@@ -136,7 +137,13 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { status in
-            print(message: "Status view tapped, current status: \(status)")
+            print(message: "[PhotosBackupViewController] Status view tapped, current status: \(status)")
+            if let backListVC = self.backListVC {
+                self.present(backListVC, animated: true) {
+                    // Update backListVC status view as needed
+                    backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
+                }
+            }
         }
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
@@ -227,15 +234,15 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
 //        }
     }
         
-    @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {
-        // Present the backListVC only when it's tapped
-        if let backListVC = backListVC {
-            self.present(backListVC, animated: true) {
-                // Update backListVC status view as needed
-                backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
-            }
-        }
-    }
+//    @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {
+//        // Present the backListVC only when it's tapped
+//        if let backListVC = backListVC {
+//            self.present(backListVC, animated: true) {
+//                // Update backListVC status view as needed
+//                backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
+//            }
+//        }
+//    }
 
     // TODO:Comic 没有外接磁盘的时候，不要扫描
     /// Scan the external SSD and handle backup
