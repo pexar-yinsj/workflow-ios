@@ -403,6 +403,15 @@ extension PhotosBackupViewController {
               }else{
                   statusView.configure(with: .completed)
               }
+              
+              // 备份完成，弹框提示
+              let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
+              LXCustomAlertView.showCustomAlert(
+                  icon: icon!,
+                  title: "Backup Completed",
+                  description: "\(totalItems) items backed up",
+                  buttonText: "OK"
+              )
           }
           self.backupPhotoListView.refreshDiskData()
       }
