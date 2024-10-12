@@ -38,7 +38,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         loadMediaFromSSD()
         
-        // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描 
+        // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
 
@@ -61,7 +61,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
 
             // Update the collection view with grouped data on the main thread
             DispatchQueue.main.async {
-                self.updateCollectionView()
+                self.updateCollectionView(animated: false)
             }
         }
     }

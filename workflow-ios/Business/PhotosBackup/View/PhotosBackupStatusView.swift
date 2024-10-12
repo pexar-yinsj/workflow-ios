@@ -14,6 +14,7 @@ enum PhotosBackupViewStatus {
     case pending(remainBackup: Int) // checking完，不自动备份
     case backingUp(completed: Int, total: Int, speed: Double)
     case completed
+    case completedWithError(failed: Int, total: Int) // 新增的状态，备份过程中有失败项
     case failed(error: Error?)
 }
 
@@ -163,7 +164,17 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_done")
-            
+        
+        // 新增 completedWithError 的处理逻辑
+        case .completedWithError(let failed, let total):
+            titleLabel.text = "\(failed) of \(total) items failed to backup"
+            descriptionLabel.text = "\(total - failed) items successfully backed up"
+            descriptionLabel.isHidden = false
+            updateTitleLabelCentering(false)
+            iconImageView.stopAnimating()
+            iconImageView.image = UIImage(named: "backup_status_pending")
+            arrowImageView.isHidden = false
+
         case .failed(let error):
             titleLabel.text = "Backup failed"
             descriptionLabel.text = error?.localizedDescription ?? "An error occurred"

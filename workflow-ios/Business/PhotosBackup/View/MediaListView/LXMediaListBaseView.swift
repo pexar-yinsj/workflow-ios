@@ -196,12 +196,29 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         fatalError("Subclasses should override this method to load media.")
     }
     
-    // Update the collection view
-    func updateCollectionView() {
+    // Update the collection view based on whether animation is enabled
+    func updateCollectionView(animated: Bool = false) {
         DispatchQueue.main.async {
             self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()
+
+            if animated {
+                self.reloadDataWithAnimation() // Use animation when specified
+            } else {
+                self.collectionView.reloadData() // Simple reload without animation
+            }
         }
+    }
+
+    // Reload the collection view with animations
+    func reloadDataWithAnimation() {
+        // Perform batch updates for better performance and animation
+        self.collectionView.performBatchUpdates({
+//            self.collectionView.reloadSections(IndexSet(integer: 0)) // Assuming section 0
+            let sections = IndexSet(integersIn: 0..<self.collectionView.numberOfSections)
+            self.collectionView.reloadSections(sections) // Reload all sections dynamically
+        }, completion: { finished in
+            print("Collection view reload with animation completed.")
+        })
     }
     
     // Size calculation logic
@@ -280,7 +297,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard currentViewType == .grouped else { return }
         currentFilterType = newFilterType
         
-        self.updateCollectionView()
+        self.updateCollectionView(animated: false)
     }
     
     func clearSelectedItems() {
@@ -291,7 +308,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         }
         
         filterView.selectedCount = 0 // Reset the selected count in the filter view
-        updateCollectionView()
+        updateCollectionView(animated: false)
     }
     
     // MARK: - LXPhotoFilterViewDelegate methods

@@ -7,12 +7,23 @@
 
 import UIKit
 
+extension Array {
+    subscript(safe index: Int) -> Element? {
+        return indices.contains(index) ? self[index] : nil
+    }
+}
+
 class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate {
 
     var mediaItems: [MediaItem] = []
     var desUrl: URL = URL(string: "-")!
     
     var backupStatus: PhotosBackupViewStatus = .idle
+    
+    private var lastUpdateTime: Date = Date() // To track last refresh time
+    private let minUpdateInterval: TimeInterval = 0.5 // Set an interval between refreshes (500ms)
+    
+    private var previousMediaItems: [MediaItem] = [] // To store the previous state of mediaItems for compariso
 
     private var statusView: PhotosBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
@@ -30,7 +41,8 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // TODO:Comic
-        mediaListView?.loadMedia()
+//        mediaListView?.loadMedia()
+        refreshMediaListView(animated: false)
     }
     
     deinit {
@@ -97,10 +109,51 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         // Handle the logic for tapping the status view (e.g., open a backup detail view)
     }
 
+    // TODO:Comic 这个方法，应该不用了，待确认删除
     /// Function to update the status view based on the backup status
     func updateBackupStatus(_ newStatus: PhotosBackupViewStatus) {
         backupStatus = newStatus
         statusView?.configure(with: newStatus)
+    }
+    
+    /// Method to refresh the media list view with optional animation.
+    private func refreshMediaListView(animated: Bool = true) {
+//        let now = Date()
+//        if now.timeIntervalSince(lastUpdateTime) < minUpdateInterval {
+//            return // Skip refresh if it's too soon after the last one
+//        }
+//        lastUpdateTime = now
+//        
+//        let isDataSignificantlyChanged = isDataSourceChangedSignificantly()
+//        
+//        // If data has changed a lot, skip animation for immediate refresh
+//        let useAnimation = animated && !isDataSignificantlyChanged
+//        mediaListView?.updateCollectionView(animated: useAnimation)
+//        print(message: "[BackupListViewController] Media List refreshed")
+//        
+//        // Update the previous media items after the refresh
+//        previousMediaItems = mediaItems
+        
+        mediaListView?.loadMedia()
+    }
+    
+    /// Helper function to check if the data source has changed significantly
+    private func isDataSourceChangedSignificantly() -> Bool {
+        let oldItemsCount = previousMediaItems.count
+        let newItemsCount = mediaItems.count
+        
+        // If the change exceeds 20% of the total count, consider it significant
+        let threshold = Int(Double(max(oldItemsCount, newItemsCount)) * 0.2)
+        
+        // Check if the item counts differ by more than the threshold
+        if abs(oldItemsCount - newItemsCount) > threshold {
+            return true
+        }
+        
+        // Optionally, you could add logic to check for individual item differences
+        // For example, compare individual media items to see if their backup status or other properties have changed
+        
+        return false
     }
 }
 
@@ -117,14 +170,27 @@ extension BackupListViewController{
            statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
            
            // Optionally refresh the list of media items
-           // If mediaListView exists, update its contents
+           print(message: "[BackupListViewController] handleBackupProgress")
+                      
+           refreshMediaListView()
        }
 
        // Handle backup completion notification
        @objc private func handleBackupCompletion(_ notification: Notification) {
            print(message: "[BackupListViewController] handleBackupCompletion")
-           statusView?.configure(with: .completed)
+           
+           if let userInfo = notification.userInfo,
+              let failedItems = userInfo["failed"] as? Int,
+              let totalItems = userInfo["total"] as? Int {
+               if failedItems > 0 {
+                   statusView?.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+               }else{
+                   statusView?.configure(with: .completed)
+               }
+           }
+    
            // Optionally refresh media list
+           refreshMediaListView()
        }
 
        // Handle backup failure notification
@@ -133,4 +199,5 @@ extension BackupListViewController{
            guard let error = notification.object as? Error else { return }
            statusView?.configure(with: .failed(error: error))
        }
+        
 }

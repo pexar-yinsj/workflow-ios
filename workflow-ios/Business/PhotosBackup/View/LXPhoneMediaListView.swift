@@ -30,7 +30,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     @objc private func refreshDataFromSSDMedia() {
         // Refresh the phone media list view when SSD media is updated
-        self.loadPhoneMedias()
+        self.loadPhoneMedias(animated: false)
     }
     
     deinit {
@@ -46,36 +46,35 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // Method to load media from the phone's photo library
-    private func loadPhoneMedias() {
-        // TODO:Comic
-//        albums = LXPhotosAccess.shared.loadAlbums()
+    private func loadPhoneMedias(animated: Bool = false) {
         // 获取用户选择的相册
         selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
         
+        var withBackupStatuses: [MediaItemBackupStatus] = []
+        
+        if self.pageSource == .backupListStatusView{
+            withBackupStatuses  = [.unknown,.pending, .waitingForBackup, .backupFailed]
+        }
+        
         // Logic to load media from the phone
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbums) { [weak self] mediaItems in
+        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: selectedAlbums, withBackupStatuses: withBackupStatuses) { [weak self] mediaItems in
             guard let self = self else { return }
             self.mediaItems = mediaItems
             
-            // TODO:Comic
-            // 如果来源是 BackupListViewController，应用过滤逻辑
-            if pageSource == .backupListStatusView {
-                applyFilterForBackupList()
-            }
-            
-            // Group media by the selected view type
-            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-            
+            print(message: "[fetchMediaItems] mediaItems.count:\(mediaItems.count)")
+                        
             // Filter and group the media items by view type if necessary
             if self.currentViewType == .grouped {
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
             } else {
-                self.mediaSections = [MediaSection(title: "Normal", items: mediaItems)]
+                self.mediaSections = [MediaSection(title: "Normal", items: self.mediaItems)]
+                
+                print(message: "[mediaSections] mediaSections.count:\(mediaSections.count)")
             }
             
             // Update the collection view on the main thread
             DispatchQueue.main.async {
-                self.updateCollectionView()
+                self.updateCollectionView(animated: false)
             }
         }
     }
@@ -85,18 +84,17 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
-                self.loadPhoneMedias() // Load photos after authorization is granted
+                self.loadPhoneMedias(animated: false) // Load photos after authorization is granted
             } else {
                 print("No permission to access the photo library")
             }
         }
     }
-    
-    // 添加过滤方法：先定义空方法，后续可以补充具体的过滤逻辑
+        
     private func applyFilterForBackupList() {
-        // TODO: 添加具体的过滤逻辑
-        print("Filtering media items for BackupListViewController")
-        // 根据你的业务需求，补充过滤逻辑
+        self.mediaItems = self.mediaItems.filter { mediaItem in
+            return mediaItem.backupStatus == .waitingForBackup || mediaItem.backupStatus == .pending || mediaItem.backupStatus == .unknown
+        }
     }
 
     // Configures the cell with the correct media item
@@ -141,7 +139,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                         if success {
                             print("Successfully deleted selected items.")
                             self.clearSelectedItems()
-                            self.updateCollectionView()
                             
                             ProgressHUD.succeed("[TODO] Successfully deleted selected items")
                             
@@ -183,7 +180,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                     print("Backup completed successfully!")
                     ProgressHUD.succeed("[TODO] Backup completed successfully!")
                     self.clearSelectedItems()
-                    self.updateCollectionView()
                     
                     // Notify the SSD media list view to update its data source
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)

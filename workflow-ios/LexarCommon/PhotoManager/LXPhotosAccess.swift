@@ -136,48 +136,89 @@ class LXPhotosAccess {
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
         return fetchResult.firstObject
     }
-    
-//    // 加载指定的相册照片 [同步]
-//    func fetchAlbumsWithSelectedAlbums(albums: [Album]) -> [MediaItem] {
-//        var mediaItems: [MediaItem] = []
-//        
-//        // Set to track processed assets to avoid duplicates
-//        var processedAssets = Set<String>()
-//        
-//        for album in albums {
-//            guard let assetCollection = fetchAlbum(with: album.localIdentifier) else { continue }
-//            let assets = LXPhotosAccess.shared.fetchAssets(in: assetCollection)
-//            
-//            for item in assets {
-//                // Check if the asset's localIdentifier has already been processed
-//                if !processedAssets.contains(item.localIdentifier) {
-//                    let mediaItem = MediaItem(
-//                        asset: item,
-//                        imgUrl: URL(string: "-"),
-//                        creationDate: item.creationDate ?? Date(),
-//                        mediaItemType: LXPhotosAccess.getAssetType(asset: item)
-//                    )
-//                    mediaItems.append(mediaItem)
-//                    
-//                    // Mark the asset as processed by adding its localIdentifier to the set
-//                    processedAssets.insert(item.localIdentifier)
-//                }
-//            }
+        
+//    // 方法：加载用户已选的相册，如果有缓存则使用缓存，同时判断是否需要刷新缓存
+//    func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
+//        // 如果缓存存在且有效，且不需要更新缓存，则直接返回缓存
+//        if !cachedMediaItems.isEmpty && !needToUpdateCache {
+//            completion(cachedMediaItems)
+//            return
 //        }
 //        
-//        return mediaItems
+//        // 如果需要更新缓存或缓存不存在，开始加载相册数据
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            var mediaItems: [MediaItem] = []
+//            var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
+//            
+//            for album in albums {
+//                guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
+//                let assets = self.fetchAssets(in: assetCollection)
+//                
+//                for item in assets {
+//                    // Check if the asset's localIdentifier has already been processed
+//                    if !processedAssets.contains(item.localIdentifier) {
+//                        let mediaItem = MediaItem(
+//                            asset: item,
+//                            imgUrl: URL(string: "-"),
+//                            creationDate: item.creationDate ?? Date(),
+//                            mediaItemType: LXPhotosAccess.getAssetType(asset: item)
+//                        )
+//                        mediaItems.append(mediaItem)
+//                        
+//                        // Mark the asset as processed by adding its localIdentifier to the set
+//                        processedAssets.insert(item.localIdentifier)
+//                    }
+//                }
+//            }
+//            
+//            // 在后台线程中完成数据处理后，切换到主线程进行UI更新和缓存
+//            DispatchQueue.main.async {
+//                self.cachedMediaItems = mediaItems // 更新缓存
+//                self.needToUpdateCache = false // 重置缓存更新标志
+//                completion(mediaItems)
+//            }
+//        }
 //    }
     
-    // 加载指定的相册照片 [异步]
-    // 方法：加载用户已选的相册，如果有缓存则使用缓存，同时判断是否需要刷新缓存
+    // 原始方法：加载用户已选的相册（不进行过滤）
     func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
-        // 如果缓存存在且有效，且不需要更新缓存，则直接返回缓存
+        // 调用共享逻辑来加载相册数据，但不进行状态过滤
+        fetchMediaItems(albums: albums, withBackupStatuses: nil, completion: completion)
+    }
+    
+    // 新增方法：加载用户已选的相册，并按传入的备份状态进行过滤
+    func fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]? = nil, completion: @escaping ([MediaItem]) -> Void) {
+        // 调用共享逻辑来加载相册数据，并按状态过滤
+        fetchMediaItems(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
+    }
+    
+    // 共享逻辑：加载用户已选的相册，并按传入的备份状态进行过滤
+    private func fetchMediaItems(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]?, completion: @escaping ([MediaItem]) -> Void) {
+        
+        // 检查缓存是否存在，并根据是否需要状态过滤返回数据
         if !cachedMediaItems.isEmpty && !needToUpdateCache {
-            completion(cachedMediaItems)
+            print(message: "[fetchMediaItems] needToUpdateCache:\(needToUpdateCache) cachedMediaItems:\(cachedMediaItems.count)")
+            
+            // 这里直接放入异步线程进行过滤
+            DispatchQueue.global(qos: .userInitiated).async {
+                let filteredItems: [MediaItem]
+                if let statuses = backupStatuses, !statuses.isEmpty {
+                    // 只有当 backupStatuses 存在且非空时才进行过滤
+                    filteredItems = self.cachedMediaItems.filter { statuses.contains($0.backupStatus) }
+                } else {
+                    // 如果 backupStatuses 为 nil 或为空，直接返回缓存的所有数据
+                    filteredItems = self.cachedMediaItems
+                }
+                
+                // 回到主线程完成数据返回
+                DispatchQueue.main.async {
+                    completion(filteredItems)
+                }
+            }
             return
         }
         
-        // 如果需要更新缓存或缓存不存在，开始加载相册数据
+        // 如果缓存无效或需要更新，则从头加载媒体项
         DispatchQueue.global(qos: .userInitiated).async {
             var mediaItems: [MediaItem] = []
             var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
@@ -187,7 +228,7 @@ class LXPhotosAccess {
                 let assets = self.fetchAssets(in: assetCollection)
                 
                 for item in assets {
-                    // Check if the asset's localIdentifier has already been processed
+                    // 检查资源的 localIdentifier 是否已经被处理过，避免重复
                     if !processedAssets.contains(item.localIdentifier) {
                         let mediaItem = MediaItem(
                             asset: item,
@@ -195,19 +236,30 @@ class LXPhotosAccess {
                             creationDate: item.creationDate ?? Date(),
                             mediaItemType: LXPhotosAccess.getAssetType(asset: item)
                         )
-                        mediaItems.append(mediaItem)
                         
-                        // Mark the asset as processed by adding its localIdentifier to the set
+                        mediaItems.append(mediaItem) // 始终添加到原始媒体项列表
                         processedAssets.insert(item.localIdentifier)
                     }
                 }
             }
             
-            // 在后台线程中完成数据处理后，切换到主线程进行UI更新和缓存
+            // 更新缓存：仅缓存完整的、未过滤的原始媒体项
+            self.cachedMediaItems = mediaItems
+            self.needToUpdateCache = false
+            
+            // 异步处理过滤操作
+            let filteredItems: [MediaItem]
+            if let statuses = backupStatuses, !statuses.isEmpty {
+                // 只有当 backupStatuses 存在且非空时才进行过滤
+                filteredItems = mediaItems.filter { statuses.contains($0.backupStatus) }
+            } else {
+                // 如果 backupStatuses 为 nil 或为空，返回所有的媒体项
+                filteredItems = mediaItems
+            }
+            
+            // 过滤完成后，在主线程中调用 completion 返回数据
             DispatchQueue.main.async {
-                self.cachedMediaItems = mediaItems // 更新缓存
-                self.needToUpdateCache = false // 重置缓存更新标志
-                completion(mediaItems)
+                completion(filteredItems)
             }
         }
     }

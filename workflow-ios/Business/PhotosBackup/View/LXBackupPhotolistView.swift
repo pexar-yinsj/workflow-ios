@@ -334,9 +334,11 @@ class LXBackupPhotolistView: UIView {
 
         // Reload the respective collection view to reflect changes
         if ssdMediaListView?.isHidden == false {
-            ssdMediaListView?.collectionView.reloadData()
+//            ssdMediaListView?.collectionView.reloadData()
+            ssdMediaListView?.updateCollectionView(animated: false)
         } else if mediaListView?.isHidden == false {
-            mediaListView?.collectionView.reloadData()
+//            mediaListView?.collectionView.reloadData()
+            mediaListView?.updateCollectionView(animated: false)
         }
     }
     

@@ -266,6 +266,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
             if self.isSupportAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                 
+                // TODO:Comic 初始化
                 self.statusView.configure(with: .backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
                 self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
                 
@@ -275,23 +276,27 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
                     print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec")
                     
+                    
+                    // TODO:Comic 放到通知里更新
                     // Update the status view with real-time progress and speed
-                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: speed))
-                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, speed: speed)) // Update backListVC's statusView
+//                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: speed))
+//                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, speed: speed)) // Update backListVC's statusView
                                         
                     
                 }, completion: { success, error in
                     if success {
                         print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-                        self.statusView.configure(with: .completed)
-                        self.backListVC?.updateBackupStatus(.completed) // Update backListVC's statusView
+                        // TODO:Comic 放到通知里更新
+//                        self.statusView.configure(with: .completed)
+//                        self.backListVC?.updateBackupStatus(.completed) // Update backListVC's statusView
                         // TODO:Comic  switched to LXBackupPhotolistView
 //                        self.vc1?.refreshData()
-                        self.backupPhotoListView.refreshDiskData()
+//                        self.backupPhotoListView.refreshDiskData()
                     } else {
                         print("[checkAndScanForUnbackedAssets]-- Backup failed.")
-                        self.statusView.configure(with: .failed(error: error))
-                        self.backListVC?.updateBackupStatus(.failed(error: error)) // Update backListVC's statusView
+                        // TODO:Comic 放到通知里更新
+//                        self.statusView.configure(with: .failed(error: error))
+//                        self.backListVC?.updateBackupStatus(.failed(error: error)) // Update backListVC's statusView
                     }
                 })
             } else {
@@ -389,8 +394,16 @@ extension PhotosBackupViewController {
       // Handle backup completion notification
       @objc private func handleBackupCompletion(_ notification: Notification) {
           print(message: "[PhotosBackupViewController] handleBackupCompletion")
-          statusView.configure(with: .completed)
-//          vc1?.refreshData()
+          
+          if let userInfo = notification.userInfo,
+             let failedItems = userInfo["failed"] as? Int,
+             let totalItems = userInfo["total"] as? Int {
+              if failedItems > 0 {
+                  statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+              }else{
+                  statusView.configure(with: .completed)
+              }
+          }
           self.backupPhotoListView.refreshDiskData()
       }
 
