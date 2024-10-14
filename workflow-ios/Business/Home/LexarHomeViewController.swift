@@ -130,13 +130,14 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
             // Reset the flag after presentation is completed
             self.isPresentingPhotoBack = false
             
+            // TODO:Comic 移除LexarDestinationSetController
             // After PhotosBackupViewController has been presented, check if initial setup is required
-            if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
-                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-                desSet.delegate = photoBack // Set the delegate to photoBack for setup completion handling
-                desSet.modalPresentationStyle = .fullScreen
-                photoBack.present(desSet, animated: true, completion: nil)
-            }
+//            if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+//                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+//                desSet.delegate = photoBack // Set the delegate to photoBack for setup completion handling
+//                desSet.modalPresentationStyle = .fullScreen
+//                photoBack.present(desSet, animated: true, completion: nil)
+//            }
         })
     }
 

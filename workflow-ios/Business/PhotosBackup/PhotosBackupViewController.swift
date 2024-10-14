@@ -14,7 +14,7 @@ enum PhotosListType: Int {
     case phone
 }
 
-class PhotosBackupViewController: LexarViewController ,LexarDestinationSetControllerDelegate{
+class PhotosBackupViewController: LexarViewController{
     
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
@@ -94,6 +94,13 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         super.viewWillAppear(animated)
         // Log page visit for tracking
         AppStateManager.shared.visitPage(.photoAlbumBackup)
+        
+        // TODO:Comic 移除LexarDestinationSetController
+        // Check if the backup setup is finished
+        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+            // Initialize and add the setup view
+            self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
+        }
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -250,6 +257,21 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
     }
+    
+    // Delegate method called when setup is completed
+    override func setupDidFinishSuccessfully() {
+//        // TODO:Comic 移除LexarDestinationSetController
+//        initialSetupView?.removeFromSuperview()
+//        initialSetupView = nil
+
+        super.setupDidFinishSuccessfully()
+        // Re-check setup status and proceed with the backup
+        // TODO:Comic
+        print(message: "[加载顺序测试] --setupDidFinishSuccessfully--checkInitialSetup")
+        checkInitialSetup()
+        // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
+        
+    }
 }
 
 
@@ -302,15 +324,7 @@ extension PhotosBackupViewController {
         }
     }
     
-    // Delegate method called when setup is completed
-    func setupDidFinishSuccessfully() {
-        // Re-check setup status and proceed with the backup
-        // TODO:Comic
-        print(message: "[加载顺序测试] --setupDidFinishSuccessfully--checkInitialSetup")
-        checkInitialSetup()
-        // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
-        
-    }
+    
     
     @objc private func handleBackupProgress(_ notification: Notification) {
           guard let userInfo = notification.userInfo,
@@ -408,11 +422,14 @@ extension PhotosBackupViewController{
             
             disconnectView?.changeDriveClosure = { [weak self] in
                 print("Changing drive...")
-                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-                desSet.modalPresentationStyle = .fullScreen
-                if let topController = self?.getTopMostViewController() {
-                    topController.present(desSet, animated: true)
-                }
+//                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
+//                desSet.modalPresentationStyle = .fullScreen
+//                if let topController = self?.getTopMostViewController() {
+//                    topController.present(desSet, animated: true)
+//                }
+                
+                // Use the new method from the base class to show the setup view below the titleView
+                self?.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
             }
             
             // Add the disconnect view to the top-most window and set constraints

@@ -9,19 +9,19 @@ import UIKit
 import ProgressHUD
 import Photos
 
-enum PageSource {
-    case initialSetup
-    case settingPage
-}
+//enum PageSource {
+//    case initialSetup
+//    case settingPage
+//}
 
-protocol LexarDestinationSetControllerDelegate: AnyObject {
-    func setupDidFinishSuccessfully()
-}
+//protocol LexarDestinationSetControllerDelegate: AnyObject {
+//    func setupDidFinishSuccessfully()
+//}
 
 class LexarDestinationSetController: LexarViewController {
     private var selectedAlbumsWithAssets: [Album] = []
     var pageSource: PageSource = .initialSetup // Default value is InitialSetup
-    weak var delegate: LexarDestinationSetControllerDelegate? // Add a delegate for callback
+//    weak var delegate: LexarDestinationSetControllerDelegate? // Add a delegate for callback
         
     // data
     private var diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
@@ -62,6 +62,10 @@ class LexarDestinationSetController: LexarViewController {
         super.viewDidLoad()
 
         createSubViews()
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
     }
         
     private func createSubViews() {
@@ -159,7 +163,7 @@ class LexarDestinationSetController: LexarViewController {
         print(message: "[加载顺序测试] --handleFinishSetup--k_photos_backup_setFinish == true")
        
         // 设置完成 TODO:Comic
-        self.delegate?.setupDidFinishSuccessfully()
+//        self.delegate?.setupDidFinishSuccessfully()
         
         let rootURL = diskInfo.findRootDirectory()
         if rootURL.startAccessingSecurityScopedResource() {
@@ -217,6 +221,17 @@ class LexarDestinationSetController: LexarViewController {
             }, completion: nil)
         }
     }
+    
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        print("Dismiss triggered for \(self)")
+        super.dismiss(animated: flag, completion: completion)
+    }
+    
+    override func willMove(toParent parent: UIViewController?) {
+        if parent == nil {
+            print("ViewController \(self) will be removed from its parent (likely popped).")
+        }
+    }
 }
 
 extension LexarDestinationSetController: UIDocumentPickerDelegate {
@@ -228,6 +243,8 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
+        
+        print("[LexarDestinationSetController] --Document picked: \(url)")
         
         if url.startAccessingSecurityScopedResource() {
             defer {
