@@ -16,7 +16,6 @@ enum PhotosListType: Int {
 
 class PhotosBackupViewController: LexarViewController ,LexarDestinationSetControllerDelegate{
     
-//    var vc1: PhotosListViewController? // Store vc1 for refreshing later
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
     
@@ -53,7 +52,8 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         
         // Assign the presentControllerClosure in backupPhotoListView
         backupPhotoListView.presentControllerClosure = { [weak self] viewController in
-            self?.present(viewController, animated: true) {
+            guard let self = self else { return }
+            self.present(viewController, animated: true) {
                 UIView.animate(withDuration: 0.2) {
                     viewController.view.alpha = 1.0
                 }
@@ -80,8 +80,14 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     }
     
     deinit {
+        // TODO:Comic
+        backListVC = nil
+        disconnectView?.removeFromSuperview()
+        disconnectView = nil
+        
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
+        print(message: "[PhotosBackupViewController] --deinit")
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -122,11 +128,6 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
     
     /// Set up backup status view
     private func setupStatusView() {
-        // TODO:Comic
-//        let tapStatusViewGesture = UITapGestureRecognizer(target: self, action: #selector(handleTapStatusView(_:)))
-//        statusContainerView.isUserInteractionEnabled = true
-//        statusContainerView.addGestureRecognizer(tapStatusViewGesture)
-        
         connectView.addSubview(statusContainerView)
         statusContainerView.snp.makeConstraints { make in
             make.left.equalTo(24)
@@ -136,12 +137,12 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         }
         
         statusContainerView.addSubview(statusView)
-        statusView.statusViewActionClosure = { status in
+        statusView.statusViewActionClosure = { [weak self] status in
             print(message: "[PhotosBackupViewController] Status view tapped, current status: \(status)")
-            if let backListVC = self.backListVC {
-                self.present(backListVC, animated: true) {
+            if let backListVC = self?.backListVC {
+                self?.present(backListVC, animated: true) {
                     // Update backListVC status view as needed
-                    backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
+                    backListVC.updateBackupStatus((self?.statusView.currentBackupStatus)!)
                 }
             }
         }
@@ -151,53 +152,6 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         
         statusView.configure(with: .checking)
     }
-    
-//    private func setupConnectView() {
-//        connectView.addSubview(bottomContainerView)
-//        bottomContainerView.snp.makeConstraints { make in
-//            make.left.right.bottom.equalToSuperview()
-//            make.top.equalTo(statusContainerView.snp.bottom)
-//        }
-//        
-//        let titles = ["Backup Drive", "Phone"]
-//        var controllers: [PhotosListViewController] = []
-//        
-//        // Assign vc1 for later refreshing
-//        vc1 = PhotosListViewController()
-//        vc1?.listType = .drive
-//        controllers.append(vc1!)
-//        
-//        let vc2 = PhotosListViewController()
-//        vc2.listType = .phone
-//        self.addChild(vc2)
-//        controllers.append(vc2)
-//        
-//        // TODI:Comic
-//        if let desUrl = desUrl {
-//            vc1?.desUrl = desUrl
-//        }
-//        else
-//        {
-//            vc1?.desUrl =  URL(string: "-")!
-//        }
-//        
-//        vc2.albums = albums
-//        
-//        let menuHeight = 34.0
-//        slideMenu = ItemsSlideMenu(frame: CGRect(x: 0, y: 0, width: kScreenWidth, height: menuHeight), titles: titles, childControllers: controllers)
-//        slideMenu.backgroundColor = getLexarColor(type: .color_background0)
-//        slideMenu.titleStyle = .normal
-//        slideMenu.indicatorStyle = .followText
-//        slideMenu.font = getLexarFont(type: .font_body_semibold1)
-//        slideMenu.selectedColor = getLexarColor(type: .color_text0)
-//        slideMenu.unSelectedColor = getLexarColor(type: .color_text3)
-//        slideMenu.bottomPadding = 4
-//        slideMenu.indicatorHeight = 2
-//        slideMenu.indicatorView.backgroundColor = getLexarColor(type: .color_primary_default)
-//        slideMenu.bodySuperView = bottomContainerView
-//        
-//        bottomContainerView.addSubview(slideMenu)
-//    }
     
     private func setupConnectView() {
         connectView.addSubview(bottomContainerView)
@@ -214,11 +168,6 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
         }
     }
     
-//    override func viewDidLayoutSubviews() {
-//        super.viewDidLayoutSubviews()
-//        slideMenu.bodyFrame = CGRect.init(x: 0, y: 34, width: kScreenWidth, height: bottomContainerView.height)
-//    }
-    
     private func connectStatusChange(isStale: Bool) {
 //        // Check if the backup setup is finished
 //        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
@@ -233,17 +182,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
 //            setupDisconnectView() // SSD is not accessible or URL is stale
 //        }
     }
-        
-//    @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {
-//        // Present the backListVC only when it's tapped
-//        if let backListVC = backListVC {
-//            self.present(backListVC, animated: true) {
-//                // Update backListVC status view as needed
-//                backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
-//            }
-//        }
-//    }
-
+    
     // TODO:Comic 没有外接磁盘的时候，不要扫描
     /// Scan the external SSD and handle backup
     @objc func scanExternalSSD() {
@@ -418,9 +357,15 @@ extension PhotosBackupViewController {
 
       // Handle backup failure notification
       @objc private func handleBackupFailure(_ notification: Notification) {
-          guard let error = notification.object as? Error else { return }
+//          guard let error = notification.object as? Error else { return }
           print(message: "[PhotosBackupViewController] handleBackupFailure")
-          statusView.configure(with: .failed(error: error))
+//          statusView.configure(with: .failed(error: error))
+          
+          if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
+              statusView.configure(with: .failed(error: error))
+          } else {
+              statusView.configure(with: .failed(error: nil))
+          }
       }
     
     @objc private func handleScreenshotNotification() {
@@ -442,28 +387,28 @@ extension PhotosBackupViewController{
         
         // Ensure the disconnect view is not already in the view hierarchy
         if disconnectView?.superview == nil {
-            disconnectView?.diskConnectedClosure = {
+            disconnectView?.diskConnectedClosure = { [weak self] in
                 print("Disk connected, removing disconnect view.")
-                self.disconnectView?.removeFromSuperview() // Remove the view when the disk is connected
-                self.disconnectView = nil // Reset the disconnect view reference
+                self?.disconnectView?.removeFromSuperview() // Remove the view when the disk is connected
+                self?.disconnectView = nil // Reset the disconnect view reference
             }
             
-            disconnectView?.refreshClosure = {
+            disconnectView?.refreshClosure = {[weak self] in
                 print("Refreshing external disk detection...")
                 if LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
                     print("External SSD is accessible, removing disconnect view.")
-                    self.disconnectView?.removeFromSuperview() // Remove the view if SSD becomes accessible
-                    self.disconnectView = nil // Reset the disconnect view reference
+                    self?.disconnectView?.removeFromSuperview() // Remove the view if SSD becomes accessible
+                    self?.disconnectView = nil // Reset the disconnect view reference
                 } else {
                     print("Failed to access SSD")
                 }
             }
             
-            disconnectView?.changeDriveClosure = {
+            disconnectView?.changeDriveClosure = { [weak self] in
                 print("Changing drive...")
                 let desSet = LexarDestinationSetController(pageSource: .initialSetup)
                 desSet.modalPresentationStyle = .fullScreen
-                if let topController = self.getTopMostViewController() {
+                if let topController = self?.getTopMostViewController() {
                     topController.present(desSet, animated: true)
                 }
             }

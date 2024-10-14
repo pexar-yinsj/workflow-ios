@@ -108,6 +108,8 @@ class LexarQuickBackController: LexarViewController {
     
     deinit {
         NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
+        
+        print(message: "[LexarQuickBackController]  -- deinit")
     }
 }
 

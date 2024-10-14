@@ -50,9 +50,13 @@ class LXPhonePhotoBackupManager {
     
     private var unbackedAssets: [MediaItem] = []
     
-    private var currentBackupStatus: BackupStatus = .idle
-    
-    var didCheckAndScan: Bool = false
+    // Change the protection level of currentBackupStatus from private to internal/private(set) so it can be read externally
+    private(set) var currentBackupStatus: BackupStatus = .idle
+        
+    // Method to expose the current backup status
+    public func getCurrentBackupStatus() -> BackupStatus {
+        return currentBackupStatus
+    }
     
     private init() {}
         
@@ -90,33 +94,86 @@ class LXPhonePhotoBackupManager {
         }
     }
     
-    // Create year and month subfolders based on a given date
+//    // Create year and month subfolders based on a given date
+//    func createSubfolders(in backupFolderURL: URL, for date: Date?) -> URL? {
+//        let calendar = Calendar.current
+//        
+//        // If the date is available, extract the year and month
+//        if let date = date {
+//            let year = calendar.component(.year, from: date)
+//            let month = calendar.component(.month, from: date)
+//            
+//            let yearFolderURL = backupFolderURL.appendingPathComponent("\(year)")
+//            let monthFolderURL = yearFolderURL.appendingPathComponent(String(format: "%02d", month))
+//            if !fileManager.fileExists(atPath: monthFolderURL.path) {
+//                do {
+//                    try fileManager.createDirectory(at: monthFolderURL, withIntermediateDirectories: true, attributes: nil)
+//                    print("Year and month folder created: \(monthFolderURL.path)")
+//                } catch {
+//                    print("Failed to create folder: \(error.localizedDescription)")
+//                    return nil
+//                }
+//            } else {
+//                print("Year and month folder already exists: \(monthFolderURL.path)")
+//            }
+//            
+//            return monthFolderURL
+//        } else {
+//            // Handle unknown dates by creating an "Unknown" folder
+//            let unknownFolderURL = backupFolderURL.appendingPathComponent("Unknown")
+//            
+//            // Check if the "Unknown" folder exists, if not create the folder
+//            if !fileManager.fileExists(atPath: unknownFolderURL.path) {
+//                do {
+//                    try fileManager.createDirectory(at: unknownFolderURL, withIntermediateDirectories: true, attributes: nil)
+//                    print("Unknown folder created: \(unknownFolderURL.path)")
+//                } catch {
+//                    print("Failed to create Unknown folder: \(error.localizedDescription)")
+//                    return nil
+//                }
+//            } else {
+//                print("Unknown folder already exists: \(unknownFolderURL.path)")
+//            }
+//            
+//            return unknownFolderURL
+//        }
+//    }
+    
+    // Create year , month and day subfolders based on a given date
     func createSubfolders(in backupFolderURL: URL, for date: Date?) -> URL? {
         let calendar = Calendar.current
         
-        // If the date is available, extract the year and month
+        // If the date is available, extract the year, month, and day
         if let date = date {
             let year = calendar.component(.year, from: date)
             let month = calendar.component(.month, from: date)
+            let day = calendar.component(.day, from: date)
             
+            // Create the year folder (e.g., 2022, 2023, etc.)
             let yearFolderURL = backupFolderURL.appendingPathComponent("\(year)")
+            
+            // Create the month folder inside the year folder (e.g., 01, 02, etc.)
             let monthFolderURL = yearFolderURL.appendingPathComponent(String(format: "%02d", month))
-            // TODO:Comic  error:
-            // TODO:"Failed to create folder: The file couldn’t be saved because the specified URL type isn’t supported."
-            // Check if the folder exists, if not create the folder
-            if !fileManager.fileExists(atPath: monthFolderURL.path) {
+            
+            // Create the day folder inside the month folder (e.g., 2022-01-15, 2023-05-20, etc.)
+            let dayFolderName = String(format: "%04d-%02d-%02d", year, month, day)
+            let dayFolderURL = monthFolderURL.appendingPathComponent(dayFolderName)
+            
+            // Check if the day folder already exists, if not, create it
+            if !fileManager.fileExists(atPath: dayFolderURL.path) {
                 do {
-                    try fileManager.createDirectory(at: monthFolderURL, withIntermediateDirectories: true, attributes: nil)
-                    print("Year and month folder created: \(monthFolderURL.path)")
+                    // Ensure all intermediate directories are created (year, month, day)
+                    try fileManager.createDirectory(at: dayFolderURL, withIntermediateDirectories: true, attributes: nil)
+                    print("Year, month, and day folder created: \(dayFolderURL.path)")
                 } catch {
                     print("Failed to create folder: \(error.localizedDescription)")
                     return nil
                 }
             } else {
-                print("Year and month folder already exists: \(monthFolderURL.path)")
+                print("Year, month, and day folder already exists: \(dayFolderURL.path)")
             }
             
-            return monthFolderURL
+            return dayFolderURL
         } else {
             // Handle unknown dates by creating an "Unknown" folder
             let unknownFolderURL = backupFolderURL.appendingPathComponent("Unknown")
@@ -289,9 +346,6 @@ class LXPhonePhotoBackupManager {
 //    }
    
     func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
-        // TODO:Comic
-        didCheckAndScan = true
-        
         // 确保我们不处于 checking、scanning 或 backuping 状态
         guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
             print("[checkAndScanForUnbackedAssets] 已经在执行备份操作。")
@@ -534,6 +588,51 @@ class LXPhonePhotoBackupManager {
             print("Failed to decode albums: \(error)")
             return nil
         }
+    }
+    
+    
+    // MARK: -- 清理操作
+    func cancelBackup() {
+        // Set the status to canceled or idle
+        currentBackupStatus = .idle
+        
+        // Cancel any file operations
+        cancelFileOperations()
+        
+        // Clear unbacked assets or progress if needed
+        clearUnbackedAssets()
+        
+        print("[LXPhonePhotoBackupManager] Backup task canceled and resources cleared.")
+    }
+    
+    // Helper method to cancel file operations
+    private func cancelFileOperations() {
+        // TODO:Comic
+        // Check and close any open input or output streams
+//        if let inputStream = activeInputStream {
+//            inputStream.close()
+//            print("[cancelFileOperations] Input stream closed.")
+//        }
+//        
+//        if let outputStream = activeOutputStream {
+//            outputStream.close()
+//            print("[cancelFileOperations] Output stream closed.")
+//        }
+//        
+//        // Optionally, delete any partially written files if necessary
+//        if let partiallyWrittenFileUrl = currentFileUrl {
+//            do {
+//                try FileManager.default.removeItem(at: partiallyWrittenFileUrl)
+//                print("[cancelFileOperations] Partially written file removed at \(partiallyWrittenFileUrl).")
+//            } catch {
+//                print("[cancelFileOperations] Failed to remove partially written file: \(error.localizedDescription).")
+//            }
+//        }
+//        
+//        // Reset file operation-related properties
+//        activeInputStream = nil
+//        activeOutputStream = nil
+//        currentFileUrl = nil
     }
 
 }
@@ -876,8 +975,9 @@ extension LXPhonePhotoBackupManager
                     completion(true, nil)
                 } else if overallCompletedItems == 0 {
                     // 没有任何项目成功备份, 说明磁盘或其他系统问题
-                    NotificationCenter.default.post(name: .backupFailed, object: nil)
-                    completion(false, NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "No items were backed up."]))
+                    let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "No items were backed up."])
+                    NotificationCenter.default.post(name: .backupFailed, object: nil,userInfo: ["error": error])
+                    completion(false, error)
                 } else {
                     // 部分项目备份成功，部分失败
                     NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedItems, "total": totalItems])

@@ -496,88 +496,6 @@ class LXPhotosAccess {
         }
     }
     
-    // 保存图片到系统相册
-    private func saveImageToAlbum(imageUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
-            guard status == .authorized else {
-                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
-                return
-            }
-            
-            self.createAlbumIfNeeded(albumName: albumName) { album in
-                PHPhotoLibrary.shared().performChanges({
-                    let options = PHAssetResourceCreationOptions()
-                    PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: imageUrl, options: options)
-                }) { success, error in
-                    DispatchQueue.main.async {
-                        completion(success, error)
-                    }
-                }
-            }
-        }
-    }
-    
-    // 保存视频到系统相册
-    private func saveVideoToAlbum(videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
-            guard status == .authorized else {
-                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
-                return
-            }
-            
-            self.createAlbumIfNeeded(albumName: albumName) { album in
-                PHPhotoLibrary.shared().performChanges({
-                    let options = PHAssetResourceCreationOptions()
-                    PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: videoUrl, options: options)
-                }) { success, error in
-                    DispatchQueue.main.async {
-                        completion(success, error)
-                    }
-                }
-            }
-        }
-    }
-    
-    // 保存 Live Photos 到系统相册
-    private func saveLivePhotoToAlbum(imageUrl: URL, videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
-            guard status == .authorized else {
-                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
-                return
-            }
-            
-            self.createAlbumIfNeeded(albumName: albumName) { album in
-                PHPhotoLibrary.shared().performChanges({
-                    let creationRequest = PHAssetCreationRequest.forAsset()
-                    let options = PHAssetResourceCreationOptions()
-                    creationRequest.addResource(with: .photo, fileURL: imageUrl, options: options)
-                    creationRequest.addResource(with: .pairedVideo, fileURL: videoUrl, options: options)
-                }) { success, error in
-                    DispatchQueue.main.async {
-                        completion(success, error)
-                    }
-                }
-            }
-        }
-    }
-    
-    // 创建相册，如果不存在则创建
-    private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection) -> Void) {
-        if let album = fetchAlbum(named: albumName) {
-            completion(album)
-        } else {
-            PHPhotoLibrary.shared().performChanges({
-                PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumName)
-            }) { success, error in
-                if success, let newAlbum = self.fetchAlbum(named: albumName) {
-                    completion(newAlbum)
-                } else {
-                    print("Failed to create album: \(error?.localizedDescription ?? "Unknown error")")
-                }
-            }
-        }
-    }
-    
     // 获取指定名称的相册
     private func fetchAlbum(named: String) -> PHAssetCollection? {
         let fetchOptions = PHFetchOptions()
@@ -597,4 +515,140 @@ class LXPhotosAccess {
             completion(status)
         }
     }
+    
+    // 保存图片到系统相册
+    private func saveImageToAlbum(imageUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            // First, create or fetch the custom album
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                guard let album = album else {
+                    completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to create or fetch the album."]))
+                    return
+                }
+                
+                PHPhotoLibrary.shared().performChanges({
+                    // Step 1: Create the asset in the general photo library
+                    let creationRequest = PHAssetCreationRequest.forAsset()
+                    creationRequest.addResource(with: .photo, fileURL: imageUrl, options: nil)
+                    
+                    // Step 2: Link the new asset to the specific album
+                    if let assetPlaceholder = creationRequest.placeholderForCreatedAsset,
+                       let albumChangeRequest = PHAssetCollectionChangeRequest(for: album) {
+                        let fastEnumeration = NSArray(array: [assetPlaceholder]) // Create a list of assets
+                        albumChangeRequest.addAssets(fastEnumeration)
+                    }
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+    // 保存视频到系统相册
+    private func saveVideoToAlbum(videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                guard let album = album else {
+                    completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to create or fetch the album."]))
+                    return
+                }
+                
+                PHPhotoLibrary.shared().performChanges({
+                    // Step 1: Create the asset in the general photo library
+                    let creationRequest = PHAssetCreationRequest.forAsset()
+                    let options = PHAssetResourceCreationOptions()
+                    creationRequest.addResource(with: .video, fileURL: videoUrl, options: options)
+                    
+                    // Step 2: Link the new asset to the specific album
+                    if let assetPlaceholder = creationRequest.placeholderForCreatedAsset,
+                       let albumChangeRequest = PHAssetCollectionChangeRequest(for: album) {
+                        let fastEnumeration = NSArray(array: [assetPlaceholder]) // Create a list of assets
+                        albumChangeRequest.addAssets(fastEnumeration)
+                    }
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+    // 保存 Live Photos 到系统相册
+    private func saveLivePhotoToAlbum(imageUrl: URL, videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
+        requestAuthorizationIfNeeded { status in
+            guard status == .authorized else {
+                completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
+                return
+            }
+            
+            self.createAlbumIfNeeded(albumName: albumName) { album in
+                guard let album = album else {
+                    completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to create or fetch the album."]))
+                    return
+                }
+                
+                PHPhotoLibrary.shared().performChanges({
+                    // Step 1: Create the Live Photo asset in the general photo library
+                    let creationRequest = PHAssetCreationRequest.forAsset()
+                    let options = PHAssetResourceCreationOptions()
+                    creationRequest.addResource(with: .photo, fileURL: imageUrl, options: options)
+                    creationRequest.addResource(with: .pairedVideo, fileURL: videoUrl, options: options)
+                    
+                    // Step 2: Link the new asset to the specific album
+                    if let assetPlaceholder = creationRequest.placeholderForCreatedAsset,
+                       let albumChangeRequest = PHAssetCollectionChangeRequest(for: album) {
+                        let fastEnumeration = NSArray(array: [assetPlaceholder]) // Create a list of assets
+                        albumChangeRequest.addAssets(fastEnumeration)
+                    }
+                }) { success, error in
+                    DispatchQueue.main.async {
+                        completion(success, error)
+                    }
+                }
+            }
+        }
+    }
+    
+
+    // Method to create an album if it doesn't exist
+    private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection?) -> Void) {
+        // Fetch the album if it already exists
+        let fetchOptions = PHFetchOptions()
+        fetchOptions.predicate = NSPredicate(format: "title = %@", albumName)
+        
+        let collection = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
+        if let album = collection.firstObject {
+            // Album already exists
+            completion(album)
+            return
+        }
+        
+        // If the album doesn't exist, create it
+        var placeholder: PHObjectPlaceholder?
+        PHPhotoLibrary.shared().performChanges({
+            let createAlbumRequest = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumName)
+            placeholder = createAlbumRequest.placeholderForCreatedAssetCollection
+        }) { success, error in
+            if success, let placeholder = placeholder {
+                let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [placeholder.localIdentifier], options: nil)
+                completion(fetchResult.firstObject)
+            } else {
+                completion(nil)
+            }
+        }
+    }
+    
 }

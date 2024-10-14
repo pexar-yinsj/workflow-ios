@@ -146,7 +146,6 @@ class PhotosBackupStatusView: UIView {
             } else {
                 titleLabel.text = "No new items to backup"
                 iconImageView.image = UIImage(named: "backup_status_done")
-                iconImageView.isUserInteractionEnabled = false  // Disable tapping
             }
             arrowImageView.isHidden = true
             
@@ -181,7 +180,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
-            iconImageView.image = UIImage(named: "photos_backup_error")
+            iconImageView.image = UIImage(named: "backup_status_done")
         }
     }
 

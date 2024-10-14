@@ -15,15 +15,12 @@ extension Array {
 
 class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate {
 
-    var mediaItems: [MediaItem] = []
     var desUrl: URL = URL(string: "-")!
     
     var backupStatus: PhotosBackupViewStatus = .idle
     
     private var lastUpdateTime: Date = Date() // To track last refresh time
     private let minUpdateInterval: TimeInterval = 0.5 // Set an interval between refreshes (500ms)
-    
-    private var previousMediaItems: [MediaItem] = [] // To store the previous state of mediaItems for compariso
 
     private var statusView: PhotosBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
@@ -46,6 +43,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     }
     
     deinit {
+        print(message: "[BackupListViewController] -- deinit")
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self, name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.removeObserver(self, name: .backupCompleted, object: nil)
@@ -73,7 +71,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         }
         
         mediaListView?.didSelectItemClosure = { indexPath in
-            print(message: "PhotosListViewController.didSelectItemClosure: \(indexPath)")
+            print(message: "BackupListViewController.didSelectItemClosure: \(indexPath)")
         }
 
         // If the filter type needs to be changed
@@ -118,42 +116,9 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
     /// Method to refresh the media list view with optional animation.
     private func refreshMediaListView(animated: Bool = true) {
-//        let now = Date()
-//        if now.timeIntervalSince(lastUpdateTime) < minUpdateInterval {
-//            return // Skip refresh if it's too soon after the last one
-//        }
-//        lastUpdateTime = now
-//        
-//        let isDataSignificantlyChanged = isDataSourceChangedSignificantly()
-//        
-//        // If data has changed a lot, skip animation for immediate refresh
-//        let useAnimation = animated && !isDataSignificantlyChanged
-//        mediaListView?.updateCollectionView(animated: useAnimation)
-//        print(message: "[BackupListViewController] Media List refreshed")
-//        
-//        // Update the previous media items after the refresh
-//        previousMediaItems = mediaItems
-        
-        mediaListView?.loadMedia()
-    }
-    
-    /// Helper function to check if the data source has changed significantly
-    private func isDataSourceChangedSignificantly() -> Bool {
-        let oldItemsCount = previousMediaItems.count
-        let newItemsCount = mediaItems.count
-        
-        // If the change exceeds 20% of the total count, consider it significant
-        let threshold = Int(Double(max(oldItemsCount, newItemsCount)) * 0.2)
-        
-        // Check if the item counts differ by more than the threshold
-        if abs(oldItemsCount - newItemsCount) > threshold {
-            return true
-        }
-        
-        // Optionally, you could add logic to check for individual item differences
-        // For example, compare individual media items to see if their backup status or other properties have changed
-        
-        return false
+        // 跳过动画堆积问题，如果动画正在进行，则直接跳过
+        // 直接调用 loadPhoneMedias 更新数据源
+        mediaListView?.loadPhoneMedias(animated: animated)
     }
 }
 
@@ -172,7 +137,7 @@ extension BackupListViewController{
            // Optionally refresh the list of media items
            print(message: "[BackupListViewController] handleBackupProgress")
                       
-           refreshMediaListView()
+           refreshMediaListView(animated: true)
        }
 
        // Handle backup completion notification
@@ -190,7 +155,7 @@ extension BackupListViewController{
            }
     
            // Optionally refresh media list
-           refreshMediaListView()
+           refreshMediaListView(animated: false)
        }
 
        // Handle backup failure notification

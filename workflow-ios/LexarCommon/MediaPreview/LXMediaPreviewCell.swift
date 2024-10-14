@@ -35,10 +35,21 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     private var player: AVPlayer?
     private var timeObserverToken: Any?
     
+    // Add a UIImageView for the Live Photo icon
+    private let livePhotoIcon: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "preview_backup_livephoto") // Use the appropriate image
+        imageView.contentMode = .scaleAspectFit
+        imageView.isHidden = true // Initially hidden
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupScrollView()
         setupLivePhotoView()
+        setupLivePhotoIcon()
     }
     
     required init?(coder: NSCoder) {
@@ -67,6 +78,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         livePhotoView.isHidden = true
         scrollView.addSubview(livePhotoView)
     }
+    
+    // Setup Live Photo Icon
+    private func setupLivePhotoIcon() {
+        addSubview(livePhotoIcon)
+        
+        // Add constraints for the live photo icon
+        NSLayoutConstraint.activate([
+            livePhotoIcon.widthAnchor.constraint(equalToConstant: 65.5),
+            livePhotoIcon.heightAnchor.constraint(equalToConstant: 28),
+            livePhotoIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
+            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: 17)
+        ])
+    }
         
     // Pinch-to-zoom support
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
@@ -83,6 +107,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         removePlayer()
         livePhotoView.isHidden = true
         imageView.isHidden = true
+        livePhotoIcon.isHidden = true // Hide the live photo icon by default
     }
     
     private func removePlayer() {
@@ -121,16 +146,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 self?.imageView.isHidden = true
             }
             
+            livePhotoIcon.isHidden = false
+            
         } else if asset.mediaType == .image {
             // Normal photo handling
 //            LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
 //                self?.imageView.isHidden = false
 //                self?.imageView.image = image
 //            }
-            
+            livePhotoIcon.isHidden = true
             imageView.isHidden = false
         } else if asset.mediaType == .video {
             // Video handling
+            livePhotoIcon.isHidden = true
             configureVideo(with: asset)
         }
     }
@@ -205,15 +233,18 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                     self?.imageView.isHidden = false
                     self?.imageView.image = hdImage
                 }
+                livePhotoIcon.isHidden = true
             }
         case .MediaItem_livephoto:
             // TODO:comic
+            livePhotoIcon.isHidden = false
             playLivePhotoWithMediaItem(from: mediaItem)
         case .MediaItem_video:
             if let videoUrl =  mediaItem.videoUrl{
                 // TODO:Comic 视频格式判断
                 setupVideoPlayer(videoUrl)
             }
+            livePhotoIcon.isHidden = true
         default:
             // TODO
             print(message: "default")
@@ -263,7 +294,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         PHLivePhoto.request(withResourceFileURLs: resources, placeholderImage: nil, targetSize: self.bounds.size, contentMode: .aspectFit) { livePhoto, info in
             guard let livePhoto = livePhoto else {
                 print("Failed to load Live Photo")
-                // TODO:Comic 读取live photos失败，需要展示imge
+                //  读取live photos失败，需要展示imge
+                self.imageView.isHidden = false
                 return
             }
             

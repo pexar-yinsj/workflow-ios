@@ -31,9 +31,27 @@ class LexarViewController: UIViewController {
         cancelEdge = false
         
         view.addSubview(titleView)
-        titleView.dismissClosure = { [self] in
-            dismissToInitialViewController()
+        // Add dismiss closure with backup check
+        titleView.dismissClosure = { [weak self] in
+            guard let self = self else { return }
+            // TODO:Comic 先加到这里，待优化
+            if AppStateManager.shared.getCurrentPage() == .photoAlbumBackup {
+                if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+                    // Show confirmation alert if a backup is in progress
+                    showExitConfirmationAlert()
+                } else {
+                    // No backup in progress, notify LexarHomeViewController to clean up and dismiss
+                    NotificationCenter.default.post(name: .cleanupPhotoBack, object: nil)
+                    // No backup in progress, directly dismiss
+                    dismissToInitialViewController()
+                }
+            }
+            else
+            {
+                dismissToInitialViewController()
+            }
         }
+        
         titleView.settingClosure = {
             // 设置页页面
             let currentPage = AppStateManager.shared.getCurrentPage()
@@ -119,6 +137,36 @@ class LexarViewController: UIViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             setProcessingFlag(false)
         }
+    }
+    
+    // Show exit confirmation alert if backup is in progress
+    func showExitConfirmationAlert() {
+        let alertController = UIAlertController(
+            title: "Alert",
+            message: "Backup in progress. Are you sure you want to exit?",
+            preferredStyle: .alert
+        )
+
+        // "No" button, dismiss the alert and continue backup
+        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
+
+        // "Yes" button, stop backup and dismiss to initial view controller
+        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+            // User confirmed exit, stop backup and dismiss
+            self.dismissToInitialViewController()
+            // No backup in progress, notify LexarHomeViewController to clean up and dismiss
+            NotificationCenter.default.post(name: .cleanupPhotoBack, object: nil)
+        }
+
+        alertController.addAction(noAction)
+        alertController.addAction(yesAction)
+
+        // Present the alert
+        present(alertController, animated: true, completion: nil)
+    }
+    
+    deinit {
+        
     }
 }
 

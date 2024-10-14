@@ -7,7 +7,7 @@
 
 import Photos
 
-class MediaItem {
+class MediaItem: Hashable {
     let asset: PHAsset?
     let imgUrl: URL?
     let creationDate: Date
@@ -41,5 +41,31 @@ class MediaItem {
     // 更新备份状态
     func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
         self.backupStatus = newStatus
+    }
+    
+    // MARK: - Hashable 协议实现
+
+    func hash(into hasher: inout Hasher) {
+        if let asset = asset {
+            // 使用 `PHAsset` 的 `localIdentifier` 作为哈希值的基础
+            hasher.combine(asset.localIdentifier)
+        } else {
+            // 如果没有 `asset`，则使用 `creationDate` 和 `imgUrl` 作为哈希值基础
+            hasher.combine(creationDate)
+            hasher.combine(imgUrl)
+        }
+    }
+
+    static func == (lhs: MediaItem, rhs: MediaItem) -> Bool {
+        // 如果两者都有 `PHAsset`，则比较 `localIdentifier`
+        if let lhsAsset = lhs.asset, let rhsAsset = rhs.asset {
+            return lhsAsset.localIdentifier == rhsAsset.localIdentifier
+        }
+        
+        // 如果没有 `PHAsset`，比较 `imgUrl` 和 `videoUrl`
+        let imgUrlEqual = lhs.imgUrl == rhs.imgUrl // imgUrl 可能为 nil
+        let videoUrlEqual = lhs.videoUrl == rhs.videoUrl // videoUrl 可能为 nil
+        
+        return imgUrlEqual && videoUrlEqual
     }
 }

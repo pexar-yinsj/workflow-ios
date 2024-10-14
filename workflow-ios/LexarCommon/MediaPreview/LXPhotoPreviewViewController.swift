@@ -316,7 +316,9 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
         dateFormatter.timeStyle = .short
-        titleView.title = dateFormatter.string(from: mediaItem.creationDate)
+        
+        // Example usage with a mediaItem
+        configureTitleView(with: mediaItem.creationDate)
         
         // Hide video controls if media is not a video
         if mediaItem.mediaItemType != .MediaItem_video {
@@ -326,6 +328,23 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         }
     }
     
+    
+    // Create a method to configure the mainTitle and subtitle
+    func configureTitleView(with date: Date) {
+        // Date Formatter for the main title (e.g., "May 25, 2024")
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "MMMM dd, yyyy"
+        let mainTitle = dateFormatter.string(from: date)
+        
+        // Date Formatter for the subtitle (e.g., "19:28")
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm"
+        let subtitle = timeFormatter.string(from: date)
+        
+        // Set the two-line title with the formatted date and time
+        titleView.setTwoLineTitle(mainTitle: mainTitle, subtitle: subtitle)
+    }
+
     // MARK: - UICollectionView DataSource
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
@@ -369,6 +388,13 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         }
         return true
     }
+    
+    // Allow gestures to work simultaneously
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Allow videoPlayController and collectionView gestures to work together
+        return true
+    }
+
     
     @objc private func handleVideoProgressUpdate(_ notification: Notification) {
         guard let userInfo = notification.userInfo,

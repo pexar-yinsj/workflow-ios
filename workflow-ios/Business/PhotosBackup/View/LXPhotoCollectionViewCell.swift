@@ -18,12 +18,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
            }
        }
     
-//    var isSelectedItem: Bool = false {
-//        didSet {
-//            selectionIndicator.image = isSelectedItem ? UIImage(named: "cell_choose_selected") : UIImage(named: "cell_choose_normal")
-//        }
-//    }
-    
     private let backupStatus: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
@@ -118,12 +112,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     }
     
     func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
-        
-        // If selection mode is active, show the selection indicator
-//        selectionIndicator.isHidden = !isSelectable || !mediaItem.isSelected
-        
         backupStatus.isHidden = true
-//        selectionIndicator.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
@@ -164,7 +153,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         
         if backuplist {
             backupStatus.isHidden = false
-//            selectionIndicator.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
@@ -173,13 +161,8 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     // External SSD展示
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
-        
-        // If selection mode is active, show the selection indicator
-//        selectionIndicator.isHidden = !isSelectable || !mediaItem.isSelected
-        
         // Hide all UI elements initially
         backupStatus.isHidden = true
-//        selectionIndicator.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
@@ -217,20 +200,27 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             durationLabel.text = "00:00"
             
             if let videoUrl = mediaItem.videoUrl {
-                let asset = AVAsset(url: videoUrl)
-                // TODO:Comic 将时间保存回mediaItem ，减少系统计算时间
-                Task {
-                    do {
-                        let time = try await asset.load(.duration)
-                        let duration = CMTimeGetSeconds(time)
-//                        print("Video duration: \(duration) seconds")
-                        durationLabel.text = formatSecondsToString(seconds: Int64(duration), useUnit: false)
-                    } catch {
-                        print("Failed to load duration: \(error)")
+                // 检查 videoDuration 是否已经被设置
+                if mediaItem.videoDuration > 0 {
+                    // 如果 videoDuration 已经有值，直接使用
+                    durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.videoDuration), useUnit: false)
+                } else {
+                    // 如果没有保存时长，则异步加载并保存
+                    let asset = AVAsset(url: videoUrl)
+                    // TODO:Comic 将时间保存回 mediaItem ，减少系统计算时间
+                    Task {
+                        do {
+                            let time = try await asset.load(.duration)
+                            let duration = CMTimeGetSeconds(time)
+                            mediaItem.videoDuration = duration // 保存时长到 mediaItem
+                            // 更新 UI 显示时长
+                            durationLabel.text = formatSecondsToString(seconds: Int64(duration), useUnit: false)
+                        } catch {
+                            print("Failed to load duration: \(error)")
+                        }
                     }
                 }
             }
-
         case .MediaItem_audio:
             break
             //print("Handle audio processing")

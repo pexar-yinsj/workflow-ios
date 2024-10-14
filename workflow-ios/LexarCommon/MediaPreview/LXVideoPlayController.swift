@@ -17,7 +17,6 @@ class LXVideoPlayController: UIView {
     var isPlaying = false {
         didSet {
             updatePlayPauseButtonImage()
-//            playPauseAction?(isPlaying)  // Trigger play/pause closure
         }
     }
 

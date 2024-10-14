@@ -39,6 +39,8 @@ class MediaHeaderView: UICollectionReusableView {
 class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Shared properties
     var mediaItems: [MediaItem] = []
+    var oldItems: [MediaItem] = []
+    
     var mediaSections: [MediaSection] = []
     
     var currentViewType: MediaViewType = .grouped
@@ -200,25 +202,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func updateCollectionView(animated: Bool = false) {
         DispatchQueue.main.async {
             self.configureLayout(for: self.currentViewType)
-
-            if animated {
-                self.reloadDataWithAnimation() // Use animation when specified
-            } else {
-                self.collectionView.reloadData() // Simple reload without animation
-            }
+            self.collectionView.reloadData()
         }
-    }
-
-    // Reload the collection view with animations
-    func reloadDataWithAnimation() {
-        // Perform batch updates for better performance and animation
-        self.collectionView.performBatchUpdates({
-//            self.collectionView.reloadSections(IndexSet(integer: 0)) // Assuming section 0
-            let sections = IndexSet(integersIn: 0..<self.collectionView.numberOfSections)
-            self.collectionView.reloadSections(sections) // Reload all sections dynamically
-        }, completion: { finished in
-            print("Collection view reload with animation completed.")
-        })
     }
     
     // Size calculation logic
@@ -412,6 +397,18 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXPhotoCollectionViewCell", for: indexPath) as! LXPhotoCollectionViewCell
+       
+        // 验证 section 和 item 的合法性
+        guard indexPath.section < mediaSections.count else {
+            print("Invalid section index: \(indexPath.section), total sections: \(mediaSections.count)")
+            return cell // 返回空白 cell 以防止崩溃
+        }
+        
+        guard indexPath.item < mediaSections[indexPath.section].items.count else {
+            print("Invalid item index: \(indexPath.item) in section \(indexPath.section), total items in section: \(mediaSections[indexPath.section].items.count)")
+            return cell // 返回空白 cell 以防止崩溃
+        }
+        
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
         if isInSelectMode{
             cell.updateSelection(isSelected: mediaItem.isSelected)
