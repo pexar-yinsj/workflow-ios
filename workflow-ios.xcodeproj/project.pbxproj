@@ -14,6 +14,8 @@
 		122B439D2C3BBA3000D05423 /* UIView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439C2C3BBA3000D05423 /* UIView+Extensions.swift */; };
 		122B439F2C3BBA5100D05423 /* TimeInterval+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */; };
 		122B43B62C3BBFC000D05423 /* TableUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43B52C3BBFC000D05423 /* TableUpdate.swift */; };
+		122B61512CBCAF6D00855FC8 /* UMAnalyticsSwift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B614E2CBCAF6D00855FC8 /* UMAnalyticsSwift.swift */; };
+		122B61522CBCAF6D00855FC8 /* UMCommonSwift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B614F2CBCAF6D00855FC8 /* UMCommonSwift.swift */; };
 		122D62EB2C4FD69000FD96C3 /* LexarSettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122D62EA2C4FD69000FD96C3 /* LexarSettingViewController.swift */; };
 		123614842C5A2F90001216B4 /* LexarTransferFinishViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614832C5A2F90001216B4 /* LexarTransferFinishViewController.swift */; };
 		123614862C5A2FC0001216B4 /* LexarTransferFinish.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614852C5A2FC0001216B4 /* LexarTransferFinish.swift */; };
@@ -157,6 +159,8 @@
 		122B439C2C3BBA3000D05423 /* UIView+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Extensions.swift"; sourceTree = "<group>"; };
 		122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeInterval+Extension.swift"; sourceTree = "<group>"; };
 		122B43B52C3BBFC000D05423 /* TableUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableUpdate.swift; sourceTree = "<group>"; };
+		122B614E2CBCAF6D00855FC8 /* UMAnalyticsSwift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UMAnalyticsSwift.swift; sourceTree = "<group>"; };
+		122B614F2CBCAF6D00855FC8 /* UMCommonSwift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UMCommonSwift.swift; sourceTree = "<group>"; };
 		122D62EA2C4FD69000FD96C3 /* LexarSettingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarSettingViewController.swift; sourceTree = "<group>"; };
 		123614832C5A2F90001216B4 /* LexarTransferFinishViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTransferFinishViewController.swift; sourceTree = "<group>"; };
 		123614852C5A2FC0001216B4 /* LexarTransferFinish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarTransferFinish.swift; sourceTree = "<group>"; };
@@ -319,6 +323,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		122B61502CBCAF6D00855FC8 /* UM */ = {
+			isa = PBXGroup;
+			children = (
+				122B614E2CBCAF6D00855FC8 /* UMAnalyticsSwift.swift */,
+				122B614F2CBCAF6D00855FC8 /* UMCommonSwift.swift */,
+			);
+			path = UM;
+			sourceTree = "<group>";
+		};
 		1236148B2C5BB1DA001216B4 /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -547,6 +560,7 @@
 		12DC8DB32C0D97D600330F35 /* workflow-ios */ = {
 			isa = PBXGroup;
 			children = (
+				122B61502CBCAF6D00855FC8 /* UM */,
 				12C420592C4E52970014F72B /* SanFranciscoText */,
 				12DC8DC92C0D992E00330F35 /* LexarCommon */,
 				12DC8DEE2C0DB6E700330F35 /* Business */,
@@ -955,6 +969,8 @@
 				12E54C752C75C30C00B1CBF0 /* LexarTabBarItem.swift in Sources */,
 				12C420242C4DF9A50014F72B /* LexarNavigationViewController.swift in Sources */,
 				12C4205F2C4F41170014F72B /* LexarModelButton.swift in Sources */,
+				122B61512CBCAF6D00855FC8 /* UMAnalyticsSwift.swift in Sources */,
+				122B61522CBCAF6D00855FC8 /* UMCommonSwift.swift in Sources */,
 				125E1CC72C2AAC44008AEC09 /* LexarMMKVManager.swift in Sources */,
 				1283BD7A2C86B934001A6833 /* PhotosBackupStatusView.swift in Sources */,
 				12D0EB5D2C2BC2A100E6E84A /* LexarDiskInfoView.swift in Sources */,
@@ -1216,11 +1232,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 4;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
+				DEVELOPMENT_TEAM = Y8HM6WR2DV;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1240,7 +1254,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "workflow-iosprofile_dev";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;

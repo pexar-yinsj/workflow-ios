@@ -30,6 +30,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 启动App，beginning
         logAppStart()
         
+        UMCommonSwift.initWithAppkey(appKey: "670c769c667bfe33f3bf8d57", channel: "App Store")
+        
         setAppLanguage()
         
         return true

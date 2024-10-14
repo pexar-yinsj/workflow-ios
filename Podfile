@@ -16,6 +16,9 @@ target 'workflow-ios' do
   use_frameworks!
   pod 'SDWebImage', '5.19.7'
   
+  pod 'UMCommon'
+  pod 'UMDevice'
+  
 end
 
 
