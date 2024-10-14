@@ -83,7 +83,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     /// Setup the backup status view
     private func setupStatusView() {
         let safeInsets = AppDelegate.getSafeAreaInsets()
-        statusView = PhotosBackupStatusView(frame: CGRectMake(12, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24, 56))
+        statusView = PhotosBackupStatusView(frame: CGRectMake(12, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24, 66))
         
         if let statusView = statusView {
             // Add to the view controller's view
@@ -131,10 +131,12 @@ extension BackupListViewController{
                  let overallProgress = userInfo["overallProgress"] as? Double,
                  let backedUp = userInfo["backedUp"] as? Int,
                  let remaining = userInfo["remaining"] as? Int,
-                 let speed = userInfo["speed"] as? Double else { return }
-
+                 let speed = userInfo["speed"] as? Double,
+                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
+           
            let totalItems = backedUp + remaining
            statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
+           statusView?.setBackingUpIcon(localIdentifier: identifier)
            
            // Optionally refresh the list of media items
            print(message: "[BackupListViewController] handleBackupProgress")

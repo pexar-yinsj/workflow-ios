@@ -93,52 +93,7 @@ class LXPhonePhotoBackupManager {
             return URL(string: "-")! // Return an invalid URL on failure
         }
     }
-    
-//    // Create year and month subfolders based on a given date
-//    func createSubfolders(in backupFolderURL: URL, for date: Date?) -> URL? {
-//        let calendar = Calendar.current
-//        
-//        // If the date is available, extract the year and month
-//        if let date = date {
-//            let year = calendar.component(.year, from: date)
-//            let month = calendar.component(.month, from: date)
-//            
-//            let yearFolderURL = backupFolderURL.appendingPathComponent("\(year)")
-//            let monthFolderURL = yearFolderURL.appendingPathComponent(String(format: "%02d", month))
-//            if !fileManager.fileExists(atPath: monthFolderURL.path) {
-//                do {
-//                    try fileManager.createDirectory(at: monthFolderURL, withIntermediateDirectories: true, attributes: nil)
-//                    print("Year and month folder created: \(monthFolderURL.path)")
-//                } catch {
-//                    print("Failed to create folder: \(error.localizedDescription)")
-//                    return nil
-//                }
-//            } else {
-//                print("Year and month folder already exists: \(monthFolderURL.path)")
-//            }
-//            
-//            return monthFolderURL
-//        } else {
-//            // Handle unknown dates by creating an "Unknown" folder
-//            let unknownFolderURL = backupFolderURL.appendingPathComponent("Unknown")
-//            
-//            // Check if the "Unknown" folder exists, if not create the folder
-//            if !fileManager.fileExists(atPath: unknownFolderURL.path) {
-//                do {
-//                    try fileManager.createDirectory(at: unknownFolderURL, withIntermediateDirectories: true, attributes: nil)
-//                    print("Unknown folder created: \(unknownFolderURL.path)")
-//                } catch {
-//                    print("Failed to create Unknown folder: \(error.localizedDescription)")
-//                    return nil
-//                }
-//            } else {
-//                print("Unknown folder already exists: \(unknownFolderURL.path)")
-//            }
-//            
-//            return unknownFolderURL
-//        }
-//    }
-    
+        
     // Create year , month and day subfolders based on a given date
     func createSubfolders(in backupFolderURL: URL, for date: Date?) -> URL? {
         let calendar = Calendar.current
@@ -1041,7 +996,8 @@ extension LXPhonePhotoBackupManager
                 "overallProgress": overallProgress,
                 "backedUp": overallCompletedItems,
                 "remaining": totalItems - overallCompletedItems,
-                "speed": realTimeSpeed
+                "speed": realTimeSpeed,
+                "identifier": identifier // Added identifier
             ])
             
             // Call the passed-in progress handler
@@ -1053,107 +1009,6 @@ extension LXPhonePhotoBackupManager
         }
     }
     
-    // --end
-    
-//    func backupAlbumToSSD_V2(album: PHAssetCollection, usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
-//        let fetchOptions = PHFetchOptions()
-//        let assets = PHAsset.fetchAssets(in: album, options: fetchOptions)
-//        let backupFolderURL = createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-//
-//        let folderURL = backupFolderURL
-//        let progressManager = BackupProgressManager(totalAssets: assets.count)
-//
-//        var completedAssets = 0
-//        let totalAssets = assets.count
-//
-//        for i in 0..<assets.count {
-//            let asset = assets.object(at: i)
-//            let identifier = asset.localIdentifier
-//            let progress = Double(completedAssets) / Double(totalAssets)
-//
-//            if backedUpIdentifiers.contains(identifier) {
-//                print("Skipping duplicate asset with identifier: \(identifier)")
-//                continue
-//            }
-//
-//            self.backedUpIdentifiers.insert(identifier)
-//
-//            let startTime = Date() // Start tracking time for this asset
-//            let fileSize: Int64
-//
-//            switch asset.mediaType {
-//            case .image:
-//                fileSize = estimateImageSize(asset)
-//                if asset.mediaSubtypes.contains(.photoLive) {
-//                    // Backup Live Photo
-//                    backupLivePhoto_V2(asset, to: folderURL, progressHandler: { progress, speed in
-//                        // Update real-time progress and speed
-//                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-//                    }) { success in
-//                        if success {
-//                            let endTime = Date() // End tracking time
-//                            let copyTime = endTime.timeIntervalSince(startTime)
-//
-//                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-//                            completedAssets += 1
-//
-//                            if completedAssets == totalAssets {
-//                                completion(true, nil)
-//                            }
-//                        } else {
-//                            self.backedUpIdentifiers.remove(identifier)
-//                        }
-//                    }
-//                } else {
-//                    // Backup normal image
-//                    backupImage_V2(asset, to: folderURL, progressHandler: { progress, speed in
-//                        // Update real-time progress and speed
-//                        progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-//                    }) { success in
-//                        if success {
-//                            let endTime = Date() // End tracking time
-//                            let copyTime = endTime.timeIntervalSince(startTime)
-//
-//                            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-//                            completedAssets += 1
-//
-//                            if completedAssets == totalAssets {
-//                                completion(true, nil)
-//                            }
-//                        } else {
-//                            self.backedUpIdentifiers.remove(identifier)
-//                        }
-//                    }
-//                }
-//
-//            case .video:
-//                fileSize = estimateVideoSize(asset)
-//                backupVideo_V2(asset, to: folderURL, progressHandler: { progress, speed in
-//                    // Update real-time progress and speed
-//                    progressHandler(asset.localIdentifier, progress, completedAssets, totalAssets, speed)
-//                }) { success in
-//                    if success {
-//                        let endTime = Date()
-//                        let copyTime = endTime.timeIntervalSince(startTime)
-//
-//                        progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
-//                        completedAssets += 1
-//
-//                        if completedAssets == totalAssets {
-//                            completion(true, nil)
-//                        }
-//                    } else {
-//                        self.backedUpIdentifiers.remove(identifier)
-//                    }
-//                }
-//
-//            default:
-//                print("Unknown asset type")
-//            }
-//        }
-//    }
-    
-
     func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         
         // 确保备份操作在异步线程中执行

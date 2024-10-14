@@ -133,7 +133,7 @@ class PhotosBackupViewController: LexarViewController ,LexarDestinationSetContro
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(24)
-            make.height.equalTo(56)
+            make.height.equalTo(66)
         }
         
         statusContainerView.addSubview(statusView)
@@ -317,12 +317,14 @@ extension PhotosBackupViewController {
                 let overallProgress = userInfo["overallProgress"] as? Double,
                 let backedUp = userInfo["backedUp"] as? Int,
                 let remaining = userInfo["remaining"] as? Int,
-                let speed = userInfo["speed"] as? Double else { return }
+                let speed = userInfo["speed"] as? Double,
+                let identifier = userInfo["identifier"] as? String else { return } // Added identifier
 
           // Update the status view with progress
           let totalItems = backedUp + remaining
           statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
-          
+          statusView.setBackingUpIcon(localIdentifier: identifier)
+        
           // Refresh the PhotosListViewController
         // TODO:Comic
 //          vc1?.loadData()
