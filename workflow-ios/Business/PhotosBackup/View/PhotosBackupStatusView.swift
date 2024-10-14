@@ -23,11 +23,14 @@ enum PhotosBackupViewStatus {
 class PhotosBackupStatusView: UIView {
     
     var statusViewActionClosure: ((PhotosBackupViewStatus) -> Void)?
+    // Declare a variable to store the width constraint
+    private var progressBarWidthConstraint: Constraint?
     
     private let iconImageView = UIImageView()
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
     private let arrowImageView = UIImageView()
+    private let progressBar = UIView() // Add the progress bar
     
     private var lastUpdatedIdentifier: String?
     private var lastUpdateTime: Date = .distantPast
@@ -59,6 +62,7 @@ class PhotosBackupStatusView: UIView {
     private func creatSubviews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         self.layer.cornerRadius = 12
+        self.clipsToBounds = true
         
         
         titleLabel.font = getLexarFont(type: .font_body_semibold3)
@@ -76,10 +80,16 @@ class PhotosBackupStatusView: UIView {
         arrowImageView.contentMode = .center
         arrowImageView.image = UIImage(named: "backup_status_arrow_right")
         
+        // Set up progress bar properties
+        progressBar.backgroundColor = .red // Set progress bar color to red
+        progressBar.layer.cornerRadius = 1.5 // For rounded corners
+        progressBar.isHidden = true // Initially hidden
+        
         addSubview(iconImageView)
         addSubview(titleLabel)
         addSubview(descriptionLabel)
         addSubview(arrowImageView)
+        addSubview(progressBar) // 
         
         // Update iconImageView size to 42x42
         iconImageView.snp.makeConstraints { make in
@@ -107,6 +117,15 @@ class PhotosBackupStatusView: UIView {
             make.top.equalTo(titleLabel.snp.bottom).offset(4)
             make.right.equalTo(arrowImageView.snp.left).offset(-12)
             make.bottom.equalTo(-12)
+        }
+        
+        // Layout for progressBar
+        progressBar.snp.makeConstraints { make in
+            make.left.equalToSuperview()
+            make.bottom.equalToSuperview()
+            make.height.equalTo(3) // Set the height to 3
+            // Store the width constraint for future updates
+            self.progressBarWidthConstraint = make.width.equalToSuperview().multipliedBy(0.01).constraint
         }
         
         // Add tap gesture recognizer to iconImageView
@@ -176,6 +195,7 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(true)
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_pending")
+            progressBar.isHidden = true // Hide progress bar
             
         case .noDetectedDrives:
             titleLabel.text = "No backup drive detected"
@@ -184,6 +204,7 @@ class PhotosBackupStatusView: UIView {
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
             arrowImageView.isHidden = true
+            progressBar.isHidden = true // Hide progress bar
             
         case .checking:
             titleLabel.text = "New items checking"
@@ -192,11 +213,13 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(true)
             startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 10, animationDuration: 0.8)
             arrowImageView.isHidden = true
+            progressBar.isHidden = true // Hide progress bar
             
         case .pending(let remainBackup):
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             iconImageView.stopAnimating()
+            progressBar.isHidden = true // Hide progress bar
             
             if remainBackup > 0 {
                 titleLabel.text = "\(remainBackup) items to back up"
@@ -220,7 +243,10 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
             iconImageView.isHidden = false
-            iconImageView.backgroundColor = .lightGray // TODO:Comic 增加place holder
+            progressBar.isHidden = false // Show progress bar
+            // Update progress bar width
+            updateProgressBar(completed: completed, total: total)
+            
             // By default, start the frame animation, can be changed dynamically
 //            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_backuping_", frameCount: 10, animationDuration: 1.5)
             
@@ -231,6 +257,9 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(true)
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_completed")
+            // Update progress bar to full width
+            progressBar.isHidden = false
+            progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
             
         case .completedWithError(let failed, let total):
             titleLabel.text = "\(failed) of \(total) items failed to backup"
@@ -240,6 +269,9 @@ class PhotosBackupStatusView: UIView {
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_completed")
             arrowImageView.isHidden = false
+            // Update progress bar to full width
+            progressBar.isHidden = false
+            progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
             
         case .failed(let error):
             titleLabel.text = "Backup failed"
@@ -248,6 +280,7 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_pending")
+            progressBar.isHidden = true // Hide progress bar on failure
         }
     }
     
@@ -285,5 +318,15 @@ class PhotosBackupStatusView: UIView {
             titleCenterYConstraint?.deactivate()
             titleTopConstraint?.activate()
         }
+    }
+    
+    // Method to update the progress bar width dynamically
+    private func updateProgressBar(completed: Int, total: Int) {
+        guard total > 0 else { return }
+        
+        let progress = CGFloat(completed) / CGFloat(total)
+        
+        // Update the stored width constraint with the new value
+        progressBarWidthConstraint?.update(offset: progress * self.bounds.width)
     }
 }
