@@ -105,10 +105,12 @@ class PhotosBackupStatusView: UIView {
     
     func isTappable() -> Bool {
         switch currentBackupStatus {
-        case .pending, .backingUp:
-            return true
+        case .pending(let remainBackup):
+            return remainBackup > 0  // Only tappable if there are items to back up
+        case .backingUp:
+            return true  // Tappable while backing up
         default:
-            return false
+            return false  // All other statuses are not tappable
         }
     }
     
@@ -145,6 +147,7 @@ class PhotosBackupStatusView: UIView {
                 iconImageView.image = UIImage(named: "backup_status_pending")
             } else {
                 titleLabel.text = "No new items to backup"
+                iconImageView.stopAnimating()
                 iconImageView.image = UIImage(named: "backup_status_done")
             }
             arrowImageView.isHidden = true

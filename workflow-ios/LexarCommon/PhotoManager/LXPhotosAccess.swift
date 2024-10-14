@@ -15,23 +15,6 @@ struct Album: Codable {
     var select: Bool
 }
 
-//struct MediaItem {
-//    let asset: PHAsset?
-//    let imgUrl: URL?
-//    let creationDate: Date
-//    var isSelected: Bool = false
-//    var videoUrl: URL?
-//    var videoDuration: Double = 0.0
-//    var mediaItemType: MediaItemType?
-//   
-//    // 新增变量，用于存储媒体项的备份状态
-//    var backupStatus: MediaItemBackupStatus = .unknown
-//    
-//    mutating func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
-//        self.backupStatus = newStatus
-//    }
-//}
-
 struct MediaSection {
     let title: String  // "YYYY-MM-DD" 或其他分组方式
     var items: [MediaItem]
@@ -57,7 +40,7 @@ class LXPhotosAccess {
     static let shared = LXPhotosAccess()
     private let imageManager = PHCachingImageManager()
     
-    // 定义相册名常量
+    // 保存到系统相册名
     static let lexarAlbumName = "Lexar"
     
     // 缓存媒体数据
@@ -136,49 +119,6 @@ class LXPhotosAccess {
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
         return fetchResult.firstObject
     }
-        
-//    // 方法：加载用户已选的相册，如果有缓存则使用缓存，同时判断是否需要刷新缓存
-//    func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
-//        // 如果缓存存在且有效，且不需要更新缓存，则直接返回缓存
-//        if !cachedMediaItems.isEmpty && !needToUpdateCache {
-//            completion(cachedMediaItems)
-//            return
-//        }
-//        
-//        // 如果需要更新缓存或缓存不存在，开始加载相册数据
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            var mediaItems: [MediaItem] = []
-//            var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
-//            
-//            for album in albums {
-//                guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
-//                let assets = self.fetchAssets(in: assetCollection)
-//                
-//                for item in assets {
-//                    // Check if the asset's localIdentifier has already been processed
-//                    if !processedAssets.contains(item.localIdentifier) {
-//                        let mediaItem = MediaItem(
-//                            asset: item,
-//                            imgUrl: URL(string: "-"),
-//                            creationDate: item.creationDate ?? Date(),
-//                            mediaItemType: LXPhotosAccess.getAssetType(asset: item)
-//                        )
-//                        mediaItems.append(mediaItem)
-//                        
-//                        // Mark the asset as processed by adding its localIdentifier to the set
-//                        processedAssets.insert(item.localIdentifier)
-//                    }
-//                }
-//            }
-//            
-//            // 在后台线程中完成数据处理后，切换到主线程进行UI更新和缓存
-//            DispatchQueue.main.async {
-//                self.cachedMediaItems = mediaItems // 更新缓存
-//                self.needToUpdateCache = false // 重置缓存更新标志
-//                completion(mediaItems)
-//            }
-//        }
-//    }
     
     // 原始方法：加载用户已选的相册（不进行过滤）
     func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
@@ -228,19 +168,27 @@ class LXPhotosAccess {
                 let assets = self.fetchAssets(in: assetCollection)
                 
                 for item in assets {
-                    // 检查资源的 localIdentifier 是否已经被处理过，避免重复
+                    // Check if the asset has already been processed
                     if !processedAssets.contains(item.localIdentifier) {
-                        let mediaItem = MediaItem(
-                            asset: item,
-                            imgUrl: URL(string: "-"),
-                            creationDate: item.creationDate ?? Date(),
-                            mediaItemType: LXPhotosAccess.getAssetType(asset: item)
-                        )
-                        
-                        mediaItems.append(mediaItem) // 始终添加到原始媒体项列表
-                        processedAssets.insert(item.localIdentifier)
+                        // Check if the asset is locally available (i.e., not stored in iCloud)
+                        let resources = PHAssetResource.assetResources(for: item)
+                        if !resources.contains(where: { $0.value(forKey: "isLocallyAvailable") as? Bool == false }) {
+                            // The asset is available locally, proceed to create a MediaItem
+                            let mediaItem = MediaItem(
+                                asset: item,
+                                imgUrl: URL(string: "-"),
+                                creationDate: item.creationDate ?? Date(),
+                                mediaItemType: LXPhotosAccess.getAssetType(asset: item)
+                            )
+                            
+                            mediaItems.append(mediaItem)
+                            processedAssets.insert(item.localIdentifier)
+                        } else {
+                            print("Asset \(item.localIdentifier) is only available on iCloud and cannot be backed up.")
+                        }
                     }
                 }
+                
             }
             
             // 更新缓存：仅缓存完整的、未过滤的原始媒体项
@@ -273,41 +221,6 @@ class LXPhotosAccess {
     func clearCache() {
         cachedMediaItems.removeAll()
     }
-    
-    
-//    // 获取collection的 assets，异步执行
-//    func fetchAssets(in collection: PHAssetCollection, completion: @escaping ([PHAsset]) -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            let fetchOptions = PHFetchOptions()
-//            // 例如，可以设置排序或过滤条件
-//            fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-//
-//            let fetchResult = PHAsset.fetchAssets(in: collection, options: fetchOptions)
-//            var assets: [PHAsset] = []
-//            fetchResult.enumerateObjects { asset, _, _ in
-//                assets.append(asset)
-//            }
-//            DispatchQueue.main.async {
-//                completion(assets)
-//            }
-//        }
-//    }
-//
-//    // 根据 localIdentifier 获取 PHAssetCollection，包含错误处理
-//    func fetchAlbum(with localIdentifier: String, completion: @escaping (Result<PHAssetCollection, Error>) -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
-//            guard let collection = fetchResult.firstObject else {
-//                DispatchQueue.main.async {
-//                    completion(.failure(NSError(domain: "com.example.photosaccess", code: -1, userInfo: [NSLocalizedDescriptionKey: "Collection not found."])))
-//                }
-//                return
-//            }
-//            DispatchQueue.main.async {
-//                completion(.success(collection))
-//            }
-//        }
-//    }
     
     // 获取所有相册
     private func fetchAllAlbums() -> [PHAssetCollection] {

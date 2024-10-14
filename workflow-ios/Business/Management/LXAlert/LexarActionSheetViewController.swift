@@ -95,11 +95,6 @@ class LexarActionSheetViewController: UIViewController {
             let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
             backupRules.configDataSource(items: [item], acType: .backupRules)
         case .filterTypes:
-//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
-//            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-//            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-            
             backupRulesSet()
             backupRules.configDataSource(items: filterData, acType: .filterTypes)
             
@@ -294,8 +289,8 @@ class LexarActionSheetViewController: UIViewController {
         backupRules.selectRuleClosure = {[self] type in
             if let selected = ruleSelectedClosure {
                 selected(type)
-                if actionSheetType == .backupRules {
-                    self.dismiss(animated: true)
+                if actionSheetType == .backupRules ||  actionSheetType == .filterTypes{
+                    self.dismissPresentVC(animated: true)
                 }
             }
         }

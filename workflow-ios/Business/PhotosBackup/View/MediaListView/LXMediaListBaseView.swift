@@ -178,7 +178,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
 
 
     // 设置 CollectionView 布局
-    private func configureLayout(for viewType: MediaViewType) {
+    func configureLayout(for viewType: MediaViewType) {
         let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
         if viewType == .grouped {
             layout.headerReferenceSize = CGSize(width: bounds.width, height: 44)
@@ -281,7 +281,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func changeFilterType(to newFilterType: filterRuleType) {
         guard currentViewType == .grouped else { return }
         currentFilterType = newFilterType
-        
+        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
         self.updateCollectionView(animated: false)
     }
     

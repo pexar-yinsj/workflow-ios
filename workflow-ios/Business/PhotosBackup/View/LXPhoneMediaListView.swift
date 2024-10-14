@@ -29,6 +29,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         self.pageSource = pageSource
         // Pass listType to the parent class
         super.init(frame: frame, viewType: viewType, listType: .phone, ssdUrl: ssdUrl)
+        self.configureLayout(for: self.currentViewType)
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
     }
@@ -83,7 +84,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             let changes = self.calculateChangesBetween(oldSections: oldSections, newSections: self.mediaSections)
             
             DispatchQueue.main.async {
-//                self.updateCollectionView(animated: animated)
                 self.updateCollectionView(animated: animated, changes: changes)
             }
         }

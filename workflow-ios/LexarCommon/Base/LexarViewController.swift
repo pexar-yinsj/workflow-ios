@@ -141,6 +141,11 @@ class LexarViewController: UIViewController {
     
     // Show exit confirmation alert if backup is in progress
     func showExitConfirmationAlert() {
+        // Dismiss any currently presented alert
+        if let topController = getTopMostViewController(), topController is UIAlertController {
+            topController.dismiss(animated: false, completion: nil)
+        }
+        
         let alertController = UIAlertController(
             title: "Alert",
             message: "Backup in progress. Are you sure you want to exit?",

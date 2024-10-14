@@ -81,7 +81,7 @@ class LexarDestinationSetController: LexarViewController {
     
     private func setupStepper() {
         titleView.leftBarType = .l_back_title
-        titleView.rightBarType = .r_exit
+        titleView.rightBarType = .r_none
         
         titleView.backClosure = { [self] in
             if stepper.getCurrentPage() <= 0 {

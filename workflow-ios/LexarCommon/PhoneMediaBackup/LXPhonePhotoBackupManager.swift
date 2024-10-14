@@ -789,41 +789,45 @@ extension LXPhonePhotoBackupManager {
         }
         return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
     }
-    
+        
     func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: filterRuleType) -> [MediaSection] {
-        var format = "yyyy-MM-dd"
+        let formatter = DateFormatter()
+        
+        // Set format based on the view type
         switch viewType {
         case .filter_view_day:
-            format = "yyyy-MM-dd"
-            break
+            // Format for day: "Tue, May 6, 2024"
+            formatter.dateFormat = "E, MMM d, yyyy"
         case .filter_view_month:
-            format = "yyyy-MM"
-            break
+            // Format for month: "May 2024"
+            formatter.dateFormat = "MMMM yyyy"
         case .filter_view_year:
-            format = "yyyy"
-            break
+            // Format for year: "2024"
+            formatter.dateFormat = "yyyy"
         default:
-            format = "yyyy-MM-dd"
+            // Default format (e.g., day)
+            formatter.dateFormat = "E, MMM d, yyyy"
         }
         
         var groupedItems = [String: [MediaItem]]()
         
-        // 将每个 MediaItem 按年月分组
+        // Group each MediaItem by the appropriate format (day, month, or year)
         for item in mediaItems {
-            let formatter = DateFormatter()
-            formatter.dateFormat = format
-            let yearMonth = formatter.string(from: item.creationDate)
-            if groupedItems[yearMonth] != nil {
-                groupedItems[yearMonth]?.append(item)
+            let formattedDate = formatter.string(from: item.creationDate)
+            if groupedItems[formattedDate] != nil {
+                groupedItems[formattedDate]?.append(item)
             } else {
-                groupedItems[yearMonth] = [item]
+                groupedItems[formattedDate] = [item]
             }
         }
         
+        // Create MediaSection with the formatted date as the title
         let sections: [MediaSection] = groupedItems.map { (key, value) in
             let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
             return MediaSection(title: key, items: sortedItems)
         }
+        
+        // Sort sections by the title (which is the formatted date)
         return sections.sorted { $0.title > $1.title }
     }
     

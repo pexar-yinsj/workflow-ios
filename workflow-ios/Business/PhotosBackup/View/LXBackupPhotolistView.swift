@@ -242,13 +242,6 @@ class LXBackupPhotolistView: UIView {
             mediaListView?.filterView.updateFilterContentText(with: titleFromRuleType(type: currentViewType.rawValue))
         }
     }
-
-//    // Clear selection and update the UI for the given media list view
-//    private func clearSelectionInView(_ mediaListView: LXMediaListBaseView?) {
-//        mediaListView?.clearSelectedItems() // Clear all selected items in the media list view
-//        mediaListView?.filterView.selectedCount = 0 // Reset selected count
-//        mediaListView?.toggleSelectionMode() // Exit selection mode
-//    }
     
     // Toggle selection mode in both views
     private func toggleSelectionMode() {
@@ -269,7 +262,6 @@ class LXBackupPhotolistView: UIView {
 
     // MARK: - Data Refresh
     private func loadDiskData() {
-        
         let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
         let isResourceAccessible = backupDiskURL?.startAccessingSecurityScopedResource() ?? false
         

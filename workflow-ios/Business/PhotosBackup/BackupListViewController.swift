@@ -53,6 +53,8 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     private func createSubViews() {
         titleView.leftBarType = .l_back_title
         titleView.title = "Backup List"
+        titleView.rightBarType = .r_none
+        
         view.addSubview(titleView)
         self.view.isUserInteractionEnabled = true
         
