@@ -16,9 +16,12 @@ class LXCustomAlertView: UIView {
     private let okButton = UIButton(type: .system)
     private let contentView = UIView()
     
+    // Static property to track if an alert is already being shown
+    private static var isAlertVisible = false
+    
     // Static method to show the alert globally with customizable parameters
     static func showCustomAlert(icon: UIImage, title: String, description: String, buttonText: String = "OK") {
-        guard let window = LXCustomAlertView.getKeyWindow() else {
+        guard !isAlertVisible, let window = LXCustomAlertView.getKeyWindow() else {
             return
         }
         
@@ -132,6 +135,7 @@ class LXCustomAlertView: UIView {
     
     // MARK: - Show/Hide Animations
     func show(in parentView: UIView) {
+        LXCustomAlertView.isAlertVisible = true // Mark alert as visible
         parentView.addSubview(self)
         self.alpha = 0
         
