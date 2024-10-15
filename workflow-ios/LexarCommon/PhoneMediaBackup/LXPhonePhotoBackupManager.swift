@@ -321,7 +321,7 @@ class LXPhonePhotoBackupManager {
         }
 
         // 异步执行检查操作
-        DispatchQueue.global(qos: .background).async { [weak self] in
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
 
             // 从 SSD 中加载所有文件名
@@ -413,7 +413,7 @@ class LXPhonePhotoBackupManager {
         currentBackupStatus = .scanning
         
         // 计算这些媒体项目的总大小和预估的复制时间
-        DispatchQueue.global(qos: .background).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             var totalSize: Int64 = 0 // 单位: 字节
             var estimatedCopyTime: TimeInterval = 0
             
@@ -811,7 +811,7 @@ extension LXPhonePhotoBackupManager
 {
     func backupPhotosToSSD_V2(_ mediaItems: [MediaItem], diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         // 确保备份操作在异步线程中执行
-        DispatchQueue.global(qos: .background).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
                 print("[backupPhotosToSSD_V2] 已经在执行备份操作.")
                 completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
@@ -1031,7 +1031,7 @@ extension LXPhonePhotoBackupManager
     func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double,Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         
         // 确保备份操作在异步线程中执行
-        DispatchQueue.global(qos: .background).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
             // 获取所有媒体项
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
