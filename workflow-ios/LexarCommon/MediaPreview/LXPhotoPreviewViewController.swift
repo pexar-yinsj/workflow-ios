@@ -244,7 +244,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         if mediaSourceType == .systemAlbum {
 //            let dummyAlbum = PHAssetCollection() // Dummy album
             let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItem], diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _ in
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItem], diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _,_ in
                 print("[Backup] Progress: \(progress * 100)% for asset: \(assetId)")
             }) { success, error in
                 self.isBackupProcessing = false // Reset after async action completes

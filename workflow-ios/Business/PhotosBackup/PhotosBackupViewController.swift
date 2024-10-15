@@ -222,10 +222,10 @@ class PhotosBackupViewController: LexarViewController{
                 self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
                 
                 // Start backup
-                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed , averageSpeed in
                     let totalItems = completedPhotos + remainingAssets
                     print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                    print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec")
+                    print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
                     
                     
                     // TODO:Comic 放到通知里更新
@@ -336,20 +336,18 @@ extension PhotosBackupViewController{
                 let overallProgress = userInfo["overallProgress"] as? Double,
                 let backedUp = userInfo["backedUp"] as? Int,
                 let remaining = userInfo["remaining"] as? Int,
-                let speed = userInfo["speed"] as? Double,
+                let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
+                let averageSpeed = userInfo["averageSpeed"] as? Double,
                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
 
           // Update the status view with progress
           let totalItems = backedUp + remaining
-          statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
+          statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: averageSpeed))
           statusView.setBackingUpIcon(localIdentifier: identifier)
-        print(message: "[PhotosListViewController] handleBackupProgress speed :\(speed)")
-        
-          // Refresh the PhotosListViewController
-        // TODO:Comic
-//          vc1?.loadData()
-        // TODO:Comic 一边存一边加载SSD数据
-//        self.vc1?.loadData()
+        // TODO:Comic 速度测试
+//        print(message: "[PhotosListViewController] handleBackupProgress realTimeSpeed :\(realTimeSpeed)")
+//        print(message: "[PhotosListViewController] handleBackupProgress averageSpeed :\(averageSpeed)")
+
       }
 
       // Handle backup completion notification

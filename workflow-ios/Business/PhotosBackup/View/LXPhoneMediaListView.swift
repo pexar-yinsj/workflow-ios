@@ -182,7 +182,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             let diskPath = self.ssdUrl
             
             // Perform the backup process
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItemToBackup], diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed in
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItemToBackup], diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
                 // Update UI during backup progress
             }, completion: { success, error in
                 self.isProcessing = false // Reset the processing flag after completion

@@ -166,7 +166,7 @@ class LxPhotoBackupInitialSetupView: UIView {
             LXPhonePhotoBackupManager.shared.backupAlbumsToSSD_V2(
                 selectedAlbumsWithAssets: selectedAlbumsWithAssets,
                 usbURL: rootURL,
-                progressHandler: { assetId, overallProgress, backedUp, remaining, speed in
+                progressHandler: { assetId, overallProgress, backedUp, remaining, speed,averageSpeed in
                     print("Backing up asset \(assetId), progress: \(overallProgress * 100)%")
                 },
                 completion: { success, error in

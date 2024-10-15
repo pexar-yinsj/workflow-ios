@@ -131,12 +131,14 @@ extension BackupListViewController{
                  let overallProgress = userInfo["overallProgress"] as? Double,
                  let backedUp = userInfo["backedUp"] as? Int,
                  let remaining = userInfo["remaining"] as? Int,
-                 let speed = userInfo["speed"] as? Double,
+                 let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
+                 let averageSpeed = userInfo["averageSpeed"] as? Double,
                  let identifier = userInfo["identifier"] as? String else { return } // Added identifier
            
            let totalItems = backedUp + remaining
-           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
+           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: realTimeSpeed))
            statusView?.setBackingUpIcon(localIdentifier: identifier)
+           
            
            // Optionally refresh the list of media item
            refreshMediaListView(animated: true)

@@ -170,7 +170,7 @@ class LexarDestinationSetController: LexarViewController {
             LXPhonePhotoBackupManager.shared.backupAlbumsToSSD_V2(
                 selectedAlbumsWithAssets: selectedAlbumsWithAssets,
                 usbURL: rootURL,
-                progressHandler: { assetId, overallProgress, backedUp, remaining, speed in
+                progressHandler: { assetId, overallProgress, backedUp, remaining, speed,averageSpeed in
                     print("[backupAlbumsToSSD] Backing up asset \(assetId)")
                     print("[backupAlbumsToSSD] Overall Progress: \(overallProgress * 100)%  backuped:\(backedUp) remaining:\(remaining)")
                     

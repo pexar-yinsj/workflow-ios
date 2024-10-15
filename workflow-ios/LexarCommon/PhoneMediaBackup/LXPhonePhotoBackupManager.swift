@@ -809,7 +809,7 @@ extension LXPhonePhotoBackupManager {
 
 extension LXPhonePhotoBackupManager
 {
-    func backupPhotosToSSD_V2(_ mediaItems: [MediaItem], diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
+    func backupPhotosToSSD_V2(_ mediaItems: [MediaItem], diskPath: URL, progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         // 确保备份操作在异步线程中执行
         DispatchQueue.global(qos: .background).async {
             guard self.currentBackupStatus != .checking, self.currentBackupStatus != .scanning, self.currentBackupStatus != .backuping else {
@@ -856,7 +856,8 @@ extension LXPhonePhotoBackupManager
                     fileSize = self.estimateImageSize(mediaItem.asset!)
                     // Backup normal image
                     self.backupImage_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
+                        let averageSpeed = progressManager.getAverageCopySpeed() // Get average speed
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed,averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
                             success: success,
@@ -881,7 +882,8 @@ extension LXPhonePhotoBackupManager
                     }
                     
                     self.backupLivePhoto_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
+                        let averageSpeed = progressManager.getAverageCopySpeed() // Get average speed
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
                             success: success,
@@ -899,7 +901,8 @@ extension LXPhonePhotoBackupManager
                 case .MediaItem_video:
                     fileSize = self.estimateVideoSize(mediaItem.asset!)
                     self.backupVideo_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed)
+                        let averageSpeed = progressManager.getAverageCopySpeed()
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed,averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
                                                 success: success,
@@ -978,7 +981,7 @@ extension LXPhonePhotoBackupManager
         startTime: Date,
         overallCompletedItems: inout Int,
         failedItems: inout Int, // new to track failures
-        progressHandler: @escaping (String, Double, Int, Int, Double) -> Void
+        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void
     ) {
         if success {
             let endTime = Date()
@@ -1000,19 +1003,24 @@ extension LXPhonePhotoBackupManager
             overallCompletedItems += 1
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+//            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+            
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime) // Get real-time speed from the ProgressManager
+            let averageSpeed = progressManager.getAverageCopySpeed() // Get average speed for all completed items
+                   
             
             // Post progress update notification
             NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
                 "overallProgress": overallProgress,
                 "backedUp": overallCompletedItems,
                 "remaining": totalItems - overallCompletedItems,
-                "speed": realTimeSpeed,
+                "realTimeSpeed": realTimeSpeed,
+                "averageSpeed": averageSpeed,
                 "identifier": identifier // Added identifier
             ])
             
             // Call the passed-in progress handler
-            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed)
+            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
             
         } else {
             // Track failure
@@ -1020,7 +1028,7 @@ extension LXPhonePhotoBackupManager
         }
     }
     
-    func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
+    func backupAlbumsToSSD_V2(selectedAlbumsWithAssets: [Album], usbURL: URL, progressHandler: @escaping (String, Double, Int, Int, Double,Double) -> Void, completion: @escaping (Bool, Error?) -> Void) {
         
         // 确保备份操作在异步线程中执行
         DispatchQueue.global(qos: .background).async {
@@ -1390,7 +1398,17 @@ class BackupProgressManager {
     }
 
     // Get real-time copy speed (in bytes per second)
-    func getRealTimeCopySpeed() -> Double {
+//    func getRealTimeCopySpeed() -> Double {
+//        return totalBytesCopied > 0 && totalCopyTime > 0 ? Double(totalBytesCopied) / totalCopyTime : 0.0
+//    }
+    
+    // Calculate the real-time copy speed for a specific file
+    func getRealTimeCopySpeed(fileSize: Int64, copyTime: TimeInterval) -> Double {
+        return fileSize > 0 && copyTime > 0 ? Double(fileSize) / copyTime : 0.0
+    }
+    
+    // Calculate the average copy speed for all completed assets
+    func getAverageCopySpeed() -> Double {
         return totalBytesCopied > 0 && totalCopyTime > 0 ? Double(totalBytesCopied) / totalCopyTime : 0.0
     }
 }
