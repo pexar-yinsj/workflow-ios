@@ -1118,10 +1118,6 @@ extension LXPhonePhotoBackupManager
                     completion(false)
                     return
                 }
-                
-
-                // Update total bytes copied after video backup
-                totalBytesCopied += self.estimateVideoSize(asset)
 
                 // Calculate final progress and speed after both image and video backups
                 let finalProgress = Double(totalBytesCopied) / Double(totalSize)
