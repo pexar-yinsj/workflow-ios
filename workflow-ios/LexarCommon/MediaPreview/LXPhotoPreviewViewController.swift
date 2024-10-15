@@ -74,6 +74,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         
         view.backgroundColor = .black
         titleView.leftBarType = .l_back_title
+        titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
         view.addSubview(titleView)
         
