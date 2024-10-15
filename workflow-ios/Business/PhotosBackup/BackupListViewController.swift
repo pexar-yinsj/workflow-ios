@@ -37,8 +37,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // TODO:Comic
-//        mediaListView?.loadMedia()
         refreshMediaListView(animated: false)
     }
     

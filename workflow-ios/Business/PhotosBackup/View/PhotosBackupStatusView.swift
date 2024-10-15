@@ -134,6 +134,11 @@ class PhotosBackupStatusView: UIView {
     }
     
     public func setBackingUpIcon(localIdentifier: String) {
+        guard case .backingUp = currentBackupStatus else {
+            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
+            return
+        }
+        
         // Prevent refresh if the same identifier is being processed
         guard shouldUpdate(for: localIdentifier) else { return }
         
@@ -145,6 +150,12 @@ class PhotosBackupStatusView: UIView {
         LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
             guard let self = self else { return }
            
+            // Again, only update if still backing up (prevents the callback from updating the icon post-backup)
+            guard case .backingUp = self.currentBackupStatus else {
+                print("setBackingUpIcon: Status changed, skipping icon update.")
+                return
+            }
+                  
             // Animate the image change with a fade effect
             UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
                 self.iconImageView.image = image

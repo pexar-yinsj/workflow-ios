@@ -89,7 +89,7 @@ class LXExternalSSDMediaAccess {
                                 mediaItem.videoUrl = pairedURL
                             }
                         }
-                        
+                         
                         // Handle video duration for video items
                         if mediaType == .MediaItem_video {
                             let asset = AVAsset(url: fileURL)
