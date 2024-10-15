@@ -24,6 +24,12 @@ extension NSNotification.Name {
     }
 }
 
+extension AVPlayer {
+    var isPlaying: Bool {
+        return rate != 0 && error == nil
+    }
+}
+
 class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     static let identifier = "LXMediaPreviewCell"
@@ -358,12 +364,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     func playVideo() {
         guard let player = player else { return }
         player.play()
-        notifyPlayPauseState(isPlaying: true)
+        notifyPlayPauseState(isPlaying: player.isPlaying)
     }
     
     func pauseVideo() {
         player?.pause()
-        notifyPlayPauseState(isPlaying: false)
+        notifyPlayPauseState(isPlaying: player?.isPlaying ?? false)
     }
     
     func seekVideo(to progress: Float) {

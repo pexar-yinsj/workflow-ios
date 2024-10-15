@@ -128,15 +128,21 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         videoPlayController.isHidden = false  // Initially hidden
         
         videoPlayController.playPauseAction = { [weak self] isPlaying in
+            guard let self = self, let cell = self.currentPlayingCell else { return }
+            
+            // Toggle play/pause on the correct cell
             if isPlaying {
-                self?.currentPlayingCell?.playVideo() // Notify the cell to play video
+                cell.playVideo()
             } else {
-                self?.currentPlayingCell?.pauseVideo() // Notify the cell to pause video
+                cell.pauseVideo()
             }
         }
         
         videoPlayController.progressSliderAction = { [weak self] progress in
-            self?.currentPlayingCell?.seekVideo(to: progress) // Notify the cell to seek video
+            guard let self = self, let cell = self.currentPlayingCell else { return }
+            
+            // Seek to the specified progress in the current cell
+            cell.seekVideo(to: progress)
         }
         
         // Set up the actions with individual debounce logic

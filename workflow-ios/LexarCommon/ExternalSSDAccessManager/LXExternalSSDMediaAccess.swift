@@ -344,7 +344,6 @@ class LXExternalSSDMediaAccess {
         if let cachedCount = fileCountCache[urlString] {
             print("Returning cached file count for \(urlString)")
             completion(cachedCount)
-            return
         }
         
         // If not cached, calculate the file count

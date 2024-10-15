@@ -113,6 +113,11 @@ class PhotosBackupViewController: LexarViewController{
             }
         }
     }
+    
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        print("[PhotosBackupViewController]-- Dismiss triggered for \(self)")
+        super.dismiss(animated: flag, completion: completion)
+    }
 
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
@@ -275,7 +280,7 @@ class PhotosBackupViewController: LexarViewController{
 }
 
 
-extension PhotosBackupViewController {
+extension PhotosBackupViewController{
     
     /// Check if initial setup is completed
     private func checkInitialSetup() {
@@ -444,4 +449,3 @@ extension PhotosBackupViewController{
         
     }
 }
-

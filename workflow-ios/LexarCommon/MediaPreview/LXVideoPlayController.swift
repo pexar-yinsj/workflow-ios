@@ -7,8 +7,9 @@
 
 import UIKit
 
-class LXVideoPlayController: UIView {
 
+class LXVideoPlayController: UIView {
+    
     // UI Elements
     var playPauseButton: UIButton!
     var progressSlider: UISlider!
@@ -169,4 +170,17 @@ class LXVideoPlayController: UIView {
         currentTimeLabel.isHidden = hidden
         totalTimeLabel.isHidden = hidden
     }
+    
+    // Override hitTest to only allow playPauseButton and progressSlider to intercept touches
+      override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+          let hitView = super.hitTest(point, with: event)
+
+          // Check if the hit view is the playPauseButton or progressSlider
+          if hitView == playPauseButton || hitView == progressSlider {
+              return hitView // Allow these controls to handle their events
+          }
+
+          // For other areas, pass the touches through to the collectionView
+          return nil
+      }
 }
