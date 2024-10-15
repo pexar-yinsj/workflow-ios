@@ -984,8 +984,19 @@ extension LXPhonePhotoBackupManager
             let endTime = Date()
             let copyTime = endTime.timeIntervalSince(startTime)
             
+            let fileSize: Int64
+            if mediaItem.mediaItemType == .MediaItem_image {
+                fileSize = self.estimateImageSize(mediaItem.asset!)
+            } else if mediaItem.mediaItemType == .MediaItem_video {
+                fileSize = self.estimateVideoSize(mediaItem.asset!)
+            } else if mediaItem.mediaItemType == .MediaItem_livephoto {
+                fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
+            } else {
+                fileSize = 0 // Default to 0 if the type is unknown
+            }
+            
             // 更新进度管理器
-            progressManager.assetExportCompleted(fileSize: Int64(0), copyDuration: copyTime)
+            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
             overallCompletedItems += 1
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)

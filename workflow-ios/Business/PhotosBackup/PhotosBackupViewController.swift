@@ -343,6 +343,7 @@ extension PhotosBackupViewController{
           let totalItems = backedUp + remaining
           statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
           statusView.setBackingUpIcon(localIdentifier: identifier)
+        print(message: "[PhotosListViewController] handleBackupProgress speed :\(speed)")
         
           // Refresh the PhotosListViewController
         // TODO:Comic

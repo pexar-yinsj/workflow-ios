@@ -138,9 +138,7 @@ extension BackupListViewController{
            statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: speed))
            statusView?.setBackingUpIcon(localIdentifier: identifier)
            
-           // Optionally refresh the list of media items
-           print(message: "[BackupListViewController] handleBackupProgress")
-                      
+           // Optionally refresh the list of media item
            refreshMediaListView(animated: true)
        }
 

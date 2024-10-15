@@ -174,24 +174,11 @@ class LexarDestinationSetController: LexarViewController {
                     print("[backupAlbumsToSSD] Backing up asset \(assetId)")
                     print("[backupAlbumsToSSD] Overall Progress: \(overallProgress * 100)%  backuped:\(backedUp) remaining:\(remaining)")
                     
-                    // TODO:Comic
-                    // Post progress update notification
-//                    NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
-//                        "overallProgress": overallProgress,
-//                        "backedUp": backedUp,
-//                        "remaining": remaining,
-//                        "speed": speed
-//                    ])
-                    
                 }, completion: { success, error in
                     if success {
                         print("[backupAlbumsToSSD] All albums backed up successfully!")
-                        // TODO:Comic
-//                        NotificationCenter.default.post(name: .backupCompleted, object: nil)
                     } else {
                         print("[backupAlbumsToSSD] Backup failed with error: \(String(describing: error?.localizedDescription))")
-                        // TODO:Comic
-//                        NotificationCenter.default.post(name: .backupFailed, object: error)
                     }
                 }
             )
