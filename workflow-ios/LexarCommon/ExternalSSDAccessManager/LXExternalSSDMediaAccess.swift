@@ -32,10 +32,15 @@ class LXExternalSSDMediaAccess {
     
     // Store all file names from SSD for comparison with already backed-up data
     var allFileNames: Set<String> = []
-        
-    func loadMediaFromDisk(url: URL, completion: @escaping ([MediaItem]) -> Void) {
+            
+    func loadMediaFromDisk(
+        url: URL,
+        preloadCompletion: @escaping ([MediaItem]) -> Void,
+        completion: @escaping ([MediaItem]) -> Void
+    ) {
         var loadedMediaItems: [MediaItem] = []
         var processedFileNames = Set<String>()  // Set to track processed base file names
+        var preloadedTriggered = false // Flag to check if preloadCompletion has been triggered
         
         // Ensure the URL is a directory
         var isDir: ObjCBool = false
@@ -89,7 +94,7 @@ class LXExternalSSDMediaAccess {
                                 mediaItem.videoUrl = pairedURL
                             }
                         }
-                         
+                        
                         // Handle video duration for video items
                         if mediaType == .MediaItem_video {
                             let asset = AVAsset(url: fileURL)
@@ -98,10 +103,18 @@ class LXExternalSSDMediaAccess {
                         
                         // Add mediaItem to loadedMediaItems
                         loadedMediaItems.append(mediaItem)
+                        
+                        // Trigger preloadCompletion when 50 items are loaded
+                        if loadedMediaItems.count == 50 && !preloadedTriggered {
+                            preloadedTriggered = true
+                            DispatchQueue.main.async {
+                                preloadCompletion(loadedMediaItems)
+                            }
+                        }
                     }
                 }
                 
-                // Return all loaded media items at once
+                // After finishing all loading, return the complete list of media items
                 DispatchQueue.main.async {
                     completion(loadedMediaItems)
                 }
@@ -161,12 +174,45 @@ class LXExternalSSDMediaAccess {
     }
     
     // Example of how to use the filter method
-    func loadAndFilterMediaFromDisk(url: URL, backedUpFileNames: Set<String>, completion: @escaping ([MediaItem]) -> Void) {
-        loadMediaFromDisk(url: url) { [weak self] loadedItems in
-            guard let self = self else { return }
-            let unbackedUpItems = self.filterBackedUpMedia(backedUpFileNames: backedUpFileNames)
-            completion(unbackedUpItems)
-        }
+//    func loadAndFilterMediaFromDisk(url: URL, backedUpFileNames: Set<String>, completion: @escaping ([MediaItem]) -> Void) {
+//        loadMediaFromDisk(url: url) { [weak self] loadedItems in
+//            guard let self = self else { return }
+//            let unbackedUpItems = self.filterBackedUpMedia(backedUpFileNames: backedUpFileNames)
+//            completion(unbackedUpItems)
+//        }
+//    }
+    func loadAndFilterMediaFromDisk(
+        url: URL,
+        backedUpFileNames: Set<String>,
+        preloadCompletion: @escaping ([MediaItem]) -> Void,
+        completion: @escaping ([MediaItem]) -> Void
+    ) {
+        // Call loadMediaFromDisk with both preloadCompletion and completion
+        loadMediaFromDisk(
+            url: url,
+            preloadCompletion: { [weak self] preloadedItems in
+                guard let self = self else { return }
+                // Filter preloaded items for backed-up files and pass to the preloadCompletion
+                let unbackedUpPreloadedItems = preloadedItems.filter { mediaItem in
+                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
+                        return false
+                    }
+                    return !backedUpFileNames.contains(fileName)
+                }
+                preloadCompletion(unbackedUpPreloadedItems)
+            },
+            completion: { [weak self] loadedItems in
+                guard let self = self else { return }
+                // Filter all loaded items for backed-up files and pass to the completion
+                let unbackedUpItems = loadedItems.filter { mediaItem in
+                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
+                        return false
+                    }
+                    return !backedUpFileNames.contains(fileName)
+                }
+                completion(unbackedUpItems)
+            }
+        )
     }
     
     // Load thumbnail for media items (video or live photo)

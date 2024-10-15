@@ -52,18 +52,49 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     // 分页拉取
+//    private func loadMediaFromSSD() {
+//        // Load media from SSD in batches
+//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdUrl) { [weak self] mediaItems in
+//            guard let self = self else { return }
+//            self.mediaItems = mediaItems
+//            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
+//
+//            // Update the collection view with grouped data on the main thread
+//            DispatchQueue.main.async {
+//                self.updateCollectionView(animated: false)
+//            }
+//        }
+//    }
+    
     private func loadMediaFromSSD() {
-        // Load media from SSD in batches
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdUrl) { [weak self] mediaItems in
-            guard let self = self else { return }
-            self.mediaItems = mediaItems
-            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-
-            // Update the collection view with grouped data on the main thread
-            DispatchQueue.main.async {
-                self.updateCollectionView(animated: false)
+        // Load media from SSD with preloadCompletion and final completion
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(
+            url: ssdUrl,
+            preloadCompletion: { [weak self] preloadedMediaItems in
+                guard let self = self else { return }
+                // Handle preloaded items (e.g., first 50 items)
+                self.mediaItems = preloadedMediaItems
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(preloadedMediaItems, viewType: self.currentFilterType)
+                
+                // Update the collection view with preloaded data on the main thread
+                DispatchQueue.main.async {
+                    print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
+                    self.updateCollectionView(animated: false)
+                }
+            },
+            completion: { [weak self] loadedMediaItems in
+                guard let self = self else { return }
+                // Handle all loaded items once loading is complete
+                self.mediaItems = loadedMediaItems
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType)
+                
+                // Update the collection view with all the loaded data on the main thread
+                DispatchQueue.main.async {
+                    print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
+                    self.updateCollectionView(animated: false)
+                }
             }
-        }
+        )
     }
 
     // MARK:-- Actions for the bottom bar : Override 父类方法

@@ -14,7 +14,9 @@ enum PhotosListType: Int {
     case phone
 }
 
-class PhotosBackupViewController: LexarViewController{
+class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate{
+    
+    var initialSetupView: LxPhotoBackupInitialSetupView?
     
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
@@ -264,19 +266,48 @@ class PhotosBackupViewController: LexarViewController{
     }
     
     // Delegate method called when setup is completed
-    override func setupDidFinishSuccessfully() {
+     func setupDidFinishSuccessfully() {
 //        // TODO:Comic 移除LexarDestinationSetController
-//        initialSetupView?.removeFromSuperview()
-//        initialSetupView = nil
-
-        super.setupDidFinishSuccessfully()
+        initialSetupView?.removeFromSuperview()
+        initialSetupView = nil
         // Re-check setup status and proceed with the backup
         // TODO:Comic
         print(message: "[加载顺序测试] --setupDidFinishSuccessfully--checkInitialSetup")
         checkInitialSetup()
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
-        
     }
+    
+    // Updated method to show LxPhotoBackupInitialSetupView below the titleView
+    func showLxPhotoBackupInitialSetupView(pageSource: PageSource) {
+        // Check if the initialSetupView is already displayed
+        if initialSetupView != nil {
+            print("Initial setup view is already displayed, skipping.")
+            return
+        }
+        
+        initialSetupView = LxPhotoBackupInitialSetupView(pageSource: pageSource)
+        initialSetupView?.delegate = self  // Set the delegate to self
+        initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
+        
+        // Closure to handle removal
+        initialSetupView?.closeClosure = { [weak initialSetupView] in
+            initialSetupView?.removeFromSuperview()
+        }
+        
+        // Add setupView to the view hierarchy
+        guard let setupView = initialSetupView else { return }
+        self.view.addSubview(setupView)
+        
+        // Set up constraints to position it below titleView and fill the remaining space
+        NSLayoutConstraint.activate([
+            setupView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            setupView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            setupView.topAnchor.constraint(equalTo: self.titleView.bottomAnchor), // Position below the titleView
+            setupView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor) // Fill the remaining space
+        ])
+    }
+    
+    
 }
 
 

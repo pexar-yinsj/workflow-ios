@@ -9,15 +9,6 @@ import UIKit
 import ProgressHUD
 import Photos
 
-//enum PageSource {
-//    case initialSetup
-//    case settingPage
-//}
-
-//protocol LexarDestinationSetControllerDelegate: AnyObject {
-//    func setupDidFinishSuccessfully()
-//}
-
 class LexarDestinationSetController: LexarViewController {
     private var selectedAlbumsWithAssets: [Album] = []
     var pageSource: PageSource = .initialSetup // Default value is InitialSetup

@@ -23,7 +23,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
     
     private func createSubViews() {
         titleView.leftBarType = .l_back_title
-        titleView.title = "Slelect Albums"
+        titleView.title = "Select Albums"
         titleView.rightBarType = .r_none
         titleView.backClosure = { [self] in
             self.dismiss(animated: true)

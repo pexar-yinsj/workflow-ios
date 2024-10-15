@@ -8,10 +8,7 @@
 import UIKit
 import ProgressHUD
 
-class LexarViewController: UIViewController,LxPhotoBackupInitialSetupViewDelegate {
-    
-    var initialSetupView: LxPhotoBackupInitialSetupView?
-    
+class LexarViewController: UIViewController {
     var cancelEdge: Bool = false
     
     var disconnectView : PhotosBackupNotConnectView?
@@ -65,12 +62,9 @@ class LexarViewController: UIViewController,LxPhotoBackupInitialSetupViewDelegat
                 self.present(setting, animated: true)
             case .photoAlbumBackup:
                 print(message: "Head to Photo Album Backup page ")
-//                let setting = LexarDestinationSetController(pageSource:.settingPage)
-//                setting.modalPresentationStyle = .fullScreen
-//                self.present(setting, animated: true)
-                
-                // Show the setup view below the titleView
-                self.showLxPhotoBackupInitialSetupView(pageSource: .settingPage)
+                let setting = LxPhotoBackupSettingVC()
+                setting.modalPresentationStyle = .fullScreen
+                self.present(setting, animated: true)
             default:
                 print(message: "Unkown Page ")
             }
@@ -178,44 +172,6 @@ class LexarViewController: UIViewController,LxPhotoBackupInitialSetupViewDelegat
     deinit {
         
     }
-    
-    // TODO:Comic 先放到这里
-    // Updated method to show LxPhotoBackupInitialSetupView below the titleView
-    func showLxPhotoBackupInitialSetupView(pageSource: PageSource) {
-        // Check if the initialSetupView is already displayed
-        if initialSetupView != nil {
-            print("Initial setup view is already displayed, skipping.")
-            return
-        }
-            
-        initialSetupView = LxPhotoBackupInitialSetupView(pageSource: pageSource)
-        initialSetupView?.delegate = self  // Set the delegate to self
-        initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
-        
-        // Closure to handle removal
-        initialSetupView?.closeClosure = { [weak initialSetupView] in
-            initialSetupView?.removeFromSuperview()
-        }
-        
-        // Add setupView to the view hierarchy
-        guard let setupView = initialSetupView else { return }
-        self.view.addSubview(setupView)
-        
-        // Set up constraints to position it below titleView and fill the remaining space
-        NSLayoutConstraint.activate([
-            setupView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-            setupView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            setupView.topAnchor.constraint(equalTo: self.titleView.bottomAnchor), // Position below the titleView
-            setupView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor) // Fill the remaining space
-        ])
-    }
-    
-    func setupDidFinishSuccessfully() {
-        // TODO:Comic 移除LexarDestinationSetController
-        initialSetupView?.removeFromSuperview()
-        initialSetupView = nil
-    }
-
 }
 
 extension UIViewController {
