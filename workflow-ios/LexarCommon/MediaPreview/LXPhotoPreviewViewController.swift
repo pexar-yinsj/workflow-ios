@@ -18,6 +18,9 @@ enum MediaSourceType {
 
 class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIGestureRecognizerDelegate {
     
+    private var initialTouchPoint: CGPoint = CGPoint(x: 0, y: 0) // Track initial touch point for downward swipe
+    private var currentImageScale: CGFloat = 1.0 // Track current scale for image shrinking
+    
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
     var mediaSections: [MediaSection] = []
@@ -87,6 +90,11 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(toggleUIElements))
         tapGesture.delegate = self
         view.addGestureRecognizer(tapGesture)
+        
+        // Add downward swipe gesture to dismiss the view controller
+        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
+        panGesture.delegate = self
+        view.addGestureRecognizer(panGesture)
         
         // Scroll to initial index
         let indexPath = initialIndex
@@ -316,6 +324,58 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         videoPlayController.isHidden = !isHidden
     }
     
+    // MARK: - Handle Pan Gesture for Dismiss with Animation
+    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
+        let translation = gesture.translation(in: view)
+        let velocity = gesture.velocity(in: view)
+        
+        switch gesture.state {
+        case .began:
+            initialTouchPoint = gesture.location(in: view)
+        case .changed:
+            if translation.y > 0 { // Downward swipe
+                // Adjust alpha and scale based on swipe distance
+                let percentage = translation.y / view.frame.height // Normalize the translation to a percentage
+                
+                // Scale down the collectionView
+                let scaleFactor = max(0.85, 1 - percentage) // Shrink the collectionView, with a minimum scale of 0.85
+                currentImageScale = scaleFactor
+                collectionView.transform = CGAffineTransform(scaleX: scaleFactor, y: scaleFactor)
+                
+                // Fade out the titleView and videoPlayController more aggressively
+                let alphaFactor = max(0, 1 - (percentage * 3)) // Alpha fades faster, scaling by a factor of 2
+                titleView.alpha = alphaFactor
+                topMaskView.alpha = alphaFactor
+                
+                videoPlayController.alpha = alphaFactor
+                
+                // Move the collectionView down based on the swipe
+                collectionView.transform = collectionView.transform.translatedBy(x: 0, y: translation.y)
+            }
+        case .ended, .cancelled:
+            // If the swipe distance or velocity exceeds the threshold, dismiss the view controller
+            if translation.y > 150 || velocity.y > 500 {
+                UIView.animate(withDuration: 0.3, animations: {
+                    self.collectionView.alpha = 0
+                    self.collectionView.transform = CGAffineTransform(translationX: 0, y: self.view.frame.height)
+                }) { _ in
+                    self.dismiss(animated: false, completion: nil)
+                }
+            } else {
+                // Otherwise, restore everything back to its original state
+                UIView.animate(withDuration: 0.3, animations: {
+                    self.collectionView.transform = CGAffineTransform.identity
+                    self.titleView.alpha = 1.0
+                    self.topMaskView.alpha = 1.0
+                    self.videoPlayController.alpha = 1.0
+                })
+            }
+        default:
+            break
+        }
+    }
+        
+    
     private func updateTitleForIndexPath(_ indexPath: IndexPath) {
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
         currentPlayingMediaItem = mediaItem
@@ -332,6 +392,21 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             videoPlayController.setVideoControlsHidden(true)
         } else {
             videoPlayController.setVideoControlsHidden(false)
+        }
+        
+        if mediaSourceType == .systemAlbum
+        {
+            // Set canBackup default to true
+            var canBackup: Bool = true
+            if mediaItem.backupStatus == .backupCompleted {
+                canBackup = false
+            }
+            
+            // Update the bottom bar state
+            videoPlayController.updateBottomBarState(canSave: false, canDelete: true, canBackup: canBackup)
+        } else {
+            // externalSSD TODO:Comic
+            // externalSSD的保存功能的置逻辑待定
         }
     }
     
