@@ -24,6 +24,27 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.loadMediaFromSSD()
     }
     
+    // New method to accept external media items and process them
+    func updateWithExternalMediaItems(_ externalMediaItems: [MediaItem]) {
+        // Check if the current data source already has items
+        guard mediaItems.isEmpty else {
+            print("Data source already has items, canceling the current refresh.")
+            return // Cancel the current refresh if mediaItems already has data
+        }
+        
+        // Set the external media items to the class's mediaItems property
+        self.mediaItems = externalMediaItems
+        
+        // Group the media items by the current view type (day, month, year, etc.)
+        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType)
+        
+        // Update the collection view with the new media items on the main thread
+        DispatchQueue.main.async {
+            print(message: "[updateWithExternalMediaItems] -- externalMediaItems: \(externalMediaItems.count)")
+            self.updateCollectionView(animated: false)
+        }
+    }
+    
     deinit {
         NotificationCenter.default.removeObserver(self, name: .LXPhoneMediaUpdated, object: nil)
     }
@@ -50,22 +71,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         let targetSize = changeSize() // Calculate the size
         cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl)
     }
-    
-    // 分页拉取
-//    private func loadMediaFromSSD() {
-//        // Load media from SSD in batches
-//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(url: ssdUrl) { [weak self] mediaItems in
-//            guard let self = self else { return }
-//            self.mediaItems = mediaItems
-//            self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(mediaItems, viewType: self.currentFilterType)
-//
-//            // Update the collection view with grouped data on the main thread
-//            DispatchQueue.main.async {
-//                self.updateCollectionView(animated: false)
-//            }
-//        }
-//    }
-    
+        
     private func loadMediaFromSSD() {
         // Load media from SSD with preloadCompletion and final completion
         LXExternalSSDMediaAccess.shared.loadMediaFromDisk(

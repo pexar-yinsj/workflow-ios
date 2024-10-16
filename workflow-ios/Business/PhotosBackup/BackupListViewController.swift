@@ -18,9 +18,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     var desUrl: URL = URL(string: "-")!
     
     var backupStatus: PhotosBackupViewStatus = .idle
-    
-    private var lastUpdateTime: Date = Date() // To track last refresh time
-    private let minUpdateInterval: TimeInterval = 0.5 // Set an interval between refreshes (500ms)
 
     private var statusView: PhotosBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
@@ -52,6 +49,18 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         titleView.leftBarType = .l_back_title
         titleView.title = "Backup List"
         titleView.rightBarType = .r_none
+        titleView.backClosure = { [weak self] in
+            guard let self = self else { return }
+            
+            // 通过父视图控制器 PhotosBackupViewController 进行清理
+            if let parentVC = self.presentingViewController as? PhotosBackupViewController {
+                self.dismiss(animated: true, completion: {
+                    parentVC.cleanupAfterBackupCompletion()  // 清理 backListVC 实例
+                })
+            } else {
+                self.dismiss(animated: true)
+            }
+        }
         
         view.addSubview(titleView)
         self.view.isUserInteractionEnabled = true
@@ -70,10 +79,11 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
             mediaListView.filterView.isHidden = true
         }
         
-        mediaListView?.didSelectItemClosure = { indexPath in
+        mediaListView?.didSelectItemClosure = { [weak self] indexPath in
+            guard self != nil else { return }
             print(message: "BackupListViewController.didSelectItemClosure: \(indexPath)")
         }
-
+    
         // If the filter type needs to be changed
         mediaListView?.changeFilterType(to: .filter_view_day)
     }
@@ -94,7 +104,8 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         statusView?.addGestureRecognizer(tapStatusViewGesture)
 
         // Define action when the status view is tapped
-        statusView?.statusViewActionClosure = { status in
+        statusView?.statusViewActionClosure = { [weak self] status in
+            guard let self = self else { return }
             print(message: "Status view clicked, current status: \(status)")
         }
         
@@ -158,6 +169,11 @@ extension BackupListViewController{
     
            // Optionally refresh media list
            refreshMediaListView(animated: false)
+           
+           // 这里通知 PhotosBackupViewController 来进行 dismiss 和清理操作
+           if let parentVC = self.presentingViewController as? PhotosBackupViewController {
+               parentVC.cleanupAfterBackupCompletion()
+           }
        }
 
        // Handle backup failure notification

@@ -51,9 +51,8 @@ class LXExternalSSDMediaAccess {
         }
         
         // Dispatch the file loading to a background queue
-        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
-        
-        loadingQueue.async { [weak self] in
+//        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             
             do {
@@ -393,7 +392,7 @@ class LXExternalSSDMediaAccess {
         }
         
         // If not cached, calculate the file count
-        DispatchQueue.global(qos: .background).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             let fileCount = self.enumerateFiles(at: url)
             
             // Cache the result for future use

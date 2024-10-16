@@ -14,9 +14,15 @@ enum PhotosListType: Int {
     case phone
 }
 
+protocol PhotosBackupViewControllerDelegate: AnyObject {
+    func didRequestCleanupPhotosBackup()
+}
+
 class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate{
     
     var initialSetupView: LxPhotoBackupInitialSetupView?
+    // 声明 delegate 属性，weak 以避免循环引用
+    weak var delegate: PhotosBackupViewControllerDelegate?
     
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
@@ -35,22 +41,15 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     private let backupPhotoListView = LXBackupPhotolistView() // Replacing PhotosListViewController
     
-    private var slideMenu = ItemsSlideMenu(frame: CGRect(x: 0, y: 0, width: kScreenWidth, height: 34), titles: [], childControllers: [])
-    
     private let fileManager = FileManager.default
     
-    private lazy var backListVC: BackupListViewController? = {
-        let vc = BackupListViewController()
-        vc.modalPresentationStyle = .fullScreen
-        return vc
-    }()
+    private var backListVC: BackupListViewController?
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         // Check if initial setup is done
         checkInitialSetup()
-        print(message: "[加载顺序测试] --PhotosBackupViewController--checkInitialSetup")
         
         // Assign the presentControllerClosure in backupPhotoListView
         backupPhotoListView.presentControllerClosure = { [weak self] viewController in
@@ -68,9 +67,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
         
         // Register notifications for foreground and screenshot detection
-        NotificationCenter.default.addObserver(self, selector: #selector(scanExternalSSD), name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
         
         
@@ -82,14 +82,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     deinit {
-        // TODO:Comic
-        backListVC = nil
-        disconnectView?.removeFromSuperview()
-        disconnectView = nil
-        
+        print(message: "[PhotosBackupViewController] --deinit")
+
+        clearPhotobackupResources()
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
-        print(message: "[PhotosBackupViewController] --deinit")
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -127,6 +124,20 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         titleView.title = "Photos Backup"
         view.addSubview(titleView)
         
+        titleView.dismissClosure = { [weak self] in
+            guard let self = self else { return }
+            // TODO:Comic 先加到这里，待优化
+            
+            if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+                // Show confirmation alert if a backup is in progress
+                self.showExitConfirmationAlert()
+            } else {
+                // 调用 delegate 来执行清理操作
+                self.clearPhotobackupResources()
+                self.delegate?.didRequestCleanupPhotosBackup()
+            }
+        }
+        
         connectView.isUserInteractionEnabled = true
         view.addSubview(connectView)
         connectView.backgroundColor = getLexarColor(type: .color_background0)
@@ -153,10 +164,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { [weak self] status in
             print(message: "[PhotosBackupViewController] Status view tapped, current status: \(status)")
+            if self?.backListVC == nil {
+                self?.backListVC = BackupListViewController()
+                self?.backListVC?.modalPresentationStyle = .fullScreen
+            }
             if let backListVC = self?.backListVC {
                 self?.present(backListVC, animated: true) {
-                    // Update backListVC status view as needed
-                    backListVC.updateBackupStatus((self?.statusView.currentBackupStatus)!)
+                    backListVC.updateBackupStatus(self?.statusView.currentBackupStatus ?? .idle)
                 }
             }
         }
@@ -224,34 +238,26 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
                 
                 // Start backup
-                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(unbackedAssets, diskPath: self.desUrl, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed , averageSpeed in
-                    let totalItems = completedPhotos + remainingAssets
-                    print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                    print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
-                    
-                    
-                    // TODO:Comic 放到通知里更新
-                    // Update the status view with real-time progress and speed
-//                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: speed))
-//                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, speed: speed)) // Update backListVC's statusView
-                                        
-                    
-                }, completion: { success, error in
-                    if success {
-                        print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-                        // TODO:Comic 放到通知里更新
-//                        self.statusView.configure(with: .completed)
-//                        self.backListVC?.updateBackupStatus(.completed) // Update backListVC's statusView
-                        // TODO:Comic  switched to LXBackupPhotolistView
-//                        self.vc1?.refreshData()
-//                        self.backupPhotoListView.refreshDiskData()
-                    } else {
-                        print("[checkAndScanForUnbackedAssets]-- Backup failed.")
-                        // TODO:Comic 放到通知里更新
-//                        self.statusView.configure(with: .failed(error: error))
-//                        self.backListVC?.updateBackupStatus(.failed(error: error)) // Update backListVC's statusView
+                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+                    unbackedAssets,
+                    diskPath: self.desUrl,
+                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+                        let totalItems = completedPhotos + remainingAssets
+                        print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
+                    },
+                    preBackupCompletion: { backedUpPhotos in
+                        print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
+                    },
+                    completion: { success, error in
+                        if success {
+                            print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
+                        } else {
+                            print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                        }
                     }
-                })
+                )
+                
             } else {
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
                 self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
@@ -266,13 +272,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     // Delegate method called when setup is completed
-     func setupDidFinishSuccessfully() {
-//        // TODO:Comic 移除LexarDestinationSetController
+    func setupDidFinishSuccessfully() {
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
         // Re-check setup status and proceed with the backup
         // TODO:Comic
-        print(message: "[加载顺序测试] --setupDidFinishSuccessfully--checkInitialSetup")
         checkInitialSetup()
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
     }
@@ -307,12 +311,62 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         ])
     }
     
+    // Show exit confirmation alert if backup is in progress
+    func showExitConfirmationAlert() {
+        // Dismiss any currently presented alert
+        if let topController = getTopMostViewController(), topController is UIAlertController {
+            topController.dismiss(animated: false, completion: nil)
+        }
+        
+        let alertController = UIAlertController(
+            title: "Alert",
+            message: "Backup in progress. Are you sure you want to exit?",
+            preferredStyle: .alert
+        )
+
+        // "No" button, dismiss the alert and continue backup
+        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
+
+        // "Yes" button, stop backup and dismiss to initial view controller
+        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+            // User confirmed exit, stop backup and dismiss
+            self.clearPhotobackupResources()
+            self.delegate?.didRequestCleanupPhotosBackup()
+        }
+
+        alertController.addAction(noAction)
+        alertController.addAction(yesAction)
+
+        // Present the alert
+        present(alertController, animated: true, completion: nil)
+    }
     
+    @objc func clearPhotobackupResources() {
+        // TODO:Comic
+        
+        // Remove and release all views and resources that are no longer needed
+        backupPhotoListView.removeFromSuperview()
+        disconnectView?.removeFromSuperview()
+        disconnectView = nil
+        backListVC = nil
+        
+        LXPhotosAccess.shared.clearCache()
+        LXPhonePhotoBackupManager.shared.clearCache()
+    }
+    
+    func cleanupAfterBackupCompletion() {
+        // 先dismiss BackupListViewController
+        if let backListVC = backListVC {
+            backListVC.dismiss(animated: false, completion: {
+                // 清理backListVC，并释放相关资源
+                self.backListVC = nil
+                print("BackupListViewController 已经被释放")
+            })
+        }
+    }
 }
 
-
 extension PhotosBackupViewController{
-    
     /// Check if initial setup is completed
     private func checkInitialSetup() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
@@ -371,14 +425,12 @@ extension PhotosBackupViewController{
                 let averageSpeed = userInfo["averageSpeed"] as? Double,
                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
 
+        print(message: "[PhotosBackupViewController--handleBackupProgress] backedUp:\(backedUp) remaining:\(remaining)")
+        
           // Update the status view with progress
           let totalItems = backedUp + remaining
           statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: averageSpeed))
           statusView.setBackingUpIcon(localIdentifier: identifier)
-        // TODO:Comic 速度测试
-//        print(message: "[PhotosListViewController] handleBackupProgress realTimeSpeed :\(realTimeSpeed)")
-//        print(message: "[PhotosListViewController] handleBackupProgress averageSpeed :\(averageSpeed)")
-
       }
 
       // Handle backup completion notification
@@ -408,9 +460,7 @@ extension PhotosBackupViewController{
 
       // Handle backup failure notification
       @objc private func handleBackupFailure(_ notification: Notification) {
-//          guard let error = notification.object as? Error else { return }
           print(message: "[PhotosBackupViewController] handleBackupFailure")
-//          statusView.configure(with: .failed(error: error))
           
           if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
               statusView.configure(with: .failed(error: error))
@@ -419,11 +469,21 @@ extension PhotosBackupViewController{
           }
       }
     
+    @objc private func handlePreBackupSSDMediaUpdate(_ notification: Notification) {
+        if let batchBackupItems = notification.userInfo?["batchBackupItems"] as? [MediaItem] {
+            // Refresh the SSD media list with the updated batchBackupItems
+            backupPhotoListView.updateSSDMediaListWithExternalPrebackupedMediaItems(batchBackupItems)
+        }
+    }
+    
+    @objc private func handleEnterForegroundNotification() {
+        print("[handleEnterForegroundNotification] -- ReChecking.")
+        scanExternalSSD()
+    }
+    
     @objc private func handleScreenshotNotification() {
-        print("[handleScreenshotNotification] -- User took a screenshot.")
-        
-        // TODO:Comic reload photos from photo system albums
-        // Optional: Trigger any special behavior on screenshot (e.g., start a backup, log an event, etc.)
+        print("[handleScreenshotNotification] -- ReChecking.")
+        scanExternalSSD()
     }
 }
 
@@ -456,13 +516,7 @@ extension PhotosBackupViewController{
             }
             
             disconnectView?.changeDriveClosure = { [weak self] in
-                print("Changing drive...")
-//                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-//                desSet.modalPresentationStyle = .fullScreen
-//                if let topController = self?.getTopMostViewController() {
-//                    topController.present(desSet, animated: true)
-//                }
-                
+                print("Changing drive...")                
                 // Use the new method from the base class to show the setup view below the titleView
                 self?.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
             }

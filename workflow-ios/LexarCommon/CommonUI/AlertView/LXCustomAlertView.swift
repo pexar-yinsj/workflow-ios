@@ -158,6 +158,7 @@ class LXCustomAlertView: UIView {
             self.contentView.transform = CGAffineTransform(translationX: 0, y: 300)
         }) { _ in
             self.removeFromSuperview()
+            LXCustomAlertView.isAlertVisible = false // Reset the flag here after the alert is dismissed
         }
     }
     

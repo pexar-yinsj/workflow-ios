@@ -290,6 +290,11 @@ class LXBackupPhotolistView: UIView {
         // TODO:Comic 如果拔除磁盘，也需要刷新清空页面
     }
     
+    func updateSSDMediaListWithExternalPrebackupedMediaItems(_ externalMediaItems: [MediaItem])
+    {
+        ssdMediaListView?.updateWithExternalMediaItems(externalMediaItems)
+    }
+    
     // MARK: - Notification
     // Register for notifications related to data updates
     func registerForMediaUpdates() {

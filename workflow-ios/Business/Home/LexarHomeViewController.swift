@@ -10,29 +10,25 @@ import MobileCoreServices
 
 extension Notification.Name {
     static let backupProgressUpdated = Notification.Name("backupProgressUpdated")
+    static let preBackupCompletionUpdated = Notification.Name("preBackupCompletionUpdated")
     static let backupCompleted = Notification.Name("backupCompleted")
     static let backupFailed = Notification.Name("backupFailed")
     static let LXSSDMediaUpdated = Notification.Name("LXSSDMediaUpdated")
     static let LXPhoneMediaUpdated = Notification.Name("LXPhoneMediaUpdated")
-    static let cleanupPhotoBack = Notification.Name("cleanupPhotoBack")
 }
 
-class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
+class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate,PhotosBackupViewControllerDelegate {
     // Make `photoBack` a property of LexarHomeViewController
     var photoBack: PhotosBackupViewController?
     private var isPresentingPhotoBack: Bool = false // Track if the photoBack is already being presented
 
     deinit {
-        // Remove observer when LexarHomeViewController is deallocated
-        NotificationCenter.default.removeObserver(self, name: .cleanupPhotoBack, object: nil)
+
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
         initView()
-        
-        // Listen for cleanup notifications
-        NotificationCenter.default.addObserver(self, selector: #selector(cleanupPhotoBack), name: .cleanupPhotoBack, object: nil)
     }
     
     func initView() {
@@ -114,6 +110,7 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
         // Initialize photoBack dynamically if it's nil
         if photoBack == nil {
             photoBack = PhotosBackupViewController()
+            photoBack?.delegate = self
         }
         
         guard let photoBack = photoBack, !isPresentingPhotoBack else {
@@ -129,24 +126,15 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate {
         self.present(photoBack, animated: true, completion: {
             // Reset the flag after presentation is completed
             self.isPresentingPhotoBack = false
-            
-            // TODO:Comic 移除LexarDestinationSetController
-            // After PhotosBackupViewController has been presented, check if initial setup is required
-//            if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
-//                let desSet = LexarDestinationSetController(pageSource: .initialSetup)
-//                desSet.delegate = photoBack // Set the delegate to photoBack for setup completion handling
-//                desSet.modalPresentationStyle = .fullScreen
-//                photoBack.present(desSet, animated: true, completion: nil)
-//            }
         })
     }
-
     
-    // Method to clean up photoBack when notification is received
-    @objc func cleanupPhotoBack() {
+    func didRequestCleanupPhotosBackup(){
         if let photoBack = photoBack {
+            photoBack.delegate = nil
             // Dismiss photoBack and then set it to nil
             photoBack.dismiss(animated: false, completion: {
+                print(message: "[PhotosBackupViewController] --[didRequestCleanupPhotosBackup]")
                 self.photoBack = nil
             })
         }

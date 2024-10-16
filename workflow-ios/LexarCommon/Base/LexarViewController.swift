@@ -35,15 +35,7 @@ class LexarViewController: UIViewController {
             guard let self = self else { return }
             // TODO:Comic 先加到这里，待优化
             if AppStateManager.shared.getCurrentPage() == .photoAlbumBackup {
-                if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
-                    // Show confirmation alert if a backup is in progress
-                    showExitConfirmationAlert()
-                } else {
-                    // No backup in progress, notify LexarHomeViewController to clean up and dismiss
-                    NotificationCenter.default.post(name: .cleanupPhotoBack, object: nil)
-                    // No backup in progress, directly dismiss
-                    dismissToInitialViewController()
-                }
+                 // TODO:Comic 这里交给子类处理，待优化
             }
             else
             {
@@ -52,6 +44,8 @@ class LexarViewController: UIViewController {
         }
         
         titleView.settingClosure = {
+            [weak self] in
+                guard let self = self else { return }
             // 设置页页面
             let currentPage = AppStateManager.shared.getCurrentPage()
             switch currentPage {
@@ -70,8 +64,9 @@ class LexarViewController: UIViewController {
             }
             
         }
-        titleView.backClosure = {
-            self.dismiss(animated: true)
+        titleView.backClosure = { [weak self] in
+            guard let self = self else { return }
+            self.dismiss(animated: true, completion: nil)
         }
         
         let line = UIView()
@@ -92,7 +87,6 @@ class LexarViewController: UIViewController {
         disconnectView?.removeFromSuperview()
         dismissToRootViewController(animated: true)
     }
-    
     
     @objc func handleEdgePanGesture(_ gesture: UIScreenEdgePanGestureRecognizer) {
         if cancelEdge {
@@ -137,38 +131,7 @@ class LexarViewController: UIViewController {
             setProcessingFlag(false)
         }
     }
-    
-    // Show exit confirmation alert if backup is in progress
-    func showExitConfirmationAlert() {
-        // Dismiss any currently presented alert
-        if let topController = getTopMostViewController(), topController is UIAlertController {
-            topController.dismiss(animated: false, completion: nil)
-        }
-        
-        let alertController = UIAlertController(
-            title: "Alert",
-            message: "Backup in progress. Are you sure you want to exit?",
-            preferredStyle: .alert
-        )
 
-        // "No" button, dismiss the alert and continue backup
-        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
-
-        // "Yes" button, stop backup and dismiss to initial view controller
-        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
-            // User confirmed exit, stop backup and dismiss
-            self.dismissToInitialViewController()
-            // No backup in progress, notify LexarHomeViewController to clean up and dismiss
-            NotificationCenter.default.post(name: .cleanupPhotoBack, object: nil)
-        }
-
-        alertController.addAction(noAction)
-        alertController.addAction(yesAction)
-
-        // Present the alert
-        present(alertController, animated: true, completion: nil)
-    }
-    
     deinit {
         
     }

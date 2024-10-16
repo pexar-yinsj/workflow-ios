@@ -117,6 +117,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     private func removePlayer() {
+        print(message: "LXMediaPreviewCell--[removePlayer]")
         if let timeObserverToken = timeObserverToken {
             player?.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
@@ -190,7 +191,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // Initialize AVPlayer with the provided AVAsset
         let playerItem = AVPlayerItem(asset: avAsset)
         player = AVPlayer(playerItem: playerItem)
-        
+        print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.frame = bounds  // Set the frame to the cell's bounds
@@ -264,7 +265,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Initialize AVPlayer with the video URL
         player = AVPlayer(url: url)
-        
+        print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.frame = bounds  // Set the frame to the cell's bounds
@@ -322,27 +323,30 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     // Add periodic time observer to track video progress
     private func addPeriodicTimeObserver() {
         let interval = CMTime(seconds: 1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
-        
+
         if let timeObserverToken = timeObserverToken {
             player?.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
         }
-        
+
         // Add a new periodic time observer
         timeObserverToken = player?.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
             guard let self = self, let currentItem = self.player?.currentItem else { return }
-            
-            // Get the current time and total duration of the video
+
             let currentTime = CMTimeGetSeconds(time)
             let totalDuration = CMTimeGetSeconds(currentItem.duration)
-            
+
+            // Ensure totalDuration and currentTime are valid
+            guard !totalDuration.isNaN, !totalDuration.isInfinite, !currentTime.isNaN else {
+                return // Skip invalid time values
+            }
+
             if totalDuration > 0 {
                 let progress = Float(currentTime / totalDuration)
-                // Call updateTime with formatted time strings
+                // Format and send time updates
                 let currentTimeString = self.formatTime(seconds: currentTime)
                 let totalTimeString = self.formatTime(seconds: totalDuration)
-                
-                // Send the formatted time to LXVideoPlayController
+
                 NotificationCenter.default.post(name: .videoProgressUpdated, object: self, userInfo: [
                     "progress": progress,
                     "currentTime": currentTimeString,

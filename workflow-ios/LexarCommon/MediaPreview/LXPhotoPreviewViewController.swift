@@ -46,6 +46,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         collectionView.isPagingEnabled = true
         collectionView.delegate = self
         collectionView.dataSource = self
+        collectionView.showsHorizontalScrollIndicator = false
         collectionView.register(LXMediaPreviewCell.self, forCellWithReuseIdentifier: LXMediaPreviewCell.identifier)
         return collectionView
     }()
@@ -251,20 +252,36 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         }
         
         if mediaSourceType == .systemAlbum {
-//            let dummyAlbum = PHAssetCollection() // Dummy album
             let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItem], diskPath: diskPath!, progressHandler: { assetId, progress, _, _, _,_ in
-                print("[Backup] Progress: \(progress * 100)% for asset: \(assetId)")
-            }) { success, error in
-                self.isBackupProcessing = false // Reset after async action completes
-                if success {
-                    print("Backup completed successfully.")
-                    ProgressHUD.succeed("[TODO] Backup completed successfully")
-                } else {
-                    print("Failed to backup media: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Failed to backup media")
+            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+                [mediaItem],
+                diskPath: diskPath!,
+                progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+                    // Calculate the total number of items
+                    let totalItems = completedPhotos + remainingAssets
+                    
+                    // Log the progress
+                    print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                    print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, Average Speed: \(averageSpeed) bytes/sec")
+                    
+                },
+                preBackupCompletion: { backedUpItems in
+                    print("Pre-backup completed for 50 items.")
+                },
+                completion: { success, error in
+                    // Reset the processing flag after backup completion
+                    self.isBackupProcessing = false
+                    
+                    if success {
+                        print("Backup completed successfully!")
+                        ProgressHUD.succeed("Backup completed successfully!")
+                    } else {
+                        // Handle backup failure
+                        print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                        ProgressHUD.error("Backup failed")
+                    }
                 }
-            }
+            )
         } else {
             isBackupProcessing = false
             print("Backup operation is not applicable for external SSD media.")

@@ -9,7 +9,7 @@ import Photos
 
 class MediaItem: Hashable {
     let asset: PHAsset?
-    let imgUrl: URL?
+    var imgUrl: URL?
     let creationDate: Date
     var isSelected: Bool
     var videoUrl: URL?

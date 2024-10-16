@@ -258,9 +258,6 @@ class PhotosBackupStatusView: UIView {
             // Update progress bar width
             updateProgressBar(completed: completed, total: total)
             
-            // By default, start the frame animation, can be changed dynamically
-//            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_backuping_", frameCount: 10, animationDuration: 1.5)
-            
         case .completed:
             titleLabel.text = "No new items to backup"
 //            descriptionLabel.text = "All items are backed up"
@@ -269,10 +266,11 @@ class PhotosBackupStatusView: UIView {
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_completed")
             // Update progress bar to full width
-            progressBar.isHidden = false
+            progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
             
         case .completedWithError(let failed, let total):
+            // TODO:Comic 这种状态不展示，使用completed状态 这里调试使用
             titleLabel.text = "\(failed) of \(total) items failed to backup"
             descriptionLabel.text = "\(total - failed) items successfully backed up"
             descriptionLabel.isHidden = false
@@ -281,7 +279,7 @@ class PhotosBackupStatusView: UIView {
             iconImageView.image = UIImage(named: "backup_status_completed")
             arrowImageView.isHidden = false
             // Update progress bar to full width
-            progressBar.isHidden = false
+            progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
             
         case .failed(let error):

@@ -65,26 +65,20 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         // Logic to load media from the phone
         LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: selectedAlbums, withBackupStatuses: withBackupStatuses) { [weak self] mediaItems in
             guard let self = self else { return }
-            
-            let oldSections = self.mediaSections // 保存当前的旧数据
+        
             self.mediaItems = mediaItems   // 更新为新数据
             
             print(message: "[fetchMediaItems] mediaItems.count:\(mediaItems.count)")
-                        
+            
             // Filter and group the media items by view type if necessary
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
             } else {
                 self.mediaSections = [MediaSection(title: "Normal", items: self.mediaItems)]
-                
-                print(message: "[mediaSections] mediaSections.count:\(mediaSections.count)")
             }
             
-            // 计算差异变化
-            let changes = self.calculateChangesBetween(oldSections: oldSections, newSections: self.mediaSections)
-            
             DispatchQueue.main.async {
-                self.updateCollectionView(animated: animated, changes: changes)
+                self.updateCollectionView(animated: animated)
             }
         }
     }
@@ -101,12 +95,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
     }
         
-    private func applyFilterForBackupList() {
-        self.mediaItems = self.mediaItems.filter { mediaItem in
-            return mediaItem.backupStatus == .waitingForBackup || mediaItem.backupStatus == .pending || mediaItem.backupStatus == .unknown
-        }
-    }
-
     // Configures the cell with the correct media item
     override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         // First call the parent class's implementation
@@ -182,271 +170,57 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             let diskPath = self.ssdUrl
             
             // Perform the backup process
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2([mediaItemToBackup], diskPath: diskPath, progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
-                // Update UI during backup progress
-            }, completion: { success, error in
-                self.isProcessing = false // Reset the processing flag after completion
+        LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+            [mediaItemToBackup],
+            diskPath: diskPath,
+            progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+                // Calculate the total number of items
+                let totalItems = completedPhotos + remainingAssets
+                
+                // Log the progress
+                print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, Average Speed: \(averageSpeed) bytes/sec")
+            },
+            preBackupCompletion: { backedUpItems in
+                print("Pre-backup completed for 50 items.")
+            },
+            completion: { success, error in
+                // Reset the processing flag after backup completion
+                self.isProcessing = false
+                
                 if success {
                     print("Backup completed successfully!")
-                    ProgressHUD.succeed("[TODO] Backup completed successfully!")
-                    self.clearSelectedItems()
+                    ProgressHUD.succeed("Backup completed successfully!")
+                    self.clearSelectedItems() // Clear selected items after backup
                     
                     // Notify the SSD media list view to update its data source
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
                     
-                    // TODO:Comic 移除悬浮条
+                    // Remove any floating UI elements or bars related to backup
                     self.removeBottomBar()
                 } else {
+                    // Handle backup failure
                     print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Backup failed")
-                }
-            })
-    }
-    
-    // MARK:-- new-1
-    // 计算变化
-//    private func calculateChangesBetween(oldSections: [MediaSection], newSections: [MediaSection]) -> (insertions: [IndexPath], deletions: [IndexPath], updates: [IndexPath], sectionInsertions: IndexSet, sectionDeletions: IndexSet, sectionUpdates: IndexSet) {
-//        var insertions: [IndexPath] = []
-//        var deletions: [IndexPath] = []
-//        var updates: [IndexPath] = []
-//        var sectionInsertions = IndexSet()
-//        var sectionDeletions = IndexSet()
-//        var sectionUpdates = IndexSet()
-//        
-//        // 比较 section 的数量变化
-//        let oldSectionCount = oldSections.count
-//        let newSectionCount = newSections.count
-//
-//        // 如果有新增的 sections
-//        if newSectionCount > oldSectionCount {
-//            let range = oldSectionCount..<newSectionCount
-//            sectionInsertions.insert(integersIn: range)
-//        }
-//        
-//        // 如果有删除的 sections
-//        if oldSectionCount > newSectionCount {
-//            let range = newSectionCount..<oldSectionCount
-//            sectionDeletions.insert(integersIn: range)
-//        }
-//        
-//        // 比较每个 section 中的 items
-//        for sectionIndex in 0..<min(oldSectionCount, newSectionCount) {
-//            let oldItems = oldSections[sectionIndex].items
-//            let newItems = newSections[sectionIndex].items
-//
-//            let oldSet = Set(oldItems)
-//            let newSet = Set(newItems)
-//
-//            // 删除的 items
-//            for (index, item) in oldItems.enumerated() {
-//                if !newSet.contains(item) {
-//                    deletions.append(IndexPath(item: index, section: sectionIndex))
-//                }
-//            }
-//
-//            // 插入的 items
-//            for (index, item) in newItems.enumerated() {
-//                if !oldSet.contains(item) {
-//                    insertions.append(IndexPath(item: index, section: sectionIndex))
-//                }
-//            }
-//
-//            // 更新的 items
-//            for (index, newItem) in newItems.enumerated() {
-//                if let oldItem = oldItems[safe: index], oldItem != newItem {
-//                    updates.append(IndexPath(item: index, section: sectionIndex))
-//                }
-//            }
-//            
-//            // 如果整个 section 有变化
-//            if oldItems != newItems {
-//                sectionUpdates.insert(sectionIndex)
-//            }
-//        }
-//        
-//        return (insertions, deletions, updates, sectionInsertions, sectionDeletions, sectionUpdates)
-//    }
-//    
-//    // 更新 CollectionView，并处理动画逻辑
-//    private func updateCollectionView(animated: Bool, changes: (insertions: [IndexPath], deletions: [IndexPath], updates: [IndexPath], sectionInsertions: IndexSet, sectionDeletions: IndexSet, sectionUpdates: IndexSet)) {
-//        if animated {
-//            self.isAnimating = true  // 标记为动画中
-//            
-//            self.collectionView.performBatchUpdates({
-//                // 处理 section 插入
-//                if !changes.sectionInsertions.isEmpty {
-//                    self.collectionView.insertSections(changes.sectionInsertions)
-//                }
-//                
-//                // 处理 section 删除
-//                if !changes.sectionDeletions.isEmpty {
-//                    self.collectionView.deleteSections(changes.sectionDeletions)
-//                }
-//                
-//                // 处理 section 更新
-//                if !changes.sectionUpdates.isEmpty {
-//                    self.collectionView.reloadSections(changes.sectionUpdates)
-//                }
-//                
-//                // 处理 item 删除
-//                if !changes.deletions.isEmpty {
-//                    self.collectionView.deleteItems(at: changes.deletions)
-//                }
-//                
-//                // 处理 item 插入
-//                if !changes.insertions.isEmpty {
-//                    self.collectionView.insertItems(at: changes.insertions)
-//                }
-//                
-//                // 处理 item 更新
-//                let validUpdates = changes.updates.filter { !changes.deletions.contains($0) }
-//                if !validUpdates.isEmpty {
-//                    self.collectionView.reloadItems(at: validUpdates)
-//                }
-//            }, completion: { _ in
-//                self.isAnimating = false  // 动画结束
-//            })
-//        } else {
-//            UIView.performWithoutAnimation {
-//                self.collectionView.reloadData()
-//            }
-//        }
-//    }
-    // MARK:-- Change Calculation
-    private func calculateChangesBetween(oldSections: [MediaSection], newSections: [MediaSection]) -> (insertions: [IndexPath], deletions: [IndexPath], updates: [IndexPath], sectionInsertions: IndexSet, sectionDeletions: IndexSet, sectionUpdates: IndexSet) {
-        var insertions: [IndexPath] = []
-        var deletions: [IndexPath] = []
-        var updates: [IndexPath] = []
-        var sectionInsertions = IndexSet()
-        var sectionDeletions = IndexSet()
-        var sectionUpdates = IndexSet()
-        
-        // 比较 section 的数量变化
-        let oldSectionCount = oldSections.count
-        let newSectionCount = newSections.count
-        
-        // 如果有新增的 sections
-        if newSectionCount > oldSectionCount {
-            let range = oldSectionCount..<newSectionCount
-            sectionInsertions.insert(integersIn: range)
-        }
-        
-        // 如果有删除的 sections
-        if oldSectionCount > newSectionCount {
-            let range = newSectionCount..<oldSectionCount
-            sectionDeletions.insert(integersIn: range)
-        }
-        
-        // 比较每个 section 中的 items
-        for sectionIndex in 0..<min(oldSectionCount, newSectionCount) {
-            let oldItems = oldSections[sectionIndex].items
-            let newItems = newSections[sectionIndex].items
-            
-            let oldSet = Set(oldItems)
-            let newSet = Set(newItems)
-            
-            // 删除的 items
-            for (index, item) in oldItems.enumerated() {
-                if !newSet.contains(item) {
-                    deletions.append(IndexPath(item: index, section: sectionIndex))
+                    ProgressHUD.error("Backup failed")
                 }
             }
-            
-            // 插入的 items
-            for (index, item) in newItems.enumerated() {
-                if !oldSet.contains(item) {
-                    insertions.append(IndexPath(item: index, section: sectionIndex))
-                }
-            }
-            
-            // 更新的 items
-            for (index, newItem) in newItems.enumerated() {
-                if let oldItem = oldItems[safe: index], oldItem != newItem {
-                    updates.append(IndexPath(item: index, section: sectionIndex))
-                }
-            }
-            
-            // 如果整个 section 有变化
-            if oldItems != newItems {
-                sectionUpdates.insert(sectionIndex)
-            }
-        }
-        
-        return (insertions, deletions, updates, sectionInsertions, sectionDeletions, sectionUpdates)
-    }
-    
-    // MARK: -- Validate Changes
-    private func validateChanges(_ changes: (insertions: [IndexPath], deletions: [IndexPath], updates: [IndexPath], sectionInsertions: IndexSet, sectionDeletions: IndexSet, sectionUpdates: IndexSet)) -> Bool {
-        for indexPath in changes.deletions {
-            if indexPath.section >= mediaSections.count || indexPath.item >= mediaSections[indexPath.section].items.count {
-                print("Invalid deletion: \(indexPath)")
-                return false
-            }
-        }
-        for indexPath in changes.insertions {
-            if indexPath.section >= mediaSections.count || indexPath.item >= mediaSections[indexPath.section].items.count {
-                print("Invalid insertion: \(indexPath)")
-                return false
-            }
-        }
-        for indexPath in changes.updates {
-            if indexPath.section >= mediaSections.count || indexPath.item >= mediaSections[indexPath.section].items.count {
-                print("Invalid update: \(indexPath)")
-                return false
-            }
-        }
-        return true
+        )
     }
     
     // 更新 CollectionView，并处理动画逻辑
-    private func updateCollectionView(animated: Bool, changes: (insertions: [IndexPath], deletions: [IndexPath], updates: [IndexPath], sectionInsertions: IndexSet, sectionDeletions: IndexSet, sectionUpdates: IndexSet)) {
-        if !validateChanges(changes) {
-            print("Changes validation failed, skipping updates.")
-            return
+     override func updateCollectionView(animated: Bool) {
+        guard !self.isAnimating else {
+            print("Animation in progress, skipping updates.")
+            return // Prevent overlapping animations
         }
         
-        if animated {
-            self.isAnimating = true  // 标记为动画中
-            
-            self.collectionView.performBatchUpdates({
-                // 处理 section 插入
-                if !changes.sectionInsertions.isEmpty {
-                    self.collectionView.insertSections(changes.sectionInsertions)
-                }
-                
-                // 处理 section 删除
-                if !changes.sectionDeletions.isEmpty {
-                    self.collectionView.deleteSections(changes.sectionDeletions)
-                }
-                
-                // 处理 section 更新
-                if !changes.sectionUpdates.isEmpty {
-                    self.collectionView.reloadSections(changes.sectionUpdates)
-                }
-                
-                // 处理 item 删除
-                if !changes.deletions.isEmpty {
-                    self.collectionView.deleteItems(at: changes.deletions)
-                }
-                
-                // 处理 item 插入
-                if !changes.insertions.isEmpty {
-                    self.collectionView.insertItems(at: changes.insertions)
-                }
-                
-                // 处理 item 更新
-                let validUpdates = changes.updates.filter { !changes.deletions.contains($0) }
-                if !validUpdates.isEmpty {
-                    self.collectionView.reloadItems(at: validUpdates)
-                }
-            }, completion: { _ in
-                self.isAnimating = false  // 动画结束
-            })
-        } else {
-            UIView.performWithoutAnimation {
-                self.collectionView.reloadData()
-            }
+        UIView.transition(with: self.collectionView,
+                          duration: 0.3,  // The duration of the animation
+                          options: .transitionCrossDissolve,  // Type of transition animation
+                          animations: {
+            self.collectionView.reloadData()  // This is where the reload happens with animation
+        }) { finished in
+            self.isAnimating = false
         }
     }
-
 }
