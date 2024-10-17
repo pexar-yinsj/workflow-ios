@@ -27,27 +27,29 @@ class LexarDiskInfoCell: UITableViewCell {
     }
     
     // 启动loading动画
-    public func startLoadingAnimation()
-    {
+    public func startLoadingAnimation() {
         diskInfoView.isHidden = true
         if let _ = loadImgView {
             print(message: "[loading动画] startLoadingAnimation --已经执行动画")
         } else {
-            let imageNames = ["animation_loading_1", "animation_loading_2", "animation_loading_3", "animation_loading_4","animation_loading_5", "animation_loading_6","animation_loading_7", "animation_loading_8","animation_loading_9"] // Replace with your frame names
             var images = [UIImage]()
             
-            for name in imageNames {
-                if let img = UIImage(named: name) {
+            // 使用for循环生成图片名称
+            for i in 1...30 {
+                let imageName = "animation_loading_\(i)"
+                if let img = UIImage(named: imageName) {
                     images.append(img)
                 }
             }
             
-            loadImgView = UIImageView(frame: CGRect(x: (containView.width - 48)/2, y: (containView.height - 48)/2, width: 48, height: 48))
+            // 设置加载动画的imageView
+            loadImgView = UIImageView(frame: CGRect(x: (containView.width - 48) / 2, y: (containView.height - 48) / 2, width: 48, height: 48))
             containView.addSubview(loadImgView!)
+            
+            // 设置动画图片数组和属性
             loadImgView?.animationImages = images
-            loadImgView?.animationDuration = 0.4 // Animation cycle duration
-            loadImgView?.animationRepeatCount = 0 // Infinite loop
-            containView.addSubview(imageView!)
+            loadImgView?.animationDuration = 0.3 // 动画循环的持续时间
+            loadImgView?.animationRepeatCount = 0 // 无限循环
             loadImgView?.startAnimating()
             
             print(message: "[loading动画] startLoadingAnimation")

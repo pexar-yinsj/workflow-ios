@@ -222,7 +222,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 10, animationDuration: 0.8)
+            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 26, animationDuration: 0.5)
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
             
@@ -300,21 +300,40 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
-    // Helper method to start frame animation
     private func startFrameAnimation(imageView: UIImageView, imagePrefix: String, frameCount: Int, animationDuration: Double) {
-        if imageView.isAnimating {
-            return
+        guard !imageView.isAnimating else {
+            return // Return if the animation is already running
         }
-        
+
         var images: [UIImage] = []
-        for i in 1...frameCount {
+
+        // Load images from 1 to frameCount
+        for i in 0..<frameCount {
             if let image = UIImage(named: "\(imagePrefix)\(i)") {
                 images.append(image)
             }
         }
+
+        // Check if we have at least two images to animate
+        guard images.count > 1 else {
+            print("Not enough frames for animation.")
+            return
+        }
+
+        // Ensure smooth looping by adding the first frame again at the end
+        if let firstFrame = images.first {
+            images.append(firstFrame) // Append the first frame at the end for seamless transition
+        }
+
         imageView.animationImages = images
         imageView.animationDuration = animationDuration
         imageView.animationRepeatCount = 0 // Infinite loop
+
+        // Preload images to avoid delay when starting animation
+        for image in images {
+            _ = image.cgImage // Force-load the image
+        }
+
         imageView.startAnimating()
     }
     

@@ -43,7 +43,12 @@ class LexarQuickBackController: LexarViewController {
         // Do any additional setup after loading the view.
         createUI()
         NotificationCenter.default.addObserver(self, selector: #selector(quickBackReloadView), name: Notification.Name("LexarQuickBackNotification"), object: nil)
-
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 记录页面访问跟踪
+        AppStateManager.shared.visitPage(.quickBackup)
     }
     
     func createUI() {

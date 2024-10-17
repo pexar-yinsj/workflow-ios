@@ -57,7 +57,7 @@ class LexarHomeViewController: LexarViewController, UIDocumentPickerDelegate,Pho
         ph_button.Lexar_shadow0()
         ph_button.titleString = "Photos Backup"
         ph_button.desString = "Securely back up all phone photos and videos to the external disk"
-        ph_button.imgName = "quick_offload"
+        ph_button.imgName = "photo_backup"
         view.addSubview(ph_button)
         ph_button.clickClosure = { [self] in
             photosBackupAction()
