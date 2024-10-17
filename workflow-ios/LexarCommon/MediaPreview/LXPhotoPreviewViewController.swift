@@ -21,6 +21,8 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     private var initialTouchPoint: CGPoint = CGPoint(x: 0, y: 0) // Track initial touch point for downward swipe
     private var currentImageScale: CGFloat = 1.0 // Track current scale for image shrinking
     
+    private let bottomBar = LXPhotoPreviewBottomBar()
+    
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
     var mediaSections: [MediaSection] = []
@@ -65,12 +67,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        // Register for video play/pause state updates
-        NotificationCenter.default.addObserver(self, selector: #selector(handlePlayPauseStateUpdate(_:)), name: .videoPlayPauseStateUpdated, object: nil)
-        
-        // Register for video progress updates
-        NotificationCenter.default.addObserver(self, selector: #selector(handleVideoProgressUpdate(_:)), name: .videoProgressUpdated, object: nil)
-        
         // Create a topMaskView with a white background
         topMaskView = UIView()
         topMaskView.backgroundColor = .white
@@ -86,6 +82,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         topMaskView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: titleView.frame.maxY)
 
         setupUI()
+        setupBottomBar()
         
         // Add tap gesture to hide/show topBar, bottomBar, and playPauseButton
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(toggleUIElements))
@@ -93,9 +90,9 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         view.addGestureRecognizer(tapGesture)
         
         // Add downward swipe gesture to dismiss the view controller
-        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
-        panGesture.delegate = self
-        view.addGestureRecognizer(panGesture)
+//        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
+//        panGesture.delegate = self
+//        view.addGestureRecognizer(panGesture)
         
         // Scroll to initial index
         let indexPath = initialIndex
@@ -106,9 +103,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     }
     
     deinit {
-        // Remove observers
-        NotificationCenter.default.removeObserver(self, name: .videoPlayPauseStateUpdated, object: nil)
-        NotificationCenter.default.removeObserver(self, name: .videoProgressUpdated, object: nil)
     }
     
     private func setupUI() {
@@ -119,66 +113,53 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             width: view.bounds.width,
             height: view.bounds.height - titleView.frame.maxY - 98
         )
-        setupVideoPlayController()
         view.bringSubviewToFront(titleView)
     }
     
-    private func setupVideoPlayController() {
-        videoPlayController = LXVideoPlayController(frame: CGRect.zero,mediaSourceType: mediaSourceType)
-        view.addSubview(videoPlayController)
-        videoPlayController.translatesAutoresizingMaskIntoConstraints = false
-        
+    private func setupBottomBar() {
+        bottomBar.mediaSourceType = self.mediaSourceType
+        view.addSubview(bottomBar)
+        bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            videoPlayController.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            videoPlayController.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            videoPlayController.topAnchor.constraint(equalTo: view.topAnchor),
-            videoPlayController.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            bottomBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bottomBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bottomBar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bottomBar.heightAnchor.constraint(equalToConstant: 98)
         ])
         
-        videoPlayController.isHidden = false  // Initially hidden
+        // Set initial state for buttons
+        bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
         
-        videoPlayController.playPauseAction = { [weak self] isPlaying in
-            guard let self = self, let cell = self.currentPlayingCell else { return }
-            
-            // Toggle play/pause on the correct cell
-            if isPlaying {
-                cell.playVideo()
-            } else {
-                cell.pauseVideo()
-            }
+        bottomBar.saveAction = { [weak self] in
+            self?.saveMedia()
         }
         
-        videoPlayController.progressSliderAction = { [weak self] progress in
-            guard let self = self, let cell = self.currentPlayingCell else { return }
-            
-            // Seek to the specified progress in the current cell
-            cell.seekVideo(to: progress)
+        bottomBar.deleteAction = { [weak self] in
+            self?.deleteMedia()
         }
         
-        // Set up the actions with individual debounce logic
-        videoPlayController.saveAction = { [weak self] in
-            self?.debouncedAction(
-                isProcessingFlag: { self?.isSaveProcessing ?? false },
-                setProcessingFlag: { self?.isSaveProcessing = $0 },
-                action: { self?.saveMedia() }
-            )
+        bottomBar.backupAction = { [weak self] in
+            self?.backupMedia()
+        }
+    }
+    
+    // Update BottomBar based on the current media item
+    private func updateBottomBar(for mediaItem: MediaItem) {
+        var canSave = false
+        var canDelete = false
+        var canBackup = false
+        
+        if mediaSourceType == .systemAlbum {
+            canDelete = true
+            canBackup = mediaItem.backupStatus != .backupCompleted // Only allow backup if it's not already backed up
+        } else if mediaSourceType == .externalSSD {
+            canSave = true
+            canDelete = true
+            canBackup = false // No backup from external SSD
         }
         
-        videoPlayController.deleteAction = { [weak self] in
-            self?.debouncedAction(
-                isProcessingFlag: { self?.isDeleteProcessing ?? false },
-                setProcessingFlag: { self?.isDeleteProcessing = $0 },
-                action: { self?.deleteMedia() }
-            )
-        }
-        
-        videoPlayController.backupAction = { [weak self] in
-            self?.debouncedAction(
-                isProcessingFlag: { self?.isBackupProcessing ?? false },
-                setProcessingFlag: { self?.isBackupProcessing = $0 },
-                action: { self?.backupMedia() }
-            )
-        }
+        // Update bottom bar state with available actions
+        bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
     // Method to save media
@@ -287,44 +268,47 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             print("Backup operation is not applicable for external SSD media.")
         }
     }
-    
+        
     private func handleMediaDeletion() {
         guard let currentItemIndex = collectionView.indexPathsForVisibleItems.first else { return }
-
+        
         // Remove the current item from the data source
         var section = mediaSections[currentItemIndex.section]
         let deletedItem = section.items.remove(at: currentItemIndex.item)
         
-        if section.items.isEmpty {
-            // Remove the entire section if it's empty
-            mediaSections.remove(at: currentItemIndex.section)
-        } else {
-            mediaSections[currentItemIndex.section] = section
-        }
-
-        if mediaSections.isEmpty {
-            // If no more items are left, close the view controller
-            self.dismiss(animated: true, completion: nil)
-        } else {
-            // Otherwise, update the collection view and scroll to the next item if possible
-            collectionView.performBatchUpdates({
+        // Track if the section will be removed
+        let sectionShouldBeRemoved = section.items.isEmpty
+        
+        collectionView.performBatchUpdates({
+            if sectionShouldBeRemoved {
+                // Remove the entire section if it's empty
+                mediaSections.remove(at: currentItemIndex.section)
+                collectionView.deleteSections(IndexSet(integer: currentItemIndex.section))
+            } else {
+                // Just remove the item if the section still has other items
+                mediaSections[currentItemIndex.section] = section
                 collectionView.deleteItems(at: [currentItemIndex])
-            }) { _ in
-                // Scroll to the next item if it exists
+            }
+        }) { _ in
+            // Handle scrolling to the next item if the current section was not removed
+            if !sectionShouldBeRemoved {
                 let nextItemIndex = currentItemIndex.item < section.items.count ? currentItemIndex.item : currentItemIndex.item - 1
                 let nextIndexPath = IndexPath(item: nextItemIndex, section: currentItemIndex.section)
-
+                
                 if self.mediaSections.indices.contains(nextIndexPath.section),
                    self.mediaSections[nextIndexPath.section].items.indices.contains(nextIndexPath.item) {
                     self.collectionView.scrollToItem(at: nextIndexPath, at: .centeredHorizontally, animated: true)
                     self.updateTitleForIndexPath(nextIndexPath)
                 }
+            } else if self.mediaSections.isEmpty {
+                // If all sections are removed, dismiss the view controller
+                self.dismiss(animated: true, completion: nil)
             }
         }
-
+        
         // Notify LXBackupPhotolistView with the updated media sections
         let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: mediaSourceType)
-
+        
         NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
             "mediaSourceType": mediaSourceType,
             "updatedMediaSections": mediaSections,
@@ -338,7 +322,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         let isHidden = titleView.isHidden
         titleView.isHidden = !isHidden
         topMaskView.isHidden = !isHidden
-        videoPlayController.isHidden = !isHidden
+        bottomBar.isHidden = !isHidden
     }
     
     // MARK: - Handle Pan Gesture for Dismiss with Animation
@@ -364,8 +348,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                 titleView.alpha = alphaFactor
                 topMaskView.alpha = alphaFactor
                 
-                videoPlayController.alpha = alphaFactor
-                
                 // Move the collectionView down based on the swipe
                 collectionView.transform = collectionView.transform.translatedBy(x: 0, y: translation.y)
             }
@@ -384,7 +366,6 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                     self.collectionView.transform = CGAffineTransform.identity
                     self.titleView.alpha = 1.0
                     self.topMaskView.alpha = 1.0
-                    self.videoPlayController.alpha = 1.0
                 })
             }
         default:
@@ -404,27 +385,8 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         // Example usage with a mediaItem
         configureTitleView(with: mediaItem.creationDate)
         
-        // Hide video controls if media is not a video
-        if mediaItem.mediaItemType != .MediaItem_video {
-            videoPlayController.setVideoControlsHidden(true)
-        } else {
-            videoPlayController.setVideoControlsHidden(false)
-        }
-        
-        if mediaSourceType == .systemAlbum
-        {
-            // Set canBackup default to true
-            var canBackup: Bool = true
-            if mediaItem.backupStatus == .backupCompleted {
-                canBackup = false
-            }
-            
-            // Update the bottom bar state
-            videoPlayController.updateBottomBarState(canSave: false, canDelete: true, canBackup: canBackup)
-        } else {
-            // externalSSD TODO:Comic
-            // externalSSD的保存功能的置逻辑待定
-        }
+        // Update the bottom bar for the current media item
+        updateBottomBar(for: mediaItem)
     }
     
     
@@ -477,8 +439,28 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         let visibleIndexPaths = collectionView.indexPathsForVisibleItems
         if let visibleIndexPath = visibleIndexPaths.first {
+            let cell = collectionView.cellForItem(at: visibleIndexPath) as? LXMediaPreviewCell
+//            cell?.startPlayingVideoIfReady()
             updateTitleForIndexPath(visibleIndexPath)
         }
+    }
+    
+    // Called when the cell is about to appear on the screen
+    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
+        // 延迟确保在 cellForItemAt 之后处理
+        DispatchQueue.main.async {
+            // 当 cell 将要显示时，开始播放视频
+            mediaCell.startPlayingVideoIfReady()
+        }
+    }
+    
+    // Called when the cell is no longer visible on the screen
+    func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
+        
+        // 当 cell 不再可见时，暂停视频播放
+        mediaCell.pauseVideo()
     }
     
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
@@ -492,27 +474,5 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         // Allow videoPlayController and collectionView gestures to work together
         return true
-    }
-
-    
-    @objc private func handleVideoProgressUpdate(_ notification: Notification) {
-        guard let userInfo = notification.userInfo,
-              let progress = userInfo["progress"] as? Float,
-              let currentTime = userInfo["currentTime"] as? String,
-              let totalTime = userInfo["totalTime"] as? String else { return }
-        
-        // Update the progress slider in the videoPlayController
-        videoPlayController.progressSlider.value = progress
-        
-        // Call updateTime to update the time labels
-        videoPlayController.updateTime(currentTime: currentTime, totalTime: totalTime)
-    }
-    
-    @objc private func handlePlayPauseStateUpdate(_ notification: Notification) {
-        guard let userInfo = notification.userInfo,
-              let isPlaying = userInfo["isPlaying"] as? Bool else { return }
-        
-        // Update the play/pause button state
-        videoPlayController.setPlayPauseState(isPlaying: isPlaying)
     }
 }

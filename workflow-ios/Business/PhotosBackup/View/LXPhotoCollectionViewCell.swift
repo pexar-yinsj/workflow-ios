@@ -139,7 +139,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
 //                print("Handle video processing")
                 durationBg.isHidden = false
                 durationLabel.isHidden = false
-                durationLabel.text = formatSecondsToString(seconds: Int64(asset.duration), useUnit: false)
+                durationLabel.text = formatTimelabelToString(seconds: Int64(asset.duration), useUnit: false)
             case .MediaItem_audio:
                 break
 //                print("Handle audio processing")

@@ -41,6 +41,10 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     private var player: AVPlayer?
     private var timeObserverToken: Any?
     
+    // Add Video Play Controller
+    private var videoPlayController: LXVideoPlayController?
+    private var isVideoReadyToPlay = false
+    
     // Add a UIImageView for the Live Photo icon
     private let livePhotoIcon: UIImageView = {
         let imageView = UIImageView()
@@ -114,6 +118,10 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         livePhotoView.isHidden = true
         imageView.isHidden = true
         livePhotoIcon.isHidden = true // Hide the live photo icon by default
+        isVideoReadyToPlay = false // 重置状态
+        // Clean up videoPlayController
+        videoPlayController?.removeFromSuperview()
+        videoPlayController = nil
     }
     
     private func removePlayer() {
@@ -179,6 +187,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             guard let avAsset = avAsset else { return }
             DispatchQueue.main.async {
                 self?.setupVideoPlayer(with: avAsset)
+                self?.startPlayingVideoIfReady()
             }
         }
     }
@@ -206,9 +215,27 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         addPeriodicTimeObserver()
         
         // Optionally auto-play the video after setting it up
-        playVideo()
+//        playVideo()
         
         imageView.isHidden = true // Hide static image after loading video
+        isVideoReadyToPlay = true // 视频准备好了
+        
+        // Initialize and add the videoPlayController to control video playback
+        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController?.isHidden = false
+        addSubview(videoPlayController!)
+        
+        videoPlayController?.playPauseAction = { [weak self] isPlaying in
+            if isPlaying {
+                self?.playVideo()
+            } else {
+                self?.pauseVideo()
+            }
+        }
+        
+        videoPlayController?.progressSliderAction = { [weak self] progress in
+            self?.seekVideo(to: progress)
+        }
     }
  
     // Configure with PHAsset (for system photos or live photos)
@@ -218,7 +245,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.isNetworkAccessAllowed = true
         
         // 视频和live photo 优先加载静态图
-        if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video {
+        if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video { // TODO:Comic 这里会比较慢，需要提前加载一下
             LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
                 guard let self = self else { return }
                 if let thumbnail = thumbnail {
@@ -280,9 +307,28 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         addPeriodicTimeObserver()
         
         // Optionally auto-play the video after setting it up
-        playVideo()
+//        playVideo()
         
         self.imageView.isHidden = true
+        
+        isVideoReadyToPlay = true // 视频准备好了
+        
+        // Initialize and add the videoPlayController to control video playback
+        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController?.isHidden = false
+        addSubview(videoPlayController!)
+        
+        videoPlayController?.playPauseAction = { [weak self] isPlaying in
+            if isPlaying {
+                self?.playVideo()
+            } else {
+                self?.pauseVideo()
+            }
+        }
+        
+        videoPlayController?.progressSliderAction = { [weak self] progress in
+            self?.seekVideo(to: progress)
+        }
     }
     
     func playLivePhotoWithMediaItem(from mediaItem: MediaItem) {
@@ -344,18 +390,17 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             if totalDuration > 0 {
                 let progress = Float(currentTime / totalDuration)
                 // Format and send time updates
-                let currentTimeString = self.formatTime(seconds: currentTime)
-                let totalTimeString = self.formatTime(seconds: totalDuration)
+                let currentTimeString = formatTimelabelToString(seconds: Int64(currentTime), useUnit: false)
+                let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
 
-                NotificationCenter.default.post(name: .videoProgressUpdated, object: self, userInfo: [
-                    "progress": progress,
-                    "currentTime": currentTimeString,
-                    "totalTime": totalTimeString
-                ])
+                videoPlayController?.progressSlider.value = progress
+                
+                // Call updateTime to update the time labels
+                videoPlayController?.updateTime(currentTime: currentTimeString, totalTime: totalTimeString)
             }
         }
     }
-
+    
     // Helper method to format time in mm:ss
     private func formatTime(seconds: Double) -> String {
         let minutes = Int(seconds) / 60
@@ -364,16 +409,22 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     // MARK: - Control Video Playback
+    // 在滚动停止时，开始播放视频
+    func startPlayingVideoIfReady() {
+        if isVideoReadyToPlay {
+            playVideo()
+        }
+    }
     
     func playVideo() {
         guard let player = player else { return }
         player.play()
-        notifyPlayPauseState(isPlaying: player.isPlaying)
+        videoPlayController?.setPlayPauseState(isPlaying: true)
     }
     
     func pauseVideo() {
         player?.pause()
-        notifyPlayPauseState(isPlaying: player?.isPlaying ?? false)
+        videoPlayController?.setPlayPauseState(isPlaying: false)
     }
     
     func seekVideo(to progress: Float) {
@@ -381,10 +432,5 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         let totalDuration = CMTimeGetSeconds(duration)
         let newTime = totalDuration * Double(progress)
         player?.seek(to: CMTime(seconds: newTime, preferredTimescale: CMTimeScale(NSEC_PER_SEC)))
-    }
-    
-    // Notify the play/pause state
-    private func notifyPlayPauseState(isPlaying: Bool) {
-        NotificationCenter.default.post(name: .videoPlayPauseStateUpdated, object: self, userInfo: ["isPlaying": isPlaying])
     }
 }

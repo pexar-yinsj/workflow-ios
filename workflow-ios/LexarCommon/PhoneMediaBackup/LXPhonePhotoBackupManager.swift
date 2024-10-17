@@ -273,11 +273,8 @@ class LXPhonePhotoBackupManager {
             // 设置状态为 'checking'，以便计算未备份的资产
             currentBackupStatus = .checking
             
-            print(message: "[clearUnbackedAssets]--before unbackedAssets:\(unbackedAssets.count)")
             // 清除之前的未备份资产
             clearUnbackedAssets()
-            
-            print(message: "[clearUnbackedAssets]--after unbackedAssets:\(unbackedAssets.count)")
             
             // 获取用户选择的相册
             guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
@@ -310,7 +307,7 @@ class LXPhonePhotoBackupManager {
                         }
                     }
                     
-                    print(message: "[clearUnbackedAssets]--AfterFiltering unbackedAssets:\(unbackedAssets.count)")
+                    print(message: "[checkAndScanForUnbackedAssets]-- unbackedAssets:\(unbackedAssets.count)")
                     
                     // 检查完成后，如果启用了自动备份，则移动到扫描阶段
                     self.currentBackupStatus = .checkDone // 完成检查
@@ -488,12 +485,13 @@ class LXPhonePhotoBackupManager {
         // Clear unbacked assets or progress if needed
         clearUnbackedAssets()
         
+        // TODO:Comic
         print("[LXPhonePhotoBackupManager] Backup task canceled and resources cleared.")
     }
     
     // Helper method to cancel file operations
     private func cancelFileOperations() {
- 
+        // TODO:Comic
     }
 
 }
@@ -615,29 +613,6 @@ extension UIDevice {
 
 
 extension LXPhonePhotoBackupManager {
-//    func getCreationDate(from fileURL: URL) -> Date {
-//        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
-//        return attributes?[.creationDate] as? Date ?? Date()
-//    }
-//    /// fix create time
-//    func updateFileCreationDate(fileURL: URL, newDate: Date) {
-//        let fileManager = FileManager.default
-//
-//        do {
-//            // 获取文件的当前属性
-//            var attributes = try fileManager.attributesOfItem(atPath: fileURL.path)
-//
-//            // 修改创建时间
-//            attributes[FileAttributeKey.creationDate] = newDate
-//
-//            // 更新文件的属性
-//            try fileManager.setAttributes(attributes, ofItemAtPath: fileURL.path)
-//            print("File creation date updated to: \(newDate)")
-//        } catch {
-//            print("Failed to update file attributes: \(error)")
-//        }
-//    }
-//
 //    func isMediaFile(_ fileURL: URL) -> Bool {
 //        return isFileSupported(fileName: fileURL.lastPathComponent)
 //    }

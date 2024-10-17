@@ -13,8 +13,10 @@ import SDWebImage
 class FileAccessQueueManager {
     static let shared = FileAccessQueueManager()
     
+    // TODO:Comic
     // 定义一个共享的串行队列
-    let fileAccessQueue = DispatchQueue(label: "com.lxmedia.fileAccessQueue")
+//    let fileAccessQueue = DispatchQueue(label: "com.lxmedia.fileAccessQueue", qos: .userInitiated)
+    let fileAccessQueue = DispatchQueue.global(qos: .userInitiated)
     
     private init() {}  // 私有化初始化，确保只会有一个实例
 }

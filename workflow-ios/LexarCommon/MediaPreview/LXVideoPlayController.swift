@@ -25,9 +25,6 @@ class LXVideoPlayController: UIView {
     var playPauseAction: ((Bool) -> Void)? // isPlaying
     var progressSliderAction: ((Float) -> Void)? // Slider progress value
 
-    // Bottom bar component
-    private let bottomBar = LXPhotoPreviewBottomBar()
-
     // Closures for bottom bar actions
     var saveAction: (() -> Void)?
     var deleteAction: (() -> Void)?
@@ -40,7 +37,6 @@ class LXVideoPlayController: UIView {
     init(frame: CGRect, mediaSourceType: MediaSourceType) {
         self.mediaSourceType = mediaSourceType
         super.init(frame: frame)
-        setupBottomBar()  // Setup the bottom bar based on media source type
         setupControls()   // Setup the video play controls
     }
     
@@ -66,13 +62,22 @@ class LXVideoPlayController: UIView {
         progressSlider = UISlider()
         progressSlider.minimumValue = 0
         progressSlider.maximumValue = 1
+        // Customize progressSlider appearance
+        progressSlider.minimumTrackTintColor = .white  // Color of progress track
+        progressSlider.maximumTrackTintColor = getLexarColor(type: .color_text2)  // Color of remaining track
+        
+        // Set the custom thumb image for the slider
+        let thumbImage = UIImage.circle(diameter: 18, color: .white)  // Create a circular image
+        progressSlider.setThumbImage(thumbImage, for: .normal)
         progressSlider.addTarget(self, action: #selector(didSlideProgress), for: .valueChanged)
 
         currentTimeLabel = UILabel()
+        currentTimeLabel.textColor = .white
         currentTimeLabel.text = "00:00"
         currentTimeLabel.textAlignment = .left
 
         totalTimeLabel = UILabel()
+        totalTimeLabel.textColor = .white
         totalTimeLabel.text = "00:00"
         totalTimeLabel.textAlignment = .right
 
@@ -84,10 +89,18 @@ class LXVideoPlayController: UIView {
 
         stackView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            stackView.bottomAnchor.constraint(equalTo: bottomBar.topAnchor, constant: -10),  // 10px above bottomBar
-            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
+            stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),  // 10px above bottom
+            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24), // Updated to 24px
+            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24), // Updated to 24px
             stackView.heightAnchor.constraint(equalToConstant: 50)
+        ])
+        
+        // Fix the width of currentTimeLabel and totalTimeLabel to prevent resizing
+        currentTimeLabel.translatesAutoresizingMaskIntoConstraints = false
+        totalTimeLabel.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            currentTimeLabel.widthAnchor.constraint(equalToConstant: 50),  // Fixed width for time label
+            totalTimeLabel.widthAnchor.constraint(equalToConstant: 50)     // Fixed width for time label
         ])
     }
 
@@ -106,54 +119,10 @@ class LXVideoPlayController: UIView {
         progressSliderAction?(progressSlider.value)  // Trigger progress slider closure
     }
 
-    // Setup bottom bar
-    private func setupBottomBar() {
-        bottomBar.mediaSourceType = self.mediaSourceType
-        addSubview(bottomBar)
-        bottomBar.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor),
-            bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor),
-            bottomBar.bottomAnchor.constraint(equalTo: bottomAnchor),
-            bottomBar.heightAnchor.constraint(equalToConstant: 98)
-        ])
-
-        bottomBar.updateButtonsState(canSave: true, canDelete: true, canBackup: true)
-
-        bottomBar.saveAction = { [weak self] in
-            self?.saveMedia()
-        }
-
-        bottomBar.deleteAction = { [weak self] in
-            self?.deleteMedia()
-        }
-
-        bottomBar.backupAction = { [weak self] in
-            self?.backupMedia()
-        }
-    }
-
-    private func saveMedia() {
-        saveAction?()  // Trigger external save closure
-    }
-
-    private func deleteMedia() {
-        deleteAction?()  // Trigger external delete closure
-    }
-
-    private func backupMedia() {
-        backupAction?()  // Trigger external backup closure
-    }
-
     // Function to update the current time and total time
     func updateTime(currentTime: String, totalTime: String) {
         currentTimeLabel.text = currentTime
         totalTimeLabel.text = totalTime
-    }
-
-    // Function to update the state of the buttons on the bottom bar
-    func updateBottomBarState(canSave: Bool, canDelete: Bool, canBackup: Bool) {
-        bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
     func setPlayPauseState(isPlaying: Bool) {
@@ -172,15 +141,39 @@ class LXVideoPlayController: UIView {
     }
     
     // Override hitTest to only allow playPauseButton and progressSlider to intercept touches
-      override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-          let hitView = super.hitTest(point, with: event)
-
-          // Check if the hit view is the playPauseButton or progressSlider
-          if hitView == playPauseButton || hitView == progressSlider {
-              return hitView // Allow these controls to handle their events
-          }
-
-          // For other areas, pass the touches through to the collectionView
-          return nil
-      }
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hitView = super.hitTest(point, with: event)
+        
+        // 扩大 progressSlider 的点击区域
+        let expandedSliderFrame = progressSlider.frame.insetBy(dx: -40, dy: -20) // 扩大20px左右和10px上下
+        
+        // 如果点击在 progressSlider 的附近，允许交互
+        if expandedSliderFrame.contains(point) {
+            return progressSlider
+        }
+        
+        // 如果点击在 playPauseButton 上，则允许交互
+        if hitView == playPauseButton {
+            return playPauseButton
+        }
+        
+        // 对其他区域的触摸交互保持默认行为
+        return hitView
+    }
 }
+
+
+// Helper function to create a circular image
+extension UIImage {
+    static func circle(diameter: CGFloat, color: UIColor) -> UIImage {
+        let rect = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+        UIGraphicsBeginImageContextWithOptions(rect.size, false, 0)
+        let context = UIGraphicsGetCurrentContext()
+        context?.setFillColor(color.cgColor)
+        context?.fillEllipse(in: rect)
+        let image = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        return image!
+    }
+}
+
