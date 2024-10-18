@@ -222,7 +222,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 26, animationDuration: 0.5)
+            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 30, animationDuration: 0.4)
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
             

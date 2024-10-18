@@ -1,0 +1,87 @@
+//
+//  LXHomePageTableViewCell.swift
+//  workflow-ios
+//
+//  Created by Comic Zhang on 2024/10/17.
+//
+
+import UIKit
+
+class LXHomePageTableViewCell: UITableViewCell {
+
+    static let identifier = "LXHomePageTableViewCell"
+    
+    private let iconImageView = UIImageView()
+    private let titleLabel = UILabel()
+    private let descriptionLabel = UILabel()
+    private let backgroundContainerView = UIView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        self.selectionStyle = .none
+        self.backgroundColor = getLexarColor(type: .color_background0)
+        setupViews()
+        setupConstraints()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupViews() {
+        backgroundContainerView.layer.cornerRadius = 16 // Set the corner radius to 16
+        backgroundContainerView.clipsToBounds = true
+        backgroundContainerView.backgroundColor = .white
+        contentView.addSubview(backgroundContainerView)
+
+        iconImageView.contentMode = .scaleAspectFit
+        backgroundContainerView.addSubview(iconImageView)
+
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        titleLabel.textColor = .black
+        backgroundContainerView.addSubview(titleLabel)
+
+        descriptionLabel.font = UIFont.systemFont(ofSize: 14)
+        descriptionLabel.textColor = .gray
+        descriptionLabel.numberOfLines = 2
+        backgroundContainerView.addSubview(descriptionLabel)
+    }
+
+    private func setupConstraints() {
+        backgroundContainerView.translatesAutoresizingMaskIntoConstraints = false
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            // Background container view constraints
+            backgroundContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
+            backgroundContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
+            backgroundContainerView.topAnchor.constraint(equalTo: contentView.topAnchor), // Adjusted top padding to 0
+            backgroundContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20), // Bottom padding 20
+
+            // Icon constraints
+            iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 15),
+            iconImageView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 80),
+            iconImageView.heightAnchor.constraint(equalToConstant: 80),
+
+            // Title label constraints
+            titleLabel.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 15),
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            titleLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
+
+            // Description label constraints
+            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 5),
+            descriptionLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            descriptionLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
+            descriptionLabel.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -15)
+        ])
+    }
+
+    func configure(with icon: UIImage?, title: String, description: String) {
+        iconImageView.image = icon
+        titleLabel.text = title
+        descriptionLabel.text = description
+    }
+}

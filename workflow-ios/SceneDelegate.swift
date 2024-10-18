@@ -39,11 +39,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
         let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
         if accept == true {
-            window?.rootViewController = LexarTabbarProvider()
+            window?.rootViewController = LXTabbarProvider()
         } else {
             let vc = LexarPrivacyViewController()
             vc.acceptClosure = { [self] in
-                window?.rootViewController = LexarTabbarProvider()
+                window?.rootViewController = LXTabbarProvider()
             }
             window?.rootViewController = vc
         }

@@ -33,14 +33,7 @@ class LexarViewController: UIViewController {
         // Add dismiss closure with backup check
         titleView.dismissClosure = { [weak self] in
             guard let self = self else { return }
-            // TODO:Comic 先加到这里，待优化
-            if AppStateManager.shared.getCurrentPage() == .photoAlbumBackup {
-                 // TODO:Comic 这里交给子类处理，待优化
-            }
-            else
-            {
-                dismissToInitialViewController()
-            }
+            // TODO:Comic 这里交给子类处理，待优化
         }
         
         titleView.settingClosure = {

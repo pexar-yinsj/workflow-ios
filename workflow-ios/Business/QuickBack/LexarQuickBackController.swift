@@ -12,8 +12,16 @@ private struct cellID {
     static let CellID_disk = "CellID_disk"
 }
 
+
+protocol LexarQuickBackControllerDelegate: AnyObject {
+    func didRequestCleanupQuickBackup()
+}
+
 class LexarQuickBackController: LexarViewController {
-        
+    
+    // 声明 delegate 属性，weak 以避免循环引用
+    weak var delegate: LexarQuickBackControllerDelegate?
+    
     private let sectionTitles = [NSLocalizedString("app_filemanager_source", comment: ""), NSLocalizedString("app_filemanager_destination", comment: "")]
     
     private lazy var infoItems:Array = {
@@ -24,8 +32,8 @@ class LexarQuickBackController: LexarViewController {
         return array
     }()
     
-    var tableView = UITableView()
-    var startBackUp = UIButton()
+    var tableView: UITableView?
+    var startBackUp: UIButton?
     
     private var isSRC_URL = false // 记录src url tmp
     
@@ -50,39 +58,62 @@ class LexarQuickBackController: LexarViewController {
         // 记录页面访问跟踪
         AppStateManager.shared.visitPage(.quickBackup)
     }
-    
+        
     func createUI() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back
         titleView.title = NSLocalizedString("app_filemanager_quick_offload", comment: "")
-        view.addSubview(titleView)
-        
-        startBackUp = getLexarPriaryButton(title: NSLocalizedString("file_manager_backup", comment: ""), sizeType: .s_large)
-        startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
-        startBackUp.isEnabled = false
-        view.addSubview(startBackUp)
-        startBackUp.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
+        titleView.dismissClosure = { [weak self] in
+            guard let self = self else { return }
+            
+            // TODO:Comic 增加弹框确认
+//            if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+//                // Show confirmation alert if a backup is in progress
+////                self.showExitConfirmationAlert()
+//            } else {
+//                // 调用 delegate 来执行清理操作
+//                self.clearQuickBackupResources()
+//                self.delegate?.didRequestCleanupQuickBackup()
+//            }
+            
+            self.clearQuickBackupResources()
+            self.delegate?.didRequestCleanupQuickBackup()
         }
         
-        tableView = UITableView(frame: CGRectZero, style: .grouped)
-        tableView.register(LexarDiskInfoCell.self, forCellReuseIdentifier: cellID.CellID_disk)
-        tableView.backgroundColor = getLexarColor(type: .color_background0)
-        tableView.delegate = self
-        tableView.dataSource = self
-        tableView.separatorStyle = .none
-        tableView.isScrollEnabled = false
-        tableView.estimatedRowHeight = 90
-        tableView.separatorInset = .zero
-        view.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-57)
-            make.top.equalTo(titleView.snp.bottom).offset(0)
-            make.bottom.equalTo(startBackUp.snp.top)
+        view.addSubview(titleView)
+        
+        // 初始化并添加 startBackUp 按钮
+        startBackUp = getLexarPriaryButton(title: NSLocalizedString("file_manager_backup", comment: ""), sizeType: .s_large)
+        startBackUp?.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
+        startBackUp?.isEnabled = false
+        if let startBackUp = startBackUp {
+            view.addSubview(startBackUp)
+            startBackUp.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.bottom.equalTo(-34)
+                make.height.equalTo(52)
+            }
+        }
+        
+        // 初始化并添加 tableView
+        tableView = UITableView(frame: .zero, style: .grouped)
+        tableView?.register(LexarDiskInfoCell.self, forCellReuseIdentifier: cellID.CellID_disk)
+        tableView?.backgroundColor = getLexarColor(type: .color_background0)
+        tableView?.delegate = self
+        tableView?.dataSource = self
+        tableView?.separatorStyle = .none
+        tableView?.isScrollEnabled = false
+        tableView?.estimatedRowHeight = 90
+        tableView?.separatorInset = .zero
+        if let tableView = tableView {
+            view.addSubview(tableView)
+            tableView.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-57)
+                make.top.equalTo(titleView.snp.bottom).offset(0)
+                make.bottom.equalTo(startBackUp?.snp.top ?? view.snp.bottom)
+            }
         }
         
         let stepImg = UIImageView(image: UIImage(named: "step_icon"))
@@ -116,6 +147,21 @@ class LexarQuickBackController: LexarViewController {
         
         print(message: "[LexarQuickBackController]  -- deinit")
     }
+    
+    func clearQuickBackupResources()
+    {
+        disconnectView?.removeFromSuperview()
+        disconnectView = nil
+        
+        // 移除 tableView 和 startBackUp 并释放内存
+        tableView?.removeFromSuperview()
+        tableView = nil
+
+        startBackUp?.removeFromSuperview()
+        startBackUp = nil
+        
+        NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
+    }
 }
 
 extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
@@ -137,12 +183,13 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
         isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
         
-        cell.onOpenFilesClosure = { [self] in
+        cell.onOpenFilesClosure = { [weak self] in
+            guard let self = self else { return }
             if isDocumentPickerPresented {
                 print("[LexarQuickBackController] -- onOpenFilesClosure: Picker is already presented.")
                 return
             }
-    
+            
             isSRC_URL = indexPath.section == 0
             let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
             documentPicker.isModalInPresentation = true
@@ -156,13 +203,15 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             // 弹出Picker之后，再刷启动loading动画
             isDocumentPickerPresented = true
             self.present(documentPicker, animated: true) { [weak self] in
-                self?.tableView.reloadData()
+                self?.tableView?.reloadData()
                 print("[UIDocumentPickerViewController] begin.........")
             }
             
         }
             
-        cell.onClearFilesClosure = { [self] in
+        cell.onClearFilesClosure = { [weak self] in
+            guard let self = self else { return }
+            
             if isDocumentPickerPresented {
                 print("[LexarQuickBackController] -- onClearFilesClosure: Picker is already presented.")
                 return
@@ -230,7 +279,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             )
         }
         
-        startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume)
+        startBackUp?.isEnabled = source_setted && destination_setted && !(isSameVolume)
     }
 }
 
@@ -245,7 +294,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
        
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
-        tableView.reloadData()
+        tableView?.reloadData()
     }
     
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -255,7 +304,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
-        tableView.reloadData()
+        tableView?.reloadData()
     }
     
     func fixItemsSize(url: URL) {
@@ -330,7 +379,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         if source_setted && destination_setted {
             isSRC_URL = false
             fixItemsSize(url: infoItems.last!.path)
-            tableView.reloadData()
+            tableView?.reloadData()
         }
         changeBackupButtonStatus(source: source_setted, des: destination_setted)
     }
