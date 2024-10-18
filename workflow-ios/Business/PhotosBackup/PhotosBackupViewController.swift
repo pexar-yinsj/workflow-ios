@@ -350,6 +350,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         disconnectView = nil
         backListVC = nil
         
+        LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
         LXPhotosAccess.shared.clearCache()
         LXPhonePhotoBackupManager.shared.clearCache()
     }
@@ -362,6 +363,25 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 self.backListVC = nil
                 print("BackupListViewController 已经被释放")
             })
+        }
+    }
+    
+    // MARK:--Monitor
+    func startMonitor()
+    {
+        let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+        let isResourceAccessible = backupDiskURL?.startAccessingSecurityScopedResource() ?? false
+        
+        guard isResourceAccessible else {
+            print("[startMonitor] Failed to access the resource.")
+            return
+        }
+        
+        // 获取备份的路径
+        if let rootBackupPath = self.desUrl?.path {
+            LXExternalSSDMediaAccess.shared.startMonitoring(directoryPath: rootBackupPath)
+        } else {
+            print("Error: [startMonitor] Failed to get backup SSD URL.")
         }
     }
 }
@@ -411,10 +431,11 @@ extension PhotosBackupViewController{
             self.backupPhotoListView.loadAllData()
 //            // Refresh the UI with the newly loaded data
 //            self.vc1?.loadData()
+            
+            // 开启文件夹监听
+            startMonitor()
         }
     }
-    
-    
     
     @objc private func handleBackupProgress(_ notification: Notification) {
           guard let userInfo = notification.userInfo,

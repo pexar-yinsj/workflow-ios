@@ -34,6 +34,11 @@ class LXExternalSSDMediaAccess {
     
     // Store all file names from SSD for comparison with already backed-up data
     var allFileNames: Set<String> = []
+    
+    // 创建全局变量来保存监听器
+    var fileSystemSource: DispatchSourceFileSystemObject?
+    
+    let maxPerLoadMediaItemsCount = 50
             
     func loadMediaFromDisk(
         url: URL,
@@ -106,7 +111,7 @@ class LXExternalSSDMediaAccess {
                         loadedMediaItems.append(mediaItem)
                         
                         // Trigger preloadCompletion when 50 items are loaded
-                        if loadedMediaItems.count == 50 && !preloadedTriggered {
+                        if loadedMediaItems.count == maxPerLoadMediaItemsCount && !preloadedTriggered {
                             preloadedTriggered = true
                             DispatchQueue.main.async {
                                 preloadCompletion(loadedMediaItems)
@@ -518,5 +523,56 @@ class LXExternalSSDMediaAccess {
             }
         }
         
+    }
+    
+    func clearSSDMediaAccess()
+    {
+        stopMonitoring()
+    }
+    
+    
+    // MARK:-- Monitor
+    // 开始监听文件夹 不一定有回调，待再确认
+    func startMonitoring(directoryPath: String) {
+        // 打开文件描述符 (O_EVTONLY 表示只监听事件，不打开文件)
+        let fileDescriptor = open(directoryPath, O_EVTONLY)
+        
+        // 检查文件描述符是否打开成功
+        guard fileDescriptor >= 0 else {
+            print("Failed to open directory: \(directoryPath)")
+            return
+        }
+        
+        // 创建 DispatchSource 监听文件系统事件
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fileDescriptor, eventMask: [.write, .delete, .rename, .attrib, .extend], queue: DispatchQueue.global())
+        
+        // 设置事件处理程序
+        source.setEventHandler {
+            print("[startMonitoring]--Directory contents changed!")
+        }
+        
+        // 设置取消处理程序，关闭文件描述符
+        source.setCancelHandler {
+            close(fileDescriptor)
+        }
+        
+        // 开始监听
+        source.resume()
+        
+        // 将 source 保存到全局变量
+        fileSystemSource = source
+        
+        print("[startMonitoring]--Started monitoring directory: \(directoryPath)")
+    }
+    
+    // 停止监听文件夹
+    func stopMonitoring() {
+        if let source = fileSystemSource {
+            source.cancel()
+            fileSystemSource = nil
+            print("[startMonitoring]--Stopped monitoring")
+        } else {
+            print("[startMonitoring]--No monitoring source to stop")
+        }
     }
 }
