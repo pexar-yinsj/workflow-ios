@@ -210,7 +210,7 @@ class LXBackupPhotolistView: UIView {
             }
             if selectedTypes.count > 1 {
                 mmkv.set(Int32(selectedTypes[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-                listView?.filterView.updateFilterContentText(with: titleFromRuleType(type: filterRuleType.RawValue(selectedTypes[1])))
+                listView?.filterView.updateFilterContentText(with: filterRuleType.RawValue(selectedTypes[1]))
             }
             listView?.changeFilterType(to: currentViewType)
         }
@@ -236,10 +236,10 @@ class LXBackupPhotolistView: UIView {
         // Update filter type based on the selected media view (Drive or Phone)
         if ssdMediaListView?.isHidden == false {
             ssdMediaListView?.changeFilterType(to: currentViewType)  // For backup drive (SSD)
-            ssdMediaListView?.filterView.updateFilterContentText(with: titleFromRuleType(type: currentViewType.rawValue))
+            ssdMediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
         } else if mediaListView?.isHidden == false {
             mediaListView?.changeFilterType(to: currentViewType)     // For phone media
-            mediaListView?.filterView.updateFilterContentText(with: titleFromRuleType(type: currentViewType.rawValue))
+            mediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
         }
     }
     

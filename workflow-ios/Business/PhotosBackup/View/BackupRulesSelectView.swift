@@ -25,7 +25,7 @@ enum filterRuleType: Int32 {
 internal func titleFromRuleType(type: filterRuleType.RawValue) -> String {
     switch type {
     case 0:
-        return "Back up all photos and videos "
+        return "Back up all photos and videos"
     case 1:
         return "Back up photos only"
     case 2:

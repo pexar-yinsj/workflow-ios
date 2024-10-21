@@ -95,6 +95,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         collectionView.register(LXPhotoCollectionViewCell.self, forCellWithReuseIdentifier: "LXPhotoCollectionViewCell")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
         collectionView.allowsMultipleSelection = true
+        collectionView.backgroundColor = getLexarColor(type: .color_background0)
         
         // Add long press gesture recognizer to the collection view
         let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
@@ -109,6 +110,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         self.listType = listType
         super.init(frame: frame)
         self.clipsToBounds = true
+        self.backgroundColor = getLexarColor(type: .color_background0)
+        
         self.currentViewType = viewType
         if self.currentViewType == .normal {
             // normal模式，强制使用按天筛选
@@ -134,8 +137,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // 更新布局，确保从顶部开始
     private func updateHeaderViewLayout() {
         if listType == .drive {
-            storageView.frame = CGRect(x: 24, y: 0, width: bounds.width - 48, height: 102)
-            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 8, width: bounds.width, height: 24)
+            storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
+            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 12, width: bounds.width, height: 24)
         } else {
             filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
         }
@@ -165,8 +168,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         // 设置 storageView 和 filterView 布局
         if listType == .drive {
-            storageView.frame = CGRect(x: 24, y: 0, width: bounds.width - 48, height: 102)
-            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 8, width: bounds.width, height: 24)
+            storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
+            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 12, width: bounds.width, height: 24)
         } else {
             filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
         }
@@ -490,15 +493,15 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             // 当 offsetY 小于初始的负偏移量时，保持 storageView 和 filterView 的位置不动
             if offsetY < initialOffset {
                 storageView.frame.origin.y = 0
-                filterView.frame.origin.y = storageView.frame.maxY + 8
-                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8, left: 0, bottom: 0, right: 0)
+                filterView.frame.origin.y = storageView.frame.maxY + 12
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 12, left: 0, bottom: 0, right: 0)
             }
             // 当 offsetY 在初始负偏移量和 0 之间时，storageView 和 filterView 一起滚动
             else if offsetY < 0 {
                 let relativeOffset = offsetY - initialOffset
                 storageView.frame.origin.y = -relativeOffset
-                filterView.frame.origin.y = storageView.frame.maxY + 8
-                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8 - relativeOffset, left: 0, bottom: 0, right: 0)
+                filterView.frame.origin.y = storageView.frame.maxY + 12
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 12 - relativeOffset, left: 0, bottom: 0, right: 0)
             }
             // 当 offsetY 大于 0 时，storageView 滚出视图，filterView 吸顶
             else {

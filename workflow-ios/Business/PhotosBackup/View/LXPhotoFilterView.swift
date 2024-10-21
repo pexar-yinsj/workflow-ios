@@ -16,20 +16,29 @@ class LXPhotoFilterView: UIView {
     weak var delegate: LXPhotoFilterViewDelegate? // Add a delegate property
     
     var filterActionClosure: (() -> Void)?
-//    var selectActionClosure: (() -> Void)?
+    //    var selectActionClosure: (() -> Void)?
     var clearSelectionClosure: (() -> Void)? // Closure to handle clearing the selected items
     
     private let filterButton = UIButton()
     private let selectButton = UIButton()
     
     private lazy var selectedCountButton: UIButton = {
-        let button = UIButton(type: .custom)
+        var buttonConfig = UIButton.Configuration.plain()
+        
+        // 设置按钮的图片与标题之间的间距
+        buttonConfig.imagePadding = 8 // 与 imageEdgeInsets.right 类似的效果
+        
+        // 设置按钮内容的边距
+        buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+        
+        // 初始化按钮并应用配置
+        let button = UIButton(configuration: buttonConfig, primaryAction: nil)
+        
         button.setTitle("0", for: .normal)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.titleLabel?.font = getLexarFont(type: .font_body_semibold2)
         button.setImage(UIImage(named: "filter_close_btn"), for: .normal)
-        button.contentHorizontalAlignment = .left
-        button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8) // Space between image and title
+        button.contentHorizontalAlignment = .right
         button.isHidden = true // Initially hidden, shown in selectable mode
         
         // Add target to handle button tap
@@ -73,7 +82,7 @@ class LXPhotoFilterView: UIView {
     }
     
     private func createSubViews() {
-        self.backgroundColor = .white
+        self.backgroundColor = getLexarColor(type: .color_background0)
         // Configure filter button
         filterButton.setImage(UIImage(named: "photos_filter"), for: .normal)
         filterButton.addTarget(self, action: #selector(filterAction), for: .touchUpInside)
@@ -82,11 +91,12 @@ class LXPhotoFilterView: UIView {
         var buttonConfig = UIButton.Configuration.plain()
         buttonConfig.titleAlignment = .trailing
         buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-
+        
         // Right-align the title in the select button
         selectButton.contentHorizontalAlignment = .right
         selectButton.configuration = buttonConfig
-        selectButton.setTitle("Select", for: .normal)
+        //        selectButton.setTitle("Select", for: .normal)
+        selectButton.setImage(UIImage(named: "filter_select_btn"), for: .normal)
         selectButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         selectButton.titleLabel?.font = getLexarFont(type: .font_body_semibold2)
         selectButton.addTarget(self, action: #selector(selectAction), for: .touchUpInside)
@@ -98,7 +108,7 @@ class LXPhotoFilterView: UIView {
         addSubview(selectedCountButton) // Add the selected count button
         
         // Initialize filter text using helper method
-        updateFilterContentText(with: getCurrentFilterTypeTitle())
+        updateFilterContentText(with: getCurrentFilterType())
     }
     
     // Use layoutSubviews to set frames based on view size
@@ -115,19 +125,20 @@ class LXPhotoFilterView: UIView {
         
         // Set frame for the select button
         selectButton.frame = CGRect(x: bounds.width - selectButtonWidth - 24, y: 0, width: selectButtonWidth, height: buttonHeight)
-        
+
         // Dynamically calculate the width of filterContent
-        let filterContentWidth = filterContentLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 2 * padding
+        var filterContentWidth: CGFloat = 0
+        if let text = filterContentLabel.text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            filterContentWidth = filterContentLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 2 * padding
+        }
         
         // Center the filterContent label between the filterButton and selectButton
-        let availableWidth = bounds.width - (filterButtonWidth + selectButtonWidth + 2 * padding)
         let filterContentX = filterButton.frame.maxX + 4
-        
         filterContentLabel.frame = CGRect(x: filterContentX, y: 0, width: filterContentWidth, height: buttonHeight)
         
         // Set the frame for the selectedCountButton
         let selectedCountButtonWidth = selectedCountButton.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 50 // Leave extra space for easy tapping
-        selectedCountButton.frame = CGRect(x: 24, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
+        selectedCountButton.frame = CGRect(x: bounds.width - selectedCountButtonWidth - 24, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
     }
     
     @objc private func filterAction() {
@@ -137,12 +148,12 @@ class LXPhotoFilterView: UIView {
     }
     
     @objc private func selectAction() {
-//        isSelectable.toggle()
-//        
-//        if let select = selectActionClosure {
-//            // If currently selectable, exit selection mode when "Select" is pressed again
-//            select()
-//        }
+        //        isSelectable.toggle()
+        //
+        //        if let select = selectActionClosure {
+        //            // If currently selectable, exit selection mode when "Select" is pressed again
+        //            select()
+        //        }
         
         // Notify LXMediaListBaseView about the selection mode toggle
         isSelectable.toggle()
@@ -151,12 +162,12 @@ class LXPhotoFilterView: UIView {
     
     // New method: Clear selection when selectedCountButton is clicked
     @objc private func clearSelection() {
-//        selectedCount = 0
-//        isSelectable = false
-//        
-//        if let clearSelection = clearSelectionClosure {
-//            clearSelection() // Invoke the closure to refresh the page
-//        }
+        //        selectedCount = 0
+        //        isSelectable = false
+        //
+        //        if let clearSelection = clearSelectionClosure {
+        //            clearSelection() // Invoke the closure to refresh the page
+        //        }
         
         selectedCount = 0
         isSelectable = false
@@ -164,11 +175,15 @@ class LXPhotoFilterView: UIView {
         clearSelectionClosure?() // Additional custom behavior if needed
     }
     
+    private func getCurrentFilterType() -> filterRuleType.RawValue {
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        return filterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type))
+    }
+    
     // Helper method to fetch the filter type title from MMKV
     private func getCurrentFilterTypeTitle() -> String {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-        return titleFromRuleType(type: filterRuleType.RawValue(type))
+        let type = getCurrentFilterType()
+        return getFiltertTitleFromRuleType(type: type)
     }
     
     // Unified method to update either the selection count or the filter content
@@ -178,14 +193,14 @@ class LXPhotoFilterView: UIView {
             updateSelectedCountButtonSize() // Update button size dynamically
         } else {
             // Return to the default filter content using the helper method
-            updateFilterContentText(with: getCurrentFilterTypeTitle())
+            updateFilterContentText(with: getCurrentFilterType())
         }
         setNeedsLayout() // Trigger layoutSubviews to update the frame
     }
     
-    // Function to update the text in filterContent and adjust its size
-    func updateFilterContentText(with newText: String) {
-        filterContentLabel.text = " \(newText) " // Add spaces for padding
+    func updateFilterContentText(with viewTypeRawValue: Int32) {
+        let title = getFiltertTitleFromRuleType(type: viewTypeRawValue)
+        filterContentLabel.text = " \(title) " // Add spaces for padding
         setNeedsLayout() // Trigger layoutSubviews to recalculate the size
     }
     
@@ -194,23 +209,6 @@ class LXPhotoFilterView: UIView {
         let buttonWidth = selectedCountButton.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: bounds.height)).width + 50 // Extra space for tap area
         selectedCountButton.frame.size.width = buttonWidth
     }
-    
-//    // Toggle between selectable and normal mode
-//    func toggleSelectableMode() {
-//        let showSelectionCount = isSelectable
-//        
-//        // Hide filterButton, selectButton, and filterContent when selectable mode is active
-//        filterButton.isHidden = showSelectionCount
-//        selectButton.isHidden = showSelectionCount
-//        filterContentLabel.isHidden = showSelectionCount
-//        
-//        // Show or hide the selectedCountButton based on selectable mode
-//        selectedCountButton.isHidden = !showSelectionCount
-//        
-//        delegate?.didToggleSelectionMode(isSelectable: isSelectable)
-//        
-//        updateFilterContentOrSelectionCount()
-//    }
     
     private func updateUIForSelectableMode() {
         let showSelectionCount = isSelectable
@@ -223,6 +221,31 @@ class LXPhotoFilterView: UIView {
         // If we're exiting selectable mode, clear the selected items
         if !isSelectable {
             delegate?.clearAllSelectedItems() // Notify the delegate to clear selected items
+        }
+    }
+    
+    private func getFiltertTitleFromRuleType(type: filterRuleType.RawValue) -> String {
+        switch type {
+        case filterRuleType.rule_photo_video.rawValue:
+            return "Back up all photos and videos" // 当为 "Back up all photos and videos" 时，返回空字符串
+        case filterRuleType.rule_photo.rawValue:
+            return "Back up photos only"
+        case filterRuleType.rule_video.rawValue:
+            return "Back up videos only"
+        case filterRuleType.filter_view_day.rawValue:
+            return "Day"
+        case filterRuleType.filter_view_month.rawValue:
+            return "Month"
+        case filterRuleType.filter_view_year.rawValue:
+            return "Year"
+        case filterRuleType.filter_type_all.rawValue:
+            return ""
+        case filterRuleType.filter_type_photo.rawValue:
+            return "Photos Only"
+        case filterRuleType.filter_type_video.rawValue:
+            return "Videos Only"
+        default:
+            return "All Photos & Videos"
         }
     }
 }
