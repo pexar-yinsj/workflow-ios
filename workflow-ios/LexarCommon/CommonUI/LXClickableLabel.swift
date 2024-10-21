@@ -16,6 +16,9 @@ class LXClickableLabel: UILabel {
     private var clickableText: String
     private var fullText: String
     
+    // Padding for expanding the clickable area
+    private let padding: CGFloat = 50.0
+    
     // Initializer with customizable clickable text and full text
     init(frame: CGRect, fullText: String, clickableText: String) {
         self.fullText = fullText
@@ -64,11 +67,21 @@ class LXClickableLabel: UILabel {
         // Convert the label's frame into the text bounding rect
         guard let textBoundingBox = self.boundingRectForCharacterRange(range: range) else { return }
         
-        // Check if the tap is within the bounds of the clickable text
-        if textBoundingBox.contains(tapLocation) {
+        // Expand the clickable area by adding padding
+        let expandedBoundingBox = textBoundingBox.insetBy(dx: -padding, dy: -padding)
+        
+        // Check if the tap is within the expanded bounds of the clickable text
+        if expandedBoundingBox.contains(tapLocation) {
             // Trigger the closure if the clickable text was tapped
             onTextTapped?()
         }
+        
+//        
+//        // Check if the tap is within the bounds of the clickable text
+//        if textBoundingBox.contains(tapLocation) {
+//            // Trigger the closure if the clickable text was tapped
+//            onTextTapped?()
+//        }
     }
     
     // Helper method to get the bounding box for a text range
