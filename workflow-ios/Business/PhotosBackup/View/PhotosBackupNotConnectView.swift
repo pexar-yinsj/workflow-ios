@@ -133,7 +133,12 @@ class PhotosBackupNotConnectView: UIView {
         }
         
         let videoURL = URL(fileURLWithPath: path)
-        player = AVPlayer(url: videoURL)
+        let playerItem = AVPlayerItem(url: videoURL)
+        
+        // Preload video to avoid lag
+        playerItem.preferredForwardBufferDuration = TimeInterval(1.0)  // 设置提前加载的缓冲时长
+        
+        player = AVPlayer(playerItem: playerItem)
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.videoGravity = .resizeAspect
         
@@ -146,12 +151,17 @@ class PhotosBackupNotConnectView: UIView {
         // Start video player and enable loop
         player?.play()
         player?.actionAtItemEnd = .none
+        
         NotificationCenter.default.addObserver(self, selector: #selector(restartVideo), name: .AVPlayerItemDidPlayToEndTime, object: player?.currentItem)
     }
-    
+        
     @objc private func restartVideo() {
-        player?.seek(to: CMTime.zero)
-        player?.play()
+        // Use seek with tolerance to make the transition smoother
+        let tolerance: CMTime = CMTime(seconds: 0.1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+        
+        player?.seek(to: CMTime.zero, toleranceBefore: tolerance, toleranceAfter: tolerance, completionHandler: { [weak self] _ in
+            self?.player?.play()
+        })
     }
     
     // MARK: - Clean up video resources when the view is removed or deallocated
