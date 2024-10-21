@@ -72,8 +72,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // TODO:Comic
     public var listType: PhotosListType = .drive
     
+    // 标志位，记录 filterView 是否已经吸顶
+     var isFilterViewPinned = false
+    
     // UI elements for filtering and displaying information
-    let topView = UIView()
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var filterView = LXPhotoFilterView()        // Used for both Backup Drive and Phone
 
@@ -84,7 +86,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
-        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 44)
+        layout.sectionHeadersPinToVisibleBounds = true  // 吸顶 sectionHeader
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.dataSource = self
@@ -106,6 +108,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         self.ssdUrl = ssdUrl
         self.listType = listType
         super.init(frame: frame)
+        self.clipsToBounds = true
         self.currentViewType = viewType
         if self.currentViewType == .normal {
             // normal模式，强制使用按天筛选
@@ -113,11 +116,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         }
         
         filterView.delegate = self
-        
-        // First, setup the top view
-        setupTopViewForListType() // This needs to be called first
-        
-        // Then setup the collection view
         setupCollectionView()
     }
     
@@ -127,66 +125,57 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        
-        // Ensure topView gets laid out before we calculate its frame size
-        layoutTopViewForListType()
-        collectionView.frame = CGRect(x: 0, y: topView.frame.maxY, width: bounds.width, height: bounds.height - topView.frame.maxY)
+    
+        // 确保 collectionView 填满整个视图
+        collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+        updateHeaderViewLayout()
     }
     
-    // Setup collection view layout and constraints
-    private func setupCollectionView() {
-        addSubview(collectionView)
-        collectionView.frame = CGRect(x: 0, y: topView.frame.maxY, width: bounds.width, height: bounds.height - topView.frame.maxY)
-    }
-    
-    // Setup top view with storage and filter views
-    private func setupTopViewForListType() {
-        if self.listType == .drive {
-            // drive
-            topView.addSubview(storageView)
-            topView.addSubview(filterView)
+    // 更新布局，确保从顶部开始
+    private func updateHeaderViewLayout() {
+        if listType == .drive {
+            storageView.frame = CGRect(x: 24, y: 0, width: bounds.width - 48, height: 102)
+            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 8, width: bounds.width, height: 24)
         } else {
-            // phone
-            topView.addSubview(filterView)
-        }
-        addSubview(topView)
-    }
-    
-    private func layoutTopViewForListType() {
-        if self.listType == .drive {
-            // If filterView is hidden, don't account for its height
-            if filterView.isHidden {
-                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 102)
-                storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 48, height: 102)
-            } else {
-                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 140)
-                storageView.frame = CGRect(x: 24, y: 0, width: topView.bounds.width - 48, height: 102)
-                filterView.frame = CGRect(x: 24, y: storageView.frame.maxY + 8, width: topView.bounds.width - 48, height: 24)
-            }
-        } else {
-            // phone
-            if filterView.isHidden {
-                // Set topView to smaller height if filterView is hidden
-                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 16)
-            } else {
-                // Normal layout when filterView is shown
-                topView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 40)
-                filterView.frame = CGRect(x: 24, y: 16, width: topView.bounds.width - 48, height: 24)
-            }
+            filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
         }
     }
-
-
+    
+    
     // 设置 CollectionView 布局
     func configureLayout(for viewType: MediaViewType) {
         let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
         if viewType == .grouped {
-            layout.headerReferenceSize = CGSize(width: bounds.width, height: 44)
+            layout.headerReferenceSize = CGSize(width: bounds.width, height: 24)
         } else {
             layout.headerReferenceSize = CGSize.zero
         }
     }
-    
+
+    // 初始化 collectionView
+    private func setupCollectionView() {
+        collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+        
+        // 将 collectionView 添加到主视图
+        addSubview(collectionView)
+        addSubview(filterView) // filterView 独立于 collectionView
+        if listType == .drive {
+            addSubview(storageView) // storageView 仅在 .drive 模式下显示
+        }
+        
+        // 设置 storageView 和 filterView 布局
+        if listType == .drive {
+            storageView.frame = CGRect(x: 24, y: 0, width: bounds.width - 48, height: 102)
+            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 8, width: bounds.width, height: 24)
+        } else {
+            filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
+        }
+        
+        // 设置 collectionView 的 contentInset，确保其内容不会被 filterView 或 storageView 遮挡
+        let topInset = listType == .drive ? storageView.frame.height + filterView.frame.height + 8 : filterView.frame.height
+        collectionView.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
+    }
+        
     // MARK:-- 选择模式数据源筛选
     // Method to get selected media items
     func getSelectedItems() -> [MediaItem] {
@@ -416,9 +405,11 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         configureCell(cell, with: mediaItem, at: indexPath)
         return cell
     }
-    
+
+    // MARK: - CollectionView Header (Global header and section headers)
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         if kind == UICollectionView.elementKindSectionHeader {
+            // 分区 Header (section header)
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "MediaHeaderView", for: indexPath) as! MediaHeaderView
             header.titleLabel.text = mediaSections[indexPath.section].title
             return header
@@ -456,5 +447,94 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return changeSize()
     }
-
+    
+    // MARK: - UIScrollViewDelegate
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        // 处理非 .drive 模式的 filterView 吸顶逻辑
+        if listType == .phone {
+            // 如果向下滚动导致 contentOffset.y 小于 0，恢复 filterView 到顶部
+            if offsetY < 0 {
+                filterView.frame.origin.y = 0
+            } else {
+                // 确保 filterView 吸顶时，紧贴顶部
+                filterView.frame.origin.y = 0
+            }
+        } else {
+            // .drive 模式的处理逻辑（已存在的逻辑）
+            let storageViewHeight = storageView.frame.height
+            let filterViewHeight = filterView.frame.height
+//            
+//            if listType == .drive {
+//                if offsetY < 0 {
+//                    // 向下滑动时，复位 storageView 和 filterView
+//                    storageView.frame.origin.y = 0
+//                    filterView.frame.origin.y = storageView.frame.maxY + 8
+//                    collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8, left: 0, bottom: 0, right: 0)
+//                } else if offsetY < storageViewHeight {
+//                    // storageView 跟随滚动
+//                    storageView.frame.origin.y = -offsetY
+//                    filterView.frame.origin.y = storageView.frame.maxY + 8 - offsetY
+//                    collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8 - offsetY, left: 0, bottom: 0, right: 0)
+//                } else {
+//                    // 当 storageView 滚出屏幕后，只保留 filterView 吸顶
+//                    storageView.frame.origin.y = -storageViewHeight
+//                    filterView.frame.origin.y = 0
+//                    collectionView.contentInset = UIEdgeInsets(top: filterViewHeight, left: 0, bottom: 0, right: 0)
+//                }
+//            }
+            
+            // 计算初始的负偏移量
+            let initialOffset = -(storageViewHeight + filterViewHeight + 8)
+            
+            // 当 offsetY 小于初始的负偏移量时，保持 storageView 和 filterView 的位置不动
+            if offsetY < initialOffset {
+                storageView.frame.origin.y = 0
+                filterView.frame.origin.y = storageView.frame.maxY + 8
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8, left: 0, bottom: 0, right: 0)
+            }
+            // 当 offsetY 在初始负偏移量和 0 之间时，storageView 和 filterView 一起滚动
+            else if offsetY < 0 {
+                let relativeOffset = offsetY - initialOffset
+                storageView.frame.origin.y = -relativeOffset
+                filterView.frame.origin.y = storageView.frame.maxY + 8
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8 - relativeOffset, left: 0, bottom: 0, right: 0)
+            }
+            // 当 offsetY 大于 0 时，storageView 滚出视图，filterView 吸顶
+            else {
+                storageView.frame.origin.y = -storageViewHeight
+                filterView.frame.origin.y = 0
+                collectionView.contentInset = UIEdgeInsets(top: filterViewHeight, left: 0, bottom: 0, right: 0)
+            }
+        }
+    }
+    
+    // MARK: - 使用 targetContentOffsetForProposedContentOffset 微调滚动停止后的偏移量
+    func collectionView(_ collectionView: UICollectionView, targetContentOffsetForProposedContentOffset proposedContentOffset: CGPoint, withScrollingVelocity velocity: CGPoint) -> CGPoint {
+        let visibleRect = CGRect(origin: proposedContentOffset, size: collectionView.bounds.size)
+        let layoutAttributes = collectionView.collectionViewLayout.layoutAttributesForElements(in: visibleRect)
+        
+        guard let layoutAttributes = layoutAttributes else {
+            return proposedContentOffset
+        }
+        
+        var closestAttributes: UICollectionViewLayoutAttributes?
+        let proposedContentOffsetCenterY = proposedContentOffset.y + collectionView.bounds.size.height / 2
+        
+        for attributes in layoutAttributes {
+            if let closest = closestAttributes {
+                let a = abs(attributes.center.y - proposedContentOffsetCenterY)
+                let b = abs(closest.center.y - proposedContentOffsetCenterY)
+                closestAttributes = (a < b) ? attributes : closest
+            } else {
+                closestAttributes = attributes
+            }
+        }
+        
+        guard let closest = closestAttributes else {
+            return proposedContentOffset
+        }
+        
+        return CGPoint(x: proposedContentOffset.x, y: closest.center.y - collectionView.bounds.size.height / 2)
+    }
 }

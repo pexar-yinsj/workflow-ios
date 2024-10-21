@@ -73,6 +73,7 @@ class LXPhotoFilterView: UIView {
     }
     
     private func createSubViews() {
+        self.backgroundColor = .white
         // Configure filter button
         filterButton.setImage(UIImage(named: "photos_filter"), for: .normal)
         filterButton.addTarget(self, action: #selector(filterAction), for: .touchUpInside)
@@ -110,10 +111,10 @@ class LXPhotoFilterView: UIView {
         let filterButtonWidth: CGFloat = 24
         
         // Set frame for the filter button
-        filterButton.frame = CGRect(x: 0, y: 0, width: filterButtonWidth, height: buttonHeight)
+        filterButton.frame = CGRect(x: 24, y: 0, width: filterButtonWidth, height: buttonHeight)
         
         // Set frame for the select button
-        selectButton.frame = CGRect(x: bounds.width - selectButtonWidth, y: 0, width: selectButtonWidth, height: buttonHeight)
+        selectButton.frame = CGRect(x: bounds.width - selectButtonWidth - 24, y: 0, width: selectButtonWidth, height: buttonHeight)
         
         // Dynamically calculate the width of filterContent
         let filterContentWidth = filterContentLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 2 * padding
@@ -126,7 +127,7 @@ class LXPhotoFilterView: UIView {
         
         // Set the frame for the selectedCountButton
         let selectedCountButtonWidth = selectedCountButton.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 50 // Leave extra space for easy tapping
-        selectedCountButton.frame = CGRect(x: 0, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
+        selectedCountButton.frame = CGRect(x: 24, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
     }
     
     @objc private func filterAction() {
