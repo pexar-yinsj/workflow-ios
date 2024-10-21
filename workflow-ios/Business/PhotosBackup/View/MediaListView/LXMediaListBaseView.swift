@@ -83,9 +83,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // CollectionView is shared between the two views
     private(set) lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 24, bottom: 0, right: 24)
-        layout.minimumInteritemSpacing = 2
-        layout.minimumLineSpacing = 2
+        layout.sectionInset = UIEdgeInsets(top: 8, left: 0, bottom: 0, right: 0)
+        layout.minimumInteritemSpacing = 1
+        layout.minimumLineSpacing = 1
         layout.sectionHeadersPinToVisibleBounds = true  // 吸顶 sectionHeader
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
@@ -202,16 +202,16 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func changeSize() -> CGSize {
         switch currentFilterType {
         case .filter_view_day:
-            let dayWidth = floor((kScreenWidth - 2 * 10 - 48) / 3)
+            let dayWidth = floor((kScreenWidth - 2 * 1) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         case .filter_view_month:
-            let monthWidth = floor((kScreenWidth - 2 * 8 - 48 ) / 4)
+            let monthWidth = floor((kScreenWidth - 3 * 1) / 4)
             return CGSize(width: monthWidth, height: monthWidth)
         case .filter_view_year:
-            let yearWidth = floor((kScreenWidth - 2 * 5 - 48 ) / 9)
+            let yearWidth = floor((kScreenWidth - 8 * 1) / 9)
             return CGSize(width: yearWidth, height: yearWidth)
         default:
-            let dayWidth = floor((kScreenWidth - 2 * 10 - 48) / 3)
+            let dayWidth = floor((kScreenWidth - 2 * 1) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         }
     }
