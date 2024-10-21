@@ -73,6 +73,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
         
     private func loadMediaFromSSD() {
+        if self.mediaItems.count == 0 {
+            self.startLoading()
+        }
+        
         // Load media from SSD with preloadCompletion and final completion
         LXExternalSSDMediaAccess.shared.loadMediaFromDisk(
             url: ssdUrl,
@@ -86,6 +90,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
+                    // TODO:Comic 关闭loading动画
+                    self.stopLoading()
                 }
             },
             completion: { [weak self] loadedMediaItems in
@@ -98,6 +104,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
+                    // TODO:Comic 关闭loading动画
+                    self.stopLoading()
                 }
             }
         )

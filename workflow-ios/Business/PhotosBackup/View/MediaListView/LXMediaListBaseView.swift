@@ -78,6 +78,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // UI elements for filtering and displaying information
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var filterView = LXPhotoFilterView()        // Used for both Backup Drive and Phone
+        
+    // Add loading view property
+    private var loadingView: LXLoadingView?
 
 
     // CollectionView is shared between the two views
@@ -132,6 +135,11 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         // 确保 collectionView 填满整个视图
         collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
         updateHeaderViewLayout()
+        
+        // 确保 loadingView 的 frame 随着视图变化更新
+        if let loadingView = loadingView {
+            loadingView.frame = bounds
+        }
     }
     
     // 更新布局，确保从顶部开始
@@ -188,6 +196,23 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Placeholder for subclasses to override
     func loadMedia() {
         fatalError("Subclasses should override this method to load media.")
+    }
+    
+    // Show/hide loading view based on the `isLoading` property
+    func startLoading() {
+        if loadingView == nil {
+            // 创建并添加 loadingView
+            loadingView = LXLoadingView(frame: self.bounds)
+            addSubview(loadingView!)
+            loadingView?.startLoading()
+        }
+    }
+
+    func stopLoading() {
+        // 移除 loadingView 并停止加载动画
+        loadingView?.stopLoading()
+        loadingView?.removeFromSuperview()
+        loadingView = nil
     }
     
     // Update the collection view based on whether animation is enabled
