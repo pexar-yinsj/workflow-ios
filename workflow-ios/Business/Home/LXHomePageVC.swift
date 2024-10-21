@@ -14,6 +14,7 @@ extension Notification.Name {
     static let backupFailed = Notification.Name("backupFailed")
     static let LXSSDMediaUpdated = Notification.Name("LXSSDMediaUpdated")
     static let LXPhoneMediaUpdated = Notification.Name("LXPhoneMediaUpdated")
+    static let changebackupDrive = Notification.Name("changebackupDrive")
 }
 
 class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, PhotosBackupViewControllerDelegate, LexarQuickBackControllerDelegate {

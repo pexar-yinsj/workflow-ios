@@ -8,6 +8,8 @@
 import ProgressHUD
 
 class LXSSDMediaListView: LXMediaListBaseView {
+    
+    private var notConnectView: PhotosBackupNotConnectView?
         
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
@@ -170,6 +172,54 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     ProgressHUD.error("[TODO] Error deleting media items")
                 }
             }
-            
+    }
+    
+    // MARK:-- No ConnectView
+    // Method to show the no connection view
+    func checkExternalSSDDetectedStatus() {
+        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        {
+            // 没有连接SSD
+            showNoExternalSSDDetected()
+        }
+        else
+        {
+            notConnectView?.removeFromSuperviewAndCleanup()
+        }
+    }
+    
+    func showNoExternalSSDDetected() {
+        if notConnectView == nil {
+            notConnectView = PhotosBackupNotConnectView()
+        }
+        
+        // Check if it's already displayed
+        if notConnectView?.superview == nil {
+            self.addSubview(notConnectView!)
+            notConnectView?.snp.makeConstraints { make in
+                make.edges.equalToSuperview()
+            }
+        }
+        
+        notConnectView?.diskConnectedClosure = {
+            // Handle disk connected logic here
+        }
+        
+        notConnectView?.refreshClosure = {
+            // Handle refresh logic here
+            print("Refreshing external disk detection...")
+            if LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+                print("External SSD is accessible, removing disconnect view.")
+                self.notConnectView?.removeFromSuperviewAndCleanup() // Remove the view if SSD becomes accessible
+                self.notConnectView = nil // Reset the disconnect view reference
+            } else {
+                print("Failed to access SSD")
+            }
+        }
+        
+        notConnectView?.changeDriveClosure = {
+            // Handle change drive logic here
+            NotificationCenter.default.post(name: .changebackupDrive, object: nil)
+        }
     }
 }

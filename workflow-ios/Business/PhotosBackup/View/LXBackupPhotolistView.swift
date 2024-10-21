@@ -115,6 +115,7 @@ class LXBackupPhotolistView: UIView {
         mediaListView?.isHidden = true
         ssdMediaListView?.isHidden = false
         setupScrollViewAndMediaListView() // Setup the top view and list
+        checkDriveConnectingStatus()
     }
     
     // Switch to Phone
@@ -349,5 +350,10 @@ class LXBackupPhotolistView: UIView {
         ssdMediaListView?.mediaSections = updatedMediaSections
         // Optionally, update any other UI components related to the deleted item
         // TODO:Comic
+    }
+    
+    //MARK:-- Check Detecting status of the drive
+    func checkDriveConnectingStatus() {
+        ssdMediaListView?.checkExternalSSDDetectedStatus()
     }
 }

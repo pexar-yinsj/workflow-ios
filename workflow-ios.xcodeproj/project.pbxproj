@@ -106,6 +106,7 @@
 		E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */; };
 		E99CD2692CC10A20002E3F53 /* LXTabbarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2682CC10A20002E3F53 /* LXTabbarProvider.swift */; };
 		E99CD26D2CC60442002E3F53 /* LXLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD26C2CC60442002E3F53 /* LXLoadingView.swift */; };
+		E99CD2732CC631F4002E3F53 /* connect_drive_guide.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E99CD2722CC631F4002E3F53 /* connect_drive_guide.mp4 */; };
 		E9C12DC22C9AD1CA0009E939 /* BackupListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */; };
 		E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC32C9AD9710009E939 /* LXAppStateManager.swift */; };
 		E9C12DC82C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DC72C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift */; };
@@ -285,6 +286,7 @@
 		E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabBarController.swift; sourceTree = "<group>"; };
 		E99CD2682CC10A20002E3F53 /* LXTabbarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabbarProvider.swift; sourceTree = "<group>"; };
 		E99CD26C2CC60442002E3F53 /* LXLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLoadingView.swift; sourceTree = "<group>"; };
+		E99CD2722CC631F4002E3F53 /* connect_drive_guide.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = connect_drive_guide.mp4; sourceTree = "<group>"; };
 		E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackupListViewController.swift; sourceTree = "<group>"; };
 		E9C12DC32C9AD9710009E939 /* LXAppStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAppStateManager.swift; sourceTree = "<group>"; };
 		E9C12DC72C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoCollectionViewCell.swift; sourceTree = "<group>"; };
@@ -534,6 +536,7 @@
 		12DC8DB32C0D97D600330F35 /* workflow-ios */ = {
 			isa = PBXGroup;
 			children = (
+				E99CD26F2CC63127002E3F53 /* Resources */,
 				12C420592C4E52970014F72B /* SanFranciscoText */,
 				12DC8DC92C0D992E00330F35 /* LexarCommon */,
 				12DC8DEE2C0DB6E700330F35 /* Business */,
@@ -745,6 +748,30 @@
 			path = Loading;
 			sourceTree = "<group>";
 		};
+		E99CD26F2CC63127002E3F53 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E99CD2702CC63139002E3F53 /* Animation */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E99CD2702CC63139002E3F53 /* Animation */ = {
+			isa = PBXGroup;
+			children = (
+				E99CD2712CC63143002E3F53 /* ConnectDriveGuide */,
+			);
+			path = Animation;
+			sourceTree = "<group>";
+		};
+		E99CD2712CC63143002E3F53 /* ConnectDriveGuide */ = {
+			isa = PBXGroup;
+			children = (
+				E99CD2722CC631F4002E3F53 /* connect_drive_guide.mp4 */,
+			);
+			path = ConnectDriveGuide;
+			sourceTree = "<group>";
+		};
 		E9C12DC92C9C0FFB0009E939 /* PhotoManager */ = {
 			isa = PBXGroup;
 			children = (
@@ -887,6 +914,7 @@
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
 				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,
 				128878F22C6C9C1900195726 /* Localizable.strings in Resources */,
+				E99CD2732CC631F4002E3F53 /* connect_drive_guide.mp4 in Resources */,
 				12DC8DBC2C0D97D600330F35 /* Base in Resources */,
 				12C4205C2C4E52970014F72B /* SanFranciscoText-Regular.otf in Resources */,
 			);

@@ -73,11 +73,14 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
         
+        NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
+        
         
         if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
         {
+            // TODO:Comic
             // 没有连接弹出错误view
-            showNoExternalSSDDetected()
+//            showNoExternalSSDDetected()
         }
     }
     
@@ -100,6 +103,12 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // Initialize and add the setup view
             self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
         }
+        else
+        {
+            // 已经设置过的才需要检查drive的detection
+            checkExternalDriveDetectionStatus()
+        }
+        
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -216,6 +225,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     @objc func scanExternalSSD() {
         // Only scan if there is no external disk issue
         if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() || !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+            self.statusView.configure(with: .noDetectedDrives)
             return
         }
         
@@ -499,12 +509,18 @@ extension PhotosBackupViewController{
     
     @objc private func handleEnterForegroundNotification() {
         print("[handleEnterForegroundNotification] -- ReChecking.")
+        checkExternalDriveDetectionStatus()
         scanExternalSSD()
     }
     
     @objc private func handleScreenshotNotification() {
         print("[handleScreenshotNotification] -- ReChecking.")
         scanExternalSSD()
+    }
+    
+    @objc private func handleChangebackupDrive() {
+        print("[handleChangebackupDrive].")
+        self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
     }
 }
 
@@ -553,4 +569,14 @@ extension PhotosBackupViewController{
         }
         
     }
+    
+    // 检查当前备份drive是否连接
+    func checkExternalDriveDetectionStatus() {
+        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        {
+            // 没有连接弹出错误view
+            self.statusView.configure(with: .noDetectedDrives)
+        }
+    }
+ 
 }

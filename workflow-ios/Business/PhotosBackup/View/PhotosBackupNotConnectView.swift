@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import AVKit
 
 class PhotosBackupNotConnectView: UIView {
     
@@ -19,13 +20,17 @@ class PhotosBackupNotConnectView: UIView {
         }
     }
     
-    private lazy var img: UIImageView = {
-        let img = UIImageView(image: UIImage(named: "backup_fail"))
-        return img
+    private var player: AVPlayer?
+    private var playerLayer: AVPlayerLayer?
+    
+    private lazy var videoView: UIView = {
+        let view = UIView()
+        return view
     }()
     
     private lazy var titleLabel: UILabel = {
         let title = UILabel()
+        title.text = "“磁盘名称” Not Detected"
         title.textColor = getLexarColor(type: .color_text0)
         title.font = getLexarFont(type: .font_heading5)
         title.textAlignment = .center
@@ -53,11 +58,12 @@ class PhotosBackupNotConnectView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
+        setupVideoPlayer()
     }
     
     private func createSubViews() {
         self.backgroundColor = .white
-        addSubview(img)
+        addSubview(videoView)
         addSubview(titleLabel)
         addSubview(reasonLabel)
         addSubview(refreshButton)
@@ -69,15 +75,18 @@ class PhotosBackupNotConnectView: UIView {
             }
         }
         
-        img.snp.makeConstraints { make in
-            make.size.equalTo(CGSizeMake(100, 100))
-            make.centerX.equalTo(self.snp.centerX)
-            make.top.equalTo(127)
+        // TODO:Comic 按比例适配
+        // Layout constraints for videoView (video)
+        videoView.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.top.equalTo(64)
+            make.width.equalTo(345)
+            make.height.equalTo(222) // Preserve aspect ratio of 345*222
         }
         
         titleLabel.snp.makeConstraints { make in
             make.left.right.equalTo(0)
-            make.top.equalTo(img.snp.bottom).offset(16)
+            make.top.equalTo(videoView.snp.bottom).offset(24)
             make.height.equalTo(25)
         }
         
@@ -104,5 +113,66 @@ class PhotosBackupNotConnectView: UIView {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         createSubViews()
+        setupVideoPlayer()
+    }
+    
+    // MARK: - Layout subviews
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Update the playerLayer frame based on videoView's current bounds
+        playerLayer?.frame = videoView.bounds
+        
+        reasonLabel.setupLabel()
+    }
+    
+    private func setupVideoPlayer() {
+        // Configure video player
+        guard let path = Bundle.main.path(forResource: "connect_drive_guide", ofType: "mp4") else {
+            print("Video file not found")
+            return
+        }
+        
+        let videoURL = URL(fileURLWithPath: path)
+        player = AVPlayer(url: videoURL)
+        playerLayer = AVPlayerLayer(player: player)
+        playerLayer?.videoGravity = .resizeAspect
+        
+        // Add playerLayer to the videoView
+        if let playerLayer = playerLayer {
+            videoView.layer.addSublayer(playerLayer)
+            playerLayer.frame = videoView.bounds
+        }
+        
+        // Start video player and enable loop
+        player?.play()
+        player?.actionAtItemEnd = .none
+        NotificationCenter.default.addObserver(self, selector: #selector(restartVideo), name: .AVPlayerItemDidPlayToEndTime, object: player?.currentItem)
+    }
+    
+    @objc private func restartVideo() {
+        player?.seek(to: CMTime.zero)
+        player?.play()
+    }
+    
+    // MARK: - Clean up video resources when the view is removed or deallocated
+    private func cleanupVideoResources() {
+        // Stop the video playback
+        player?.pause()
+        playerLayer?.removeFromSuperlayer() // Remove the player layer from the view
+        player = nil // Release the AVPlayer
+        playerLayer = nil // Release the AVPlayerLayer
+    }
+    
+    deinit {
+        // Remove observer and clean up resources when the view is deallocated
+        NotificationCenter.default.removeObserver(self)
+        cleanupVideoResources()
+    }
+    
+    // Call this method when removing the view manually
+    func removeFromSuperviewAndCleanup() {
+        // Clean up resources before removing the view
+        cleanupVideoResources()
+        self.removeFromSuperview()
     }
 }
