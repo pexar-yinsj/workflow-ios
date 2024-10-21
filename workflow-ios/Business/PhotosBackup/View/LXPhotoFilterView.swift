@@ -175,9 +175,9 @@ class LXPhotoFilterView: UIView {
         clearSelectionClosure?() // Additional custom behavior if needed
     }
     
-    private func getCurrentFilterType() -> filterRuleType.RawValue {
+    private func getCurrentFilterType() -> FilterRuleType.RawValue {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        return filterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type))
+        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type))
     }
     
     // Helper method to fetch the filter type title from MMKV
@@ -224,25 +224,25 @@ class LXPhotoFilterView: UIView {
         }
     }
     
-    private func getFiltertTitleFromRuleType(type: filterRuleType.RawValue) -> String {
+    private func getFiltertTitleFromRuleType(type: FilterRuleType.RawValue) -> String {
         switch type {
-        case filterRuleType.rule_photo_video.rawValue:
+        case FilterRuleType.rule_photo_video.rawValue:
             return "Back up all photos and videos" // 当为 "Back up all photos and videos" 时，返回空字符串
-        case filterRuleType.rule_photo.rawValue:
+        case FilterRuleType.rule_photo.rawValue:
             return "Back up photos only"
-        case filterRuleType.rule_video.rawValue:
+        case FilterRuleType.rule_video.rawValue:
             return "Back up videos only"
-        case filterRuleType.filter_view_day.rawValue:
+        case FilterRuleType.filter_view_day.rawValue:
             return "Day"
-        case filterRuleType.filter_view_month.rawValue:
+        case FilterRuleType.filter_view_month.rawValue:
             return "Month"
-        case filterRuleType.filter_view_year.rawValue:
+        case FilterRuleType.filter_view_year.rawValue:
             return "Year"
-        case filterRuleType.filter_type_all.rawValue:
+        case FilterRuleType.filter_type_all.rawValue:
             return ""
-        case filterRuleType.filter_type_photo.rawValue:
+        case FilterRuleType.filter_type_photo.rawValue:
             return "Photos Only"
-        case filterRuleType.filter_type_video.rawValue:
+        case FilterRuleType.filter_type_video.rawValue:
             return "Videos Only"
         default:
             return "All Photos & Videos"

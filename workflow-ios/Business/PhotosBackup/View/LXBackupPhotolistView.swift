@@ -44,7 +44,7 @@ class LXBackupPhotolistView: UIView {
         }
     }
     
-    var currentViewType: filterRuleType = .filter_view_day
+    var currentViewType: FilterRuleType = .filter_view_day
     var isDriveSelected = true  // Boolean to keep track of whether Drive or Phone is selected
     
     override init(frame: CGRect) {
@@ -195,7 +195,7 @@ class LXBackupPhotolistView: UIView {
     
     // Helper method to show the filter action sheet
     private func showFilterActionSheet(for listView: LXMediaListBaseView?) {
-        let filterTypes: [filterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
+        let filterTypes: [FilterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
         let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
         let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
         
@@ -210,7 +210,7 @@ class LXBackupPhotolistView: UIView {
             }
             if selectedTypes.count > 1 {
                 mmkv.set(Int32(selectedTypes[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-                listView?.filterView.updateFilterContentText(with: filterRuleType.RawValue(selectedTypes[1]))
+                listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
             }
             listView?.changeFilterType(to: currentViewType)
         }

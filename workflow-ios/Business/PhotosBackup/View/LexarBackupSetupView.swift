@@ -243,7 +243,7 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         let ruleValue = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
         
         // Safely convert the rule value to filterRuleType
-        if let rule = filterRuleType(rawValue: ruleValue) {
+        if let rule = FilterRuleType(rawValue: ruleValue) {
             let ruleDesc = titleFromRuleType(type: rule.rawValue)
             return ruleDesc
         } else {
@@ -257,7 +257,7 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         self.tableView.reloadData()
     }
     
-    func desFrom(type: filterRuleType) -> String {
+    func desFrom(type: FilterRuleType) -> String {
         var desString = ""
         switch type {
             case .rule_photo:

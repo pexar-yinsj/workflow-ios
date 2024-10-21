@@ -44,7 +44,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     var mediaSections: [MediaSection] = []
     
     var currentViewType: MediaViewType = .grouped
-    var currentFilterType: filterRuleType = .filter_view_day
+    var currentFilterType: FilterRuleType = .filter_view_day
     
     // Closure to handle item selection
     var didSelectItemClosure: ((IndexPath) -> Void)?
@@ -270,7 +270,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     }
 
     // 修改当前的过滤类型并刷新视图
-    func changeFilterType(to newFilterType: filterRuleType) {
+    func changeFilterType(to newFilterType: FilterRuleType) {
         guard currentViewType == .grouped else { return }
         currentFilterType = newFilterType
         self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)

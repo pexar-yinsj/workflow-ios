@@ -7,7 +7,7 @@
 
 import UIKit
 
-enum filterRuleType: Int32 {
+enum FilterRuleType: Int32 {
     case rule_photo_video   = 0     // Backup Rules - Back up all photos and videos
     case rule_photo         = 1     // Backup Rules - Back up photos only
     case rule_video         = 2     // Backup Rules - Back up videos only
@@ -19,39 +19,47 @@ enum filterRuleType: Int32 {
     case filter_type_all    = 20    // filter all photos & videos
     case filter_type_photo  = 21    // filter photos
     case filter_type_video  = 22    // filter videos
-    
+
+    // 根据不同的枚举类型返回相应的描述文字
+    func title() -> String {
+        switch self {
+        case .rule_photo_video:
+            return "Back up all photos and videos"
+        case .rule_photo:
+            return "Back up photos only"
+        case .rule_video:
+            return "Back up videos only"
+            
+        case .filter_view_day:
+            return "Day"
+        case .filter_view_month:
+            return "Month"
+        case .filter_view_year:
+            return "Year"
+            
+        case .filter_type_all:
+            return "All Photos & Videos"
+        case .filter_type_photo:
+            return "Photos Only"
+        case .filter_type_video:
+            return "Videos Only"
+        }
+    }
 }
 
-internal func titleFromRuleType(type: filterRuleType.RawValue) -> String {
-    switch type {
-    case 0:
-        return "Back up all photos and videos"
-    case 1:
-        return "Back up photos only"
-    case 2:
-        return "Back up videos only"
-        
-    case 10:
-        return "Day"
-    case 11:
-        return "Month"
-    case 12:
-        return "Year"
-    case 20:
-        return "All Photos & Videos"
-    case 21:
-        return "Photos Only"
-    case 22:
-        return "Videos Only"
-    default:
-        return "All Photos & Videos"
+// Function that receives RawValue (Int32) and returns the corresponding title
+internal func titleFromRuleType(type: FilterRuleType.RawValue) -> String {
+    if let rule = FilterRuleType(rawValue: type) {
+        return rule.title()
+    } else {
+        return "Unknown" // Return a default value if the rule is not found
     }
 }
 
 struct ContentItem {
     var sectionTitle: String
     var itemTitles: Array<String>
-    var itemTypes: Array<filterRuleType>
+    var itemTypes: Array<FilterRuleType>
 }
 
 class BackupRulesSelectView: UIView {

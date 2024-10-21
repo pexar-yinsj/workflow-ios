@@ -626,7 +626,7 @@ extension LXPhonePhotoBackupManager {
         return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
     }
         
-    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: filterRuleType) -> [MediaSection] {
+    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
         let formatter = DateFormatter()
         
         // Set format based on the view type

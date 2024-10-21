@@ -188,7 +188,7 @@ class filterView: UIView {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
         let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
         
-        filterContent.text = " \(titleFromRuleType(type: filterRuleType.RawValue(type))) "
+        filterContent.text = " \(titleFromRuleType(type: FilterRuleType.RawValue(type))) "
     }
     
     @objc private func filterAction() {
