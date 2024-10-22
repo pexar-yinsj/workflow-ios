@@ -15,12 +15,18 @@ enum PhoneMediaListPageSource {
     case backupMainPhotoListView
 }
 
+
 class LXPhoneMediaListView: LXMediaListBaseView {
     
     // 定义一个页面来源属性
     private var pageSource: PhoneMediaListPageSource
 
     private var isAnimating = false
+    
+    // Access Restricted View
+    private lazy var accessRestrictedView: LXAccessRestrictedView = {
+        return LXAccessRestrictedView()
+    }()
     
     // 动画状态回调，用于通知 `BackupListViewController`
     var onAnimationStateChanged: ((Bool) -> Void)?
@@ -32,6 +38,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         self.configureLayout(for: self.currentViewType)
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
+        
+        // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
+        NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     @objc private func refreshDataFromSSDMedia() {
@@ -41,6 +50,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     deinit {
         NotificationCenter.default.removeObserver(self, name: .LXSSDMediaUpdated, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -83,18 +93,44 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
     }
         
-    // Request permission to access the photo library and load photos
-    private func requestAuthorizationAndLoadPhotos() {
+    // Unified method to check authorization and handle access changes
+    private func handlePhotoLibraryAccess() {
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
-                self.loadPhoneMedias(animated: false) // Load photos after authorization is granted
+                // Remove restricted access view and reload the media
+                self.cleanupRestrictedAccessView()
+                self.loadPhoneMedias(animated: false)
             } else {
+                // Show restricted access view if permission is denied
                 print("No permission to access the photo library")
+                self.addRestrictedAccessView()
             }
         }
     }
-        
+
+    // Call this method in place of both checkAuthorizationStatus and requestAuthorizationAndLoadPhotos
+    @objc private func checkAuthorizationStatus() {
+        handlePhotoLibraryAccess()
+    }
+
+    private func requestAuthorizationAndLoadPhotos() {
+        handlePhotoLibraryAccess()
+    }
+    
+    private func addRestrictedAccessView() {
+        self.addSubview(accessRestrictedView)
+        accessRestrictedView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+    
+    // Cleanup method to remove the restricted access view when access is granted
+    private func cleanupRestrictedAccessView() {
+        accessRestrictedView.cleanup()  // Call the cleanup method
+        accessRestrictedView.removeFromSuperview()  // Remove from parent view
+    }
+    
     // Configures the cell with the correct media item
     override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         // First call the parent class's implementation
