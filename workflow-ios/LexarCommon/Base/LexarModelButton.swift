@@ -335,7 +335,8 @@ internal func getLexarPriaryButton(title: String, sizeType: buttonSizeType) -> U
     button.highlightedColor =  getLexarColor(type: .color_btn_pressed)
     button.selectedColor =  getLexarColor(type: .color_btn_pressed)
     button.disabledColor = getLexarColor(type: .color_disabled0)
-    button.cornerRadius = 6
+    button.layer.cornerRadius = 10
+    button.clipsToBounds = true
     button.titleLabel?.font = getButtonFont(sizeType: sizeType)
     
     button.setTitle(title, for: .normal)

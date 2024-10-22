@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
+class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSource {
     
     var setRulesClosure: (() -> Void)?
     var finishClosure: (() -> Void)?
@@ -32,12 +32,12 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         return tableView
     }()
     
-    lazy var finishButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Finish", sizeType: .s_large)
-        btn.isEnabled = true
-        btn.addTarget(self, action: #selector(finishAction), for: .touchUpInside)
-        return btn
-    }()
+//    lazy var finishButton: UIButton = {
+//        let btn = getLexarPriaryButton(title: "Finish", sizeType: .s_large)
+//        btn.isEnabled = true
+//        btn.addTarget(self, action: #selector(finishAction), for: .touchUpInside)
+//        return btn
+//    }()
 
     // Initialize with PageSource
     init(frame: CGRect, source: PageSource) {
@@ -53,22 +53,22 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
     }
         
     private func createSubViews() {
-        addSubview(finishButton)
+//        addSubview(finishButton)
         addSubview(tableView)
         
         self.backgroundColor = .white
         
-        finishButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
-        }
+//        finishButton.snp.makeConstraints { make in
+//            make.left.equalTo(24)
+//            make.right.equalTo(-24)
+//            make.bottom.equalTo(-34)
+//            make.height.equalTo(52)
+//        }
         
         tableView.snp.makeConstraints { make in
             make.top.equalTo(30)
             make.left.right.equalTo(0)
-            make.bottom.equalTo(finishButton.snp.top).offset(-8)
+            make.bottom.equalTo(-20)
         }
     }
     
@@ -198,17 +198,20 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
             case 1:
                 // Handle Backup Albums selection
                 print("Backup Albums selected")
-                if let selectBackupAlbum = selectBackupAlbumClosure {
-                    selectBackupAlbum()
-                }
+//                if let selectBackupAlbum = selectBackupAlbumClosure {
+//                    selectBackupAlbum()
+//                }
+                
+                presentSelectBackupAlbums()
             case 2:
                 // Handle Backup Albums selection
                 print("Backup Albums selected")
             case 3:
                 // Handle Backup Rules selection
-                if let setRules = setRulesClosure {
-                    setRules()
-                }
+//                if let setRules = setRulesClosure {
+//                    setRules()
+//                }
+                presentRuleSelection()
             default:
                 break
             }
@@ -219,9 +222,11 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
                 print("Automatically Backup option selected")
             case 1:
                 // Handle Backup Rules
-                if let setRules = setRulesClosure {
-                    setRules()
-                }
+//                if let setRules = setRulesClosure {
+//                    setRules()
+//                }
+                
+                presentRuleSelection()
             default:
                 break
             }
@@ -272,11 +277,64 @@ class LexarBackupSetupView: UIView, UITableViewDelegate, UITableViewDataSource {
         }
         return desString
     }
-    
-    @objc private func finishAction() {
+
+    // 外部调用
+    func finishAction() {
         if let finish = finishClosure {
             finish()
         }
     }
+    
+    
+    //    private func configureBackSetupViewActions() {
+    //        backSetupView.setRulesClosure = { [self] in
+    //            presentRuleSelection()
+    //        }
+    //
+    //        backSetupView.finishClosure = { [self] in
+    //            handleFinishSetup()
+    //        }
+    //
+    //        backSetupView.selectBackupAlbumClosure = {
+    //            let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
+    //            selectPhotoVC.modalPresentationStyle = .fullScreen
+    //            selectPhotoVC.selectAlbumsClosure = {
+    //                self.backSetupView.tableView.reloadData()
+    //            }
+    //
+    //            if let topController = self.getTopMostViewController() {
+    //                topController.present(selectPhotoVC, animated: true)
+    //            }
+    //        }
+    //    }
+    
+    private func presentRuleSelection() {
+        let ruleSelect = LexarActionSheetViewController()
+        ruleSelect.actionSheetType = .backupRules
+        ruleSelect.ruleSelectedClosure = { [self] types in
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            if let firstType = types.first {
+                mmkv.set(Int32(firstType), forKey: Module_FilesManager_keys.k_photos_backup_rules)
+            }
+            self.tableView.reloadData()
+        }
+        ruleSelect.modalPresentationStyle = .overFullScreen
+        if let topController = getTopMostViewController() {
+            topController.present(ruleSelect, animated: false)
+        }
+    }
+    
+    private func presentSelectBackupAlbums() {
+        let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
+        selectPhotoVC.modalPresentationStyle = .fullScreen
+        selectPhotoVC.selectAlbumsClosure = {
+            self.tableView.reloadData()
+        }
+        
+        if let topController = self.getTopMostViewController() {
+            topController.present(selectPhotoVC, animated: true)
+        }
+    }
+
 }
 

@@ -25,15 +25,15 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     private var header = AlbumHeader()
     
-    private lazy var desLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Select the albums you want to back up"
-        label.textColor = getLexarColor(type: .color_text0)
-        label.font = getLexarFont(type: .font_body_semibold2)
-        label.textAlignment = .left
-        label.numberOfLines = 0
-        return label
-    }()
+//    private lazy var desLabel: UILabel = {
+//        let label = UILabel()
+//        label.text = "Select the albums you want to back up"
+//        label.textColor = getLexarColor(type: .color_text0)
+//        label.font = getLexarFont(type: .font_body_semibold2)
+//        label.textAlignment = .left
+//        label.numberOfLines = 0
+//        return label
+//    }()
     
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -57,13 +57,13 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return collection
     }()
     
-    lazy var nextButton: UIButton = {
-        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
-        let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
-        btn.isEnabled = true
-        btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
-        return btn
-    }()
+//    lazy var nextButton: UIButton = {
+//        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
+//        let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
+//        btn.isEnabled = true
+//        btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
+//        return btn
+//    }()
     
     
     // Custom initializer that accepts pageSource
@@ -137,7 +137,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
-    
 
     /// 初始化 下标set
     private func setIndexes(select: Bool) {
@@ -151,33 +150,34 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func createSubViews() {
-        addSubview(desLabel)
+//        addSubview(desLabel)
         addSubview(collection)
-        addSubview(nextButton)
+//        addSubview(nextButton)
         
         self.backgroundColor = .white
         
-        desLabel.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(32)
-        }
-        
-        nextButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
-        }
+//        desLabel.snp.makeConstraints { make in
+//            make.left.equalTo(24)
+//            make.right.equalTo(-24)
+//            make.top.equalTo(32)
+//        }
+//        
+//        nextButton.snp.makeConstraints { make in
+//            make.left.equalTo(24)
+//            make.right.equalTo(-24)
+//            make.bottom.equalTo(-34)
+//            make.height.equalTo(52)
+//        }
         
         collection.snp.makeConstraints { make in
             make.left.right.equalTo(0)
-            make.bottom.equalTo(nextButton.snp.top).offset(-8)
-            make.top.equalTo(desLabel.snp.bottom).offset(26)
+//            make.bottom.equalTo(nextButton.snp.top).offset(-8)
+//            make.top.equalTo(desLabel.snp.bottom).offset(26)
+            make.top.bottom.equalTo(0)
         }
         
-        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
-        nextButton.setTitle(btnTitle, for: .normal)
+//        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
+//        nextButton.setTitle(btnTitle, for: .normal)
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -259,20 +259,28 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         
     }
     
-    @objc private func nextAction() {
-        if let next = selectPhotosNextClosure {
-            if actionSelectAll {
-                next(albumsWithAssets)
-            } else {
-                var arr : Array<Album> = []
-                let indexArr = indexesOfSelectedAlbum.sorted()
-                for item in indexArr {
-                    arr.append(albumsWithAssets[item])
-                }
-                next(arr)
+    // 替换后的 nextAction 方法
+    func nextAction() {
+        var arr: [Album] = []
+        
+        if actionSelectAll {
+            arr = albumsWithAssets
+        } else {
+            let indexArr = indexesOfSelectedAlbum.sorted()
+            for item in indexArr {
+                arr.append(albumsWithAssets[item])
             }
         }
+        
+        // 调用新的方法处理逻辑
+        processSelectedAlbums(assets: arr)
     }
+    
+    // 处理相册选择逻辑的方法
+    private func processSelectedAlbums(assets: [Album]) {
+        LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
+    }
+    
     
 //    @objc private func nextAction() {
 //        var selectedAlbums: [Album] = []
