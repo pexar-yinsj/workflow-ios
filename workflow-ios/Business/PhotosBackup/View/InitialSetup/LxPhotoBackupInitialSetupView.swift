@@ -599,8 +599,10 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
     // 设置视图
     private func setupViews() {
         self.backgroundColor = .white
-        addSubview(titleLabel)
-        addSubview(descriptionLabel)
+        if pageSource != .settingPage {
+            addSubview(titleLabel)
+            addSubview(descriptionLabel)
+        }
         addSubview(scrollView)
         addSubview(pageControl)
         addSubview(nextButton)
@@ -609,26 +611,35 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         scrollView.isScrollEnabled = true
 
         // 布局
-        titleLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(20)
-            make.left.right.equalToSuperview().inset(20)
-        }
+        if pageSource != .settingPage {
+            titleLabel.snp.makeConstraints { make in
+                make.top.equalToSuperview().offset(20)
+                make.left.right.equalToSuperview().inset(20)
+            }
 
-        descriptionLabel.snp.makeConstraints { make in
-            make.top.equalTo(titleLabel.snp.bottom).offset(10)
-            make.left.right.equalToSuperview().inset(20)
-        }
+            descriptionLabel.snp.makeConstraints { make in
+                make.top.equalTo(titleLabel.snp.bottom).offset(10)
+                make.left.right.equalToSuperview().inset(20)
+            }
 
-        scrollView.snp.makeConstraints { make in
-            make.top.equalTo(descriptionLabel.snp.bottom).offset(10)
-            make.left.right.equalToSuperview()
-            make.bottom.equalTo(nextButton.snp.top).offset(-10)
+            scrollView.snp.makeConstraints { make in
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(10)
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(nextButton.snp.top).offset(-10)
+            }
+        } else {
+            // 如果是 settingPage 模式，UI 上移
+            scrollView.snp.makeConstraints { make in
+                make.top.equalToSuperview().offset(20)
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(nextButton.snp.top).offset(-10)
+            }
         }
 
         contentView.snp.makeConstraints { make in
             make.edges.equalTo(scrollView)
             make.width.equalTo(scrollView)
-            make.height.equalTo(500) // 假设内容高度为500，后续可根据页面实际情况调整 TODO:Comic 高度要计算给出
+            make.height.equalTo(500) // 假设内容高度为500，后续可根据页面实际情况调整
         }
 
         pageControl.snp.makeConstraints { make in
@@ -648,10 +659,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
     // 根据 pageSource 设置页面逻辑
     private func setupPage() {
         if pageSource == .settingPage {
-            // 隐藏 pageControl，直接加载备份设置页面
+            // 隐藏 pageControl 和标题、描述，直接加载备份设置页面
             pageControl.isHidden = true
-            titleLabel.text = "Backup Setup"
-            descriptionLabel.text = "Set up the rules you want"
             loadSetupBackupView()
         } else {
             // 默认进入 selectDrive 页面
@@ -727,28 +736,12 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         setupView.snp.makeConstraints { make in
             make.edges.equalTo(contentView)
         }
-        
-//        setupView.setRulesClosure = { [self] in
-//            presentRuleSelection()
-//        }
 
         setupView.finishClosure = { [weak self] in
             self?.handleFinishSetup()
             self?.nextButton.isEnabled = true
             self?.nextButton.backgroundColor = .black
         }
-        
-//        setupView.selectBackupAlbumClosure = {
-//            let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
-//            selectPhotoVC.modalPresentationStyle = .fullScreen
-//            selectPhotoVC.selectAlbumsClosure = {
-//                setupView.tableView.reloadData()
-//            }
-//            
-//            if let topController = self.getTopMostViewController() {
-//                topController.present(selectPhotoVC, animated: true)
-//            }
-//        }
     }
 
     // 处理完成设置逻辑
@@ -756,9 +749,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
 
-        // 使用 if let 进行可选类型的安全解包
         if let rootURL = self.diskInfo?.findRootDirectory(), rootURL.startAccessingSecurityScopedResource() {
-            defer { rootURL.stopAccessingSecurityScopedResource() } // 确保在完成后停止资源访问
+            defer { rootURL.stopAccessingSecurityScopedResource() }
 
             LXPhonePhotoBackupManager.shared.backupAlbumsToSSD_V2(
                 selectedAlbumsWithAssets: selectedAlbumsWithAssets,

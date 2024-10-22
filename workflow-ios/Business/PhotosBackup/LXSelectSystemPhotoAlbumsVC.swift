@@ -152,7 +152,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         label.text = "Select the albums you want to back up"
         label.font = UIFont.systemFont(ofSize: 14)
         label.textColor = .gray
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         return label
     }()
@@ -183,16 +183,18 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         titleView.leftBarType = .l_back_title
         titleView.title = "Select Albums"
         titleView.rightBarType = .r_none
+        titleView.backgroundColor = .white
         titleView.backClosure = { [self] in
             self.dismiss(animated: true)
         }
         
+        self.view.backgroundColor = .white
         // 添加描述文案
         view.addSubview(descriptionLabel)
         descriptionLabel.snp.makeConstraints { make in
             make.top.equalTo(titleView.snp.bottom).offset(16)
-            make.left.equalToSuperview().offset(20)
-            make.right.equalToSuperview().offset(-20)
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
         }
         
         // 配置确认按钮
@@ -208,7 +210,8 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         view.addSubview(selectPhotos)
         selectPhotos.snp.makeConstraints { make in
             make.top.equalTo(descriptionLabel.snp.bottom).offset(32)
-            make.left.right.equalToSuperview()
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
             make.bottom.equalTo(confirmButton.snp.top).offset(-24)
         }
         

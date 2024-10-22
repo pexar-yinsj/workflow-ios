@@ -66,7 +66,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
 //        }
         
         tableView.snp.makeConstraints { make in
-            make.top.equalTo(30)
+            make.top.equalTo(0)
             make.left.right.equalTo(0)
             make.bottom.equalTo(-20)
         }

@@ -8,8 +8,7 @@
 import UIKit
 import Photos
 
-class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
-    
+class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate{
     var selectPhotosNextClosure: (([Album]) -> Void)?
     
     private var pageSource: PageSource = .initialSetup
@@ -21,50 +20,28 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     // 相册数据源
     private var albumsWithAssets: [Album] = []
     
-    private let itemSize = floor((kScreenWidth - (11 + 12) * 2 ) / 3)
-    
-    private var header = AlbumHeader()
-    
-//    private lazy var desLabel: UILabel = {
-//        let label = UILabel()
-//        label.text = "Select the albums you want to back up"
-//        label.textColor = getLexarColor(type: .color_text0)
-//        label.font = getLexarFont(type: .font_body_semibold2)
-//        label.textAlignment = .left
-//        label.numberOfLines = 0
-//        return label
-//    }()
+    private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
     
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.itemSize = CGSize(width: itemSize, height: itemSize + 54)
-//        layout.sectionInset = UIEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 12, bottom: 0, right: 12)
+        layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
-        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 34)
+        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 50) // Updated header height for title + description
         
-        collection = UICollectionView(frame: CGRectZero, collectionViewLayout: layout)
-        collection.dataSource = self
-        collection.delegate = self
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.dataSource = self
+        collectionView.delegate = self
 
-        // 注册单元格
-        collection.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
+        // Register AlbumItem cells
+        collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
         
-        // 注册头部视图
-        collection.register(AlbumHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AlbumHeader")
+        // Register the section header for the album list
+        collectionView.register(LXSelectAlbumHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "LXSelectAlbumHeader")
 
-        return collection
+        return collectionView
     }()
-    
-//    lazy var nextButton: UIButton = {
-//        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
-//        let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
-//        btn.isEnabled = true
-//        btn.addTarget(self, action: #selector(nextAction), for: .touchUpInside)
-//        return btn
-//    }()
-    
     
     // Custom initializer that accepts pageSource
     init(frame: CGRect, pageSource: PageSource) {
@@ -117,7 +94,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
-    
     private func markSavedAlbumsAsSelected(allAlbums: [Album], savedAlbums: [Album]) -> [Album] {
         var updatedAlbums = allAlbums
         for savedAlbum in savedAlbums {
@@ -136,7 +112,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             }
         }
     }
-    
 
     /// 初始化 下标set
     private func setIndexes(select: Bool) {
@@ -150,70 +125,29 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func createSubViews() {
-//        addSubview(desLabel)
         addSubview(collection)
-//        addSubview(nextButton)
-        
         self.backgroundColor = .white
         
-//        desLabel.snp.makeConstraints { make in
-//            make.left.equalTo(24)
-//            make.right.equalTo(-24)
-//            make.top.equalTo(32)
-//        }
-//        
-//        nextButton.snp.makeConstraints { make in
-//            make.left.equalTo(24)
-//            make.right.equalTo(-24)
-//            make.bottom.equalTo(-34)
-//            make.height.equalTo(52)
-//        }
-        
         collection.snp.makeConstraints { make in
-            make.left.right.equalTo(0)
-//            make.bottom.equalTo(nextButton.snp.top).offset(-8)
-//            make.top.equalTo(desLabel.snp.bottom).offset(26)
-            make.top.bottom.equalTo(0)
+            make.edges.equalToSuperview().inset(0) // Adjust according to your layout requirements
         }
-        
-//        let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
-//        nextButton.setTitle(btnTitle, for: .normal)
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if indexPath.item == 0 {return}
+        if indexPath.item == 0 { return }
         if indexesOfSelectedAlbum.contains(indexPath.item) {
             indexesOfSelectedAlbum.remove(indexPath.item)
         } else {
             indexesOfSelectedAlbum.insert(indexPath.item)
         }
         // 同步全选按钮状态
-        header.synSelectButtonStatus(status: indexesOfSelectedAlbum.count == albumsWithAssets.count)
+        let isAllSelected = indexesOfSelectedAlbum.count == albumsWithAssets.count
+        if let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)) as? LXSelectAlbumHeader {
+            header.synSelectButtonStatus(status: isAllSelected)
+        }
         
         collection.reloadItems(at: [indexPath])
     }
-    
-//    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-//        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
-//        let album = albumsWithAssets[indexPath.row]
-//        if let collection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) {
-//            let assets = LXPhotosAccess.shared.fetchAssets(in: collection)
-//            if let lastAsset = assets.first {
-//                LXPhotosAccess.shared.getThumbnailImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
-//                    DispatchQueue.main.async {
-//                        if let img = image {
-//                            var select = album.select
-//                            if self.indexesOfSelectedAlbum.contains(indexPath.item) {
-//                                select = true
-//                            }
-//                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: select)
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//        return cell
-//    }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
@@ -244,8 +178,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
 
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         if kind == UICollectionView.elementKindSectionHeader {
-            header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "AlbumHeader", for: indexPath) as! AlbumHeader
-            header.config(title: "Album", buttonTitle: "Select All")
+            let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "LXSelectAlbumHeader", for: indexPath) as! LXSelectAlbumHeader
+            header.config(title: "Albums", description: "Selected \(indexesOfSelectedAlbum.count) albums", buttonTitle: "Select All")
             header.selectAllClosure = { [self] selectAll in
                 setIndexes(select: selectAll)
                 collection.reloadData()
@@ -256,13 +190,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func updateSelectAlbums() {
-        
+        // Your logic for updating selected albums
     }
     
-    // 替换后的 nextAction 方法
     func nextAction() {
         var arr: [Album] = []
-        
         if actionSelectAll {
             arr = albumsWithAssets
         } else {
@@ -271,36 +203,13 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 arr.append(albumsWithAssets[item])
             }
         }
-        
-        // 调用新的方法处理逻辑
         processSelectedAlbums(assets: arr)
     }
-    
-    // 处理相册选择逻辑的方法
+
     private func processSelectedAlbums(assets: [Album]) {
         LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
     }
-    
-    
-//    @objc private func nextAction() {
-//        var selectedAlbums: [Album] = []
-//        
-//        let indexArr = indexesOfSelectedAlbum.sorted()
-//        for item in indexArr {
-//            selectedAlbums.append(albumsWithAssets[item])
-//        }
-//        
-//        if let next = selectPhotosNextClosure {
-//            next(selectedAlbums)
-//        }
-//        
-//        if pageSource == .settingPage {
-//            // Save selected albums if we are in the settingPage
-//            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbums)
-//        }
-//    }
 }
-
 
 extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
