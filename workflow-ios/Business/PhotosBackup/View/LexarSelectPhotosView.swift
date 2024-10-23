@@ -210,6 +210,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
 
     private func processSelectedAlbums(assets: [Album]) {
         LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
+        
+        if let selectPhotosNext = selectPhotosNextClosure {
+            selectPhotosNext(assets)
+        }
     }
 }
 

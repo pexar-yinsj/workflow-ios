@@ -93,7 +93,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
                     // TODO:Comic 关闭loading动画
-                    self.stopLoading()
+                    if !self.mediaItems.isEmpty {
+                        self.stopLoading()
+                    }
                 }
             },
             completion: { [weak self] loadedMediaItems in
@@ -107,7 +109,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
                     // TODO:Comic 关闭loading动画
-                    self.stopLoading()
+                    self.stopLoading() 
                 }
             }
         )

@@ -218,19 +218,18 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         // 选择相册时的回调处理
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
-            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
+//            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             
             // 更新完刷新设置页数据
             if let selectAlbums = selectAlbumsClosure {
                 selectAlbums()
             }
-            
-            self.dismiss(animated: true)
         }
     }
 
     // 确认按钮点击事件
     @objc private func confirmButtonTapped() {
+        selectPhotos.nextAction()
         self.dismiss(animated: true)
     }
 }

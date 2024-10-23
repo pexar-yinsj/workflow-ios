@@ -715,9 +715,17 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
 
         let albumsView = LexarSelectPhotosView()
         contentView.addSubview(albumsView)
+//        albumsView.snp.makeConstraints { make in
+//            make.edges.equalTo(contentView)
+//        }
+        
         albumsView.snp.makeConstraints { make in
-            make.edges.equalTo(contentView)
+            make.top.equalTo(24)
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
+            make.bottom.equalTo(-24)
         }
+        
 
         albumsView.selectPhotosNextClosure = { [weak self] albums in
             self?.selectedAlbumsWithAssets = albums
