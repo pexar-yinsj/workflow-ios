@@ -92,13 +92,25 @@ class LXBackupTabBar: UIView {
     private func updateTabSelection() {
         UIView.animate(withDuration: 0.3) {
             if self.isBackupDriveSelected {
+                // Set Backup Drive button as selected with bold font
                 self.backupDriveButton.setTitleColor(.black, for: .normal)
+                self.backupDriveButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+                
+                // Set Phone button as unselected with regular font
                 self.phoneButton.setTitleColor(.gray, for: .normal)
+                self.phoneButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+                
                 // Update underline to BackupDrive button
                 self.updateUnderlinePosition(for: self.backupDriveButton)
             } else {
+                // Set Phone button as selected with bold font
                 self.backupDriveButton.setTitleColor(.gray, for: .normal)
+                self.backupDriveButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+                
+                // Set Phone button as selected with bold font
                 self.phoneButton.setTitleColor(.black, for: .normal)
+                self.phoneButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+                
                 // Update underline to Phone button
                 self.updateUnderlinePosition(for: self.phoneButton)
             }
