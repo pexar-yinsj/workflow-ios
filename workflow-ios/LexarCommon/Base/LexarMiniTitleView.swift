@@ -171,6 +171,7 @@ class LexarMiniTitleView: UIView {
 
     var leftBarType: leftBarItemsType? {
         didSet {
+            backButton.removeFromSuperview()
             if leftBarType == .l_back_title {
                 addSubview(backButton)
                 backButton.snp.makeConstraints { make in

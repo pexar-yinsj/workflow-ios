@@ -294,12 +294,40 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     // Delegate method called when setup is completed
     func setupDidFinishSuccessfully() {
+        titleView.backClosure = nil
+//        titleView.leftBarType = .l_back
+        
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
         // Re-check setup status and proceed with the backup
         // TODO:Comic
         checkInitialSetup()
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
+    }
+    
+    func didChangePage(to page: PageType) {
+        switch page {
+        case .selectDrive:
+            titleView.leftBarType = .l_back // Do not show back button
+            titleView.title = "Photos Backup"
+        case .selectAlbums, .setupBackup:
+            titleView.leftBarType = .l_back_title // Show back button
+            titleView.title = "Photos Backup"
+        }
+        
+        // Update backClosure to handle back action for each page
+        titleView.backClosure = { [weak self] in
+            guard let self = self else { return }
+            switch page {
+            case .selectDrive:
+                // Do nothing, no back action
+                break
+            case .selectAlbums:
+                self.initialSetupView?.updatePage(for: .selectDrive)
+            case .setupBackup:
+                self.initialSetupView?.updatePage(for: .selectAlbums)
+            }
+        }
     }
     
     // Updated method to show LxPhotoBackupInitialSetupView below the titleView
@@ -330,6 +358,25 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             setupView.topAnchor.constraint(equalTo: self.titleView.bottomAnchor), // Position below the titleView
             setupView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor) // Fill the remaining space
         ])
+        
+        // If it's an initial setup, set up the behavior for back button based on the page
+        if pageSource == .initialSetup {
+            titleView.backClosure = { [weak self] in
+                guard let self = self, let page = self.initialSetupView?.currentPage else { return }
+                
+                switch page {
+                case .selectDrive:
+                    // 第一页无返回操作
+                    break
+                case .selectAlbums:
+                    // 从第二页返回第一页
+                    self.initialSetupView?.updatePage(for: .selectDrive)
+                case .setupBackup:
+                    // 从第三页返回第二页
+                    self.initialSetupView?.updatePage(for: .selectAlbums)
+                }
+            }
+        }
     }
     
     // Show exit confirmation alert if backup is in progress
