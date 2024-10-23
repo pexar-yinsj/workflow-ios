@@ -186,7 +186,7 @@ class filterView: UIView {
         }
         
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.rule_photo_video.rawValue)
         
         filterContent.text = " \(titleFromRuleType(type: FilterRuleType.RawValue(type))) "
     }

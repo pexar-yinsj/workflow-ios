@@ -245,7 +245,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     
     func getBackupPhotosBackupRule() -> String{
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let ruleValue = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+        let ruleValue = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules,defaultValue: FilterRuleType.rule_photo_video.rawValue)
         
         // Safely convert the rule value to filterRuleType
         if let rule = FilterRuleType(rawValue: ruleValue) {

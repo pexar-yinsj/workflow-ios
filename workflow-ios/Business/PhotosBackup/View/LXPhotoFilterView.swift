@@ -61,7 +61,7 @@ class LXPhotoFilterView: UIView {
     
     lazy var filterContentLabel: UILabel = {
         let label = UILabel()
-        label.text = " Photos Only "
+        label.text = ""
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text0)
         label.backgroundColor = getLexarColor(type: .color_background1)
@@ -177,7 +177,7 @@ class LXPhotoFilterView: UIView {
     
     private func getCurrentFilterType() -> FilterRuleType.RawValue {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type))
+        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.filter_type_all.rawValue))
     }
     
     // Helper method to fetch the filter type title from MMKV

@@ -8,9 +8,10 @@
 import UIKit
 
 enum FilterRuleType: Int32 {
-    case rule_photo_video   = 0     // Backup Rules - Back up all photos and videos
-    case rule_photo         = 1     // Backup Rules - Back up photos only
-    case rule_video         = 2     // Backup Rules - Back up videos only
+    case unknown            = 0
+    case rule_photo_video   = 1     // Backup Rules - Back up all photos and videos
+    case rule_photo         = 2     // Backup Rules - Back up photos only
+    case rule_video         = 3     // Backup Rules - Back up videos only
     
     case filter_view_day    = 10    // 视图 Day
     case filter_view_month  = 11    // 视图 Month
@@ -43,6 +44,8 @@ enum FilterRuleType: Int32 {
             return "Photos Only"
         case .filter_type_video:
             return "Videos Only"
+        case .unknown:
+            return ""
         }
     }
 }
@@ -145,9 +148,9 @@ class BackupRulesSelectView: UIView {
         dataSource = items
         
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
+        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules,defaultValue: FilterRuleType.rule_photo_video.rawValue)
         let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.rule_photo_video.rawValue)
         
         selectedIndexPath = []
         if acType == .backupRules {
