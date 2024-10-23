@@ -144,6 +144,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         let isAllSelected = indexesOfSelectedAlbum.count == albumsWithAssets.count
         if let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)) as? LXSelectAlbumHeader {
             header.synSelectButtonStatus(status: isAllSelected)
+            // 更新 descriptionLabel 文案，显示当前选中的相册数量
+            header.updateDescriptionLabelText(with: "Selected \(indexesOfSelectedAlbum.count) albums")
         }
         
         collection.reloadItems(at: [indexPath])

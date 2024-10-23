@@ -189,4 +189,9 @@ class LXSelectAlbumHeader: UICollectionReusableView {
             make.height.equalTo(34)
         }
     }
+    
+    // 提供公开的方法用于更新 descriptionLabel
+    public func updateDescriptionLabelText(with text: String) {
+        descriptionLabel.text = text
+    }
 }

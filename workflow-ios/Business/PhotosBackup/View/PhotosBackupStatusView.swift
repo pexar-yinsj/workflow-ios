@@ -18,6 +18,7 @@ enum PhotosBackupViewStatus {
     case completed
     case completedWithError(failed: Int, total: Int) // 新增的状态，备份过程中有失败项
     case failed(error: Error?)
+    case phoneAlbumPermissionDenied // 新增的状态
 }
 
 class PhotosBackupStatusView: UIView {
@@ -290,6 +291,15 @@ class PhotosBackupStatusView: UIView {
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_pending")
             progressBar.isHidden = true // Hide progress bar on failure
+            
+        case .phoneAlbumPermissionDenied:
+            titleLabel.text = "Permission needed"
+            descriptionLabel.isHidden = true
+            updateTitleLabelCentering(true)
+            iconImageView.stopAnimating()
+            iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
+            arrowImageView.isHidden = true
+            progressBar.isHidden = true
         }
     }
     

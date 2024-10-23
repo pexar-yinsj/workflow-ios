@@ -12,6 +12,9 @@ class LXBackupPhotolistView: UIView {
     // Closure to be called for presenting view controllers
     var presentControllerClosure: ((UIViewController) -> Void)?
     
+    // Closure to notify tab switching
+    var onTabSwitched: ((Bool) -> Void)? // New Closure for tab switching
+    
     // Views for Phone and Backup Drive Media
     var mediaListView: LXPhoneMediaListView?
     var ssdMediaListView: LXSSDMediaListView?
@@ -80,6 +83,8 @@ class LXBackupPhotolistView: UIView {
             } else {
                 self.switchToPhone()
             }
+            // Notify the PhotosBackupViewController about the tab switch
+            self.onTabSwitched?(isBackupDriveSelected)  // Notify the view controller about tab switch
         }
         
         customTabBar.snp.makeConstraints { make in
