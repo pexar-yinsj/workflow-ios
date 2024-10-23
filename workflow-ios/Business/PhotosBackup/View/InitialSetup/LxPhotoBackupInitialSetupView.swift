@@ -306,7 +306,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
     private(set) var currentPage: PageType = .selectDrive
     private let scrollView = UIScrollView()
     private let pageControl = LXPhotoBackupPageControl()
-
+ //
     // Reusable views for each page
     private lazy var driveView: LexarSelectDriveView = {
         let view = LexarSelectDriveView()
@@ -389,6 +389,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
             addSubview(titleLabel)
             addSubview(descriptionLabel)
         }
+        
+        pageControl.numberOfPages = 3
         addSubview(scrollView)
         addSubview(pageControl)
         addSubview(nextButton)
@@ -432,6 +434,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
             make.bottom.equalTo(nextButton.snp.top).offset(-10)
             make.centerX.equalToSuperview()
             make.height.equalTo(20)
+            make.width.equalTo(150)  // You can adjust this width as needed
         }
 
         nextButton.snp.makeConstraints { make in

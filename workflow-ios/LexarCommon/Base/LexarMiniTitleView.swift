@@ -152,19 +152,44 @@ class LexarMiniTitleView: UIView {
 
     var rightBarType: rightBarItemsType? {
         didSet {
-            settingButton.isHidden = false
-            dismissButton.isHidden = false
-            if rightBarType == .r_exit_setting {
+            // Ensure previous constraints are cleared before setting up new ones
+            settingButton.removeFromSuperview()
+            dismissButton.removeFromSuperview()
+            
+            switch rightBarType {
+            case .r_exit_setting:
                 addSubview(settingButton)
+                addSubview(dismissButton)
+                
                 settingButton.snp.makeConstraints { make in
                     make.right.equalTo(dismissButton.snp.left).offset(-6)
                     make.width.equalTo(28)
                     make.top.bottom.equalTo(0)
                 }
-            }
-            if rightBarType == .r_none {
+                
+                dismissButton.snp.makeConstraints { make in
+                    make.right.equalToSuperview().offset(-15)
+                    make.width.equalTo(28)
+                    make.top.bottom.equalTo(0)
+                }
+                
+            case .r_exit:
+                // Only display the dismiss button without the settings button
+                addSubview(dismissButton)
+                
+                dismissButton.snp.makeConstraints { make in
+                    make.right.equalToSuperview().offset(-15)
+                    make.width.equalTo(28)
+                    make.top.bottom.equalTo(0)
+                }
+                
+            case .r_none:
+                // Hide the setting and dismiss buttons
                 settingButton.isHidden = true
                 dismissButton.isHidden = true
+                
+            default:
+                break
             }
         }
     }
@@ -237,8 +262,18 @@ class LexarMiniTitleView: UIView {
     var title: String? {
         didSet {
             // Remove or hide the two-line labels when setting the single-line title
-            mainTitleLabel.removeFromSuperview()
-            subtitleLabel.removeFromSuperview()
+            mainTitleLabel.removeFromSuperview()  // Added back
+            subtitleLabel.removeFromSuperview()   // Added back
+
+            // Add dismissButton if it isn't already in the view
+            if dismissButton.superview == nil {
+                addSubview(dismissButton)
+                dismissButton.snp.makeConstraints { make in
+                    make.right.equalToSuperview().offset(-15)
+                    make.width.equalTo(28)
+                    make.top.bottom.equalTo(0)
+                }
+            }
 
             // Add single-line title label
             addSubview(titleLabel)

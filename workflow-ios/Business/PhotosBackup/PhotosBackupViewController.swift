@@ -295,7 +295,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     // Delegate method called when setup is completed
     func setupDidFinishSuccessfully() {
         titleView.backClosure = nil
-//        titleView.leftBarType = .l_back
+        titleView.leftBarType = .l_back
+        titleView.rightBarType = .r_exit_setting
         
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
@@ -361,6 +362,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         // If it's an initial setup, set up the behavior for back button based on the page
         if pageSource == .initialSetup {
+            // 初始设置页，没有设置按钮
+            titleView.rightBarType = .r_exit
             titleView.backClosure = { [weak self] in
                 guard let self = self, let page = self.initialSetupView?.currentPage else { return }
                 

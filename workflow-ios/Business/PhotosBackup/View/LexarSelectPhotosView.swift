@@ -8,11 +8,10 @@
 import UIKit
 import Photos
 
-class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate{
+class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     var selectPhotosNextClosure: (([Album]) -> Void)?
     
     private var pageSource: PageSource = .initialSetup
-    
     // 全选
     private var actionSelectAll: Bool = false
     // 选中的相册index
@@ -21,6 +20,18 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private var albumsWithAssets: [Album] = []
     
     private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
+
+    // Header view (no longer part of the collection view)
+    private lazy var albumHeader: LXSelectAlbumHeader = {
+        let header = LXSelectAlbumHeader()
+        header.config(title: "Albums", description: "Selected \(indexesOfSelectedAlbum.count) albums", buttonTitle: "Select All")
+        header.selectAllClosure = { [weak self] selectAll in
+            guard let self = self else { return }
+            self.setIndexes(select: selectAll)
+            self.collection.reloadData()
+        }
+        return header
+    }()
     
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -28,7 +39,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
-        layout.headerReferenceSize = CGSize(width: kScreenWidth, height: 50) // Updated header height for title + description
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.dataSource = self
@@ -36,9 +46,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
 
         // Register AlbumItem cells
         collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
-        
-        // Register the section header for the album list
-        collectionView.register(LXSelectAlbumHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "LXSelectAlbumHeader")
 
         return collectionView
     }()
@@ -87,6 +94,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 }
                 DispatchQueue.main.async {
                     self.collection.reloadData()
+                    self.updateAlbumHeaderDescription() // Update description when data is loaded
                 }
             } else {
                 print("没有访问相册的权限")
@@ -125,11 +133,21 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func createSubViews() {
+        addSubview(albumHeader)
         addSubview(collection)
         self.backgroundColor = .white
         
+        // Setup header constraints (fixed at top)
+        albumHeader.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(0)
+            make.left.right.equalToSuperview().inset(0)
+            make.height.equalTo(50) // Adjust header height as needed
+        }
+        
+        // Setup collection view constraints (starts below the header)
         collection.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(0) // Adjust according to your layout requirements
+            make.top.equalTo(albumHeader.snp.bottom).offset(8)
+            make.left.right.bottom.equalToSuperview().inset(0)
         }
     }
     
@@ -142,12 +160,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
         // 同步全选按钮状态
         let isAllSelected = indexesOfSelectedAlbum.count == albumsWithAssets.count
-        if let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)) as? LXSelectAlbumHeader {
-            header.synSelectButtonStatus(status: isAllSelected)
-            // 更新 descriptionLabel 文案，显示当前选中的相册数量
-            header.updateDescriptionLabelText(with: "Selected \(indexesOfSelectedAlbum.count) albums")
-        }
-        
+        albumHeader.synSelectButtonStatus(status: isAllSelected)
+        // 更新 descriptionLabel 文案，显示当前选中的相册数量
+        updateAlbumHeaderDescription()
+
         collection.reloadItems(at: [indexPath])
     }
     
@@ -178,23 +194,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return albumsWithAssets.count
     }
 
-    func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
-        if kind == UICollectionView.elementKindSectionHeader {
-            let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "LXSelectAlbumHeader", for: indexPath) as! LXSelectAlbumHeader
-            header.config(title: "Albums", description: "Selected \(indexesOfSelectedAlbum.count) albums", buttonTitle: "Select All")
-            header.selectAllClosure = { [self] selectAll in
-                setIndexes(select: selectAll)
-                collection.reloadData()
-            }
-            return header
-        }
-        return UICollectionReusableView()
+    private func updateAlbumHeaderDescription() {
+        albumHeader.updateDescriptionLabelText(with: "Selected \(indexesOfSelectedAlbum.count) albums")
     }
-    
-    private func updateSelectAlbums() {
-        // Your logic for updating selected albums
-    }
-    
+
     func nextAction() {
         var arr: [Album] = []
         if actionSelectAll {
@@ -221,5 +224,4 @@ extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return CGSize(width: itemSize, height: itemSize + 54)
     }
-    
 }
