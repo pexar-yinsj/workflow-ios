@@ -900,8 +900,11 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UIAdaptivePres
     
     // 添加视频循环播放逻辑
     @objc private func restartVideo() {
-        player?.seek(to: .zero)
-        player?.play()
+        // 延迟 0.5 秒播放视频
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            self.player?.seek(to: .zero)
+            self.player?.play()
+        }
     }
 
     // 添加视频结束的监听器

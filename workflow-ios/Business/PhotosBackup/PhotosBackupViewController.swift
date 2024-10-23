@@ -86,13 +86,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         
-        
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
-        {
-            // TODO:Comic
-            // 没有连接弹出错误view
-//            showNoExternalSSDDetected()
-        }
+        // TODO:Comic 待删除
+//        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+//        {
+//            // TODO:Comic
+//            // 没有连接弹出错误view
+////            showNoExternalSSDDetected()
+//        }
     }
     
     deinit {

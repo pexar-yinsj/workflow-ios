@@ -159,9 +159,12 @@ class PhotosBackupNotConnectView: UIView {
         // Use seek with tolerance to make the transition smoother
         let tolerance: CMTime = CMTime(seconds: 0.1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
         
-        player?.seek(to: CMTime.zero, toleranceBefore: tolerance, toleranceAfter: tolerance, completionHandler: { [weak self] _ in
-            self?.player?.play()
-        })
+        // Delay 0.5 seconds before restarting the video
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            self.player?.seek(to: CMTime.zero, toleranceBefore: tolerance, toleranceAfter: tolerance, completionHandler: { [weak self] _ in
+                self?.player?.play()
+            })
+        }
     }
     
     // MARK: - Clean up video resources when the view is removed or deallocated
