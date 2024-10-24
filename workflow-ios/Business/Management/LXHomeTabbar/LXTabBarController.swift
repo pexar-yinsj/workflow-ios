@@ -433,6 +433,12 @@ class LXTabBarController: UITabBarController {
     }
     
     @objc private func tabBarItemTapped(_ sender: UIButton) {
+        // 检查当前选中的 tab，防止重复处理点击
+        if self.selectedIndex == sender.tag {
+            return // 如果当前选中的按钮再次被点击，直接返回
+        }
+        
+        // 设置当前选中的标签
         self.selectedIndex = sender.tag
         updateSelectedTabAppearance(sender)
     }
