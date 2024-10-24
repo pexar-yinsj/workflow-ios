@@ -1,0 +1,248 @@
+//
+//  LXDriveInfoView.swift
+//  workflow-ios
+//
+//  Created by Comic Zhang on 2024/10/24.
+//
+
+import UIKit
+
+class LXDriveInfoView: UIView {
+
+    var onSelectDiskClosure: (() -> Void)?
+    var onClearClosure: (() -> Void)?
+
+    private lazy var diskIcon: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .center
+        return imageView
+    }()
+
+    private lazy var diskNameLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        contentLabel.textColor = .black
+        contentLabel.numberOfLines = 2
+        return contentLabel
+    }()
+
+    private lazy var totalCapacityLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.textColor = .lightGray
+        contentLabel.textAlignment = .right
+        return contentLabel
+    }()
+
+    private lazy var usedSpaceLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.textColor = .lightGray
+        return contentLabel
+    }()
+
+    private lazy var freeSpaceLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.textColor = .lightGray
+        contentLabel.textAlignment = .right
+        return contentLabel
+    }()
+
+    private lazy var progressBar: UIProgressView = {
+        let progressView = UIProgressView(progressViewStyle: .default)
+        progressView.tintColor = .black
+        progressView.trackTintColor = .lightGray
+        progressView.layer.cornerRadius = 4 // 设置圆角
+        progressView.clipsToBounds = true // 确保圆角生效
+        progressView.layer.sublayers?[1].cornerRadius = 4 // 进度条的内层圆角
+        progressView.subviews[1].clipsToBounds = true // 确保进度条内容有圆角
+        return progressView
+    }()
+
+    private lazy var arrowIcon: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(systemName: "chevron.right")
+        imageView.contentMode = .scaleAspectFit
+        imageView.tintColor = .black
+        return imageView
+    }()
+
+    private lazy var diskInfoBackView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .white
+        return view
+    }()
+
+    private lazy var diskSelectBackView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .white
+        return view
+    }()
+
+    private lazy var selectDiskImg: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFit
+        imageView.image = UIImage(named: "add_disk")
+        return imageView
+    }()
+
+    private lazy var noticeMsgLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.numberOfLines = 0
+        contentLabel.textAlignment = .center
+        contentLabel.textColor = .lightGray
+        return contentLabel
+    }()
+
+    private lazy var diskSelectButton: UIButton = {
+        let button = UIButton()
+        button.addTarget(self, action: #selector(selectDiskAction), for: .touchUpInside)
+        return button
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupView()
+    }
+
+    private func setupView() {
+        self.backgroundColor = .white
+        self.layer.cornerRadius = 10
+        self.layer.masksToBounds = true
+        
+        addSubview(diskInfoBackView)
+        addSubview(diskSelectBackView)
+        diskInfoBackView.addSubview(diskIcon)
+        diskInfoBackView.addSubview(diskNameLabel)
+        diskInfoBackView.addSubview(totalCapacityLabel)
+        diskInfoBackView.addSubview(usedSpaceLabel)
+        diskInfoBackView.addSubview(freeSpaceLabel)
+        diskInfoBackView.addSubview(progressBar)
+        diskInfoBackView.addSubview(arrowIcon)
+
+        diskSelectBackView.addSubview(selectDiskImg)
+        diskSelectBackView.addSubview(noticeMsgLabel)
+        diskSelectBackView.addSubview(diskSelectButton)
+
+        setupConstraints()
+
+        // 默认显示选择磁盘的视图
+        bringSubviewToFront(diskSelectBackView)
+    }
+    
+    private func setupConstraints() {
+        diskInfoBackView.snp.makeConstraints { make in
+            make.edges.equalTo(0)
+        }
+
+        diskIcon.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(12)
+            make.centerY.equalToSuperview()
+            make.width.height.equalTo(40)
+        }
+
+        diskNameLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(10)
+            make.left.equalTo(diskIcon.snp.right).offset(12)
+            make.right.equalTo(totalCapacityLabel.snp.left).offset(-8)
+        }
+
+        totalCapacityLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(10)
+            make.right.equalTo(arrowIcon.snp.left).offset(-8)
+            make.width.equalTo(60)
+        }
+
+        // 将 progressBar 移到中间，并且设置高度为 8
+        progressBar.snp.makeConstraints { make in
+            make.left.equalTo(diskIcon.snp.right).offset(12)
+            make.right.equalTo(arrowIcon.snp.left).offset(-8)
+            make.centerY.equalToSuperview() // 设置为居中
+            make.height.equalTo(8) // 设置高度为 8
+        }
+
+        usedSpaceLabel.snp.makeConstraints { make in
+            make.left.equalTo(diskIcon.snp.right).offset(12)
+            make.top.equalTo(progressBar.snp.bottom).offset(8)
+            make.width.equalTo(120)
+        }
+
+        freeSpaceLabel.snp.makeConstraints { make in
+            make.right.equalTo(arrowIcon.snp.left).offset(-8)
+            make.top.equalTo(progressBar.snp.bottom).offset(8)
+            make.width.equalTo(120)
+        }
+
+        arrowIcon.snp.makeConstraints { make in
+            make.centerY.equalToSuperview()
+            make.right.equalToSuperview().offset(-12)
+            make.width.height.equalTo(20)
+        }
+
+        diskSelectBackView.snp.makeConstraints { make in
+            make.edges.equalTo(0)
+        }
+
+        selectDiskImg.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.top.equalTo(12)
+            make.width.height.equalTo(44)
+        }
+
+        noticeMsgLabel.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+            make.bottom.equalTo(-13)
+            make.height.equalTo(15)
+        }
+
+        diskSelectButton.snp.makeConstraints { make in
+            make.edges.equalTo(0)
+        }
+    }
+
+    @objc private func selectDiskAction() {
+        if let select = onSelectDiskClosure {
+            select()
+        }
+    }
+
+    public func setDiskInfo(info: LexarDiskInfo) {
+        let name = info.name
+        if name.count > 0 {
+            diskIcon.image = UIImage(named: "disk_placeholder") // 显示磁盘图标
+            diskNameLabel.text = name
+            
+            let totalGB = formatBytesToGB(info.total)
+            let availableGB = formatBytesToGB(info.available)
+            let usedGB = totalGB - availableGB
+            
+            totalCapacityLabel.text = String(format: "%.1f GB", totalGB)
+            usedSpaceLabel.text = String(format: "%.1f GB Used", usedGB)
+            freeSpaceLabel.text = String(format: "%.1f GB Free", availableGB)
+            progressBar.progress = Float(usedGB) / Float(totalGB)
+            
+            // 显示磁盘信息
+            bringSubviewToFront(diskInfoBackView)
+        } else {
+            selectDiskImg.image = UIImage(named: "add_disk")
+            noticeMsgLabel.text = info.isSourceUrl ?
+            NSLocalizedString("file_manager_choose_source_data_tip", comment: "") :
+            NSLocalizedString("file_manager_choose_destination_data_tip", comment: "")
+            bringSubviewToFront(diskSelectBackView)
+        }
+    }
+    
+    // Helper method to format bytes into GB with one decimal precision
+    private func formatBytesToGB(_ bytes: Int64) -> Double {
+        let gbValue = Double(bytes) / 1_073_741_824.0 // 1 GB = 1,073,741,824 bytes
+        return round(gbValue * 10) / 10.0 // 保留1位小数
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupView()
+    }
+}
