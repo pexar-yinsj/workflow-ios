@@ -49,7 +49,7 @@ class PhotosBackupNotConnectView: UIView {
     }()
     
     private lazy var refreshButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Refresh", sizeType: .s_large)
+        let btn = getLexarPriaryButton(title: "Retry", sizeType: .s_large)
         btn.isEnabled = true
         btn.addTarget(self, action: #selector(refreshAction), for: .touchUpInside)
         return btn

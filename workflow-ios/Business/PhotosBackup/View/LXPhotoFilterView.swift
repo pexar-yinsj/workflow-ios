@@ -40,6 +40,9 @@ class LXPhotoFilterView: UIView {
         button.setImage(UIImage(named: "filter_close_btn"), for: .normal)
         button.contentHorizontalAlignment = .right
         button.isHidden = true // Initially hidden, shown in selectable mode
+       
+        // 设置按钮的对齐方式，使图片在右边，文本在左边
+        button.semanticContentAttribute = .forceRightToLeft
         
         // Add target to handle button tap
         button.addTarget(self, action: #selector(clearSelection), for: .touchUpInside)

@@ -59,6 +59,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         get { return filterView.isSelectable }
         set {
             filterView.isSelectable = newValue
+            collectionView.allowsMultipleSelection = newValue  // 在选择模式下允许多选
             collectionView.reloadData()
             if !newValue {
                 removeBottomBar()  // Remove the bottom bar if selection mode is disabled
@@ -97,11 +98,13 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         collectionView.alwaysBounceVertical = true
         collectionView.register(LXPhotoCollectionViewCell.self, forCellWithReuseIdentifier: "LXPhotoCollectionViewCell")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
-        collectionView.allowsMultipleSelection = true
+        collectionView.allowsMultipleSelection = false
         collectionView.backgroundColor = getLexarColor(type: .color_background0)
+        collectionView.delaysContentTouches = false
         
         // Add long press gesture recognizer to the collection view
         let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        longPressRecognizer.minimumPressDuration = 0.3
         collectionView.addGestureRecognizer(longPressRecognizer)
         
         return collectionView
@@ -446,6 +449,8 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
+        
         if isInSelectMode {
             // If in selection mode, toggle the selected state of the item
             mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
@@ -461,6 +466,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     
     // Handle deselection of an item
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        print(message: "[Comic-collectionView]--didDeselectItemAt isInSelectMode:\(isInSelectMode)")
         if isInSelectMode {
             // Update the deselected state of the media item
             mediaSections[indexPath.section].items[indexPath.item].isSelected = false
@@ -469,6 +475,9 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             
             // Update the selected count in the filter view
             updateSelectedCountInFilterView()
+        }else {
+            // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
+            didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
         }
     }
         

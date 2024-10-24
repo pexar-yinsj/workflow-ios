@@ -450,6 +450,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         if pageSource == .settingPage {
             // 隐藏 pageControl 和标题、描述，直接加载备份设置页面
             pageControl.isHidden = true
+            nextButton.isHidden = true
             updatePage(for: .setupBackup)
         } else {
             // 默认进入 selectDrive 页面

@@ -19,7 +19,10 @@ enum MediaSourceType {
 class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIGestureRecognizerDelegate {
     
     private var initialTouchPoint: CGPoint = CGPoint(x: 0, y: 0) // Track initial touch point for downward swipe
-    private var currentImageScale: CGFloat = 1.0 // Track current scale for image shrinking
+    // 添加变量来跟踪滑动方向
+    private var isHorizontalSwipe = false
+    private var isVerticalSwipe = false
+  
     
     private let bottomBar = LXPhotoPreviewBottomBar()
     
@@ -72,7 +75,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         topMaskView.backgroundColor = .white
         view.addSubview(topMaskView)
         
-        view.backgroundColor = .black
+        view.backgroundColor = .white
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
@@ -90,9 +93,9 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         view.addGestureRecognizer(tapGesture)
         
         // Add downward swipe gesture to dismiss the view controller
-//        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
-//        panGesture.delegate = self
-//        view.addGestureRecognizer(panGesture)
+        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
+        panGesture.delegate = self
+        view.addGestureRecognizer(panGesture)
         
         // Scroll to initial index
         let indexPath = initialIndex
@@ -323,56 +326,188 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         titleView.isHidden = !isHidden
         topMaskView.isHidden = !isHidden
         bottomBar.isHidden = !isHidden
+        view.backgroundColor = !isHidden ? .black : .white
+ 
     }
     
     // MARK: - Handle Pan Gesture for Dismiss with Animation
+//    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
+//        let translation = gesture.translation(in: view)
+//        let velocity = gesture.velocity(in: view)
+//
+//        switch gesture.state {
+//        case .began:
+//            initialTouchPoint = gesture.location(in: view)
+//            
+//        case .changed:
+//            // 处理向下滑动，cell跟着手势向下移动和缩小
+//            if translation.y > 0 {
+//                // 获取当前可见的cell
+//                if let currentCell = collectionView.visibleCells.first {
+//                    let translationPercentageY = translation.y / view.frame.height
+//                    let scaleFactor = max(0.5, 1 - translationPercentageY) // 根据垂直滑动距离计算缩放比例
+//
+//                    // 计算相应的缩放后的尺寸
+//                    let scaledWidth = currentCell.bounds.width * scaleFactor
+//                    let scaledHeight = currentCell.bounds.height * scaleFactor
+//                    
+//                    // 计算滑动过程中，cell的偏移和缩放保持手势点为锚点
+//                    let translationX = translation.x
+//                    let translationY = translation.y
+//                    
+//                    // 应用缩放和移动变换
+//                    currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY).scaledBy(x: scaleFactor, y: scaleFactor)
+//
+//                    // 调整alpha透明度
+//                    let alphaFactor = max(0, 1 - translationPercentageY * 1.5)
+//                    titleView.alpha = alphaFactor
+//                    topMaskView.alpha = alphaFactor
+//                    bottomBar.alpha = alphaFactor
+//                    self.view.alpha = alphaFactor
+//                }
+//            }
+//            
+//        case .ended, .cancelled:
+//            // 检查手势是否足够向下滑动，决定是否dismiss
+//            if translation.y > 10 {
+//                if let currentCell = collectionView.visibleCells.first {
+//                    dismissWithAnimation(for: currentCell)
+//                }
+//            } else {
+//                // 如果滑动不够，恢复cell到初始状态
+//                if let currentCell = collectionView.visibleCells.first {
+//                    UIView.animate(withDuration: 0.3) {
+//                        currentCell.transform = CGAffineTransform.identity
+//                        self.titleView.alpha = 1.0
+//                        self.topMaskView.alpha = 1.0
+//                        self.bottomBar.alpha = 1.0
+//                    }
+//                }
+//            }
+//            
+//        default:
+//            break
+//        }
+//    }
+    
     @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
         let translation = gesture.translation(in: view)
-        let velocity = gesture.velocity(in: view)
         
         switch gesture.state {
         case .began:
+            // 重置滑动方向
             initialTouchPoint = gesture.location(in: view)
+            isHorizontalSwipe = false
+            isVerticalSwipe = false
+            
         case .changed:
-            if translation.y > 0 { // Downward swipe
-                // Adjust alpha and scale based on swipe distance
-                let percentage = translation.y / view.frame.height // Normalize the translation to a percentage
-                
-                // Scale down the collectionView
-                let scaleFactor = max(0.85, 1 - percentage) // Shrink the collectionView, with a minimum scale of 0.85
-                currentImageScale = scaleFactor
-                collectionView.transform = CGAffineTransform(scaleX: scaleFactor, y: scaleFactor)
-                
-                // Fade out the titleView and videoPlayController more aggressively
-                let alphaFactor = max(0, 1 - (percentage * 3)) // Alpha fades faster, scaling by a factor of 2
-                titleView.alpha = alphaFactor
-                topMaskView.alpha = alphaFactor
-                
-                // Move the collectionView down based on the swipe
-                collectionView.transform = collectionView.transform.translatedBy(x: 0, y: translation.y)
+            // 判断滑动方向，只在初始时判断一次
+            if !isHorizontalSwipe && !isVerticalSwipe {
+                if abs(translation.x) > abs(translation.y) {
+                    isHorizontalSwipe = true
+                } else {
+                    isVerticalSwipe = true
+                }
             }
+            
+            // 如果是横向滑动，不触发下滑手势的事件
+            if isHorizontalSwipe {
+                // 这里可以处理横向滑动的逻辑（如果有需要）
+                return
+            }
+            
+            // 如果是纵向滑动，处理向下滑动的缩小效果
+            if isVerticalSwipe && translation.y > 0 {
+                // 获取当前可见的cell
+                if let currentCell = collectionView.visibleCells.first {
+                    let translationPercentageY = translation.y / view.frame.height
+                    let scaleFactor = max(0.6, 1 - translationPercentageY) // 根据垂直滑动距离计算缩放比例
+                    
+                    // 计算缩放后的尺寸
+                    let scaledWidth = currentCell.bounds.width * scaleFactor
+                    let scaledHeight = currentCell.bounds.height * scaleFactor
+                    
+                    // 计算滑动过程中，cell的偏移和缩放保持手势点为锚点
+                    let translationX = translation.x
+                    let translationY = translation.y
+                    
+                    // 应用缩放和移动变换
+                    currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY).scaledBy(x: scaleFactor, y: scaleFactor)
+                    
+                    // 调整alpha透明度
+                    let alphaFactor = max(0, 1 - translationPercentageY * 1.5)
+                    titleView.alpha = alphaFactor
+                    topMaskView.alpha = alphaFactor
+                    bottomBar.alpha = alphaFactor
+                    self.view.alpha = alphaFactor
+                }
+            }
+            
         case .ended, .cancelled:
-            // If the swipe distance or velocity exceeds the threshold, dismiss the view controller
-            if translation.y > 150 || velocity.y > 500 {
-                UIView.animate(withDuration: 0.3, animations: {
-                    self.collectionView.alpha = 0
-                    self.collectionView.transform = CGAffineTransform(translationX: 0, y: self.view.frame.height)
-                }) { _ in
-                    self.dismiss(animated: false, completion: nil)
+            // 判断是否需要 dismiss
+            if isVerticalSwipe && translation.y > 10 {
+                if let currentCell = collectionView.visibleCells.first {
+                    dismissWithAnimation(for: currentCell)
                 }
             } else {
-                // Otherwise, restore everything back to its original state
-                UIView.animate(withDuration: 0.3, animations: {
-                    self.collectionView.transform = CGAffineTransform.identity
-                    self.titleView.alpha = 1.0
-                    self.topMaskView.alpha = 1.0
-                })
+                // 如果滑动距离小于10点，恢复cell到初始状态
+                if let currentCell = collectionView.visibleCells.first {
+                    UIView.animate(withDuration: 0.3) {
+                        currentCell.transform = CGAffineTransform.identity
+                        self.titleView.alpha = 1.0
+                        self.topMaskView.alpha = 1.0
+                        self.bottomBar.alpha = 1.0
+                    }
+                }
             }
+            
         default:
             break
         }
     }
         
+//        private func dismissWithAnimation(for cell: UICollectionViewCell) {
+//            UIView.animate(withDuration: 0.3, animations: {
+//                // 将cell缩放并移动到屏幕外右下角
+//                cell.transform = CGAffineTransform(translationX: self.view.frame.width, y: self.view.frame.height).scaledBy(x: 0.1, y: 0.1)
+//
+//                // 逐渐隐藏titleView, topMaskView, bottomBar
+//                self.titleView.alpha = 0
+//                self.topMaskView.alpha = 0
+//                self.bottomBar.alpha = 0
+//            }) { _ in
+//                self.dismiss(animated: false, completion: nil)
+//            }
+//        }
+    
+    private func dismissWithAnimation(for cell: UICollectionViewCell) {
+        UIView.animate(withDuration: 0.3, animations: {
+            // 将cell缩放并移动到屏幕外右下角
+            cell.transform = CGAffineTransform(translationX: self.view.frame.width, y: self.view.frame.height).scaledBy(x: 0.1, y: 0.1)
+
+            // 逐渐隐藏titleView, topMaskView, bottomBar
+            self.titleView.alpha = 0
+            self.topMaskView.alpha = 0
+            self.bottomBar.alpha = 0
+        }) { _ in
+            self.dismiss(animated: false, completion: nil)
+        }
+    }
+    
+//    // Dismiss with shrinking and bottom-right exit animation for a specific cell
+//    private func dismissWithAnimation(translation: CGPoint, for cell: UICollectionViewCell) {
+//        UIView.animate(withDuration: 0.3, animations: {
+//            // Move and shrink the cell to exit bottom-right
+//            cell.transform = CGAffineTransform(translationX: self.view.frame.width, y: self.view.frame.height).scaledBy(x: 0.1, y: 0.1)
+//
+//            // Fade out the titleView, topMaskView, and bottomBar
+//            self.titleView.alpha = 0
+//            self.topMaskView.alpha = 0
+//            self.bottomBar.alpha = 0
+//        }) { _ in
+//            self.dismiss(animated: false, completion: nil)
+//        }
+//    }
     
     private func updateTitleForIndexPath(_ indexPath: IndexPath) {
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
@@ -387,6 +522,10 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         
         // Update the bottom bar for the current media item
         updateBottomBar(for: mediaItem)
+        
+        // Reset touch point and swipe direction when switching index
+        initialTouchPoint = CGPoint(x: 0, y: 0)
+        isVerticalSwipe = false
     }
     
     

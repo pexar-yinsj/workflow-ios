@@ -298,6 +298,17 @@ class LexarMiniTitleView: UIView {
         // Set text for the two-line labels
         mainTitleLabel.text = mainTitle
         subtitleLabel.text = subtitle
+        
+        // Add dismissButton if it isn't already in the view
+        if dismissButton.superview == nil {
+            addSubview(dismissButton)
+            dismissButton.snp.makeConstraints { make in
+                make.right.equalToSuperview().offset(-15)
+                make.width.equalTo(28)
+                make.top.bottom.equalTo(0)
+            }
+        }
+
 
         // Add two-line labels
         if mainTitleLabel.superview == nil {
