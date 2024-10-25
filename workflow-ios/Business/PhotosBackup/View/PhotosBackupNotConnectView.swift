@@ -14,9 +14,18 @@ class PhotosBackupNotConnectView: UIView {
     var refreshClosure: (() -> Void)?
     var changeDriveClosure: (() -> Void)?
     
+    // 属性：备份主文件夹名称
+    private var backupMainFolderName: String? {
+        didSet {
+            // 更新 titleLabel 文本
+            titleLabel.text = "\(backupMainFolderName ?? "Drive") Not Detected"
+        }
+    }
+    
+    // 设置磁盘信息，更新 titleLabel
     public var diskInfo: LexarDiskInfo! {
         didSet {
-            titleLabel.text = diskInfo.diskName + "Not Detected"
+            titleLabel.text = diskInfo.diskName + " Not Detected"
         }
     }
     
@@ -30,18 +39,18 @@ class PhotosBackupNotConnectView: UIView {
     
     private lazy var titleLabel: UILabel = {
         let title = UILabel()
-        title.text = "“磁盘名称” Not Detected"
+        title.text = "“Drive” Not Detected"
         title.textColor = getLexarColor(type: .color_text0)
         title.font = getLexarFont(type: .font_heading5)
         title.textAlignment = .center
         return title
     }()
-        
+    
     private lazy var reasonLabel: LXClickableLabel = {
         let label = LXClickableLabel(frame: .zero, fullText: """
-        1.Connect your external drive, and tap “Refresh”.
-        2.Tap Change Drive if you want to select a different drive for backing up your photos.
-        """, clickableText: "Change Drive")
+            1.Connect your external drive, and tap “Refresh”.
+            2.Tap Change Drive if you want to select a different drive for backing up your photos.
+            """, clickableText: "Change Drive")
         label.textColor = getLexarColor(type: .color_guide_title)
         label.font = getLexarFont(type: .font_body_regular2)
         label.numberOfLines = 0
@@ -54,11 +63,32 @@ class PhotosBackupNotConnectView: UIView {
         btn.addTarget(self, action: #selector(refreshAction), for: .touchUpInside)
         return btn
     }()
-
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
         setupVideoPlayer()
+        
+        // 初始化 backupMainFolderName 值
+        backupMainFolderName = getLastBackupDriveName()
+        // 强制更新 titleLabel 文本
+           updateTitleLabel()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        createSubViews()
+        setupVideoPlayer()
+        
+        // 初始化 backupMainFolderName 值
+        backupMainFolderName = getLastBackupDriveName()
+        // 强制更新 titleLabel 文本
+           updateTitleLabel()
+    }
+    
+    // 新增方法来手动更新 titleLabel
+    private func updateTitleLabel() {
+        titleLabel.text = "“\(backupMainFolderName ?? "Drive")” Not Detected"
     }
     
     private func createSubViews() {
@@ -75,7 +105,6 @@ class PhotosBackupNotConnectView: UIView {
             }
         }
         
-        // TODO:Comic 按比例适配
         // Layout constraints for videoView (video)
         videoView.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
@@ -104,16 +133,16 @@ class PhotosBackupNotConnectView: UIView {
         }
     }
     
+    // MARK: - 获取备份主文件夹名称
+    private func getLastBackupDriveName() -> String? {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
+    }
+    
     @objc func refreshAction() {
         if let refresh = refreshClosure {
             refresh()
         }
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        createSubViews()
-        setupVideoPlayer()
     }
     
     // MARK: - Layout subviews
