@@ -16,8 +16,9 @@ struct Album: Codable {
 }
 
 struct MediaSection {
-    let title: String  // "YYYY-MM-DD" 或其他分组方式
-    var items: [MediaItem]
+    let title: String       // Original title (e.g., "YYYY-MM-DD")
+    let displayTitle: String  // New property to display the formatted date
+    var items: [MediaItem]   // Grouped media items
 }
 
 enum MediaItemType {
@@ -106,6 +107,10 @@ class LXPhotosAccess {
     func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
         var assets: [PHAsset] = []
         
+        let options = PHFetchOptions()
+        // 只获取本地的资源（不包括 iCloud 和共享相册）
+        options.includeAssetSourceTypes = [.typeUserLibrary]
+        
         let fetchResult = PHAsset.fetchAssets(in: collection, options: nil)
         fetchResult.enumerateObjects { asset, _, _ in
             assets.append(asset)
@@ -172,7 +177,7 @@ class LXPhotosAccess {
                     if !processedAssets.contains(item.localIdentifier) {
                         // Check if the asset is locally available (i.e., not stored in iCloud)
                         let resources = PHAssetResource.assetResources(for: item)
-                        if !resources.contains(where: { $0.value(forKey: "isLocallyAvailable") as? Bool == false }) {
+                        if !resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
                             // The asset is available locally, proceed to create a MediaItem
                             let mediaItem = MediaItem(
                                 asset: item,
@@ -184,8 +189,9 @@ class LXPhotosAccess {
                             mediaItems.append(mediaItem)
                             processedAssets.insert(item.localIdentifier)
                         } else {
-                            print("Asset \(item.localIdentifier) is only available on iCloud and cannot be backed up.")
+                            print("Asset--[locallyAvailable] \(item.localIdentifier) is only available on iCloud and cannot be backed up.")
                         }
+                        
                     }
                 }
                 
@@ -220,6 +226,7 @@ class LXPhotosAccess {
     // 清除缓存的方法
     func clearCache() {
         cachedMediaItems.removeAll()
+        needToUpdateCache = false
     }
     
     // 获取所有相册
@@ -244,31 +251,57 @@ class LXPhotosAccess {
         collection.assetCollectionSubtype == .smartAlbumUserLibrary
     }
     
+//    // 内部方法，用于请求图片
+//    private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
+//        let options = PHImageRequestOptions()
+//        options.isSynchronous = true
+//        options.deliveryMode = deliveryMode
+//        
+//        //           let scaleFactor = UIScreen.main.scale
+//        let scaleFactor = 1.0
+//        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
+//        
+//        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: contentMode, options: options) { image, _ in
+//            DispatchQueue.main.async {
+//                completion(image)
+//            }
+//        }
+//    }
+//       
+//    // 获取低分辨率图片，适用于缩略图或列表显示
+//    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
+//    }
+//    
+//    // 获取高分辨率图片，适用于详细预览
+//    func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
+//    }
+    
     // 内部方法，用于请求图片
     private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
         let options = PHImageRequestOptions()
-        options.isSynchronous = false
+        options.isSynchronous = true
         options.deliveryMode = deliveryMode
         
-        //           let scaleFactor = UIScreen.main.scale
-        let scaleFactor = 1.0
-        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-        
-        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: contentMode, options: options) { image, _ in
+        imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: options) { image, _ in
             DispatchQueue.main.async {
                 completion(image)
             }
         }
     }
-       
-    // 获取低分辨率图片，适用于缩略图或列表显示
+
+    // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
+        let scaleFactor = UIScreen.main.scale
+        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
+        
+        requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
     }
-    
-    // 获取高分辨率图片，适用于详细预览
-    func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
+
+    // 获取高分辨率原始图片，使用 PHImageManagerMaximumSize 获取原图
+    func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
+        requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
     }
     
     // 获取
@@ -290,7 +323,7 @@ class LXPhotosAccess {
     func getVideo(from asset: PHAsset, completion: @escaping (AVAsset?, AVAudioMix?, [AnyHashable : Any]?) -> Void) {
         let options = PHVideoRequestOptions()
         options.deliveryMode = .automatic
-//        options.isNetworkAccessAllowed = true  // 允许网络获取，如果视频未在设备上
+        options.isNetworkAccessAllowed = false  // 允许网络获取，如果视频未在设备上
         
         imageManager.requestAVAsset(forVideo: asset, options: options) { avAsset, audioMix, info in
             DispatchQueue.main.async {

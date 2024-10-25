@@ -106,6 +106,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     }
     
     deinit {
+        print(message: "[LXPhotoPreviewViewController]--deinit")
     }
     
     private func setupUI() {

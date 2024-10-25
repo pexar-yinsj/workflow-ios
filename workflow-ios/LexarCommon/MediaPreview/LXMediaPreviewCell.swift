@@ -142,7 +142,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true
         
-        LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
+        LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
             self?.imageView.isHidden = false
             self?.imageView.image = image
         }

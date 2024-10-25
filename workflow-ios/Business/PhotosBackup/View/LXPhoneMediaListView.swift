@@ -84,7 +84,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
             } else {
-                self.mediaSections = [MediaSection(title: "Normal", items: self.mediaItems)]
+                self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
             }
             
             DispatchQueue.main.async {

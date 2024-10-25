@@ -180,6 +180,7 @@ class LXBackupPhotolistView: UIView {
                     return
                 }
                 
+                print(message: "[mediaListView?.didSelectItemClosure] -indexPath:\(indexPath)")
                 let photoPreviewVC = LXPhotoPreviewViewController(
                     mediaSourceType: .systemAlbum,
                     mediaSections: mediaSections,

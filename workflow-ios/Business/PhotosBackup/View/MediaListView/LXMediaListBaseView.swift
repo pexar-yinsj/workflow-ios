@@ -442,7 +442,9 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         if kind == UICollectionView.elementKindSectionHeader {
             // 分区 Header (section header)
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "MediaHeaderView", for: indexPath) as! MediaHeaderView
-            header.titleLabel.text = mediaSections[indexPath.section].title
+            // 调用新方法，根据 title 和 displayTitle 确定显示内容
+            let section = mediaSections[indexPath.section]
+            header.titleLabel.text = getFormattedHeaderTitle(for: section.title, displayTitle: section.displayTitle)
             return header
         }
         return UICollectionReusableView()
@@ -477,7 +479,8 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             updateSelectedCountInFilterView()
         }else {
             // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
-            didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
+            // TODO:Comic先注释这里，之前有遇到过打不开预览页的情况
+//            didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
         }
     }
         
@@ -501,25 +504,6 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             // .drive 模式的处理逻辑（已存在的逻辑）
             let storageViewHeight = storageView.frame.height
             let filterViewHeight = filterView.frame.height
-//            
-//            if listType == .drive {
-//                if offsetY < 0 {
-//                    // 向下滑动时，复位 storageView 和 filterView
-//                    storageView.frame.origin.y = 0
-//                    filterView.frame.origin.y = storageView.frame.maxY + 8
-//                    collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8, left: 0, bottom: 0, right: 0)
-//                } else if offsetY < storageViewHeight {
-//                    // storageView 跟随滚动
-//                    storageView.frame.origin.y = -offsetY
-//                    filterView.frame.origin.y = storageView.frame.maxY + 8 - offsetY
-//                    collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 8 - offsetY, left: 0, bottom: 0, right: 0)
-//                } else {
-//                    // 当 storageView 滚出屏幕后，只保留 filterView 吸顶
-//                    storageView.frame.origin.y = -storageViewHeight
-//                    filterView.frame.origin.y = 0
-//                    collectionView.contentInset = UIEdgeInsets(top: filterViewHeight, left: 0, bottom: 0, right: 0)
-//                }
-//            }
             
             // 计算初始的负偏移量
             let initialOffset = -(storageViewHeight + filterViewHeight + 8)
@@ -573,5 +557,34 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         }
         
         return CGPoint(x: proposedContentOffset.x, y: closest.center.y - collectionView.bounds.size.height / 2)
+    }
+    
+    // Header 时间格式处理
+    func getFormattedHeaderTitle(for title: String, displayTitle: String) -> String {
+        // 定义只处理 "yyyy-MM-dd" 格式的日期
+        let dateFormat = "yyyy-MM-dd"
+        
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = dateFormat
+        
+        // 如果 title 不符合 "yyyy-MM-dd" 格式，直接返回 displayTitle
+        guard let sectionDate = dateFormatter.date(from: title) else {
+            return displayTitle
+        }
+        
+        // 获取今天和昨天的日期
+        let today = Date()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: today)
+        let yesterdayStart = calendar.date(byAdding: .day, value: -1, to: todayStart)!
+        
+        // 判断日期并返回相应的文本
+        if sectionDate == todayStart {
+            return "Today"
+        } else if sectionDate == yesterdayStart {
+            return "Yesterday"
+        } else {
+            return displayTitle
+        }
     }
 }

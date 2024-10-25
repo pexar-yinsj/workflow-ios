@@ -9,16 +9,42 @@ import UIKit
 import SnapKit
 import Photos
 
-enum PhotosBackupViewStatus {
+enum PhotosBackupViewStatus: Equatable {
     case idle
-    case noDetectedDrives
-    case checking
-    case pending(remainBackup: Int) // checking完，不自动备份
     case backingUp(completed: Int, total: Int, speed: Double)
     case completed
-    case completedWithError(failed: Int, total: Int) // 新增的状态，备份过程中有失败项
+    case completedWithError(failed: Int, total: Int)
+    case noDetectedDrives
     case failed(error: Error?)
-    case phoneAlbumPermissionDenied // 新增的状态
+    case checking
+    case phoneAlbumPermissionDenied
+    case pending(remainBackup: Int)
+
+    static func ==(lhs: PhotosBackupViewStatus, rhs: PhotosBackupViewStatus) -> Bool {
+        switch (lhs, rhs) {
+        case (.idle, .idle),
+             (.completed, .completed),
+             (.noDetectedDrives, .noDetectedDrives),
+             (.checking, .checking),
+             (.phoneAlbumPermissionDenied, .phoneAlbumPermissionDenied):
+            return true
+            
+        case let (.backingUp(lhsCompleted, lhsTotal, lhsSpeed), .backingUp(rhsCompleted, rhsTotal, rhsSpeed)):
+            return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsSpeed == rhsSpeed
+            
+        case let (.completedWithError(lhsFailed, lhsTotal), .completedWithError(rhsFailed, rhsTotal)):
+            return lhsFailed == rhsFailed && lhsTotal == rhsTotal
+            
+        case let (.failed(lhsError), .failed(rhsError)):
+            return lhsError?.localizedDescription == rhsError?.localizedDescription
+            
+        case let (.pending(lhsRemain), .pending(rhsRemain)):
+            return lhsRemain == rhsRemain
+            
+        default:
+            return false
+        }
+    }
 }
 
 class PhotosBackupStatusView: UIView {

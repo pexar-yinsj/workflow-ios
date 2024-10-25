@@ -617,56 +617,104 @@ extension LXPhonePhotoBackupManager {
 //        return isFileSupported(fileName: fileURL.lastPathComponent)
 //    }
     
+//    func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
+//        let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
+//            let formatter = DateFormatter()
+//            formatter.dateFormat = "yyyy-MM-dd"
+//            return formatter.string(from: item.creationDate)
+//        }
+//        return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
+//    }
+    
     func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
-        let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            return formatter.string(from: item.creationDate)
-        }
-        return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
+        return groupMediaByViewType(mediaItems, viewType: .filter_view_day)
     }
-        
+            
+//    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
+//        var format = "yyyy-MM-dd"
+//        switch viewType {
+//        case .filter_view_day:
+//            format = "yyyy-MM-dd"
+//            break
+//        case .filter_view_month:
+//            format = "yyyy-MM"
+//            break
+//        case .filter_view_year:
+//            format = "yyyy"
+//            break
+//        default:
+//            format = "yyyy-MM-dd"
+//        }
+//        
+//        var groupedItems = [String: [MediaItem]]()
+//        
+//        // 将每个 MediaItem 按年月分组
+//        for item in mediaItems {
+//            let formatter = DateFormatter()
+//            formatter.dateFormat = format
+//            let yearMonth = formatter.string(from: item.creationDate)
+//            if groupedItems[yearMonth] != nil {
+//                groupedItems[yearMonth]?.append(item)
+//            } else {
+//                groupedItems[yearMonth] = [item]
+//            }
+//        }
+//        
+//        let sections: [MediaSection] = groupedItems.map { (key, value) in
+//            let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
+//            return MediaSection(title: key, items: sortedItems)
+//        }
+//        return sections.sorted { $0.title > $1.title }
+//    }
+    
     func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
-        let formatter = DateFormatter()
+        let titleFormatter = DateFormatter() // 用于生成 title
+        let displayFormatter = DateFormatter() // 用于生成 displayTitle
         
-        // Set format based on the view type
+        // 设置 title 和 displayTitle 格式
         switch viewType {
         case .filter_view_day:
-            // Format for day: "Tue, May 6, 2024"
-            formatter.dateFormat = "E, MMM d, yyyy"
+            titleFormatter.dateFormat = "yyyy-MM-dd" // 用于按天分组的 title 格式
+            displayFormatter.dateFormat = "E, MMM d, yyyy" // 用于显示的格式
         case .filter_view_month:
-            // Format for month: "May 2024"
-            formatter.dateFormat = "MMMM yyyy"
+            titleFormatter.dateFormat = "yyyy-MM" // 用于按月分组的 title 格式
+            displayFormatter.dateFormat = "MMMM yyyy" // 用于显示的格式
         case .filter_view_year:
-            // Format for year: "2024"
-            formatter.dateFormat = "yyyy"
+            titleFormatter.dateFormat = "yyyy" // 用于按年分组的 title 格式
+            displayFormatter.dateFormat = "yyyy" // 用于显示的格式
         default:
-            // Default format (e.g., day)
-            formatter.dateFormat = "E, MMM d, yyyy"
+            titleFormatter.dateFormat = "yyyy-MM-dd" // 默认按天分组
+            displayFormatter.dateFormat = "E, MMM d, yyyy" // 默认显示格式
         }
         
         var groupedItems = [String: [MediaItem]]()
         
-        // Group each MediaItem by the appropriate format (day, month, or year)
+        // 将每个 MediaItem 按照指定的 title 格式进行分组
         for item in mediaItems {
-            let formattedDate = formatter.string(from: item.creationDate)
-            if groupedItems[formattedDate] != nil {
-                groupedItems[formattedDate]?.append(item)
+            let titleDate = titleFormatter.string(from: item.creationDate) // 使用固定格式生成 title
+            if groupedItems[titleDate] != nil {
+                groupedItems[titleDate]?.append(item)
             } else {
-                groupedItems[formattedDate] = [item]
+                groupedItems[titleDate] = [item]
             }
         }
         
-        // Create MediaSection with the formatted date as the title
+        // 创建 MediaSection，并为 displayTitle 设定显示格式
         let sections: [MediaSection] = groupedItems.map { (key, value) in
             let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
-            return MediaSection(title: key, items: sortedItems)
+            let displayTitle = displayFormatter.string(from: sortedItems.first?.creationDate ?? Date()) // 根据不同的 formatter 设置显示格式
+            return MediaSection(title: key, displayTitle: displayTitle, items: sortedItems)
         }
         
-        // Sort sections by the title (which is the formatted date)
-        return sections.sorted { $0.title > $1.title }
+        // 根据 title（固定的日期格式）进行排序，但使用日期对象来进行排序
+        return sections.sorted {
+            // 将 title 转换为 Date 对象进行比较
+            if let date1 = titleFormatter.date(from: $0.title), let date2 = titleFormatter.date(from: $1.title) {
+                return date1 > date2
+            }
+            return false
+        }
     }
-    
     
     // TODO:Comic 先放到这里，后面看要不要支持
     private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
@@ -1036,6 +1084,7 @@ extension LXPhonePhotoBackupManager
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isSynchronous = true
+        options.isNetworkAccessAllowed = false
 
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
         let fileExtension = getImageExtension(asset: asset)
@@ -1130,6 +1179,7 @@ extension LXPhonePhotoBackupManager
         
         let options = PHVideoRequestOptions()
         options.deliveryMode = .automatic
+        
 
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
         let fileSize = estimateVideoSize(asset)
