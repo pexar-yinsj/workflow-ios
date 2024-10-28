@@ -102,7 +102,7 @@ class BackupRulesSelectView: UIView {
     /// close button
     private lazy var closeButton: UIButton = {
         let button = UIButton()
-        button.setImage(UIImage(named: "Close_line"), for: .normal)
+        button.setImage(UIImage(named: "filter_close_btn"), for: .normal)
         button.addTarget(self, action: #selector(cancelActionSheet), for: .touchUpInside)
         return button
     }()
@@ -125,17 +125,19 @@ class BackupRulesSelectView: UIView {
         
         closeButton.snp.makeConstraints { make in
             make.size.equalTo(CGSizeMake(28, 28))
-            make.right.equalTo(-20)
+            make.right.equalTo(-17.5)
             make.top.equalTo(24)
         }
         titleLabel.snp.makeConstraints { make in
-            make.left.top.equalTo(24)
+            make.top.equalTo(24)
+            make.left.equalTo(24)
+            make.height.equalTo(28)
             make.right.equalTo(closeButton.snp.left).offset(-8)
         }
         tableView.snp.makeConstraints { make in
             make.left.right.equalToSuperview()
             make.top.equalTo(titleLabel.snp.bottom).offset(24)
-            make.bottom.equalToSuperview().offset(-58)
+            make.bottom.equalToSuperview().offset(-18)
             make.height.equalTo(160)
         }
     }
@@ -155,10 +157,12 @@ class BackupRulesSelectView: UIView {
         selectedIndexPath = []
         if acType == .backupRules {
             selectedIndexPath.append(Int(rule))
+            titleLabel.text = "Backup Rules"
         }
         if acType == .filterTypes {
             selectedIndexPath.append(Int(view) > 0 ? Int(view) : 10)
             selectedIndexPath.append(Int(type) > 0 ? Int(type) : 20)
+            titleLabel.text = "Filter"
         }
         
         tableView.snp.updateConstraints { make in
@@ -219,7 +223,8 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         header.addSubview(titleLabel)
         titleLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
-            make.top.bottom.equalTo(0)
+            make.top.equalTo(0)
+            make.height.equalTo(20)
         }
         return header
     }
@@ -228,7 +233,7 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         if dataSource[section].sectionTitle.count <= 0 {
             return CGFLOAT_MIN
         }
-        return 20
+        return 36
     }
     
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {

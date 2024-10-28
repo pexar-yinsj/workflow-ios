@@ -56,7 +56,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         videoContainerView.backgroundColor = .clear
         addSubview(videoContainerView)
         videoContainerView.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(32)
+            make.top.equalToSuperview().offset(0)
             make.centerX.equalToSuperview()
             make.width.equalTo(345)
             make.height.equalTo(222)
@@ -75,7 +75,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         if let tableView = tableView {
             addSubview(tableView)
             tableView.snp.makeConstraints { make in
-                make.top.equalTo(videoContainerView.snp.bottom).offset(20)
+                make.top.equalTo(videoContainerView.snp.bottom).offset(32)
                 make.left.right.equalToSuperview().inset(24)
                 make.bottom.equalToSuperview()
             }
@@ -137,6 +137,9 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: LXDriveInfoCellID.LXDriveInfoCellID_disk, for: indexPath) as! LXDriveInfoCell
         cell.setDiskInfo(diskInfo: diskInfo)
+        
+        cell.layer.cornerRadius = 6
+        cell.layer.masksToBounds = true
 
         if isCellLoading {
             cell.startLoadingAnimation()

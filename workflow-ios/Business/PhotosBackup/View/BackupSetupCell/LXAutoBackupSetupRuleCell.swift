@@ -17,37 +17,26 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
     }
     
     private func createSubViews() {
+        contentView.backgroundColor = getLexarColor(type: .color_background0)
+        containView.backgroundColor = getLexarColor(type: .color_background0)
         
         autoTitle = titleLabel()
-        
-        let line = UIView()
-        line.backgroundColor = getLexarColor(type:.color_boarder0)
         
         let img = UIImageView(image: UIImage(named: "chevron_right"))
   
         contentView.addSubview(containView)
         containView.addSubview(autoTitle)
         containView.addSubview(img)
-        containView.addSubview(line)
         
         containView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.bottom.equalToSuperview()
-//            make.centerY.equalTo(contentView.snp.centerY)
         }
         autoTitle.snp.makeConstraints { make in
-//            make.top.equalTo(12)
             make.left.equalTo(0)
-//            make.right.equalTo(containView.snp.left).offset(-12)
+            make.height.equalTo(20)
             make.centerY.equalTo(containView.snp.centerY)
-        }
-        
-        line.snp.makeConstraints { make in
-            make.left.equalTo(0)
-            make.right.equalTo(0)
-            make.bottom.equalTo(0)
-            make.height.equalTo(1)
         }
         
         img.snp.makeConstraints { make in
@@ -65,7 +54,7 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
     private func titleLabel() -> UILabel {
         let label = UILabel()
         label.textColor = getLexarColor(type:.color_text0)
-        label.font = getLexarFont(type:.font_body_regular2)
+        label.font = UIFont.systemFont(ofSize: 15)
         return label
     }
     

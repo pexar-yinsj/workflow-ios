@@ -44,6 +44,9 @@ class LXPhotosAccess {
     // 保存到系统相册名
     static let lexarAlbumName = "Lexar"
     
+    // 定义一个全局常量作为批次大小
+    let DEFAULT_BATCH_SIZE = 100
+    
     // 缓存媒体数据
     private var cachedMediaItems: [MediaItem] = []
     private var needToUpdateCache: Bool = false
@@ -111,7 +114,7 @@ class LXPhotosAccess {
         // 只获取本地的资源（不包括 iCloud 和共享相册）
         options.includeAssetSourceTypes = [.typeUserLibrary]
         
-        let fetchResult = PHAsset.fetchAssets(in: collection, options: nil)
+        let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
         fetchResult.enumerateObjects { asset, _, _ in
             assets.append(asset)
         }
@@ -123,6 +126,19 @@ class LXPhotosAccess {
     func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
         return fetchResult.firstObject
+    }
+    
+    /// 根据 localIdentifiers 数组获取所有 PHAssetCollection
+    func fetchAlbum_v2(with localIdentifiers: [String]) -> [PHAssetCollection] {
+        let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: localIdentifiers, options: nil)
+        
+        // 将 fetchResult 转换为数组并返回
+        var collections: [PHAssetCollection] = []
+        fetchResult.enumerateObjects { (collection, _, _) in
+            collections.append(collection)
+        }
+        
+        return collections
     }
     
     // 原始方法：加载用户已选的相册（不进行过滤）
@@ -251,37 +267,11 @@ class LXPhotosAccess {
         collection.assetCollectionSubtype == .smartAlbumUserLibrary
     }
     
-//    // 内部方法，用于请求图片
-//    private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
-//        let options = PHImageRequestOptions()
-//        options.isSynchronous = true
-//        options.deliveryMode = deliveryMode
-//        
-//        //           let scaleFactor = UIScreen.main.scale
-//        let scaleFactor = 1.0
-//        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-//        
-//        imageManager.requestImage(for: asset, targetSize: scaledTargetSize, contentMode: contentMode, options: options) { image, _ in
-//            DispatchQueue.main.async {
-//                completion(image)
-//            }
-//        }
-//    }
-//       
-//    // 获取低分辨率图片，适用于缩略图或列表显示
-//    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
-//    }
-//    
-//    // 获取高分辨率图片，适用于详细预览
-//    func getHighQualityImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        requestImage(from: asset, targetSize: targetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
-//    }
     
     // 内部方法，用于请求图片
     private func requestImage(from asset: PHAsset, targetSize: CGSize, deliveryMode: PHImageRequestOptionsDeliveryMode, contentMode: PHImageContentMode, completion: @escaping (UIImage?) -> Void) {
         let options = PHImageRequestOptions()
-        options.isSynchronous = true
+        options.isSynchronous = false
         options.deliveryMode = deliveryMode
         
         imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: options) { image, _ in
@@ -307,7 +297,7 @@ class LXPhotosAccess {
     // 获取
     func getLivePhoto(from asset: PHAsset, targetSize: CGSize, completion: @escaping (PHLivePhoto?, [AnyHashable: Any]?) -> Void) {
         let options = PHLivePhotoRequestOptions()
-//        options.isNetworkAccessAllowed = true
+        options.isNetworkAccessAllowed = false
         options.deliveryMode = .highQualityFormat
         
         let scaleFactor = UIScreen.main.scale
@@ -323,7 +313,7 @@ class LXPhotosAccess {
     func getVideo(from asset: PHAsset, completion: @escaping (AVAsset?, AVAudioMix?, [AnyHashable : Any]?) -> Void) {
         let options = PHVideoRequestOptions()
         options.deliveryMode = .automatic
-        options.isNetworkAccessAllowed = false  // 允许网络获取，如果视频未在设备上
+        options.isNetworkAccessAllowed = false  // 不允许网络获取，如果视频未在设备上
         
         imageManager.requestAVAsset(forVideo: asset, options: options) { avAsset, audioMix, info in
             DispatchQueue.main.async {
@@ -597,4 +587,99 @@ class LXPhotosAccess {
         }
     }
     
+    //MARK:-- 分页优化
+    // 调整后的 fetchAssetsFromAlbums_v2 方法
+    func fetchAssetsFromAlbums_v2(
+        localIdentifiers: [String],
+        pageCompletion: @escaping ([PHAsset], Bool) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var allAssets: [PHAsset] = []
+            var currentBatch: [PHAsset] = []
+            var processedAssets = Set<String>() // 用于去重的 Set
+            var isLastBatch = false
+
+            // 使用 fetchAlbum_v2 一次性获取所有相册
+            let assetCollections = self.fetchAlbum_v2(with: localIdentifiers)
+            
+            // 遍历所有相册集合
+            for assetCollection in assetCollections {
+                let assets = self.fetchAssets(in: assetCollection)
+                
+                // 遍历相册中的所有资源
+                for asset in assets {
+                    // 跳过重复的资源
+                    if processedAssets.contains(asset.localIdentifier) {
+                        continue
+                    }
+                    
+                    // 标记此资源已处理
+                    processedAssets.insert(asset.localIdentifier)
+                    currentBatch.append(asset)
+
+                    // 如果当前批次达到 DEFAULT_BATCH_SIZE，调用 pageCompletion 回调并清空当前批次
+                    if currentBatch.count >= self.DEFAULT_BATCH_SIZE {
+                        isLastBatch = false
+                        pageCompletion(currentBatch, isLastBatch)
+                        currentBatch.removeAll()
+                    }
+                }
+            }
+
+            // 处理剩余未满批次的数据
+            if !currentBatch.isEmpty {
+                isLastBatch = true
+                pageCompletion(currentBatch, isLastBatch)
+            }
+        }
+    }
+    
+    // 调整后的 fetchAlbumsWithSelectedAlbums_V2 方法
+    func fetchAlbumsWithSelectedAlbums_V2(
+        albums: [Album],
+        pageCompletion: @escaping ([MediaItem], Bool) -> Void, // 分页回调
+        completion: @escaping ([MediaItem]) -> Void // 最终数据完成回调
+    ) {
+        var cachedMediaItems: [MediaItem] = []
+        var processedAssets = Set<String>()
+   
+        func handleBatchCompletion(mediaItems: [MediaItem], isLastBatch: Bool) {
+            cachedMediaItems.append(contentsOf: mediaItems)
+            
+            // 调用分页回调，将每一批分页数据返回出去
+            pageCompletion(mediaItems, isLastBatch)
+
+            // 如果是最后一批数据，调用最终的 completion 回调
+            if isLastBatch {
+                completion(cachedMediaItems)
+            }
+        }
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            let localIdentifiers = albums.map { $0.localIdentifier }
+            self.fetchAssetsFromAlbums_v2(localIdentifiers: localIdentifiers) { assets, isLastBatch in
+                let mediaItems = assets.compactMap { asset -> MediaItem? in
+                    if processedAssets.contains(asset.localIdentifier) {
+                        return nil
+                    }
+
+                    let resources = PHAssetResource.assetResources(for: asset)
+                    if resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
+                        return nil
+                    }
+
+                    let mediaItem = MediaItem(
+                        asset: asset,
+                        imgUrl: URL(string: "-"),
+                        creationDate: asset.creationDate ?? Date(),
+                        mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                    )
+                    processedAssets.insert(asset.localIdentifier)
+                    return mediaItem
+                }
+                
+                handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
+            }
+        }
+    }
 }

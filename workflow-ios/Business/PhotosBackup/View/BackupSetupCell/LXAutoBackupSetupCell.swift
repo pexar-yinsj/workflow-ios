@@ -22,49 +22,39 @@ class LXAutoBackupSetupCell: UITableViewCell {
     }
     
     private func createSubViews() {
+        contentView.backgroundColor = getLexarColor(type: .color_background0)
+        containView.backgroundColor = getLexarColor(type: .color_background0)
         
         autoTitle = titleLabel()
         autoDes = desLabel()
         
         sw = getLexarSwitch()
         sw.addTarget(self, action: #selector(swichValueChange), for: .valueChanged)
-       
-       
-        
-        let line = UIView()
-        line.backgroundColor = getLexarColor(type:.color_boarder0)
 
         contentView.addSubview(containView)
         containView.addSubview(autoTitle)
         containView.addSubview(autoDes)
-        containView.addSubview(line)
         containView.addSubview(sw)
         
         containView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-//            make.centerY.equalTo(contentView.snp.centerY)
             make.top.bottom.equalToSuperview()
         }
         autoTitle.snp.makeConstraints { make in
             make.top.equalTo(0)
             make.left.equalTo(0)
-//            make.right.equalTo(containView.snp.left).offset(-12)
+            make.height.equalTo(22)
         }
         autoDes.snp.makeConstraints { make in
             make.left.equalTo(0)
             make.top.equalTo(autoTitle.snp.bottom).offset(8)
-            make.right.equalTo(-20)
+            make.right.equalTo(-43)
 
         }
-        line.snp.makeConstraints { make in
-            make.left.equalTo(0)
-            make.right.equalTo(0)
-            make.bottom.equalTo(0)
-            make.height.equalTo(1)
-        }
-        
+
         sw.snp.makeConstraints { make in
+            make.top.equalTo(18)
             make.right.equalTo(0)
         }
     }
@@ -80,7 +70,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
     private func titleLabel() -> UILabel {
         let label = UILabel()
         label.textColor =  getLexarColor(type:.color_text0)
-        label.font = getLexarFont(type:.font_heading5)
+        label.font = UIFont.boldSystemFont(ofSize: 17)
         return label
     }
     
@@ -88,7 +78,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
         let label = UILabel()
         label.textColor =  getLexarColor(type:.color_text3)
         label.numberOfLines = 0
-        label.font = getLexarFont(type:.font_body_regular3)
+        label.font = UIFont.systemFont(ofSize: 13)
         return label
     }
     

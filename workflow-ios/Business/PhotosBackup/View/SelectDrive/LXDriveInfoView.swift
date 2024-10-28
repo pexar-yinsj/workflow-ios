@@ -20,7 +20,7 @@ class LXDriveInfoView: UIView {
 
     private lazy var diskNameLabel: UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        contentLabel.font = UIFont.boldSystemFont(ofSize: 15)
         contentLabel.textColor = .black
         contentLabel.numberOfLines = 2
         return contentLabel
@@ -28,22 +28,22 @@ class LXDriveInfoView: UIView {
 
     private lazy var totalCapacityLabel: UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = UIFont.systemFont(ofSize: 14)
-        contentLabel.textColor = .lightGray
+        contentLabel.font = UIFont.boldSystemFont(ofSize: 11)
+        contentLabel.textColor = .black
         contentLabel.textAlignment = .right
         return contentLabel
     }()
 
     private lazy var usedSpaceLabel: UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.font = UIFont.systemFont(ofSize: 11)
         contentLabel.textColor = .lightGray
         return contentLabel
     }()
 
     private lazy var freeSpaceLabel: UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.font = UIFont.systemFont(ofSize: 11)
         contentLabel.textColor = .lightGray
         contentLabel.textAlignment = .right
         return contentLabel
@@ -52,7 +52,7 @@ class LXDriveInfoView: UIView {
     private lazy var progressBar: UIProgressView = {
         let progressView = UIProgressView(progressViewStyle: .default)
         progressView.tintColor = .black
-        progressView.trackTintColor = .lightGray
+        progressView.trackTintColor = getLexarColor(type: .color_background1)
         progressView.layer.cornerRadius = 4 // 设置圆角
         progressView.clipsToBounds = true // 确保圆角生效
         progressView.layer.sublayers?[1].cornerRadius = 4 // 进度条的内层圆角
@@ -89,10 +89,10 @@ class LXDriveInfoView: UIView {
 
     private lazy var noticeMsgLabel: UILabel = {
         let contentLabel = UILabel()
-        contentLabel.font = UIFont.systemFont(ofSize: 14)
+        contentLabel.font = UIFont.systemFont(ofSize: 15)
         contentLabel.numberOfLines = 0
         contentLabel.textAlignment = .center
-        contentLabel.textColor = .lightGray
+        contentLabel.textColor = .black
         return contentLabel
     }()
 
@@ -144,15 +144,17 @@ class LXDriveInfoView: UIView {
         }
 
         diskNameLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(10)
-            make.left.equalTo(diskIcon.snp.right).offset(12)
+            make.top.equalToSuperview().offset(15)
+            make.left.equalTo(diskIcon.snp.right).offset(16)
             make.right.equalTo(totalCapacityLabel.snp.left).offset(-8)
+            make.height.equalTo(20)
         }
 
         totalCapacityLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(10)
+            make.top.equalToSuperview().offset(18)
             make.right.equalTo(arrowIcon.snp.left).offset(-8)
-            make.width.equalTo(60)
+            make.width.equalTo(100)
+            make.height.equalTo(15)
         }
 
         // 将 progressBar 移到中间，并且设置高度为 8
@@ -166,13 +168,15 @@ class LXDriveInfoView: UIView {
         usedSpaceLabel.snp.makeConstraints { make in
             make.left.equalTo(diskIcon.snp.right).offset(12)
             make.top.equalTo(progressBar.snp.bottom).offset(8)
-            make.width.equalTo(120)
+            make.width.equalTo(150)
+            make.height.equalTo(15)
         }
 
         freeSpaceLabel.snp.makeConstraints { make in
             make.right.equalTo(arrowIcon.snp.left).offset(-8)
             make.top.equalTo(progressBar.snp.bottom).offset(8)
             make.width.equalTo(120)
+            make.height.equalTo(15)
         }
 
         arrowIcon.snp.makeConstraints { make in
@@ -187,15 +191,15 @@ class LXDriveInfoView: UIView {
 
         selectDiskImg.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
-            make.top.equalTo(12)
+            make.top.equalTo(9)
             make.width.height.equalTo(44)
         }
 
         noticeMsgLabel.snp.makeConstraints { make in
             make.left.equalTo(12)
             make.right.equalTo(-12)
-            make.bottom.equalTo(-13)
-            make.height.equalTo(15)
+            make.bottom.equalTo(-9)
+            make.height.equalTo(20)
         }
 
         diskSelectButton.snp.makeConstraints { make in
@@ -212,7 +216,7 @@ class LXDriveInfoView: UIView {
     public func setDiskInfo(info: LexarDiskInfo) {
         let name = info.name
         if name.count > 0 {
-            diskIcon.image = UIImage(named: "disk_placeholder") // 显示磁盘图标
+            diskIcon.image = UIImage(named: "select_drive_icon") // 显示磁盘图标
             diskNameLabel.text = name
             
             let totalGB = formatBytesToGB(info.total)
@@ -229,7 +233,7 @@ class LXDriveInfoView: UIView {
         } else {
             selectDiskImg.image = UIImage(named: "add_disk")
             noticeMsgLabel.text = info.isSourceUrl ?
-            NSLocalizedString("file_manager_choose_source_data_tip", comment: "") :
+            NSLocalizedString("Tap to select an external disk", comment: "") :
             NSLocalizedString("file_manager_choose_destination_data_tip", comment: "")
             bringSubviewToFront(diskSelectBackView)
         }

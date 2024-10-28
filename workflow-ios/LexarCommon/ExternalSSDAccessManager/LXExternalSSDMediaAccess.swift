@@ -167,17 +167,17 @@ class LXExternalSSDMediaAccess {
         completion(Array(fileNames))
     }
     
-    // Compare current files with already backed-up files
-    func filterBackedUpMedia(backedUpFileNames: Set<String>) -> [MediaItem] {
-        let unbackedUpItems = mediaItems.filter { mediaItem in
-            guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-                return false
-            }
-            return !backedUpFileNames.contains(fileName)
-        }
-        
-        return unbackedUpItems
-    }
+//    // Compare current files with already backed-up files
+//    func filterBackedUpMedia(backedUpFileNames: Set<String>) -> [MediaItem] {
+//        let unbackedUpItems = mediaItems.filter { mediaItem in
+//            guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
+//                return false
+//            }
+//            return !backedUpFileNames.contains(fileName)
+//        }
+//        
+//        return unbackedUpItems
+//    }
     
     // Example of how to use the filter method
 //    func loadAndFilterMediaFromDisk(url: URL, backedUpFileNames: Set<String>, completion: @escaping ([MediaItem]) -> Void) {
@@ -187,39 +187,39 @@ class LXExternalSSDMediaAccess {
 //            completion(unbackedUpItems)
 //        }
 //    }
-    func loadAndFilterMediaFromDisk(
-        url: URL,
-        backedUpFileNames: Set<String>,
-        preloadCompletion: @escaping ([MediaItem]) -> Void,
-        completion: @escaping ([MediaItem]) -> Void
-    ) {
-        // Call loadMediaFromDisk with both preloadCompletion and completion
-        loadMediaFromDisk(
-            url: url,
-            preloadCompletion: { [weak self] preloadedItems in
-                guard let self = self else { return }
-                // Filter preloaded items for backed-up files and pass to the preloadCompletion
-                let unbackedUpPreloadedItems = preloadedItems.filter { mediaItem in
-                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-                        return false
-                    }
-                    return !backedUpFileNames.contains(fileName)
-                }
-                preloadCompletion(unbackedUpPreloadedItems)
-            },
-            completion: { [weak self] loadedItems in
-                guard let self = self else { return }
-                // Filter all loaded items for backed-up files and pass to the completion
-                let unbackedUpItems = loadedItems.filter { mediaItem in
-                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-                        return false
-                    }
-                    return !backedUpFileNames.contains(fileName)
-                }
-                completion(unbackedUpItems)
-            }
-        )
-    }
+//    func loadAndFilterMediaFromDisk(
+//        url: URL,
+//        backedUpFileNames: Set<String>,
+//        preloadCompletion: @escaping ([MediaItem]) -> Void,
+//        completion: @escaping ([MediaItem]) -> Void
+//    ) {
+//        // Call loadMediaFromDisk with both preloadCompletion and completion
+//        loadMediaFromDisk(
+//            url: url,
+//            preloadCompletion: { [weak self] preloadedItems in
+//                guard let self = self else { return }
+//                // Filter preloaded items for backed-up files and pass to the preloadCompletion
+//                let unbackedUpPreloadedItems = preloadedItems.filter { mediaItem in
+//                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
+//                        return false
+//                    }
+//                    return !backedUpFileNames.contains(fileName)
+//                }
+//                preloadCompletion(unbackedUpPreloadedItems)
+//            },
+//            completion: { [weak self] loadedItems in
+//                guard let self = self else { return }
+//                // Filter all loaded items for backed-up files and pass to the completion
+//                let unbackedUpItems = loadedItems.filter { mediaItem in
+//                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
+//                        return false
+//                    }
+//                    return !backedUpFileNames.contains(fileName)
+//                }
+//                completion(unbackedUpItems)
+//            }
+//        )
+//    }
     
     // Load thumbnail for media items (video or live photo)
     func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {

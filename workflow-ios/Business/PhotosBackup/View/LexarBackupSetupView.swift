@@ -32,13 +32,6 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         return tableView
     }()
     
-//    lazy var finishButton: UIButton = {
-//        let btn = getLexarPriaryButton(title: "Finish", sizeType: .s_large)
-//        btn.isEnabled = true
-//        btn.addTarget(self, action: #selector(finishAction), for: .touchUpInside)
-//        return btn
-//    }()
-
     // Initialize with PageSource
     init(frame: CGRect, source: PageSource) {
         self.pageSource = source // Initialize the property first
@@ -53,24 +46,43 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     }
         
     private func createSubViews() {
-//        addSubview(finishButton)
         addSubview(tableView)
         
-        self.backgroundColor = .white
-        
-//        finishButton.snp.makeConstraints { make in
-//            make.left.equalTo(24)
-//            make.right.equalTo(-24)
-//            make.bottom.equalTo(-34)
-//            make.height.equalTo(52)
-//        }
+        self.backgroundColor = getLexarColor(type: .color_background0)
         
         tableView.snp.makeConstraints { make in
-            make.top.equalTo(0)
+            make.top.equalTo(24)
             make.left.right.equalTo(0)
             make.bottom.equalTo(-20)
         }
+        
+        // Set up the footer view with a line
+        setupTableFooterView()
     }
+    
+    
+    private func setupTableFooterView() {
+          // Create the footer view
+          let footerView = UIView(frame: CGRect(x: 0, y: 0, width: tableView.frame.width, height: 1))
+          footerView.backgroundColor = .clear // Make the footer background clear
+
+          // Create the line view
+          let line = UIView()
+          line.backgroundColor = getLexarColor(type: .color_boarder0)
+          footerView.addSubview(line)
+
+          // Set constraints for the line inside the footer
+          line.snp.makeConstraints { make in
+              make.left.equalTo(20)
+              make.right.equalTo(-24)
+              make.top.equalTo(4)
+              make.height.equalTo(1) // Line height of 1 pixel
+          }
+
+          // Set the footerView as the tableFooterView of the tableView
+          tableView.tableFooterView = footerView
+    }
+    
     
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
@@ -175,6 +187,9 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
                 cell.selectionStyle = .none
                 cell.configContainView(title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
+                cell.switchAutoBackupClosure = {
+                    self.switchSupportAutoBackup()
+                }
                 return cell
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
@@ -284,29 +299,6 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             finish()
         }
     }
-    
-    
-    //    private func configureBackSetupViewActions() {
-    //        backSetupView.setRulesClosure = { [self] in
-    //            presentRuleSelection()
-    //        }
-    //
-    //        backSetupView.finishClosure = { [self] in
-    //            handleFinishSetup()
-    //        }
-    //
-    //        backSetupView.selectBackupAlbumClosure = {
-    //            let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
-    //            selectPhotoVC.modalPresentationStyle = .fullScreen
-    //            selectPhotoVC.selectAlbumsClosure = {
-    //                self.backSetupView.tableView.reloadData()
-    //            }
-    //
-    //            if let topController = self.getTopMostViewController() {
-    //                topController.present(selectPhotoVC, animated: true)
-    //            }
-    //        }
-    //    }
     
     private func presentRuleSelection() {
         let ruleSelect = LexarActionSheetViewController()

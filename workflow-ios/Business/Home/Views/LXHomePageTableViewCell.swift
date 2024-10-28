@@ -37,11 +37,11 @@ class LXHomePageTableViewCell: UITableViewCell {
         iconImageView.contentMode = .scaleAspectFit
         backgroundContainerView.addSubview(iconImageView)
 
-        titleLabel.font = UIFont.boldSystemFont(ofSize: 16)
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 20)
         titleLabel.textColor = .black
         backgroundContainerView.addSubview(titleLabel)
 
-        descriptionLabel.font = UIFont.systemFont(ofSize: 14)
+        descriptionLabel.font = UIFont.systemFont(ofSize: 13)
         descriptionLabel.textColor = .gray
         descriptionLabel.numberOfLines = 2
         backgroundContainerView.addSubview(descriptionLabel)
@@ -61,21 +61,25 @@ class LXHomePageTableViewCell: UITableViewCell {
             backgroundContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20), // Bottom padding 20
 
             // Icon constraints
-            iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 15),
+            iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 20),
+            iconImageView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
             iconImageView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor),
             iconImageView.widthAnchor.constraint(equalToConstant: 80),
             iconImageView.heightAnchor.constraint(equalToConstant: 80),
 
             // Title label constraints
-            titleLabel.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 15),
-            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
+            titleLabel.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 27),
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
             titleLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
+            
+            titleLabel.heightAnchor.constraint(equalToConstant: 25),
+
 
             // Description label constraints
-            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 5),
+            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
             descriptionLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             descriptionLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
-            descriptionLabel.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -15)
+            descriptionLabel.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -15),
         ])
     }
 

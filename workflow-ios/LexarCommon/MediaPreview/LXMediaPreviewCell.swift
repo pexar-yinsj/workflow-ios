@@ -57,6 +57,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        self.backgroundColor = getLexarColor(type: .color_background0)
         setupScrollView()
         setupLivePhotoView()
         setupLivePhotoIcon()
@@ -98,7 +99,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             livePhotoIcon.widthAnchor.constraint(equalToConstant: 65.5),
             livePhotoIcon.heightAnchor.constraint(equalToConstant: 28),
             livePhotoIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
-            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: 17)
+            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: kUIStatusBarHeight + 40 + 17)
         ])
     }
         

@@ -75,7 +75,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         topMaskView.backgroundColor = .white
         view.addSubview(topMaskView)
         
-        view.backgroundColor = .white
+        view.backgroundColor = getLexarColor(type: .color_background0)
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
@@ -113,10 +113,12 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         view.addSubview(collectionView)
         collectionView.frame = CGRect(
             x: 0,
-            y: titleView.frame.maxY,
+            y: 0,
             width: view.bounds.width,
-            height: view.bounds.height - titleView.frame.maxY - 98
+            height: view.bounds.height
         )
+        
+        view.bringSubviewToFront(topMaskView)
         view.bringSubviewToFront(titleView)
     }
     
@@ -327,7 +329,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         titleView.isHidden = !isHidden
         topMaskView.isHidden = !isHidden
         bottomBar.isHidden = !isHidden
-        view.backgroundColor = !isHidden ? .black : .white
+        view.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
  
     }
     

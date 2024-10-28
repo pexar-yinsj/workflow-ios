@@ -204,7 +204,7 @@ class LXBackupPhotolistView: UIView {
     private func showFilterActionSheet(for listView: LXMediaListBaseView?) {
         let filterTypes: [FilterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
         let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
-        let types = ContentItem(sectionTitle: "Filter", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
+        let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
         
         let filter = LexarActionSheetViewController()
         filter.filterData = [views, types]

@@ -92,7 +92,7 @@ class PhotosBackupStatusView: UIView {
         self.clipsToBounds = true
         
         
-        titleLabel.font = getLexarFont(type: .font_body_semibold3)
+        titleLabel.font = getLexarFont(type: .font_body_semibold2)
         titleLabel.textColor = getLexarColor(type: .color_text0)
         titleLabel.numberOfLines = 0
         

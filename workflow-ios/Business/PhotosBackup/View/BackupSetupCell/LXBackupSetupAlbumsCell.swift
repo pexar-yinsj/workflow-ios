@@ -20,6 +20,8 @@ class LXBackupSetupAlbumsCell: UITableViewCell {
     }
     
     private func createSubViews() {
+        contentView.backgroundColor = getLexarColor(type: .color_background0)
+        containView.backgroundColor = getLexarColor(type: .color_background0)
         
         autoTitle = titleLabel()
         autoDes = desLabel()

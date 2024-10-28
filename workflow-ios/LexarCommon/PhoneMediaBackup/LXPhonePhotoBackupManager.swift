@@ -334,6 +334,10 @@ class LXPhonePhotoBackupManager {
                 print("[scanAssetsForSizeAndTime] 无效操作。当前状态: \(self.currentBackupStatus)")
                 return
             }
+
+            // Log the start time after the guard check
+            let startTime = Date()
+            print("[scanAssetsForSizeAndTime] 开始扫描，媒体项目数量: \(mediaItems.count)")
             
             // 从 checkDone 状态转换为 scanning 状态
             self.currentBackupStatus = .scanning
@@ -353,8 +357,13 @@ class LXPhonePhotoBackupManager {
                 }
             }
             
-            self.currentBackupStatus = .idle // 扫描完成
-            // 返回未备份的媒体项列表、总大小和预估复制时间
+            // 记录耗时
+            let endTime = Date()
+            let duration = endTime.timeIntervalSince(startTime)
+            print("[scanAssetsForSizeAndTime] 扫描完成，耗时: \(duration) 秒，总大小: \(totalSize) 字节，估算复制时间: \(estimatedCopyTime) 秒")
+            
+            // 设置状态为 idle 并完成操作
+            self.currentBackupStatus = .idle
             DispatchQueue.main.async {
                 completion(mediaItems, totalSize, estimatedCopyTime)
             }
@@ -629,43 +638,6 @@ extension LXPhonePhotoBackupManager {
     func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
         return groupMediaByViewType(mediaItems, viewType: .filter_view_day)
     }
-            
-//    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
-//        var format = "yyyy-MM-dd"
-//        switch viewType {
-//        case .filter_view_day:
-//            format = "yyyy-MM-dd"
-//            break
-//        case .filter_view_month:
-//            format = "yyyy-MM"
-//            break
-//        case .filter_view_year:
-//            format = "yyyy"
-//            break
-//        default:
-//            format = "yyyy-MM-dd"
-//        }
-//        
-//        var groupedItems = [String: [MediaItem]]()
-//        
-//        // 将每个 MediaItem 按年月分组
-//        for item in mediaItems {
-//            let formatter = DateFormatter()
-//            formatter.dateFormat = format
-//            let yearMonth = formatter.string(from: item.creationDate)
-//            if groupedItems[yearMonth] != nil {
-//                groupedItems[yearMonth]?.append(item)
-//            } else {
-//                groupedItems[yearMonth] = [item]
-//            }
-//        }
-//        
-//        let sections: [MediaSection] = groupedItems.map { (key, value) in
-//            let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
-//            return MediaSection(title: key, items: sortedItems)
-//        }
-//        return sections.sorted { $0.title > $1.title }
-//    }
     
     func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
         let titleFormatter = DateFormatter() // 用于生成 title
@@ -1283,13 +1255,559 @@ extension LXPhonePhotoBackupManager
         return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
     }
     
+  // MARK:-- 分页处理
+    func backupAlbumsToSSD_V3(
+        selectedAlbumsWithAssets: [Album],
+        usbURL: URL,
+        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+        preBackupCompletion: @escaping ([MediaItem]) -> Void,
+        completion: @escaping (Bool, Error?) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard self.currentBackupStatus != .checking,
+                  self.currentBackupStatus != .scanning,
+                  self.currentBackupStatus != .backuping else {
+                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                return
+            }
+            
+            // Set the backup status at the start of the process
+            self.currentBackupStatus = .backuping
 
+            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
+            let dispatchGroup = DispatchGroup() // Use for parallel backup management
+            var totalItems = 0 // Track the total number of items across all pages
+            var overallCompletedItems = 0 // Track the overall completion count
+            var failedItems = 0 // Track failed items across pages
+            
+            let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
+            
+            // Fetch albums in a paginated manner
+            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
+                albums: selectedAlbumsWithAssets,
+                pageCompletion: { [weak self] mediaItems, isLastPage in
+                    guard let self = self else { return }
+                    
+                    totalItems += mediaItems.count // Accumulate total items as pages are processed
+                    progressManager.totalAssets = totalItems // Update total assets in progress manager
+                    
+                    print(message: "[Backup-----Test]--[fetchAlbumsWithSelectedAlbums_V2]--分页：totalItems:\(totalItems)")
+                    
+                    dispatchGroup.enter() // Enter dispatch group for the current page
+                    self.backupPhotosToSSD_V3(
+                        mediaItems,
+                        diskPath: backupFolderURL,
+                        progressHandler: { identifier, itemProgress, completedInPage, remainingInPage, realTimeSpeed, averageSpeed in
+                            // Calculate cumulative progress across all pages
+                            print(message: "[Backup-----Test]--[fetchAlbumsWithSelectedAlbums_V2-progressHandler]--分页：totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+                            
+                            // Call the main progressHandler with cumulative stats
+                            progressHandler(
+                                identifier,
+                                overallProgress,
+                                overallCompletedItems,
+                                totalItems - overallCompletedItems,
+                                realTimeSpeed,
+                                averageSpeed
+                            )
+                            
+                            
+                        },
+                        preBackupCompletion: preBackupCompletion,
+                        singleItemCompleteHandler: { identifier, completedInBatch, remainingInBatch, realTimeSpeed, averageSpeed in
+                            // Update the global overallCompletedItems
+                            overallCompletedItems += 1
+                            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+                            
+                            print(message: "[Backup-----Test]--[fetchAlbumsWithSelectedAlbums_V2-singleItemCompleteHandler]--分页：totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                            
+                            NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
+                                "overallProgress": overallProgress,
+                                "backedUp": overallCompletedItems,
+                                "remaining": totalItems - overallCompletedItems,
+                                "realTimeSpeed": realTimeSpeed,
+                                "averageSpeed": averageSpeed,
+                                "identifier": identifier
+                            ])
+
+                            // Update the main progressHandler for overall progress
+                            progressHandler(
+                                identifier,
+                                overallProgress,
+                                overallCompletedItems,
+                                totalItems - overallCompletedItems,
+                                realTimeSpeed,
+                                averageSpeed
+                            )
+                        },
+                        completion: { success, error in
+                        if !success {
+                            print("Page backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                            failedItems += 1 // Track the failure
+                        }
+                        dispatchGroup.leave() // Leave the dispatch group for this page
+                    }
+                        )
+                },
+                completion: { _ in
+                    // Notify only after all pages and backups are completed
+                    dispatchGroup.notify(queue: .main) {
+                        self.currentBackupStatus = .backupDone
+                        print("[Backup-----Test]--[backupAlbumsToSSD_V3] -- totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                        
+                        // Determine the final result based on the overall backup status
+                        if overallCompletedItems == totalItems {
+                            // All items were successfully backed up
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
+                            completion(true, nil)
+                        } else if overallCompletedItems == 0 {
+                            // No items were backed up
+                            let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "No items were backed up."])
+                            NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
+                            completion(false, error)
+                        } else {
+                            // Some items were backed up, but some failed
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedItems, "total": totalItems])
+                            completion(true, nil)
+                        }
+                    }
+                }
+            )
+        }
+    }
+    
+    
+    func backupPhotosToSSD_V3(
+        _ mediaItems: [MediaItem],
+        diskPath: URL,
+        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+        preBackupCompletion: @escaping ([MediaItem]) -> Void,
+        singleItemCompleteHandler: @escaping (String, Int, Int, Double, Double) -> Void,
+        completion: @escaping (Bool, Error?) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+//            guard self.currentBackupStatus != .checking,
+//                  self.currentBackupStatus != .scanning,
+//                  self.currentBackupStatus != .backuping else {
+//                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+//                return
+//            }
+            
+            self.currentBackupStatus = .backuping
+            
+            let totalItems = mediaItems.count
+            var overallCompletedItems = 0
+            var failedItems = 0
+            var batchBackupItems: [MediaItem] = [] // Track backed-up items for batch processing
+            var backedUpIdentifiers = Set<String>()
+            var preBackupCompletionCalled = false // New flag to ensure callback is called once
+            
+            let progressManager = BackupProgressManager(totalAssets: totalItems)
+            
+            // Iterate over each media item for backup
+            for mediaItem in mediaItems {
+                let identifier = mediaItem.asset?.localIdentifier ?? ""
+                
+                if backedUpIdentifiers.contains(identifier) {
+                    continue // Skip already backed up items
+                }
+                
+                // Backup each item (no dispatch group here)
+                let startTime = Date()
+                var fileSize: Int64 = 0
+                
+                // Handle different media types
+                switch mediaItem.mediaItemType {
+                case .MediaItem_image:
+                    fileSize = self.estimateImageSize(mediaItem.asset!)
+                    self.backupImage_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getAverageCopySpeed()
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion_V3(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            totalItems: totalItems,
+                            progressManager: progressManager,
+                            startTime: startTime,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            batchBackupItems: &batchBackupItems,
+                            preBackupCompletionCalled: &preBackupCompletionCalled,
+                            preBackupCompletion: preBackupCompletion,
+                            progressHandler: progressHandler,
+                            singleItemCompleteHandler: singleItemCompleteHandler,
+                            completion: completion // Complete once all items in this page are processed
+                        )
+                    }
+                    
+                case .MediaItem_livephoto:
+                    fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
+                    self.backupLivePhoto_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getAverageCopySpeed()
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion_V3(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            totalItems: totalItems,
+                            progressManager: progressManager,
+                            startTime: startTime,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            batchBackupItems: &batchBackupItems,
+                            preBackupCompletionCalled: &preBackupCompletionCalled,
+                            preBackupCompletion: preBackupCompletion,
+                            progressHandler: progressHandler,
+                            singleItemCompleteHandler: singleItemCompleteHandler,
+                            completion: completion
+                        )
+                    }
+                    
+                case .MediaItem_video:
+                    fileSize = self.estimateVideoSize(mediaItem.asset!)
+                    self.backupVideo_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getAverageCopySpeed()
+                        progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion_V3(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            totalItems: totalItems,
+                            progressManager: progressManager,
+                            startTime: startTime,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            batchBackupItems: &batchBackupItems,
+                            preBackupCompletionCalled: &preBackupCompletionCalled,
+                            preBackupCompletion: preBackupCompletion,
+                            progressHandler: progressHandler,
+                            singleItemCompleteHandler: singleItemCompleteHandler,
+                            completion: completion
+                        )
+                    }
+                    
+                default:
+                    // Skip unknown media item type
+                    continue
+                }
+            }
+        }
+    }
+    
+    
+    
+    private func handleBackupCompletion_V3(
+        success: Bool,
+        identifier: String,
+        mediaItem: MediaItem,
+        totalItems: Int,
+        progressManager: BackupProgressManager,
+        startTime: Date,
+        overallCompletedItems: inout Int,
+        failedItems: inout Int,
+        batchBackupItems: inout [MediaItem],
+        preBackupCompletionCalled: inout Bool,
+        preBackupCompletion: @escaping ([MediaItem]) -> Void,
+        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+        singleItemCompleteHandler: @escaping (String, Int, Int, Double, Double) -> Void,
+        completion: @escaping (Bool, Error?) -> Void
+    ) {
+        if success {
+            overallCompletedItems += 1
+            batchBackupItems.append(mediaItem)
+            
+            // Check if preBackupCompletion should be called after 50 items
+            if !preBackupCompletionCalled && overallCompletedItems >= 50 {
+                preBackupCompletionCalled = true
+                preBackupCompletion(batchBackupItems) // Trigger the callback
+                
+                print(message: "[handleBackupCompletion_V3]--preBackupCompletion")
+                
+                // Post notification to update SSD list when preBackupCompletion is called
+                NotificationCenter.default.post(name: .preBackupCompletionUpdated, object: nil, userInfo: ["batchBackupItems": batchBackupItems])
+                
+                // Clear batch after sending to prevent duplicate items in future calls
+                batchBackupItems.removeAll()
+            }
+            
+            // Calculate speeds for this item
+            let endTime = Date()
+            let copyTime = endTime.timeIntervalSince(startTime)
+            let fileSize: Int64
+            
+            switch mediaItem.mediaItemType {
+            case .MediaItem_image:
+                fileSize = self.estimateImageSize(mediaItem.asset!)
+            case .MediaItem_video:
+                fileSize = self.estimateVideoSize(mediaItem.asset!)
+            case .MediaItem_livephoto:
+                fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
+            default:
+                fileSize = 0
+            }
+            
+            progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
+
+            
+            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime)
+            let averageSpeed = progressManager.getAverageCopySpeed()
+            
+            
+            // Invoke single item completion handler to pass these metrics up the chain
+            singleItemCompleteHandler(identifier, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
+            
+        } else {
+            // Track failed items
+            failedItems += 1
+        }
+        
+        if overallCompletedItems + failedItems == totalItems {
+            // Call the completion handler once all items are processed
+            if failedItems == 0 {
+                completion(true, nil)
+            } else {
+                let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+                completion(false, error)
+            }
+        }
+    }
+    
+    
+    //MARK:-- checkAndScanForUnbackedAssets_V2
+//    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
+//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            // Ensure we are not already in the middle of a backup or checking operation
+//            guard self.currentBackupStatus != .checking,
+//                  self.currentBackupStatus != .scanning,
+//                  self.currentBackupStatus != .backuping else {
+//                print("[checkAndScanForUnbackedAssets_V2] Backup operation is already in progress.")
+//                return
+//            }
+//            
+//            // Set status to 'checking'
+//            self.currentBackupStatus = .checking
+//            self.clearUnbackedAssets()
+//            
+//            // Log the start time
+//            let startTime = Date()
+//            print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件，媒体项目数量: \(self.unbackedAssets.count)")
+//            
+//            // Retrieve user-selected albums
+//            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
+//                print("[checkAndScanForUnbackedAssets_V2] No selected albums found.")
+//                completion([], 0, 0)
+//                return
+//            }
+//            
+//            var totalUnbackedSize: Int64 = 0
+//            var estimatedCopyTime: TimeInterval = 0
+//            var unbackedAssets: [MediaItem] = []
+//            
+//            // Fetch albums with selected assets in a paginated manner
+//            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets, pageCompletion: { [weak self] mediaItems, isLastPage in
+//                guard let self = self else { return }
+//                
+//                for mediaItem in mediaItems {
+//                    guard let asset = mediaItem.asset else { continue }
+//                    
+//                    // Construct the expected file path on the SSD for each media item
+//                    if let fileURL = constructSSDPathForAsset(asset: mediaItem.asset!, in: ssdURL) {
+//                        print(message: "[checkAndScanForUnbackedAssets_V2] -- fileURL:\(fileURL)")
+//                        if !FileManager.default.fileExists(atPath: fileURL.path) {
+//                            unbackedAssets.append(mediaItem)
+//                            mediaItem.updateBackupStatus(.unknown)
+//                        } else {
+//                            mediaItem.updateBackupStatus(.backupCompleted)
+//                        }
+//                    }
+//                }
+//                
+//                // If it's the last page, finalize and return the data
+//                if isLastPage {
+//                    self.currentBackupStatus = .checkDone
+//                    
+//                    // Calculate the elapsed time and log it
+//                    let endTime = Date()
+//                    let elapsedTime = endTime.timeIntervalSince(startTime)
+//                    print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(unbackedAssets.count)")
+//                    
+//                    // If auto-backup is enabled, proceed to scanning phase
+//                    if self.isSupportAutoBackup() {
+//                        self.currentBackupStatus = .scanning
+//                        self.scanAssetsForSizeAndTime(self.unbackedAssets, completion: completion)
+//                    } else {
+//                        // Set status to pending if auto-backup is not enabled
+//                        self.currentBackupStatus = .pending
+//                        DispatchQueue.main.async {
+//                            completion([], 0, 0)
+//                        }
+//                    }
+//                }
+//            }, completion: { _ in
+//                // Final completion block for when all batches have been processed
+//                print("[checkAndScanForUnbackedAssets_V2] Completed checking. Unbacked assets count: \(unbackedAssets.count)")
+//            })
+//        }
+//    }
+    
+    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            // Ensure we are not already in the middle of a backup or checking operation
+            guard self.currentBackupStatus != .checking,
+                  self.currentBackupStatus != .scanning,
+                  self.currentBackupStatus != .backuping else {
+                print("[checkAndScanForUnbackedAssets_V2] Backup operation is already in progress.")
+                return
+            }
+            
+            // Set status to 'checking'
+            self.currentBackupStatus = .checking
+            self.clearUnbackedAssets()
+            
+            // Log the start time
+            let startTime = Date()
+            print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件")
+            
+            // Retrieve user-selected albums
+            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
+                print("[checkAndScanForUnbackedAssets_V2] No selected albums found.")
+                completion([], 0, 0)
+                return
+            }
+            
+            var totalUnbackedSize: Int64 = 0
+            var estimatedCopyTime: TimeInterval = 0
+            var unbackedAssets: [MediaItem] = []
+            
+            // Fetch albums with selected assets in a paginated manner
+            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets, pageCompletion: { [weak self] mediaItems, isLastPage in
+                guard let self = self else { return }
+                
+                for mediaItem in mediaItems {
+                    guard let asset = mediaItem.asset else { continue }
+                    
+                    // Construct the expected file path on the SSD for each media item
+                    if let fileURL = self.constructSSDPathForAsset(asset: mediaItem.asset!, in: ssdURL) {
+                        print(message: "[checkAndScanForUnbackedAssets_V2] -- fileURL:\(fileURL)")
+                        
+                        if !FileManager.default.fileExists(atPath: fileURL.path) {
+                            unbackedAssets.append(mediaItem)
+                            mediaItem.updateBackupStatus(.unknown)
+                            
+                            // Calculate the size and estimated time directly
+                            let fileSize = (asset.mediaType == .image) ? self.estimateImageSize(asset) : self.estimateVideoSize(asset)
+                            totalUnbackedSize += fileSize
+                            estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
+                        } else {
+                            mediaItem.updateBackupStatus(.backupCompleted)
+                        }
+                    }
+                }
+                
+                // If it's the last page, finalize and return the data
+                if isLastPage {
+                    self.currentBackupStatus = .checkDone
+                    
+                    // Calculate the elapsed time and log it
+                    let endTime = Date()
+                    let elapsedTime = endTime.timeIntervalSince(startTime)
+                    print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(unbackedAssets.count) totalUnbackedSize:\(totalUnbackedSize)")
+                    
+                    // If auto-backup is enabled, proceed directly with the calculated size and time
+                    if self.isSupportAutoBackup() {
+//                        self.currentBackupStatus = .scanning
+                        self.currentBackupStatus = .idle
+                        DispatchQueue.main.async {
+                            completion(unbackedAssets, totalUnbackedSize, estimatedCopyTime)
+                        }
+                        
+                        self.calculateSizeAndTimeForUnbackedAssets(unbackedAssets, sizeCompletion: sizeCompletion)
+                    } else {
+                        // Set status to pending if auto-backup is not enabled
+                        self.currentBackupStatus = .pending
+                        DispatchQueue.main.async {
+                            completion([], 0, 0)
+                        }
+                    }
+                }
+            }, completion: { _ in
+                // Final completion block for when all batches have been processed
+                print("[checkAndScanForUnbackedAssets_V2] Completed checking. Unbacked assets count: \(unbackedAssets.count)")
+            })
+        }
+    }
+    
+    
+    // New asynchronous method to calculate total size and estimated copy time
+    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+        DispatchQueue.global(qos: .background).async { [weak self] in
+            guard let self = self else { return }
+            
+            var totalSize: Int64 = 0
+            var estimatedCopyTime: TimeInterval = 0
+            
+            for mediaItem in mediaItems {
+                guard let asset = mediaItem.asset else { continue }
+                
+                // Calculate size and time based on media type
+                let fileSize = (asset.mediaType == .image) ? self.estimateImageSize(asset) : self.estimateVideoSize(asset)
+                totalSize += fileSize
+                estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
+            }
+            
+            // Update size and time asynchronously
+            DispatchQueue.main.async {
+                sizeCompletion(totalSize, estimatedCopyTime)
+            }
+        }
+    }
+    
+    
+    
+    // Helper function to construct the expected file path in SSD based on asset's creation date
+    private func constructSSDPathForAsset(asset: PHAsset, in backupFolderURL: URL) -> URL? {
+        let subFolderURL = self.generateSubFolderURL(asset, backupFolderURL)
+        let safeFileName = self.safeFileName(asset: asset)
+
+        if asset.mediaType == .image {
+            if asset.mediaSubtypes.contains(.photoLive) {
+                // For live photos, return only the image component path with "jpeg" extension
+                return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpeg")
+            } else {
+                // For regular images, construct the path with the image extension
+                let fileExtension = self.getImageExtension(asset: asset) // Assuming this returns "jpeg" or appropriate format
+                return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(fileExtension)
+            }
+        } else if asset.mediaType == .video {
+            // For videos, construct the path with a "mov" extension
+            return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("mov")
+        } else {
+            // Unsupported media type
+            return nil
+        }
+    }
+
+    // Helper function to estimate copy time based on file size
+    private func estimateCopyTime(fileSize: Int64) -> TimeInterval {
+        let copySpeedInBytesPerSecond: Double = 20_000_000 // Assume an average copying speed (e.g., 20 MB/s)
+        return Double(fileSize) / copySpeedInBytesPerSecond
+    }
     
 }
 
 
 class BackupProgressManager {
-    private var totalAssets: Int
+    var totalAssets: Int
     private var completedAssets: Int = 0
     private var currentAssetProgress: Double = 0.0
     private var totalCopyTime: TimeInterval = 0.0 // Track total copy time

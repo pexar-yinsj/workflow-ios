@@ -1,17 +1,16 @@
 {
   "images" : [
     {
-      "filename" : "backup_rules_select.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "backup_rules_select@2x.png",
+      "filename" : "filter_close_btn@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "backup_rules_select@3x.png",
+      "filename" : "filter_close_btn@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

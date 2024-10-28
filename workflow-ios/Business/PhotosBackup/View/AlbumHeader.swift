@@ -15,7 +15,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.textColor = .black
-        label.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        label.font = UIFont.systemFont(ofSize: 17, weight: .bold)
         label.textAlignment = .left
         return label
     }()
@@ -24,7 +24,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     private lazy var descriptionLabel: UILabel = {
         let label = UILabel()
         label.textColor = .gray
-        label.font = UIFont.systemFont(ofSize: 12)
+        label.font = UIFont.systemFont(ofSize: 15)
         label.textAlignment = .left
         return label
     }()
@@ -93,18 +93,20 @@ class LXSelectAlbumHeader: UICollectionReusableView {
             make.left.equalToSuperview().offset(0)
             make.top.equalToSuperview().offset(0)
             make.right.equalTo(selectButton.snp.left).offset(-8)
+            make.height.equalTo(22)
         }
         
         descriptionLabel.snp.makeConstraints { make in
             make.left.equalToSuperview().offset(0)
             make.top.equalTo(titleLabel.snp.bottom).offset(8)
             make.right.equalTo(selectButton.snp.left).offset(-8)
+            make.height.equalTo(20)
         }
         
         selectButton.snp.makeConstraints { make in
             make.right.equalToSuperview().offset(0)
             make.top.equalTo(titleLabel.snp.top) // Align with the titleLabel's top
-            make.height.equalTo(34)
+            make.height.equalTo(22)
             make.width.equalTo(150) // Limit button width to 100 points
         }
     }

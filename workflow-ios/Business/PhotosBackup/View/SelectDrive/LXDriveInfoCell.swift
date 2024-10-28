@@ -26,27 +26,6 @@ class LXDriveInfoCell: UITableViewCell {
         driveInfoView.backgroundColor = getLexarColor(type: .color_card0)
     }
     
-    // 启动loading动画
-//    public func startLoadingAnimation() {
-//        driveInfoView.isHidden = true
-//        if let _ = loadImgView {
-//            print("[loading动画] startLoadingAnimation --已经执行动画")
-//        } else {
-//            var images = [UIImage]()
-//            for i in 1...30 {
-//                let imageName = "animation_loading_\(i)"
-//                if let img = UIImage(named: imageName) {
-//                    images.append(img)
-//                }
-//            }
-//            loadImgView = UIImageView(frame: CGRect(x: (containView.width - 48) / 2, y: (containView.height - 48) / 2, width: 48, height: 48))
-//            containView.addSubview(loadImgView!)
-//            loadImgView?.animationImages = images
-//            loadImgView?.animationDuration = 0.3
-//            loadImgView?.animationRepeatCount = 0
-//            loadImgView?.startAnimating()
-//        }
-//    }
     public func startLoadingAnimation() {
         driveInfoView.isHidden = true
         if let _ = loadImgView {
@@ -134,6 +113,10 @@ class LXDriveInfoCell: UITableViewCell {
         super.layoutSubviews()
         containView.layoutIfNeeded()
         driveInfoView.layoutIfNeeded()
+        
+        contentView.layer.cornerRadius = 6
+        contentView.layer.masksToBounds = true
+        
         self.contentView.frame.size.height = 90 // 强制设置单元格高度为 90
     }
 }

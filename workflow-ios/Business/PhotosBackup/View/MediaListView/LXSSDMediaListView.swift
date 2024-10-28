@@ -33,7 +33,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("Data source already has items, canceling the current refresh.")
             return // Cancel the current refresh if mediaItems already has data
         }
-        
+        // TODO:Comic 现在做了分页，可能会出现多次刷新，看看怎么优化
         // Set the external media items to the class's mediaItems property
         self.mediaItems = externalMediaItems
         
@@ -86,16 +86,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 guard let self = self else { return }
                 // Handle preloaded items (e.g., first 50 items)
                 self.mediaItems = preloadedMediaItems
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(preloadedMediaItems, viewType: self.currentFilterType)
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
                 
                 // Update the collection view with preloaded data on the main thread
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
-                    // TODO:Comic 关闭loading动画
-                    if !self.mediaItems.isEmpty {
-                        self.stopLoading()
-                    }
                 }
             },
             completion: { [weak self] loadedMediaItems in
@@ -108,8 +104,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
                     self.updateCollectionView(animated: false)
-                    // TODO:Comic 关闭loading动画
-                    self.stopLoading() 
                 }
             }
         )

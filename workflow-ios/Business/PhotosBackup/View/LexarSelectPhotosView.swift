@@ -43,7 +43,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.dataSource = self
         collectionView.delegate = self
+        collectionView.backgroundColor = getLexarColor(type: .color_background0)
 
+        collectionView.showsVerticalScrollIndicator = false
         // Register AlbumItem cells
         collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
 
@@ -135,7 +137,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func createSubViews() {
         addSubview(albumHeader)
         addSubview(collection)
-        self.backgroundColor = .white
+        self.backgroundColor = getLexarColor(type: .color_background0)
         
         // Setup header constraints (fixed at top)
         albumHeader.snp.makeConstraints { make in
@@ -144,10 +146,16 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             make.height.equalTo(50) // Adjust header height as needed
         }
         
+        // Calculate the required height for two rows
+        let itemHeight = itemSize + 54
+        let numberOfRows: CGFloat = 2
+        let totalHeight = (numberOfRows * itemHeight) + ((numberOfRows - 1) * 2) // Add
+        
         // Setup collection view constraints (starts below the header)
         collection.snp.makeConstraints { make in
             make.top.equalTo(albumHeader.snp.bottom).offset(8)
             make.left.right.bottom.equalToSuperview().inset(0)
+            make.height.equalTo(totalHeight) // Set height for two rows
         }
     }
     

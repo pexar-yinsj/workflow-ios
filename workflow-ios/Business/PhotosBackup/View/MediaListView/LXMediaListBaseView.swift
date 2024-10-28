@@ -203,6 +203,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Show/hide loading view based on the `isLoading` property
     func startLoading() {
+        print(message: "[LXMediaListBaseView]--[Loading]--startLoading")
         if loadingView == nil {
             // 创建并添加 loadingView
             loadingView = LXLoadingView(frame: self.bounds)
@@ -212,6 +213,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     }
 
     func stopLoading() {
+        print(message: "[LXMediaListBaseView]--[Loading]--stopLoading")
         // 移除 loadingView 并停止加载动画
         loadingView?.stopLoading()
         loadingView?.removeFromSuperview()
@@ -221,6 +223,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Update the collection view based on whether animation is enabled
     func updateCollectionView(animated: Bool = false) {
         DispatchQueue.main.async {
+            self.stopLoading()
             self.configureLayout(for: self.currentViewType)
             self.collectionView.reloadData()
         }

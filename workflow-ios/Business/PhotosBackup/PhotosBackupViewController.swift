@@ -240,7 +240,54 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             return
         }
         
-        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
+//        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
+//            if unbackedAssets.isEmpty {
+//                print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
+//                self.statusView.configure(with: .pending(remainBackup: 0))
+//                return
+//            }
+//            
+//            print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
+//            print("[checkAndScanForUnbackedAssets]-- Total size of unbacked assets: \(totalSize) bytes.")
+//            print("[checkAndScanForUnbackedAssets]-- Estimated time to backup: \(estimatedTime) seconds.")
+//            
+//            if self.isSupportAutoBackup() {
+//                print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
+//                
+//                // TODO:Comic 初始化
+//                self.statusView.configure(with: .backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
+//                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
+//                
+//                // Start backup
+//                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+//                    unbackedAssets,
+//                    diskPath: self.desUrl,
+//                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+//                        let totalItems = completedPhotos + remainingAssets
+//                        print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
+//                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
+//                    },
+//                    preBackupCompletion: { backedUpPhotos in
+//                        print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
+//                    },
+//                    completion: { success, error in
+//                        if success {
+//                            print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
+//                        } else {
+//                            print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+//                        }
+//                    }
+//                )
+//                
+//            } else {
+//                print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
+//                self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
+//                self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count)) // Update backListVC's statusView
+//            }
+//        }
+        
+        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime) in
+            // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
                 self.statusView.configure(with: .pending(remainBackup: 0))
@@ -248,15 +295,14 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             }
             
             print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
-            print("[checkAndScanForUnbackedAssets]-- Total size of unbacked assets: \(totalSize) bytes.")
-            print("[checkAndScanForUnbackedAssets]-- Estimated time to backup: \(estimatedTime) seconds.")
+            print("[checkAndScanForUnbackedAssets]-- Starting backup with preliminary size: \(initialTotalSize) bytes, estimated time: \(initialEstimatedTime) seconds.")
             
             if self.isSupportAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                 
-                // TODO:Comic 初始化
+                // Configure status view initially
                 self.statusView.configure(with: .backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
-                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
+                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
                 
                 // Start backup
                 LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
@@ -266,6 +312,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                         let totalItems = completedPhotos + remainingAssets
                         print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
                         print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
+                        
+                        // Optionally, update the UI with real-time progress data
+                        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))
+                        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))
                     },
                     preBackupCompletion: { backedUpPhotos in
                         print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
@@ -273,8 +323,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     completion: { success, error in
                         if success {
                             print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
+                            self.statusView.configure(with: .completed)
                         } else {
                             print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+//                            self.statusView.configure(with: .failed)
                         }
                     }
                 )
@@ -282,9 +334,16 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             } else {
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
                 self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
-                self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count)) // Update backListVC's statusView
+                self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
             }
-        }
+        }, sizeCompletion: { totalSize, estimatedTime in
+            // This will be called asynchronously once the actual size and estimated time are calculated
+            print("[checkAndScanForUnbackedAssets]-- Asynchronously calculated total size: \(totalSize) bytes.")
+            print("[checkAndScanForUnbackedAssets]-- Asynchronously estimated time to backup: \(estimatedTime) seconds.")
+            
+            // Update UI or other components with the accurate size and time information
+//            self.statusView.updateTotalSizeAndTime(totalSize: totalSize, estimatedTime: estimatedTime)
+        })
     }
     
     private func isSupportAutoBackup() -> Bool {
