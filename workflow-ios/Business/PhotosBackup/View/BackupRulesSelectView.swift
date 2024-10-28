@@ -74,8 +74,7 @@ class BackupRulesSelectView: UIView {
     
 //    public let optionsTitles = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
     private var selectedIndexPath: [Int] = []
-    
-    
+
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.backgroundColor = getLexarColor(type: .color_background0)
@@ -86,6 +85,11 @@ class BackupRulesSelectView: UIView {
         tableView.separatorInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
         tableView.separatorStyle = .singleLine
         tableView.separatorColor = getLexarColor(type: .color_divider0)
+        
+        // Disable automatic dimension
+        tableView.rowHeight = 36
+        tableView.sectionFooterHeight = 8
+        tableView.estimatedRowHeight = 36
         return tableView
     }()
     
@@ -152,7 +156,7 @@ class BackupRulesSelectView: UIView {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
         let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules,defaultValue: FilterRuleType.rule_photo_video.rawValue)
         let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.rule_photo_video.rawValue)
+        let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.filter_type_all.rawValue)
         
         selectedIndexPath = []
         if acType == .backupRules {
@@ -166,7 +170,7 @@ class BackupRulesSelectView: UIView {
         }
         
         tableView.snp.updateConstraints { make in
-            make.height.equalTo(items.count == 1 ? 160 : items.count * 180)
+            make.height.equalTo(items.count == 1 ? 160 : items.count * 160)
         }
         tableView.reloadData()
     }
@@ -198,8 +202,10 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "BackupOptionCell", for: indexPath) as! BackupOptionCell
         let item = dataSource[indexPath.section]
-        let index = selectedIndexPath[indexPath.section]
-        let isSelected = index == item.itemTypes[indexPath.row].rawValue
+        
+        // Retrieve the selected index for this section from selectedIndexPath dictionary
+        let selectedRawValue = selectedIndexPath[indexPath.section]
+        let isSelected = selectedRawValue == item.itemTypes[indexPath.row].rawValue
         
         cell.configure(with: item.itemTitles[indexPath.row], isSelected: isSelected)
         return cell
@@ -213,7 +219,7 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         }
         tableView.reloadData()
     }
-    
+
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let header = UIView()
         let titleLabel = UILabel()
@@ -231,14 +237,17 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         if dataSource[section].sectionTitle.count <= 0 {
-            return CGFLOAT_MIN
+            return 0
         }
         return 36
     }
     
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
-        return CGFLOAT_MIN
+        return 0
     }
     
-    
+    func tableView(_ tableView: UITableView, heightForRowAtIndexPath section: Int) -> CGFloat {
+        return 36
+    }
+
 }

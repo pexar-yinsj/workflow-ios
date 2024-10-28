@@ -64,23 +64,6 @@ class LexarUserCenterViewController: LexarViewController {
         tableView.reloadData()
     }
     
-//    func createUI() {
-//        tableView = UITableView(frame: CGRectZero)
-//        tableView.register(LexarTableCell.self, forCellReuseIdentifier: Misc.cellIdentifier)
-//        tableView.backgroundColor = getLexarColor(type: .color_background0)
-//        tableView.delegate = self
-//        tableView.dataSource = self
-//        tableView.isScrollEnabled = false
-//        tableView.rowHeight = 60
-//        tableView.separatorInset = .zero
-//        tableView.separatorStyle = .none
-//        view.addSubview(tableView)
-//        tableView.snp.makeConstraints { make in
-//            make.left.right.bottom.equalTo(0)
-//            make.top.equalTo(kUINavigationBarHeight + 24)
-//        }
-//    }
-    
     func createUI() {
         self.view.backgroundColor = getLexarColor(type: .color_background0)
         
