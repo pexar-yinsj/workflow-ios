@@ -33,20 +33,25 @@ class LXBackupTabBar: UIView {
         super.init(coder: coder)
         setupTabBar()
     }
-    
+
     private func setupTabBar() {
         // Configure the backup drive button
         backupDriveButton.setTitle("Backup Drive", for: .normal)
+        backupDriveButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
         backupDriveButton.setTitleColor(.black, for: .normal)
         backupDriveButton.addTarget(self, action: #selector(selectBackupDrive), for: .touchUpInside)
         
         // Configure the phone button
         phoneButton.setTitle("Phone", for: .normal)
-        phoneButton.setTitleColor(.gray, for: .normal)
+        phoneButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
+        phoneButton.setTitleColor(getLexarColor(type: .color_text3), for: .normal)
         phoneButton.addTarget(self, action: #selector(selectPhone), for: .touchUpInside)
         
         // Configure the underline view
         underlineView.backgroundColor = .red
+        underlineView.layer.cornerRadius = 1  // Make the underline rounded
+        underlineView.clipsToBounds = true    // Ensure it clips to its bounds
+              
         
         // Add the subviews
         addSubview(backupDriveButton)
@@ -57,6 +62,7 @@ class LXBackupTabBar: UIView {
         backupDriveButton.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.centerY.equalToSuperview()
+
         }
         
         phoneButton.snp.makeConstraints { make in
@@ -94,22 +100,22 @@ class LXBackupTabBar: UIView {
             if self.isBackupDriveSelected {
                 // Set Backup Drive button as selected with bold font
                 self.backupDriveButton.setTitleColor(.black, for: .normal)
-                self.backupDriveButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+                self.backupDriveButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
                 
                 // Set Phone button as unselected with regular font
-                self.phoneButton.setTitleColor(.gray, for: .normal)
-                self.phoneButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+                self.phoneButton.setTitleColor(getLexarColor(type: .color_text3), for: .normal)
+                self.phoneButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
                 
                 // Update underline to BackupDrive button
                 self.updateUnderlinePosition(for: self.backupDriveButton)
             } else {
                 // Set Phone button as selected with bold font
-                self.backupDriveButton.setTitleColor(.gray, for: .normal)
-                self.backupDriveButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+                self.backupDriveButton.setTitleColor(getLexarColor(type: .color_text3), for: .normal)
+                self.backupDriveButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
                 
                 // Set Phone button as selected with bold font
                 self.phoneButton.setTitleColor(.black, for: .normal)
-                self.phoneButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+                self.phoneButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
                 
                 // Update underline to Phone button
                 self.updateUnderlinePosition(for: self.phoneButton)
@@ -126,5 +132,13 @@ class LXBackupTabBar: UIView {
             make.height.equalTo(2)
         }
         self.layoutIfNeeded() // Ensure layout updates smoothly
+    }
+    
+    // Programmatically switch tab based on the parameter
+    func selectTab(isBackupDriveSelected: Bool) {
+        if self.isBackupDriveSelected != isBackupDriveSelected {
+            self.isBackupDriveSelected = isBackupDriveSelected
+            onTabSelected?(isBackupDriveSelected) // Notify the parent view about the tab switch
+        }
     }
 }

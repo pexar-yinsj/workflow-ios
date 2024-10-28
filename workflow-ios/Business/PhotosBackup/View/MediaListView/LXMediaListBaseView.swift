@@ -302,6 +302,23 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             } else {
                 removeBottomBar()  // Remove bottom bar if no items are selected
             }
+            
+            // Disable saveButton or backupButton if selected count > 1
+            if selectedCount > 1 {
+                // Disable save or backup based on media source type
+                if listType == .drive {
+                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                } else if listType == .phone {
+                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                }
+            } else {
+                // Re-enable save or backup when selected count is 1 or less
+                if listType == .drive {
+                    bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
+                } else if listType == .phone {
+                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                }
+            }
         }
     }
 
@@ -361,8 +378,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         // Initialize the bottom bar with the current listType
         bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
-        bottomBar?.layer.cornerRadius = 8
-        bottomBar?.layer.masksToBounds = true
         bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
         // Assign the action handlers to the buttons
         bottomBar?.saveAction = { [weak self] in
@@ -386,10 +401,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            bottomBar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
-            bottomBar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
-            bottomBar.heightAnchor.constraint(equalToConstant: 98),
-            bottomBar.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -34)
+            bottomBar.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            bottomBar.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            bottomBar.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+            bottomBar.heightAnchor.constraint(equalToConstant: 98)
         ])
     }
     

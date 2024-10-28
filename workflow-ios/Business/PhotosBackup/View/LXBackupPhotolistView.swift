@@ -56,6 +56,7 @@ class LXBackupPhotolistView: UIView {
         setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
+        setupGestureRecognizers()
         switchToBackupDrive() // Default to Backup Drive
     }
     
@@ -65,11 +66,25 @@ class LXBackupPhotolistView: UIView {
         setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
+        setupGestureRecognizers()
         switchToBackupDrive()
     }
     
     deinit{
         unregisterForMediaUpdates()
+    }
+    
+    
+    private func setupGestureRecognizers() {
+        // Left swipe gesture for switching to Phone view
+        let swipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeGesture(_:)))
+        swipeLeft.direction = .left
+        addGestureRecognizer(swipeLeft)
+        
+        // Right swipe gesture for switching to Backup Drive view
+        let swipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeGesture(_:)))
+        swipeRight.direction = .right
+        addGestureRecognizer(swipeRight)
     }
     
     private func setupTabBar() {
@@ -89,7 +104,7 @@ class LXBackupPhotolistView: UIView {
         
         customTabBar.snp.makeConstraints { make in
             make.top.left.right.equalToSuperview()
-            make.height.equalTo(40)
+            make.height.equalTo(34)
         }
     }
     
@@ -99,7 +114,7 @@ class LXBackupPhotolistView: UIView {
         if let ssdMediaListView = ssdMediaListView {
             addSubview(ssdMediaListView)
             ssdMediaListView.snp.makeConstraints { make in
-                make.top.equalTo(customTabBar.snp.bottom).offset(8)
+                make.top.equalTo(customTabBar.snp.bottom).offset(12)
                 make.left.right.bottom.equalToSuperview()
             }
         }
@@ -109,25 +124,69 @@ class LXBackupPhotolistView: UIView {
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.snp.makeConstraints { make in
-                make.top.equalTo(customTabBar.snp.bottom).offset(8)
+                make.top.equalTo(customTabBar.snp.bottom).offset(12)
                 make.left.right.bottom.equalToSuperview()
             }
         }
     }
     
-    // Switch to Backup Drive
+//    // Switch to Backup Drive
+//    private func switchToBackupDrive() {
+//        mediaListView?.isHidden = true
+//        ssdMediaListView?.isHidden = false
+//        setupScrollViewAndMediaListView() // Setup the top view and list
+//        checkDriveConnectingStatus()
+//    }
+//    
+//    // Switch to Phone
+//    private func switchToPhone() {
+//        mediaListView?.isHidden = false
+//        ssdMediaListView?.isHidden = true
+//        setupScrollViewAndMediaListView() // Setup the top view and list
+//    }
+    
     private func switchToBackupDrive() {
-        mediaListView?.isHidden = true
-        ssdMediaListView?.isHidden = false
-        setupScrollViewAndMediaListView() // Setup the top view and list
-        checkDriveConnectingStatus()
+        guard let mediaListView = mediaListView, let ssdMediaListView = ssdMediaListView else { return }
+        
+        // Make sure ssdMediaListView starts off-screen to the left
+        ssdMediaListView.frame.origin.x = -self.bounds.width
+        ssdMediaListView.isHidden = false
+        mediaListView.isHidden = false // Ensure both views are visible during animation
+        
+        UIView.animate(withDuration: 0.3, animations: {
+            // Slide ssdMediaListView in from the left
+            ssdMediaListView.frame.origin.x = 0
+            // Slide mediaListView out to the right
+            mediaListView.frame.origin.x = self.bounds.width
+        }) { _ in
+            // After the animation completes, hide mediaListView and reset its position
+            mediaListView.isHidden = true
+            mediaListView.frame.origin.x = 0
+            self.isDriveSelected = true
+            self.setupScrollViewAndMediaListView()
+        }
     }
     
-    // Switch to Phone
     private func switchToPhone() {
-        mediaListView?.isHidden = false
-        ssdMediaListView?.isHidden = true
-        setupScrollViewAndMediaListView() // Setup the top view and list
+        guard let mediaListView = mediaListView, let ssdMediaListView = ssdMediaListView else { return }
+        
+        // Make sure mediaListView starts off-screen to the right
+        mediaListView.frame.origin.x = self.bounds.width
+        mediaListView.isHidden = false
+        ssdMediaListView.isHidden = false // Ensure both views are visible during animation
+        
+        UIView.animate(withDuration: 0.3, animations: {
+            // Slide mediaListView in from the right
+            mediaListView.frame.origin.x = 0
+            // Slide ssdMediaListView out to the left
+            ssdMediaListView.frame.origin.x = -self.bounds.width
+        }) { _ in
+            // After the animation completes, hide ssdMediaListView and reset its position
+            ssdMediaListView.isHidden = true
+            ssdMediaListView.frame.origin.x = 0
+            self.isDriveSelected = false
+            self.setupScrollViewAndMediaListView()
+        }
     }
     
     // This method sets up the views for filtering and lists based on whether Backup Drive or Phone is selected
@@ -293,10 +352,17 @@ class LXBackupPhotolistView: UIView {
     // TODO:Comic 刷新Disk文件
     func refreshDiskData() {
         ssdMediaListView?.loadMedia()
-        
         // TODO:Comic 如果拔除磁盘，也需要刷新清空页面
     }
     
+    
+    func forcerRefreshPhoneData() {
+        // 强制更新系统相册数据
+        LXPhotosAccess.shared.forceUpdateCache()
+        mediaListView?.loadMedia()
+    }
+    
+
     func updateSSDMediaListWithExternalPrebackupedMediaItems(_ externalMediaItems: [MediaItem])
     {
         ssdMediaListView?.updateWithExternalMediaItems(externalMediaItems)
@@ -362,4 +428,24 @@ class LXBackupPhotolistView: UIView {
     func checkDriveConnectingStatus() {
         ssdMediaListView?.checkExternalSSDDetectedStatus()
     }
+    
+    //MARK:-- Handle SwipeGesture 左滑右滑手势事件
+    @objc private func handleSwipeGesture(_ gesture: UISwipeGestureRecognizer) {
+        if gesture.direction == .left {
+            // Switch to Phone if not already selected
+            if isDriveSelected {
+                switchToPhone()
+                isDriveSelected = false
+                customTabBar.selectTab(isBackupDriveSelected: false)
+            }
+        } else if gesture.direction == .right {
+            // Switch to Backup Drive if not already selected
+            if !isDriveSelected {
+                switchToBackupDrive()
+                isDriveSelected = true
+                customTabBar.selectTab(isBackupDriveSelected: true)
+            }
+        }
+    }
+    
 }

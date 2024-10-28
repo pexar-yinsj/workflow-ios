@@ -173,7 +173,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
     func didRequestCleanupPhotosBackup() {
         if let photoBack = photoBack {
             photoBack.delegate = nil
-            photoBack.dismiss(animated: false, completion: {
+            photoBack.dismiss(animated: true, completion: {
                 print("[PhotosBackupViewController] --[didRequestCleanupPhotosBackup]")
                 self.photoBack = nil
             })

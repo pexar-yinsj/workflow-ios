@@ -24,12 +24,6 @@ class LXTabBarController: UITabBarController {
     private func setupCustomTabBar() {
         // Custom Tab Bar View with background and corner radius
         customTabBarView.backgroundColor = UIColor.white
-
-        // Adding a shadow to the background
-//        customTabBarView.layer.shadowColor = UIColor.black.cgColor
-//        customTabBarView.layer.shadowOpacity = 0.2
-//        customTabBarView.layer.shadowOffset = CGSize(width: 0, height: 3)
-//        customTabBarView.layer.shadowRadius = 10
         customTabBarView.layer.cornerRadius = 65 / 2  // Add rounded corners
 
         // Add the custom tab bar view to the main view
@@ -120,14 +114,20 @@ class LXTabBarController: UITabBarController {
     }
     
     @objc private func tabBarItemTapped(_ sender: UIButton) {
-        // 检查当前选中的 tab，防止重复处理点击
-        if self.selectedIndex == sender.tag {
-            return // 如果当前选中的按钮再次被点击，直接返回
+        // Prevent repeated selection of the currently selected tab
+        guard self.selectedIndex != sender.tag else { return }
+        
+        // Perform the cross-dissolve transition animation
+        guard let fromView = selectedViewController?.view, let toView = viewControllers?[sender.tag].view else {
+            return
         }
         
-        // 设置当前选中的标签
-        self.selectedIndex = sender.tag
-        updateSelectedTabAppearance(sender)
+        fromView.superview?.addSubview(toView)
+        UIView.transition(from: fromView, to: toView, duration: 0.3, options: [.transitionCrossDissolve, .showHideTransitionViews]) { _ in
+            // Update the selected index and appearance after the animation completes
+            self.selectedIndex = sender.tag
+            self.updateSelectedTabAppearance(sender)
+        }
     }
 
     private func updateSelectedTabAppearance(_ selectedButton: UIButton) {

@@ -142,7 +142,7 @@ class BackupRulesSelectView: UIView {
             make.left.right.equalToSuperview()
             make.top.equalTo(titleLabel.snp.bottom).offset(24)
             make.bottom.equalToSuperview().offset(-18)
-            make.height.equalTo(160)
+            make.height.equalTo(140)
         }
     }
     
@@ -170,7 +170,7 @@ class BackupRulesSelectView: UIView {
         }
         
         tableView.snp.updateConstraints { make in
-            make.height.equalTo(items.count == 1 ? 160 : items.count * 160)
+            make.height.equalTo(items.count == 1 ? 140 : items.count * 155)
         }
         tableView.reloadData()
     }

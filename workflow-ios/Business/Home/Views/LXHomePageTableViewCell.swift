@@ -43,7 +43,7 @@ class LXHomePageTableViewCell: UITableViewCell {
 
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
         descriptionLabel.textColor = .gray
-        descriptionLabel.numberOfLines = 2
+        descriptionLabel.numberOfLines = 0
         backgroundContainerView.addSubview(descriptionLabel)
     }
 
@@ -73,13 +73,12 @@ class LXHomePageTableViewCell: UITableViewCell {
             titleLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
             
             titleLabel.heightAnchor.constraint(equalToConstant: 25),
-
-
+            
             // Description label constraints
-            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4), // 4 points below titleLabel
             descriptionLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             descriptionLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
-            descriptionLabel.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -15),
+            descriptionLabel.bottomAnchor.constraint(lessThanOrEqualTo: backgroundContainerView.bottomAnchor, constant: -15)
         ])
     }
 

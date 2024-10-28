@@ -50,6 +50,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        cancelEdge = true
+        
         // Check if initial setup is done
         checkInitialSetup()
         
@@ -631,11 +633,15 @@ extension PhotosBackupViewController{
         print("[handleEnterForegroundNotification] -- ReChecking.")
         checkExternalDriveDetectionStatus()
         scanExternalSSD()
+        // 后台切换,强制刷新系统相册
+        backupPhotoListView.forcerRefreshPhoneData()
     }
     
     @objc private func handleScreenshotNotification() {
         print("[handleScreenshotNotification] -- ReChecking.")
         scanExternalSSD()
+        // 强制刷新系统相册
+        backupPhotoListView.forcerRefreshPhoneData()
     }
     
     @objc private func handleChangebackupDrive() {

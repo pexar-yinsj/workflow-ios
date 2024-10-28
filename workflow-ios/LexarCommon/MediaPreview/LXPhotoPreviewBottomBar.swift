@@ -57,12 +57,12 @@ class LXPhotoPreviewBottomBar: UIView {
 
         config.image = UIImage(named: normalImageName)
         config.imagePlacement = .top
-        config.imagePadding = 5
+        config.imagePadding = 8
         config.title = title
         config.baseForegroundColor = .black
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = UIFont.systemFont(ofSize: 12)
+            outgoing.font = UIFont.systemFont(ofSize: 15)
             return outgoing
         }
         config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 25)
@@ -86,7 +86,7 @@ class LXPhotoPreviewBottomBar: UIView {
             saveButton.widthAnchor.constraint(equalToConstant: buttonSize.width),
             saveButton.heightAnchor.constraint(equalToConstant: buttonSize.height),
             saveButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: (UIScreen.main.bounds.width - buttonSize.width * 2 - buttonSpacing) / 2), // Center with equal spacing
-            saveButton.centerYAnchor.constraint(equalTo: centerYAnchor)
+            saveButton.topAnchor.constraint(equalTo: topAnchor, constant: 12) // Distance from the top
         ])
 
         // Set constraints for deleteButton
@@ -95,7 +95,7 @@ class LXPhotoPreviewBottomBar: UIView {
             deleteButton.widthAnchor.constraint(equalToConstant: buttonSize.width),
             deleteButton.heightAnchor.constraint(equalToConstant: buttonSize.height),
             deleteButton.leadingAnchor.constraint(equalTo: saveButton.trailingAnchor, constant: buttonSpacing),
-            deleteButton.centerYAnchor.constraint(equalTo: centerYAnchor)
+            deleteButton.topAnchor.constraint(equalTo: topAnchor, constant: 12)
         ])
 
         // Set constraints for backupButton
@@ -104,7 +104,7 @@ class LXPhotoPreviewBottomBar: UIView {
             backupButton.widthAnchor.constraint(equalToConstant: buttonSize.width),
             backupButton.heightAnchor.constraint(equalToConstant: buttonSize.height),
             backupButton.leadingAnchor.constraint(equalTo: saveButton.leadingAnchor),
-            backupButton.centerYAnchor.constraint(equalTo: centerYAnchor)
+            backupButton.topAnchor.constraint(equalTo: topAnchor, constant: 12)
         ])
     }
 

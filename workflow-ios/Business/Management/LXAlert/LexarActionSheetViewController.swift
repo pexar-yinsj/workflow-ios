@@ -28,6 +28,8 @@ class LexarActionSheetViewController: UIViewController {
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
+    private var currentContentView: UIView?
+    
     private lazy var setNameView: LexarSetNameView = {
         let view = LexarSetNameView()
         return view
@@ -129,26 +131,38 @@ class LexarActionSheetViewController: UIViewController {
 //            backupRules.configDataSource(items: filterData, acType: .filterTypes)
 //        }
     }
- 
-    // 消失动画体验优化
-    func dismissPresentVC(animated flag: Bool)
-    {
-        // TODO:Comic 待优化显示动画
-        self.view.alpha = 0.0
-        UIView.animate(withDuration: 0.2, delay: 0, options: [], animations: { [weak self] in
-//            self?.view.alpha = 0.0
-        }, completion: {_ in 
+    
+    func dismissPresentVC(animated flag: Bool) {
+        guard let currentContentView = currentContentView else {
+            self.dismiss(animated: false, completion: nil)
+            return
+        }
+        
+        UIView.animate(withDuration: 0.3, delay: 0, options: [], animations: { [weak self] in
+            guard let self = self else { return }
+            
+            // Move the current content view down off the screen
+            currentContentView.frame.origin.y = self.view.frame.height
+            
+            // Fade out the view's background color
+            self.view.alpha = 0.0
+        }, completion: { [weak self] _ in
+            guard let self = self else { return }
+            
+            // Clear currentContentView and dismiss the view controller
+            self.currentContentView = nil
             self.dismiss(animated: false, completion: nil)
         })
     }
 
-    
     func setFolderName() {
         view.addSubview(setNameView)
         setNameView.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.bottom.equalTo(0)
         }
+        
+        currentContentView = setNameView  // Set currentContentView
         
         setNameView.dismissClosure = {
             self.dismissPresentVC(animated: true)
@@ -248,6 +262,8 @@ class LexarActionSheetViewController: UIViewController {
     
     func calendarPicker() {
         view.addSubview(calendarBottomView)
+        currentContentView = calendarBottomView  // Set currentContentView
+        
         let picker = UIDatePicker()
         picker.datePickerMode = .date
         picker.date = Date()
@@ -282,6 +298,8 @@ class LexarActionSheetViewController: UIViewController {
             make.bottom.equalTo(0)
         }
         
+        currentContentView = backupRules  // Set currentContentView
+        
         backupRules.dismissClosure = {
             self.dismissPresentVC(animated: true)
         }
@@ -290,7 +308,8 @@ class LexarActionSheetViewController: UIViewController {
             if let selected = ruleSelectedClosure {
                 selected(type)
                 if actionSheetType == .backupRules ||  actionSheetType == .filterTypes{
-                    self.dismissPresentVC(animated: true)
+                    // [产品体验] 用户点击关闭退出的时候再根据选项展示文件，而不是选一个就自动关闭filter窗让用户直接看到新的展示
+                    //                    self.dismissPresentVC(animated: true)
                 }
             }
         }
