@@ -10,6 +10,7 @@ import UIKit
 class itemInfo: NSObject {
     var title : String = ""
     var link  : String = ""
+    var isVersionInfo: Bool = false // New property to indicate "App Version" row
 }
 
 class LexarUserCenterViewController: LexarViewController {
@@ -54,23 +55,55 @@ class LexarUserCenterViewController: LexarViewController {
         items.append(item)
         items.append(item2)
         
+        // Add App Version item without a link, and mark it as version info
+        let versionItem = itemInfo()
+        versionItem.title = "App Version"
+        versionItem.isVersionInfo = true
+        items.append(versionItem)
+        
         tableView.reloadData()
     }
     
+//    func createUI() {
+//        tableView = UITableView(frame: CGRectZero)
+//        tableView.register(LexarTableCell.self, forCellReuseIdentifier: Misc.cellIdentifier)
+//        tableView.backgroundColor = getLexarColor(type: .color_background0)
+//        tableView.delegate = self
+//        tableView.dataSource = self
+//        tableView.isScrollEnabled = false
+//        tableView.rowHeight = 60
+//        tableView.separatorInset = .zero
+//        tableView.separatorStyle = .none
+//        view.addSubview(tableView)
+//        tableView.snp.makeConstraints { make in
+//            make.left.right.bottom.equalTo(0)
+//            make.top.equalTo(kUINavigationBarHeight + 24)
+//        }
+//    }
+    
     func createUI() {
-        tableView = UITableView(frame: CGRectZero)
+        self.view.backgroundColor = getLexarColor(type: .color_background0)
+        
+        tableView = UITableView(frame: .zero, style: .plain) // Set to grouped style
         tableView.register(LexarTableCell.self, forCellReuseIdentifier: Misc.cellIdentifier)
-        tableView.backgroundColor = getLexarColor(type: .color_background0)
+        tableView.backgroundColor = .white
         tableView.delegate = self
         tableView.dataSource = self
         tableView.isScrollEnabled = false
-        tableView.rowHeight = 60
+        tableView.rowHeight = 52
         tableView.separatorInset = .zero
         tableView.separatorStyle = .none
+        
+        tableView.layer.cornerRadius = 10
+        tableView.layer.masksToBounds = true
+       
+        
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in
-            make.left.right.bottom.equalTo(0)
-            make.top.equalTo(kUINavigationBarHeight + 24)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(titleView.snp.bottom).offset(24)
+            make.height.equalTo(52 * 3)
         }
     }
     
@@ -84,22 +117,39 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier) as! LexarTableCell
-        let iteminf = items[indexPath.row]
-        cell.l_titleLabel.text = iteminf.title
+        let item = items[indexPath.row]
+        
+        cell.l_titleLabel.text = item.title
+        
+        if item.isVersionInfo {
+            // Configure specifically for App Version cell
+            let appVersion = kAppVersion
+ 
+            cell.configureForAppVersion(version: "V\(appVersion ?? "Unknown")")
+        } else {
+            // Reset cell for normal items
+            cell.l_icon.isHidden = false
+            cell.versionLabel.text = ""
+            cell.selectionStyle = .default
+        }
+        
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let iteminf = items[indexPath.row]
+        
+        let item = items[indexPath.row]
+        guard !item.isVersionInfo else { return } // Prevent action for App Version cell
+        
         let web = LexarWebViewController()
-        web.urlString = iteminf.link
+        web.urlString = item.link
         web.modalPresentationStyle = .fullScreen
-        self.present(web, animated: true)
+        present(web, animated: true)
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 60
+        return 52
     }
     
 }

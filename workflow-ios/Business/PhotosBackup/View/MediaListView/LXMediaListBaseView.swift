@@ -223,7 +223,12 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Update the collection view based on whether animation is enabled
     func updateCollectionView(animated: Bool = false) {
         DispatchQueue.main.async {
-            self.stopLoading()
+            
+            // TODO:Comic先放在这里
+            if self.mediaItems.count > 0{
+                self.stopLoading()
+            }
+                
             self.configureLayout(for: self.currentViewType)
             self.collectionView.reloadData()
         }

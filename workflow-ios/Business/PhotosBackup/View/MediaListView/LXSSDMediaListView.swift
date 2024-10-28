@@ -97,6 +97,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             completion: { [weak self] loadedMediaItems in
                 guard let self = self else { return }
                 // Handle all loaded items once loading is complete
+                
                 self.mediaItems = loadedMediaItems
                 self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType)
                 
