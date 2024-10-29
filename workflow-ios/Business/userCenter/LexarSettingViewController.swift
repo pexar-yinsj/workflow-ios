@@ -31,6 +31,11 @@ class LexarSettingViewController: LexarViewController {
         titleView.leftBarType = .l_back_title
         titleView.rightBarType = .r_exit
         titleView.title = NSLocalizedString("settings", comment: "")
+        titleView.dismissClosure = { [weak self] in
+            guard let self = self else { return }
+            // TODO:Comic
+            self.dismiss(animated: true)
+        }
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.register(LexarDiskCheckCell.self, forCellReuseIdentifier: cellID.CellID_Check)

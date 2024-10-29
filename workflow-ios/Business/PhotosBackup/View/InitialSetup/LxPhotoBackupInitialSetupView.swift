@@ -85,6 +85,17 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         label.numberOfLines = 0
         return label
     }()
+    
+    // Tip label to show on the selectAlbums page
+      private let tipLabel: UILabel = {
+          let label = UILabel()
+          label.text = "*Currently unable to back up iCloud items"
+          label.font = UIFont.systemFont(ofSize: 12)
+          label.textColor = .red
+          label.textAlignment = .center
+          label.isHidden = true // Hidden by default
+          return label
+      }()
 
     // 子页面逻辑视图
     private var contentView: UIView = UIView()
@@ -116,6 +127,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         if pageSource != .settingPage {
             addSubview(titleLabel)
             addSubview(descriptionLabel)
+            addSubview(tipLabel)
         }
         
         pageControl.numberOfPages = 3
@@ -139,9 +151,16 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
                 make.left.right.equalToSuperview().inset(20)
                 make.height.equalTo(20)
             }
+            
+            // Position the tipLabel below the description label
+            tipLabel.snp.makeConstraints { make in
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(0)
+                make.left.right.equalToSuperview().inset(20)
+                make.height.equalTo(14)
+            }
 
             scrollView.snp.makeConstraints { make in
-                make.top.equalTo(descriptionLabel.snp.bottom).offset(10)
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
                 make.left.right.equalToSuperview()
                 make.bottom.equalTo(nextButton.snp.top).offset(-10)
             }
@@ -194,7 +213,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
 
         // Notify the delegate about the page change
         delegate?.didChangePage?(to: page)
-
+        
+        tipLabel.isHidden = (page != .selectAlbums)
         // Prepare the view to load based on the selected page
         let newView: UIView
         switch page {
@@ -227,10 +247,10 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
             // Apply layout constraints based on the specific view
             if newView == self.albumsView {
                 newView.snp.makeConstraints { make in
-                    make.top.equalToSuperview().offset(24)
+                    make.top.equalToSuperview().offset(8)
                     make.left.equalToSuperview().offset(24)
                     make.right.equalToSuperview().offset(-24)
-                    make.bottom.equalToSuperview().offset(-24)
+//                    make.bottom.equalToSuperview().offset(-24)
                 }
             } else {
                 newView.snp.makeConstraints { make in

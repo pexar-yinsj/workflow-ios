@@ -1,17 +1,16 @@
 {
   "images" : [
     {
-      "filename" : "album_unselect_single.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "album_unselect_single@2x.png",
+      "filename" : "select_album_cell_selected@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "album_unselect_single@3x.png",
+      "filename" : "select_album_cell_selected@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

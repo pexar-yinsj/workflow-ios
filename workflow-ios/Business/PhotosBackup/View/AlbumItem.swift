@@ -12,14 +12,14 @@ class AlbumItem: UICollectionViewCell {
     private lazy var imageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFill
-        imageView.layer.cornerRadius = 8
+        imageView.layer.cornerRadius = 12
         imageView.clipsToBounds = true
         return imageView
     }()
     
     private lazy var titleLabel: UILabel = {
         let titleLabel = UILabel()
-        titleLabel.font = getLexarFont(type: .font_body_semibold2)
+        titleLabel.font = getLexarFont(type: .font_body_regular3)
         titleLabel.textColor = getLexarColor(type: .color_text0)
         return titleLabel
     }()
@@ -33,8 +33,8 @@ class AlbumItem: UICollectionViewCell {
     
     private lazy var ItemSelection: UIButton = {
         let item = UIButton()
-        item.setImage(UIImage(named: "album_unselect_single"), for: .normal)
-        item.setImage(UIImage(named: "album_select_single"), for: .selected)
+        item.setImage(UIImage(named: "select_album_cell_unselected"), for: .normal)
+        item.setImage(UIImage(named: "select_album_cell_selected"), for: .selected)
         return item
     }()
     
@@ -67,16 +67,16 @@ class AlbumItem: UICollectionViewCell {
         }
         
         subtitleLabel.snp.makeConstraints { make in
-            make.top.equalTo(titleLabel.snp.bottom).offset(4)
+            make.top.equalTo(titleLabel.snp.bottom).offset(0)
             make.left.right.equalTo(0)
-            make.height.equalTo(16)
+            make.height.equalTo(18)
             make.bottom.equalTo(contentView.snp.bottom).offset(-8)
         }
         
         ItemSelection.snp.makeConstraints { make in
-            make.top.equalTo(5)
-            make.right.equalTo(-5)
-            make.size.equalTo(CGSizeMake(14, 14))
+            make.top.equalTo(4)
+            make.right.equalTo(-4)
+            make.size.equalTo(CGSizeMake(22, 22))
         }
     }
     

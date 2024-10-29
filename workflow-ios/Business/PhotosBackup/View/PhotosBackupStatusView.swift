@@ -281,6 +281,7 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
             iconImageView.isHidden = false
+            arrowImageView.isHidden = false
             progressBar.isHidden = false // Show progress bar
             // Update progress bar width
             updateProgressBar(completed: completed, total: total)

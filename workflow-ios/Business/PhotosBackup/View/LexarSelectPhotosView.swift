@@ -35,7 +35,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.itemSize = CGSize(width: itemSize, height: itemSize + 54)
+        layout.itemSize = CGSize(width: itemSize, height: itemSize + 52)
         layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         layout.minimumInteritemSpacing = 2
         layout.minimumLineSpacing = 2
@@ -149,11 +149,12 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         // Calculate the required height for two rows
         let itemHeight = itemSize + 54
         let numberOfRows: CGFloat = 2
-        let totalHeight = (numberOfRows * itemHeight) + ((numberOfRows - 1) * 2) // Add
+//        let totalHeight = (numberOfRows * itemHeight) + ((numberOfRows - 1) * 2) // Add
+        let totalHeight = (numberOfRows * itemHeight)
         
         // Setup collection view constraints (starts below the header)
         collection.snp.makeConstraints { make in
-            make.top.equalTo(albumHeader.snp.bottom).offset(8)
+            make.top.equalTo(albumHeader.snp.bottom).offset(16)
             make.left.right.bottom.equalToSuperview().inset(0)
             make.height.equalTo(totalHeight) // Set height for two rows
         }
@@ -230,6 +231,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
 
 extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        return CGSize(width: itemSize, height: itemSize + 54)
+        return CGSize(width: itemSize, height: itemSize + 52)
     }
 }

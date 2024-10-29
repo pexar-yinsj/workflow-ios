@@ -40,8 +40,8 @@ class LXSelectAlbumHeader: UICollectionReusableView {
         config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0) // Removed top padding to 0
 
         let button = UIButton(configuration: config)
-        button.setImage(UIImage(named: "album_select_all"), for: .selected)
-        button.setImage(UIImage(named: "album_unselect_all"), for: .normal)
+        button.setImage(UIImage(named: "select_album_select_all"), for: .selected)
+        button.setImage(UIImage(named: "select_album_unselect_all"), for: .normal)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         button.setTitleColor(getLexarColor(type: .color_text0), for: .selected)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 14)

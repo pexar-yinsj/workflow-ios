@@ -51,7 +51,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         self.backgroundColor = getLexarColor(type: .color_background0)
         
         tableView.snp.makeConstraints { make in
-            make.top.equalTo(24)
+            make.top.equalTo(0)
             make.left.right.equalTo(0)
             make.bottom.equalTo(-20)
         }
