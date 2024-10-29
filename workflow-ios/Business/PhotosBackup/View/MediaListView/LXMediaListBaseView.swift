@@ -134,6 +134,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         filterView.delegate = self
         setupCollectionView()
+        
+        filterView.updateForFilterType(self.currentFilterType)
     }
     
     required init?(coder: NSCoder) {
@@ -270,6 +272,11 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Long press handler
     @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
         guard gestureRecognizer.state == .began else { return }
+        
+        // 年模式不能进入选择模式
+        if currentFilterType == .filter_view_year{
+            return
+        }
         
         // Ignore long press if already in selection mode
         if isInSelectMode {
