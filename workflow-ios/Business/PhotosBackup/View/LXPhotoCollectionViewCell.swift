@@ -11,6 +11,16 @@ import AVFoundation
 
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     
+    var isYearView: Bool = false {
+        didSet {
+            // Show only the image in year view by hiding other UI elements
+            backupStatus.isHidden = isYearView
+            durationLabel.isHidden = isYearView
+            durationBg.isHidden = isYearView
+            livephoto.isHidden = isYearView
+        }
+    }
+    
     var backuplist: Bool = false
     var isSelectable: Bool = false {
            didSet {
@@ -111,45 +121,47 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         }
     }
     
-    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
+    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
+        self.isYearView = isYearView  // Set year view mode
+        
+        // Load thumbnail image
+        if let asset = mediaItem.asset {
+            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { image in
+                self.imageView.image = image
+            }
+        }
+        
+        // If it's in year view, hide all additional UI elements and return
+        if isYearView {
+            backupStatus.isHidden = true
+            durationLabel.isHidden = true
+            durationBg.isHidden = true
+            livephoto.isHidden = true
+            return
+        }
+        
+        // Set default hidden states for additional UI elements
         backupStatus.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
-
-
+        
+        // If not in year view, configure the additional UI elements based on the media type
         if let asset = mediaItem.asset {
-            let type =  LXPhotosAccess.getAssetType(asset: asset)
-            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { image in
-                self.imageView.image = image
-            }
+            let type = LXPhotosAccess.getAssetType(asset: asset)
             
-            // TODO:Comic
             switch type {
-            case .MediaItem_unknow:
-                break
-//                print("Unknown media type")
-            case .MediaItem_image:
-                break
-//                print("Handle image processing")
             case .MediaItem_livephoto:
-//                print("Handle live photo processing")
                 livephoto.isHidden = false
             case .MediaItem_video:
-//                print("Handle video processing")
                 durationBg.isHidden = false
                 durationLabel.isHidden = false
                 durationLabel.text = formatTimelabelToString(seconds: Int64(asset.duration), useUnit: false)
-            case .MediaItem_audio:
-                break
-//                print("Handle audio processing")
             default:
                 break
             }
-       
         }
-
-//        selectionIndicator.isHidden = !mediaItem.isSelected
+        
         
         if backuplist {
             backupStatus.isHidden = false
@@ -160,13 +172,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     }
     
     // External SSD展示
-    func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL) {
-        // Hide all UI elements initially
-        backupStatus.isHidden = true
-        durationLabel.isHidden = true
-        durationBg.isHidden = true
-        livephoto.isHidden = true
-
+    func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         // Load thumbnail for external media
         LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
             guard let self = self else { return }
@@ -175,6 +181,15 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             } else {
                 print("Failed to load thumbnail")
             }
+        }
+        
+        // If it's in year view, hide all additional UI elements
+        if isYearView {
+            backupStatus.isHidden = true
+            durationLabel.isHidden = true
+            durationBg.isHidden = true
+            livephoto.isHidden = true
+            return
         }
 
         // Handle different media types

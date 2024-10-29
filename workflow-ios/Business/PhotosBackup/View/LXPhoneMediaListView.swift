@@ -137,7 +137,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         super.configureCell(cell, with: mediaItem, at: indexPath)
         
         let targetSize = changeSize() // Calculate the appropriate size
-        cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl)
+        // Determine if the current filter type is `filter_view_year`
+        let isYearView = (currentFilterType == .filter_view_year)
+        cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl,isYearView: isYearView)
     }
     
     // MARK:-- 选择模式数据源筛选

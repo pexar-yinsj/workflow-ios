@@ -25,8 +25,15 @@ public struct Module_FilesManager_keys {
     static let k_photos_backup_rules = "photos_backup_rules"
     static let k_photos_backup_setFinish = "photos_backup_setFinish"
     
-    static let k_photos_backup_filter_view = "photos_backup_filter_view"
-    static let k_photos_backup_filter_type = "photos_backup_filter_type"
+    // 备份的时候使用
+//    static let k_photos_backup_filter_view = "photos_backup_filter_view"
+//    static let k_photos_backup_filter_type = "photos_backup_filter_type"
+    
+    // 过滤的时候使用
+    static let k_photos_backup_filter_view_drive = "photos_backup_filter_view_drive"
+    static let k_photos_backup_filter_type_drive = "photos_backup_filter_type_drive"
+    static let k_photos_backup_filter_view_phone = "photos_backup_filter_view_phone"
+    static let k_photos_backup_filter_type_phone = "photos_backup_filter_type_phone"
     
     
     static let k_photos_all_system_assets = "photos_all_system_assets"

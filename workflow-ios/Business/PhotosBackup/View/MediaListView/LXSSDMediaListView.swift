@@ -70,8 +70,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
         // First call the parent class's implementation
         super.configureCell(cell, with: mediaItem, at: indexPath)
         
+        let isYearView = (currentFilterType == .filter_view_year)
         let targetSize = changeSize() // Calculate the size
-        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl)
+        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl,isYearView: isYearView)
     }
         
     private func loadMediaFromSSD() {

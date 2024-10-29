@@ -27,6 +27,7 @@ class LexarActionSheetViewController: UIViewController {
     var ruleSelectedClosure: (([Int]) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
+    var listType: PhotosListType = .drive  // New parameter to differentiate drive and phone
     
     private var currentContentView: UIView?
     
@@ -95,10 +96,10 @@ class LexarActionSheetViewController: UIViewController {
             // 备份规则
             backupRulesSet()
             let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
-            backupRules.configDataSource(items: [item], acType: .backupRules)
+            backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType)
         case .filterTypes:
             backupRulesSet()
-            backupRules.configDataSource(items: filterData, acType: .filterTypes)
+            backupRules.configDataSource(items: filterData, acType: .filterTypes,listType: listType)
             
         default:
             print(message: "Unknow actionSheetType")

@@ -114,11 +114,19 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     init(frame: CGRect, viewType: MediaViewType, listType: PhotosListType, ssdUrl: URL) {
         self.ssdUrl = ssdUrl
         self.listType = listType
+        self.currentViewType = viewType
+        
+        // Initialize `currentFilterType` using the saved key in MMKV
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let filterViewKey = listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
+        let filterTypeValue = mmkv.int32(forKey: filterViewKey, defaultValue: FilterRuleType.filter_view_day.rawValue)
+        self.currentFilterType = FilterRuleType(rawValue: filterTypeValue) ?? .filter_view_day
+        
         super.init(frame: frame)
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
         
-        self.currentViewType = viewType
+ 
         if self.currentViewType == .normal {
             // normal模式，强制使用按天筛选
             self.currentFilterType = .filter_view_day
@@ -327,6 +335,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard currentViewType == .grouped else { return }
         currentFilterType = newFilterType
         self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
+        
+        // 这里刷新 filterView
+        filterView.updateForFilterType(newFilterType)  // Update filter view to hide/show selectButton
+        
         self.updateCollectionView(animated: false)
     }
     
@@ -475,8 +487,14 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
-        
-        if isInSelectMode {
+        if currentFilterType == .filter_view_year {
+            // Update MMKV cache for filter view type            
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            mmkv.set(Int32(FilterRuleType.filter_view_month.rawValue), forKey: getFilterViewKey())
+            
+            // If in year view, switch to month view and regroup items by month
+            changeFilterType(to: .filter_view_month)
+        } else if isInSelectMode {
             // If in selection mode, toggle the selected state of the item
             mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
             let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
@@ -609,5 +627,13 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         } else {
             return displayTitle
         }
+    }
+    
+    private func getFilterViewKey() -> String {
+        return listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
+    }
+
+    private func getFilterTypeKey() -> String {
+        return listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
     }
 }

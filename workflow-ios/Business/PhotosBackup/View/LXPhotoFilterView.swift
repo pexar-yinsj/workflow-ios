@@ -22,6 +22,8 @@ class LXPhotoFilterView: UIView {
     private let filterButton = UIButton()
     private let selectButton = UIButton()
     
+    var listType: PhotosListType = .phone // Default to phone, can be set externally
+    
     private lazy var selectedCountButton: UIButton = {
         var buttonConfig = UIButton.Configuration.plain()
         
@@ -178,9 +180,15 @@ class LXPhotoFilterView: UIView {
         clearSelectionClosure?() // Additional custom behavior if needed
     }
     
+//    private func getCurrentFilterType() -> FilterRuleType.RawValue {
+//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.filter_type_all.rawValue))
+//    }
+    
     private func getCurrentFilterType() -> FilterRuleType.RawValue {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.filter_type_all.rawValue))
+        let key = listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
+        return FilterRuleType.RawValue(mmkv.int32(forKey: key, defaultValue: FilterRuleType.filter_type_all.rawValue))
     }
     
     // Helper method to fetch the filter type title from MMKV
@@ -250,6 +258,11 @@ class LXPhotoFilterView: UIView {
         default:
             return "All Photos & Videos"
         }
+    }
+    
+    func updateForFilterType(_ filterType: FilterRuleType) {
+        // Hide selectButton if the filter type is year
+        selectButton.isHidden = (filterType == .filter_view_year)
     }
 }
 

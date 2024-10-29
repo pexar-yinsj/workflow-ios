@@ -266,16 +266,17 @@ class LXBackupPhotolistView: UIView {
         let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
         
         let filter = LexarActionSheetViewController()
+        filter.listType = isDriveSelected ? .drive : .phone
         filter.filterData = [views, types]
         filter.actionSheetType = .filterTypes
         filter.ruleSelectedClosure = { [self] selectedTypes in
             let mmkv = LexarMMKVManager().MMKV_Module_Files()
             if selectedTypes.count > 0 {
-                mmkv.set(Int32(selectedTypes[0]), forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
+                mmkv.set(Int32(selectedTypes[0]), forKey: getFilterViewKey()) // Use the helper function here for view
                 viewTypeChanged(viewType: Int32(selectedTypes[0]))
             }
             if selectedTypes.count > 1 {
-                mmkv.set(Int32(selectedTypes[1]), forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
+                mmkv.set(Int32(selectedTypes[1]), forKey: getFilterTypeKey()) // Use the helper function here for type
                 listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
             }
             listView?.changeFilterType(to: currentViewType)
@@ -448,4 +449,11 @@ class LXBackupPhotolistView: UIView {
         }
     }
     
+    private func getFilterViewKey() -> String {
+        return isDriveSelected ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
+    }
+    
+    private func getFilterTypeKey() -> String {
+        return isDriveSelected ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
+    }
 }
