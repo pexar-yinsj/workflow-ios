@@ -45,12 +45,13 @@ class LXVideoPlayController: UIView {
     }
 
     private func setupControls() {
+        // Initialize and configure playPauseButton
         playPauseButton = UIButton(type: .custom)
         updatePlayPauseButtonImage()
         playPauseButton.addTarget(self, action: #selector(didTapPlayPause), for: .touchUpInside)
         addSubview(playPauseButton)
 
-        // Center playPauseButton and set size to 100x100
+        // Center playPauseButton and set size
         playPauseButton.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             playPauseButton.centerXAnchor.constraint(equalTo: centerXAnchor),
@@ -59,18 +60,17 @@ class LXVideoPlayController: UIView {
             playPauseButton.heightAnchor.constraint(equalToConstant: 56)
         ])
 
+        // Configure progress slider
         progressSlider = UISlider()
         progressSlider.minimumValue = 0
         progressSlider.maximumValue = 1
-        // Customize progressSlider appearance
-        progressSlider.minimumTrackTintColor = .white  // Color of progress track
-        progressSlider.maximumTrackTintColor = getLexarColor(type: .color_text2)  // Color of remaining track
-        
-        // Set the custom thumb image for the slider
-        let thumbImage = UIImage.circle(diameter: 18, color: .white)  // Create a circular image
+        progressSlider.minimumTrackTintColor = getLexarColor(type: .color_card0)
+        progressSlider.maximumTrackTintColor = getLexarColor(type: .color_text2)
+        let thumbImage = UIImage.circle(diameter: 18, color: .white)
         progressSlider.setThumbImage(thumbImage, for: .normal)
         progressSlider.addTarget(self, action: #selector(didSlideProgress), for: .valueChanged)
 
+        // Initialize current time and total time labels
         currentTimeLabel = UILabel()
         currentTimeLabel.textColor = .white
         currentTimeLabel.text = "00:00"
@@ -81,6 +81,13 @@ class LXVideoPlayController: UIView {
         totalTimeLabel.text = "00:00"
         totalTimeLabel.textAlignment = .right
 
+        // Initialize mask view and place it behind the stack view
+        let maskView = UIImageView(image: UIImage(named: "preview_bottom_mask"))
+        maskView.translatesAutoresizingMaskIntoConstraints = false
+        maskView.contentMode = .scaleAspectFit
+        addSubview(maskView)
+        
+        // Set up stack view with labels and slider
         let stackView = UIStackView(arrangedSubviews: [currentTimeLabel, progressSlider, totalTimeLabel])
         stackView.axis = .horizontal
         stackView.alignment = .center
@@ -89,18 +96,27 @@ class LXVideoPlayController: UIView {
 
         stackView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),  // 10px above bottom
-            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24), // Updated to 24px
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24), // Updated to 24px
+            stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -120),
+            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
+            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
             stackView.heightAnchor.constraint(equalToConstant: 50)
         ])
         
-        // Fix the width of currentTimeLabel and totalTimeLabel to prevent resizing
+        // Set maskView’s width and height constraints to maintain a 393:189 ratio, positioning it 98 points from the bottom
+        let aspectRatio: CGFloat = 189.0 / 393.0
+        NSLayoutConstraint.activate([
+            maskView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            maskView.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 1.0),
+            maskView.heightAnchor.constraint(equalTo: maskView.widthAnchor, multiplier: aspectRatio),
+            maskView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -98)
+        ])
+        
+        // Constrain time labels to fixed width to avoid resizing
         currentTimeLabel.translatesAutoresizingMaskIntoConstraints = false
         totalTimeLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            currentTimeLabel.widthAnchor.constraint(equalToConstant: 50),  // Fixed width for time label
-            totalTimeLabel.widthAnchor.constraint(equalToConstant: 50)     // Fixed width for time label
+            currentTimeLabel.widthAnchor.constraint(equalToConstant: 50),
+            totalTimeLabel.widthAnchor.constraint(equalToConstant: 50)
         ])
     }
 

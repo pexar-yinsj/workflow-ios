@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class LXBackupPhotolistView: UIView {
+class LXBackupPhotolistView: LXBaseView {
     // Closure to be called for presenting view controllers
     var presentControllerClosure: ((UIViewController) -> Void)?
     
@@ -152,7 +152,7 @@ class LXBackupPhotolistView: UIView {
         ssdMediaListView.frame.origin.x = -self.bounds.width
         ssdMediaListView.isHidden = false
         mediaListView.isHidden = false // Ensure both views are visible during animation
-        
+        checkDriveConnectingStatus()
         UIView.animate(withDuration: 0.3, animations: {
             // Slide ssdMediaListView in from the left
             ssdMediaListView.frame.origin.x = 0
@@ -207,14 +207,39 @@ class LXBackupPhotolistView: UIView {
                     return
                 }
                 
-                let photoPreviewVC = LXPhotoPreviewViewController(
+//                let photoPreviewVC = LXPhotoPreviewViewController(
+//                    mediaSourceType: .externalSSD,
+//                    mediaSections: mediaSections,
+//                    initialIndex: indexPath
+//                )
+//                
+//                photoPreviewVC.modalPresentationStyle = .fullScreen
+//                presentControllerClosure?(photoPreviewVC) // Trigger the closure for presentation
+                
+                // Create an instance of LXPhotoPreviewView with the selected media
+                let photoPreviewView = LXPhotoPreviewView(
+                    frame: UIScreen.main.bounds,
                     mediaSourceType: .externalSSD,
                     mediaSections: mediaSections,
                     initialIndex: indexPath
                 )
                 
-                photoPreviewVC.modalPresentationStyle = .fullScreen
-                presentControllerClosure?(photoPreviewVC) // Trigger the closure for presentation
+                // Access the top-most view controller using getTopMostViewController
+                if let topController = self.getTopMostViewController() {
+                    topController.view.addSubview(photoPreviewView)
+                    
+                    // Set the initial small scale
+                    photoPreviewView.transform = CGAffineTransform(scaleX: 0.1, y: 0.1)
+                    photoPreviewView.alpha = 0
+                    
+                    // Animate to full size
+                    UIView.animate(withDuration: 0.3, animations: {
+                        photoPreviewView.transform = .identity
+                        photoPreviewView.alpha = 1
+                    })
+                }
+ 
+                
             }
             
             // TODO:Comic
@@ -240,14 +265,37 @@ class LXBackupPhotolistView: UIView {
                 }
                 
                 print(message: "[mediaListView?.didSelectItemClosure] -indexPath:\(indexPath)")
-                let photoPreviewVC = LXPhotoPreviewViewController(
+//                let photoPreviewVC = LXPhotoPreviewViewController(
+//                    mediaSourceType: .systemAlbum,
+//                    mediaSections: mediaSections,
+//                    initialIndex: indexPath
+//                )
+//                
+//                photoPreviewVC.modalPresentationStyle = .fullScreen
+//                presentControllerClosure?(photoPreviewVC)
+                
+                // Create an instance of LXPhotoPreviewView with the selected media
+                let photoPreviewView = LXPhotoPreviewView(
+                    frame: UIScreen.main.bounds,
                     mediaSourceType: .systemAlbum,
                     mediaSections: mediaSections,
                     initialIndex: indexPath
                 )
                 
-                photoPreviewVC.modalPresentationStyle = .fullScreen
-                presentControllerClosure?(photoPreviewVC)
+                // Access the top-most view controller using getTopMostViewController
+                if let topController = self.getTopMostViewController() {
+                    topController.view.addSubview(photoPreviewView)
+                    
+                    // Set the initial small scale
+                    photoPreviewView.transform = CGAffineTransform(scaleX: 0.1, y: 0.1)
+                    photoPreviewView.alpha = 0
+                    
+                    // Animate to full size
+                    UIView.animate(withDuration: 0.3, animations: {
+                        photoPreviewView.transform = .identity
+                        photoPreviewView.alpha = 1
+                    })
+                }
             }
             
             

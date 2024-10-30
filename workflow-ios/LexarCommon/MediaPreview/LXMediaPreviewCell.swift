@@ -42,7 +42,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     private var timeObserverToken: Any?
     
     // Add Video Play Controller
-    private var videoPlayController: LXVideoPlayController?
+    var videoPlayController: LXVideoPlayController?
     private var isVideoReadyToPlay = false
     
     // Add a UIImageView for the Live Photo icon

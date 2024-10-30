@@ -128,6 +128,7 @@
 		E9C12DEE2CA417BE0009E939 /* LXBackupSetupDriveCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DED2CA417BE0009E939 /* LXBackupSetupDriveCell.swift */; };
 		E9C12DF02CA417D70009E939 /* LXBackupSetupAlbumsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DEF2CA417D70009E939 /* LXBackupSetupAlbumsCell.swift */; };
 		E9D4F3BB2CD2200600235609 /* LXCustomToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */; };
+		E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */; };
 		E9E8DEE92CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEE82CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift */; };
 		E9E8DEED2CA5781F00EB71FA /* LXClickableLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */; };
 /* End PBXBuildFile section */
@@ -313,6 +314,7 @@
 		E9C12DED2CA417BE0009E939 /* LXBackupSetupDriveCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXBackupSetupDriveCell.swift; sourceTree = "<group>"; };
 		E9C12DEF2CA417D70009E939 /* LXBackupSetupAlbumsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXBackupSetupAlbumsCell.swift; sourceTree = "<group>"; };
 		E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXCustomToast.swift; sourceTree = "<group>"; };
+		E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoPreviewView.swift; sourceTree = "<group>"; };
 		E9E8DEE82CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSelectSystemPhotoAlbumsVC.swift; sourceTree = "<group>"; };
 		E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXClickableLabel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -826,6 +828,7 @@
 				E9C12DD72C9EECFE0009E939 /* LXMediaPreviewCell.swift */,
 				E9C12DD92C9F11400009E939 /* LXPhotoPreviewBottomBar.swift */,
 				E9C12DDD2C9F17F20009E939 /* LXVideoPlayController.swift */,
+				E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */,
 			);
 			path = MediaPreview;
 			sourceTree = "<group>";
@@ -1062,6 +1065,7 @@
 				E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */,
 				125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */,
 				E92A704E2CBE4A97006851BB /* LxPhotoBackupSettingVC.swift in Sources */,
+				E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */,
 				122B439D2C3BBA3000D05423 /* UIView+Extensions.swift in Sources */,
 				12FB55912C7D5EBD00C4529E /* LexarSelectDriveView.swift in Sources */,
 				12D0EB582C2BB4F100E6E84A /* LexarQuickBackController.swift in Sources */,

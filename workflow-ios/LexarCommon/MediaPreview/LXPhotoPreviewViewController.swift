@@ -11,10 +11,10 @@ import AVKit
 import ProgressHUD
 
 // Enum for source type
-enum MediaSourceType {
-    case systemAlbum
-    case externalSSD
-}
+//enum MediaSourceType {
+//    case systemAlbum
+//    case externalSSD
+//}
 
 class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIGestureRecognizerDelegate {
     
