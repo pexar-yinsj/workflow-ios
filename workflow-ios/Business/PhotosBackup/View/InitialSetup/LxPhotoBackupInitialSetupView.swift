@@ -864,8 +864,35 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
         updateLabels(for: page)
     }
 
+//    private func handleFinishSetup() {
+//        // Handle completion of setup
+//        delegate?.setupDidFinishSuccessfully()
+//    }
+    
     private func handleFinishSetup() {
-        // Handle completion of setup
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
+        
+        if let rootURL = self.diskInfo?.findRootDirectory(), rootURL.startAccessingSecurityScopedResource() {
+            defer { rootURL.stopAccessingSecurityScopedResource() }
+            LXPhonePhotoBackupManager.shared.backupAlbumsToSSD_V3(
+                selectedAlbumsWithAssets: selectedAlbumsWithAssets,
+                usbURL: rootURL,
+                progressHandler: { assetId, overallProgress, backedUp, remaining, speed, averageSpeed in
+                    print("Backing up asset backedUp:\(backedUp), remaining: \(remaining)")
+                },
+                preBackupCompletion: { backedUpItems in
+                    print("Pre-backup completed for 50 items: \(backedUpItems.count) items")
+                },
+                completion: { success, error in
+                    if success {
+                        print("All albums backed up successfully!")
+                    } else {
+                        print("Backup failed: \(String(describing: error?.localizedDescription))")
+                    }
+                }
+            )
+        }
         delegate?.setupDidFinishSuccessfully()
     }
 }

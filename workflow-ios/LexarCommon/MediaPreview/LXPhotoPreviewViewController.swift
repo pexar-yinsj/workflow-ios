@@ -179,12 +179,17 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         if mediaSourceType == .externalSSD {
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isSaveProcessing = false // Reset after async action completes
+                
+                self.showLoadingToast(message: "Saving")
+                
                 if success {
                     print("Media saved successfully to the system album.")
-                    ProgressHUD.succeed("[TODO]Media saved successfully")
+//                    ProgressHUD.succeed("[TODO]Media saved successfully")
+                    self.showSucceedToast(message: "Media saved successfully")
                 } else {
                     print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Failed to save media")
+//                    ProgressHUD.error("[TODO] Failed to save media")
+                    self.showSucceedToast(message: "Failed to save media")
                 }
             }
         } else {
@@ -205,26 +210,28 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             if let asset = mediaItem.asset {
                 LXPhotosAccess.shared.deletePhotos(assets: [asset]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
+                    self.showLoadingToast(message: "Deleting")
                     if success {
                         print("Media deleted successfully.")
                         self.handleMediaDeletion()
-                        ProgressHUD.succeed("[TODO] Media deleted successfully")
+                        self.showSucceedToast(message: "Deleted")
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
-                        ProgressHUD.error("[TODO] Failed to delete media")
+                        self.showSucceedToast(message: "Deleted Failed")
                     }
                 }
             }
         } else {
             LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                 self.isDeleteProcessing = false // Reset after async action completes
+                self.showLoadingToast(message: "Deleting")
                 if success {
                     print("Media deleted successfully from SSD.")
                     self.handleMediaDeletion()
-                    ProgressHUD.succeed("[TODO] Media deleted successfully from SSD")
+                    self.showSucceedToast(message: "Delete")
                 } else {
                     print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Failed to delete media from SSD")
+                    self.showSucceedToast(message: "Deleted Failed")
                 }
             }
         }
@@ -251,6 +258,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, Average Speed: \(averageSpeed) bytes/sec")
                     
+                    self.showLoadingToast(message: "Backing up")
                 },
                 preBackupCompletion: { backedUpItems in
                     print("Pre-backup completed for 50 items.")
@@ -261,11 +269,11 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                     
                     if success {
                         print("Backup completed successfully!")
-                        ProgressHUD.succeed("Backup completed successfully!")
+                        self.showSucceedToast(message: "Backed up")
                     } else {
                         // Handle backup failure
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                        ProgressHUD.error("Backup failed")
+                        self.showSucceedToast(message: "Backed up Failed")
                     }
                 }
             )
@@ -468,21 +476,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             break
         }
     }
-        
-//        private func dismissWithAnimation(for cell: UICollectionViewCell) {
-//            UIView.animate(withDuration: 0.3, animations: {
-//                // 将cell缩放并移动到屏幕外右下角
-//                cell.transform = CGAffineTransform(translationX: self.view.frame.width, y: self.view.frame.height).scaledBy(x: 0.1, y: 0.1)
-//
-//                // 逐渐隐藏titleView, topMaskView, bottomBar
-//                self.titleView.alpha = 0
-//                self.topMaskView.alpha = 0
-//                self.bottomBar.alpha = 0
-//            }) { _ in
-//                self.dismiss(animated: false, completion: nil)
-//            }
-//        }
-    
+            
     private func dismissWithAnimation(for cell: UICollectionViewCell) {
         UIView.animate(withDuration: 0.3, animations: {
             // 将cell缩放并移动到屏幕外右下角
@@ -496,22 +490,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             self.dismiss(animated: false, completion: nil)
         }
     }
-    
-//    // Dismiss with shrinking and bottom-right exit animation for a specific cell
-//    private func dismissWithAnimation(translation: CGPoint, for cell: UICollectionViewCell) {
-//        UIView.animate(withDuration: 0.3, animations: {
-//            // Move and shrink the cell to exit bottom-right
-//            cell.transform = CGAffineTransform(translationX: self.view.frame.width, y: self.view.frame.height).scaledBy(x: 0.1, y: 0.1)
-//
-//            // Fade out the titleView, topMaskView, and bottomBar
-//            self.titleView.alpha = 0
-//            self.topMaskView.alpha = 0
-//            self.bottomBar.alpha = 0
-//        }) { _ in
-//            self.dismiss(animated: false, completion: nil)
-//        }
-//    }
-    
+        
     private func updateTitleForIndexPath(_ indexPath: IndexPath) {
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
         currentPlayingMediaItem = mediaItem
@@ -616,5 +595,35 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         // Allow videoPlayController and collectionView gestures to work together
         return true
+    }
+    
+    // MARK: -- Toast
+    // TODO:Comic 这里晚点处理取消逻辑和异常信息
+    func showSucceedToast(message: String) {
+        DispatchQueue.main.async {
+            // Show success toast with interaction allowed
+            LXCustomToast.shared.show(
+                message: message,
+                icon: UIImage(named: "preview_operation_done"), // Success icon
+                isLoading: false,    // No loading indicator
+                duration: 1.0,       // Duration for the toast to remain visible
+                interaction: true,   // Allows user interaction
+                bottomOffset: 110    // Distance from the bottom bar
+            )
+        }
+    }
+    
+    func showLoadingToast(message: String) {
+        DispatchQueue.main.async {
+            // Show loading toast with interaction blocked
+            LXCustomToast.shared.show(
+                message: message,
+                icon: nil,            // No icon for loading
+                isLoading: true,      // Show loading indicator
+                duration: 2.0,        // Duration for the toast to remain visible
+                interaction: false,   // Blocks user interaction
+                bottomOffset: 100     // Distance from the bottom bar
+            )
+        }
     }
 }
