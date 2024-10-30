@@ -385,9 +385,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 // Do nothing, no back action
                 break
             case .selectAlbums:
-                self.initialSetupView?.updatePage(for: .selectDrive)
+                self.initialSetupView?.scrollToPage(.selectDrive)
             case .setupBackup:
-                self.initialSetupView?.updatePage(for: .selectAlbums)
+                self.initialSetupView?.scrollToPage(.selectAlbums)
             }
         }
     }
@@ -434,10 +434,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     break
                 case .selectAlbums:
                     // 从第二页返回第一页
-                    self.initialSetupView?.updatePage(for: .selectDrive)
+                    self.initialSetupView?.scrollToPage(.selectDrive)
                 case .setupBackup:
                     // 从第三页返回第二页
-                    self.initialSetupView?.updatePage(for: .selectAlbums)
+                    self.initialSetupView?.scrollToPage(.selectAlbums)
                 }
             }
         }

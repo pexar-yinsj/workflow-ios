@@ -23,6 +23,16 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     // Track if selection mode is active
     private var isSelectionModeActive: Bool = false
+    
+    var dynamicHeight: CGFloat {
+        let itemHeight = itemSize + 54 // 每个单元格的高度
+        let numberOfRows: CGFloat = 2
+        let headerHeight: CGFloat = 50 // albumHeader 高度
+        let headerOffset: CGFloat = 16 // header 下方的偏移量
+        
+        // 总高度包括 header、高度偏移量以及两行 collection view item 的高度
+        return headerHeight + headerOffset + (numberOfRows * itemHeight)
+    }
 
     // Header view (no longer part of the collection view)
     private lazy var albumHeader: LXSelectAlbumHeader = {
@@ -75,38 +85,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         super.init(coder: coder)
         createSubViews()
     }
-
-//    private func requestAlbums() {
-//        // 使用LXPhotosAccess单例请求照片库访问权限
-//        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
-//            guard let self = self else { return }
-//            if granted {
-//                if self.pageSource == .initialSetup {
-//                    // 获取所有相册及图片
-//                    self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
-//                    self.setIndexes(select: true) // Default select all in initial setup
-//                } else if self.pageSource == .settingPage {
-//                    // Retrieve previously saved user-selected albums
-//                    if let savedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
-//                        // Load all albums
-//                        let allAlbums = LXPhotosAccess.shared.loadAlbums()
-//                        // Filter and mark saved albums as selected
-//                        self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
-//                        self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
-//                    } else {
-//                        self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums() // Load all if nothing is saved
-//                        self.setIndexes(select: true)
-//                    }
-//                }
-//                DispatchQueue.main.async {
-//                    self.collection.reloadData()
-//                    self.updateAlbumHeaderDescription() // Update description when data is loaded
-//                }
-//            } else {
-//                print("没有访问相册的权限")
-//            }
-//        }
-//    }
     
     private func initializeSelection() {
         indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
@@ -207,29 +185,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
-//    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-//        if indexPath.item == 0 { return }
-//        if indexesOfSelectedAlbum.contains(indexPath.item) {
-//            indexesOfSelectedAlbum.remove(indexPath.item)
-//        } else {
-//            indexesOfSelectedAlbum.insert(indexPath.item)
-//        }
-//        // 同步全选按钮状态
-//        let isAllSelected = indexesOfSelectedAlbum.count == albumsWithAssets.count
-//        albumHeader.synSelectButtonStatus(status: isAllSelected)
-//        // 更新 descriptionLabel 文案，显示当前选中的相册数量
-//        updateAlbumHeaderDescription()
-//
-//        collection.reloadItems(at: [indexPath])
-//    }
-    
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         toggleSelection(at: indexPath.item)
     }
 
-//    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-//        toggleSelection(at: indexPath.item)
-//    }
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         if indexPath.item != 0 {
             toggleSelection(at: indexPath.item)
