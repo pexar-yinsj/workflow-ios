@@ -40,7 +40,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView {
         let view = LexarSelectDriveView()
         view.selectDriveNextClosure = { [weak self] enable, selectedDiskInfo in
             self?.nextButton.isEnabled = enable
-            self?.nextButton.backgroundColor = enable ? .black : .gray
+            self?.nextButton.backgroundColor = enable ? .black : getLexarColor(type: .color_disabled0)
             self?.diskInfo = selectedDiskInfo // 更新硬盘信息
         }
         return view

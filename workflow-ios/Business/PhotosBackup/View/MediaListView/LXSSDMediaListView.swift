@@ -38,7 +38,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.mediaItems = externalMediaItems
         
         // Group the media items by the current view type (day, month, year, etc.)
-        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType)
+        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType, mediaType:self.currentFilterMediaType)
         
         // Update the collection view with the new media items on the main thread
         DispatchQueue.main.async {
@@ -87,7 +87,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 guard let self = self else { return }
                 // Handle preloaded items (e.g., first 50 items)
                 self.mediaItems = preloadedMediaItems
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
                 
                 // Update the collection view with preloaded data on the main thread
                 DispatchQueue.main.async {
@@ -100,7 +100,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 // Handle all loaded items once loading is complete
                 
                 self.mediaItems = loadedMediaItems
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType)
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
                 
                 // Update the collection view with all the loaded data on the main thread
                 DispatchQueue.main.async {

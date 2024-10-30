@@ -35,6 +35,7 @@ class AlbumItem: UICollectionViewCell {
         let item = UIButton()
         item.setImage(UIImage(named: "select_album_cell_unselected"), for: .normal)
         item.setImage(UIImage(named: "select_album_cell_selected"), for: .selected)
+        item.isUserInteractionEnabled = false // Allow touch events to pass through to the cell
         return item
     }()
     
@@ -87,4 +88,9 @@ class AlbumItem: UICollectionViewCell {
         subtitleLabel.text = subtitle
         ItemSelection.isSelected = selected
     }
+    
+    func updateSelectionState(_ isSelected: Bool) {
+        ItemSelection.isSelected = isSelected
+    }
+
 }

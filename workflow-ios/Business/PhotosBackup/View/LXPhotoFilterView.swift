@@ -22,7 +22,10 @@ class LXPhotoFilterView: UIView {
     private let filterButton = UIButton()
     private let selectButton = UIButton()
     
-    var listType: PhotosListType = .phone // Default to phone, can be set externally
+//    var listType: PhotosListType = .phone // Default to phone, can be set externally
+    
+    // Default to phone, but will be set upon initialization
+    var listType: PhotosListType
     
     private lazy var selectedCountButton: UIButton = {
         var buttonConfig = UIButton.Configuration.plain()
@@ -76,14 +79,24 @@ class LXPhotoFilterView: UIView {
         return label
     }()
     
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+//    override init(frame: CGRect) {
+//        super.init(frame: frame)
+//        createSubViews()
+//    }
+//    
+//    required init?(coder: NSCoder) {
+//        super.init(coder: coder)
+//        createSubViews()
+//    }
+    
+    init(listType: PhotosListType) {
+        self.listType = listType
+        super.init(frame: .zero)
         createSubViews()
     }
     
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        createSubViews()
+        fatalError("init(coder:) has not been implemented")
     }
     
     private func createSubViews() {
@@ -153,27 +166,13 @@ class LXPhotoFilterView: UIView {
     }
     
     @objc private func selectAction() {
-        //        isSelectable.toggle()
-        //
-        //        if let select = selectActionClosure {
-        //            // If currently selectable, exit selection mode when "Select" is pressed again
-        //            select()
-        //        }
-        
         // Notify LXMediaListBaseView about the selection mode toggle
         isSelectable.toggle()
         delegate?.didToggleSelectionMode(isSelectable: isSelectable)
     }
     
     // New method: Clear selection when selectedCountButton is clicked
-    @objc private func clearSelection() {
-        //        selectedCount = 0
-        //        isSelectable = false
-        //
-        //        if let clearSelection = clearSelectionClosure {
-        //            clearSelection() // Invoke the closure to refresh the page
-        //        }
-        
+    @objc private func clearSelection() {        
         selectedCount = 0
         isSelectable = false
         delegate?.clearAllSelectedItems() // Notify LXMediaListBaseView to clear all selected items

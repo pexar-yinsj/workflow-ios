@@ -85,7 +85,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         }
     
         // If the filter type needs to be changed
-        mediaListView?.changeFilterType(to: .filter_view_day)
+        mediaListView?.changeFilterType(to: .filter_view_day, mediaType: mediaListView?.getFilterTypeByUser() ?? .filter_type_all)
     }
     
     /// Setup the backup status view

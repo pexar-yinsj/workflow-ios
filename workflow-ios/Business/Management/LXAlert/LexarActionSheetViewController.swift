@@ -83,7 +83,11 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     override func viewDidAppear(_ animated: Bool) {
-        view.backgroundColor = getLexarColor(type:.color_view_clear)
+        UIView.animate(withDuration: 0.3, delay: 0.0, options: [], animations: {
+            self.view.backgroundColor = getLexarColor(type:.color_view_clear)
+        }, completion: { _ in
+            print(message: "[LexarActionSheetViewController] viewDidAppear")
+        })
         
         switch actionSheetType {
         case .calendarPicker:

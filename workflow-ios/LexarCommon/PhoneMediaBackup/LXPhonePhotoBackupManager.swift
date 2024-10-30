@@ -625,73 +625,68 @@ extension LXPhonePhotoBackupManager {
 //    func isMediaFile(_ fileURL: URL) -> Bool {
 //        return isFileSupported(fileName: fileURL.lastPathComponent)
 //    }
-    
-//    func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
-//        let groupedDict = Dictionary(grouping: mediaItems) { (item) -> String in
-//            let formatter = DateFormatter()
-//            formatter.dateFormat = "yyyy-MM-dd"
-//            return formatter.string(from: item.creationDate)
-//        }
-//        return groupedDict.map { MediaSection(title: $0.key, items: $0.value) }.sorted { $0.title > $1.title }
-//    }
-    
+        
     func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
-        return groupMediaByViewType(mediaItems, viewType: .filter_view_day)
+        // TODO:Comic 这里要传入参数是用户选择要过滤的数据
+        return groupMediaByViewType(mediaItems, viewType: .filter_view_day, mediaType: FilterRuleType.filter_type_all)
     }
-    
+   
 //    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
-//        let titleFormatter = DateFormatter() // 用于生成 title
-//        let displayFormatter = DateFormatter() // 用于生成 displayTitle
-//        
-//        // 设置 title 和 displayTitle 格式
+//        let titleFormatter = DateFormatter() // For generating the group title key
+//        let displayFormatter = DateFormatter() // For generating the display title
+//
+//        // Set date formats based on the view type
 //        switch viewType {
 //        case .filter_view_day:
-//            titleFormatter.dateFormat = "yyyy-MM-dd" // 用于按天分组的 title 格式
-//            displayFormatter.dateFormat = "E, MMM d, yyyy" // 用于显示的格式
+//            titleFormatter.dateFormat = "yyyy-MM-dd" // Group by day
+//            displayFormatter.dateFormat = "E, MMM d, yyyy" // Display format for day
 //        case .filter_view_month:
-//            titleFormatter.dateFormat = "yyyy-MM" // 用于按月分组的 title 格式
-//            displayFormatter.dateFormat = "MMMM yyyy" // 用于显示的格式
+//            titleFormatter.dateFormat = "yyyy-MM" // Group by month
+//            displayFormatter.dateFormat = "MMMM yyyy" // Display format for month
 //        case .filter_view_year:
-//            titleFormatter.dateFormat = "yyyy" // 用于按年分组的 title 格式
-//            displayFormatter.dateFormat = "yyyy" // 用于显示的格式
+//            titleFormatter.dateFormat = "yyyy" // Group by year
+//            displayFormatter.dateFormat = "yyyy" // Display format for year
 //        default:
-//            titleFormatter.dateFormat = "yyyy-MM-dd" // 默认按天分组
-//            displayFormatter.dateFormat = "E, MMM d, yyyy" // 默认显示格式
+//            titleFormatter.dateFormat = "yyyy-MM-dd" // Default grouping by day
+//            displayFormatter.dateFormat = "E, MMM d, yyyy" // Default display format
 //        }
+//
+//        // Step 1: Sort mediaItems in descending order of creationDate
+//        let sortedMediaItems = mediaItems.sorted { $0.creationDate > $1.creationDate }
 //        
 //        var groupedItems = [String: [MediaItem]]()
-//        
-//        // 将每个 MediaItem 按照指定的 title 格式进行分组
-//        for item in mediaItems {
-//            let titleDate = titleFormatter.string(from: item.creationDate) // 使用固定格式生成 title
+//
+//        // Step 2: Group sorted items by the formatted date key (day, month, or year)
+//        for item in sortedMediaItems {
+//            let titleDate = titleFormatter.string(from: item.creationDate) // Generate title key
 //            if groupedItems[titleDate] != nil {
 //                groupedItems[titleDate]?.append(item)
 //            } else {
 //                groupedItems[titleDate] = [item]
 //            }
 //        }
-//        
-//        // 创建 MediaSection，并为 displayTitle 设定显示格式
-//        let sections: [MediaSection] = groupedItems.map { (key, value) in
-//            let sortedItems = value.sorted { $0.creationDate < $1.creationDate }
-//            let displayTitle = displayFormatter.string(from: sortedItems.first?.creationDate ?? Date()) // 根据不同的 formatter 设置显示格式
-//            return MediaSection(title: key, displayTitle: displayTitle, items: sortedItems)
+//
+//        // Step 3: Create MediaSection and assign displayTitle based on the group key
+//        var sections: [MediaSection] = groupedItems.map { (key, value) in
+//            let displayTitle = displayFormatter.string(from: value.first?.creationDate ?? Date())
+//            return MediaSection(title: key, displayTitle: displayTitle, items: value)
 //        }
-//        
-//        // 根据 title（固定的日期格式）进行排序，但使用日期对象来进行排序
-//        return sections.sorted {
-//            // 将 title 转换为 Date 对象进行比较
+//
+//        // Step 4: Sort sections by title (converted to Date) in descending order
+//        sections.sort {
 //            if let date1 = titleFormatter.date(from: $0.title), let date2 = titleFormatter.date(from: $1.title) {
-//                return date1 > date2
+//                return date1 > date2 // Descending order for sections
 //            }
 //            return false
 //        }
+//
+//        return sections
 //    }
-   
-    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType) -> [MediaSection] {
+    
+    func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType, mediaType: FilterRuleType) -> [MediaSection] {
         let titleFormatter = DateFormatter() // For generating the group title key
         let displayFormatter = DateFormatter() // For generating the display title
-
+        
         // Set date formats based on the view type
         switch viewType {
         case .filter_view_day:
@@ -707,36 +702,51 @@ extension LXPhonePhotoBackupManager {
             titleFormatter.dateFormat = "yyyy-MM-dd" // Default grouping by day
             displayFormatter.dateFormat = "E, MMM d, yyyy" // Default display format
         }
-
-        // Step 1: Sort mediaItems in descending order of creationDate
-        let sortedMediaItems = mediaItems.sorted { $0.creationDate > $1.creationDate }
         
-        var groupedItems = [String: [MediaItem]]()
-
-        // Step 2: Group sorted items by the formatted date key (day, month, or year)
-        for item in sortedMediaItems {
-            let titleDate = titleFormatter.string(from: item.creationDate) // Generate title key
-            if groupedItems[titleDate] != nil {
-                groupedItems[titleDate]?.append(item)
-            } else {
-                groupedItems[titleDate] = [item]
+        // Step 1: Filter mediaItems by mediaType
+        let filteredItems = mediaItems.filter { item in
+            switch mediaType {
+            case .filter_type_photo:
+                if let asset = item.asset {
+                    return asset.mediaType == .image // Using asset mediaType to determine if it's a photo
+                } else {
+                    return item.mediaItemType == .MediaItem_image || item.mediaItemType == .MediaItem_livephoto // Using mediaItemType when asset is nil
+                }
+            case .filter_type_video:
+                if let asset = item.asset {
+                    return asset.mediaType == .video // Using asset mediaType to determine if it's a video
+                } else {
+                    return item.mediaItemType == .MediaItem_video // Using mediaItemType when asset is nil
+                }
+            default:
+                return true // .filter_type_all includes all media items
             }
         }
-
-        // Step 3: Create MediaSection and assign displayTitle based on the group key
+        
+        // Step 2: Sort filtered items in descending order of creationDate
+        let sortedMediaItems = filteredItems.sorted { $0.creationDate > $1.creationDate }
+        
+        // Step 3: Group sorted items by the formatted date key (day, month, or year)
+        var groupedItems = [String: [MediaItem]]()
+        for item in sortedMediaItems {
+            let titleDate = titleFormatter.string(from: item.creationDate)
+            groupedItems[titleDate, default: []].append(item)
+        }
+        
+        // Step 4: Create MediaSection and assign displayTitle based on the group key
         var sections: [MediaSection] = groupedItems.map { (key, value) in
             let displayTitle = displayFormatter.string(from: value.first?.creationDate ?? Date())
             return MediaSection(title: key, displayTitle: displayTitle, items: value)
         }
-
-        // Step 4: Sort sections by title (converted to Date) in descending order
+        
+        // Step 5: Sort sections by title (converted to Date) in descending order
         sections.sort {
             if let date1 = titleFormatter.date(from: $0.title), let date2 = titleFormatter.date(from: $1.title) {
-                return date1 > date2 // Descending order for sections
+                return date1 > date2
             }
             return false
         }
-
+        
         return sections
     }
     

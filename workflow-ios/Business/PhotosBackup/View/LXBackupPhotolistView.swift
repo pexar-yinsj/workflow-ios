@@ -279,7 +279,8 @@ class LXBackupPhotolistView: UIView {
                 mmkv.set(Int32(selectedTypes[1]), forKey: getFilterTypeKey()) // Use the helper function here for type
                 listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
             }
-            listView?.changeFilterType(to: currentViewType)
+ 
+            listView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser())
         }
         
         filter.modalPresentationStyle = .overFullScreen
@@ -302,10 +303,10 @@ class LXBackupPhotolistView: UIView {
         
         // Update filter type based on the selected media view (Drive or Phone)
         if ssdMediaListView?.isHidden == false {
-            ssdMediaListView?.changeFilterType(to: currentViewType)  // For backup drive (SSD)
+            ssdMediaListView?.changeFilterType(to: currentViewType,mediaType: getFilterTypeByUser())  // For backup drive (SSD)
             ssdMediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
         } else if mediaListView?.isHidden == false {
-            mediaListView?.changeFilterType(to: currentViewType)     // For phone media
+            mediaListView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser())     // For phone media
             mediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
         }
     }
@@ -455,5 +456,19 @@ class LXBackupPhotolistView: UIView {
     
     private func getFilterTypeKey() -> String {
         return isDriveSelected ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
+    }
+    
+    // Retrieve the saved filter view type by user
+    func getFilterViewByUser() -> FilterRuleType {
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let savedView = mmkv.int32(forKey: getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
+        return FilterRuleType(rawValue: savedView) ?? .filter_view_day
+    }
+    
+    // Retrieve the saved filter media type by user
+    func getFilterTypeByUser() -> FilterRuleType {
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let savedType = mmkv.int32(forKey: getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
+        return FilterRuleType(rawValue: savedType) ?? .filter_type_all
     }
 }

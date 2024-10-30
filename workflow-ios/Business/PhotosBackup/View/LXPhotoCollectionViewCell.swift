@@ -191,27 +191,26 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             livephoto.isHidden = true
             return
         }
+        
+        // 重置所有图标，防止cell复用，UI没有刷新
+        backupStatus.isHidden = true
+        durationLabel.isHidden = true
+        durationBg.isHidden = true
+        livephoto.isHidden = true
 
         // Handle different media types
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow: 
             break
-//            print("Unknown media type")
-            
         case .MediaItem_image: 
             break
-//            print("Handle image processing")
-            
         case .MediaItem_livephoto:
-//            print("Handle live photo processing")
             livephoto.isHidden = false
             
         case .MediaItem_video:
-//            print("Handle video processing")
             durationBg.isHidden = false
             durationLabel.isHidden = false
             // Set video duration (use appropriate duration value from the media item)
-            // TODO:Comic
             durationLabel.text = "00:00"
             
             if let videoUrl = mediaItem.videoUrl {
@@ -244,13 +243,9 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             break
         }
 
-        // Handle selection state
-//        selectionIndicator.isHidden = !mediaItem.isSelected
-
         // If backuplist is active, adjust the visibility of certain elements
         if backuplist {
             backupStatus.isHidden = false
-//            selectionIndicator.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
@@ -260,7 +255,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     // Update the selection mode and update selection image
     func updateSelectionMode(isSelectable: Bool) {
         self.isSelectable = isSelectable
-//        selectionIndicator.image = isSelectedItem ? UIImage(named: "cell_choose_selected") : UIImage(named: "cell_choose_normal")
     }
     
     func updateSelection(isSelected: Bool) {

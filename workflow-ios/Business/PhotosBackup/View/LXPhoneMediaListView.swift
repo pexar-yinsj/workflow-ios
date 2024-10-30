@@ -82,7 +82,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             
             // Filter and group the media items by view type if necessary
             if self.currentViewType == .grouped {
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
+                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
             } else {
                 self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
             }
