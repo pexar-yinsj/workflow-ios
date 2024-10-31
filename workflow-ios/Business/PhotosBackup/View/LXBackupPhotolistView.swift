@@ -89,7 +89,7 @@ class LXBackupPhotolistView: LXBaseView {
     
     private func setupTabBar() {
         addSubview(customTabBar)
-        
+
         // Handle tab switch using the custom tab bar's closure
         customTabBar.onTabSelected = { [weak self] isBackupDriveSelected in
             guard let self = self else { return }

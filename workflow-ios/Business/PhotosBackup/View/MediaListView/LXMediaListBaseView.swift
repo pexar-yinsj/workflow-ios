@@ -80,7 +80,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // UI elements for filtering and displaying information
     var storageView = LXStorageSummaryView() // For the Backup Drive
-//    var filterView = LXPhotoFilterView()        // Used for both Backup Drive and Phone
     var filterView: LXPhotoFilterView
     
     // Add loading view property

@@ -359,12 +359,19 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     func setupDidFinishSuccessfully() {
         titleView.backClosure = nil
         titleView.leftBarType = .l_back
+        titleView.title = "Photos Backup"
         titleView.rightBarType = .r_exit_setting
         
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
+        
+        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        {
+            // 移除弹出错误view
+            backupPhotoListView.ssdMediaListView?.removeNoConnectionView()
+        }
+        
         // Re-check setup status and proceed with the backup
-        // TODO:Comic
         checkInitialSetup()
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
     }

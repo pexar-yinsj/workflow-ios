@@ -224,4 +224,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
             NotificationCenter.default.post(name: .changebackupDrive, object: nil)
         }
     }
+    
+    // remove no-connectionView
+    func removeNoConnectionView() {
+        notConnectView?.removeFromSuperviewAndCleanup()
+        self.notConnectView = nil
+    }
 }

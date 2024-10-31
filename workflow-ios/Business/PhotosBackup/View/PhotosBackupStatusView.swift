@@ -288,7 +288,7 @@ class PhotosBackupStatusView: UIView {
             
         case .completed:
             titleLabel.text = "No new items to backup"
-//            descriptionLabel.text = "All items are backed up"
+            arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             iconImageView.stopAnimating()
