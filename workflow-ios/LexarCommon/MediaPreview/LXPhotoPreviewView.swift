@@ -233,16 +233,34 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 }
             }
         } else {
-            LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
-                self.isDeleteProcessing = false // Reset after async action completes
-                self.showLoadingToast(message: "Deleting")
-                if success {
-                    print("Media deleted successfully from SSD.")
-                    self.handleMediaDeletion()
-                    self.showSucceedToast(message: "Delete")
-                } else {
-                    print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
-                    self.showSucceedToast(message: "Deleted Failed")
+//            LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
+//                self.isDeleteProcessing = false // Reset after async action completes
+//                self.showLoadingToast(message: "Deleting")
+//                if success {
+//                    print("Media deleted successfully from SSD.")
+//                    self.handleMediaDeletion()
+//                    self.showSucceedToast(message: "Delete")
+//                } else {
+//                    print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
+//                    self.showSucceedToast(message: "Deleted Failed")
+//                }
+//            }
+            // Show confirmation dialog before deleting
+            showDeleteConfirmationDialog { [weak self] confirmed in
+                guard let self = self, confirmed else { return }
+                
+                // Proceed with deletion after confirmation
+                LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
+                    self.isDeleteProcessing = false // Reset after async action completes
+                    self.showLoadingToast(message: "Deleting")
+                    if success {
+                        print("Media deleted successfully from SSD.")
+                        self.handleMediaDeletion()
+                        self.showSucceedToast(message: "Delete")
+                    } else {
+                        print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
+                        self.showSucceedToast(message: "Deleted Failed")
+                    }
                 }
             }
         }
@@ -339,6 +357,28 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             "updatedMediaSections": mediaSections,
             "deletedItem": deletedItem
         ])
+    }
+    
+    // Method to show the confirmation dialog
+    private func showDeleteConfirmationDialog(completion: @escaping (Bool) -> Void) {
+        let alert = UIAlertController(title: nil, message: "Are you sure you want to delete?", preferredStyle: .alert)
+        
+        // No button
+        let noAction = UIAlertAction(title: "No", style: .cancel) { _ in
+            completion(false)
+        }
+        alert.addAction(noAction)
+        
+        // Yes button
+        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+            completion(true)
+        }
+        alert.addAction(yesAction)
+        
+        // Present the alert
+        if let topController = getTopMostViewController() {
+            topController.present(alert, animated: true, completion: nil)
+        }
     }
     
     
