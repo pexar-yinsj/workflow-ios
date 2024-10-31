@@ -11,6 +11,8 @@ import AVFoundation
 
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     
+    private var imageRequestID: String?
+    
     var isYearView: Bool = false {
         didSet {
             // Show only the image in year view by hiding other UI elements
@@ -124,9 +126,14 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         self.isYearView = isYearView  // Set year view mode
         
+        imageRequestID = mediaItem.asset?.localIdentifier
+        
         // Load thumbnail image
         if let asset = mediaItem.asset {
-            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { image in
+            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { [weak self] image in
+                guard let self = self, self.imageRequestID == mediaItem.asset?.localIdentifier else {
+                    return // Ignore if this cell has been reused
+                }
                 self.imageView.image = image
             }
         }
@@ -173,14 +180,14 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     // External SSD展示
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
+        imageRequestID = mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString
+        
         // Load thumbnail for external media
         LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
-            guard let self = self else { return }
-            if let thumbnail = thumbnail {
-                self.imageView.image = thumbnail
-            } else {
-                print("Failed to load thumbnail")
+            guard let self = self, self.imageRequestID == (mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString) else {
+                return // Ignore if this cell has been reused
             }
+            self.imageView.image = thumbnail
         }
         
         // If it's in year view, hide all additional UI elements

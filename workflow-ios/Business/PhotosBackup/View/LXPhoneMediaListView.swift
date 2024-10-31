@@ -63,6 +63,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // Method to load media from the phone's photo library
     func loadPhoneMedias(animated: Bool = false) {
+        // TODO:Comic
+        if self.mediaItems.count == 0 {
+            self.startLoading()
+        }
+        
         // 获取用户选择的相册
         selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
         
@@ -246,11 +251,16 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // 更新 CollectionView，并处理动画逻辑
-     override func updateCollectionView(animated: Bool) {
+    override func updateCollectionView(animated: Bool) {
         guard !self.isAnimating else {
             print("Animation in progress, skipping updates.")
             return // Prevent overlapping animations
         }
+        
+        if self.mediaItems.count > 0{
+            self.stopLoading()
+        }
+        
         
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation

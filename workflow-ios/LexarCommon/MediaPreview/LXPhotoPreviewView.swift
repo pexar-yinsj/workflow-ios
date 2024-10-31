@@ -376,46 +376,39 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
 //        
 //        switch gesture.state {
 //        case .began:
-//            // 重置滑动方向
+//            // Reset initial conditions and track the touch starting point
 //            initialTouchPoint = gesture.location(in: self)
 //            isHorizontalSwipe = false
 //            isVerticalSwipe = false
+//            collectionView.isScrollEnabled = true // Enable horizontal scrolling initially
 //            
 //        case .changed:
-//            // 判断滑动方向，只在初始时判断一次
+//            // Determine initial swipe direction only once
 //            if !isHorizontalSwipe && !isVerticalSwipe {
 //                if abs(translation.x) > abs(translation.y) {
 //                    isHorizontalSwipe = true
 //                } else {
 //                    isVerticalSwipe = true
+//                    collectionView.isScrollEnabled = false // Disable horizontal scrolling when vertical swipe is detected
 //                }
 //            }
 //            
-//            // 如果是横向滑动，不触发下滑手势的事件
 //            if isHorizontalSwipe {
-//                // 这里可以处理横向滑动的逻辑（如果有需要）
+//                // Allow horizontal swipe and block vertical animations
 //                return
 //            }
 //            
-//            // 如果是纵向滑动，处理向下滑动的缩小效果
 //            if isVerticalSwipe && translation.y > 0 {
-//                // 获取当前可见的cell
+//                // Handle vertical swipe with cell scaling and move effect
 //                if let currentCell = collectionView.visibleCells.first {
 //                    let translationPercentageY = translation.y / self.frame.height
-//                    let scaleFactor = max(0.6, 1 - translationPercentageY) // 根据垂直滑动距离计算缩放比例
+//                    let scaleFactor = max(0.6, 1 - translationPercentageY) // Calculate scaling based on vertical distance
 //                    
-//                    // 计算缩放后的尺寸
-//                    let scaledWidth = currentCell.bounds.width * scaleFactor
-//                    let scaledHeight = currentCell.bounds.height * scaleFactor
+//                    // Adjust scaling and translation for the cell
+//                    currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+//                        .scaledBy(x: scaleFactor, y: scaleFactor)
 //                    
-//                    // 计算滑动过程中，cell的偏移和缩放保持手势点为锚点
-//                    let translationX = translation.x
-//                    let translationY = translation.y
-//                    
-//                    // 应用缩放和移动变换
-//                    currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY).scaledBy(x: scaleFactor, y: scaleFactor)
-//                    
-//                    // 调整alpha透明度
+//                    // Adjust alpha for other views
 //                    let alphaFactor = max(0, 1 - translationPercentageY * 0.5)
 //                    titleView.alpha = alphaFactor
 //                    topMaskView.alpha = alphaFactor
@@ -425,23 +418,24 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
 //            }
 //            
 //        case .ended, .cancelled:
-//            // 判断是否需要 dismiss
 //            if isVerticalSwipe && translation.y > 10 {
+//                // Trigger dismissal if vertical swipe was sufficient
 //                if let currentCell = collectionView.visibleCells.first {
 //                    dismissWithAnimation(for: currentCell)
 //                }
 //            } else {
-//                // 如果滑动距离小于10点，恢复cell到初始状态
+//                // Revert any changes if swipe was too short
 //                if let currentCell = collectionView.visibleCells.first {
-//                    UIView.animate(withDuration: 0.3) {
-//                        currentCell.transform = CGAffineTransform.identity
+//                    UIView.animate(withDuration: 0.1) {
+//                        currentCell.transform = .identity
 //                        self.titleView.alpha = 1.0
 //                        self.topMaskView.alpha = 1.0
 //                        self.bottomBar.alpha = 1.0
 //                    }
 //                }
 //            }
-//            
+//            collectionView.isScrollEnabled = true // Re-enable horizontal scrolling after gesture ends or is cancelled
+//
 //        default:
 //            break
 //        }
@@ -474,22 +468,29 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 return
             }
             
-            if isVerticalSwipe && translation.y > 0 {
-                // Handle vertical swipe with cell scaling and move effect
-                if let currentCell = collectionView.visibleCells.first {
-                    let translationPercentageY = translation.y / self.frame.height
-                    let scaleFactor = max(0.6, 1 - translationPercentageY) // Calculate scaling based on vertical distance
-                    
-                    // Adjust scaling and translation for the cell
-                    currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
-                        .scaledBy(x: scaleFactor, y: scaleFactor)
-                    
-                    // Adjust alpha for other views
-                    let alphaFactor = max(0, 1 - translationPercentageY * 0.5)
-                    titleView.alpha = alphaFactor
-                    topMaskView.alpha = alphaFactor
-                    bottomBar.alpha = alphaFactor
-                    self.alpha = alphaFactor
+            if isVerticalSwipe {
+                // Handle downward swipe with cell scaling and alpha change
+                if translation.y > 0 {
+                    if let currentCell = collectionView.visibleCells.first {
+                        let translationPercentageY = translation.y / self.frame.height
+                        let scaleFactor = max(0.6, 1 - translationPercentageY) // Calculate scaling based on downward distance
+                        
+                        // Apply scaling and translation for downward movement
+                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+                            .scaledBy(x: scaleFactor, y: scaleFactor)
+                        
+                        // Adjust alpha for other views
+                        let alphaFactor = max(0, 1 - translationPercentageY * 0.3)
+                        titleView.alpha = alphaFactor
+                        topMaskView.alpha = alphaFactor
+                        bottomBar.alpha = alphaFactor
+                        self.alpha = alphaFactor
+                    }
+                } else {
+                    // Handle upward movement without changing scale or alpha
+                    if let currentCell = collectionView.visibleCells.first {
+                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+                    }
                 }
             }
             

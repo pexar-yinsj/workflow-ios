@@ -53,6 +53,7 @@ class LexarMiniTitleView: UIView {
         }
     }
 
+    // TODO:Comic
     var leftBarType: leftBarItemsType? {
         didSet {
             backButton.removeFromSuperview()
@@ -66,6 +67,30 @@ class LexarMiniTitleView: UIView {
             }
         }
     }
+    
+//    var leftBarType: leftBarItemsType? {
+//        didSet {
+//            backButton.removeFromSuperview()
+//            addSubview(backButton)
+//            
+//            backButton.snp.remakeConstraints { make in
+//                make.left.equalTo(24)
+//                make.width.equalTo(24)
+//                make.top.bottom.equalTo(0)
+//            }
+//            
+//            // Update title label constraints based on the leftBarType
+//            titleLabel.snp.remakeConstraints { make in
+//                if leftBarType == .l_back_title {
+//                    make.left.equalTo(backButton.snp.right).offset(8)
+//                } else {
+//                    make.left.equalTo(24)
+//                }
+//                make.top.bottom.equalToSuperview()
+//                make.right.equalTo(dismissButton.snp.left).offset(-8)
+//            }
+//        }
+//    }
 
     var dismissClosure: (() -> Void)?
     var settingClosure: (() -> Void)?

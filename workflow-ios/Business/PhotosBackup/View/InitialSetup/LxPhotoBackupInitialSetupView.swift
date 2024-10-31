@@ -749,7 +749,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
     }
 
     private func setupPageViews() {
-        let pages = [driveView, albumsView, setupView]
+        let pages: [UIView] = pageSource == .settingPage ? [setupView] : [driveView, albumsView, setupView]
         for (index, page) in pages.enumerated() {
             scrollView.addSubview(page)
             page.translatesAutoresizingMaskIntoConstraints = false
@@ -775,7 +775,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
     
     
     private func updatePageLayouts() {
-        let pages = [driveView, albumsView, setupView]
+        let pages: [UIView] = pageSource == .settingPage ? [setupView] : [driveView, albumsView, setupView]
         for (index, page) in pages.enumerated() {
             page.snp.remakeConstraints { make in
                 if page == albumsView {
@@ -793,13 +793,17 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
         }
     }
     
-
     override func layoutSubviews() {
         super.layoutSubviews()
-        scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
-        // 重新设置 pages 布局
+        
+        if pageSource == .settingPage {
+            scrollView.contentSize = CGSize(width: frame.width, height: scrollView.bounds.height)
+        } else {
+            scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
+        }
+        
         updatePageLayouts()
-        scrollToPage(currentPage)  // 确保加载时定位到 currentPage
+        scrollToPage(currentPage)
     }
 
     private func setupPage() {
@@ -808,6 +812,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
             nextButton.isHidden = true
             scrollToPage(.setupBackup)
         } else {
+            pageControl.currentPage = 0
             scrollToPage(.selectDrive)
         }
     }
@@ -821,23 +826,30 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
     private func updateLabels(for page: PageType) {
         currentPage = page
         delegate?.didChangePage?(to: page)
-
-        switch page {
-        case .selectDrive:
-            titleLabel.text = "Select a Drive"
-            descriptionLabel.text = "Please plug-in and select the external drive for your photos backup"
-            tipLabel.isHidden = true
-            nextButton.setTitle("Next", for: .normal)
-        case .selectAlbums:
-            titleLabel.text = "Select Albums"
-            descriptionLabel.text = "Select the albums you want to back up"
-            tipLabel.isHidden = false
-            nextButton.setTitle("Next", for: .normal)
-        case .setupBackup:
+        
+        if pageSource == .settingPage {
             titleLabel.text = "Backup Setup"
             descriptionLabel.text = "Set up the rules you want"
             tipLabel.isHidden = true
-            nextButton.setTitle("Finish", for: .normal)
+            nextButton.setTitle("Confirm", for: .normal)
+        } else {
+            switch page {
+            case .selectDrive:
+                titleLabel.text = "Select a Drive"
+                descriptionLabel.text = "Please plug-in and select the external drive for your photos backup"
+                tipLabel.isHidden = true
+                nextButton.setTitle("Next", for: .normal)
+            case .selectAlbums:
+                titleLabel.text = "Select Albums"
+                descriptionLabel.text = "Select the albums you want to back up"
+                tipLabel.isHidden = false
+                nextButton.setTitle("Next", for: .normal)
+            case .setupBackup:
+                titleLabel.text = "Backup Setup"
+                descriptionLabel.text = "Set up the rules you want"
+                tipLabel.isHidden = true
+                nextButton.setTitle("Finish", for: .normal)
+            }
         }
     }
 
@@ -858,6 +870,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
     }
 
     func scrollToPage(_ page: PageType) {
+        guard pageSource != .settingPage else { return }
+        
         let pageIndex = CGFloat(page.rawValue)
         let offset = CGPoint(x: pageIndex * bounds.width, y: 0)
         scrollView.setContentOffset(offset, animated: true)

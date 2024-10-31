@@ -244,7 +244,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             if self.mediaItems.count > 0{
                 self.stopLoading()
             }
-                
+            print(message: "LXMediaListBase--updateCollectionView")
             self.configureLayout(for: self.currentViewType)
             self.collectionView.reloadData()
         }

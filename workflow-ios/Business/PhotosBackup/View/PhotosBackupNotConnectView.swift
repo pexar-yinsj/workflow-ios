@@ -170,6 +170,7 @@ class PhotosBackupNotConnectView: UIView {
         player = AVPlayer(playerItem: playerItem)
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.videoGravity = .resizeAspect
+        playerLayer?.backgroundColor = UIColor.clear.cgColor
         
         // Add playerLayer to the videoView
         if let playerLayer = playerLayer {
