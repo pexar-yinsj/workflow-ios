@@ -305,7 +305,7 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             iconImageView.stopAnimating()
             iconImageView.image = UIImage(named: "backup_status_completed")
-            arrowImageView.isHidden = false
+            arrowImageView.isHidden = true
             // Update progress bar to full width
             progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion

@@ -67,6 +67,10 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         fatalError("init(coder:) has not been implemented")
     }
     
+    deinit {
+        print("LXMediaPreviewCell deinitialized")
+    }
+    
     // Setup scroll view for zooming (used for images and live photos)
     private func setupScrollView() {
         scrollView.frame = bounds
@@ -131,6 +135,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             player?.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
         }
+        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: player?.currentItem)
         playerLayer?.removeFromSuperlayer()
         playerLayer = nil
         pauseVideo()
@@ -215,6 +220,14 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // Start observing the video progress
         addPeriodicTimeObserver()
         
+        // Observer to reset player at end of video
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(videoDidReachEnd),
+            name: .AVPlayerItemDidPlayToEndTime,
+            object: playerItem
+        )
+        
         // Optionally auto-play the video after setting it up
 //        playVideo()
         
@@ -237,6 +250,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController?.progressSliderAction = { [weak self] progress in
             self?.seekVideo(to: progress)
         }
+    }
+    
+    @objc private func videoDidReachEnd() {
+        player?.seek(to: .zero)
+        videoPlayController?.setPlayPauseState(isPlaying: false)
+        isVideoReadyToPlay = false
     }
  
     // Configure with PHAsset (for system photos or live photos)
@@ -306,6 +325,16 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Start observing the video progress
         addPeriodicTimeObserver()
+        
+        // Add observer for end-of-video detection
+        if let currentItem = player?.currentItem {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(videoDidReachEnd),
+                name: .AVPlayerItemDidPlayToEndTime,
+                object: currentItem
+            )
+        }
         
         // Optionally auto-play the video after setting it up
 //        playVideo()
