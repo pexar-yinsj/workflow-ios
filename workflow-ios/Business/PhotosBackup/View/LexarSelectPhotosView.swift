@@ -110,7 +110,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 self.initializeSelection()
                 DispatchQueue.main.async {
                     self.collection.reloadData()
-                    self.updateAlbumHeaderDescription()
+//                    self.updateAlbumHeaderDescription()
+                    self.updateAlbumHeaderSelectionState()
                 }
             } else {
                 print("没有访问相册的权限")
@@ -219,10 +220,10 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
         
         // Update header and any other UI as necessary
-        updateSelectionState()
+        updateAlbumHeaderSelectionState()
     }
     
-    private func updateSelectionState() {
+    private func updateAlbumHeaderSelectionState() {
         let isAllSelected = indexesOfSelectedAlbum.count == albumsWithAssets.count
         albumHeader.synSelectButtonStatus(status: isAllSelected)
         updateAlbumHeaderDescription()
