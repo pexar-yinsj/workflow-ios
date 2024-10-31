@@ -155,7 +155,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         }
     }
         
-    // 找根目录
+    // 找根目录 todo
     func findRootDirectory() -> URL {
         var currentURL = self.path
         
@@ -184,6 +184,52 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         
         return currentURL // Return the highest level reached if no explicit root matched
     }
+    
+    func findRootDirectory_V2() -> URL? {
+        var currentURL = self.path
+
+        // 添加最大遍历深度防止死循环
+        let maxDepth = 50
+        var depth = 0
+
+        while depth < maxDepth {
+            do {
+                let resourceValues = try currentURL.resourceValues(forKeys: [
+                    .volumeNameKey,
+                    .localizedNameKey,
+                    .isVolumeKey,  // 添加判断是否为卷的标志
+                    .volumeIsRemovableKey  // 添加判断是否为可移除设备
+                ])
+
+                // 检查是否为外接存储设备
+                if let isVolume = resourceValues.isVolume,
+                   let isRemovable = resourceValues.volumeIsRemovable,
+                   let volumeName = resourceValues.volumeName,
+                   let localizedName = resourceValues.localizedName {
+
+                    // 确认是可移除的卷设备
+                    if isVolume && isRemovable && volumeName == localizedName {
+                        return currentURL
+                    }
+                }
+            } catch {
+                print("Error accessing path \(currentURL): \(error)")
+                return nil  // 发生错误时返回nil而不是不确定的URL
+            }
+
+            // 检查是否已经到达根目录
+            if currentURL.pathComponents.count <= 1 {
+                break
+            }
+
+            currentURL = currentURL.deletingLastPathComponent()
+            depth += 1
+        }
+
+        // 如果超过最大深度或未找到，返回nil
+        return nil
+    }
+    
     
     // Generate a backup directory URL by appending a subpath to the root directory
     func generateBackupDirectoryPath(subpath: String) -> URL {

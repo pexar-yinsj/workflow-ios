@@ -525,54 +525,85 @@ class LXExternalSSDMediaAccess {
         
     }
     
+    func isRootDirectory(url: URL) -> Bool {
+        // Set a maximum depth to prevent infinite traversal in case of unexpected issues
+        let maxDepth = 50
+        var currentURL = url
+        var depth = 0
+        
+        while depth < maxDepth {
+            do {
+                // Retrieve the relevant resource values for the URL
+                let resourceValues = try currentURL.resourceValues(forKeys: [
+                    .volumeNameKey,
+                    .localizedNameKey,
+                    .isVolumeKey,
+                    .volumeIsRemovableKey
+                ])
+                
+                // Check if the URL points to a removable, root-level volume
+                if let volumeName = resourceValues.volumeName,
+                   let localizedName = resourceValues.localizedName,
+                   (resourceValues.isVolume == true || resourceValues.volumeIsRemovable == true),
+                   volumeName == localizedName {
+                    print("Confirmed as root directory: \(url)")
+                    return true
+                }
+            } catch {
+                print("Error retrieving resource values for \(currentURL): \(error)")
+                return false  // If there's an error accessing resource values, assume not root
+            }
+            
+            // If reached the top of the file system hierarchy, break out
+            if currentURL.pathComponents.count <= 1 {
+                break
+            }
+            
+            // Move up one directory level and increase depth
+            currentURL = currentURL.deletingLastPathComponent()
+            depth += 1
+        }
+        
+        print("Not a root directory: \(url)")
+        return false
+    }
+    
+    
+    func isRootDirectory_V2(url: URL) -> Bool {
+        var currentURL = url
+
+        while true {
+            do {
+                let resourceValues = try currentURL.resourceValues(forKeys: [.volumeIsRemovableKey, .volumeNameKey])
+
+                // 检查是否为可移除卷
+                guard let isRemovable = resourceValues.volumeIsRemovable, isRemovable else {
+                    return false
+                }
+                
+                // 如果当前目录名称与卷名相同，则认为是根目录
+                if let volumeName = resourceValues.volumeName, currentURL.lastPathComponent == volumeName {
+                    return true
+                }
+
+            } catch {
+                print("Error retrieving resource values:", error)
+                return false
+            }
+
+            // 检查是否已到最顶层目录
+            let parentURL = currentURL.deletingLastPathComponent()
+            if parentURL == currentURL { // 如果没有父级，说明已到顶层
+                break
+            }
+            currentURL = parentURL
+        }
+
+        return false
+    }
+    
     func clearSSDMediaAccess()
     {
-        stopMonitoring()
-    }
-    
-    
-    // MARK:-- Monitor
-    // 开始监听文件夹 不一定有回调，待再确认
-    func startMonitoring(directoryPath: String) {
-        // 打开文件描述符 (O_EVTONLY 表示只监听事件，不打开文件)
-        let fileDescriptor = open(directoryPath, O_EVTONLY)
-        
-        // 检查文件描述符是否打开成功
-        guard fileDescriptor >= 0 else {
-            print("Failed to open directory: \(directoryPath)")
-            return
-        }
-        
-        // 创建 DispatchSource 监听文件系统事件
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fileDescriptor, eventMask: [.write, .delete, .rename, .attrib, .extend], queue: DispatchQueue.global())
-        
-        // 设置事件处理程序
-        source.setEventHandler {
-            print("[startMonitoring]--Directory contents changed!")
-        }
-        
-        // 设置取消处理程序，关闭文件描述符
-        source.setCancelHandler {
-            close(fileDescriptor)
-        }
-        
-        // 开始监听
-        source.resume()
-        
-        // 将 source 保存到全局变量
-        fileSystemSource = source
-        
-        print("[startMonitoring]--Started monitoring directory: \(directoryPath)")
-    }
-    
-    // 停止监听文件夹
-    func stopMonitoring() {
-        if let source = fileSystemSource {
-            source.cancel()
-            fileSystemSource = nil
-            print("[startMonitoring]--Stopped monitoring")
-        } else {
-            print("[startMonitoring]--No monitoring source to stop")
-        }
+       
     }
 }
