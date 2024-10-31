@@ -47,6 +47,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     private var previousBackupStatus: PhotosBackupViewStatus = .idle
     
+    // 定时监测SSD 连接状态
+    private var ssdConnectionTimer: Timer?
+    private var isSSDConnected: Bool = true  // 记录上次的连接状态 默认先设置为true
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -89,12 +93,16 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
+        
+        // 启动定时器监测 SSD 连接状态
+        startSSDConnectionMonitoring()
     }
     
     deinit {
         print(message: "[PhotosBackupViewController] --deinit")
 
         clearPhotobackupResources()
+        stopSSDConnectionMonitoring()
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
     }
@@ -515,6 +523,36 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             print("Error: [startMonitor] Failed to get backup SSD URL.")
         }
     }
+    
+
+    // MARK:-- 定时器，监测SSD drive的连接状态
+    func startSSDConnectionMonitoring() {
+        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
+            self?.getCurrentExternalSSDDetectedStatus()
+        }
+    }
+    
+    func stopSSDConnectionMonitoring() {
+        ssdConnectionTimer?.invalidate()
+        ssdConnectionTimer = nil
+    }
+    
+    // 检查当前 SSD 连接状态
+    @objc func getCurrentExternalSSDDetectedStatus() {
+        let currentStatus = LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        let preStatus  = self.isSSDConnected
+        if currentStatus != isSSDConnected {
+            if currentStatus == true, preStatus == false{
+                // 从未连接到连接上，需要重新刷新一下列表和页面状态
+                refreshPageWithConnected()
+            }
+            
+            isSSDConnected = currentStatus
+            checkExternalDriveDetectionStatus()
+            backupPhotoListView.checkDriveConnectingStatus() // 状态变化时执行操作
+        }
+    }
+    
 }
 
 extension PhotosBackupViewController{
@@ -648,9 +686,9 @@ extension PhotosBackupViewController{
         self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
     }
     
-    @objc private func handleDidReconnectedDrive() {
-        print("[handleDidReconnectedDrive]")
-       // TODO:Comic 生新检查
+    // 连接上重新设置一下页面
+    private func refreshPageWithConnected() {
+        // 重新检查磁盘，刷新一下页面
         checkInitialSetup()
         
         if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
@@ -658,12 +696,24 @@ extension PhotosBackupViewController{
         }
     }
     
+    @objc private func handleDidReconnectedDrive() {
+        print("[handleDidReconnectedDrive]")
+        refreshPageWithConnected()
+    }
+    
+    
+    
     // 检查当前备份drive是否连接
     func checkExternalDriveDetectionStatus() {
         if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
         {
+            self.isSSDConnected = false
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)
+        }
+        else
+        {
+            self.isSSDConnected = true
         }
     }
     
