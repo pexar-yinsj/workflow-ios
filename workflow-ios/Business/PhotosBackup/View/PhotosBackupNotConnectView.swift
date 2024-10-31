@@ -156,7 +156,7 @@ class PhotosBackupNotConnectView: UIView {
     
     private func setupVideoPlayer() {
         // Configure video player
-        guard let path = Bundle.main.path(forResource: "connect_drive_guide", ofType: "mp4") else {
+        guard let path = Bundle.main.path(forResource: "connect_drive_guide_new", ofType: "mov") else {
             print("Video file not found")
             return
         }
@@ -171,6 +171,7 @@ class PhotosBackupNotConnectView: UIView {
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.videoGravity = .resizeAspect
         playerLayer?.backgroundColor = UIColor.clear.cgColor
+        playerLayer?.isOpaque = false
         
         // Add playerLayer to the videoView
         if let playerLayer = playerLayer {

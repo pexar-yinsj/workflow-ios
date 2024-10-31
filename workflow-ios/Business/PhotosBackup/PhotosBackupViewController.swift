@@ -89,14 +89,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
-        
-        // TODO:Comic 待删除
-//        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
-//        {
-//            // TODO:Comic
-//            // 没有连接弹出错误view
-////            showNoExternalSSDDetected()
-//        }
     }
     
     deinit {
@@ -487,8 +479,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         // Remove and release all views and resources that are no longer needed
         backupPhotoListView.removeFromSuperview()
-        disconnectView?.removeFromSuperview()
-        disconnectView = nil
         backListVC = nil
         
         LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
@@ -666,51 +656,6 @@ extension PhotosBackupViewController{
         if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
             scanExternalSSD()
         }
-    }
-    
-    
-    /// Show PhotosBackupNotConnectView directly on the top-most window
-    func showNoExternalSSDDetected() {
-        // Create the disconnect view if it hasn't been created or is removed from the view hierarchy
-        if disconnectView == nil {
-            disconnectView = PhotosBackupNotConnectView()
-        }
-        
-        // Ensure the disconnect view is not already in the view hierarchy
-        if disconnectView?.superview == nil {
-            disconnectView?.diskConnectedClosure = { [weak self] in
-                print("Disk connected, removing disconnect view.")
-                self?.disconnectView?.removeFromSuperview() // Remove the view when the disk is connected
-                self?.disconnectView = nil // Reset the disconnect view reference
-            }
-            
-            disconnectView?.refreshClosure = {[weak self] in
-                print("Refreshing external disk detection...")
-                if LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
-                    print("External SSD is accessible, removing disconnect view.")
-                    self?.disconnectView?.removeFromSuperview() // Remove the view if SSD becomes accessible
-                    self?.disconnectView = nil // Reset the disconnect view reference
-                } else {
-                    print("Failed to access SSD")
-                }
-            }
-            
-            disconnectView?.changeDriveClosure = { [weak self] in
-                print("Changing drive...")
-                // Use the new method from the base class to show the setup view below the titleView
-                self?.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
-            }
-            
-            // Add the disconnect view to the top-most window and set constraints
-            self.view.addSubview(disconnectView!)
-            disconnectView?.snp.makeConstraints { make in
-                make.left.right.bottom.equalToSuperview()
-                make.top.equalTo(0)
-            }
-        } else {
-            print("Disconnect view is already shown.")
-        }
-        
     }
     
     // 检查当前备份drive是否连接

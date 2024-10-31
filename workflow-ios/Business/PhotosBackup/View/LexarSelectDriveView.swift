@@ -84,7 +84,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
 
     // 设置视频播放器
     private func setupVideoPlayer() {
-        guard let path = Bundle.main.path(forResource: "connect_drive_guide", ofType: "mp4") else {
+        guard let path = Bundle.main.path(forResource: "connect_drive_guide_new", ofType: "mov") else {
             print("Video file not found")
             return
         }
@@ -96,6 +96,8 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         player = AVPlayer(playerItem: playerItem)
         playerLayer = AVPlayerLayer(player: player)
         playerLayer?.videoGravity = .resizeAspect
+        playerLayer?.backgroundColor = UIColor.clear.cgColor
+        playerLayer?.isOpaque = false
 
         if let playerLayer = playerLayer {
             videoContainerView.layer.addSublayer(playerLayer)

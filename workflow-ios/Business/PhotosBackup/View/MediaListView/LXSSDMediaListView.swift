@@ -64,6 +64,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
         // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
+    
+    func clearMediamItemsAndRefreshCollecitonView() {
+        self.mediaItems.removeAll()
+        self.mediaSections.removeAll()
+        self.updateCollectionView()
+    }
 
     // Configure the cell with external SSD media
     override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
@@ -179,6 +185,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         {
             // 没有连接SSD
             showNoExternalSSDDetected()
+            // 清空数据，重新刷新
+            self.clearMediamItemsAndRefreshCollecitonView()
         }
         else
         {

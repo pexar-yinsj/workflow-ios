@@ -11,8 +11,6 @@ import ProgressHUD
 class LexarViewController: UIViewController {
     var cancelEdge: Bool = false
     
-    var disconnectView : PhotosBackupNotConnectView?
-    
     lazy var titleView: LexarMiniTitleView = {
         titleView = LexarMiniTitleView.init(frame:CGRect(x: 0, y: kUIStatusBarHeight, width: kScreenWidth, height: 40))
         titleView.leftBarType = .l_back
@@ -77,7 +75,6 @@ class LexarViewController: UIViewController {
     }
     
     @objc func dismissToInitialViewController() {
-        disconnectView?.removeFromSuperview()
         dismissToRootViewController(animated: true)
     }
     

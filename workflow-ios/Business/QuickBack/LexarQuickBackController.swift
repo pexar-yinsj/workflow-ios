@@ -149,10 +149,7 @@ class LexarQuickBackController: LexarViewController {
     }
     
     func clearQuickBackupResources()
-    {
-        disconnectView?.removeFromSuperview()
-        disconnectView = nil
-        
+    {        
         // 移除 tableView 和 startBackUp 并释放内存
         tableView?.removeFromSuperview()
         tableView = nil

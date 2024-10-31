@@ -74,7 +74,6 @@ class LXBackupPhotolistView: LXBaseView {
         unregisterForMediaUpdates()
     }
     
-    
     private func setupGestureRecognizers() {
         // Left swipe gesture for switching to Phone view
         let swipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeGesture(_:)))
