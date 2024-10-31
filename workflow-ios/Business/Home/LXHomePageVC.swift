@@ -15,6 +15,7 @@ extension Notification.Name {
     static let LXSSDMediaUpdated = Notification.Name("LXSSDMediaUpdated")
     static let LXPhoneMediaUpdated = Notification.Name("LXPhoneMediaUpdated")
     static let changebackupDrive = Notification.Name("changebackupDrive")
+    static let didReconnectedDrive = Notification.Name("didReconnectedDrive")
 }
 
 class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, PhotosBackupViewControllerDelegate, LexarQuickBackControllerDelegate {
@@ -86,7 +87,6 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
        }
     
     // MARK: - TableView DataSource and Delegate Methods
-    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return 2 // Two options: Photo Backup and Quick Offload
     }
@@ -129,11 +129,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         }
     }
     
-    func backupAction() {
-//        let quickBack = LexarQuickBackController()
-//        quickBack.modalPresentationStyle = .fullScreen
-//        self.present(quickBack, animated: true)
-        
+    func backupAction() {        
         if quickBack == nil {
             quickBack = LexarQuickBackController()
             quickBack?.delegate = self

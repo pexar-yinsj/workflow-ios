@@ -183,6 +183,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         else
         {
             notConnectView?.removeFromSuperviewAndCleanup()
+            print(message: "[checkExternalSSDDetectedStatus]--notConnectView remove")
         }
     }
     
@@ -210,6 +211,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 print("External SSD is accessible, removing disconnect view.")
                 self.notConnectView?.removeFromSuperviewAndCleanup() // Remove the view if SSD becomes accessible
                 self.notConnectView = nil // Reset the disconnect view reference
+               
+                // Handle Reconnect drive logic here
+                NotificationCenter.default.post(name: .didReconnectedDrive, object: nil)
             } else {
                 print("Failed to access SSD")
             }

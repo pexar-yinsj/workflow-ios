@@ -88,6 +88,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         
+        NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
+        
         // TODO:Comic 待删除
 //        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
 //        {
@@ -645,9 +647,20 @@ extension PhotosBackupViewController{
     }
     
     @objc private func handleChangebackupDrive() {
-        print("[handleChangebackupDrive].")
+        print("[handleChangebackupDrive]")
         self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
     }
+    
+    @objc private func handleDidReconnectedDrive() {
+        print("[handleDidReconnectedDrive]")
+       // TODO:Comic 生新检查
+        checkInitialSetup()
+        
+        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+            scanExternalSSD()
+        }
+    }
+    
     
     /// Show PhotosBackupNotConnectView directly on the top-most window
     func showNoExternalSSDDetected() {
