@@ -9,6 +9,11 @@ import UIKit
 import SnapKit
 import Photos
 
+enum BackupStatusSource {
+    case backupList
+    case photosBackup
+}
+
 enum PhotosBackupViewStatus: Equatable {
     case idle
     case backingUp(completed: Int, total: Int, speed: Double)
@@ -67,6 +72,8 @@ class PhotosBackupStatusView: UIView {
     private var titleTopConstraint: Constraint?
     private var titleCenterYConstraint: Constraint?
     
+    var pagesSource: BackupStatusSource?
+    
     // Allow read access to the currentBackupStatus outside the class
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
         didSet {
@@ -76,14 +83,14 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
-    override init(frame: CGRect) {
+    init(frame: CGRect, source: BackupStatusSource) {
+        self.pagesSource = source
         super.init(frame: frame)
         creatSubviews()
     }
     
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        creatSubviews()
+        fatalError("init(coder:) has not been implemented")
     }
     
     private func creatSubviews() {
@@ -94,11 +101,11 @@ class PhotosBackupStatusView: UIView {
         
         titleLabel.font = getLexarFont(type: .font_body_semibold2)
         titleLabel.textColor = getLexarColor(type: .color_text0)
-        titleLabel.numberOfLines = 0
+        titleLabel.numberOfLines = 1
         
         descriptionLabel.font = getLexarFont(type: .font_body_regular4)
         descriptionLabel.textColor = getLexarColor(type: .color_text2)
-        descriptionLabel.numberOfLines = 0
+        descriptionLabel.numberOfLines = 1
         
         iconImageView.contentMode = .scaleAspectFill // Make sure the content fits inside the image view
         iconImageView.clipsToBounds = true // Ensure the image doesn't overflow the bounds
@@ -223,6 +230,10 @@ class PhotosBackupStatusView: UIView {
     
     public func configure(with status: PhotosBackupViewStatus) {
         self.currentBackupStatus = status
+        // 发一个通知出去，主要让LXPhotoPreviewView同步状态,只在备份首页发出
+        if self.pagesSource == .photosBackup {
+            NotificationCenter.default.post(name: .backupStatusDidChange, object: nil, userInfo: ["status": status])
+        }
     }
     
     private func updateUI() {

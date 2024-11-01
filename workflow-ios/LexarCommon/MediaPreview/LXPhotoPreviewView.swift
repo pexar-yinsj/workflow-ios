@@ -54,23 +54,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         collectionView.register(LXMediaPreviewCell.self, forCellWithReuseIdentifier: LXMediaPreviewCell.identifier)
         return collectionView
     }()
-    
-//    init(mediaSourceType: MediaSourceType, mediaSections: [MediaSection] = [], initialIndex: IndexPath) {
-//        self.mediaSourceType = mediaSourceType
-//        self.mediaSections = mediaSections
-//        self.initialIndex = initialIndex
-//        super.init(nibName: nil, bundle: nil)
-//    }
-    
+        
     init(frame: CGRect, mediaSourceType: MediaSourceType, mediaSections: [MediaSection], initialIndex: IndexPath) {
-          self.mediaSourceType = mediaSourceType
-          self.mediaSections = mediaSections
-          self.initialIndex = initialIndex
-          super.init(frame: frame)
-          
-          createSubViews()
-      }
-    
+        self.mediaSourceType = mediaSourceType
+        self.mediaSections = mediaSections
+        self.initialIndex = initialIndex
+        super.init(frame: frame)
+        setupNotificationObservers()
+        createSubViews()
+    }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
@@ -107,6 +99,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         topMaskView.backgroundColor = .white
         addSubview(topMaskView)
         
+        // TODO:Comic 待换用新api
         titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: UIApplication.shared.statusBarFrame.height, width: UIScreen.main.bounds.width, height: 40))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
@@ -119,9 +112,9 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         topMaskView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: titleView.frame.maxY)
     }
     
-    
     deinit {
-        print(message: "[LXPhotoPreviewViewController]--deinit")
+        NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
+        print("[LXPhotoPreviewView]--deinit")
     }
     
     private func setupUI() {
@@ -714,5 +707,40 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
         print("[LXPhotoPreviewView]-- Dismiss triggered for \(self)")
         self.removeFromSuperview()
+    }
+    
+    private func setupNotificationObservers() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupStatusChange), name: .backupStatusDidChange, object: nil)
+    }
+
+    @objc private func handleBackupStatusChange(notification: Notification) {
+        guard let status = notification.userInfo?["status"] as? PhotosBackupViewStatus else { return }
+        
+        switch status {
+        case .backingUp, .checking, .noDetectedDrives:
+            // Disable buttons based on current status
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .systemAlbum {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                } else if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                }
+            }
+        case .phoneAlbumPermissionDenied:
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                }
+            }
+        default:
+            // Restore default button states
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .systemAlbum {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                } else if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
+                }
+            }
+        }
     }
 }

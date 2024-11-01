@@ -65,7 +65,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     func loadPhoneMedias(animated: Bool = false) {
         // TODO:Comic
         if self.mediaItems.count == 0 {
-            self.startLoading()
+            DispatchQueue.main.async {
+                // Place UI-related code here
+                self.startLoading() // example call
+            }
         }
         
         // 获取用户选择的相册
@@ -258,9 +261,12 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
         
         if self.mediaItems.count > 0{
-            self.stopLoading()
+            DispatchQueue.main.async {
+                // Ensure all UI updates, such as adding subviews or layout modifications, are performed here
+                self.stopLoading()
+                // Continue with other UI code if needed
+            }
         }
-        
         
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation

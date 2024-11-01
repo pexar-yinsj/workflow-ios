@@ -83,7 +83,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
     private func loadMediaFromSSD() {
         if self.mediaItems.count == 0 {
-            self.startLoading()
+            DispatchQueue.main.async {
+                // Place UI-related code here
+                self.startLoading() // example call
+            }
         }
         
         // Load media from SSD with preloadCompletion and final completion

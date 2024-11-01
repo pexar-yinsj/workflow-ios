@@ -35,7 +35,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     private let connectView = UIView()
     
     private let statusContainerView = UIView()
-    private let statusView = PhotosBackupStatusView() // Updated status view
+    private let statusView = PhotosBackupStatusView(frame: .zero, source: .photosBackup)// Updated status view
     
     private let bottomContainerView = UIView()
     
@@ -243,53 +243,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             self.statusView.configure(with: .noDetectedDrives)
             return
         }
-        
-//        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl) { (unbackedAssets, totalSize, estimatedTime) in
-//            if unbackedAssets.isEmpty {
-//                print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
-//                self.statusView.configure(with: .pending(remainBackup: 0))
-//                return
-//            }
-//            
-//            print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
-//            print("[checkAndScanForUnbackedAssets]-- Total size of unbacked assets: \(totalSize) bytes.")
-//            print("[checkAndScanForUnbackedAssets]-- Estimated time to backup: \(estimatedTime) seconds.")
-//            
-//            if self.isSupportAutoBackup() {
-//                print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
-//                
-//                // TODO:Comic 初始化
-//                self.statusView.configure(with: .backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
-//                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0)) // Update backListVC's statusView
-//                
-//                // Start backup
-//                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
-//                    unbackedAssets,
-//                    diskPath: self.desUrl,
-//                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
-//                        let totalItems = completedPhotos + remainingAssets
-//                        print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-//                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
-//                    },
-//                    preBackupCompletion: { backedUpPhotos in
-//                        print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
-//                    },
-//                    completion: { success, error in
-//                        if success {
-//                            print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-//                        } else {
-//                            print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-//                        }
-//                    }
-//                )
-//                
-//            } else {
-//                print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
-//                self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
-//                self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count)) // Update backListVC's statusView
-//            }
-//        }
-        
+ 
+        // 扫描未备份媒体资源
         LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime) in
             // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
@@ -315,7 +270,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
                         let totalItems = completedPhotos + remainingAssets
                         print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(averageSpeed) bytes/sec")
+                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", averageSpeed / 1_048_576)) MB/sec")
                         
                         // Optionally, update the UI with real-time progress data
                         self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))
@@ -330,7 +285,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                             self.statusView.configure(with: .completed)
                         } else {
                             print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-//                            self.statusView.configure(with: .failed)
+                            // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
+                            self.statusView.configure(with: .failed(error: nil))
                         }
                     }
                 )
@@ -344,6 +300,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // This will be called asynchronously once the actual size and estimated time are calculated
             print("[checkAndScanForUnbackedAssets]-- Asynchronously calculated total size: \(totalSize) bytes.")
             print("[checkAndScanForUnbackedAssets]-- Asynchronously estimated time to backup: \(estimatedTime) seconds.")
+            // TODO:Comic 这个时候需要给出计算拷贝时间
             
             // Update UI or other components with the accurate size and time information
 //            self.statusView.updateTotalSizeAndTime(totalSize: totalSize, estimatedTime: estimatedTime)
