@@ -130,6 +130,12 @@ class LXPhotosAccess {
     
     /// 根据 localIdentifiers 数组获取所有 PHAssetCollection
     func fetchAlbum_v2(with localIdentifiers: [String]) -> [PHAssetCollection] {
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+            return [] // 没有权限，直接返回空
+        }
+
+        
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: localIdentifiers, options: nil)
         
         // 将 fetchResult 转换为数组并返回
@@ -593,6 +599,14 @@ class LXPhotosAccess {
         localIdentifiers: [String],
         pageCompletion: @escaping ([PHAsset], Bool) -> Void
     ) {
+        // 检查照片库权限
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+            // 如果没有权限，直接调用回调返回空数组
+            pageCompletion([], true)
+            return
+        }
+        
         DispatchQueue.global(qos: .userInitiated).async {
             var allAssets: [PHAsset] = []
             var currentBatch: [PHAsset] = []
@@ -640,6 +654,15 @@ class LXPhotosAccess {
         pageCompletion: @escaping ([MediaItem], Bool) -> Void, // 分页回调
         completion: @escaping ([MediaItem]) -> Void // 最终数据完成回调
     ) {
+        // 检查照片库权限
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+            // 如果没有权限，直接调用回调返回空数组
+            pageCompletion([], true)
+            completion([])
+            return
+        }
+        
         var cachedMediaItems: [MediaItem] = []
         var processedAssets = Set<String>()
    

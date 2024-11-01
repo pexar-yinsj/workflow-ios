@@ -15,6 +15,7 @@ target 'workflow-ios' do
   
   use_frameworks!
   pod 'SDWebImage', '5.19.7'
+  pod 'SDWebImageWebPCoder', '0.8.5'
   
 end
 

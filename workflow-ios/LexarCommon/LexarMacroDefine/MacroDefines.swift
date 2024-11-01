@@ -235,6 +235,7 @@ public func formatNumberWithComma(_ number: Int64) -> String {
 }
 
 // Helper method to format time in hh:mm:ss
+// Helper method to format time in hh:mm:ss
 public func formatTimelabelToString(seconds: Int64, useUnit: Bool) -> String {
     if seconds < 60 {
         // 小于60秒，直接显示秒，格式为 0:秒数
@@ -247,16 +248,16 @@ public func formatTimelabelToString(seconds: Int64, useUnit: Bool) -> String {
             ? String(format: "%d min %02d sec", minutes, remainingSeconds)
             : String(format: "%d:%02d", minutes, remainingSeconds)
     } else {
-        // 大于等于1小时，显示为 小时:分钟，不再显示秒数
+        // 大于等于1小时，显示为 小时:分钟:秒
         let hours = seconds / 3600
         let remainingSeconds = seconds % 3600
         let minutes = remainingSeconds / 60
+        let finalSeconds = remainingSeconds % 60
         return useUnit
-            ? String(format: "%d h %d min", hours, minutes)
-            : String(format: "%d:%d", hours, minutes)
+            ? String(format: "%d h %02d min %02d sec", hours, minutes, finalSeconds)
+            : String(format: "%d:%02d:%02d", hours, minutes, finalSeconds)
     }
 }
-
 /**
  字符串是否为空
  @param str NSString 类型 和 子类

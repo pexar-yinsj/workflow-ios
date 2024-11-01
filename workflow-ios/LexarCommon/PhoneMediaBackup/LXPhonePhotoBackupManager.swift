@@ -8,6 +8,7 @@
 
 import Photos
 import Foundation
+import SDWebImageWebPCoder
 
 enum PhotoFormat: String {
     case heif = "heif"
@@ -1128,6 +1129,9 @@ extension LXPhonePhotoBackupManager
         let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
         
         mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
+        
+        // 检查是否为 WebP 格式
+        let isWebP = fileExtension.lowercased() == "webp"
 
         imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
             guard let imageData = data else {
@@ -1140,10 +1144,25 @@ extension LXPhonePhotoBackupManager
                 print("[backupImage_V2] Photo is in iCloud. Downloading it locally...")
                 // You can handle iCloud download here
             }
-
-            let fileSize = Int64(imageData.count)
-            let inputStream = InputStream(data: imageData)
+            
+            // 如果是 WebP 格式，使用 SDWebImageWebPCoder 解码
+            var dataToWrite = imageData
+//            if isWebP, let webpImage = SDImageWebPCoder.shared.decodedImage(with: imageData, options: nil),
+//               let jpegData = webpImage.jpegData(compressionQuality: 1.0) {
+//                dataToWrite = jpegData
+//            }
+            if isWebP{
+                print(message: "[backupImage_V2_Webp]--isWebP")
+            }
+            
+            // 打开输入和输出流进行数据写入
+            let fileSize = Int64(dataToWrite.count)
+            let inputStream = InputStream(data: dataToWrite)
             inputStream.open()
+
+//            let fileSize = Int64(imageData.count)
+//            let inputStream = InputStream(data: imageData)
+//            inputStream.open()
 
             guard let outputStream = OutputStream(url: imageSaveUrl, append: false) else {
                 mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
@@ -1212,7 +1231,9 @@ extension LXPhonePhotoBackupManager
         let asset = mediaItem.asset ?? PHAsset()
         
         let options = PHVideoRequestOptions()
-        options.deliveryMode = .automatic
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = false
+        options.version = .original
         
 
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
@@ -1760,7 +1781,6 @@ extension LXPhonePhotoBackupManager
                     
                     // Construct the expected file path on the SSD for each media item
                     if let fileURL = self.constructSSDPathForAsset(asset: mediaItem.asset!, in: ssdURL) {
-                        print(message: "[checkAndScanForUnbackedAssets_V2] -- fileURL:\(fileURL)")
                         
                         if !FileManager.default.fileExists(atPath: fileURL.path) {
                             unbackedAssets.append(mediaItem)

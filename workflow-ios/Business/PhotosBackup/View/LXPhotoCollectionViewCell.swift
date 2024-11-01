@@ -224,7 +224,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
                 // 检查 videoDuration 是否已经被设置
                 if mediaItem.videoDuration > 0 {
                     // 如果 videoDuration 已经有值，直接使用
-                    durationLabel.text = formatSecondsToString(seconds: Int64(mediaItem.videoDuration), useUnit: false)
+                    durationLabel.text = formatTimelabelToString(seconds: Int64(mediaItem.videoDuration), useUnit: false)
                 } else {
                     // 如果没有保存时长，则异步加载并保存
                     let asset = AVAsset(url: videoUrl)
@@ -235,7 +235,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
                             let duration = CMTimeGetSeconds(time)
                             mediaItem.videoDuration = duration // 保存时长到 mediaItem
                             // 更新 UI 显示时长
-                            durationLabel.text = formatSecondsToString(seconds: Int64(duration), useUnit: false)
+                            durationLabel.text = formatTimelabelToString(seconds: Int64(duration), useUnit: false)
                         } catch {
                             print("Failed to load duration: \(error)")
                         }
