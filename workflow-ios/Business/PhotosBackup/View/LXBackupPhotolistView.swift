@@ -222,6 +222,7 @@ class LXBackupPhotolistView: LXBaseView {
                     mediaSections: mediaSections,
                     initialIndex: indexPath
                 )
+                photoPreviewView.desUrl = self.desUrl
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {
@@ -280,6 +281,7 @@ class LXBackupPhotolistView: LXBaseView {
                     mediaSections: mediaSections,
                     initialIndex: indexPath
                 )
+                photoPreviewView.desUrl = self.desUrl
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {

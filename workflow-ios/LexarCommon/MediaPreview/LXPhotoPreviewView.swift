@@ -33,6 +33,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     private var topMaskView: UIView!
     
+    var desUrl: URL!
+    
     // Separate flags for each button
     private var isSaveProcessing: Bool = false
     private var isDeleteProcessing: Bool = false
@@ -275,7 +277,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         
         if mediaSourceType == .systemAlbum {
-            let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+            let diskPath = self.desUrl
             LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
                 [mediaItem],
                 diskPath: diskPath!,
