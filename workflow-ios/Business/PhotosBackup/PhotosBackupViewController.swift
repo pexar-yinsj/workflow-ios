@@ -273,7 +273,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
                         let totalItems = completedPhotos + remainingAssets
                         print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", averageSpeed / 1_048_576)) MB/sec")
+                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, averageSpeed: \(String(format: "%.2f", averageSpeed / 1_048_576)) MB/sec")
                         
                         // Optionally, update the UI with real-time progress data
                         self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))

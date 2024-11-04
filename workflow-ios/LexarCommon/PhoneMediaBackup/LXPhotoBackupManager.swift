@@ -84,7 +84,6 @@ class LXPhotoBackupManager {
     private var activeInputStreams: [InputStream] = []
     private var activeOutputStreams: [OutputStream] = []
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
-    private var activeDispatchGroups: [DispatchGroup] = []
             
     private init() {}
         
@@ -618,7 +617,6 @@ extension LXPhotoBackupManager
             var preBackupCompletionCalled = false // New flag to ensure callback is called once
             
             let dispatchGroup = DispatchGroup()
-            self.activeDispatchGroups.append(dispatchGroup)
             let progressManager = BackupProgressManager(totalAssets: totalItems)
             
             for i in 0..<totalItems {
@@ -638,8 +636,8 @@ extension LXPhotoBackupManager
                 switch mediaItem.mediaItemType {
                 case .MediaItem_image:
                     fileSize = self.estimateImageSize(mediaItem.asset!)
-                    self.backupImage_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getAverageCopySpeed()
+                    self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -661,8 +659,8 @@ extension LXPhotoBackupManager
                     
                 case .MediaItem_livephoto:
                     fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
-                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getAverageCopySpeed()
+                    self.backupLivePhoto_V3(mediaItem, to: diskPath,progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -684,8 +682,8 @@ extension LXPhotoBackupManager
                     
                 case .MediaItem_video:
                     fileSize = self.estimateVideoSize(mediaItem.asset!)
-                    self.backupVideo_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getAverageCopySpeed()
+                    self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -775,8 +773,8 @@ extension LXPhotoBackupManager
             }
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime)
-            let averageSpeed = progressManager.getAverageCopySpeed()
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
+            let averageSpeed = progressManager.getRealTimeCopySpeed()
             
             NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
                 "overallProgress": overallProgress,
@@ -915,6 +913,7 @@ extension LXPhotoBackupManager
         resource: PHAssetResource,
         to fileUrl: URL,
         estimatedSize: Int64,
+        progressManager: BackupProgressManager, // 新增参数
         progressHandler: @escaping (Double, Double) -> Void,
         completion: @escaping (Bool) -> Void
     ) {
@@ -944,7 +943,7 @@ extension LXPhotoBackupManager
                 while bytesWritten < bytesToWrite {
                     let writeCount = outputStream.write(bytePointer.advanced(by: bytesWritten), maxLength: bytesToWrite - bytesWritten)
                     if writeCount < 0 {
-                        print("[writeResourceToDisk] Error writing to output stream")
+                        print("[writeResourceToDisk] Error writing to output stream, status: \(outputStream.streamStatus), error: \(String(describing: outputStream.streamError))")
                         self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
                         outputStream.close()
                         DispatchQueue.global(qos: .userInitiated).async {
@@ -961,6 +960,8 @@ extension LXPhotoBackupManager
                 
                     DispatchQueue.global(qos: .userInitiated).async {
                         progressHandler(progress, speed)
+                        // 调用 progressManager 更新复制的字节数
+                        progressManager.updateCopiedBytes(bytesWritten: Int64(writeCount))
                     }
                 }
             }
@@ -986,6 +987,7 @@ extension LXPhotoBackupManager
     private func backupLivePhoto_V3(
         _ mediaItem: MediaItem,
         to ssdUrl: URL,
+        progressManager: BackupProgressManager, // 新增参数
         progressHandler: @escaping (Double, Double) -> Void,
         completion: @escaping (Bool) -> Void
     ) {
@@ -1022,7 +1024,7 @@ extension LXPhotoBackupManager
         var successVideo = false
         
         // 写入图片
-        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset)) { progress, speed in
+        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset),progressManager: progressManager) { progress, speed in
             DispatchQueue.global(qos: .userInitiated).async {
                 progressHandler(progress / 2, speed) // 图片进度贡献 50%
             }
@@ -1030,12 +1032,12 @@ extension LXPhotoBackupManager
             successImage = success
             completedTasks += 1
             if completedTasks == 2 {
-                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate, completion: completion)
+                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate,progressManager: progressManager, completion: completion)
             }
         }
         
         // 写入视频
-        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset)) { progress, speed in
+        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset),progressManager: progressManager) { progress, speed in
             DispatchQueue.global(qos: .userInitiated).async {
                 progressHandler(0.5 + progress / 2, speed) // 视频进度贡献 50%
             }
@@ -1043,7 +1045,7 @@ extension LXPhotoBackupManager
             successVideo = success
             completedTasks += 1
             if completedTasks == 2 {
-                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate, completion: completion)
+                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate, progressManager: progressManager,completion: completion)
             }
         }
     }
@@ -1055,6 +1057,7 @@ extension LXPhotoBackupManager
         imageFileUrl: URL,
         videoFileUrl: URL,
         creationDate: Date,
+        progressManager: BackupProgressManager, // 新增参数
         completion: @escaping (Bool) -> Void
     ) {
         if successImage && successVideo {
@@ -1087,7 +1090,11 @@ extension LXPhotoBackupManager
     }
     
     
-    private func backupImage_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+    private func backupImage_V2(_ mediaItem: MediaItem, 
+                                to ssdUrl: URL,
+                                progressManager: BackupProgressManager, // 增加的参数
+                                progressHandler: @escaping (Double, Double) -> Void,
+                                completion: @escaping (Bool) -> Void) {
         // Cancelling判断，不再执行新任务
         guard !self.isCancelled else {
             completion(false)
@@ -1172,6 +1179,7 @@ extension LXPhotoBackupManager
                         let elapsedTime = Date().timeIntervalSince(startTime)
                         let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
                         DispatchQueue.global(qos: .userInitiated).async {
+                            progressManager.updateCopiedBytes(bytesWritten:Int64(bytesWritten))
                             progressHandler(progress, speedInBytesPerSecond)
                         }
                        
@@ -1229,7 +1237,11 @@ extension LXPhotoBackupManager
         }
     }
     
-    private func backupVideo_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
+    private func backupVideo_V2(_ mediaItem: MediaItem, 
+                                to ssdUrl: URL,
+                                progressManager: BackupProgressManager, // 增加的参数
+                                progressHandler: @escaping (Double, Double) -> Void,
+                                completion: @escaping (Bool) -> Void) {
         guard !self.isCancelled else {
             completion(false)
             return
@@ -1290,6 +1302,8 @@ extension LXPhotoBackupManager
             
             var totalBytesCopied: Int64 = 0
             let startTime = Date()
+            var lastUpdateTime = Date() // [新增] 上次更新的时间
+            var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
             
             while inputStream.hasBytesAvailable {
                 let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
@@ -1299,12 +1313,34 @@ extension LXPhotoBackupManager
                         totalBytesCopied += Int64(bytesWritten)
                         
                         let progress = Double(totalBytesCopied) / Double(fileSize)
+      
+//                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
+                        let currentTime = Date() // [新增] 当前时间
+                        let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
+                        
+//                        if interval > 1 { // [新增] 每隔0.5秒更新一次速度
+//                            let recentBytes = totalBytesCopied - lastBytesCopied
+//                            let speedInBytesPerSecond = Double(recentBytes) / interval
+//                            lastUpdateTime = currentTime // [新增] 更新上次时间
+//                            lastBytesCopied = totalBytesCopied // [新增] 更新上次字节数
+//                            
+//                            DispatchQueue.global(qos: .userInitiated).async {
+//                                print("[Warning] Detected abnormally large `recentBytes`: \(recentBytes) bytesWritten:\(bytesWritten)")
+//                                progressManager.updateCopiedBytes(bytesWritten: recentBytes) // [新增] 增量更新
+//                                progressHandler(progress, speedInBytesPerSecond)
+//                            }
+//                        }
+                        
                         let elapsedTime = Date().timeIntervalSince(startTime)
                         let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
-                        
                         DispatchQueue.global(qos: .userInitiated).async {
+                            progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
                             progressHandler(progress, speedInBytesPerSecond)
                         }
+                        
+//                        DispatchQueue.global(qos: .userInitiated).async {
+//                            progressManager.assetExportCompleted(fileSize: Int64(bytesWritten), copyDuration: elapsedTime)
+//                        }
                        
                     } else {
                         print("Error writing video chunk to disk")
@@ -1331,8 +1367,11 @@ extension LXPhotoBackupManager
             // Removing streams
             self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
             
+            let elapsedTime = Date().timeIntervalSince(startTime)
+            
             // Save video URL back to the MediaItem
             DispatchQueue.global(qos: .userInitiated).async {
+                progressManager.assetExportCompleted(fileSize: Int64(totalBytesCopied), copyDuration: elapsedTime)
                 mediaItem.videoUrl = videoSaveUrl
             }
            
@@ -1392,7 +1431,6 @@ extension LXPhotoBackupManager
             
             let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
             let dispatchGroup = DispatchGroup() // Use for parallel backup management
-            self.activeDispatchGroups.append(dispatchGroup)
             var totalItems = 0 // Track the total number of items across all pages
             var overallCompletedItems = 0 // Track the overall completion count
             var failedItems = 0 // Track failed items across pages
@@ -1460,7 +1498,7 @@ extension LXPhotoBackupManager
                             overallCompletedItems += 1
                             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
                             
-                            print(message: "[Backup-----Test]--[fetchAlbumsWithSelectedAlbums_V2-singleItemCompleteHandler]--分页：totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                            print(message: "[fetchAlbumsWithSelectedAlbums_V2-singleItemCompleteHandler]--分页：totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
                             
                             NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
                                 "overallProgress": overallProgress,
@@ -1576,7 +1614,7 @@ extension LXPhotoBackupManager
                 switch mediaItem.mediaItemType {
                 case .MediaItem_image:
                     fileSize = self.estimateImageSize(mediaItem.asset!)
-                    self.backupImage_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                    self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager,progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getAverageCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
@@ -1600,8 +1638,8 @@ extension LXPhotoBackupManager
                     
                 case .MediaItem_livephoto:
                     fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
-                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getAverageCopySpeed()
+                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager,progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion_V3(
@@ -1624,8 +1662,8 @@ extension LXPhotoBackupManager
                     
                 case .MediaItem_video:
                     fileSize = self.estimateVideoSize(mediaItem.asset!)
-                    self.backupVideo_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getAverageCopySpeed()
+                    self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion_V3(
@@ -1708,7 +1746,7 @@ extension LXPhotoBackupManager
             
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime)
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
             let averageSpeed = progressManager.getAverageCopySpeed()
             
             
@@ -1741,6 +1779,8 @@ extension LXPhotoBackupManager
                   self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 print("[checkAndScanForUnbackedAssets_V2] Backup operation is already in progress.")
+                print("[checkAndScanForUnbackedAssets_V2] Current Backup Status: \(self.currentBackupStatus)")
+                print("[checkAndScanForUnbackedAssets_V2] Is Cancelled: \(self.isCancelled)")
                 return
             }
             

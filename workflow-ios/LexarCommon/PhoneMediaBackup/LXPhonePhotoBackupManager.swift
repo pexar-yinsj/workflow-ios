@@ -839,7 +839,7 @@ extension LXPhonePhotoBackupManager
             }
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime)
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
             let averageSpeed = progressManager.getAverageCopySpeed()
             
             NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
@@ -1693,7 +1693,7 @@ extension LXPhonePhotoBackupManager
 
             
             let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed(fileSize: fileSize, copyTime: copyTime)
+            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
             let averageSpeed = progressManager.getAverageCopySpeed()
             
             
