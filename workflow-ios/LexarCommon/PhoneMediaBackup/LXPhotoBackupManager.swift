@@ -1893,7 +1893,7 @@ extension LXPhotoBackupManager
     //MARK:-- s
     // Method to add input and output streams to active lists
     private func addActiveStreams(inputStream: InputStream?, outputStream: OutputStream?) {
-        DispatchQueue.global(qos: .userInitiated).async {
+        streamAccessQueue.async {
             if let input = inputStream {
                 self.activeInputStreams.append(input)
             }

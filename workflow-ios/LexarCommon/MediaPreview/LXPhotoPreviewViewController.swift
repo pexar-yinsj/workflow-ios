@@ -22,7 +22,9 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     // 添加变量来跟踪滑动方向
     private var isHorizontalSwipe = false
     private var isVerticalSwipe = false
-  
+    
+    // 用于跟踪加载提示的状态
+    private var isShowingLoadingToast = false
     
     private let bottomBar = LXPhotoPreviewBottomBar()
     
@@ -508,6 +510,9 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         // Reset touch point and swipe direction when switching index
         initialTouchPoint = CGPoint(x: 0, y: 0)
         isVerticalSwipe = false
+        
+        // 重置加载提示状态
+        isShowingLoadingToast = false
     }
     
     
@@ -614,16 +619,26 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
     }
     
     func showLoadingToast(message: String) {
+        // 如果已经在显示加载提示，直接返回
+        guard !isShowingLoadingToast else { return }
+        
         DispatchQueue.main.async {
+        let loadingToastDuration: TimeInterval = 2.0
+            
             // Show loading toast with interaction blocked
             LXCustomToast.shared.show(
                 message: message,
                 icon: nil,            // No icon for loading
                 isLoading: true,      // Show loading indicator
-                duration: 2.0,        // Duration for the toast to remain visible
+                duration: loadingToastDuration,        // Duration for the toast to remain visible
                 interaction: false,   // Blocks user interaction
                 bottomOffset: 100     // Distance from the bottom bar
             )
+            
+            // 在显示的时长后重置 isShowingLoadingToast
+            DispatchQueue.main.asyncAfter(deadline: .now() + loadingToastDuration) {
+                self.isShowingLoadingToast = false
+            }
         }
     }
 }
