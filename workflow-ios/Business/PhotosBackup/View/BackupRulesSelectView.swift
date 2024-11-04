@@ -150,34 +150,33 @@ class BackupRulesSelectView: UIView {
         
     }
     
-    public func configDataSource(items: [ContentItem], acType: ActionSheetContentType, listType: PhotosListType) {
-         dataSource = items
-         let mmkv = LexarMMKVManager().MMKV_Module_Files()
-         
-         // Determine keys based on `listType`
-         let filterViewKey = listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
-         let filterTypeKey = listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
-         
-         let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-         let view = mmkv.int32(forKey: filterViewKey, defaultValue: FilterRuleType.filter_view_day.rawValue)
-         let type = mmkv.int32(forKey: filterTypeKey, defaultValue: FilterRuleType.filter_type_all.rawValue)
-         
-         selectedIndexPath = []
-         if acType == .backupRules {
-             selectedIndexPath.append(Int(rule))
-             titleLabel.text = "Backup Rules"
-         }
-         if acType == .filterTypes {
-             selectedIndexPath.append(Int(view) > 0 ? Int(view) : 10)
-             selectedIndexPath.append(Int(type) > 0 ? Int(type) : 20)
-             titleLabel.text = "Filter"
-         }
-         
-         tableView.snp.updateConstraints { make in
-             make.height.equalTo(items.count == 1 ? 140 : items.count * 155)
-         }
-         tableView.reloadData()
-     }
+    public func configDataSource(items: [ContentItem], acType: ActionSheetContentType, listType: PhotosListType, selectedFilterData: [FilterRuleType]) {
+        dataSource = items
+        selectedIndexPath = []
+        
+        // Use default values if selectedFilterData is empty or has fewer than 2 elements
+        let selectedView = selectedFilterData.count > 0 ? selectedFilterData[0] : .filter_view_day
+        let selectedType = selectedFilterData.count > 1 ? selectedFilterData[1] : .filter_type_all
+        
+        // Configure selectedIndexPath based on the action type
+        if acType == .backupRules {
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+            selectedIndexPath.append(Int(rule))
+            titleLabel.text = "Backup Rules"
+        }
+        
+        if acType == .filterTypes {
+            selectedIndexPath.append(Int(selectedView.rawValue))
+            selectedIndexPath.append(Int(selectedType.rawValue))
+            titleLabel.text = "Filter"
+        }
+        
+        tableView.snp.updateConstraints { make in
+            make.height.equalTo(items.count == 1 ? 140 : items.count * 155)
+        }
+        tableView.reloadData()
+    }
     
     @objc func cancelActionSheet() {
         if let dismiss = dismissClosure {

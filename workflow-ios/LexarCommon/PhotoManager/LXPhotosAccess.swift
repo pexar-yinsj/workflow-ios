@@ -251,6 +251,12 @@ class LXPhotosAccess {
         needToUpdateCache = false
     }
     
+    
+    // 关闭访问并取消
+    func cancel() {
+
+    }
+    
     // 获取所有相册
     private func fetchAllAlbums() -> [PHAssetCollection] {
         var albums: [PHAssetCollection] = []

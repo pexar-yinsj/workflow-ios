@@ -122,12 +122,12 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         super.init(frame: frame)
         
         // Initialize `currentFilterType` using the saved key in MMKV
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let filterViewValue = mmkv.int32(forKey: self.getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
-        let filterMediaTypeValue = mmkv.int32(forKey: self.getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
-        
-        self.currentFilterType = FilterRuleType(rawValue: filterViewValue) ?? .filter_view_day
-        self.currentFilterMediaType = FilterRuleType(rawValue: filterMediaTypeValue) ?? .filter_type_all
+//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//        let filterViewValue = mmkv.int32(forKey: self.getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
+//        let filterMediaTypeValue = mmkv.int32(forKey: self.getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
+//        
+//        self.currentFilterType = FilterRuleType(rawValue: filterViewValue) ?? .filter_view_day
+//        self.currentFilterMediaType = FilterRuleType(rawValue: filterMediaTypeValue) ?? .filter_type_all
         
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -345,19 +345,11 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // 修改当前的过滤类型并刷新视图
     func changeFilterType(to newViewType: FilterRuleType, mediaType: FilterRuleType) {
         guard currentViewType == .grouped else { return }
-//        currentFilterType = newFilterType
-//        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType)
-//        
-//        // 这里刷新 filterView
-//        filterView.updateForFilterType(newFilterType)  // Update filter view to hide/show selectButton
-//        
-//        self.updateCollectionView(animated: false)
-        
         currentFilterType = newViewType
         currentFilterMediaType = mediaType
         
         // Group media items by both filters
-        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
+        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
         
         // Update the filter view for the view type
         filterView.updateForFilterType(newViewType)
@@ -385,6 +377,11 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
         removeBottomBar()
+    }
+    
+    // Implementation of the new delegate method
+    func getCurrentFilterType() -> FilterRuleType.RawValue {
+        return currentFilterMediaType.rawValue
     }
     
     // Debounce mechanism to prevent multiple clicks
@@ -466,17 +463,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Retrieve the saved filter view type by user
     func getFilterViewByUser() -> FilterRuleType {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let savedView = mmkv.int32(forKey: getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
-        return FilterRuleType(rawValue: savedView) ?? .filter_view_day
+//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//        let savedView = mmkv.int32(forKey: getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
+//        return FilterRuleType(rawValue: savedView) ?? .filter_view_day
+        
+        return self.currentFilterMediaType
     }
     
     // Retrieve the saved filter media type by user
-    func getFilterTypeByUser() -> FilterRuleType {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let savedType = mmkv.int32(forKey: getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
-        return FilterRuleType(rawValue: savedType) ?? .filter_type_all
-    }
+//    func getFilterTypeByUser() -> FilterRuleType {
+//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//        let savedType = mmkv.int32(forKey: getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
+//        return FilterRuleType(rawValue: savedType) ?? .filter_type_all
+//        
+//        return self.currentFilterType
+//    }
 }
 
 extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSource ,UICollectionViewDelegateFlowLayout{
@@ -527,11 +528,11 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
         if currentFilterType == .filter_view_year {
             // Update MMKV cache for filter view type            
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            mmkv.set(Int32(FilterRuleType.filter_view_month.rawValue), forKey: getFilterViewKey())
-            
+//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+//            mmkv.set(Int32(FilterRuleType.filter_view_month.rawValue), forKey: getFilterViewKey())
+            self.currentFilterType = FilterRuleType.filter_view_month
             // If in year view, switch to month view and regroup items by month
-            changeFilterType(to: .filter_view_month, mediaType: getFilterTypeByUser())
+            changeFilterType(to: .filter_view_month, mediaType: self.currentFilterMediaType)
         } else if isInSelectMode {
             // If in selection mode, toggle the selected state of the item
             mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
@@ -665,13 +666,5 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         } else {
             return displayTitle
         }
-    }
-    
-    private func getFilterViewKey() -> String {
-        return listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
-    }
-
-    private func getFilterTypeKey() -> String {
-        return listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
     }
 }

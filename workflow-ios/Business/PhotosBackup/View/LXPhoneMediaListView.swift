@@ -72,7 +72,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
         
         // 获取用户选择的相册
-        selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
+        selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
         
         var withBackupStatuses: [MediaItemBackupStatus] = []
         
@@ -90,7 +90,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             
             // Filter and group the media items by view type if necessary
             if self.currentViewType == .grouped {
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
             } else {
                 self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
             }
@@ -101,21 +101,42 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
     }
         
+    // TODO:Comic 可能跑在异步线程里
     // Unified method to check authorization and handle access changes
+//    private func handlePhotoLibraryAccess() {
+//        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+//            guard let self = self else { return }
+//            if granted {
+//                // Remove restricted access view and reload the media
+//                self.cleanupRestrictedAccessView()
+//                self.loadPhoneMedias(animated: false)
+//            } else {
+//                // Show restricted access view if permission is denied
+//                print("No permission to access the photo library")
+//                self.addRestrictedAccessView()
+//            }
+//        }
+//    }
+    
     private func handlePhotoLibraryAccess() {
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
-            if granted {
-                // Remove restricted access view and reload the media
-                self.cleanupRestrictedAccessView()
-                self.loadPhoneMedias(animated: false)
-            } else {
-                // Show restricted access view if permission is denied
-                print("No permission to access the photo library")
-                self.addRestrictedAccessView()
+            
+            // Ensure UI updates are performed on the main thread
+            DispatchQueue.main.async {
+                if granted {
+                    // Remove restricted access view and reload the media
+                    self.cleanupRestrictedAccessView()
+                    self.loadPhoneMedias(animated: false)
+                } else {
+                    // Show restricted access view if permission is denied
+                    print("No permission to access the photo library")
+                    self.addRestrictedAccessView()
+                }
             }
         }
     }
+    
 
     // Call this method in place of both checkAuthorizationStatus and requestAuthorizationAndLoadPhotos
     @objc private func checkAuthorizationStatus() {
@@ -216,7 +237,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             let diskPath = self.ssdUrl
             
             // Perform the backup process
-        LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
             [mediaItemToBackup],
             diskPath: diskPath,
             progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in

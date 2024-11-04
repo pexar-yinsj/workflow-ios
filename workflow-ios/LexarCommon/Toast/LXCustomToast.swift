@@ -15,7 +15,7 @@ public class LXCustomToast: UIView {
     private var iconImageView: UIImageView!
     private var backgroundView: UIView!
     private var interactionBlockedView: UIView?
-    private var customIndicatorView: CrescentActivityIndicator?
+    private var customIndicatorView: LXCrescentActivityIndicator?
 
     private var isShowing = false
 
@@ -47,7 +47,8 @@ public class LXCustomToast: UIView {
         backgroundView.addSubview(iconImageView)
 
         // Custom Indicator View (for loading animation)
-        customIndicatorView = CrescentActivityIndicator()
+        customIndicatorView = LXCrescentActivityIndicator()
+        customIndicatorView?.configure(size: 32, color: .white)
         customIndicatorView?.isHidden = true // Hide initially; only show when loading
         backgroundView.addSubview(customIndicatorView!)
 
@@ -220,55 +221,55 @@ public class LXCustomToast: UIView {
     }
 }
 
-// Custom crescent-shaped loading indicator
-class CrescentActivityIndicator: UIView {
-
-    private let shapeLayer = CAShapeLayer()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        setupIndicator()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setupIndicator()
-    }
-
-    private func setupIndicator() {
-        let radius: CGFloat = 12 // Radius to match 32x32 size with padding
-        let arcCenter = CGPoint(x: 16, y: 16) // Center of the 32x32 view
-        let startAngle: CGFloat = .pi * 1.25
-        let endAngle: CGFloat = .pi * 1.75
-
-        let path = UIBezierPath(arcCenter: arcCenter, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: true)
-
-        shapeLayer.path = path.cgPath
-        shapeLayer.strokeColor = UIColor.white.cgColor
-        shapeLayer.fillColor = UIColor.clear.cgColor
-        shapeLayer.lineWidth = 3
-        shapeLayer.lineCap = .round
-
-        layer.addSublayer(shapeLayer)
-        animate()
-    }
-
-    private func animate() {
-        let rotationAnimation = CABasicAnimation(keyPath: "transform.rotation")
-        rotationAnimation.toValue = 2 * Double.pi
-        rotationAnimation.duration = 0.5
-        rotationAnimation.repeatCount = .infinity
-
-        layer.add(rotationAnimation, forKey: "rotationAnimation")
-    }
-    
-    func startAnimating() {
-        isHidden = false
-        animate()
-    }
-    
-    func stopAnimating() {
-        isHidden = true
-        layer.removeAnimation(forKey: "rotationAnimation")
-    }
-}
+//// Custom crescent-shaped loading indicator
+//class CrescentActivityIndicator: UIView {
+//
+//    private let shapeLayer = CAShapeLayer()
+//
+//    override init(frame: CGRect) {
+//        super.init(frame: frame)
+//        setupIndicator()
+//    }
+//
+//    required init?(coder: NSCoder) {
+//        super.init(coder: coder)
+//        setupIndicator()
+//    }
+//
+//    private func setupIndicator() {
+//        let radius: CGFloat = 12 // Radius to match 32x32 size with padding
+//        let arcCenter = CGPoint(x: 16, y: 16) // Center of the 32x32 view
+//        let startAngle: CGFloat = .pi * 1.25
+//        let endAngle: CGFloat = .pi * 1.75
+//
+//        let path = UIBezierPath(arcCenter: arcCenter, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: true)
+//
+//        shapeLayer.path = path.cgPath
+//        shapeLayer.strokeColor = UIColor.white.cgColor
+//        shapeLayer.fillColor = UIColor.clear.cgColor
+//        shapeLayer.lineWidth = 3
+//        shapeLayer.lineCap = .round
+//
+//        layer.addSublayer(shapeLayer)
+//        animate()
+//    }
+//
+//    private func animate() {
+//        let rotationAnimation = CABasicAnimation(keyPath: "transform.rotation")
+//        rotationAnimation.toValue = 2 * Double.pi
+//        rotationAnimation.duration = 0.5
+//        rotationAnimation.repeatCount = .infinity
+//
+//        layer.add(rotationAnimation, forKey: "rotationAnimation")
+//    }
+//    
+//    func startAnimating() {
+//        isHidden = false
+//        animate()
+//    }
+//    
+//    func stopAnimating() {
+//        isHidden = true
+//        layer.removeAnimation(forKey: "rotationAnimation")
+//    }
+//}

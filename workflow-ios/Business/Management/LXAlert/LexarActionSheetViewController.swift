@@ -22,6 +22,7 @@ class LexarActionSheetViewController: UIViewController {
     public var item_to: LexarDiskInfo!
     
     var filterData : [ContentItem] = []
+    var selectedFilterData : [FilterRuleType] = []
     
     var nextStepClosure: StringClosureCallback?
     var ruleSelectedClosure: (([Int]) -> Void)?
@@ -100,10 +101,10 @@ class LexarActionSheetViewController: UIViewController {
             // 备份规则
             backupRulesSet()
             let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
-            backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType)
+            backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType,selectedFilterData: [])
         case .filterTypes:
-            backupRulesSet()
-            backupRules.configDataSource(items: filterData, acType: .filterTypes,listType: listType)
+                  backupRulesSet()
+                  backupRules.configDataSource(items: filterData, acType: .filterTypes,listType: listType,selectedFilterData: selectedFilterData)
             
         default:
             print(message: "Unknow actionSheetType")
@@ -118,23 +119,6 @@ class LexarActionSheetViewController: UIViewController {
         topButton.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
-        
-//        if actionSheetType == .backupRules {
-//            backupRulesSet()
-//            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
-//            backupRules.configDataSource(items: [item], acType: .backupRules)
-//        }
-        
-//        if actionSheetType == .filterTypes {
-//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules)
-//            let view = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_view)
-//            let type = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type)
-//            
-//            backupRulesSet()
-//            
-//            backupRules.configDataSource(items: filterData, acType: .filterTypes)
-//        }
     }
     
     func dismissPresentVC(animated flag: Bool) {

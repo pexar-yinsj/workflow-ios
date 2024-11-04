@@ -83,9 +83,25 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
             guard self != nil else { return }
             print(message: "BackupListViewController.didSelectItemClosure: \(indexPath)")
         }
-    
+        
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+        
+        // Determine mediaType based on the rule
+        let mediaType: FilterRuleType
+        switch rule {
+        case FilterRuleType.rule_photo_video.rawValue:
+            mediaType = .filter_type_all
+        case FilterRuleType.rule_photo.rawValue:
+            mediaType = .filter_type_photo
+        case FilterRuleType.rule_video.rawValue:
+            mediaType = .filter_type_video
+        default:
+            mediaType = .filter_type_all
+        }
+        
         // If the filter type needs to be changed
-        mediaListView?.changeFilterType(to: .filter_view_day, mediaType: mediaListView?.getFilterTypeByUser() ?? .filter_type_all)
+        mediaListView?.changeFilterType(to: .filter_view_day, mediaType: mediaType)
     }
     
     /// Setup the backup status view

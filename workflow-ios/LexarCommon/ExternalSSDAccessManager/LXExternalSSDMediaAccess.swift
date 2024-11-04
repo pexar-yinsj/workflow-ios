@@ -525,81 +525,109 @@ class LXExternalSSDMediaAccess {
         
     }
     
-    func isRootDirectory(url: URL) -> Bool {
-        // Set a maximum depth to prevent infinite traversal in case of unexpected issues
-        let maxDepth = 50
-        var currentURL = url
-        var depth = 0
-        
-        while depth < maxDepth {
-            do {
-                // Retrieve the relevant resource values for the URL
-                let resourceValues = try currentURL.resourceValues(forKeys: [
-                    .volumeNameKey,
-                    .localizedNameKey,
-                    .isVolumeKey,
-                    .volumeIsRemovableKey
-                ])
-                
-                // Check if the URL points to a removable, root-level volume
-                if let volumeName = resourceValues.volumeName,
-                   let localizedName = resourceValues.localizedName,
-                   (resourceValues.isVolume == true || resourceValues.volumeIsRemovable == true),
-                   volumeName == localizedName {
-                    print("Confirmed as root directory: \(url)")
-                    return true
-                }
-            } catch {
-                print("Error retrieving resource values for \(currentURL): \(error)")
-                return false  // If there's an error accessing resource values, assume not root
-            }
-            
-            // If reached the top of the file system hierarchy, break out
-            if currentURL.pathComponents.count <= 1 {
-                break
-            }
-            
-            // Move up one directory level and increase depth
-            currentURL = currentURL.deletingLastPathComponent()
-            depth += 1
-        }
-        
-        print("Not a root directory: \(url)")
-        return false
-    }
+//    func isRootDirectory(url: URL) -> Bool {
+//        // Set a maximum depth to prevent infinite traversal in case of unexpected issues
+//        let maxDepth = 50
+//        var currentURL = url
+//        var depth = 0
+//        
+//        while depth < maxDepth {
+//            do {
+//                // Retrieve the relevant resource values for the URL
+//                let resourceValues = try currentURL.resourceValues(forKeys: [
+//                    .volumeNameKey,
+//                    .localizedNameKey,
+//                    .isVolumeKey,
+//                    .volumeIsRemovableKey
+//                ])
+//                
+//                // Check if the URL points to a removable, root-level volume
+//                if let volumeName = resourceValues.volumeName,
+//                   let localizedName = resourceValues.localizedName,
+//                   (resourceValues.isVolume == true || resourceValues.volumeIsRemovable == true),
+//                   volumeName == localizedName {
+//                    print("Confirmed as root directory: \(url)")
+//                    return true
+//                }
+//            } catch {
+//                print("Error retrieving resource values for \(currentURL): \(error)")
+//                return false  // If there's an error accessing resource values, assume not root
+//            }
+//            
+//            // If reached the top of the file system hierarchy, break out
+//            if currentURL.pathComponents.count <= 1 {
+//                break
+//            }
+//            
+//            // Move up one directory level and increase depth
+//            currentURL = currentURL.deletingLastPathComponent()
+//            depth += 1
+//        }
+//        
+//        print("Not a root directory: \(url)")
+//        return false
+//    }
+//    
+//    
+//    func isRootDirectory_V2(url: URL) -> Bool {
+//        var currentURL = url
+//
+//        while true {
+//            do {
+//                let resourceValues = try currentURL.resourceValues(forKeys: [.volumeIsRemovableKey, .volumeNameKey])
+//
+//                // 检查是否为可移除卷
+//                guard let isRemovable = resourceValues.volumeIsRemovable, isRemovable else {
+//                    return false
+//                }
+//                
+//                // 如果当前目录名称与卷名相同，则认为是根目录
+//                if let volumeName = resourceValues.volumeName, currentURL.lastPathComponent == volumeName {
+//                    return true
+//                }
+//
+//            } catch {
+//                print("Error retrieving resource values:", error)
+//                return false
+//            }
+//
+//            // 检查是否已到最顶层目录
+//            let parentURL = currentURL.deletingLastPathComponent()
+//            if parentURL == currentURL { // 如果没有父级，说明已到顶层
+//                break
+//            }
+//            currentURL = parentURL
+//        }
+//
+//        return false
+//    }
     
-    
-    func isRootDirectory_V2(url: URL) -> Bool {
-        var currentURL = url
+    func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
+        // Generate the subfolder path using asset's creation date or a fallback
+        let subFolderURL = LXPhotoBackupManager.shared.generateSubFolderURL(asset, ssdUrl)
+        let safeFileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
 
-        while true {
-            do {
-                let resourceValues = try currentURL.resourceValues(forKeys: [.volumeIsRemovableKey, .volumeNameKey])
-
-                // 检查是否为可移除卷
-                guard let isRemovable = resourceValues.volumeIsRemovable, isRemovable else {
-                    return false
-                }
-                
-                // 如果当前目录名称与卷名相同，则认为是根目录
-                if let volumeName = resourceValues.volumeName, currentURL.lastPathComponent == volumeName {
-                    return true
-                }
-
-            } catch {
-                print("Error retrieving resource values:", error)
-                return false
+        // Determine the file extension based on media type
+        let fileURL: URL
+        if asset.mediaType == .image {
+            if asset.mediaSubtypes.contains(.photoLive) {
+                // Check only the image component of Live Photos with .jpeg extension
+                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpeg")
+            } else {
+                // Use the default image extension for regular photos
+                let imageExtension = LXPhotoBackupManager.shared.getImageExtension(asset: asset)
+                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(imageExtension)
             }
-
-            // 检查是否已到最顶层目录
-            let parentURL = currentURL.deletingLastPathComponent()
-            if parentURL == currentURL { // 如果没有父级，说明已到顶层
-                break
-            }
-            currentURL = parentURL
+        } else if asset.mediaType == .video {
+            // Use the default video extension (.mov) for video files
+            fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("mov")
+        } else {
+            // Unsupported media type
+            return false
         }
 
-        return false
+        // Check if the file exists in SSD storage
+        return FileManager.default.fileExists(atPath: fileURL.path)
     }
     
     func clearSSDMediaAccess()

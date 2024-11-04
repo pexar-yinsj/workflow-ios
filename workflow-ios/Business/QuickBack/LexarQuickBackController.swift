@@ -67,7 +67,7 @@ class LexarQuickBackController: LexarViewController {
             guard let self = self else { return }
             
             // TODO:Comic 增加弹框确认
-//            if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+//            if LXPhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
 //                // Show confirmation alert if a backup is in progress
 ////                self.showExitConfirmationAlert()
 //            } else {

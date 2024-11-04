@@ -10,6 +10,7 @@ import UIKit
 protocol LXPhotoFilterViewDelegate: AnyObject {
     func didToggleSelectionMode(isSelectable: Bool)
     func clearAllSelectedItems()
+    func getCurrentFilterType() -> FilterRuleType.RawValue
 }
 
 class LXPhotoFilterView: UIView {
@@ -21,8 +22,6 @@ class LXPhotoFilterView: UIView {
     
     private let filterButton = UIButton()
     private let selectButton = UIButton()
-    
-//    var listType: PhotosListType = .phone // Default to phone, can be set externally
     
     // Default to phone, but will be set upon initialization
     var listType: PhotosListType
@@ -126,7 +125,7 @@ class LXPhotoFilterView: UIView {
         addSubview(selectedCountButton) // Add the selected count button
         
         // Initialize filter text using helper method
-        updateFilterContentText(with: getCurrentFilterType())
+        updateFilterContentText(with: FilterRuleType.filter_type_all.rawValue)
     }
     
     // Use layoutSubviews to set frames based on view size
@@ -179,15 +178,8 @@ class LXPhotoFilterView: UIView {
         clearSelectionClosure?() // Additional custom behavior if needed
     }
     
-//    private func getCurrentFilterType() -> FilterRuleType.RawValue {
-//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//        return FilterRuleType.RawValue(mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_filter_type,defaultValue: FilterRuleType.filter_type_all.rawValue))
-//    }
-    
     private func getCurrentFilterType() -> FilterRuleType.RawValue {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let key = listType == .drive ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
-        return FilterRuleType.RawValue(mmkv.int32(forKey: key, defaultValue: FilterRuleType.filter_type_all.rawValue))
+        return delegate?.getCurrentFilterType() ?? FilterRuleType.filter_type_all.rawValue
     }
     
     // Helper method to fetch the filter type title from MMKV

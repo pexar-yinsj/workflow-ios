@@ -10,37 +10,37 @@ import Photos
 import Foundation
 import SDWebImageWebPCoder
 
-enum PhotoFormat: String {
-    case heif = "heif"
-    case heic = "heic"
-    case jpeg = "jpeg"
-    case jpg = "jpg"
-    case png = "png"
-    case raw = "rawImage"
-    case gif = "gif"
-    case livePhotos = "livephoto"
-}
-
-enum VideoFormat: String {
-    case hevc = "hevc"
-    case h264 = "h264"
-    case mov = "mov"
-    case mp4 = "mp4"
-}
-
-enum BackupStatus: Equatable {
-    case idle
-    case checking
-    case checkDone // New status to indicate checking is done and system is ready to scan
-    case scanning // 仅自动备启用scan
-    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件
-    case backuping
-    case backupDone
-    case backupedWithError
-}
+//enum PhotoFormat: String {
+//    case heif = "heif"
+//    case heic = "heic"
+//    case jpeg = "jpeg"
+//    case jpg = "jpg"
+//    case png = "png"
+//    case raw = "rawImage"
+//    case gif = "gif"
+//    case livePhotos = "livephoto"
+//}
+//
+//enum VideoFormat: String {
+//    case hevc = "hevc"
+//    case h264 = "h264"
+//    case mov = "mov"
+//    case mp4 = "mp4"
+//}
+//
+//enum BackupStatus: Equatable {
+//    case idle
+//    case checking
+//    case checkDone // New status to indicate checking is done and system is ready to scan
+//    case scanning // 仅自动备启用scan
+//    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件
+//    case backuping
+//    case backupDone
+//    case backupedWithError
+//}
 
 class LXPhonePhotoBackupManager {
-
+    
     // Singleton instance
     static let shared = LXPhonePhotoBackupManager()
     
@@ -67,7 +67,7 @@ class LXPhonePhotoBackupManager {
             }
         }
     }
-        
+    
     // Method to expose the current backup status safely
     public func getCurrentBackupStatus() -> BackupStatus {
         return DispatchQueue.global(qos: .userInitiated).sync {
@@ -76,7 +76,7 @@ class LXPhonePhotoBackupManager {
     }
     
     private init() {}
-        
+    
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // Generate the backup folder name using LXPhonePhotoBackupManager
         let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
@@ -110,7 +110,7 @@ class LXPhonePhotoBackupManager {
             return URL(string: "-")! // Return an invalid URL on failure
         }
     }
-        
+    
     // Create year , month and day subfolders based on a given date
     func createSubfolders(in backupFolderURL: URL, for date: Date?) -> URL? {
         let calendar = Calendar.current
@@ -180,7 +180,7 @@ class LXPhonePhotoBackupManager {
         }
         
         let subSSDUrl =  generateSubFolderURL(asset, ssdUrl)
-
+        
         
         // Use localIdentifier as the file name, replacing invalid characters with an underscore
         let safeFileName = self.safeFileName(asset: asset)
@@ -217,9 +217,9 @@ class LXPhonePhotoBackupManager {
             }
         }
     }
-        
+    
     // generateSubFolderURL for Backup of media to SSD
-    private func generateSubFolderURL(_ asset: PHAsset, _ ssdUrl: URL) -> URL {
+    func generateSubFolderURL(_ asset: PHAsset, _ ssdUrl: URL) -> URL {
         // Try to generate the subfolder based on the asset's creation date
         var subSSDUrl: URL?
         
@@ -235,7 +235,7 @@ class LXPhonePhotoBackupManager {
     }
     
     // Helper to get image file extension
-    private func getImageExtension(asset: PHAsset) -> String {
+    func getImageExtension(asset: PHAsset) -> String {
         return PhotoFormat.jpeg.rawValue // Defaulting to jpeg, you can customize as needed
     }
     
@@ -245,11 +245,11 @@ class LXPhonePhotoBackupManager {
     }
     
     // 获取备份文件名
-    private func safeFileName(asset: PHAsset) -> String {
+    func safeFileName(asset: PHAsset) -> String {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
-     
-    private func isSupportAutoBackup()-> Bool{
+    
+    func isSupportAutoBackup()-> Bool{
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
     }
@@ -259,7 +259,7 @@ class LXPhonePhotoBackupManager {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
     }
-       
+    
     func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
         // 异步执行检查操作
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -326,7 +326,7 @@ class LXPhonePhotoBackupManager {
             }
         }
     }
-
+    
     private func scanAssetsForSizeAndTime(_ mediaItems: [MediaItem], completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
         // 计算这些媒体项目的总大小和预估的复制时间
         DispatchQueue.global(qos: .userInitiated).async {
@@ -335,7 +335,7 @@ class LXPhonePhotoBackupManager {
                 print("[scanAssetsForSizeAndTime] 无效操作。当前状态: \(self.currentBackupStatus)")
                 return
             }
-
+            
             // Log the start time after the guard check
             let startTime = Date()
             print("[scanAssetsForSizeAndTime] 开始扫描，媒体项目数量: \(mediaItems.count)")
@@ -370,9 +370,9 @@ class LXPhonePhotoBackupManager {
             }
         }
     }
-
+    
     // Helper methods to estimate file size and copy time
-
+    
     private func estimateImageSize(_ asset: PHAsset) -> Int64 {
         // Fetch asset resources to get the actual size of the image
         let assetResources = PHAssetResource.assetResources(for: asset)
@@ -380,11 +380,11 @@ class LXPhonePhotoBackupManager {
             // Default value if we can't determine the size
             return 500_000 // 500 KB as default
         }
-
+        
         let fileSize = imageResource.value(forKey: "fileSize") as? Int64 ?? 500_000 // Fallback to default 500 KB if unknown
         return fileSize
     }
-
+    
     private func estimateVideoSize(_ asset: PHAsset) -> Int64 {
         // Fetch asset resources to get the actual size of the video
         let assetResources = PHAssetResource.assetResources(for: asset)
@@ -392,7 +392,7 @@ class LXPhonePhotoBackupManager {
             // Default value if we can't determine the size
             return 50_000_000 // 50 MB as default
         }
-
+        
         let fileSize = videoResource.value(forKey: "fileSize") as? Int64 ?? 50_000_000 // Fallback to default 50 MB if unknown
         return fileSize
     }
@@ -412,11 +412,11 @@ class LXPhonePhotoBackupManager {
         // Sum both the image and video sizes to get the total live photo size
         return imageSize + videoSize
     }
-
+    
     // Estimate the copy time based on file size and speed of copying (in bytes per second)
     private func estimateCopyTime(_ asset: PHAsset) -> TimeInterval {
         let fileSize: Int64
-
+        
         if asset.mediaType == .image {
             fileSize = estimateImageSize(asset)
         } else if asset.mediaType == .video {
@@ -424,21 +424,21 @@ class LXPhonePhotoBackupManager {
         } else {
             return 1.0 // Fallback, 1 second if media type is unknown
         }
-
+        
         // Assume an average copying speed (customize or calculate based on actual speed)
         let copyingSpeedInBytesPerSecond: Double = 20_000_000 // Example: 20 MB/s copying speed
-
+        
         // Copy time in seconds
         let copyTime = Double(fileSize) / copyingSpeedInBytesPerSecond
         return copyTime
     }
-
-
+    
+    
     // Helper method to clear any unbacked media items before scanning
     private func clearUnbackedAssets() {
         unbackedAssets.removeAll()
     }
-
+    
     // Method to retrieve saved unbacked assets
     func getUnbackedAssets() -> [MediaItem] {
         return unbackedAssets
@@ -456,7 +456,7 @@ class LXPhonePhotoBackupManager {
         let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
         return backupFolderName
     }
-        
+    
     /// 存储 用户选择备份的相册
     func storeUserSelectedPhotosBackupAlbums(_ albums: [Album]) {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
@@ -503,124 +503,8 @@ class LXPhonePhotoBackupManager {
     private func cancelFileOperations() {
         // TODO:Comic
     }
-
-}
-
-extension UIDevice {
-    var modelName: String {
-        var systemInfo = utsname()
-        uname(&systemInfo)
-        let machineMirror = Mirror(reflecting: systemInfo.machine)
-        let identifier = machineMirror.children.reduce("") { identifier, element in
-            guard let value = element.value as? Int8, value != 0 else { return identifier }
-            return identifier + String(UnicodeScalar(UInt8(value)))
-        }
-        
-        return mapToDevice(identifier: identifier)
-    }
     
-    private func mapToDevice(identifier: String) -> String {
-        let deviceMap: [String: String] = [
-            // iPhone Simulator
-            "i386": "iPhone Simulator",
-            "x86_64": "iPhone Simulator",
-            "arm64": "iPhone Simulator",
-            
-            // iPhone models
-            "iPhone10,6": "iPhone X GSM",
-            "iPhone11,2": "iPhone XS",
-            "iPhone11,4": "iPhone XS Max",
-            "iPhone11,6": "iPhone XS Max Global",
-            "iPhone11,8": "iPhone XR",
-            "iPhone12,1": "iPhone 11",
-            "iPhone12,3": "iPhone 11 Pro",
-            "iPhone12,5": "iPhone 11 Pro Max",
-            "iPhone12,8": "iPhone SE 2nd Gen",
-            "iPhone13,1": "iPhone 12 Mini",
-            "iPhone13,2": "iPhone 12",
-            "iPhone13,3": "iPhone 12 Pro",
-            "iPhone13,4": "iPhone 12 Pro Max",
-            "iPhone14,2": "iPhone 13 Pro",
-            "iPhone14,3": "iPhone 13 Pro Max",
-            "iPhone14,4": "iPhone 13 Mini",
-            "iPhone14,5": "iPhone 13",
-            "iPhone14,6": "iPhone SE 3rd Gen",
-            "iPhone14,7": "iPhone 14",
-            "iPhone14,8": "iPhone 14 Plus",
-            "iPhone15,2": "iPhone 14 Pro",
-            "iPhone15,3": "iPhone 14 Pro Max",
-            "iPhone15,4": "iPhone 15",
-            "iPhone15,5": "iPhone 15 Plus",
-            "iPhone16,1": "iPhone 15 Pro",
-            "iPhone16,2": "iPhone 15 Pro Max",
-            "iPhone17,1": "iPhone 16 Pro",
-            "iPhone17,2": "iPhone 16 Pro Max",
-            "iPhone17,3": "iPhone 16",
-            "iPhone17,4": "iPhone 16 Plus",
-
-            // iPad models
-            "iPad7,1": "iPad Pro 2nd Gen (WiFi)",
-            "iPad7,2": "iPad Pro 2nd Gen (WiFi+Cellular)",
-            "iPad7,3": "iPad Pro 10.5-inch 2nd Gen",
-            "iPad7,4": "iPad Pro 10.5-inch 2nd Gen",
-            "iPad7,5": "iPad 6th Gen (WiFi)",
-            "iPad7,6": "iPad 6th Gen (WiFi+Cellular)",
-            "iPad7,11": "iPad 7th Gen 10.2-inch (WiFi)",
-            "iPad7,12": "iPad 7th Gen 10.2-inch (WiFi+Cellular)",
-            "iPad8,1": "iPad Pro 11 inch 3rd Gen (WiFi)",
-            "iPad8,2": "iPad Pro 11 inch 3rd Gen (1TB, WiFi)",
-            "iPad8,3": "iPad Pro 11 inch 3rd Gen (WiFi+Cellular)",
-            "iPad8,4": "iPad Pro 11 inch 3rd Gen (1TB, WiFi+Cellular)",
-            "iPad8,5": "iPad Pro 12.9 inch 3rd Gen (WiFi)",
-            "iPad8,6": "iPad Pro 12.9 inch 3rd Gen (1TB, WiFi)",
-            "iPad8,7": "iPad Pro 12.9 inch 3rd Gen (WiFi+Cellular)",
-            "iPad8,8": "iPad Pro 12.9 inch 3rd Gen (1TB, WiFi+Cellular)",
-            "iPad8,9": "iPad Pro 11 inch 4th Gen (WiFi)",
-            "iPad8,10": "iPad Pro 11 inch 4th Gen (WiFi+Cellular)",
-            "iPad8,11": "iPad Pro 12.9 inch 4th Gen (WiFi)",
-            "iPad8,12": "iPad Pro 12.9 inch 4th Gen (WiFi+Cellular)",
-            "iPad11,1": "iPad mini 5th Gen (WiFi)",
-            "iPad11,2": "iPad mini 5th Gen",
-            "iPad11,3": "iPad Air 3rd Gen (WiFi)",
-            "iPad11,4": "iPad Air 3rd Gen",
-            "iPad11,6": "iPad 8th Gen (WiFi)",
-            "iPad11,7": "iPad 8th Gen (WiFi+Cellular)",
-            "iPad12,1": "iPad 9th Gen (WiFi)",
-            "iPad12,2": "iPad 9th Gen (WiFi+Cellular)",
-            "iPad14,1": "iPad mini 6th Gen (WiFi)",
-            "iPad14,2": "iPad mini 6th Gen (WiFi+Cellular)",
-            "iPad13,1": "iPad Air 4th Gen (WiFi)",
-            "iPad13,2": "iPad Air 4th Gen (WiFi+Cellular)",
-            "iPad13,4": "iPad Pro 11 inch 5th Gen",
-            "iPad13,5": "iPad Pro 11 inch 5th Gen",
-            "iPad13,6": "iPad Pro 11 inch 5th Gen",
-            "iPad13,7": "iPad Pro 11 inch 5th Gen",
-            "iPad13,8": "iPad Pro 12.9 inch 5th Gen",
-            "iPad13,9": "iPad Pro 12.9 inch 5th Gen",
-            "iPad13,10": "iPad Pro 12.9 inch 5th Gen",
-            "iPad13,11": "iPad Pro 12.9 inch 5th Gen",
-            "iPad13,16": "iPad Air 5th Gen (WiFi)",
-            "iPad13,17": "iPad Air 5th Gen (WiFi+Cellular)",
-            "iPad13,18": "iPad 10th Gen",
-            "iPad13,19": "iPad 10th Gen",
-            "iPad14,3": "iPad Pro 11 inch 4th Gen",
-            "iPad14,4": "iPad Pro 11 inch 4th Gen",
-            "iPad14,5": "iPad Pro 12.9 inch 6th Gen",
-            "iPad14,6": "iPad Pro 12.9 inch 6th Gen",
-            "iPad14,8": "iPad Air 6th Gen",
-            "iPad14,9": "iPad Air 6th Gen",
-            "iPad14,10": "iPad Air 7th Gen",
-            "iPad14,11": "iPad Air 7th Gen",
-            "iPad16,3": "iPad Pro 11 inch 5th Gen",
-            "iPad16,4": "iPad Pro 11 inch 5th Gen",
-            "iPad16,5": "iPad Pro 12.9 inch 7th Gen",
-            "iPad16,6": "iPad Pro 12.9 inch 7th Gen",
-        ]
-        
-        return deviceMap[identifier] ?? identifier // Return identifier if not found
-    }
 }
-
 
 extension LXPhonePhotoBackupManager {
 //    func isMediaFile(_ fileURL: URL) -> Bool {
@@ -1113,6 +997,142 @@ extension LXPhonePhotoBackupManager
         }
     }
     
+    private func backupLivePhoto_V3(
+        _ mediaItem: MediaItem,
+        to ssdUrl: URL,
+        progressHandler: @escaping (Double, Double) -> Void,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard let asset = mediaItem.asset else {
+            completion(false)
+            return
+        }
+
+        let assetResources = PHAssetResource.assetResources(for: asset)
+
+        // Get the image and video resources for the live photo
+        guard let imageResource = assetResources.first(where: { $0.type == .photo }),
+              let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
+            mediaItem.updateBackupStatus(.backupFailed)
+            completion(false)
+            return
+        }
+
+        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
+        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg")
+        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov")
+
+        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+        mediaItem.updateBackupStatus(.waitingForBackup)
+
+        let dispatchGroup = DispatchGroup()
+        var successImage = false
+        var successVideo = false
+
+        // Write the image file concurrently
+        dispatchGroup.enter()
+        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset)) { progress, speed in
+            progressHandler(progress / 2, speed) // Image progress contributes 50%
+        } completion: { success in
+            successImage = success
+            dispatchGroup.leave()
+        }
+
+        // Write the video file concurrently
+        dispatchGroup.enter()
+        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset)) { progress, speed in
+            progressHandler(0.5 + progress / 2, speed) // Video progress contributes the other 50%
+        } completion: { success in
+            successVideo = success
+            dispatchGroup.leave()
+        }
+
+        // Notify when both writes are complete
+        dispatchGroup.notify(queue: .main) {
+            if successImage && successVideo {
+                mediaItem.imgUrl = imageFileUrl
+                mediaItem.videoUrl = videoFileUrl
+                mediaItem.updateBackupStatus(.backupCompleted)
+
+                do {
+                    try self.setFileCreationDate(filePath: imageFileUrl.path, creationDate: creationDate)
+                    try self.setFileCreationDate(filePath: videoFileUrl.path, creationDate: creationDate)
+                    completion(true)
+                } catch {
+                    print("[backupLivePhoto_V2] Failed to set creation date: \(error.localizedDescription)")
+                    completion(true) // Completion with minor issue
+                }
+            } else {
+                mediaItem.updateBackupStatus(.backupFailed)
+                completion(false)
+            }
+        }
+    }
+
+    // Helper function for streaming resource to disk
+    private func writeResourceToDisk(
+        resource: PHAssetResource,
+        to fileUrl: URL,
+        estimatedSize: Int64,
+        progressHandler: @escaping (Double, Double) -> Void,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard let outputStream = OutputStream(url: fileUrl, append: false) else {
+            completion(false)
+            return
+        }
+        outputStream.open()
+
+        let bufferSize = 64 * 1024 // 64 KB buffer size
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+        defer { buffer.deallocate() }
+
+        var totalBytesCopied: Int64 = 0
+        let startTime = Date()
+
+        PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
+            data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+                guard let baseAddress = bytes.baseAddress else { return }
+                let bytePointer = baseAddress.assumingMemoryBound(to: UInt8.self)
+                let bytesToWrite = bytes.count
+
+                var bytesWritten = 0
+                while bytesWritten < bytesToWrite {
+                    let writeCount = outputStream.write(bytePointer.advanced(by: bytesWritten), maxLength: bytesToWrite - bytesWritten)
+                    if writeCount < 0 {
+                        print("[writeResourceToDisk] Error writing to output stream")
+                        outputStream.close()
+                        completion(false)
+                        return
+                    }
+                    bytesWritten += writeCount
+                    totalBytesCopied += Int64(writeCount)
+
+                    let progress = Double(totalBytesCopied) / Double(estimatedSize)
+                    let elapsedTime = Date().timeIntervalSince(startTime)
+                    let speed = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+                    progressHandler(progress, speed)
+                }
+            }
+        }) { error in
+            outputStream.close()
+            if let error = error {
+                print("[writeResourceToDisk] Error writing resource: \(error.localizedDescription)")
+                completion(false)
+            } else {
+                completion(true)
+            }
+        }
+    }
+
+    // Helper function to set file creation date
+    private func setFileCreationDate(filePath: String, creationDate: Date) throws {
+        var attributes = try self.fileManager.attributesOfItem(atPath: filePath)
+        attributes[FileAttributeKey.creationDate] = creationDate
+        try self.fileManager.setAttributes(attributes, ofItemAtPath: filePath)
+    }
+    
+    
     private func backupImage_V2(_ mediaItem: MediaItem, to ssdUrl: URL, progressHandler: @escaping (Double, Double) -> Void, completion: @escaping (Bool) -> Void) {
         let asset = mediaItem.asset ?? PHAsset()
         
@@ -1376,6 +1396,24 @@ extension LXPhonePhotoBackupManager
                     
                     print(message: "[Backup-----Test]--[fetchAlbumsWithSelectedAlbums_V2]--分页：totalItems:\(totalItems)")
                     
+                    if !isSupportAutoBackup() {
+                        print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
+                        
+                        // Set the backup status to pending to reflect the state
+                        self.currentBackupStatus = .pending
+                        
+                        // Notify observers that auto backup is not enabled, with an initial total count of zero
+                        NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
+                            "status": "pending",
+                            "totalItems": totalItems,
+                            "message": "Auto backup is not enabled. Backup process is pending."
+                        ])
+                        
+                        // Complete the function early and inform completion handler
+                        completion(false, nil)
+                        return
+                    }
+                    
                     dispatchGroup.enter() // Enter dispatch group for the current page
                     self.backupPhotosToSSD_V3(
                         mediaItems,
@@ -1436,6 +1474,24 @@ extension LXPhonePhotoBackupManager
                 completion: { _ in
                     // Notify only after all pages and backups are completed
                     dispatchGroup.notify(queue: .main) {
+                        if !self.isSupportAutoBackup() {
+                            // Set the status to pending as auto backup is not enabled
+                            self.currentBackupStatus = .pending
+                            
+                            // Send notification to update the final status and total items
+                            NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
+                                "status": "pending",
+                                "overallCompletedItems": 0,
+                                "totalItems": totalItems,
+                                "message": "Auto backup is not enabled. Backup process is pending."
+                            ])
+                            
+                            // Complete with a normal response, without error
+                            completion(false, nil)
+                            return
+                        }
+                        
+                        // If backup process is supported and completed
                         self.currentBackupStatus = .backupDone
                         print("[Backup-----Test]--[backupAlbumsToSSD_V3] -- totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
                         
@@ -1459,7 +1515,6 @@ extension LXPhonePhotoBackupManager
             )
         }
     }
-    
     
     func backupPhotosToSSD_V3(
         _ mediaItems: [MediaItem],
@@ -1528,7 +1583,7 @@ extension LXPhonePhotoBackupManager
                     
                 case .MediaItem_livephoto:
                     fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
-                    self.backupLivePhoto_V2(mediaItem, to: diskPath, progressHandler: { progress, speed in
+                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getAverageCopySpeed()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
@@ -1660,86 +1715,6 @@ extension LXPhonePhotoBackupManager
             }
         }
     }
-    
-    
-    //MARK:-- checkAndScanForUnbackedAssets_V2
-//    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-//            guard let self = self else { return }
-//            
-//            // Ensure we are not already in the middle of a backup or checking operation
-//            guard self.currentBackupStatus != .checking,
-//                  self.currentBackupStatus != .scanning,
-//                  self.currentBackupStatus != .backuping else {
-//                print("[checkAndScanForUnbackedAssets_V2] Backup operation is already in progress.")
-//                return
-//            }
-//            
-//            // Set status to 'checking'
-//            self.currentBackupStatus = .checking
-//            self.clearUnbackedAssets()
-//            
-//            // Log the start time
-//            let startTime = Date()
-//            print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件，媒体项目数量: \(self.unbackedAssets.count)")
-//            
-//            // Retrieve user-selected albums
-//            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
-//                print("[checkAndScanForUnbackedAssets_V2] No selected albums found.")
-//                completion([], 0, 0)
-//                return
-//            }
-//            
-//            var totalUnbackedSize: Int64 = 0
-//            var estimatedCopyTime: TimeInterval = 0
-//            var unbackedAssets: [MediaItem] = []
-//            
-//            // Fetch albums with selected assets in a paginated manner
-//            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets, pageCompletion: { [weak self] mediaItems, isLastPage in
-//                guard let self = self else { return }
-//                
-//                for mediaItem in mediaItems {
-//                    guard let asset = mediaItem.asset else { continue }
-//                    
-//                    // Construct the expected file path on the SSD for each media item
-//                    if let fileURL = constructSSDPathForAsset(asset: mediaItem.asset!, in: ssdURL) {
-//                        print(message: "[checkAndScanForUnbackedAssets_V2] -- fileURL:\(fileURL)")
-//                        if !FileManager.default.fileExists(atPath: fileURL.path) {
-//                            unbackedAssets.append(mediaItem)
-//                            mediaItem.updateBackupStatus(.unknown)
-//                        } else {
-//                            mediaItem.updateBackupStatus(.backupCompleted)
-//                        }
-//                    }
-//                }
-//                
-//                // If it's the last page, finalize and return the data
-//                if isLastPage {
-//                    self.currentBackupStatus = .checkDone
-//                    
-//                    // Calculate the elapsed time and log it
-//                    let endTime = Date()
-//                    let elapsedTime = endTime.timeIntervalSince(startTime)
-//                    print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(unbackedAssets.count)")
-//                    
-//                    // If auto-backup is enabled, proceed to scanning phase
-//                    if self.isSupportAutoBackup() {
-//                        self.currentBackupStatus = .scanning
-//                        self.scanAssetsForSizeAndTime(self.unbackedAssets, completion: completion)
-//                    } else {
-//                        // Set status to pending if auto-backup is not enabled
-//                        self.currentBackupStatus = .pending
-//                        DispatchQueue.main.async {
-//                            completion([], 0, 0)
-//                        }
-//                    }
-//                }
-//            }, completion: { _ in
-//                // Final completion block for when all batches have been processed
-//                print("[checkAndScanForUnbackedAssets_V2] Completed checking. Unbacked assets count: \(unbackedAssets.count)")
-//            })
-//        }
-//    }
     
     func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -1885,61 +1860,74 @@ extension LXPhonePhotoBackupManager
         return Double(fileSize) / copySpeedInBytesPerSecond
     }
     
+    // MARK: -- Batch bein
+    
+    // MARK: -- Batch End
 }
 
 
-class BackupProgressManager {
-    var totalAssets: Int
-    private var completedAssets: Int = 0
-    private var currentAssetProgress: Double = 0.0
-    private var totalCopyTime: TimeInterval = 0.0 // Track total copy time
-    private var totalBytesCopied: Int64 = 0 // Track total bytes copied
-    
-    init(totalAssets: Int) {
-        self.totalAssets = totalAssets
-    }
+// Extension to divide array into chunks for batch processing
+//extension Array {
+//    func chunked(into size: Int) -> [[Element]] {
+//        stride(from: 0, to: count, by: size).map {
+//            Array(self[$0..<Swift.min($0 + size, count)])
+//        }
+//    }
+//}
 
-    // Update single asset progress
-    func updateAssetProgress(_ progress: Double) {
-        currentAssetProgress = progress
-    }
 
-    // Call this method when a single asset copy completes
-    func assetExportCompleted(fileSize: Int64, copyDuration: TimeInterval) {
-        completedAssets += 1
-        totalBytesCopied += fileSize
-        totalCopyTime += copyDuration
-        currentAssetProgress = 0.0
-    }
-
-    // Get single asset progress
-    func getSingleAssetProgress() -> Double {
-        return currentAssetProgress
-    }
-
-    // Get overall progress (completed assets + current asset's progress)
-    func getOverallProgress() -> Double {
-        let totalProgress = Double(completedAssets) + currentAssetProgress
-        return totalProgress / Double(totalAssets)
-    }
-
-    // Get remaining files
-    func getRemainingAssets() -> Int {
-        return totalAssets - completedAssets
-    }
-
-    // Get real-time copy speed (in bytes per second)
-//    func getRealTimeCopySpeed() -> Double {
+//class BackupProgressManager {
+//    var totalAssets: Int
+//    private var completedAssets: Int = 0
+//    private var currentAssetProgress: Double = 0.0
+//    private var totalCopyTime: TimeInterval = 0.0 // Track total copy time
+//    private var totalBytesCopied: Int64 = 0 // Track total bytes copied
+//    
+//    init(totalAssets: Int) {
+//        self.totalAssets = totalAssets
+//    }
+//
+//    // Update single asset progress
+//    func updateAssetProgress(_ progress: Double) {
+//        currentAssetProgress = progress
+//    }
+//
+//    // Call this method when a single asset copy completes
+//    func assetExportCompleted(fileSize: Int64, copyDuration: TimeInterval) {
+//        completedAssets += 1
+//        totalBytesCopied += fileSize
+//        totalCopyTime += copyDuration
+//        currentAssetProgress = 0.0
+//    }
+//
+//    // Get single asset progress
+//    func getSingleAssetProgress() -> Double {
+//        return currentAssetProgress
+//    }
+//
+//    // Get overall progress (completed assets + current asset's progress)
+//    func getOverallProgress() -> Double {
+//        let totalProgress = Double(completedAssets) + currentAssetProgress
+//        return totalProgress / Double(totalAssets)
+//    }
+//
+//    // Get remaining files
+//    func getRemainingAssets() -> Int {
+//        return totalAssets - completedAssets
+//    }
+//
+//    // Get real-time copy speed (in bytes per second)
+////    func getRealTimeCopySpeed() -> Double {
+////        return totalBytesCopied > 0 && totalCopyTime > 0 ? Double(totalBytesCopied) / totalCopyTime : 0.0
+////    }
+//    
+//    // Calculate the real-time copy speed for a specific file
+//    func getRealTimeCopySpeed(fileSize: Int64, copyTime: TimeInterval) -> Double {
+//        return fileSize > 0 && copyTime > 0 ? Double(fileSize) / copyTime : 0.0
+//    }
+//    
+//    // Calculate the average copy speed for all completed assets
+//    func getAverageCopySpeed() -> Double {
 //        return totalBytesCopied > 0 && totalCopyTime > 0 ? Double(totalBytesCopied) / totalCopyTime : 0.0
 //    }
-    
-    // Calculate the real-time copy speed for a specific file
-    func getRealTimeCopySpeed(fileSize: Int64, copyTime: TimeInterval) -> Double {
-        return fileSize > 0 && copyTime > 0 ? Double(fileSize) / copyTime : 0.0
-    }
-    
-    // Calculate the average copy speed for all completed assets
-    func getAverageCopySpeed() -> Double {
-        return totalBytesCopied > 0 && totalCopyTime > 0 ? Double(totalBytesCopied) / totalCopyTime : 0.0
-    }
-}
+//}

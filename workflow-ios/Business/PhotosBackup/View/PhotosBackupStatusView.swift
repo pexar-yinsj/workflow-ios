@@ -59,6 +59,7 @@ class PhotosBackupStatusView: UIView {
     private var progressBarWidthConstraint: Constraint?
     
     private let iconImageView = UIImageView()
+    private let customIndicator = LXCrescentActivityIndicator() // Add custom indicator
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
     private let arrowImageView = UIImageView()
@@ -111,6 +112,10 @@ class PhotosBackupStatusView: UIView {
         iconImageView.clipsToBounds = true // Ensure the image doesn't overflow the bounds
         iconImageView.layer.cornerRadius = 6 // Adding corner radius
         
+        // Setup custom indicator
+        customIndicator.configure(size: 42, color: .black)
+        customIndicator.isHidden = true // Hidden initially
+        
         arrowImageView.contentMode = .center
         arrowImageView.image = UIImage(named: "backup_status_arrow_right")
         
@@ -120,6 +125,7 @@ class PhotosBackupStatusView: UIView {
         progressBar.isHidden = true // Initially hidden
         
         addSubview(iconImageView)
+        addSubview(customIndicator) // Add custom indicator
         addSubview(titleLabel)
         addSubview(descriptionLabel)
         addSubview(arrowImageView)
@@ -130,6 +136,12 @@ class PhotosBackupStatusView: UIView {
             make.left.equalTo(16)
             make.centerY.equalTo(self.snp.centerY)
             make.width.height.equalTo(42)
+        }
+        
+        customIndicator.snp.makeConstraints { make in
+            make.left.equalTo(16)
+            make.centerY.equalTo(self.snp.centerY)
+            make.width.height.equalTo(42) // Match size with iconImageView
         }
         
         arrowImageView.snp.makeConstraints { make in
@@ -242,7 +254,7 @@ class PhotosBackupStatusView: UIView {
             titleLabel.text = "Ready to back up"
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_pending")
             progressBar.isHidden = true // Hide progress bar
             
@@ -250,7 +262,7 @@ class PhotosBackupStatusView: UIView {
             titleLabel.text = "No backup drive detected"
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
@@ -260,14 +272,15 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 30, animationDuration: 0.4)
+//            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 30, animationDuration: 0.4)
+            startIndicatorPlaying()
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
             
         case .pending(let remainBackup):
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             progressBar.isHidden = true // Hide progress bar
             
             if remainBackup > 0 {
@@ -290,7 +303,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = String(format: "About %.2f MB/sec", speed / (1024 * 1024))
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.isHidden = false
             arrowImageView.isHidden = false
             progressBar.isHidden = false // Show progress bar
@@ -302,7 +315,7 @@ class PhotosBackupStatusView: UIView {
             arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_completed")
             // Update progress bar to full width
             progressBar.isHidden = true
@@ -314,7 +327,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = "\(total - failed) items successfully backed up"
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_completed")
             arrowImageView.isHidden = true
             // Update progress bar to full width
@@ -326,7 +339,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = error?.localizedDescription ?? "An error occurred"
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_pending")
             progressBar.isHidden = true // Hide progress bar on failure
             
@@ -334,7 +347,7 @@ class PhotosBackupStatusView: UIView {
             titleLabel.text = "Permission needed"
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-            iconImageView.stopAnimating()
+            stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
             arrowImageView.isHidden = true
             progressBar.isHidden = true
@@ -348,42 +361,55 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
-    private func startFrameAnimation(imageView: UIImageView, imagePrefix: String, frameCount: Int, animationDuration: Double) {
-        guard !imageView.isAnimating else {
-            return // Return if the animation is already running
-        }
-
-        var images: [UIImage] = []
-
-        // Load images from 1 to frameCount
-        for i in 0..<frameCount {
-            if let image = UIImage(named: "\(imagePrefix)\(i)") {
-                images.append(image)
-            }
-        }
-
-        // Check if we have at least two images to animate
-        guard images.count > 1 else {
-            print("Not enough frames for animation.")
-            return
-        }
-
-        // Ensure smooth looping by adding the first frame again at the end
-        if let firstFrame = images.first {
-            images.append(firstFrame) // Append the first frame at the end for seamless transition
-        }
-
-        imageView.animationImages = images
-        imageView.animationDuration = animationDuration
-        imageView.animationRepeatCount = 0 // Infinite loop
-
-        // Preload images to avoid delay when starting animation
-        for image in images {
-            _ = image.cgImage // Force-load the image
-        }
-
-        imageView.startAnimating()
+    public func startIndicatorPlaying() {
+        customIndicator.isHidden = false
+        customIndicator.startAnimating()
+        iconImageView.isHidden = true
     }
+    
+    public func stopIndicatorPlaying() {
+        customIndicator.stopAnimating()
+        customIndicator.isHidden = true
+        iconImageView.isHidden = false
+    }
+    
+    
+//    private func startFrameAnimation(imageView: UIImageView, imagePrefix: String, frameCount: Int, animationDuration: Double) {
+//        guard !imageView.isAnimating else {
+//            return // Return if the animation is already running
+//        }
+//
+//        var images: [UIImage] = []
+//
+//        // Load images from 1 to frameCount
+//        for i in 0..<frameCount {
+//            if let image = UIImage(named: "\(imagePrefix)\(i)") {
+//                images.append(image)
+//            }
+//        }
+//
+//        // Check if we have at least two images to animate
+//        guard images.count > 1 else {
+//            print("Not enough frames for animation.")
+//            return
+//        }
+//
+//        // Ensure smooth looping by adding the first frame again at the end
+//        if let firstFrame = images.first {
+//            images.append(firstFrame) // Append the first frame at the end for seamless transition
+//        }
+//
+//        imageView.animationImages = images
+//        imageView.animationDuration = animationDuration
+//        imageView.animationRepeatCount = 0 // Infinite loop
+//
+//        // Preload images to avoid delay when starting animation
+//        for image in images {
+//            _ = image.cgImage // Force-load the image
+//        }
+//
+//        imageView.startAnimating()
+//    }
     
     // Helper method to center title when description is hidden
     private func updateTitleLabelCentering(_ center: Bool) {

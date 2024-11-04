@@ -55,10 +55,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         return collectionView
     }()
         
-    init(frame: CGRect, mediaSourceType: MediaSourceType, mediaSections: [MediaSection], initialIndex: IndexPath) {
+    init(frame: CGRect, mediaSourceType: MediaSourceType, mediaSections: [MediaSection], initialIndex: IndexPath, desUrl: URL) {
         self.mediaSourceType = mediaSourceType
         self.mediaSections = mediaSections
         self.initialIndex = initialIndex
+        self.desUrl = desUrl
         super.init(frame: frame)
         setupNotificationObservers()
         createSubViews()
@@ -166,6 +167,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         if mediaSourceType == .systemAlbum {
             canDelete = true
             canBackup = mediaItem.backupStatus != .backupCompleted // Only allow backup if it's not already backed up
+            if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
+                // 如果已经备份到磁盘，则黑灰
+                canBackup = false
+            }
+        
         } else if mediaSourceType == .externalSSD {
             canSave = true
             canDelete = true
@@ -271,7 +277,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             let diskPath = self.desUrl
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+            LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                 [mediaItem],
                 diskPath: diskPath!,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
@@ -732,13 +738,13 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
                 }
             }
+        case .idle, .completed, .completedWithError, .failed, .pending:
+            fallthrough
         default:
             // Restore default button states
             DispatchQueue.main.async {
-                if self.mediaSourceType == .systemAlbum {
-                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
-                } else if self.mediaSourceType == .externalSSD {
-                    self.bottomBar.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
+                if let mediaItem = self.currentPlayingMediaItem {
+                    self.updateBottomBar(for: mediaItem)
                 }
             }
         }

@@ -247,7 +247,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         
         if mediaSourceType == .systemAlbum {
             let diskPath = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
-            LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+            LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                 [mediaItem],
                 diskPath: diskPath!,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in

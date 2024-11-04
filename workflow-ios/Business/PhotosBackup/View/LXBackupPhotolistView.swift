@@ -220,9 +220,9 @@ class LXBackupPhotolistView: LXBaseView {
                     frame: UIScreen.main.bounds,
                     mediaSourceType: .externalSSD,
                     mediaSections: mediaSections,
-                    initialIndex: indexPath
+                    initialIndex: indexPath,
+                    desUrl: self.desUrl ?? URL(string: "-")!
                 )
-                photoPreviewView.desUrl = self.desUrl
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {
@@ -279,9 +279,9 @@ class LXBackupPhotolistView: LXBaseView {
                     frame: UIScreen.main.bounds,
                     mediaSourceType: .systemAlbum,
                     mediaSections: mediaSections,
-                    initialIndex: indexPath
+                    initialIndex: indexPath,
+                    desUrl: self.desUrl ?? URL(string: "-")!
                 )
-                photoPreviewView.desUrl = self.desUrl
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {
@@ -314,51 +314,68 @@ class LXBackupPhotolistView: LXBaseView {
         let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
         let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
         
+        // Pass current filter view and type to initialize the selected state
+        let selectedView = listView?.currentFilterType ?? .filter_view_day
+        let selectedType = listView?.currentFilterMediaType ?? .filter_type_all
+        
         let filter = LexarActionSheetViewController()
         filter.listType = isDriveSelected ? .drive : .phone
         filter.filterData = [views, types]
+        filter.selectedFilterData = [selectedView,selectedType]
         filter.actionSheetType = .filterTypes
+        
         filter.ruleSelectedClosure = { [self] selectedTypes in
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            if selectedTypes.count > 0 {
-                mmkv.set(Int32(selectedTypes[0]), forKey: getFilterViewKey()) // Use the helper function here for view
-                viewTypeChanged(viewType: Int32(selectedTypes[0]))
+//            if selectedTypes.count > 0 {
+//                viewTypeChanged(viewType: Int32(selectedTypes[0]))
+//            }
+            
+            // Ensure safe conversion from Int to FilterRuleType
+            if let viewType = FilterRuleType(rawValue: Int32(selectedTypes[0])),
+               let mediaType = FilterRuleType(rawValue: Int32(selectedTypes[1])) {
+                // Update the filter view's content text with the media type
+                listView?.filterView.updateFilterContentText(with: mediaType.rawValue)
+                
+                // Change filter type with the selected view type and media type
+                listView?.changeFilterType(to: viewType, mediaType: mediaType)
+            } else {
+                print("Invalid filter type selected")
             }
-            if selectedTypes.count > 1 {
-                mmkv.set(Int32(selectedTypes[1]), forKey: getFilterTypeKey()) // Use the helper function here for type
-                listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
-            }
- 
-            listView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser())
+            
+//            if selectedTypes.count > 1 {
+//                listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
+//            }
+//           
+//            listView?.changeFilterType(to: selectedTypes[0], mediaType: selectedTypes[1])
         }
         
         filter.modalPresentationStyle = .overFullScreen
         filter.view.alpha = 0.0
         presentControllerClosure?(filter) // Trigger the closure for presentation
     }
-                                                                                   
+          
+    // TODO:Comic 重复调了这个changeFilterType
     // Switch view type (e.g., Day, Month, Year)
-    private func viewTypeChanged(viewType: Int32) {
-        switch viewType {
-        case 10:
-            currentViewType = .filter_view_day
-        case 11:
-            currentViewType = .filter_view_month
-        case 12:
-            currentViewType = .filter_view_year
-        default:
-            break
-        }
-        
-        // Update filter type based on the selected media view (Drive or Phone)
-        if ssdMediaListView?.isHidden == false {
-            ssdMediaListView?.changeFilterType(to: currentViewType,mediaType: getFilterTypeByUser())  // For backup drive (SSD)
-            ssdMediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
-        } else if mediaListView?.isHidden == false {
-            mediaListView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser())     // For phone media
-            mediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
-        }
-    }
+//    private func viewTypeChanged(viewType: Int32) {
+//        switch viewType {
+//        case 10:
+//            currentViewType = .filter_view_day
+//        case 11:
+//            currentViewType = .filter_view_month
+//        case 12:
+//            currentViewType = .filter_view_year
+//        default:
+//            break
+//        }
+//        
+//        // Update filter type based on the selected media view (Drive or Phone)
+//        if ssdMediaListView?.isHidden == false {
+//            ssdMediaListView?.changeFilterType(to: currentViewType,mediaType: getFilterTypeByUser(for: ssdMediaListView))  // For backup drive (SSD)
+//            ssdMediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
+//        } else if mediaListView?.isHidden == false {
+//            mediaListView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser(for: mediaListView))     // For phone media
+//            mediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
+//        }
+//    }
     
     // Toggle selection mode in both views
     private func toggleSelectionMode() {
@@ -497,27 +514,5 @@ class LXBackupPhotolistView: LXBaseView {
                 customTabBar.selectTab(isBackupDriveSelected: true)
             }
         }
-    }
-    
-    private func getFilterViewKey() -> String {
-        return isDriveSelected ? Module_FilesManager_keys.k_photos_backup_filter_view_drive : Module_FilesManager_keys.k_photos_backup_filter_view_phone
-    }
-    
-    private func getFilterTypeKey() -> String {
-        return isDriveSelected ? Module_FilesManager_keys.k_photos_backup_filter_type_drive : Module_FilesManager_keys.k_photos_backup_filter_type_phone
-    }
-    
-    // Retrieve the saved filter view type by user
-    func getFilterViewByUser() -> FilterRuleType {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let savedView = mmkv.int32(forKey: getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
-        return FilterRuleType(rawValue: savedView) ?? .filter_view_day
-    }
-    
-    // Retrieve the saved filter media type by user
-    func getFilterTypeByUser() -> FilterRuleType {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let savedType = mmkv.int32(forKey: getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
-        return FilterRuleType(rawValue: savedType) ?? .filter_type_all
     }
 }

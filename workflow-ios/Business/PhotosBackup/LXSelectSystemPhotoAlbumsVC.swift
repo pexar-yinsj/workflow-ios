@@ -103,7 +103,6 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
         // 选择相册时的回调处理
         selectPhotos.selectPhotosNextClosure = { [self] assets in
             selectedAlbumsWithAssets = assets
-//            LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(selectedAlbumsWithAssets) // 保存用户选择备份的相册
             
             // 更新完刷新设置页数据
             if let selectAlbums = selectAlbumsClosure {

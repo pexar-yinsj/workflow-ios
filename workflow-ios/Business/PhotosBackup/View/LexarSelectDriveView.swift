@@ -222,9 +222,9 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             do {
                 if let diskInfo = loadDiskSize(url: url) {
                     self.diskInfo = diskInfo
-                    let rootBackupFolderName = LXPhonePhotoBackupManager.shared.generateBackupFolderName()
+                    let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
                     let backupDiskURL = diskInfo.findRootDirectory()
-                    let backupRootURL = LXPhonePhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
+                    let backupRootURL = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
                     let backupDiskBookmarkData = try backupDiskURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
                     let backupRootURLBookmarkData = try backupRootURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
                     

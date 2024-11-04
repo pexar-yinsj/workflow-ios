@@ -88,6 +88,10 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     }
     
     private func creatSubviews() {
+        self.backgroundColor = getLexarColor(type: .color_boarder0)
+        // TODO:Comic placeholder
+        imageView.image = UIImage(named: "listview_thumbImage_placeholder")
+        
         contentView.addSubview(imageView)
         contentView.addSubview(livephoto)
         contentView.addSubview(backupStatus)

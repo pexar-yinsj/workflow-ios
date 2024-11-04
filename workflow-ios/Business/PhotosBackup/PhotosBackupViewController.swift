@@ -94,6 +94,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
         
+        NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
+        
+        
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
     }
@@ -114,7 +117,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         // TODO:Comic 移除LexarDestinationSetController
         // Check if the backup setup is finished
-        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+        if !LXPhotoBackupManager.shared.isBackupSetupFinished() {
             // Initialize and add the setup view
             self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
         }
@@ -131,7 +134,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // Call scanExternalSSD only on the first appearance
         if isFirstAppearance {
             isFirstAppearance = false
-            if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+            if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
                 scanExternalSSD()
             }
         }
@@ -152,7 +155,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             guard let self = self else { return }
             // TODO:Comic 先加到这里，待优化
             
-            if LXPhonePhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+            if LXPhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
                 // Show confirmation alert if a backup is in progress
                 self.showExitConfirmationAlert()
             } else {
@@ -222,7 +225,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     private func connectStatusChange(isStale: Bool) {
 //        // Check if the backup setup is finished
-//        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() {
+//        if !LXPhotoBackupManager.shared.isBackupSetupFinished() {
 //            disconnectView?.removeFromSuperview()
 //            return
 //        }
@@ -239,13 +242,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     /// Scan the external SSD and handle backup
     @objc func scanExternalSSD() {
         // Only scan if there is no external disk issue
-        if !LXPhonePhotoBackupManager.shared.isBackupSetupFinished() || !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             self.statusView.configure(with: .noDetectedDrives)
             return
         }
  
         // 扫描未备份媒体资源
-        LXPhonePhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime) in
+        LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime) in
             // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
@@ -264,7 +267,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
                 
                 // Start backup
-                LXPhonePhotoBackupManager.shared.backupPhotosToSSD_V2(
+                LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                     unbackedAssets,
                     diskPath: self.desUrl,
                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
@@ -308,8 +311,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     private func isSupportAutoBackup() -> Bool {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
+        return LXPhotoBackupManager.shared.isSupportAutoBackup()
     }
     
     // Delegate method called when setup is completed
@@ -322,7 +324,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
         
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible()
         {
             // 移除弹出错误view
             backupPhotoListView.ssdMediaListView?.removeNoConnectionView()
@@ -447,8 +449,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         backListVC = nil
         
         LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
-        LXPhotosAccess.shared.clearCache()
-        LXPhonePhotoBackupManager.shared.clearCache()
+        LXPhotosAccess.shared.cancel()
+        LXPhotoBackupManager.shared.cancel()
     }
     
     func cleanupAfterBackupCompletion() {
@@ -476,7 +478,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     // 检查当前 SSD 连接状态
     @objc func getCurrentExternalSSDDetectedStatus() {
-        let currentStatus = LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
         let preStatus  = self.isSSDConnected
         if currentStatus != isSSDConnected {
             if currentStatus == true, preStatus == false{
@@ -496,11 +498,11 @@ extension PhotosBackupViewController{
     /// Check if initial setup is completed
     private func checkInitialSetup() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        let finish = LXPhonePhotoBackupManager.shared.isBackupSetupFinished()
+        let finish = LXPhotoBackupManager.shared.isBackupSetupFinished()
         
         if finish {
             // Proceed with backup process
-            let albums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
+            let albums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
             guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
                 return
             }
@@ -515,7 +517,7 @@ extension PhotosBackupViewController{
                 do {
                     url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
                     if let resolvedUrl = url {
-                        desUrl = LXPhonePhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
+                        desUrl = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
                     } else {
                         print("Failed to resolve the URL from bookmark data")
                         return
@@ -537,9 +539,6 @@ extension PhotosBackupViewController{
             self.backupPhotoListView.loadAllData()
 //            // Refresh the UI with the newly loaded data
 //            self.vc1?.loadData()
-            
-            // 开启文件夹监听
-//            startMonitor()
         }
     }
     
@@ -562,7 +561,13 @@ extension PhotosBackupViewController{
 
       // Handle backup completion notification
       @objc private func handleBackupCompletion(_ notification: Notification) {
-          print(message: "[PhotosBackupViewController] handleBackupCompletion")
+          print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
+          
+          if LXPhotoBackupManager.shared.isCancelled {
+              // 处理完最后一部分的问题，不再弹框
+              print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
+              return
+          }
           
           if let userInfo = notification.userInfo,
              let failedItems = userInfo["failed"] as? Int,
@@ -628,7 +633,8 @@ extension PhotosBackupViewController{
         // 重新检查磁盘，刷新一下页面
         checkInitialSetup()
         
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            self.statusView.configure(with: .checking)
             scanExternalSSD()
         }
     }
@@ -638,11 +644,19 @@ extension PhotosBackupViewController{
         refreshPageWithConnected()
     }
     
-    
+    @objc private func handleAutoBackupNotEnabled(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let status = userInfo["status"] as? String,
+           let totalItems = userInfo["totalItems"] as? Int,
+           let message = userInfo["message"] as? String {
+            print("[handleAutoBackupNotEnabled]--Auto backup status: \(status), Total items: \(totalItems), Message: \(message)")
+            self.statusView.configure(with: .pending(remainBackup: totalItems))
+        }
+    }
     
     // 检查当前备份drive是否连接
     func checkExternalDriveDetectionStatus() {
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible()
         {
             self.isSSDConnected = false
             // 没有连接弹出错误view

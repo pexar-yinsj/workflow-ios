@@ -129,6 +129,10 @@
 		E9D4F3BB2CD2200600235609 /* LXCustomToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */; };
 		E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */; };
 		E9D4F3C12CD35BFC00235609 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
+		E9D4F3C42CD660F600235609 /* LXCrescentActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C32CD660F600235609 /* LXCrescentActivityIndicator.swift */; };
+		E9D4F3C62CD692DF00235609 /* LXPhotoBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */; };
+		E9D4F3C82CD759EE00235609 /* BackupProgressManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */; };
+		E9D4F3CA2CD75A7900235609 /* LXDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C92CD75A7900235609 /* LXDevice.swift */; };
 		E9E8DEE92CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEE82CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift */; };
 		E9E8DEED2CA5781F00EB71FA /* LXClickableLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */; };
 /* End PBXBuildFile section */
@@ -315,6 +319,10 @@
 		E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXCustomToast.swift; sourceTree = "<group>"; };
 		E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoPreviewView.swift; sourceTree = "<group>"; };
 		E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = connect_drive_guide_new.mov; sourceTree = "<group>"; };
+		E9D4F3C32CD660F600235609 /* LXCrescentActivityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXCrescentActivityIndicator.swift; sourceTree = "<group>"; };
+		E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoBackupManager.swift; sourceTree = "<group>"; };
+		E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressManager.swift; sourceTree = "<group>"; };
+		E9D4F3C92CD75A7900235609 /* LXDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDevice.swift; sourceTree = "<group>"; };
 		E9E8DEE82CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSelectSystemPhotoAlbumsVC.swift; sourceTree = "<group>"; };
 		E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXClickableLabel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -567,6 +575,7 @@
 		12DC8DC92C0D992E00330F35 /* LexarCommon */ = {
 			isa = PBXGroup;
 			children = (
+				E9D4F3C22CD6605F00235609 /* ActivityIndicator */,
 				E9D4F3B92CD21FE400235609 /* Toast */,
 				E9E8DEEA2CA577EE00EB71FA /* CommonUI */,
 				E9C12DE52CA1018F0009E939 /* PhoneMediaBackup */,
@@ -852,6 +861,9 @@
 			isa = PBXGroup;
 			children = (
 				E9C12DE62CA102220009E939 /* LXPhonePhotoBackupManager.swift */,
+				E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */,
+				E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */,
+				E9D4F3C92CD75A7900235609 /* LXDevice.swift */,
 			);
 			path = PhoneMediaBackup;
 			sourceTree = "<group>";
@@ -873,6 +885,14 @@
 				E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */,
 			);
 			path = Toast;
+			sourceTree = "<group>";
+		};
+		E9D4F3C22CD6605F00235609 /* ActivityIndicator */ = {
+			isa = PBXGroup;
+			children = (
+				E9D4F3C32CD660F600235609 /* LXCrescentActivityIndicator.swift */,
+			);
+			path = ActivityIndicator;
 			sourceTree = "<group>";
 		};
 		E9E8DEEA2CA577EE00EB71FA /* CommonUI */ = {
@@ -1064,6 +1084,7 @@
 				12D0EB5D2C2BC2A100E6E84A /* LexarDiskInfoView.swift in Sources */,
 				E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */,
 				125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */,
+				E9D4F3CA2CD75A7900235609 /* LXDevice.swift in Sources */,
 				E92A704E2CBE4A97006851BB /* LxPhotoBackupSettingVC.swift in Sources */,
 				E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */,
 				122B439D2C3BBA3000D05423 /* UIView+Extensions.swift in Sources */,
@@ -1092,6 +1113,7 @@
 				E9C12DEC2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift in Sources */,
 				12FB55932C7D5EBD00C4529E /* LexarStepperView.swift in Sources */,
 				E9C12DD62C9EECD30009E939 /* LXPhotoPreviewViewController.swift in Sources */,
+				E9D4F3C42CD660F600235609 /* LXCrescentActivityIndicator.swift in Sources */,
 				129CFA5D2C50CC7700764513 /* LexarActionSheetViewController.swift in Sources */,
 				12D0EB502C2AC6E300E6E84A /* LexarDiskListViewItem.swift in Sources */,
 				12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */,
@@ -1099,9 +1121,11 @@
 				12C41FD92C47CA0D0014F72B /* LexarFile.swift in Sources */,
 				12E5587A2C77336D002CFB83 /* PhotosBackupViewController.swift in Sources */,
 				E9C12DCF2C9D92590009E939 /* LXPhotoFilterView.swift in Sources */,
+				E9D4F3C82CD759EE00235609 /* BackupProgressManager.swift in Sources */,
 				12E558752C76DDC9002CFB83 /* LXLogRecoder.swift in Sources */,
 				12D0EB632C2C2D7100E6E84A /* LexarDiskCheckCell.swift in Sources */,
 				129B80EB2C33D04B0067D8D4 /* LexarFileHash.swift in Sources */,
+				E9D4F3C62CD692DF00235609 /* LXPhotoBackupManager.swift in Sources */,
 				125AA3882C587851009B2351 /* LexarQuickBackProgressController.swift in Sources */,
 				12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */,
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,

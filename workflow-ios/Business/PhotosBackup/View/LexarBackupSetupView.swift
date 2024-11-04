@@ -133,7 +133,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         
     private func generateBackupAlbumsDescription() -> String {
         // Retrieve the selected albums
-        let selectedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
+        let selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
         
         // Use nil-coalescing to handle the optional and provide default values
         let albumCount = selectedAlbums?.count ?? 0
@@ -249,8 +249,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     }
 
     func isSupportAutoBackup()-> Bool{
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
+        return LXPhotoBackupManager.shared.isSupportAutoBackup()
     }
     
     func getBackupMainFolderName()-> String?{

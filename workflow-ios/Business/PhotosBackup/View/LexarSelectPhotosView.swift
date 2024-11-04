@@ -24,6 +24,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     // Track if selection mode is active
     private var isSelectionModeActive: Bool = false
     
+    private var hasRequestedAlbums = false  // Flag to prevent multiple requests
+    
     var dynamicHeight: CGFloat {
         let itemHeight = itemSize + 54 // 每个单元格的高度
         let numberOfRows: CGFloat = 2
@@ -33,7 +35,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         // 总高度包括 header、高度偏移量以及两行 collection view item 的高度
         return headerHeight + headerOffset + (numberOfRows * itemHeight)
     }
-
+    
     // Header view (no longer part of the collection view)
     private lazy var albumHeader: LXSelectAlbumHeader = {
         let header = LXSelectAlbumHeader()
@@ -62,7 +64,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         collectionView.showsVerticalScrollIndicator = false
         // Register AlbumItem cells
         collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
-
+        
         return collectionView
     }()
     
@@ -71,14 +73,12 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         self.pageSource = pageSource
         super.init(frame: frame)
         createSubViews()
-        requestAlbums()
     }
     
     // Default init for when pageSource is not explicitly passed
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
-        requestAlbums()
     }
     
     required init?(coder: NSCoder) {
@@ -89,20 +89,28 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func initializeSelection() {
         indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
     }
-    
+        
     private func updateVisibleCellsSelection() {
-        collection.performBatchUpdates({
-            let visibleIndexPaths = collection.indexPathsForVisibleItems
-            for indexPath in visibleIndexPaths {
-                if let cell = collection.cellForItem(at: indexPath) as? AlbumItem {
-                    let isSelected = indexesOfSelectedAlbum.contains(indexPath.item)
-                    cell.updateSelectionState(isSelected) // Update only the selection state
-                }
+        let visibleIndexPaths = collection.indexPathsForVisibleItems
+        for indexPath in visibleIndexPaths {
+            if let cell = collection.cellForItem(at: indexPath) as? AlbumItem {
+                let isSelected = indexesOfSelectedAlbum.contains(indexPath.item)
+                cell.updateSelectionState(isSelected)
             }
-        }, completion: nil)
+        }
+    }
+    
+    func loadAlbumsIfNeeded() {
+        if albumsWithAssets.isEmpty {  // Ensure it only loads once
+            requestAlbums()
+        }
     }
     
     private func requestAlbums() {
+        guard !hasRequestedAlbums else { return } // Prevent multiple permission prompts
+        hasRequestedAlbums = true
+        print(message: "[LexarSelectPhotosView]--requestAlbums--hasRequestedAlbums")
+        
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
@@ -110,7 +118,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 self.initializeSelection()
                 DispatchQueue.main.async {
                     self.collection.reloadData()
-//                    self.updateAlbumHeaderDescription()
                     self.updateAlbumHeaderSelectionState()
                 }
             } else {
@@ -120,7 +127,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func loadSavedAlbums() -> [Album] {
-        if let savedAlbums = LXPhonePhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
+        if let savedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
             let allAlbums = LXPhotosAccess.shared.loadAlbums()
             self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
             self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
@@ -149,7 +156,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             }
         }
     }
-
+    
     /// 初始化 下标set
     private func setIndexes(select: Bool) {
         if select {
@@ -189,7 +196,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         toggleSelection(at: indexPath.item)
     }
-
+    
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         if indexPath.item != 0 {
             toggleSelection(at: indexPath.item)
@@ -255,11 +262,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return albumsWithAssets.count
     }
-
+    
     private func updateAlbumHeaderDescription() {
         albumHeader.updateDescriptionLabelText(with: "Selected \(indexesOfSelectedAlbum.count) albums")
     }
-
+    
     func nextAction() {
         var arr: [Album] = []
         if actionSelectAll {
@@ -272,9 +279,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
         processSelectedAlbums(assets: arr)
     }
-
+    
     private func processSelectedAlbums(assets: [Album]) {
-        LXPhonePhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
+        LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
         
         if let selectPhotosNext = selectPhotosNextClosure {
             selectPhotosNext(assets)

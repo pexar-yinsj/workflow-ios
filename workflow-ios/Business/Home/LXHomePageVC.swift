@@ -17,6 +17,7 @@ extension Notification.Name {
     static let changebackupDrive = Notification.Name("changebackupDrive")
     static let didReconnectedDrive = Notification.Name("didReconnectedDrive")
     static let backupStatusDidChange = Notification.Name("backupStatusDidChange")
+    static let autoBackupNotEnabled = Notification.Name("autoBackupNotEnabled")
 }
 
 class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, PhotosBackupViewControllerDelegate, LexarQuickBackControllerDelegate {
@@ -159,6 +160,9 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
             print("photoBack instance is nil or already being presented")
             return
         }
+        
+        // TODO:Comic 开启备份前需要做一些reset操作,因为之前可能是从cancelling状态过来的，这里需要注意一下
+        LXPhotoBackupManager.shared.reset()
         
         isPresentingPhotoBack = true
         photoBack.modalPresentationStyle = .fullScreen

@@ -38,7 +38,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.mediaItems = externalMediaItems
         
         // Group the media items by the current view type (day, month, year, etc.)
-        self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType, mediaType:self.currentFilterMediaType)
+        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType, mediaType:self.currentFilterMediaType)
         
         // Update the collection view with the new media items on the main thread
         DispatchQueue.main.async {
@@ -96,7 +96,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 guard let self = self else { return }
                 // Handle preloaded items (e.g., first 50 items)
                 self.mediaItems = preloadedMediaItems
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
                 
                 // Update the collection view with preloaded data on the main thread
                 DispatchQueue.main.async {
@@ -109,7 +109,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 // Handle all loaded items once loading is complete
                 
                 self.mediaItems = loadedMediaItems
-                self.mediaSections = LXPhonePhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
                 
                 // Update the collection view with all the loaded data on the main thread
                 DispatchQueue.main.async {
@@ -184,7 +184,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // MARK:-- No ConnectView
     // Method to show the no connection view
     func checkExternalSSDDetectedStatus() {
-        if LXPhonePhotoBackupManager.shared.isBackupSetupFinished() && !LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible()
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible()
         {
             // 没有连接SSD
             showNoExternalSSDDetected()
@@ -218,7 +218,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         notConnectView?.refreshClosure = {
             // Handle refresh logic here
             print("Refreshing external disk detection...")
-            if LXPhonePhotoBackupManager.shared.isBackupedSSDAccessible() {
+            if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
                 print("External SSD is accessible, removing disconnect view.")
                 self.notConnectView?.removeFromSuperviewAndCleanup() // Remove the view if SSD becomes accessible
                 self.notConnectView = nil // Reset the disconnect view reference
