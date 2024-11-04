@@ -155,7 +155,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             guard let self = self else { return }
             // TODO:Comic 先加到这里，待优化
             
-            if LXPhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
+            if LXPhotoBackupManager.shared.currentBackupStatus == .backuping {
                 // Show confirmation alert if a backup is in progress
                 self.showExitConfirmationAlert()
             } else {

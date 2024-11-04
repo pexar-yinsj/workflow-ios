@@ -85,14 +85,7 @@ class LXPhotoBackupManager {
     private var activeOutputStreams: [OutputStream] = []
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
     private var activeDispatchGroups: [DispatchGroup] = []
-        
-    // Method to expose the current backup status safely
-    public func getCurrentBackupStatus() -> BackupStatus {
-        return DispatchQueue.global(qos: .userInitiated).sync {
-            return self._currentBackupStatus
-        }
-    }
-    
+            
     private init() {}
         
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
@@ -418,21 +411,6 @@ class LXPhotoBackupManager {
         }
     }
     
-    func leaveAllActiveDispatchGroups() {
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            
-            for group in self.activeDispatchGroups {
-                while group.wait(timeout: .now()) != .success {
-                    group.leave()
-                }
-            }
-            self.activeDispatchGroups.removeAll()
-            print("[cancel] All dispatchGroup tasks have been handled and cleared")
-        }
-    }
-    
-    
     func generateBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
         let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
@@ -492,7 +470,6 @@ class LXPhotoBackupManager {
         
         // Call the method to leave and clear all dispatch groups
         cancelFileOperations()
-//        leaveAllActiveDispatchGroups()
         
         clearUnbackedAssets()
         clearCache()
@@ -508,7 +485,7 @@ class LXPhotoBackupManager {
     // 全局重置方法，清空状态和所有相关属性
     func reset() {
         // TODO:Comic 这里如果快速进退可能会出现问题
-        self._currentBackupStatus = .idle
+        self.isCancelled = false
         print("[reset] Backup status has been reset to idle.")
     }
     
@@ -844,94 +821,94 @@ extension LXPhotoBackupManager
         }
     }
     
-    private func backupLivePhoto_V3_dipatchgroup(
-        _ mediaItem: MediaItem,
-        to ssdUrl: URL,
-        progressHandler: @escaping (Double, Double) -> Void,
-        completion: @escaping (Bool) -> Void
-    ) {
-        
-        guard !self.isCancelled else {
-            completion(false)
-            return
-        }
-        
-        guard let asset = mediaItem.asset else {
-            completion(false)
-            return
-        }
-        
-        let assetResources = PHAssetResource.assetResources(for: asset)
-        
-        // Get the image and video resources for the live photo
-        guard let imageResource = assetResources.first(where: { $0.type == .photo }),
-              let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
-            mediaItem.updateBackupStatus(.backupFailed)
-            completion(false)
-            return
-        }
-        
-        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg")
-        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov")
-        
-        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
-        
-        mediaItem.updateBackupStatus(.waitingForBackup)
-    
-        
-        let dispatchGroup = DispatchGroup()
-        self.activeDispatchGroups.append(dispatchGroup)
-        var successImage = false
-        var successVideo = false
-        
-        // Write the image file concurrently
-        dispatchGroup.enter()
-        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset)) { progress, speed in
-            DispatchQueue.global(qos: .userInitiated).async {
-                progressHandler(progress / 2, speed) // Image progress contributes 50%
-            }
-        } completion: { success in
-            successImage = success
-            dispatchGroup.leave()
-        }
-        
-        // Write the video file concurrently
-        dispatchGroup.enter()
-        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset)) { progress, speed in
-          
-            DispatchQueue.global(qos: .userInitiated).async {
-                progressHandler(0.5 + progress / 2, speed) // Video progress contributes the other 50%
-            }
-            
-        } completion: { success in
-            successVideo = success
-            dispatchGroup.leave()
-        }
-        
-        // Notify when both writes are complete
-        dispatchGroup.notify(queue: DispatchQueue.global(qos: .userInitiated)) {
-            if successImage && successVideo {
-                mediaItem.imgUrl = imageFileUrl
-                mediaItem.videoUrl = videoFileUrl
-                mediaItem.updateBackupStatus(.backupCompleted)
-                
-                do {
-                    try self.setFileCreationDate(filePath: imageFileUrl.path, creationDate: creationDate)
-                    try self.setFileCreationDate(filePath: videoFileUrl.path, creationDate: creationDate)
-                    DispatchQueue.global(qos: .userInitiated).async {
-                        completion(true) // Completion with minor issue
-                    }
-                } catch {
-                    print("[backupLivePhoto_V2] Failed to set creation date: \(error.localizedDescription)")
-                    completion(true) // Completion with minor issue
-                }
-            } else {
-                    mediaItem.updateBackupStatus(.backupFailed)
-                    completion(false)
-            }
-        }
-    }
+//    private func backupLivePhoto_V3_dipatchgroup(
+//        _ mediaItem: MediaItem,
+//        to ssdUrl: URL,
+//        progressHandler: @escaping (Double, Double) -> Void,
+//        completion: @escaping (Bool) -> Void
+//    ) {
+//        
+//        guard !self.isCancelled else {
+//            completion(false)
+//            return
+//        }
+//        
+//        guard let asset = mediaItem.asset else {
+//            completion(false)
+//            return
+//        }
+//        
+//        let assetResources = PHAssetResource.assetResources(for: asset)
+//        
+//        // Get the image and video resources for the live photo
+//        guard let imageResource = assetResources.first(where: { $0.type == .photo }),
+//              let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
+//            mediaItem.updateBackupStatus(.backupFailed)
+//            completion(false)
+//            return
+//        }
+//        
+//        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
+//        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg")
+//        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov")
+//        
+//        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+//        
+//        mediaItem.updateBackupStatus(.waitingForBackup)
+//    
+//        
+//        let dispatchGroup = DispatchGroup()
+//        self.activeDispatchGroups.append(dispatchGroup)
+//        var successImage = false
+//        var successVideo = false
+//        
+//        // Write the image file concurrently
+//        dispatchGroup.enter()
+//        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset)) { progress, speed in
+//            DispatchQueue.global(qos: .userInitiated).async {
+//                progressHandler(progress / 2, speed) // Image progress contributes 50%
+//            }
+//        } completion: { success in
+//            successImage = success
+//            dispatchGroup.leave()
+//        }
+//        
+//        // Write the video file concurrently
+//        dispatchGroup.enter()
+//        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset)) { progress, speed in
+//          
+//            DispatchQueue.global(qos: .userInitiated).async {
+//                progressHandler(0.5 + progress / 2, speed) // Video progress contributes the other 50%
+//            }
+//            
+//        } completion: { success in
+//            successVideo = success
+//            dispatchGroup.leave()
+//        }
+//        
+//        // Notify when both writes are complete
+//        dispatchGroup.notify(queue: DispatchQueue.global(qos: .userInitiated)) {
+//            if successImage && successVideo {
+//                mediaItem.imgUrl = imageFileUrl
+//                mediaItem.videoUrl = videoFileUrl
+//                mediaItem.updateBackupStatus(.backupCompleted)
+//                
+//                do {
+//                    try self.setFileCreationDate(filePath: imageFileUrl.path, creationDate: creationDate)
+//                    try self.setFileCreationDate(filePath: videoFileUrl.path, creationDate: creationDate)
+//                    DispatchQueue.global(qos: .userInitiated).async {
+//                        completion(true) // Completion with minor issue
+//                    }
+//                } catch {
+//                    print("[backupLivePhoto_V2] Failed to set creation date: \(error.localizedDescription)")
+//                    completion(true) // Completion with minor issue
+//                }
+//            } else {
+//                    mediaItem.updateBackupStatus(.backupFailed)
+//                    completion(false)
+//            }
+//        }
+//    }
     
     // Helper function for streaming resource to disk
     private func writeResourceToDisk(
