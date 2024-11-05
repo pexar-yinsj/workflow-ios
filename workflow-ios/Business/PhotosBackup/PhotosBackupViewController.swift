@@ -353,6 +353,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 break
             case .selectAlbums:
                 self.initialSetupView?.scrollToPage(.selectDrive)
+                // 此时有可能被selectAlbum 页面黑灰不能点，要重置一下
+                self.initialSetupView?.nextButton.isEnabled = true
             case .setupBackup:
                 self.initialSetupView?.scrollToPage(.selectAlbums)
             }

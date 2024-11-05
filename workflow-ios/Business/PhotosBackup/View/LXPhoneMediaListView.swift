@@ -149,7 +149,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     private func addRestrictedAccessView() {
         self.addSubview(accessRestrictedView)
         accessRestrictedView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.top.bottom.equalToSuperview()
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
         }
     }
     

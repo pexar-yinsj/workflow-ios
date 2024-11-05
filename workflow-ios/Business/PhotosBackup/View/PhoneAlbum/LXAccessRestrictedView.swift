@@ -46,8 +46,8 @@ class LXAccessRestrictedView: UIView {
         titleLabel.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.top.equalTo(imageView.snp.bottom).offset(16)
-            make.left.equalToSuperview().offset(24)
-            make.right.equalToSuperview().offset(-24)
+            make.left.equalToSuperview().offset(0)
+            make.right.equalToSuperview().offset(0)
         }
 
         // Description Label
@@ -61,8 +61,8 @@ class LXAccessRestrictedView: UIView {
         descriptionLabel.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.top.equalTo(titleLabel.snp.bottom).offset(16)
-            make.left.equalToSuperview().offset(24)
-            make.right.equalToSuperview().offset(-24)
+            make.left.equalToSuperview().offset(0)
+            make.right.equalToSuperview().offset(0)
         }
 
         // Button
@@ -72,8 +72,8 @@ class LXAccessRestrictedView: UIView {
         button.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
+            make.left.equalTo(0)
+            make.right.equalTo(0)
             make.height.equalTo(52)
         }
     }

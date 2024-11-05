@@ -23,7 +23,7 @@ enum PageSource {
     @objc optional func didChangePage(to page: PageType)
 }
 
-class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
+class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelectPhotosViewDelegate {
 
     private var selectedAlbumsWithAssets: [Album] = []
     var pageSource: PageSource
@@ -45,8 +45,9 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
         return view
     }()
 
-    private lazy var albumsView: LexarSelectPhotosView = {
+    lazy var albumsView: LexarSelectPhotosView = {
         let view = LexarSelectPhotosView()
+        view.delegate = self
         view.selectPhotosNextClosure = { [weak self] albums in
             self?.selectedAlbumsWithAssets = albums
             LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(albums)
@@ -93,7 +94,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
         return label
     }()
 
-    private lazy var nextButton: UIButton = {
+    lazy var nextButton: UIButton = {
         let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
         let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
         btn.isEnabled = pageSource == .settingPage ? true : false
@@ -337,5 +338,20 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate {
             )
         }
         delegate?.setupDidFinishSuccessfully()
+    }
+    
+    
+    // MARK:-- LexarSelectPhotosViewDelegate
+    func didGrantPhotoLibraryAccess(){
+        self.nextButton.isEnabled = true
+    }
+    
+    func didDenyPhotoLibraryAccess(){
+        self.nextButton.isEnabled = false
+    }
+    
+    func didLimitedPhotoLibraryAccess(albumCount: Int)
+    {
+        self.nextButton.isEnabled = albumCount > 0 ? true : false
     }
 }

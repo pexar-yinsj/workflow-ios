@@ -123,6 +123,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
         self.dismiss(animated: true)
     }
     
+    // MARK:-- LexarSelectPhotosViewDelegate
     func didGrantPhotoLibraryAccess(){
         self.confirmButton.isHidden = false
     }

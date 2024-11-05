@@ -32,7 +32,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     // Track if selection mode is active
     private var isSelectionModeActive: Bool = false
     
-    private var hasRequestedAlbums = false  // Flag to prevent multiple requests
+    var hasRequestedAlbums = false  // Flag to prevent multiple requests
     
     // Access Restricted View
     private lazy var accessRestrictedView: LXAccessRestrictedView = {
@@ -126,7 +126,16 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func requestAlbums() {
-        guard !hasRequestedAlbums else { return } // Prevent multiple permission prompts
+        // Check if albums have already been requested
+        guard !hasRequestedAlbums else {
+            // If albums were already requested, check if either emptyView or accessRestrictedView is visible
+            // TODO:Comic 这里晚点再想想如何设置
+//            if !emptyView.isHidden || !accessRestrictedView.isHidden {
+//                self.delegate?.didDenyPhotoLibraryAccess()
+//            }
+            return
+        }
+            
         hasRequestedAlbums = true
         print(message: "[LexarSelectPhotosView]--requestAlbums--hasRequestedAlbums")
         
@@ -381,7 +390,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         
         self.albumHeader.isHidden = !emptyView.isHidden
         
-        self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count) // Notify with album coun
+        self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count)
     }
 }
 
