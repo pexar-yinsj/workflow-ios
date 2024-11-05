@@ -82,7 +82,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var filterView: LXPhotoFilterView
     
-    // Add loading view property
+    // Additional Views
+    private var emptyView: LXListEmptyView?
     private var loadingView: LXLoadingView?
 
 
@@ -120,15 +121,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         self.filterView = LXPhotoFilterView(listType: listType) // Pass listType here
         
         super.init(frame: frame)
-        
-        // Initialize `currentFilterType` using the saved key in MMKV
-//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//        let filterViewValue = mmkv.int32(forKey: self.getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
-//        let filterMediaTypeValue = mmkv.int32(forKey: self.getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
-//        
-//        self.currentFilterType = FilterRuleType(rawValue: filterViewValue) ?? .filter_view_day
-//        self.currentFilterMediaType = FilterRuleType(rawValue: filterMediaTypeValue) ?? .filter_type_all
-        
+            
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
  
@@ -139,7 +132,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         filterView.delegate = self
         setupCollectionView()
-        
+        setupEmptyView() // Add empty view setup
         filterView.updateForFilterType(self.currentFilterType)
     }
     
@@ -158,6 +151,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         if let loadingView = loadingView {
             loadingView.frame = bounds
         }
+        
+        // 确保 loadingView 的 frame 随着视图变化更新
+        emptyView?.frame = bounds
     }
     
     // 更新布局，确保从顶部开始
@@ -204,6 +200,12 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         let topInset = listType == .drive ? storageView.frame.height + filterView.frame.height + 8 : filterView.frame.height
         collectionView.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
     }
+    
+    private func setupEmptyView() {
+        emptyView = LXListEmptyView(frame: self.bounds)
+        emptyView?.isHidden = true
+        addSubview(emptyView!)
+    }
         
     // MARK:-- 选择模式数据源筛选
     // Method to get selected media items
@@ -225,6 +227,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             addSubview(loadingView!)
             loadingView?.startLoading()
         }
+        emptyView?.isHidden = true
     }
 
     func stopLoading() {
@@ -233,17 +236,39 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         loadingView?.stopLoading()
         loadingView?.removeFromSuperview()
         loadingView = nil
+        
+        // Show emptyView if there are no items
+        emptyView?.isHidden = !mediaItems.isEmpty
     }
     
     // Update the collection view based on whether animation is enabled
     func updateCollectionView(animated: Bool = false) {
         DispatchQueue.main.async {
-            
-            // TODO:Comic先放在这里
             if self.mediaItems.count > 0{
                 self.stopLoading()
             }
+            else{
+                self.emptyView?.isHidden = false
+            }
+            
             print(message: "LXMediaListBase--updateCollectionView")
+            self.configureLayout(for: self.currentViewType)
+            self.collectionView.reloadData()
+        }
+    }
+    
+    func updateCollectionView(animated: Bool = false, isFinalRequest: Bool = false) {
+        DispatchQueue.main.async {
+            if self.mediaItems.count > 0 {
+                self.stopLoading()
+                self.emptyView?.isHidden = true
+            } else if isFinalRequest {
+                // Show empty view only if this is the final request and no media items are present
+                self.stopLoading()
+                self.emptyView?.isHidden = false
+            }
+            
+            print(message: "LXMediaListBase--updateCollectionView with isFinalRequest")
             self.configureLayout(for: self.currentViewType)
             self.collectionView.reloadData()
         }

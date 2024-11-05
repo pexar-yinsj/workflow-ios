@@ -160,43 +160,53 @@ extension BackupListViewController{
                  let averageSpeed = userInfo["averageSpeed"] as? Double,
                  let identifier = userInfo["identifier"] as? String else { return } // Added identifier
            
-           let totalItems = backedUp + remaining
-           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
-           statusView?.setBackingUpIcon(localIdentifier: identifier)
+//           let totalItems = backedUp + remaining
+//           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
+//           statusView?.setBackingUpIcon(localIdentifier: identifier)
+//           
+//           // Optionally refresh the list of media item
+//           refreshMediaListView(animated: true)
            
            
-           // Optionally refresh the list of media item
-           refreshMediaListView(animated: true)
+           DispatchQueue.main.async {
+               let totalItems = backedUp + remaining
+               self.statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
+               self.statusView?.setBackingUpIcon(localIdentifier: identifier)
+               self.refreshMediaListView(animated: true)
+           }
        }
 
        // Handle backup completion notification
-       @objc private func handleBackupCompletion(_ notification: Notification) {
-           print(message: "[BackupListViewController] handleBackupCompletion")
-           
-           if let userInfo = notification.userInfo,
-              let failedItems = userInfo["failed"] as? Int,
-              let totalItems = userInfo["total"] as? Int {
-               if failedItems > 0 {
-                   statusView?.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-               }else{
-                   statusView?.configure(with: .completed)
-               }
-           }
-    
-           // Optionally refresh media list
-           refreshMediaListView(animated: false)
-           
-           // 这里通知 PhotosBackupViewController 来进行 dismiss 和清理操作
-           if let parentVC = self.presentingViewController as? PhotosBackupViewController {
-               parentVC.cleanupAfterBackupCompletion()
-           }
-       }
+    @objc private func handleBackupCompletion(_ notification: Notification) {
+        print(message: "[BackupListViewController] handleBackupCompletion")
+        DispatchQueue.main.async {
+            if let userInfo = notification.userInfo,
+               let failedItems = userInfo["failed"] as? Int,
+               let totalItems = userInfo["total"] as? Int {
+                if failedItems > 0 {
+                    self.statusView?.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+                }else{
+                    self.statusView?.configure(with: .completed)
+                }
+            }
+            // Optionally refresh media list
+            self.refreshMediaListView(animated: false)
+            
+            // 这里通知 PhotosBackupViewController 来进行 dismiss 和清理操作
+            if let parentVC = self.presentingViewController as? PhotosBackupViewController {
+                parentVC.cleanupAfterBackupCompletion()
+            }
+        }
+    }
 
        // Handle backup failure notification
-       @objc private func handleBackupFailure(_ notification: Notification) {
-           print(message: "[BackupListViewController] handleBackupFailure")
-           guard let error = notification.object as? Error else { return }
-           statusView?.configure(with: .failed(error: error))
-       }
+    @objc private func handleBackupFailure(_ notification: Notification) {
+        print(message: "[BackupListViewController] handleBackupFailure")
+        guard let error = notification.object as? Error else { return }
+        
+        DispatchQueue.main.async {
+            self.statusView?.configure(with: .failed(error: error))
+        }
+    }
         
 }

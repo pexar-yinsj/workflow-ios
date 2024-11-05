@@ -476,6 +476,7 @@ class LXPhotoBackupManager {
         // 延迟1到2秒后重置 `isCancelled` TODO:Comic
         DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 2.0) {
             self.isCancelled = false // 重置取消标识
+            self.currentBackupStatus = .idle
             print("[LXPhotoBackupManager] isCancelled flag reset after delay.")
         }
     }
@@ -485,6 +486,7 @@ class LXPhotoBackupManager {
     func reset() {
         // TODO:Comic 这里如果快速进退可能会出现问题
         self.isCancelled = false
+        self.currentBackupStatus = .idle
         print("[reset] Backup status has been reset to idle.")
     }
     
@@ -496,11 +498,11 @@ extension LXPhotoBackupManager {
 //        return isFileSupported(fileName: fileURL.lastPathComponent)
 //    }
         
-    func groupMediaByDay(_ mediaItems: [MediaItem]) -> [MediaSection] {
-        // TODO:Comic 这里要传入参数是用户选择要过滤的数据
-        return groupMediaByViewType(mediaItems, viewType: .filter_view_day, mediaType: FilterRuleType.filter_type_all)
+    // Modify the function to accept mediaType as a parameter
+    func groupMediaByDay(_ mediaItems: [MediaItem], mediaType: FilterRuleType) -> [MediaSection] {
+        return groupMediaByViewType(mediaItems, viewType: .filter_view_day, mediaType: mediaType)
     }
-       
+
     func groupMediaByViewType(_ mediaItems: [MediaItem], viewType: FilterRuleType, mediaType: FilterRuleType) -> [MediaSection] {
         let titleFormatter = DateFormatter() // For generating the group title key
         let displayFormatter = DateFormatter() // For generating the display title
@@ -1810,10 +1812,14 @@ extension LXPhotoBackupManager
             let startTime = Date()
             print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件")
             
-            // Retrieve user-selected albums
-            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
-                print("[checkAndScanForUnbackedAssets_V2] No selected albums found.")
-                completion([], 0, 0,BackupProgressManager(totalAssets: 0))
+            // Retrieve user-selected albums and check if there are available albums
+            let allAlbums = LXPhotosAccess.shared.loadAlbums()
+            print("[checkAndScanForUnbackedAssets_V2] Total albums available: \(allAlbums.count)")
+
+            // Verify there are albums available and that user-selected albums are retrieved
+            guard allAlbums.count > 0, let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
+                print("[checkAndScanForUnbackedAssets_V2] No selected albums or no available albums.")
+                completion([], 0, 0, BackupProgressManager(totalAssets: 0))
                 return
             }
             

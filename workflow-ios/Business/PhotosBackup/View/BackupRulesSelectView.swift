@@ -48,6 +48,19 @@ enum FilterRuleType: Int32 {
             return ""
         }
     }
+    
+    func toFilterType() -> FilterRuleType {
+            switch self {
+            case .rule_photo_video:
+                return .filter_type_all
+            case .rule_photo:
+                return .filter_type_photo
+            case .rule_video:
+                return .filter_type_video
+            default:
+                return .unknown
+            }
+        }
 }
 
 // Function that receives RawValue (Int32) and returns the corresponding title

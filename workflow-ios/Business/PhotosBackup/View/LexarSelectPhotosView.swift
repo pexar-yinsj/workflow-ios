@@ -8,8 +8,16 @@
 import UIKit
 import Photos
 
+protocol LexarSelectPhotosViewDelegate: AnyObject {
+    func didGrantPhotoLibraryAccess()
+    func didDenyPhotoLibraryAccess()
+    func didLimitedPhotoLibraryAccess(albumCount: Int) // Updated with albumCount parameter
+}
+
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     var selectPhotosNextClosure: (([Album]) -> Void)?
+    
+    weak var delegate: LexarSelectPhotosViewDelegate?
     
     private var pageSource: PageSource = .initialSetup
     // 全选
@@ -25,6 +33,17 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private var isSelectionModeActive: Bool = false
     
     private var hasRequestedAlbums = false  // Flag to prevent multiple requests
+    
+    // Access Restricted View
+    private lazy var accessRestrictedView: LXAccessRestrictedView = {
+        return LXAccessRestrictedView()
+    }()
+    
+    private lazy var emptyView: LXListEmptyView = {
+        let emptyView = LXListEmptyView()
+        emptyView.isHidden = true
+        return emptyView
+    }()
     
     var dynamicHeight: CGFloat {
         let itemHeight = itemSize + 54 // 每个单元格的高度
@@ -117,11 +136,20 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
                 self.albumsWithAssets = self.pageSource == .initialSetup ? LXPhotosAccess.shared.loadAlbums() : self.loadSavedAlbums()
                 self.initializeSelection()
                 DispatchQueue.main.async {
+                    self.delegate?.didGrantPhotoLibraryAccess()
+                    self.cleanupRestrictedAccessView()
                     self.collection.reloadData()
                     self.updateAlbumHeaderSelectionState()
+                    self.showEmptyViewIfNoAlbumsSelected()
                 }
             } else {
                 print("没有访问相册的权限")
+                // Show restricted access view if permissions are denied
+                DispatchQueue.main.async {
+                    self.delegate?.didDenyPhotoLibraryAccess()
+                    self.addRestrictedAccessView()
+                    self.emptyView.isHidden = true
+                }
             }
         }
     }
@@ -171,6 +199,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func createSubViews() {
         addSubview(albumHeader)
         addSubview(collection)
+        addSubview(emptyView)
+        
         self.backgroundColor = getLexarColor(type: .color_background0)
         
         // Setup header constraints (fixed at top)
@@ -191,6 +221,28 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             make.left.right.bottom.equalToSuperview().inset(0)
             make.height.equalTo(totalHeight) // Set height for two rows
         }
+        
+        emptyView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        setupAuthorizationObserver()
+        // Set up the access restricted view (initially hidden)
+        addSubview(accessRestrictedView)
+        accessRestrictedView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        accessRestrictedView.isHidden = true
+    }
+    
+    
+    // Setup authorization observer to handle permissions dynamically
+    private func setupAuthorizationObserver() {
+        NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -269,14 +321,33 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     func nextAction() {
         var arr: [Album] = []
+        
+        // Ensure albumsWithAssets is not empty before proceeding
+        guard !albumsWithAssets.isEmpty else {
+            print("No albums available.")
+            return
+        }
+        
         if actionSelectAll {
             arr = albumsWithAssets
         } else {
             let indexArr = indexesOfSelectedAlbum.sorted()
             for item in indexArr {
-                arr.append(albumsWithAssets[item])
+                // Ensure the index is within bounds to prevent crashes
+                if item >= 0 && item < albumsWithAssets.count {
+                    arr.append(albumsWithAssets[item])
+                } else {
+                    print("Index \(item) is out of bounds for albumsWithAssets.")
+                }
             }
         }
+        
+        // Proceed only if arr is not empty
+        guard !arr.isEmpty else {
+            print("No valid albums selected.")
+            return
+        }
+        
         processSelectedAlbums(assets: arr)
     }
     
@@ -286,6 +357,31 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         if let selectPhotosNext = selectPhotosNextClosure {
             selectPhotosNext(assets)
         }
+    }
+    
+    // MARK:-- AccessRestrictedView 处理
+    @objc private func checkAuthorizationStatus() {
+        requestAlbums()
+    }
+    
+    private func addRestrictedAccessView() {
+        accessRestrictedView.isHidden = false
+    }
+
+    private func cleanupRestrictedAccessView() {
+        accessRestrictedView.isHidden = true
+    }
+    
+    private func showEmptyViewIfNoAlbumsSelected() {
+        // Load system albums and check if either albumsWithAssets or systemAlbums is empty
+        let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+        
+        // Show emptyView if both are empty
+        emptyView.isHidden = !systemAlbums.isEmpty
+        
+        self.albumHeader.isHidden = !emptyView.isHidden
+        
+        self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count) // Notify with album coun
     }
 }
 

@@ -73,6 +73,17 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         // 获取用户选择的相册
         selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
+        let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+        if selectedAlbums.isEmpty || systemAlbums.isEmpty {
+            // 如果用户没有选择相册或者系统相册设置有限制的权限，导致取得的systemAlbums为空，也要处理成空白页
+            DispatchQueue.main.async {
+                self.stopLoading()
+                self.updateCollectionView(animated: animated)
+            }
+            // 如果用户没有选择备份相册，则展示为空，不然会一直loading
+            return
+        }
+        
         
         var withBackupStatuses: [MediaItemBackupStatus] = []
         
@@ -92,7 +103,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
             } else {
-                self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
+                let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+                     
+                let filterType = FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(self.mediaItems, mediaType: filterType.toFilterType())
+                
+//                self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
             }
             
             DispatchQueue.main.async {
@@ -100,24 +117,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             }
         }
     }
-        
-    // TODO:Comic 可能跑在异步线程里
-    // Unified method to check authorization and handle access changes
-//    private func handlePhotoLibraryAccess() {
-//        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
-//            guard let self = self else { return }
-//            if granted {
-//                // Remove restricted access view and reload the media
-//                self.cleanupRestrictedAccessView()
-//                self.loadPhoneMedias(animated: false)
-//            } else {
-//                // Show restricted access view if permission is denied
-//                print("No permission to access the photo library")
-//                self.addRestrictedAccessView()
-//            }
-//        }
-//    }
-    
+
     private func handlePhotoLibraryAccess() {
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
@@ -137,7 +137,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
     }
     
-
     // Call this method in place of both checkAuthorizationStatus and requestAuthorizationAndLoadPhotos
     @objc private func checkAuthorizationStatus() {
         handlePhotoLibraryAccess()
@@ -184,7 +183,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 }
             }
         }
-        
         return selectedAssets
     }
     
@@ -283,7 +281,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         if self.mediaItems.count > 0{
             DispatchQueue.main.async {
-                // Ensure all UI updates, such as adding subviews or layout modifications, are performed here
                 self.stopLoading()
                 // Continue with other UI code if needed
             }

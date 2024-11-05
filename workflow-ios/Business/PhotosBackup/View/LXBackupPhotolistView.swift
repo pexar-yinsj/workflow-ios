@@ -195,25 +195,11 @@ class LXBackupPhotolistView: LXBaseView {
                 showFilterActionSheet(for: ssdMediaListView)
             }
             
-//            ssdMediaListView?.filterView.selectActionClosure = { [weak self] in
-//                guard let self = self else { return }
-//                self.toggleSelectionMode()
-//            }
-            
             ssdMediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.ssdMediaListView?.mediaSections else {
                     print("Failed to retrieve media sections.")
                     return
                 }
-                
-//                let photoPreviewVC = LXPhotoPreviewViewController(
-//                    mediaSourceType: .externalSSD,
-//                    mediaSections: mediaSections,
-//                    initialIndex: indexPath
-//                )
-//                
-//                photoPreviewVC.modalPresentationStyle = .fullScreen
-//                presentControllerClosure?(photoPreviewVC) // Trigger the closure for presentation
                 
                 // Create an instance of LXPhotoPreviewView with the selected media
                 let photoPreviewView = LXPhotoPreviewView(
@@ -252,12 +238,7 @@ class LXBackupPhotolistView: LXBaseView {
             mediaListView?.filterView.filterActionClosure = { [self] in
                 showFilterActionSheet(for: mediaListView)
             }
-            
-//            mediaListView?.filterView.selectActionClosure = { [weak self] in
-//                guard let self = self else { return }
-//                self.toggleSelectionMode()
-//            }
-            
+        
             mediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.mediaListView?.mediaSections else {
                     print("Failed to retrieve media sections.")
@@ -265,15 +246,6 @@ class LXBackupPhotolistView: LXBaseView {
                 }
                 
                 print(message: "[mediaListView?.didSelectItemClosure] -indexPath:\(indexPath)")
-//                let photoPreviewVC = LXPhotoPreviewViewController(
-//                    mediaSourceType: .systemAlbum,
-//                    mediaSections: mediaSections,
-//                    initialIndex: indexPath
-//                )
-//                
-//                photoPreviewVC.modalPresentationStyle = .fullScreen
-//                presentControllerClosure?(photoPreviewVC)
-                
                 // Create an instance of LXPhotoPreviewView with the selected media
                 let photoPreviewView = LXPhotoPreviewView(
                     frame: UIScreen.main.bounds,

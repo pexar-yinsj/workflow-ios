@@ -114,7 +114,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 // Update the collection view with all the loaded data on the main thread
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
-                    self.updateCollectionView(animated: false)
+                    self.updateCollectionView(animated: false,isFinalRequest: true)
                 }
             }
         )

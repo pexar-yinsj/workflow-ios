@@ -5,7 +5,7 @@
 //  Created by Comic Zhang on 2024/9/26.
 //
 
-class LXSelectSystemPhotoAlbumsVC: LexarViewController {
+class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDelegate{
     
     private var selectedAlbumsWithAssets: [Album] = []
     
@@ -35,6 +35,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
     // 照片选择视图
     private lazy var selectPhotos: LexarSelectPhotosView = {
         let selectPhotos = LexarSelectPhotosView(frame: .zero, pageSource: .settingPage) // 使用 frame: .zero
+        selectPhotos.delegate = self
         return selectPhotos
     }()
     
@@ -52,6 +53,11 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         createSubViews()
+        selectPhotos.loadAlbumsIfNeeded()
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
     }
     
     private func createSubViews() {
@@ -115,5 +121,18 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController {
     @objc private func confirmButtonTapped() {
         selectPhotos.nextAction()
         self.dismiss(animated: true)
+    }
+    
+    func didGrantPhotoLibraryAccess(){
+        self.confirmButton.isHidden = false
+    }
+    
+    func didDenyPhotoLibraryAccess(){
+        self.confirmButton.isHidden = true
+    }
+    
+    func didLimitedPhotoLibraryAccess(albumCount: Int)
+    {
+        self.confirmButton.isHidden = albumCount > 0 ? false : true
     }
 }
