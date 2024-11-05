@@ -161,7 +161,7 @@ extension BackupListViewController{
                  let identifier = userInfo["identifier"] as? String else { return } // Added identifier
            
            let totalItems = backedUp + remaining
-           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: realTimeSpeed))
+           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
            statusView?.setBackingUpIcon(localIdentifier: identifier)
            
            

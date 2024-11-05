@@ -594,6 +594,7 @@ extension LXPhotoBackupManager
     func backupPhotosToSSD_V2(
         _ mediaItems: [MediaItem],
         diskPath: URL,
+        inputProgressManager: BackupProgressManager? = nil, // 默认参数为nil
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
         preBackupCompletion: @escaping ([MediaItem]) -> Void,
         completion: @escaping (Bool, Error?) -> Void
@@ -609,6 +610,8 @@ extension LXPhotoBackupManager
             
             self.currentBackupStatus = .backuping
             
+           
+            
             let totalItems = mediaItems.count
             var overallCompletedItems = 0
             var failedItems = 0
@@ -617,7 +620,9 @@ extension LXPhotoBackupManager
             var preBackupCompletionCalled = false // New flag to ensure callback is called once
             
             let dispatchGroup = DispatchGroup()
-            let progressManager = BackupProgressManager(totalAssets: totalItems)
+//            let progressManager = BackupProgressManager(totalAssets: totalItems)
+            // 如果传入的 progressManager 是空的，就创建一个新的
+            let progressManager = inputProgressManager ?? BackupProgressManager(totalAssets: mediaItems.count)
             
             for i in 0..<totalItems {
                 let mediaItem = mediaItems[i]
@@ -638,6 +643,7 @@ extension LXPhotoBackupManager
                     fileSize = self.estimateImageSize(mediaItem.asset!)
                     self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -661,6 +667,7 @@ extension LXPhotoBackupManager
                     fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
                     self.backupLivePhoto_V3(mediaItem, to: diskPath,progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -684,6 +691,7 @@ extension LXPhotoBackupManager
                     fileSize = self.estimateVideoSize(mediaItem.asset!)
                     self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -769,10 +777,10 @@ extension LXPhotoBackupManager
                 preBackupCompletion(batchBackupItems) // Trigger the callback
                 // Post notification to update SSD list when preBackupCompletion is called
                 NotificationCenter.default.post(name: .preBackupCompletionUpdated, object: nil, userInfo: ["batchBackupItems": batchBackupItems])
-                
             }
             
-            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+//            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+            let overallProgress = progressManager.getOverallProgress()
             let realTimeSpeed = progressManager.getRealTimeCopySpeed()
             let averageSpeed = progressManager.getRealTimeCopySpeed()
             
@@ -1122,8 +1130,10 @@ extension LXPhotoBackupManager
         
         imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
             guard let imageData = data else {
-                mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                completion(false)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                    completion(false)
+                }
                 return
             }
             
@@ -1437,9 +1447,13 @@ extension LXPhotoBackupManager
             
             let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
             
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+            
             // Fetch albums in a paginated manner
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
+                backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video,
                 pageCompletion: { [weak self] mediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1537,6 +1551,7 @@ extension LXPhotoBackupManager
                             
                             // Send notification to update the final status and total items
                             NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
+                                "overallProgress": 0.0,
                                 "status": "pending",
                                 "overallCompletedItems": 0,
                                 "totalItems": totalItems,
@@ -1640,6 +1655,7 @@ extension LXPhotoBackupManager
                     fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
                     self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager,progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion_V3(
@@ -1664,6 +1680,7 @@ extension LXPhotoBackupManager
                     fileSize = self.estimateVideoSize(mediaItem.asset!)
                     self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
                         progressHandler(identifier, progress, overallCompletedItems, totalItems - overallCompletedItems, speed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion_V3(
@@ -1745,7 +1762,8 @@ extension LXPhotoBackupManager
             progressManager.assetExportCompleted(fileSize: fileSize, copyDuration: copyTime)
             
             
-            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+//            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
+            let overallProgress = progressManager.getOverallProgress()
             let realTimeSpeed = progressManager.getRealTimeCopySpeed()
             let averageSpeed = progressManager.getAverageCopySpeed()
             
@@ -1769,7 +1787,7 @@ extension LXPhotoBackupManager
         }
     }
     
-    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval,BackupProgressManager) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             
@@ -1795,7 +1813,7 @@ extension LXPhotoBackupManager
             // Retrieve user-selected albums
             guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
                 print("[checkAndScanForUnbackedAssets_V2] No selected albums found.")
-                completion([], 0, 0)
+                completion([], 0, 0,BackupProgressManager(totalAssets: 0))
                 return
             }
             
@@ -1803,14 +1821,17 @@ extension LXPhotoBackupManager
             var estimatedCopyTime: TimeInterval = 0
             var unbackedAssets: [MediaItem] = []
             
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+            
             // Fetch albums with selected assets in a paginated manner
-            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets, pageCompletion: { [weak self] mediaItems, isLastPage in
+            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets,backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video,pageCompletion: { [weak self] mediaItems, isLastPage in
                 guard let self = self else { return }
                 
                 // Check if the operation was cancelled
                 guard !self.isCancelled else {
                     print("[checkAndScanForUnbackedAssets_V2] Operation cancelled during page processing.")
-                    completion([], 0, 0)
+                    completion([], 0, 0,BackupProgressManager(totalAssets: 0))
                     return
                 }
                 
@@ -1819,7 +1840,6 @@ extension LXPhotoBackupManager
                     
                     // Construct the expected file path on the SSD for each media item
                     if let fileURL = self.constructSSDPathForAsset(asset: mediaItem.asset!, in: ssdURL) {
-                        
                         if !FileManager.default.fileExists(atPath: fileURL.path) {
                             unbackedAssets.append(mediaItem)
                             mediaItem.updateBackupStatus(.unknown)
@@ -1838,7 +1858,7 @@ extension LXPhotoBackupManager
                 if isLastPage {
                     guard !self.isCancelled else {
                         print("[checkAndScanForUnbackedAssets_V2] Operation cancelled before finalizing.")
-                        completion([], 0, 0)
+                        completion([], 0, 0,BackupProgressManager(totalAssets: 0))
                         return
                     }
                     
@@ -1849,20 +1869,24 @@ extension LXPhotoBackupManager
                     let elapsedTime = endTime.timeIntervalSince(startTime)
                     print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(unbackedAssets.count) totalUnbackedSize:\(totalUnbackedSize)")
                     
+                    
+                    // Create the `ProgressManager` after determining the total number of assets
+                    let progressManager = BackupProgressManager(totalAssets: unbackedAssets.count)
+                    
                     // If auto-backup is enabled, proceed directly with the calculated size and time
                     if self.isSupportAutoBackup() {
                         //                        self.currentBackupStatus = .scanning
                         self.currentBackupStatus = .idle
                         DispatchQueue.main.async {
-                            completion(unbackedAssets, totalUnbackedSize, estimatedCopyTime)
+                            completion(unbackedAssets, totalUnbackedSize, estimatedCopyTime,progressManager)
                         }
                         
-                        self.calculateSizeAndTimeForUnbackedAssets(unbackedAssets, sizeCompletion: sizeCompletion)
+                        self.calculateSizeAndTimeForUnbackedAssets(unbackedAssets,progressManager:progressManager, sizeCompletion: sizeCompletion)
                     } else {
                         // Set status to pending if auto-backup is not enabled
                         self.currentBackupStatus = .pending
                         DispatchQueue.main.async {
-                            completion([], 0, 0)
+                            completion([], 0, 0, progressManager)
                         }
                     }
                 }
@@ -1875,7 +1899,8 @@ extension LXPhotoBackupManager
     
     
     // New asynchronous method to calculate total size and estimated copy time
-    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], progressManager: BackupProgressManager, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+        let startTime = Date() // 记录开始时间
         DispatchQueue.global(qos: .background).async { [weak self] in
             guard let self = self else { return }
             
@@ -1886,10 +1911,35 @@ extension LXPhotoBackupManager
                 guard let asset = mediaItem.asset else { continue }
                 
                 // Calculate size and time based on media type
-                let fileSize = (asset.mediaType == .image) ? self.estimateImageSize(asset) : self.estimateVideoSize(asset)
+                let fileSize: Int64
+                switch asset.mediaType {
+                case .image:
+                    if asset.mediaSubtypes.contains(.photoLive) {
+                        fileSize = self.estimateLivePhotoSize(asset)
+                    } else {
+                        fileSize = self.estimateImageSize(asset)
+                    }
+                case .video:
+                    fileSize = self.estimateVideoSize(asset)
+                default:
+                    fileSize = 0 // Unsupported media type
+                }
+                
                 totalSize += fileSize
                 estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
             }
+            
+//            DispatchQueue.global(qos: .userInitiated).async{
+//                // 同步 totalSize 到 progressManager
+//                progressManager.updateTotalSize(totalSize)
+//            }
+            
+            progressManager.updateTotalSize(totalSize)
+            
+            // 打印耗时
+            let endTime = Date()
+            let duration = endTime.timeIntervalSince(startTime)
+            print("[calculateSizeAndTimeForUnbackedAssets] 耗时: \(duration) 秒 totalSize:\(totalSize)")
             
             // Update size and time asynchronously
             DispatchQueue.main.async {
@@ -1897,8 +1947,6 @@ extension LXPhotoBackupManager
             }
         }
     }
-    
-    
     
     // Helper function to construct the expected file path in SSD based on asset's creation date
     private func constructSSDPathForAsset(asset: PHAsset, in backupFolderURL: URL) -> URL? {

@@ -248,7 +248,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
  
         // 扫描未备份媒体资源
-        LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime) in
+        LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
             // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
@@ -263,21 +263,22 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                 
                 // Configure status view initially
-                self.statusView.configure(with: .backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
-                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: unbackedAssets.count, speed: 0))
+                self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0))
+                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: 0,progress: 0, speed: 0))
                 
                 // Start backup
                 LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                     unbackedAssets,
                     diskPath: self.desUrl,
+                    inputProgressManager: progressManager,
                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
                         let totalItems = completedPhotos + remainingAssets
                         print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
                         print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, averageSpeed: \(String(format: "%.2f", averageSpeed / 1_048_576)) MB/sec")
                         
                         // Optionally, update the UI with real-time progress data
-                        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))
-                        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, speed: averageSpeed))
+                        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: averageSpeed))
+                        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: averageSpeed))
                     },
                     preBackupCompletion: { backedUpPhotos in
                         print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
@@ -303,10 +304,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // This will be called asynchronously once the actual size and estimated time are calculated
             print("[checkAndScanForUnbackedAssets]-- Asynchronously calculated total size: \(totalSize) bytes.")
             print("[checkAndScanForUnbackedAssets]-- Asynchronously estimated time to backup: \(estimatedTime) seconds.")
-            // TODO:Comic 这个时候需要给出计算拷贝时间
-            
             // Update UI or other components with the accurate size and time information
-//            self.statusView.updateTotalSizeAndTime(totalSize: totalSize, estimatedTime: estimatedTime)
+            self.statusView.updateTotalSize(totalSize)
         })
     }
     
@@ -555,7 +554,7 @@ extension PhotosBackupViewController{
         
           // Update the status view with progress
           let totalItems = backedUp + remaining
-          statusView.configure(with: .backingUp(completed: backedUp, total: totalItems, speed: averageSpeed))
+          statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
           statusView.setBackingUpIcon(localIdentifier: identifier)
       }
 

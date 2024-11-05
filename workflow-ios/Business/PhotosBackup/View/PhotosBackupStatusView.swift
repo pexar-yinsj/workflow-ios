@@ -16,7 +16,7 @@ enum BackupStatusSource {
 
 enum PhotosBackupViewStatus: Equatable {
     case idle
-    case backingUp(completed: Int, total: Int, speed: Double)
+    case backingUp(completed: Int, total: Int, progress: Double, speed: Double) // Modified to include progress as a Double
     case completed
     case completedWithError(failed: Int, total: Int)
     case noDetectedDrives
@@ -34,8 +34,9 @@ enum PhotosBackupViewStatus: Equatable {
              (.phoneAlbumPermissionDenied, .phoneAlbumPermissionDenied):
             return true
             
-        case let (.backingUp(lhsCompleted, lhsTotal, lhsSpeed), .backingUp(rhsCompleted, rhsTotal, rhsSpeed)):
-            return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsSpeed == rhsSpeed
+        case let (.backingUp(lhsCompleted, lhsTotal, lhsProgress, lhsSpeed),
+                         .backingUp(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed)):
+                   return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsProgress == rhsProgress && lhsSpeed == rhsSpeed
             
         case let (.completedWithError(lhsFailed, lhsTotal), .completedWithError(rhsFailed, rhsTotal)):
             return lhsFailed == rhsFailed && lhsTotal == rhsTotal
@@ -74,6 +75,12 @@ class PhotosBackupStatusView: UIView {
     private var titleCenterYConstraint: Constraint?
     
     var pagesSource: BackupStatusSource?
+    
+    private var totalSize: Int64 = 0
+    
+    public func updateTotalSize(_ size: Int64) {
+        totalSize = size
+    }
     
     // Allow read access to the currentBackupStatus outside the class
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
@@ -272,7 +279,6 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
-//            startFrameAnimation(imageView: iconImageView, imagePrefix: "ssd_checking_", frameCount: 30, animationDuration: 0.4)
             startIndicatorPlaying()
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
@@ -297,18 +303,19 @@ class PhotosBackupStatusView: UIView {
                 updateTitleLabelCentering(true)
             }
            
-        case .backingUp(let completed, let total, let speed):
-//            titleLabel.text = "Backing up \(completed) of \(total) items"
-            titleLabel.text = "Backing up , \(total - completed) left"
-            descriptionLabel.text = String(format: "About %.2f MB/sec", speed / (1024 * 1024))
+        case .backingUp(let completed, let total, let progress, let speed):
+            let itemsLeft = total - completed
+            let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
+            
+            titleLabel.text = "Backing up, \(itemsLeft) items left"
+            descriptionLabel.text = String(format: "About %@ (%.0f MB/s)", estimatedTime, speed / (1024 * 1024))
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
             stopIndicatorPlaying()
             iconImageView.isHidden = false
             arrowImageView.isHidden = false
             progressBar.isHidden = false // Show progress bar
-            // Update progress bar width
-            updateProgressBar(completed: completed, total: total)
+            updateProgressBar(progress: progress) // Update progress bar using the new method
             
         case .completed:
             titleLabel.text = "No new items to backup"
@@ -373,43 +380,29 @@ class PhotosBackupStatusView: UIView {
         iconImageView.isHidden = false
     }
     
-    
-//    private func startFrameAnimation(imageView: UIImageView, imagePrefix: String, frameCount: Int, animationDuration: Double) {
-//        guard !imageView.isAnimating else {
-//            return // Return if the animation is already running
-//        }
-//
-//        var images: [UIImage] = []
-//
-//        // Load images from 1 to frameCount
-//        for i in 0..<frameCount {
-//            if let image = UIImage(named: "\(imagePrefix)\(i)") {
-//                images.append(image)
-//            }
-//        }
-//
-//        // Check if we have at least two images to animate
-//        guard images.count > 1 else {
-//            print("Not enough frames for animation.")
-//            return
-//        }
-//
-//        // Ensure smooth looping by adding the first frame again at the end
-//        if let firstFrame = images.first {
-//            images.append(firstFrame) // Append the first frame at the end for seamless transition
-//        }
-//
-//        imageView.animationImages = images
-//        imageView.animationDuration = animationDuration
-//        imageView.animationRepeatCount = 0 // Infinite loop
-//
-//        // Preload images to avoid delay when starting animation
-//        for image in images {
-//            _ = image.cgImage // Force-load the image
-//        }
-//
-//        imageView.startAnimating()
-//    }
+    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {
+        guard totalSize > 0 else {
+            return "Calculating"
+        }
+
+        let remainingSize = Double(totalSize) * (1.0 - progress)
+        let remainingTime = remainingSize / speed
+
+        let hours = Int(remainingTime) / 3600
+        let minutes = (Int(remainingTime) % 3600) / 60
+        let seconds = Int(remainingTime) % 60
+
+        var timeComponents: [String] = []
+        if hours > 0 {
+            timeComponents.append("\(hours) hr")
+        }
+        if minutes > 0 || hours > 0 {
+            timeComponents.append("\(minutes) min")
+        }
+        timeComponents.append("\(seconds) sec")
+
+        return timeComponents.joined(separator: " ")
+    }
     
     // Helper method to center title when description is hidden
     private func updateTitleLabelCentering(_ center: Bool) {
@@ -423,10 +416,8 @@ class PhotosBackupStatusView: UIView {
     }
     
     // Method to update the progress bar width dynamically
-    private func updateProgressBar(completed: Int, total: Int) {
-        guard total > 0 else { return }
-        
-        let progress = CGFloat(completed) / CGFloat(total)
+    private func updateProgressBar(progress: Double) {
+        guard progress >= 0 && progress <= 1 else { return }
         
         // Update the stored width constraint with the new value
         progressBarWidthConstraint?.update(offset: progress * self.bounds.width)

@@ -1385,9 +1385,15 @@ extension LXPhonePhotoBackupManager
             
             let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
             
+            
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+            
+            
             // Fetch albums in a paginated manner
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
+                backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video,
                 pageCompletion: { [weak self] mediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1747,8 +1753,11 @@ extension LXPhonePhotoBackupManager
             var estimatedCopyTime: TimeInterval = 0
             var unbackedAssets: [MediaItem] = []
             
+            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+            
             // Fetch albums with selected assets in a paginated manner
-            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets, pageCompletion: { [weak self] mediaItems, isLastPage in
+            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(albums: selectedAlbumsWithAssets,backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video, pageCompletion: { [weak self] mediaItems, isLastPage in
                 guard let self = self else { return }
                 
                 for mediaItem in mediaItems {

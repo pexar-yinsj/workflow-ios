@@ -657,6 +657,7 @@ class LXPhotosAccess {
     // 调整后的 fetchAlbumsWithSelectedAlbums_V2 方法
     func fetchAlbumsWithSelectedAlbums_V2(
         albums: [Album],
+        backupfilterType: FilterRuleType, // Add backup filter type parameter
         pageCompletion: @escaping ([MediaItem], Bool) -> Void, // 分页回调
         completion: @escaping ([MediaItem]) -> Void // 最终数据完成回调
     ) {
@@ -697,12 +698,29 @@ class LXPhotosAccess {
                         return nil
                     }
 
+                    let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
+                    
+                    // Filter media items based on the new backup rules
+                    switch backupfilterType {
+                    case .rule_photo where mediaItemType != .MediaItem_image && mediaItemType != .MediaItem_livephoto:
+                        // Skip non-photo and non-livephoto items when rule_photo is active
+                        return nil
+                    case .rule_video where mediaItemType != .MediaItem_video:
+                        // Skip non-video items when rule_video is active
+                        return nil
+                    case .rule_photo_video:
+                        break // Include all types for rule_photo_video
+                    default:
+                        break
+                    }
+                    
                     let mediaItem = MediaItem(
                         asset: asset,
                         imgUrl: URL(string: "-"),
                         creationDate: asset.creationDate ?? Date(),
-                        mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                        mediaItemType: mediaItemType
                     )
+                    
                     processedAssets.insert(asset.localIdentifier)
                     return mediaItem
                 }
