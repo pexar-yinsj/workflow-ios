@@ -93,7 +93,15 @@ class LexarQuickBackProgressController: LexarViewController {
         
         UIApplication.shared.isIdleTimerDisabled = true
         
-        try? fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+        do {
+            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            if let err = error as NSError? {
+                print(message: "viewDidLoad \(err.code)- \(err.localizedDescription)")
+                transfer_cancel = true
+                transferFinish(finishStatus: false, error: .error_connection)
+            }
+        }
         
         initViews()
         scannFilesAndTransfer()
@@ -157,7 +165,13 @@ class LexarQuickBackProgressController: LexarViewController {
                         }
                     }
                 } catch {
-                    print(message: error.localizedDescription)
+                    if let err = error as NSError? {
+                        print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
+                        if err.code == 512  { // 512
+                            transferFinish(finishStatus: false, error: .error_connection)
+                        }
+                        return
+                    }
                     
                 }
             }
@@ -197,7 +211,7 @@ class LexarQuickBackProgressController: LexarViewController {
                 if bytesWritten < 0 {
                     if let error = outputStream.streamError as NSError? {
                         print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
-                        if error.code == 28 {
+                        if error.code == 28 { // 28 : 设备上无剩余空间
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_no_space)
                         } else if error.code == 2 || error.code == 5 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误
@@ -211,8 +225,8 @@ class LexarQuickBackProgressController: LexarViewController {
                 }
             } else if bytesRead < 0 {
                 if let error = inputStream.streamError as NSError? {
-                    print(message: error.localizedDescription)
-                    if error.code == 5 {// disk 断开连接
+                    print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
+                    if error.code == 6  { // 6 - 设备未配置
                         transferFinish(finishStatus: false, error: .error_connection)
                     } else {
                         transferFinish(finishStatus: false, error: .error_read)
@@ -469,9 +483,11 @@ extension LexarQuickBackProgressController {
                 }
             }
         } catch {
-            print(message: error.localizedDescription)
-            transfer_cancel = true
-            transferFinish(finishStatus: false, error: .error_connection)
+            if let err = error as NSError? {
+                print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
+                transfer_cancel = true
+                transferFinish(finishStatus: false, error: .error_connection)
+            }
             return
         }
     }
