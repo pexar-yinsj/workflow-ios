@@ -196,12 +196,14 @@ class LexarQuickBackProgressController: LexarViewController {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                 if bytesWritten < 0 {
                     if let error = outputStream.streamError as NSError? {
-                        print(message: error.localizedDescription)
-                        if error.code == 5 {
-                            transferFinish(finishStatus: false, error: .error_connection)
-                        } else if error.domain == NSCocoaErrorDomain && error.code == NSFileWriteOutOfSpaceError {
+                        print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
+                        if error.code == 28 {
+                            print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_no_space)
-                        } else {
+                        } else if error.code == 2 || error.code == 5 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误
+                            print(message: "NSFileWriteNoPermissionError -- \(error.localizedDescription)")
+                            transferFinish(finishStatus: false, error: .error_connection)
+                        }else {
                             transferFinish(finishStatus: false, error: .error_write)
                         }
                     }
