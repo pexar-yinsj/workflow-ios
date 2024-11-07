@@ -236,27 +236,36 @@ class LexarQuickBackProgressController: LexarViewController {
             }
             completeFileSize += Int64(bytesRead)
             
-            DispatchQueue.main.async {[self] in
-                let progresss = Double(completeFileSize) / Double(totalFileSize)
-                if progresss >= 1 {
-                    if self.file_integrity_count == 0 {
-                        transferFinish(finishStatus: true, error: .error_none)
-                    } else {
-                        transferFinish(finishStatus: false, error: .error_file_integrity)
-                    }
-                    
-                }
-            }
             if inputStream.hasBytesAvailable == false {
                 transferredFilesCount += 1
-                // 校验文件前后一致性
-                if check_integrity == true {
-                    if self.item_from.path.startAccessingSecurityScopedResource() &&
-                        self.item_to.path.startAccessingSecurityScopedResource() {
-                            DispatchQueue.global(qos: .background).async {
-                            let same = LexarFileHash().filesCheck(source: sourceURL, des: destinationURL)
-                            if same == false {
-                                self.file_integrity_count += 1
+                DispatchQueue.main.async {[self] in
+                    // 校验文件前后一致性
+                    if check_integrity == true {
+                        if self.item_from.path.startAccessingSecurityScopedResource() &&
+                            self.item_to.path.startAccessingSecurityScopedResource() {
+                            DispatchQueue.global(qos: .background).async { [self] in
+                                let same = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+                                if same == false {
+                                    print(message: "[LexarQuickBackProgressController] Find \(destinationURL)")
+                                    self.file_integrity_count += 1
+                                }
+                                let progresss = Double(completeFileSize) / Double(totalFileSize)
+                                if progresss >= 1 {
+                                    if self.file_integrity_count == 0 {
+                                        transferFinish(finishStatus: true, error: .error_none)
+                                    } else {
+                                        transferFinish(finishStatus: false, error: .error_file_integrity)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        let progresss = Double(completeFileSize) / Double(totalFileSize)
+                        if progresss >= 1 {
+                            if self.file_integrity_count == 0 {
+                                transferFinish(finishStatus: true, error: .error_none)
+                            } else {
+                                transferFinish(finishStatus: false, error: .error_file_integrity)
                             }
                         }
                     }
