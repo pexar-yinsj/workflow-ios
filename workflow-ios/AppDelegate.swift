@@ -7,19 +7,6 @@
 
 import UIKit
 
-let supportedLanguages = [
-    "zh-Hans", // Simplified Chinese
-    "en", // English
-    "zh-Hant-TW", // Traditional Chinese (Taiwan)
-    "de", // German
-    "es", // Spanish
-    "fr", // French
-    "it", // Italian
-    "ja", // Japanese
-    "ko", // Korean
-    "ru"  // Russian
-]
-
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
@@ -31,22 +18,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 启动App，beginning
         logAppStart()
         
-        setAppLanguage()
-        
         return true
-    }
-    
-    func setAppLanguage() {
-        if let preferredLanguage = Locale.preferredLanguages.first {
-            let isSupported = supportedLanguages.contains { supportedLanguage in
-                preferredLanguage.hasPrefix(supportedLanguage)
-            }
-            
-            if !isSupported {
-                UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
-                UserDefaults.standard.synchronize()
-            }
-        }
     }
 
     // MARK: UISceneSession Lifecycle
@@ -78,4 +50,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
 
 }
-

@@ -7,6 +7,19 @@
 
 import UIKit
 
+let supportedLanguages = [
+    "zh-Hans", // Simplified Chinese
+    "en", // English
+    "zh-Hant-TW", // Traditional Chinese (Taiwan)
+    "de", // German
+    "es", // Spanish
+    "fr", // French
+    "it", // Italian
+    "ja", // Japanese
+    "ko", // Korean
+    "ru"  // Russian
+]
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
@@ -16,6 +29,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
+        // 替换主Bundle以使用自定义Bundle
+        object_setClass(Bundle.main, Bundle.self)
+        
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
         MMKV.initialize()
@@ -80,3 +96,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 }
 
+class Bundle: Foundation.Bundle {
+    override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
+        if let customBundle = customBundle() {
+            return customBundle.localizedString(forKey: key, value: value, table: tableName)
+        } else {
+            return super.localizedString(forKey: key, value: value, table: tableName)
+        }
+    }
+    
+    private func customBundle() -> Bundle? {
+        let currentLanguage = Locale.preferredLanguages.first ?? "en"
+        let isSupported = supportedLanguages.contains { supportedLanguage in
+            currentLanguage.hasPrefix(supportedLanguage)
+        }
+        if !isSupported {
+            if let path = self.path(forResource: "en", ofType: "lproj") {
+                return Bundle(path: path)
+            }
+        }
+        return nil
+    }
+}
