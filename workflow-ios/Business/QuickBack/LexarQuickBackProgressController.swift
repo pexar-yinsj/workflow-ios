@@ -222,14 +222,10 @@ class LexarQuickBackProgressController: LexarViewController {
                     }
                     return
                 }
-            } else if bytesRead < 0 {
+            } else if bytesRead <= 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-                    if error.code == 6  { // 6 - 设备未配置
-                        transferFinish(finishStatus: false, error: .error_connection)
-                    } else {
-                        transferFinish(finishStatus: false, error: .error_read)
-                    }
+                    transferFinish(finishStatus: false, error: .error_read)
                 }
                 return
             }
@@ -503,7 +499,7 @@ extension LexarQuickBackProgressController {
             if let err = error as NSError? {
                 print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
                 transfer_cancel = true
-                transferFinish(finishStatus: false, error: .error_connection)
+                transferFinish(finishStatus: false, error: .error_read)
             }
             return
         }
