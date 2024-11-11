@@ -41,6 +41,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         selectRootViewController()
         
         window?.makeKeyAndVisible()
+        
+#if DOMESTIC
+        print("Running Domestic Version with Umeng SDK")
+#elseif INTERNATIONAL
+        print("Running International Version with Firebase SDK")
+#endif
     }
     
     func initalizeData() {
