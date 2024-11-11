@@ -171,10 +171,13 @@ class LexarQuickBackProgressController: LexarViewController {
                         print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
                         if err.code == 512  { // 512
                             transferFinish(finishStatus: false, error: .error_connection)
+                            return
                         }
                         if err.code == 513 { // 513 - 没有将文件“5GB测试文件”存储到文件夹“2024-11-30”中的权限。
                             transferFinish(finishStatus: false, error: .error_read)
+                            return
                         }
+                        transferFinish(finishStatus: false, error: .error_connection)
                         return
                     }
                     
