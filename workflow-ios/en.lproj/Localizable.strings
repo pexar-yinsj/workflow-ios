@@ -96,9 +96,10 @@
 "connection_error_title" = "Connection error";
 "connection_error_desc" = "Connection error, please check your network and try again.";
 "do_not_select_icloud" = "Due to iOS restrictions, iCloud cannot be used as the Source or Destination.";
-"file_manager_backup_driver_disconnect" = "Source drive disconnected. Please ensure the <b>power supply</b> is sufficient, check the <b>connection</b>, and restart the offload.";
+"file_manager_backup_driver_disconnect" = "Source drive disconnected. Please ensure the power supply is sufficient, check the connection, and restart the offload.";
 "file_manager_backup_driver_disconnect_power_supply" = "power supply";
 "file_manager_backup_driver_disconnect_connection" = "connection";
+"app_filemanager_total_remaining" = "Total Remaining";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 interface)";
 

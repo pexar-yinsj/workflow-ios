@@ -28,6 +28,7 @@ class transferFinishModel : NSObject {
     
     var finish_error_reason : overViewErrorType?
     var file_integrity_count: Int64 = 0
+    var file_remaining_count: Int64 = 0
 }
 
 class LexarQuickBackProgressController: LexarViewController {
@@ -39,6 +40,7 @@ class LexarQuickBackProgressController: LexarViewController {
     
     private var completeFileSize: Int64 = 0
     private var totalFileSize: Int64 = 0
+    private var totalFilesCount: Int64 = 0
     
     private var file_Name_cur: String = ""
     
@@ -76,6 +78,7 @@ class LexarQuickBackProgressController: LexarViewController {
         
         completeFileSize = 0
         totalFileSize = 0
+        totalFilesCount = 0
         transferredFilesCount = 0
         transfer_cancel = false
         counter = 0
@@ -124,6 +127,7 @@ class LexarQuickBackProgressController: LexarViewController {
             initValues()
             runOnMainThread { [self] in
                 transferStatusView.progress = 0
+                transferStatusView.percentageOfAll = ""
                 transferStatusView.folder = folderName
                 transferStatusView.file_name = NSLocalizedString("file_manager_scanning", comment: "")
             }
@@ -173,8 +177,12 @@ class LexarQuickBackProgressController: LexarViewController {
                             transferFinish(finishStatus: false, error: .error_connection)
                             return
                         }
-                        if err.code == 513 { // 513 - 没有将文件“5GB测试文件”存储到文件夹“2024-11-30”中的权限。
+                        if err.code == 513 { // 513 - 没有将文件“XXX”存储到文件夹“2024-11-30”中的权限。
                             transferFinish(finishStatus: false, error: .error_read)
+                            return
+                        }
+                        if err.code == 642 { // 642- 不能存储文件“XXX”，因为该宗卷是只读宗卷。
+                            transferFinish(finishStatus: false, error: .error_write)
                             return
                         }
                         transferFinish(finishStatus: false, error: .error_connection)
@@ -220,7 +228,7 @@ class LexarQuickBackProgressController: LexarViewController {
                             removeLastFile()
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_no_space)
-                        } else if error.code == 2 || error.code == 5 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误
+                        } else if error.code == 2 || error.code == 5 || error.code == 6 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误 ; 6 未能完成该操作。设备未配置
                             print(message: "NSFileWriteNoPermissionError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_connection)
                         }else {
@@ -253,6 +261,9 @@ class LexarQuickBackProgressController: LexarViewController {
                     if check_integrity == true {
                         if self.item_from.path.startAccessingSecurityScopedResource() &&
                             self.item_to.path.startAccessingSecurityScopedResource() {
+                            runOnMainThread { [self] in
+                                transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
+                            }
                             DispatchQueue.global(qos: .background).async { [self] in
                                 let same = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
                                 if same == false {
@@ -266,6 +277,7 @@ class LexarQuickBackProgressController: LexarViewController {
                                     } else {
                                         transferFinish(finishStatus: false, error: .error_file_integrity)
                                     }
+                                    return
                                 }
                             }
                         }
@@ -277,6 +289,7 @@ class LexarQuickBackProgressController: LexarViewController {
                             } else {
                                 transferFinish(finishStatus: false, error: .error_file_integrity)
                             }
+                            return
                         }
                     }
                 }
@@ -385,6 +398,8 @@ class LexarQuickBackProgressController: LexarViewController {
             tfModel.finish_error_reason = error
             
             tfModel.file_integrity_count = self.file_integrity_count
+            
+            tfModel.file_remaining_count = Int64(Int(totalFilesCount) - self.transferredFilesCount)
             
             let transferfinish = LexarTransferFinishViewController()
             transferfinish.modalPresentationStyle = .fullScreen
@@ -504,6 +519,7 @@ extension LexarQuickBackProgressController {
                             let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceFilePath.path)
                             let size = sourceAttributes[.size] as? Int64 ?? 0
                             totalFileSize += size
+                            totalFilesCount += 1
                         } else {
                             // 文件存在，比较大小
                             let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceFilePath.path)
@@ -514,6 +530,7 @@ extension LexarQuickBackProgressController {
                                 if sourceSize != destinationSize {
                                     filesToTransfer.append(sourceFilePath)
                                     totalFileSize += sourceSize
+                                    totalFilesCount += 1
                                 }
                             }
                         }

@@ -78,10 +78,11 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 msg = String(format: NSLocalizedString("file_manager_backup_md5_check_error", comment: "") ,tfModel.file_integrity_count)
                 break
             case .error_connection:
-                msg = NSLocalizedString("file_manager_backup_connection_error", comment: "")
+                msg = NSLocalizedString("file_manager_backup_driver_disconnect", comment: "")
                 break
             case .error_read:
-                msg = NSLocalizedString("file_manager_backup_source_storage_error", comment: "")
+//                msg = NSLocalizedString("file_manager_backup_source_storage_error", comment: "")
+                msg = NSLocalizedString("file_manager_backup_driver_disconnect", comment: "") // 统一降所有的断连,改为一样的提示
                 break
             case .error_write:
                 msg = NSLocalizedString("file_manager_backup_fail_other_error", comment: "")
@@ -93,13 +94,24 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 break
             }
             
-            let overView = LexarTransferErrorOverView()
-            overView.setContent(reason: msg)
-            view.addSubview(overView)
-            overView.snp.makeConstraints { make in
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-                make.top.equalTo(finishView.snp.bottom)
+            if tfModel.finish_error_reason == .error_connection || tfModel.finish_error_reason == .error_read {
+                let overView = LexarTransferErrorDetailOverView()
+                overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, remaining: formatNumberWithComma(tfModel.file_remaining_count), duration: tfModel.duration)
+                view.addSubview(overView)
+                overView.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.top.equalTo(finishView.snp.bottom)
+                }
+            } else {
+                let overView = LexarTransferErrorOverView()
+                overView.setContent(reason: msg)
+                view.addSubview(overView)
+                overView.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.top.equalTo(finishView.snp.bottom)
+                }
             }
         }
         

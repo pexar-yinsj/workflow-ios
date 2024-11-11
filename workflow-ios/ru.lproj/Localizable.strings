@@ -97,9 +97,10 @@
 "connection_error_title" = "Ошибка подключения";
 "connection_error_desc" = "Ошибка подключения, пожалуйста, проверьте сеть и попробуйте снова.";
 "do_not_select_icloud" = "Из-за ограничений iOS iCloud нельзя использовать в качестве источника или места назначения.";
-"file_manager_backup_driver_disconnect" = "Источник данных отключен. Убедитесь, что электропитание достаточно, проверьте соединение и перезапустите выгрузку.";
-"file_manager_backup_driver_disconnect_power_supply" = "электропитание";
-"file_manager_backup_driver_disconnect_connection" = "соединение";
+"file_manager_backup_driver_disconnect" = "Диск отключен. Пожалуйста, проверьте питание и подключение, затем перезапустите выгрузку.";
+"file_manager_backup_driver_disconnect_power_supply" = "питание";
+"file_manager_backup_driver_disconnect_connection" = "подключение";
+"app_filemanager_total_remaining" = "Оставшиеся файлы";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (интерфейс USB 3.2)";
 

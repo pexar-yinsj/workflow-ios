@@ -96,9 +96,10 @@
 "connection_error_title" = "连接错误";
 "connection_error_desc" = "连接错误，请检查网络后重试。";
 "do_not_select_icloud" = "由于iOS的系统限制，iCloud无法作为“源”或“目标”。";
-"file_manager_backup_driver_disconnect" = "源存储设备已断开连接，请确保电源供应充足，检查连接，并重新开始拷贝。";
+"file_manager_backup_driver_disconnect" = "存储设备已断开连接，请确保电源供应充足，检查连接，并重新开始拷贝。";
 "file_manager_backup_driver_disconnect_power_supply" = "电源供应";
 "file_manager_backup_driver_disconnect_connection" = "连接";
+"app_filemanager_total_remaining" = "剩余文件";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 接口)";
 

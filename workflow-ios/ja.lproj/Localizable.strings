@@ -96,9 +96,10 @@
 "connection_error_title" = "接続エラー";
 "connection_error_desc" = "接続エラーです。ネットワークを確認して、もう一度お試しください。";
 "do_not_select_icloud" = "iOSの制限により、iCloudをソースまたはデスティネーションとして使用できません。";
-"file_manager_backup_driver_disconnect" = "ソースドライブが切断されました。電源供給が十分であることを確認し、接続をチェックして、オフロードを再起動してください。";
-"file_manager_backup_driver_disconnect_power_supply" = "電源供給";
+"file_manager_backup_driver_disconnect" = "ドライブが切断されました。電源と接続を確認し、オフロードを再起動してください。";
+"file_manager_backup_driver_disconnect_power_supply" = "電源";
 "file_manager_backup_driver_disconnect_connection" = "接続";
+"app_filemanager_total_remaining" = "残りのファイル";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max（USB 3.2インターフェース）";
 
