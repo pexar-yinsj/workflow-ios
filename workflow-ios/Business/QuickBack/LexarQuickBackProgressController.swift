@@ -47,6 +47,8 @@ class LexarQuickBackProgressController: LexarViewController {
     
     private var transfer_cancel: Bool = false
     
+    private var currentFile: URL?
+    
     // 计时器
     private var timer: Timer?
     private var counter: Int = 0
@@ -187,6 +189,7 @@ class LexarQuickBackProgressController: LexarViewController {
     
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
         file_Name_cur = sourceURL.lastPathComponent
+        currentFile = destinationURL
         let bufferSize = 8 * 1024
         
         var buffer = [UInt8](repeating: 0, count: bufferSize)
@@ -200,11 +203,7 @@ class LexarQuickBackProgressController: LexarViewController {
         outputStream.open()
 
         while inputStream.hasBytesAvailable {
-            
-            if transfer_cancel == true {
-                try? fileManager.removeItem(at: destinationURL)
-                return
-            }
+            if transfer_cancel == true { return }
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
@@ -223,14 +222,10 @@ class LexarQuickBackProgressController: LexarViewController {
                     }
                     return
                 }
-            } else if bytesRead < 0 {
+            } else if bytesRead <= 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-                    if error.code == 6  { // 6 - 设备未配置
-                        transferFinish(finishStatus: false, error: .error_connection)
-                    } else {
-                        transferFinish(finishStatus: false, error: .error_read)
-                    }
+                    transferFinish(finishStatus: false, error: .error_read)
                 }
                 return
             }
@@ -410,6 +405,15 @@ extension LexarQuickBackProgressController {
                                        buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
+                    do {
+                        if currentFile != nil {
+                            try fileManager.removeItem(at: currentFile!)
+                        }
+                    } catch {
+                        if let err = error as NSError? {
+                            print(message: err)
+                        }
+                    }
                     transferFinish(finishStatus: true, error: .error_cancel)
                 }
             }
@@ -495,7 +499,7 @@ extension LexarQuickBackProgressController {
             if let err = error as NSError? {
                 print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
                 transfer_cancel = true
-                transferFinish(finishStatus: false, error: .error_connection)
+                transferFinish(finishStatus: false, error: .error_read)
             }
             return
         }
