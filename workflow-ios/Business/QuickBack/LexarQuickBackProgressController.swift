@@ -172,6 +172,9 @@ class LexarQuickBackProgressController: LexarViewController {
                         if err.code == 512  { // 512
                             transferFinish(finishStatus: false, error: .error_connection)
                         }
+                        if err.code == 513 { // 513 - 没有将文件“5GB测试文件”存储到文件夹“2024-11-30”中的权限。
+                            transferFinish(finishStatus: false, error: .error_read)
+                        }
                         return
                     }
                     
@@ -207,10 +210,11 @@ class LexarQuickBackProgressController: LexarViewController {
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                if bytesWritten < 0 {
+                if bytesWritten <= 0 {
                     if let error = outputStream.streamError as NSError? {
                         print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
                         if error.code == 28 { // 28 : 设备上无剩余空间
+                            removeLastFile()
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_no_space)
                         } else if error.code == 2 || error.code == 5 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误
@@ -222,8 +226,16 @@ class LexarQuickBackProgressController: LexarViewController {
                     }
                     return
                 }
-            } else if bytesRead <= 0 {
+            } else if bytesRead < 0 {
                 if let error = inputStream.streamError as NSError? {
+                    removeLastFile()
+                    print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
+                    transferFinish(finishStatus: false, error: .error_read)
+                }
+                return
+            } else if bytesRead == 0 && inputStream.hasBytesAvailable == true {
+                if let error = inputStream.streamError as NSError? {
+                    removeLastFile()
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     transferFinish(finishStatus: false, error: .error_read)
                 }
@@ -270,6 +282,24 @@ class LexarQuickBackProgressController: LexarViewController {
 
         inputStream.close()
         outputStream.close()
+    }
+    
+    // 未传输完毕的文件,在 Cancel 以及 掉盘 的情况下 移除
+    func removeLastFile() {
+        guard item_from.path.startAccessingSecurityScopedResource() &&
+                item_to.path.startAccessingSecurityScopedResource() else {
+            // Handle access error
+            return
+        }
+        do {
+            if currentFile != nil {
+                try fileManager.removeItem(at: currentFile!)
+            }
+        } catch {
+            if let err = error as NSError? {
+                print(message: err)
+            }
+        }
     }
         
     func initViews() {
@@ -405,15 +435,7 @@ extension LexarQuickBackProgressController {
                                        buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
-                    do {
-                        if currentFile != nil {
-                            try fileManager.removeItem(at: currentFile!)
-                        }
-                    } catch {
-                        if let err = error as NSError? {
-                            print(message: err)
-                        }
-                    }
+                    removeLastFile()
                     transferFinish(finishStatus: true, error: .error_cancel)
                 }
             }
