@@ -97,9 +97,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             if let err = error as NSError? {
                 print(message: "viewDidLoad \(err.code)- \(err.localizedDescription)")
                 transfer_cancel = true
-                // TODO:Comic
                 handleError(error: err)
-//                transferFinish(finishStatus: false, error: .error_connection)
             }
         }
         
@@ -215,7 +213,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                     
                     // TODO:Comic 想想这里怎么操作，记录一下正在备份的文件
 //                    removeLastFile(destURL: nil)
-                    transferFinish(finishStatus: true, error: .error_cancel)
+                    transferFinish(finishStatus: false, error: .error_cancel)
                 }
             }
             break
@@ -366,7 +364,6 @@ extension LXQuickBackProgressVC_V2 {
                 strongSelf.transferFinish(finishStatus: true, error: .error_nofile)
                 return
             }
-            
             // Start transferring files after scanning
             //            strongSelf.transferFiles()
             strongSelf.transferFiles()
@@ -439,18 +436,24 @@ extension LXQuickBackProgressVC_V2 {
                 self.completeFileSizeQueue.sync {
                     print("[transferGroup] totalFileSize: \(self.totalFileSize), completeFileSize: \(self.completeFileSize)")
                 }
-                if self.completeFileSize >= self.totalFileSize {
-                    self.transferFinish(finishStatus: true, error: nil)
-                }
                 
-                // TODO:Comic 这里的逻辑，还需要验证一下
-                if self.totalFileSize == 0 && filesCount == 0 {
+                if self.totalFilesCount == 0 && self.totalFileSize == 0 { // 需要创建空文件夹
+                    print(message: "空文件夹创建 成功")
+                    self.transfer_cancel = true
                     self.transferFinish(finishStatus: true, error: .error_nofile)
                     return
                 }
-                if self.totalFileSize == 0 && self.filesToTransfer.count > 0 {
-                    self.transferFinish(finishStatus: true, error: .error_none)
-                    return
+                
+                if self.completeFileSize >= self.totalFileSize && self.completeFileSize > 0 {
+                    if self.file_integrity_count > 0 {
+                        print(message: "存在不同的文件 成功")
+                        self.transferFinish(finishStatus: false, error: .error_file_integrity)
+                        return
+                    } else {
+                        print(message: "传输 成功")
+                        self.transferFinish(finishStatus: true, error: .error_none)
+                        return
+                    }
                 }
             }
             
