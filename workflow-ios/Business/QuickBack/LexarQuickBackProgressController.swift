@@ -54,6 +54,7 @@ class LexarQuickBackProgressController: LexarViewController {
     // 计时器
     private var timer: Timer?
     private var counter: Int = 0
+    private var backgroundEnterTime: Date?
     
     private var check_integrity = false
     private var file_integrity_count: Int64 = 0
@@ -69,12 +70,14 @@ class LexarQuickBackProgressController: LexarViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.cancelEdge = true
-        initViews()
+//        initViews()
     }
     
     deinit {
         // 确保在控制器销毁时停止计时器
         timer?.invalidate()
+        // 移除通知观察者
+        NotificationCenter.default.removeObserver(self)
     }
     
     func updateTime(with timeDifference: TimeInterval) {
@@ -107,7 +110,9 @@ class LexarQuickBackProgressController: LexarViewController {
         super.viewDidLoad()
         
         UIApplication.shared.isIdleTimerDisabled = true
-        
+        // 注册后台和前台通知
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
         do {
             try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
         } catch {
@@ -428,6 +433,26 @@ class LexarQuickBackProgressController: LexarViewController {
             }
         }
     }
+    
+    @objc private func handleEnterBackground() {
+        // 记录进入后台的时间
+        backgroundEnterTime = Date()
+        print(message: "EnterBackground counter \(counter)")
+        // 暂停计时器
+        timer?.invalidate()
+    }
+
+    @objc private func handleEnterForeground() {
+        if let backgroundEnterTime = backgroundEnterTime {
+            // 计算后台停留时间并更新 counter
+            let backgroundDuration = Date().timeIntervalSince(backgroundEnterTime)
+            counter += Int(backgroundDuration)
+            print(message: "EnterForeground counter  \(counter)")
+        }
+        // 重新启动计时器
+        startTimer()
+    }
+    
 }
 
 extension LexarQuickBackProgressController {
