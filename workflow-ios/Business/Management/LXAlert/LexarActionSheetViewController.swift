@@ -173,7 +173,7 @@ class LexarActionSheetViewController: UIViewController {
             }
         } else {
             // 目录已存在
-            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), folderName)
+            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
             LexarAlertController.alert("", message: msg,
                                        buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
                 if idx == 1 {
