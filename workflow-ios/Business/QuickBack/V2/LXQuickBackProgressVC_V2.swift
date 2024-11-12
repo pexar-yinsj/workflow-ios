@@ -28,8 +28,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     private var sourcePath: URL?
     private var destinationPath: URL?
     
-    private var currentFile: URL?
-    
     // 计时器
     private var timer: Timer?
     private var counter: Int = 0
@@ -542,8 +540,6 @@ extension LXQuickBackProgressVC_V2 {
     }
     
     func copyFile(at sourceURL: URL, to destinationURL: URL, completion: @escaping (String) -> Void) {
-//        currentFile = destinationURL
-       
         let curCopyingFileUrl = destinationURL
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
@@ -656,8 +652,6 @@ extension LXQuickBackProgressVC_V2 {
     
     // 未传输完毕的文件,在 Cancel 以及 掉盘 的情况下 移除
     func removeLastFile(destURL: URL?) {
-        // TODO:Comic 这个代码需要传参数进来，不能直接用currentFile ，多线程访问会出问题
-        
         guard item_from.path.startAccessingSecurityScopedResource() &&
                 item_to.path.startAccessingSecurityScopedResource() else {
             // Handle access error
