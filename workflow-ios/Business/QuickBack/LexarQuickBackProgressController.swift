@@ -545,10 +545,13 @@ extension LexarQuickBackProgressController {
         } catch {
             if let err = error as NSError? {
                 print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
-                transfer_cancel = true
-                transferFinish(finishStatus: false, error: .error_read)
+                if err.code == 256 {
+                } else {
+                    transfer_cancel = true
+                    transferFinish(finishStatus: false, error: .error_read)
+                    return
+                }
             }
-            return
         }
     }
 }
