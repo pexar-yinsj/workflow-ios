@@ -90,7 +90,8 @@ class LexarTransferSuccessOverView: UIView {
         makeConstraints()
     }
     
-    func setContent(totalSize: String? = "", files: String? = "", duration:String? = "") {
+    func setContent(totalSize: String? = "", remaining: String? = "", files: String? = "", duration:String? = "") {
+        right_remaining_label.text = remaining
         right_size_label.text = totalSize
         right_files_label.text = files
         right_duration_label.text = duration
@@ -145,7 +146,7 @@ class LexarTransferSuccessOverView: UIView {
         }
         left_duration_label.snp.makeConstraints { make in
             make.left.equalTo(12)
-            make.top.equalTo(left_files_label.snp.bottom).offset(8)
+            make.top.equalTo(left_remaining_label.snp.bottom).offset(8)
             make.height.equalTo(18)
             make.bottom.equalTo(-12)
         }
