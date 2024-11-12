@@ -56,10 +56,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
         if accept == true {
             window?.rootViewController = LexarTabbarProvider()
+            
+            // 初始化数据上报
+            LXReportManager.shared.initialize()
         } else {
             let vc = LexarPrivacyViewController()
             vc.acceptClosure = { [self] in
                 window?.rootViewController = LexarTabbarProvider()
+                
+                // 用户点了允许才能启动上报
+                // 初始化数据上报
+                LXReportManager.shared.initialize()
             }
             window?.rootViewController = vc
         }

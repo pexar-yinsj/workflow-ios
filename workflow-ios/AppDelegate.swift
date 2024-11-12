@@ -27,8 +27,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Debug configurations
 #endif
 
-        // 初始化数据上报
-        LXReportManager.shared.initialize()
+//        // 初始化数据上报
+//        LXReportManager.shared.initialize()
         
         return true
     }
