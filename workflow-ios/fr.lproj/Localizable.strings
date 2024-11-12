@@ -96,9 +96,10 @@
 "connection_error_title" = "Erreur de connexion";
 "connection_error_desc" = "Erreur de connexion, veuillez vérifier votre réseau et réessayer.";
 "do_not_select_icloud" = "En raison des restrictions iOS, iCloud ne peut pas être utilisé comme source ou destination.";
-"file_manager_backup_driver_disconnect" = "Lecteur source déconnecté. Veuillez vous assurer que l'alimentation est suffisante, vérifier la connexion et redémarrer le déchargement.";
-"file_manager_backup_driver_disconnect_power_supply" = "alimentation";
+"file_manager_backup_driver_disconnect" = "Disque déconnecté. Veuillez vérifier l'alimentation et la connexion, puis redémarrer le transfert.";
+"file_manager_backup_driver_disconnect_power_supply" = "l'alimentation";
 "file_manager_backup_driver_disconnect_connection" = "connexion";
+"app_filemanager_total_remaining" = "Fichiers restants";
 
 "guide_iphone15_bold" = "l'iPhone 15 Pro / Pro Max (interface USB 3.2)";
 

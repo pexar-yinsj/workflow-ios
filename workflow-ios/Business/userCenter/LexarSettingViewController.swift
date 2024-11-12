@@ -29,7 +29,7 @@ class LexarSettingViewController: LexarViewController {
     
     func initViewController() {
         titleView.leftBarType = .l_back_title
-        titleView.rightBarType = .r_exit
+        titleView.rightBarType = .r_none
         titleView.title = NSLocalizedString("settings", comment: "")
         
         tableView = UITableView(frame: CGRectZero, style: .grouped)

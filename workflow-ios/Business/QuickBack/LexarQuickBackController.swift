@@ -290,7 +290,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
             return
         }
         
-        if format.lowercased() == "ntfs" {
+        if format.lowercased() == "ntfs" && isSRC_URL == false {
             LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_drive_unsupported", comment: ""))
             return
         }

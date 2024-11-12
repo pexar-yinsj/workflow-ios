@@ -96,9 +96,10 @@
 "connection_error_title" = "연결 오류";
 "connection_error_desc" = "연결 오류, 네트워크를 확인하고 다시 시도하십시오.";
 "do_not_select_icloud" = "iOS 제한으로 인해 iCloud를 소스 또는 대상으로 사용할 수 없습니다.";
-"file_manager_backup_driver_disconnect" = "소스 드라이브 연결이 끊어졌습니다. 전원 공급이 충분한지 확인하고 연결을 점검한 후 오프로드를 다시 시작하십시오.";
-"file_manager_backup_driver_disconnect_power_supply" = "전원 공급";
+"file_manager_backup_driver_disconnect" = "드라이브가 연결 끊김. 전원과 연결을 확인한 후, 오프로드를 다시 시작하세요.";
+"file_manager_backup_driver_disconnect_power_supply" = "전원";
 "file_manager_backup_driver_disconnect_connection" = "연결";
+"app_filemanager_total_remaining" = "남은 파일";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 인터페이스)";
 

@@ -221,7 +221,7 @@ class LexarSetNameView: UIView {
     @objc func nextStep() {
         if nextClosure != nil {
             if let text = nameTextfield.text {
-                nextClosure!(text)
+                nextClosure!(text.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         }
     }
