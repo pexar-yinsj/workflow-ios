@@ -27,11 +27,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     private var sourcePath: URL?
     private var destinationPath: URL?
-    
-    // 计时器
-    private var timer: Timer?
-    private var counter: Int = 0
-    
+        
     private var check_integrity = false
     private var file_integrity_count: Int64 = 0
     
@@ -79,7 +75,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         totalFilesCount = 0
         transferredFilesCount = 0
         transfer_cancel = false
-//        counter = 0
         file_integrity_count = 0
         filesToTransfer = []
         transferStartTime = Date() // Start time for transfer
@@ -87,7 +82,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-//        stopTimer()
         // 当视图消失时恢复默认设置
         UIApplication.shared.isIdleTimerDisabled = false
     }
@@ -183,11 +177,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             tfModel.totalSize = formatFileSize(bytes: String(completeFileSize))
             tfModel.totalFiles = formatNumberWithComma(Int64(transferredFilesCount))
             // 传输时间小于1秒时,显示1秒
-            var time_counter = counter
-            if time_counter <= 1 {
-                time_counter = 1
-            }
-            tfModel.duration = formatSecondsToString(seconds: Int64(time_counter))
+            let elapsedSeconds = transferStartTime.map { Date().timeIntervalSince($0) } ?? 1
+            tfModel.duration = formatSecondsToStringNew(seconds: Int64(max(elapsedSeconds, 1)))
             
             tfModel.finish_error_reason = error
             
@@ -409,10 +400,11 @@ extension LXQuickBackProgressVC_V2 {
                             
                             
                             transferGroup.enter()
+                            semaphore.wait()
+                            
                             filesCount += 1
 //                            print(message: destinationPath)
                             transferQueue.async {
-                                semaphore.wait()
                                 defer {
                                     semaphore.signal() // Release the semaphore
                                     transferGroup.leave() // Leave the group
@@ -425,7 +417,6 @@ extension LXQuickBackProgressVC_V2 {
                                         self.updateProgress()
                                     }
                                 }
-                                //                                transferGroup.leave()
                             }
                            
                         }
@@ -433,22 +424,6 @@ extension LXQuickBackProgressVC_V2 {
                 } catch {
                     if let err = error as NSError? {
                         print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
-                        if err.code == 512  { // 512
-//                            transferFinish(finishStatus: false, error: .error_connection)
-                            handleError(error: err)
-                            return
-                        }
-                        if err.code == 513 { // 513 - 没有将文件“XXX”存储到文件夹“2024-11-30”中的权限。
-                            handleError(error: err)
-//                            transferFinish(finishStatus: false, error: .error_read)
-                            return
-                        }
-                        if err.code == 642 { // 642- 不能存储文件“XXX”，因为该宗卷是只读宗卷。
-                            handleError(error: err)
-//                            transferFinish(finishStatus: false, error: .error_write)
-                            return
-                        }
-                        
                         // TODO:Comic
                         handleError(error: err)
 //                        transferFinish(finishStatus: false, error: .error_connection)
