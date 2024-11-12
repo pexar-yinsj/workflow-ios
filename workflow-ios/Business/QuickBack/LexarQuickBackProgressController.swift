@@ -72,6 +72,16 @@ class LexarQuickBackProgressController: LexarViewController {
         initViews()
     }
     
+    deinit {
+        // 确保在控制器销毁时停止计时器
+        timer?.invalidate()
+    }
+    
+    func updateTime(with timeDifference: TimeInterval) {
+        // 更新计时器时间差
+        counter += Int(timeDifference)
+    }
+    
     func initValues() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
         check_integrity = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
@@ -422,6 +432,7 @@ class LexarQuickBackProgressController: LexarViewController {
 extension LexarQuickBackProgressController {
     // 启动计时器
     func startTimer() {
+        timer?.invalidate()
         timer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(updateTimer), userInfo: nil, repeats: true)
     }
 
