@@ -58,7 +58,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         
         if tfModel.finishStatus == true && tfModel.finish_error_reason != .error_nofile {
             let overView = LexarTransferSuccessOverView()
-            overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, duration: tfModel.duration)
+            overView.setContent(totalSize: tfModel.totalSize, remaining: formatNumberWithComma(tfModel.file_remaining_count), files: tfModel.totalFiles, duration: tfModel.duration)
             view.addSubview(overView)
             overView.snp.makeConstraints { make in
                 make.left.equalTo(24)

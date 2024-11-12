@@ -31,6 +31,13 @@ class LexarTransferSuccessOverView: UIView {
         label.textColor = getLexarColor(type: .color_text2)
         return label
     }()
+    private lazy var left_remaining_label: UILabel = {
+        let label = UILabel()
+        label.text = NSLocalizedString("app_filemanager_total_remaining", comment: "")
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text2)
+        return label
+    }()
     private lazy var left_duration_label: UILabel = {
         let label = UILabel()
         label.text = NSLocalizedString("app_filemanager_duration", comment: "")
@@ -47,6 +54,13 @@ class LexarTransferSuccessOverView: UIView {
         return label
     }()
     private lazy var right_files_label: UILabel = {
+        let label = UILabel()
+        label.textAlignment = .right
+        label.font = getLexarFont(type: .font_body_regular3)
+        label.textColor = getLexarColor(type: .color_text0)
+        return label
+    }()
+    private lazy var right_remaining_label: UILabel = {
         let label = UILabel()
         label.textAlignment = .right
         label.font = getLexarFont(type: .font_body_regular3)
@@ -76,7 +90,8 @@ class LexarTransferSuccessOverView: UIView {
         makeConstraints()
     }
     
-    func setContent(totalSize: String? = "", files: String? = "", duration:String? = "") {
+    func setContent(totalSize: String? = "", remaining: String? = "", files: String? = "", duration:String? = "") {
+        right_remaining_label.text = remaining
         right_size_label.text = totalSize
         right_files_label.text = files
         right_duration_label.text = duration
@@ -100,10 +115,12 @@ class LexarTransferSuccessOverView: UIView {
         self.addSubview(overView_label)
         self.addSubview(left_size_label)
         self.addSubview(left_files_label)
+        self.addSubview(left_remaining_label)
         self.addSubview(left_duration_label)
         
         self.addSubview(right_size_label)
         self.addSubview(right_files_label)
+        self.addSubview(right_remaining_label)
         self.addSubview(right_duration_label)
     }
     
@@ -122,9 +139,14 @@ class LexarTransferSuccessOverView: UIView {
             make.top.equalTo(left_size_label.snp.bottom).offset(8)
             make.height.equalTo(18)
         }
-        left_duration_label.snp.makeConstraints { make in
+        left_remaining_label.snp.makeConstraints { make in
             make.left.equalTo(12)
             make.top.equalTo(left_files_label.snp.bottom).offset(8)
+            make.height.equalTo(18)
+        }
+        left_duration_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.top.equalTo(left_remaining_label.snp.bottom).offset(8)
             make.height.equalTo(18)
             make.bottom.equalTo(-12)
         }
@@ -136,6 +158,10 @@ class LexarTransferSuccessOverView: UIView {
         right_files_label.snp.makeConstraints { make in
             make.right.equalTo(-12)
             make.centerY.equalTo(left_files_label.snp.centerY)
+        }
+        right_remaining_label.snp.makeConstraints { make in
+            make.right.equalTo(-12)
+            make.centerY.equalTo(left_remaining_label.snp.centerY)
         }
         right_duration_label.snp.makeConstraints { make in
             make.right.equalTo(-12)
@@ -357,7 +383,7 @@ class LexarTransferErrorDetailOverView: UIView {
             make.right.equalTo(-12)
             make.centerY.equalTo(left_files_label.snp.centerY)
         }
-        right_remaining_label .snp.makeConstraints { make in
+        right_remaining_label.snp.makeConstraints { make in
             make.right.equalTo(-12)
             make.centerY.equalTo(left_remaining_label.snp.centerY)
         }
