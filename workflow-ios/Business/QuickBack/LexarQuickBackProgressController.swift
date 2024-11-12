@@ -228,11 +228,14 @@ class LexarQuickBackProgressController: LexarViewController {
                             removeLastFile()
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_no_space)
+                            return
                         } else if error.code == 2 || error.code == 5 || error.code == 6 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误 ; 6 未能完成该操作。设备未配置
                             print(message: "NSFileWriteNoPermissionError -- \(error.localizedDescription)")
                             transferFinish(finishStatus: false, error: .error_connection)
+                            return
                         }else {
                             transferFinish(finishStatus: false, error: .error_write)
+                            return
                         }
                     }
                     return
@@ -242,15 +245,15 @@ class LexarQuickBackProgressController: LexarViewController {
                     removeLastFile()
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     transferFinish(finishStatus: false, error: .error_read)
+                    return
                 }
-                return
             } else if bytesRead == 0 && inputStream.hasBytesAvailable == true {
                 if let error = inputStream.streamError as NSError? {
                     removeLastFile()
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     transferFinish(finishStatus: false, error: .error_read)
+                    return
                 }
-                return
             }
             completeFileSize += Int64(bytesRead)
             
@@ -274,10 +277,11 @@ class LexarQuickBackProgressController: LexarViewController {
                                 if progresss >= 1 {
                                     if self.file_integrity_count == 0 {
                                         transferFinish(finishStatus: true, error: .error_none)
+                                        return
                                     } else {
                                         transferFinish(finishStatus: false, error: .error_file_integrity)
+                                        return
                                     }
-                                    return
                                 }
                             }
                         }
@@ -286,10 +290,11 @@ class LexarQuickBackProgressController: LexarViewController {
                         if progresss >= 1 {
                             if self.file_integrity_count == 0 {
                                 transferFinish(finishStatus: true, error: .error_none)
+                                return
                             } else {
                                 transferFinish(finishStatus: false, error: .error_file_integrity)
+                                return
                             }
-                            return
                         }
                     }
                 }

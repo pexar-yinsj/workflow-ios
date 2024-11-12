@@ -280,6 +280,7 @@ class LexarTransferErrorDetailOverView: UIView {
         let label = UILabel()
         label.font = getLexarFont(type: .font_body_regular3)
         label.textColor = getLexarColor(type: .color_text2)
+        label.numberOfLines = 0
         return label
     }()
     
@@ -292,7 +293,8 @@ class LexarTransferErrorDetailOverView: UIView {
         makeConstraints()
     }
     
-    func setContent(totalSize: String? = "", files: String? = "", remaining: String? = "", duration:String? = "") {
+    func setContent(reason: String? = "", totalSize: String? = "", files: String? = "", remaining: String? = "", duration:String? = "") {
+        reason_label.text = reason
         right_size_label.text = totalSize
         right_files_label.text = files
         right_remaining_label.text = remaining
@@ -302,6 +304,7 @@ class LexarTransferErrorDetailOverView: UIView {
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         
+        self.addSubview(reason_label)
         self.addSubview(overView_label)
         self.addSubview(left_size_label)
         self.addSubview(left_files_label)
@@ -319,9 +322,14 @@ class LexarTransferErrorDetailOverView: UIView {
             make.left.top.equalTo(12)
             make.height.equalTo(20)
         }
+        reason_label.snp.makeConstraints { make in
+            make.left.equalTo(12)
+            make.right.equalTo(-12)
+            make.top.equalTo(overView_label.snp.bottom).offset(8)
+        }
         left_size_label.snp.makeConstraints { make in
             make.left.equalTo(12)
-            make.top.equalTo(overView_label.snp.bottom).offset(8)
+            make.top.equalTo(reason_label.snp.bottom).offset(8)
             make.height.equalTo(18)
         }
         left_files_label.snp.makeConstraints { make in

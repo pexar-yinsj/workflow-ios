@@ -87,16 +87,21 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             case .error_write:
                 msg = NSLocalizedString("file_manager_backup_fail_other_error", comment: "")
             case .error_no_space:
-                msg = "Checksum error on the source data. Please ensure the integrity of the source data and try the backup again."
+                msg = NSLocalizedString("file_manager_insufficient_space_tip", comment: "")
                 break
                 
             default:
                 break
             }
             
-            if tfModel.finish_error_reason == .error_connection || tfModel.finish_error_reason == .error_read {
+            if tfModel.finish_error_reason == .error_connection ||
+                tfModel.finish_error_reason == .error_read ||
+                tfModel.finish_error_reason == .error_no_space ||
+                tfModel.finish_error_reason == .error_file_integrity ||
+                tfModel.finish_error_reason == .error_cancel
+            {
                 let overView = LexarTransferErrorDetailOverView()
-                overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, remaining: formatNumberWithComma(tfModel.file_remaining_count), duration: tfModel.duration)
+                overView.setContent(reason: msg, totalSize: tfModel.totalSize, files: tfModel.totalFiles, remaining: formatNumberWithComma(tfModel.file_remaining_count), duration: tfModel.duration)
                 view.addSubview(overView)
                 overView.snp.makeConstraints { make in
                     make.left.equalTo(24)
@@ -131,23 +136,19 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.bottom.equalTo(-34)
                 make.height.equalTo(52)
             }
-            if tfModel.finish_error_reason != .error_nofile &&
-                tfModel.finish_error_reason != .error_cancel {
-                let viewFilesButton = UIButton(frame: CGRectZero)
-                viewFilesButton.setTitle(NSLocalizedString("app_filemanager_view_transferred_files", comment: ""), for: .normal)
-                viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
-                viewFilesButton.setTitleColor(getLexarColor(type: .color_link_hover), for: .normal)
-                viewFilesButton.addTarget(self, action: #selector(filesAction), for: .touchUpInside)
-                view.addSubview(viewFilesButton)
-                viewFilesButton.snp.makeConstraints { make in
-                    make.left.equalTo(24)
-                    make.right.equalTo(-24)
-                    make.bottom.equalTo(OKButton.snp.top).offset(-12)
-                    make.height.equalTo(52)
-                }
+            let viewFilesButton = getViewFilesButton()
+            view.addSubview(viewFilesButton)
+            viewFilesButton.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.bottom.equalTo(OKButton.snp.top).offset(-12)
+                make.height.equalTo(52)
             }
         } else {
-            OKButton = getLexarSecondaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)
+            OKButton = getLexarPriaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)
+            if tfModel.finish_error_reason == .error_file_integrity {
+                OKButton = getLexarSecondaryButton(title: NSLocalizedString("ok", comment: ""), sizeType: .s_large)
+            }
             OKButton.addTarget(self, action: #selector(OKAction), for: .touchUpInside)
             OKButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
             view.addSubview(OKButton)
@@ -157,8 +158,19 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.bottom.equalTo(-34)
                 make.height.equalTo(52)
             }
-            if tfModel.finish_error_reason == .error_file_integrity || 
-                tfModel.finish_error_reason == .error_no_space {
+            
+            if tfModel.finish_error_reason == .error_no_space {
+                let viewFilesButton = getViewFilesButton()
+                view.addSubview(viewFilesButton)
+                viewFilesButton.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.bottom.equalTo(OKButton.snp.top).offset(-12)
+                    make.height.equalTo(52)
+                }
+            }
+            
+            if tfModel.finish_error_reason == .error_file_integrity {
                 let retryButton = getLexarPriaryButton(title: NSLocalizedString("retry", comment: ""), sizeType: .s_large)
                 retryButton.addTarget(self, action: #selector(retryAction), for: .touchUpInside)
                 view.addSubview(retryButton)
@@ -168,8 +180,25 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                     make.bottom.equalTo(OKButton.snp.top).offset(-12)
                     make.height.equalTo(52)
                 }
+                let viewFilesButton = getViewFilesButton()
+                view.addSubview(viewFilesButton)
+                viewFilesButton.snp.makeConstraints { make in
+                    make.left.equalTo(24)
+                    make.right.equalTo(-24)
+                    make.bottom.equalTo(retryButton.snp.top).offset(-12)
+                    make.height.equalTo(52)
+                }
             }
         }
+    }
+    
+    func getViewFilesButton() -> UIButton {
+        let viewFilesButton = UIButton(frame: CGRectZero)
+        viewFilesButton.setTitle(NSLocalizedString("app_filemanager_view_transferred_files", comment: ""), for: .normal)
+        viewFilesButton.titleLabel?.font = getLexarFont(type: .font_body_regular1)
+        viewFilesButton.setTitleColor(getLexarColor(type: .color_link_hover), for: .normal)
+        viewFilesButton.addTarget(self, action: #selector(filesAction), for: .touchUpInside)
+        return viewFilesButton
     }
     
     @objc func retryAction() {
