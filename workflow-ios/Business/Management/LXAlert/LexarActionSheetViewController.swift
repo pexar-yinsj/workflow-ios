@@ -198,7 +198,9 @@ class LexarActionSheetViewController: UIViewController {
                 let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
                 LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { action, index in
                     if index == 1 {
-                        let quickStatus = LexarQuickBackProgressController()
+//                        let quickStatus = LexarQuickBackProgressController()
+                        // TODO:Comic 替换新类
+                        let quickStatus = LXQuickBackProgressVC_V2()
                         quickStatus.modalPresentationStyle = .fullScreen
                         quickStatus.item_from = self.item_from
                         quickStatus.item_to = self.item_to
@@ -207,7 +209,9 @@ class LexarActionSheetViewController: UIViewController {
                     }
                 }
             } else {
-                let quickStatus = LexarQuickBackProgressController()
+//                let quickStatus = LexarQuickBackProgressController()
+                // TODO:Comic 替换新类
+                let quickStatus = LXQuickBackProgressVC_V2()
                 quickStatus.modalPresentationStyle = .fullScreen
                 quickStatus.item_from = self.item_from
                 quickStatus.item_to = self.item_to
