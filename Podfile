@@ -1,24 +1,11 @@
-use_modular_headers!
-
 source 'https://github.com/CocoaPods/Specs.git'
-#source ‘https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
-platform:ios,'17.0'
+platform :ios, '17.0'
 
+#use_frameworks!
 
-#target 'Lexar' do
-#  inhibit_all_warnings!
-#  
-#  pod 'IQKeyboardManager', '6.5.19'
-#  pod 'SnapKit', '5.7.1'
-#  pod 'MMKV', '1.3.5'
-#  
-#  pod 'AttributedString', '3.4.1'
-#  
-#  pod 'ProgressHUD', '14.1.1'
-#  
-#end
+use_modular_headers!
+inhibit_all_warnings!
 
-# 通用依赖配置方法
 def common_pods
   pod 'IQKeyboardManager', '6.5.19'
   pod 'SnapKit', '5.7.1'
@@ -27,38 +14,45 @@ def common_pods
   pod 'ProgressHUD', '14.1.1'
 end
 
-# 数据上报 SDK 配置方法
 def data_reporting_pods(target)
-  if target == 'Lexar-Domestic'
-    pod 'UMCommon'        # 友盟通用库
-    pod 'UMDevice'        # 友盟设备信息采集模块 (必需)
-#    pod 'UMCAnalytics'     # 友盟分析
-    pod 'UMAPM'         # 友盟性能监控
-  elsif target == 'Lexar-International'
-    pod 'FirebaseAnalytics' # Firebase 分析
-    pod 'FirebaseCrashlytics' # Firebase Crash 上报
-    pod 'FirebasePerformance' # Firebase 性能监控
+  case target
+  when 'Lexar-Domestic'
+    pod 'UMCommon', :modular_headers => true
+    pod 'UMCommonLog', :modular_headers => true
+    pod 'UMDevice', :modular_headers => true
+    # pod 'UMAPM', :modular_headers => true # 友盟性能监控
+  when 'Lexar-International'
+    pod 'FirebaseAnalytics'
+    pod 'FirebaseCrashlytics'
+    pod 'FirebasePerformance'
+  when 'Lexar'
+    # Choose dependencies based on the environment, or include both sets if needed
+    pod 'UMCommon', :modular_headers => true
+    pod 'UMCommonLog', :modular_headers => true
+    pod 'UMDevice', :modular_headers => true
+    # Uncomment the line below if UMAPM is required for Lexar
+    # pod 'UMAPM', :modular_headers => true
   end
 end
-
-# 配置 Lexar-Domestic Target
-target 'Lexar-Domestic' do
-  inhibit_all_warnings!
-  
-  # 通用依赖
+target 'Lexar' do
   common_pods
-  
-  # 数据上报 SDK for Domestic
+  data_reporting_pods('Lexar')
+end
+
+target 'Lexar-Domestic' do
+  common_pods
   data_reporting_pods('Lexar-Domestic')
 end
 
-# 配置 Lexar-International Target
 target 'Lexar-International' do
-  inhibit_all_warnings!
-  
-  # 通用依赖
   common_pods
-  
-  # 数据上报 SDK for International
   data_reporting_pods('Lexar-International')
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+    end
+  end
 end

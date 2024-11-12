@@ -18,6 +18,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 启动App，beginning
         logAppStart()
         
+#if DOMESTIC
+        print("Running Domestic Version with Umeng SDK")
+#elseif INTERNATIONAL
+        print("Running International Version with Firebase SDK")
+#elseif DEV_ENV
+        print("Setting up DEV_ENV configuration for Lexar")
+        // Debug configurations
+#endif
+
+        // 初始化数据上报
+        LXReportManager.shared.initialize()
+        
         return true
     }
 

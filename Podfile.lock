@@ -137,10 +137,9 @@ PODS:
   - PromisesSwift (2.4.0):
     - PromisesObjC (= 2.4.0)
   - SnapKit (5.7.1)
-  - UMAPM (1.9.8):
-    - UMCommon
   - UMCommon (7.5.0):
     - UMDevice
+  - UMCommonLog (1.0.0)
   - UMDevice (3.4.0)
 
 DEPENDENCIES:
@@ -152,8 +151,8 @@ DEPENDENCIES:
   - MMKV (= 1.3.5)
   - ProgressHUD (= 14.1.1)
   - SnapKit (= 5.7.1)
-  - UMAPM
   - UMCommon
+  - UMCommonLog
   - UMDevice
 
 SPEC REPOS:
@@ -182,8 +181,8 @@ SPEC REPOS:
     - PromisesObjC
     - PromisesSwift
     - SnapKit
-    - UMAPM
     - UMCommon
+    - UMCommonLog
     - UMDevice
 
 SPEC CHECKSUMS:
@@ -211,10 +210,10 @@ SPEC CHECKSUMS:
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
-  UMAPM: e9414ba219042adf2dd47abef1d27365bddac89e
   UMCommon: 9bfb19a2f40c2521901dacb579bccb0b1cdba8da
+  UMCommonLog: f3741161dc46e9f56f050e5ca331043f58fe7d4f
   UMDevice: dcdf7ec167387837559d149fbc7d793d984faf82
 
-PODFILE CHECKSUM: ba264a81c97c2e7a3cc27a633498e90dc36d85b7
+PODFILE CHECKSUM: 350ad112066492881bf43223bf609190a3418711
 
 COCOAPODS: 1.15.2
