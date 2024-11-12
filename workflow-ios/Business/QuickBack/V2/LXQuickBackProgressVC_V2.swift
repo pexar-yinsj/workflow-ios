@@ -575,7 +575,7 @@ extension LXQuickBackProgressVC_V2 {
                     handleError(error: error)
                     return
                 }
-            } else if bytesRead == 0 && inputStream.hasBytesAvailable == true {
+            } else if bytesRead == 0 {
                 if let error = inputStream.streamError as NSError? {
                     removeLastFile(destURL: curCopyingFileUrl)
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
