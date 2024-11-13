@@ -300,7 +300,12 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         if isSRC_URL == true {
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {
-                info.total = folderSize(at: info.path)
+//                info.total = folderSize(at: info.path)
+                calculateFolderSizeAsync(at: info.path) { folderSize in
+                    info.total = folderSize
+                    print(" [calculateFolderSizeAsync]--Folder size: \(folderSize / (1024 * 1024)) MB")
+                }
+                
             }
             replaceItem(in: &infoItems, at: 0, with: info)
             changeBackupButtonStatus(source: true, des: destination_setted)
