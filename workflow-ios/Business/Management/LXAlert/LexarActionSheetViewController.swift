@@ -184,10 +184,7 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func checkDiskSize(name: String) {
-        var item_fsize: Int64 = 0
-        if item_from.path.startAccessingSecurityScopedResource() {
-            item_fsize = folderSize(at: item_from.path)
-        }
+        let item_fsize = item_from.total
         let item_tsize = item_to.available
         if item_tsize < item_fsize {
             LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
