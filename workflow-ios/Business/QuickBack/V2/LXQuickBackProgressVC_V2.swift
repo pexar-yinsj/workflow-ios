@@ -407,13 +407,7 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-                                self.copyFile(at: file, to: URL(string: destinationPath)!) { fileName in
-                                    DispatchQueue.main.async {
-                                        self.transferStatusView.file_name = fileName
-                                        
-                                        self.updateProgress()
-                                    }
-                                }
+                                self.copyFile(at: file, to: URL(string: destinationPath)!)
                             }
                            
                         }
@@ -522,7 +516,7 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
-    func copyFile(at sourceURL: URL, to destinationURL: URL, completion: @escaping (String) -> Void) {
+    func copyFile(at sourceURL: URL, to destinationURL: URL) {
         let curCopyingFileUrl = destinationURL
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
@@ -539,6 +533,11 @@ extension LXQuickBackProgressVC_V2 {
         defer {
             inputStream.close()
             outputStream.close()
+        }
+        
+        DispatchQueue.main.async {
+            self.transferStatusView.file_name = fileName
+            self.updateProgress()
         }
 
         while inputStream.hasBytesAvailable {
@@ -601,8 +600,6 @@ extension LXQuickBackProgressVC_V2 {
             
         }
         
-        // Completion callback after file transfer completes
-        completion(fileName)
         transferredFilesCount += 1
         
         // TODO:Comic 这里什么意思 ？
