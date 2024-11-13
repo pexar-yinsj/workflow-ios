@@ -271,9 +271,9 @@
 		E98146112CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
 		E98146122CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
 		E98146132CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
-		E98146202CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
-		E98146212CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
-		E98146222CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
+		E98146282CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
+		E98146292CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
+		E981462A2CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -478,7 +478,7 @@
 		E98146182CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Main.strings"; sourceTree = "<group>"; };
 		E98146192CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
 		E981461A2CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		E98146272CE4981A009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		EDD3BDC5530A5B68EA997A47 /* Pods-Lexar-Domestic.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic.testflight.xcconfig"; sourceTree = "<group>"; };
 		F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.testflight.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -724,7 +724,7 @@
 				12DC8DBD2C0D97D600330F35 /* Assets.xcassets */,
 				12DC8DBF2C0D97D600330F35 /* LaunchScreen.storyboard */,
 				12DC8DC22C0D97D600330F35 /* Info.plist */,
-				E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */,
+				E98146272CE4981A009A9E91 /* GoogleService-Info.plist */,
 			);
 			path = "workflow-ios";
 			sourceTree = "<group>";
@@ -1015,7 +1015,7 @@
 			files = (
 				12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */,
 				12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */,
-				E98146202CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
+				E98146282CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
 				12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */,
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
 				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,
@@ -1031,7 +1031,7 @@
 			files = (
 				E98145852CE1E5DC009A9E91 /* Assets.xcassets in Resources */,
 				E98145862CE1E5DC009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
-				E98146212CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
+				E98146292CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
 				E98145872CE1E5DC009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145882CE1E5DC009A9E91 /* Base in Resources */,
 				E98145892CE1E5DC009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
@@ -1047,7 +1047,7 @@
 			files = (
 				E98145E82CE1E5F2009A9E91 /* Assets.xcassets in Resources */,
 				E98145E92CE1E5F2009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
-				E98146222CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
+				E981462A2CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
 				E98145EA2CE1E5F2009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145EB2CE1E5F2009A9E91 /* Base in Resources */,
 				E98145EC2CE1E5F2009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
@@ -1632,6 +1632,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "workflow-ios/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1681,6 +1682,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "workflow-ios/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1786,6 +1788,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "workflow-ios/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
