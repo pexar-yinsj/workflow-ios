@@ -44,6 +44,7 @@ class LXReportManager {
     func initialize() {
         guard !isInitialized else { return }  // Check if already initialized
              isInitialized = true
+        print("[LXReportManager] 开启数据上报")
         
         #if DOMESTIC
                 UMCommonLogManager.setUp()
