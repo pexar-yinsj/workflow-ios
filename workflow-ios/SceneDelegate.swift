@@ -17,7 +17,8 @@ let supportedLanguages = [
     "it", // Italian
     "ja", // Japanese
     "ko", // Korean
-    "ru"  // Russian
+    "ru", // Russian
+    "pt-PT"  // Portugal
 ]
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {

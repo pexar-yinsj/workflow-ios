@@ -475,6 +475,9 @@
 		E98146032CE31D32009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E981460C2CE339B7009A9E91 /* LXQuickBackProgressVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXQuickBackProgressVC.swift; sourceTree = "<group>"; };
 		E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXQuickBackProgressVC_V2.swift; sourceTree = "<group>"; };
+		E98146182CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Main.strings"; sourceTree = "<group>"; };
+		E98146192CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
+		E981461A2CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		EDD3BDC5530A5B68EA997A47 /* Pods-Lexar-Domestic.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic.testflight.xcconfig"; sourceTree = "<group>"; };
 		F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.testflight.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -990,6 +993,7 @@
 				ja,
 				ko,
 				ru,
+				"pt-PT",
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
 			productRefGroup = 12DC8DB22C0D97D600330F35 /* Products */;
@@ -1442,6 +1446,7 @@
 				128879072C6C9C9500195726 /* ja */,
 				1288790A2C6C9CAC00195726 /* ko */,
 				1288790D2C6C9CB500195726 /* ru */,
+				E981461A2CE44B8F009A9E91 /* pt-PT */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -1460,6 +1465,7 @@
 				128879082C6C9CAC00195726 /* ko */,
 				1288790B2C6C9CB500195726 /* ru */,
 				12E558702C76CEFE002CFB83 /* en */,
+				E98146182CE44B8F009A9E91 /* pt-PT */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
@@ -1478,6 +1484,7 @@
 				128879092C6C9CAC00195726 /* ko */,
 				1288790C2C6C9CB500195726 /* ru */,
 				12E558722C76CF0E002CFB83 /* en */,
+				E98146192CE44B8F009A9E91 /* pt-PT */,
 			);
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
