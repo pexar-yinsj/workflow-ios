@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import UniformTypeIdentifiers
 
 enum overViewErrorType {
     case error_none
@@ -18,7 +19,7 @@ enum overViewErrorType {
     case error_file_integrity
 }
 
-class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate {
+class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate ,UIDocumentInteractionControllerDelegate {
     
     var retryClosure: (() -> Void)?
         
@@ -27,6 +28,8 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     private var OKButton = UIButton()
     
     private var finishView = LexarTransferFinish()
+    
+    var documentInteractionController: UIDocumentInteractionController?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -219,7 +222,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                     if folder.count > 1 {
                         url = URL(string: urlstring + folder)!
                     }
-                    let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [])
+                    let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.item])
                     documentPicker.delegate = self
                     documentPicker.directoryURL = url
                     self.present(documentPicker, animated: true, completion: nil)
@@ -240,4 +243,22 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         }
     }
     
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let selectedURL = urls.first else { return }
+        
+        // Create and configure UIDocumentInteractionController
+        documentInteractionController = UIDocumentInteractionController(url: selectedURL)
+        documentInteractionController?.delegate = self
+        
+        // Present the preview, if supported
+        if documentInteractionController?.presentPreview(animated: true) == false {
+            // If preview is not available, you can present other options
+            documentInteractionController?.presentOptionsMenu(from: view.bounds, in: view, animated: true)
+        }
+    }
+    
+    // UIDocumentInteractionControllerDelegate method to specify the view controller for the preview
+    func documentInteractionControllerViewControllerForPreview(_ controller: UIDocumentInteractionController) -> UIViewController {
+        return self
+    }
 }
