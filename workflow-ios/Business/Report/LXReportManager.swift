@@ -34,6 +34,7 @@ import UMCommon
 class LXReportManager {
     // 单例模式
     static let shared = LXReportManager()
+    private var isInitialized = false  // Flag to track initialization status
 
     private init() {
         // 私有初始化，确保单例
@@ -41,6 +42,9 @@ class LXReportManager {
     
     // 初始化 SDK
     func initialize() {
+        guard !isInitialized else { return }  // Check if already initialized
+             isInitialized = true
+        
         #if DOMESTIC
                 UMCommonLogManager.setUp()
                 UMConfigure.initWithAppkey(ReportConfig.umengAppKey, channel: ReportConfig.appChannel)

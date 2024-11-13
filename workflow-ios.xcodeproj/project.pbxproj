@@ -265,14 +265,15 @@
 		E98145FD2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
 		E98145FE2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
 		E98145FF2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
-		E98146042CE31D33009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146032CE31D32009A9E91 /* GoogleService-Info.plist */; };
-		E98146052CE31D33009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146032CE31D32009A9E91 /* GoogleService-Info.plist */; };
 		E981460D2CE339B7009A9E91 /* LXQuickBackProgressVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E981460C2CE339B7009A9E91 /* LXQuickBackProgressVC.swift */; };
 		E981460E2CE339B7009A9E91 /* LXQuickBackProgressVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E981460C2CE339B7009A9E91 /* LXQuickBackProgressVC.swift */; };
 		E981460F2CE339B7009A9E91 /* LXQuickBackProgressVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E981460C2CE339B7009A9E91 /* LXQuickBackProgressVC.swift */; };
 		E98146112CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
 		E98146122CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
 		E98146132CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */; };
+		E98146202CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
+		E98146212CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
+		E98146222CE47D21009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -472,12 +473,12 @@
 		E98145F72CE1E5F2009A9E91 /* Lexar-International.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-International.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E98145F82CE1E5F2009A9E91 /* Lexar copy2-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Lexar copy2-Info.plist"; path = "/Users/comiczhang/Documents/workspace/workflow/Publish/quickback/offshore/Lexar copy2-Info.plist"; sourceTree = "<absolute>"; };
 		E98145FC2CE20A71009A9E91 /* LXReportManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXReportManager.swift; sourceTree = "<group>"; };
-		E98146032CE31D32009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E981460C2CE339B7009A9E91 /* LXQuickBackProgressVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXQuickBackProgressVC.swift; sourceTree = "<group>"; };
 		E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXQuickBackProgressVC_V2.swift; sourceTree = "<group>"; };
 		E98146182CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Main.strings"; sourceTree = "<group>"; };
 		E98146192CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
 		E981461A2CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		EDD3BDC5530A5B68EA997A47 /* Pods-Lexar-Domestic.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic.testflight.xcconfig"; sourceTree = "<group>"; };
 		F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.testflight.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -723,7 +724,7 @@
 				12DC8DBD2C0D97D600330F35 /* Assets.xcassets */,
 				12DC8DBF2C0D97D600330F35 /* LaunchScreen.storyboard */,
 				12DC8DC22C0D97D600330F35 /* Info.plist */,
-				E98146032CE31D32009A9E91 /* GoogleService-Info.plist */,
+				E981461F2CE47D21009A9E91 /* GoogleService-Info.plist */,
 			);
 			path = "workflow-ios";
 			sourceTree = "<group>";
@@ -1014,7 +1015,7 @@
 			files = (
 				12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */,
 				12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */,
-				E98146042CE31D33009A9E91 /* GoogleService-Info.plist in Resources */,
+				E98146202CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
 				12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */,
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
 				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,
@@ -1030,6 +1031,7 @@
 			files = (
 				E98145852CE1E5DC009A9E91 /* Assets.xcassets in Resources */,
 				E98145862CE1E5DC009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
+				E98146212CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
 				E98145872CE1E5DC009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145882CE1E5DC009A9E91 /* Base in Resources */,
 				E98145892CE1E5DC009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
@@ -1045,7 +1047,7 @@
 			files = (
 				E98145E82CE1E5F2009A9E91 /* Assets.xcassets in Resources */,
 				E98145E92CE1E5F2009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
-				E98146052CE31D33009A9E91 /* GoogleService-Info.plist in Resources */,
+				E98146222CE47D21009A9E91 /* GoogleService-Info.plist in Resources */,
 				E98145EA2CE1E5F2009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145EB2CE1E5F2009A9E91 /* Base in Resources */,
 				E98145EC2CE1E5F2009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
@@ -1638,6 +1640,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1686,6 +1689,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1790,6 +1794,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1830,6 +1835,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1880,6 +1886,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1929,6 +1936,7 @@
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1970,13 +1978,14 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 210;
+				CURRENT_PROJECT_VERSION = 212;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy2-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1985,6 +1994,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2018,13 +2028,14 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 210;
+				CURRENT_PROJECT_VERSION = 212;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy2-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -2033,6 +2044,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2065,13 +2077,14 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 210;
+				CURRENT_PROJECT_VERSION = 212;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy2-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -2080,6 +2093,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
