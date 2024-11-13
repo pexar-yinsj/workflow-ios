@@ -33,11 +33,12 @@ class LexarDiskInfoCell: UITableViewCell {
         if let _ = loadImgView {
             print(message: "[loading动画] startLoadingAnimation --已经执行动画")
         } else {
-            let imageNames = ["animation_loading_1", "animation_loading_2", "animation_loading_3", "animation_loading_4","animation_loading_5", "animation_loading_6","animation_loading_7", "animation_loading_8","animation_loading_9"] // Replace with your frame names
             var images = [UIImage]()
             
-            for name in imageNames {
-                if let img = UIImage(named: name) {
+            // 使用for循环生成图片名称
+            for i in 1...30 {
+                let imageName = "animation_loading_\(i)"
+                if let img = UIImage(named: imageName) {
                     images.append(img)
                 }
             }
