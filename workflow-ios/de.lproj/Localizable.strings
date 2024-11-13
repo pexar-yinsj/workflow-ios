@@ -4,7 +4,7 @@
 "login_dialog_pricacy" = "Bitte nehmen Sie sich einen Moment Zeit, um unsere Nutzungsbedingungen und Datenschutzrichtlinie sorgfältig durchzulesen, damit Sie die Regeln und Praktiken in Bezug auf die Erfassung und Verwendung Ihrer persönlichen Daten vollständig verstehen.";
 "login_dialog_terms_of_user" = "Nutzungsbedingungen";
 "login_dialog_privacy_policy" = "Datenschutzrichtlinie";
-"splash_using_the_lexar_app_tip" = "Vielen Dank für Ihr Vertrauen und die Nutzung der Lexar App";
+"splash_using_the_lexar_app_tip" = "Vielen Dank für Ihr Vertrauen und die Nutzung der Lexar App.";
 "btn_disagree" = "Ablehnen und Beenden";
 "btn_agree" = "Zulassen";
 "file_manager_backup_source" = "Quelle";

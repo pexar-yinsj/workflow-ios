@@ -193,6 +193,8 @@ class LexarSetNameView: UIView {
             make.top.equalTo(ruleLabel.snp.bottom).offset(24)
             make.bottom.equalTo(-54)
         }
+        
+        nameTextfield.becomeFirstResponder()
     }
     
     private func updateTextFieldAndButton() {

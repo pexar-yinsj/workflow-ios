@@ -76,6 +76,7 @@ class LexarDiskCheckCell: UITableViewCell {
         titleLabel.snp.makeConstraints { make in
             make.top.left.equalTo(0)
             make.right.equalTo(checkbox.snp.left)
+            make.centerY.equalTo(checkbox.snp.centerY)
         }
         desLabel.snp.makeConstraints { make in
             make.left.right.equalTo(0)

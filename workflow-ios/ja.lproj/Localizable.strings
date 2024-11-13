@@ -4,7 +4,7 @@
 "login_dialog_pricacy" = "お客様の個人情報の収集と利用に関する規則と慣行を完全に理解していただくために、当社の利用規約とプライバシーポリシーをよくお読みください。";
 "login_dialog_terms_of_user" = "利用規約";
 "login_dialog_privacy_policy" = "プライバシーポリシー";
-"splash_using_the_lexar_app_tip" = "Lexarアプリを信頼し、ご利用いただき、ありがとうございます";
+"splash_using_the_lexar_app_tip" = "Lexarアプリを信頼し、ご利用いただき、ありがとうございます。";
 "btn_disagree" = "拒否して終了";
 "btn_agree" = "許可";
 "file_manager_backup_source" = "ソース";

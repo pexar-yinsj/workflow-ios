@@ -4,7 +4,7 @@
 "login_dialog_pricacy" = "請花點時間仔細閱讀我們的使用條款和隱私協議，以充分了解有關收集和使用您的個人信息的規則和做法。";
 "login_dialog_terms_of_user" = "使用條款";
 "login_dialog_privacy_policy" = "隱私協議";
-"splash_using_the_lexar_app_tip" = "感謝使用Lexar App";
+"splash_using_the_lexar_app_tip" = "感謝使用Lexar App。";
 "btn_disagree" = "拒絕";
 "btn_agree" = "允許";
 "file_manager_backup_source" = "源";

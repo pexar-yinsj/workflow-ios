@@ -45,14 +45,14 @@ class LexarPrivacyViewController: LexarViewController {
         let thx_label = UILabel()
         thx_label.text = NSLocalizedString("splash_using_the_lexar_app_tip", comment: "")
         thx_label.numberOfLines = 0
-        thx_label.font = getLexarFont(type: .font_body_regular3)
-        thx_label.textColor = getLexarColor(type: .color_text2)
-        thx_label.textAlignment = .center
+        thx_label.font = getLexarFont(type: .font_body_regular2)
+        thx_label.textColor = getLexarColor(type: .color_text0)
+        thx_label.textAlignment = .left
         view.addSubview(thx_label)
         thx_label.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(img.snp.bottom).offset(12)
+            make.top.equalTo(img.snp.bottom).offset(40)
         }
         
         let fontSize = getLexarFont(type: .font_body_regular2).pointSize
@@ -71,7 +71,7 @@ class LexarPrivacyViewController: LexarViewController {
         text_label0.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(thx_label.snp.bottom).offset(32)
+            make.top.equalTo(thx_label.snp.bottom).offset(12)
         }
         
         
