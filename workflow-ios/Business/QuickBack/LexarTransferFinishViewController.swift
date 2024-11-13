@@ -72,7 +72,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             var msg = ""
             switch tfModel.finish_error_reason {
             case .error_cancel:
-                msg = String(format: "The transfer operation was cancelled")
+                msg = ""
                 break
             case .error_nofile:
                 msg = NSLocalizedString("file_manager_no_increment_files_tip", comment: "")
