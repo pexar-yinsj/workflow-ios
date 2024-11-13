@@ -111,3 +111,6 @@
 
 "file_manager_backup_drive_unsupported" = "サポートされていないファイルシステムです。FAT32 または exFAT を使用してください。";
 "file_manager_backup_integrity_checking" = "ファイル整合性をチェックしています...";
+"not_now" = "今はしない";
+"data_reporting_confirm_title" = "エクスペリエンス向上のためにデータ収集を許可する";
+"data_reporting_confirm_message" = "お客様のエクスペリエンス向上のために、匿名の使用データを収集します。このデータは安全で、個人情報は含まれていません。ネットワークアクセスを許可するか拒否するかを選択できます。";

@@ -102,3 +102,6 @@
 "open_setting" = "Ir para Configurações";
 "file_manager_backup_drive_unsupported" = "Sistema de arquivos sem suporte, por favor use <b>FAT32</b> ou <b>exFAT</b>.";
 "file_manager_backup_integrity_checking" = "Verificando a integridade do arquivo...";
+"not_now" = "Não Agora";
+"data_reporting_confirm_title" = "Permitir a coleta de dados para melhorar a experiência";
+"data_reporting_confirm_message" = "Para nos ajudar a melhorar sua experiência, coletamos dados de uso anônimos. Esses dados são seguros e não incluem informações pessoais. Você pode escolher permitir ou negar o acesso à rede.";
