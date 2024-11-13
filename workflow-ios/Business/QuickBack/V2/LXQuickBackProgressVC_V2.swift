@@ -506,6 +506,11 @@ extension LXQuickBackProgressVC_V2 {
             if let err = error as NSError? {
                 print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
                 if err.code == 256 {
+                }
+                else if err.code == 260 {
+                    transfer_cancel = true
+                    handleError(error: err)
+                    return
                 } else {
                     transfer_cancel = true
                     // TODO:Comic
@@ -650,7 +655,7 @@ extension LXQuickBackProgressVC_V2 {
     private func handleError(error: NSError) {
         DispatchQueue.main.async { [self] in
             switch error.code {
-            case 2,5,6,512,513:
+            case 2,5,6,512,513,260:
                 transferFinish(finishStatus: false, error: .error_connection)
             case 28:
                 transferFinish(finishStatus: false, error: .error_no_space)
