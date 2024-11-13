@@ -127,8 +127,8 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
         
         // 刷新table view , 展示loading动画或停止
-        let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
-        isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
+//        let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
+//        isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
         
         cell.onOpenFilesClosure = { [self] in
             if isDocumentPickerPresented {
@@ -143,7 +143,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             documentPicker.delegate = self
             
             // 设置loading 状态
-            isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
+//            isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
             print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
             
             // 弹出Picker之后，再刷启动loading动画
@@ -171,7 +171,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             }
         
             // 设置loading 状态
-            isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+//            isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
             
             print(message: "[LexarQuickBackController] -- onClearFilesClosure: isSRC_URL:\(isSRC_URL)")
         }
@@ -234,7 +234,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         guard let url = urls.first else { return }
         fixItemsSize(url: url)
         // 设置loading 状态
-        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+//        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
        
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
@@ -244,7 +244,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
         // 设置loading 状态
-        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
+//        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
         
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
