@@ -662,6 +662,10 @@ extension LXQuickBackProgressVC_V2 {
                     self.item_from.path.stopAccessingSecurityScopedResource()
                     self.item_to.path.stopAccessingSecurityScopedResource()
                 }
+                // 更新校验状态文案
+                DispatchQueue.main.async {
+                    self.transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
+                }
                 
                 let areFilesSame = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
                 if !areFilesSame {
