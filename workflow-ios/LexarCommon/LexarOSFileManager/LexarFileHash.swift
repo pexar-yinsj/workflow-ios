@@ -17,11 +17,6 @@ struct readLength {
 class LexarFileHash: NSObject {
     
     func calculateFileHash(fileURL: URL) -> SHA256Digest? {
-        
-        NSFileHandleHelper.test()
-        
-        
-        
         let bufferSize = 1024 * 1024 // 1MB
         var hash = SHA256()
         do {
