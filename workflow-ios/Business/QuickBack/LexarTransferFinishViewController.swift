@@ -162,7 +162,8 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 make.height.equalTo(52)
             }
             
-            if tfModel.finish_error_reason == .error_no_space {
+            if tfModel.finish_error_reason == .error_no_space ||
+                tfModel.finish_error_reason == .error_cancel  {
                 let viewFilesButton = getViewFilesButton()
                 view.addSubview(viewFilesButton)
                 viewFilesButton.snp.makeConstraints { make in
