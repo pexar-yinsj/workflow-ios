@@ -43,8 +43,43 @@ class LexarQuickBackController: LexarViewController {
         // Do any additional setup after loading the view.
         createUI()
         NotificationCenter.default.addObserver(self, selector: #selector(quickBackReloadView), name: Notification.Name("LexarQuickBackNotification"), object: nil)
+        // 注册前台通知
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
 
     }
+
+    @objc private func handleEnterForeground() {
+        print("[handleEnterForeground]")
+        if let diskInfo_s = infoItems.first {
+            if diskInfo_s.path.startAccessingSecurityScopedResource() {
+                calculateFolderSizeAsync(at: diskInfo_s.path) { folderSize in
+                    diskInfo_s.total = folderSize
+                    print("[handleEnterForeground] folderSize \(folderSize)")
+                    self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
+                    self.tableView.reloadData()
+                }
+            }
+        }
+        if let diskInfo_d = infoItems.last {
+            if diskInfo_d.path.startAccessingSecurityScopedResource() {
+                do {
+                    var available: Int64 = 0
+                    let resourceValues = try diskInfo_d.path.resourceValues(forKeys: [.volumeAvailableCapacityKey,])
+                    
+                    if let availableCapacity = resourceValues.volumeAvailableCapacity {
+                        available = Int64(availableCapacity)
+                    }
+                    
+                    diskInfo_d.available = available
+                    replaceItem(in: &infoItems, at: 1, with: diskInfo_d)
+                    tableView.reloadData()
+                } catch {
+                    print("[handleEnterForeground] error \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
     
     func createUI() {
         titleView.rightBarType = .r_exit_setting
@@ -108,6 +143,7 @@ class LexarQuickBackController: LexarViewController {
     
     deinit {
         NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.willEnterForegroundNotification, object: nil)
     }
 }
 
@@ -301,9 +337,11 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {
 //                info.total = folderSize(at: info.path)
+                info.total = -1 // 设置初始值 计算成功后,再进行刷新页面
                 calculateFolderSizeAsync(at: info.path) { folderSize in
                     info.total = folderSize
                     print(" [calculateFolderSizeAsync]--Folder size: \(folderSize / (1024 * 1024)) MB")
+                    self.tableView.reloadData()
                 }
                 
             }
@@ -325,11 +363,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
     }
     
     @objc public func quickBackReloadView() {
-        if source_setted && destination_setted {
-            isSRC_URL = false
-            fixItemsSize(url: infoItems.last!.path)
-            tableView.reloadData()
-        }
+        handleEnterForeground()
         changeBackupButtonStatus(source: source_setted, des: destination_setted)
     }
 }
