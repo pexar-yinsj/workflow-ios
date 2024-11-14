@@ -83,6 +83,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         file_integrity_count = 0
         filesToTransfer = []
         transferStartTime = Date() // Start time for transfer
+        resetHashingState()
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -176,7 +177,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             transfer_cancel = true
             let tfModel = transferFinishModel()
             tfModel.finishStatus = finishStatus
-            
+            if(!finishStatus){
+                cancelVerificationTasks()
+            }
             tfModel.source = item_from.name
             tfModel.des = item_to.name
             tfModel.folder = "/" + folderName
@@ -651,7 +654,7 @@ extension LXQuickBackProgressVC_V2 {
     private func verifyFileIntegrity(sourceURL: URL, destinationURL: URL) {
         // 使用 fileVerificationQueue 进行异步文件完整性校验
         fileVerificationQueue.async { [weak self, sourceURL, destinationURL] in
-            guard let self = self else { return }
+            guard let self = self, !self.transfer_cancel else { return }
             
             // 确保在文件校验期间访问文件的权限
             if self.item_from.path.startAccessingSecurityScopedResource() &&
@@ -667,7 +670,7 @@ extension LXQuickBackProgressVC_V2 {
                     self.transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
                 }
                 
-                let areFilesSame = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+                let areFilesSame = LexarFileHash.shared.areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
                 if !areFilesSame {
                     print("[verifyFileIntegrity] File mismatch at \(destinationURL)")
                     DispatchQueue.main.async {
@@ -676,6 +679,16 @@ extension LXQuickBackProgressVC_V2 {
                 }
             }
         }
+    }
+    
+    private func cancelVerificationTasks() {
+        print("[verifyFileIntegrity]--cancelVerificationTasks")
+        LexarFileHash.shared.cancelCurrentTask() // Signal the hashing class to stop current tasks
+    }
+    
+    private func resetHashingState() {
+        print("[verifyFileIntegrity]--resetHashingState")
+        LexarFileHash.shared.resetCancellation() // Reset cancellation for next task
     }
     
     // Handle errors during file streaming
