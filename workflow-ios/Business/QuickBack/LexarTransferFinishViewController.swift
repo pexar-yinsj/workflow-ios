@@ -233,15 +233,19 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func OKAction() {
-        var targetViewController: UIViewController? = self
-        while let presentingVC = targetViewController?.presentingViewController {
-            if presentingVC is LexarQuickBackController {
-                presentingVC.dismiss(animated: true, completion: nil)
-                NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
-                return
-            }
-            targetViewController = presentingVC
-        }
+//        var targetViewController: UIViewController? = self
+//        while let presentingVC = targetViewController?.presentingViewController {
+//            if presentingVC is LexarQuickBackController {
+//                presentingVC.dismiss(animated: true, completion: nil)
+//                NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
+//                return
+//            }
+//            // TODO:Comic 如果跑到，点OK,是无法退出当前VC的， 直接dismisss就好
+//            targetViewController = presentingVC
+//        }
+        // 直接退出，上面的方面多余，有可能出现无法退出的情况
+        NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
+        self.dismiss(animated: true)
     }
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {

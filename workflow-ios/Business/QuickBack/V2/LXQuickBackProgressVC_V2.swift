@@ -36,6 +36,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     private var transferStartTime: Date?
     
+    // 初始化低优先级的校验队列
+    let fileVerificationQueue = DispatchQueue(label: "com.lexar.fileVerificationQueue", qos: .background)
+    
 //    let bufferSize = 1024*1024
 //    var buffer = [UInt8](repeating: 0, count: 1024*1024)
     
@@ -184,15 +187,37 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             tfModel.file_remaining_count = Int64(Int(totalFilesCount) - self.transferredFilesCount)
             
-            let transferfinish = LexarTransferFinishViewController()
-            transferfinish.modalPresentationStyle = .fullScreen
-            transferfinish.tfModel = tfModel
-            self.present(transferfinish, animated: true)
-            transferfinish.retryClosure = { [self] in
-                UIApplication.shared.isIdleTimerDisabled = true
-                initValues()
-                scannFilesAndTransfer()
+//            let transferfinish = LexarTransferFinishViewController()
+//            transferfinish.modalPresentationStyle = .fullScreen
+//            transferfinish.tfModel = tfModel
+//            self.present(transferfinish, animated: true)
+//            transferfinish.retryClosure = { [self] in
+//                UIApplication.shared.isIdleTimerDisabled = true
+//                initValues()
+//                scannFilesAndTransfer()
+//            }
+            
+            // Check if an instance of LexarTransferFinishViewController is already presented
+            if let presentedVC = self.presentedViewController as? LexarTransferFinishViewController {
+                presentedVC.dismiss(animated: false) {
+                    self.showTransferFinishController(with: tfModel)
+                }
+            } else {
+                showTransferFinishController(with: tfModel)
             }
+        }
+    }
+    
+    // Helper function to present the transfer finish controller
+    private func showTransferFinishController(with tfModel: transferFinishModel) {
+        let transferfinish = LexarTransferFinishViewController()
+        transferfinish.modalPresentationStyle = .fullScreen
+        transferfinish.tfModel = tfModel
+        self.present(transferfinish, animated: true)
+        transferfinish.retryClosure = { [self] in
+            UIApplication.shared.isIdleTimerDisabled = true
+            initValues()
+            scannFilesAndTransfer()
         }
     }
     
@@ -211,8 +236,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                 if idx == 1 {
                     self.transfer_cancel = true
                     
-                    // TODO:Comic 想想这里怎么操作，记录一下正在备份的文件
-//                    removeLastFile(destURL: nil)
                     transferFinish(finishStatus: false, error: .error_cancel)
                 }
             }
@@ -553,9 +576,7 @@ extension LXQuickBackProgressVC_V2 {
                     if let error = outputStream.streamError as NSError? {
                         print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
                         if error.code == 28 { // 28 : 设备上无剩余空间
-                            removeLastFile(destURL: curCopyingFileUrl)
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
-//                            transferFinish(finishStatus: false, error: .error_no_space)
                             handleError(error: error)
                             
                             return
@@ -574,22 +595,25 @@ extension LXQuickBackProgressVC_V2 {
                     return
                 }
             } else if bytesRead < 0 {
+                // TODO:Comic 这里可能出现拔掉电源crash,待验证
+                
+                print("[Crash Checking---------]-- streamError: \(String(describing: inputStream.streamError))")
                 if let error = inputStream.streamError as NSError? {
-                    removeLastFile(destURL: curCopyingFileUrl)
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-//                    transferFinish(finishStatus: false, error: .error_read)
-                    // TODO:Comic
                     handleError(error: error)
                     return
                 }
             } else if bytesRead == 0 {
                 if let error = inputStream.streamError as NSError? {
-                    removeLastFile(destURL: curCopyingFileUrl)
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     handleError(error: error)
-//                    transferFinish(finishStatus: false, error: .error_read)
+                    print("[bytesRead == 0]--error")
                     return
                 }
+                // TODO:Comic 没有break 可能出现无限循环卡死
+                // 文件读取完成，跳出循环
+                print("[bytesRead == 0]--break")
+                      break
             }
     
             // Update file transfer progress
@@ -605,45 +629,35 @@ extension LXQuickBackProgressVC_V2 {
         // TODO:Comic 这里什么意思 ？
         //                transferredFilesCount += 1
         // 校验文件前后一致性
-        transferQueue.async {
+        if check_integrity
+        {
             self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
         }
     }
     
     // Verify file integrity asynchronously if required
     private func verifyFileIntegrity(sourceURL: URL, destinationURL: URL) {
-        // 校验文件前后一致性
-        if check_integrity == true {
+        // 使用 fileVerificationQueue 进行异步文件完整性校验
+        fileVerificationQueue.async { [weak self, sourceURL, destinationURL] in
+            guard let self = self else { return }
+            
+            // 确保在文件校验期间访问文件的权限
             if self.item_from.path.startAccessingSecurityScopedResource() &&
                 self.item_to.path.startAccessingSecurityScopedResource() {
                 
+                defer {
+                    // 校验完成后，停止访问文件资源
+                    self.item_from.path.stopAccessingSecurityScopedResource()
+                    self.item_to.path.stopAccessingSecurityScopedResource()
+                }
                 
-                let same = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
-                if same == false {
-                    print(message: "[LexarQuickBackProgressController] Find \(destinationURL)")
-                    DispatchQueue.main.async { [self] in
+                let areFilesSame = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+                if !areFilesSame {
+                    print("[verifyFileIntegrity] File mismatch at \(destinationURL)")
+                    DispatchQueue.main.async {
                         self.file_integrity_count += 1
                     }
                 }
-                
-            }
-        }
-    }
-    
-    // 未传输完毕的文件,在 Cancel 以及 掉盘 的情况下 移除
-    func removeLastFile(destURL: URL?) {
-        guard item_from.path.startAccessingSecurityScopedResource() &&
-                item_to.path.startAccessingSecurityScopedResource() else {
-            // Handle access error
-            return
-        }
-        do {
-            if destURL != nil {
-                try fileManager.removeItem(at: destURL!)
-            }
-        } catch {
-            if let err = error as NSError? {
-                print(message: err)
             }
         }
     }
@@ -651,14 +665,15 @@ extension LXQuickBackProgressVC_V2 {
     // Handle errors during file streaming
     private func handleError(error: NSError) {
         DispatchQueue.main.async { [self] in
+            print("Handling error with code: \(error.code), description: \(error.localizedDescription)")
+            
             switch error.code {
-            case 2,5,6,512,513,260:
+            case 2, 5, 6, 512, 513, 260:
                 transferFinish(finishStatus: false, error: .error_connection)
             case 28:
                 transferFinish(finishStatus: false, error: .error_no_space)
             case 642:
                 transferFinish(finishStatus: false, error: .error_write)
-                
             default:
                 transferFinish(finishStatus: false, error: .error_write)
             }

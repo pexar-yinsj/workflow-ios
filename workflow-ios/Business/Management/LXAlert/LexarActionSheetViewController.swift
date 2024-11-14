@@ -25,6 +25,8 @@ class LexarActionSheetViewController: UIViewController {
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
+    private var isCheckingName = false  // 标志位，防止多次点击
+    
     private lazy var setNameView: LexarSetNameView = {
         let view = LexarSetNameView()
         return view
@@ -140,13 +142,20 @@ class LexarActionSheetViewController: UIViewController {
             }
         }
         
-        setNameView.nextClosure = { [self] (name) in
-            let nameValid = checkName(name: name)
+        // 防止快速点击，出现弹出两次LXQuickBackProgressVC_V2
+        setNameView.nextClosure = { [weak self] (name) in
+            guard let self = self else { return }
+            // 防止多次点击
+            guard !self.isCheckingName else { return }
+            self.isCheckingName = true  // 设置标志位
+            
+            let nameValid = self.checkName(name: name)
             if nameValid {
-                checkFolder(name: name)
+                self.checkFolder(name: name)
             } else {
                 LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_folder_name_rules", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
-                    
+                    // 重置标志位，允许再次点击
+                    self.isCheckingName = false
                 }
             }
         }
@@ -191,7 +200,13 @@ class LexarActionSheetViewController: UIViewController {
                 
             }
         } else {
-            if item_fsize > 0 && Double(item_tsize) < 1.1 * Double(item_fsize) {
+            // 检查源文件是否大于0
+            let hasFilesToTransfer = item_fsize > 0
+
+            // 检查目标位置是否有不足1.1倍文件大小的空间
+            let isSpaceInsufficient = Double(item_tsize) < 1.1 * Double(item_fsize)
+
+            if hasFilesToTransfer && isSpaceInsufficient{
                 let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
                 LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { action, index in
                     if index == 1 {
