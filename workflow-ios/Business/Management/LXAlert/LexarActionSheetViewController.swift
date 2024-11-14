@@ -187,6 +187,9 @@ class LexarActionSheetViewController: UIViewController {
                                        buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
                 if idx == 1 {
                     checkDiskSize(name: name)
+                } else {
+                    // 重置标志位，允许再次点击
+                    self.isCheckingName = false
                 }
             }
         }
@@ -197,7 +200,8 @@ class LexarActionSheetViewController: UIViewController {
         let item_tsize = item_to.available
         if item_tsize < item_fsize {
             LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
-                
+                // 重置标志位，允许再次点击
+                self.isCheckingName = false
             }
         } else {
             // 检查源文件是否大于0
@@ -218,6 +222,9 @@ class LexarActionSheetViewController: UIViewController {
                         quickStatus.item_to = self.item_to
                         quickStatus.folderName = name
                         self.present(quickStatus, animated: true)
+                    } else {
+                        // 重置标志位，允许再次点击
+                        self.isCheckingName = false
                     }
                 }
             } else {
