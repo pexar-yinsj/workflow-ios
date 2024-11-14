@@ -274,6 +274,9 @@
 		E98146282CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
 		E98146292CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
 		E981462A2CE4981A009A9E91 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E98146272CE4981A009A9E91 /* GoogleService-Info.plist */; };
+		E98146302CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
+		E98146312CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
+		E98146322CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -479,6 +482,8 @@
 		E98146192CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
 		E981461A2CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		E98146272CE4981A009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		E981462E2CE6281C009A9E91 /* NSFileHandleHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NSFileHandleHelper.h; sourceTree = "<group>"; };
+		E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSFileHandleHelper.m; sourceTree = "<group>"; };
 		EDD3BDC5530A5B68EA997A47 /* Pods-Lexar-Domestic.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic.testflight.xcconfig"; sourceTree = "<group>"; };
 		F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.testflight.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -684,6 +689,8 @@
 				12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */,
 				12D4ABD62C2511FA00D0A5CA /* workflow-ios-Bridging-Header.h */,
 				129B80EA2C33D04B0067D8D4 /* LexarFileHash.swift */,
+				E981462E2CE6281C009A9E91 /* NSFileHandleHelper.h */,
+				E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */,
 			);
 			path = LexarOSFileManager;
 			sourceTree = "<group>";
@@ -1191,6 +1198,7 @@
 				12E558C52C7C27F7002CFB83 /* LexarPermissionsRequest.swift in Sources */,
 				1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */,
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
+				E98146302CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				12D0EB5F2C2BF33200E6E84A /* LexarDiskInfoCell.swift in Sources */,
 				12E54C622C73420A00B1CBF0 /* LexarNetworkAccessibility.swift in Sources */,
 				123614862C5A2FC0001216B4 /* LexarTransferFinish.swift in Sources */,
@@ -1268,6 +1276,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E98146312CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				E98145362CE1E5DC009A9E91 /* LexarDiskListView.swift in Sources */,
 				E98145372CE1E5DC009A9E91 /* LexarSupperView.swift in Sources */,
 				E98145382CE1E5DC009A9E91 /* LexarOSFileManager.m in Sources */,
@@ -1352,6 +1361,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E98146322CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				E98145992CE1E5F2009A9E91 /* LexarDiskListView.swift in Sources */,
 				E981459A2CE1E5F2009A9E91 /* LexarSupperView.swift in Sources */,
 				E981459B2CE1E5F2009A9E91 /* LexarOSFileManager.m in Sources */,
