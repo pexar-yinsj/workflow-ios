@@ -48,6 +48,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     let transferQueue = DispatchQueue(label: "com.lexar.transferQueue",qos: .userInitiated, attributes: .concurrent)
     
+    private var isTransferFinishControllerPresented = false
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.cancelEdge = true
@@ -166,6 +168,11 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
         runOnMainThread { [self] in
+            guard !isTransferFinishControllerPresented else {
+                print("[transferFinish]已经弹出过一次，不再弹出(这里可能会触发多次弹框)")
+                return
+            }
+            
             transfer_cancel = true
             let tfModel = transferFinishModel()
             tfModel.finishStatus = finishStatus
@@ -187,34 +194,24 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             tfModel.file_remaining_count = Int64(Int(totalFilesCount) - self.transferredFilesCount)
             
-//            let transferfinish = LexarTransferFinishViewController()
-//            transferfinish.modalPresentationStyle = .fullScreen
-//            transferfinish.tfModel = tfModel
-//            self.present(transferfinish, animated: true)
-//            transferfinish.retryClosure = { [self] in
-//                UIApplication.shared.isIdleTimerDisabled = true
-//                initValues()
-//                scannFilesAndTransfer()
-//            }
-            
             // Check if an instance of LexarTransferFinishViewController is already presented
-            if let presentedVC = self.presentedViewController as? LexarTransferFinishViewController {
-                presentedVC.dismiss(animated: false) {
-                    self.showTransferFinishController(with: tfModel)
-                }
-            } else {
-                showTransferFinishController(with: tfModel)
-            }
+            showTransferFinishController(with: tfModel)
         }
     }
     
+    // Helper function to present the transfer finish controller
     // Helper function to present the transfer finish controller
     private func showTransferFinishController(with tfModel: transferFinishModel) {
         let transferfinish = LexarTransferFinishViewController()
         transferfinish.modalPresentationStyle = .fullScreen
         transferfinish.tfModel = tfModel
+        isTransferFinishControllerPresented = true // Set flag to true
+        
         self.present(transferfinish, animated: true)
+        
+        // Reset the flag when the controller is dismissed
         transferfinish.retryClosure = { [self] in
+            isTransferFinishControllerPresented = false // Reset flag when retrying
             UIApplication.shared.isIdleTimerDisabled = true
             initValues()
             scannFilesAndTransfer()
@@ -540,7 +537,6 @@ extension LXQuickBackProgressVC_V2 {
     }
     
     func copyFile(at sourceURL: URL, to destinationURL: URL) {
-        let curCopyingFileUrl = destinationURL
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
@@ -577,17 +573,19 @@ extension LXQuickBackProgressVC_V2 {
                         print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
                         if error.code == 28 { // 28 : 设备上无剩余空间
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
-                            handleError(error: error)
-                            
+//                            handleError(error: error)
+                            handleErrorDuringTransfer(error: error)
                             return
                         } else if error.code == 2 || error.code == 5 || error.code == 6 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误 ; 6 未能完成该操作。设备未配置
                             print(message: "NSFileWriteNoPermissionError -- \(error.localizedDescription)")
                             
-                            handleError(error: error)
+//                            handleError(error: error)
+                            handleErrorDuringTransfer(error: error)
 //                            transferFinish(finishStatus: false, error: .error_connection)
                             return
                         }else {
-                            handleError(error: error)
+//                            handleError(error: error)
+                            handleErrorDuringTransfer(error: error)
 //                            transferFinish(finishStatus: false, error: .error_write)
                             return
                         }
@@ -600,13 +598,15 @@ extension LXQuickBackProgressVC_V2 {
                 print("[Crash Checking---------]-- streamError: \(String(describing: inputStream.streamError))")
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-                    handleError(error: error)
+//                    handleError(error: error)
+                    handleErrorDuringTransfer(error: error)
                     return
                 }
             } else if bytesRead == 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-                    handleError(error: error)
+//                    handleError(error: error)
+                    handleErrorDuringTransfer(error: error)
                     print("[bytesRead == 0]--error")
                     return
                 }
@@ -632,6 +632,18 @@ extension LXQuickBackProgressVC_V2 {
         if check_integrity
         {
             self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
+        }
+    }
+    
+    private func handleErrorDuringTransfer(error: NSError) {
+        if error.code == NSFileNoSuchFileError || error.code == NSFileReadNoSuchFileError {
+            print("Device or file was removed: \(error.localizedDescription)")
+            transfer_cancel = true
+            handleError(error: error)
+        } else if error.code == 28 { // 28: No space left on device
+            handleError(error: error)
+        } else {
+            handleError(error: error)
         }
     }
     

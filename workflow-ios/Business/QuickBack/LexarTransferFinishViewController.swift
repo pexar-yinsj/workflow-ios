@@ -233,19 +233,25 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func OKAction() {
-//        var targetViewController: UIViewController? = self
-//        while let presentingVC = targetViewController?.presentingViewController {
-//            if presentingVC is LexarQuickBackController {
-//                presentingVC.dismiss(animated: true, completion: nil)
-//                NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
-//                return
-//            }
-//            // TODO:Comic 如果跑到，点OK,是无法退出当前VC的， 直接dismisss就好
-//            targetViewController = presentingVC
-//        }
-        // 直接退出，上面的方面多余，有可能出现无法退出的情况
+        // Notify LexarQuickBackController of the action through the notification center.
         NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
-        self.dismiss(animated: true)
+        
+        // Dismiss all presented view controllers to return to LexarQuickBackController
+        var targetViewController: UIViewController? = self
+        while let presentingVC = targetViewController?.presentingViewController {
+            targetViewController = presentingVC
+        }
+        
+        // If targetViewController is non-nil, attempt to dismiss it
+        if let rootVC = targetViewController {
+            // TODO:Comic
+            print(message: "[OKAction] 正常退出，targetViewController有值")
+            rootVC.dismiss(animated: true, completion: nil)
+        } else {
+            // If there’s no presenting view controller, fall back to base class method
+            print(message: "[OKAction] 异常退出，targetViewController为空")
+            dismissToInitialViewController()
+        }
     }
     
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
