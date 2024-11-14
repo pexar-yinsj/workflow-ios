@@ -95,6 +95,7 @@
 "settings" = "設置";
 "connection_error_title" = "連接錯誤";
 "connection_error_desc" = "連接錯誤，請檢查網絡後重試。";
+"do_not_support" = "Unsupported file or location. Please choose another location.";
 "do_not_select_icloud" = "由於iOS的系統限制，iCloud無法作為「源」或「目標」。";
 "file_manager_backup_driver_disconnect" = "存儲設備已斷開連接，請確保電源供應充足，檢查連接，並重新開始拷貝。";
 "file_manager_backup_driver_disconnect_power_supply" = "電源供應";

@@ -138,7 +138,7 @@ extension LexarDestinationSetController: UIDocumentPickerDelegate {
             
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
-            LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
+            LexarAlertController.alert("", message: NSLocalizedString("do_not_support", comment: ""))
             return
         }
         

@@ -95,6 +95,7 @@
 "settings" = "Paramètres";
 "connection_error_title" = "Erreur de connexion";
 "connection_error_desc" = "Erreur de connexion, veuillez vérifier votre réseau et réessayer.";
+"do_not_support" = "Unsupported file or location. Please choose another location.";
 "do_not_select_icloud" = "En raison des restrictions iOS, iCloud ne peut pas être utilisé comme source ou destination.";
 "file_manager_backup_driver_disconnect" = "Disque déconnecté. Veuillez vérifier l'alimentation et la connexion, puis redémarrer le transfert.";
 "file_manager_backup_driver_disconnect_power_supply" = "l'alimentation";

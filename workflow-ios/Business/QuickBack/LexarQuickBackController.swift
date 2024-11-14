@@ -322,7 +322,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
             print(message: "[QuickBack] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
-            LexarAlertController.alert("", message: NSLocalizedString("do_not_select_icloud", comment: ""))
+            LexarAlertController.alert("", message: NSLocalizedString("do_not_support", comment: ""))
             return
         }
         
