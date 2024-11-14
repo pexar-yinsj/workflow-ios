@@ -239,11 +239,11 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         // Dismiss all presented view controllers to return to LexarQuickBackController
         var targetViewController: UIViewController? = self
         while let presentingVC = targetViewController?.presentingViewController {
-            if presentingVC is LexarQuickBackController {
-                presentingVC.dismiss(animated: true)
-                return
-            }
             targetViewController = presentingVC
+            if presentingVC is LexarQuickBackController {
+                print(message: "[OKAction] 找到 targetViewController")
+                break
+            }
         }
         
         // If targetViewController is non-nil, attempt to dismiss it
