@@ -614,7 +614,6 @@ extension LXQuickBackProgressVC_V2 {
                 print("[Crash Checking---------]-- streamError: \(String(describing: inputStream.streamError))")
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-//                    handleError(error: error)
                     handleErrorDuringTransfer(error: error)
                     return
                 }
@@ -625,9 +624,8 @@ extension LXQuickBackProgressVC_V2 {
                     print("[bytesRead == 0]--error")
                     return
                 }
-                // TODO:Comic 没有break 可能出现无限循环卡死
-                // 文件读取完成，跳出循环
-                print("[bytesRead == 0]--break")
+                // 文件读取完成，跳出循环 debug日志
+                print(message: "[bytesRead == 0]--break")
                       break
             }
     
