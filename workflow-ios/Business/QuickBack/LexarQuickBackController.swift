@@ -49,7 +49,6 @@ class LexarQuickBackController: LexarViewController {
     }
 
     @objc private func handleEnterForeground() {
-        print("[handleEnterForeground]")
         if let diskInfo_s = infoItems.first {
             if diskInfo_s.path.startAccessingSecurityScopedResource() {
                 calculateFolderSizeAsync(at: diskInfo_s.path) { folderSize in
@@ -58,6 +57,9 @@ class LexarQuickBackController: LexarViewController {
                     self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
                     self.tableView.reloadData()
                 }
+            }
+            else{
+                print("[handleEnterForeground]--[source] diskInfo_s.path:\(diskInfo_s.path) Failed to access security-scoped resource for source disk.")
             }
         }
         if let diskInfo_d = infoItems.last {
@@ -76,6 +78,10 @@ class LexarQuickBackController: LexarViewController {
                 } catch {
                     print("[handleEnterForeground] error \(error.localizedDescription)")
                 }
+            }
+            else
+            {
+                print("[handleEnterForeground]--[destination] diskInfo_d.path:\(diskInfo_d.path) Failed to access security-scoped resource for source disk.")
             }
         }
     }

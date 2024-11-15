@@ -65,6 +65,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             destinationPath.stopAccessingSecurityScopedResource()
         }
         print("Stopped access to security-scoped resources in deinit.")
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
         
         sourcePath = nil
         destinationPath = nil
@@ -109,7 +110,62 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         
         initViews()
         scannFilesAndTransfer()
+        
+        // 注册前台通知
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
+    
+    
+    @objc private func handleEnterForeground() {
+        if item_from.path.startAccessingSecurityScopedResource() {
+            print("[handleEnterForeground----]--[item_from] diskInfo_s.path:\(item_from.path) succeeded.")
+        } else {
+            print("[handleEnterForeground----]--[item_from] diskInfo_s.path:\(item_from.path) Failed to access security-scoped resource for source disk.")
+        }
+        
+        if item_to.path.startAccessingSecurityScopedResource() {
+            print("[handleEnterForeground----]--[item_to] diskInfo_d.path:\(item_to.path) succeeded.")
+        } else {
+            print("[handleEnterForeground----]--[item_to] diskInfo_d.path:\(item_to.path) Failed to access security-scoped resource for destination disk.")
+        }
+        
+        // Schedule an operation to execute 3 seconds later
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+            guard let self = self else { return }
+            print("[handleEnterForeground] Executing 3 seconds later operation.")
+            
+            // Add the desired operation here
+            self.performAdditionalOperation()
+        }
+        
+        
+        // Schedule an operation to execute 3 seconds later
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
+            guard let self = self else { return }
+            print("[handleEnterForeground] Executing 5 seconds later operation.")
+            
+            // Add the desired operation here
+            self.performAdditionalOperation()
+        }
+    }
+
+    private func performAdditionalOperation() {
+        // Implement the specific task you want to perform after 3 seconds
+        print("Performing additional operation after delay.")
+        
+        if item_from.path.startAccessingSecurityScopedResource() {
+            print("[handleEnterForeground----Performing]--[item_from] diskInfo_s.path:\(item_from.path) succeeded.")
+        } else {
+            print("[handleEnterForeground----Performing]--[item_from] diskInfo_s.path:\(item_from.path) Failed to access security-scoped resource for source disk.")
+        }
+        
+        if item_to.path.startAccessingSecurityScopedResource() {
+            print("[handleEnterForeground----Performing]--[item_to] diskInfo_d.path:\(item_to.path) succeeded.")
+        } else {
+            print("[handleEnterForeground----Performing]--[item_to] diskInfo_d.path:\(item_to.path) Failed to access security-scoped resource for destination disk.")
+        }
+    }
+    
     
     func initViews() {
         titleView.rightBarType = .r_exit
@@ -235,7 +291,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                                        buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
-                    
+                    // 取消备份任务，此时也要把所有Md5校验任务取消
+                    cancelVerificationTasks()
                     transferFinish(finishStatus: false, error: .error_cancel)
                 }
             }
@@ -608,12 +665,11 @@ extension LXQuickBackProgressVC_V2 {
             } else if bytesRead == 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-//                    handleError(error: error)
                     handleErrorDuringTransfer(error: error)
                     print("[bytesRead == 0]--error")
                     return
                 }
-                // TODO:Comic 没有break 可能出现无限循环卡死
+                // 没有break 可能出现无限循环卡死
                 // 文件读取完成，跳出循环
                 print("[bytesRead == 0]--break")
                       break
@@ -629,8 +685,6 @@ extension LXQuickBackProgressVC_V2 {
         
         transferredFilesCount += 1
         
-        // TODO:Comic 这里什么意思 ？
-        //                transferredFilesCount += 1
         // 校验文件前后一致性
         if check_integrity
         {
