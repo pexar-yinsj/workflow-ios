@@ -32,8 +32,9 @@ class LexarQuickBackController: LexarViewController {
     private var source_setted = false
     private var destination_setted = false
     
-    private var source_cell_isloading = false
-    private var destination_cell_isloading = false
+    
+    // 添加两个布尔变量
+    private var isSrcCalculating: Bool = false
     
     private var isDocumentPickerPresented = false
 
@@ -167,11 +168,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_disk) as! LexarDiskInfoCell
         cell.selectionStyle = .none
         cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
-        
-        // 刷新table view , 展示loading动画或停止
-//        let isLoading = (indexPath.section == 0) ? source_cell_isloading : destination_cell_isloading
-//        isLoading ? cell.startLoadingAnimation() : cell.stopLoadingAnimation()
-        
+                
         cell.onOpenFilesClosure = { [self] in
             if isDocumentPickerPresented {
                 print("[LexarQuickBackController] -- onOpenFilesClosure: Picker is already presented.")
@@ -185,7 +182,6 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             documentPicker.delegate = self
             
             // 设置loading 状态
-//            isSRC_URL ? (source_cell_isloading = true) : (destination_cell_isloading = true)
             print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
             
             // 弹出Picker之后，再刷启动loading动画
@@ -211,10 +207,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             } else {
                 changeBackupButtonStatus(source: source_setted, des: false)
             }
-        
-            // 设置loading 状态
-//            isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
-            
+                    
             print(message: "[LexarQuickBackController] -- onClearFilesClosure: isSRC_URL:\(isSRC_URL)")
         }
         
@@ -265,7 +258,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             )
         }
         
-        startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume)
+        startBackUp.isEnabled = source_setted && destination_setted && !(isSameVolume) && !(self.isSrcCalculating)
     }
 }
 
@@ -275,8 +268,6 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
         guard let url = urls.first else { return }
         fixItemsSize(url: url)
-        // 设置loading 状态
-//        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
        
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
@@ -285,8 +276,6 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
     
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
-        // 设置loading 状态
-//        isSRC_URL ? (source_cell_isloading = false) : (destination_cell_isloading = false)
         
         // [UIDocumentPickerViewController] End.........
         self.isDocumentPickerPresented = false
@@ -340,19 +329,27 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         
         if isSRC_URL == true {
+            // 设置正在计算标志
+            isSrcCalculating = true
             // 再次fix 文件夹大小
             if info.path.startAccessingSecurityScopedResource() {
 //                info.total = folderSize(at: info.path)
                 info.total = -1 // 设置初始值 计算成功后,再进行刷新页面
                 calculateFolderSizeAsync(at: info.path) { folderSize in
                     info.total = folderSize
+                    self.isSrcCalculating = false
+                    self.changeBackupButtonStatus(source: true, des: self.destination_setted)
                     print(" [calculateFolderSizeAsync]--Folder size: \(folderSize / (1024 * 1024)) MB")
                     self.tableView.reloadData()
                 }
-                
+            }
+            else
+            {
+                // 兜底，不能访问文件
+                print(" [startAccessingSecurityScopedResource]==false")
             }
             replaceItem(in: &infoItems, at: 0, with: info)
-            changeBackupButtonStatus(source: true, des: destination_setted)
+           
         } else {
             replaceItem(in: &infoItems, at: 1, with: info)
             changeBackupButtonStatus(source: source_setted, des: true)
