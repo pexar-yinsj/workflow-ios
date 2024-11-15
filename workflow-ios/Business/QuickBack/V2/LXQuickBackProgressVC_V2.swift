@@ -56,6 +56,15 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         initViews()
     }
     
+    @objc private func handleEnterForeground() {
+        let from = fileManager.fileExists(atPath: item_from.path.path())
+        let to = fileManager.fileExists(atPath: item_to.path.path())
+        if !from || !to {
+            print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
+            transferFinish(finishStatus: false, error: .error_connection)
+        }
+    }
+    
     deinit {
         // Ensure security-scoped resources are released when the view controller is deallocated
         if let sourcePath = sourcePath {
@@ -69,6 +78,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         sourcePath = nil
         destinationPath = nil
         filesToTransfer.removeAll()
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     func initValues() {
@@ -109,6 +119,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         
         initViews()
         scannFilesAndTransfer()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     func initViews() {
