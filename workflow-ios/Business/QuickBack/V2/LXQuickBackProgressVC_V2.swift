@@ -237,6 +237,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             isTransferFinishControllerPresented = false // Reset flag when retrying
             UIApplication.shared.isIdleTimerDisabled = true
             initValues()
+            initViews()
             scannFilesAndTransfer()
         }
     }
