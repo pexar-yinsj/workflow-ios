@@ -119,7 +119,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                 handleError(error: err)
             }
         }
-        
+        initValues()
         initViews()
         scannFilesAndTransfer()
         // 注册前台通知
@@ -159,7 +159,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         transferStatusView.to = item_to.name
         transferStatusView.folder = folderName
         transferStatusView.progress = 0
-        transferStatusView.file_name = ""
+        transferStatusView.file_name = NSLocalizedString("file_manager_scanning", comment: "") // 初始化时直接设置 扫描中
         transferStatusView.time_speed = ""
         view.addSubview(transferStatusView)
         transferStatusView.layer.cornerRadius = 4
@@ -385,7 +385,13 @@ extension LXQuickBackProgressVC_V2 {
         // Print memory addresses (for debugging)
         print("sourcePath address: \(Unmanaged.passUnretained(sourcePath! as AnyObject).toOpaque())")
         print("destinationPath address: \(Unmanaged.passUnretained(destinationPath! as AnyObject).toOpaque())")
-        
+        // Initialize transfer values and reset progress view
+        DispatchQueue.main.async {
+            self.transferStatusView.progress = 0
+            self.transferStatusView.folder = self.folderName
+            self.transferStatusView.percentageOfAll = ""
+            self.transferStatusView.file_name = NSLocalizedString("file_manager_scanning", comment: "")
+        }
         transferQueue.async { [weak self] in
             guard let strongSelf = self else { return }
             guard let sourcePath = strongSelf.sourcePath,
@@ -396,15 +402,6 @@ extension LXQuickBackProgressVC_V2 {
             }
             defer {
                 print("Stopping access to security scoped resources.")
-            }
-            
-            // Initialize transfer values and reset progress view
-            strongSelf.initValues()
-            DispatchQueue.main.async {
-                strongSelf.transferStatusView.progress = 0
-                strongSelf.transferStatusView.folder = strongSelf.folderName
-                strongSelf.transferStatusView.percentageOfAll = ""
-                strongSelf.transferStatusView.file_name = NSLocalizedString("file_manager_scanning", comment: "")
             }
             
             // Scan files to transfer and update view if no files are found
