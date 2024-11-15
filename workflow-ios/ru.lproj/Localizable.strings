@@ -115,3 +115,4 @@
 "not_now" = "Не сейчас";
 "data_reporting_confirm_title" = "Разрешить сбор данных для улучшения работы приложения";
 "data_reporting_confirm_message" = "Чтобы помочь нам улучшить ваш опыт, мы собираем анонимные данные о использовании. Эти данные безопасны и не содержат личной информации. Вы можете разрешить или запретить сетевой доступ.";
+"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";

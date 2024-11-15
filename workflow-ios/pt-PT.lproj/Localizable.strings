@@ -106,3 +106,4 @@
 "not_now" = "Não Agora";
 "data_reporting_confirm_title" = "Permitir a coleta de dados para melhorar a experiência";
 "data_reporting_confirm_message" = "Para nos ajudar a melhorar sua experiência, coletamos dados de uso anônimos. Esses dados são seguros e não incluem informações pessoais. Você pode escolher permitir ou negar o acesso à rede.";
+"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";

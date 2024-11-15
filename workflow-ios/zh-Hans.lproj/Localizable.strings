@@ -114,3 +114,4 @@
 "not_now" = "暂时不用";
 "data_reporting_confirm_title" = "允许数据收集以提升体验";
 "data_reporting_confirm_message" = "为了帮助我们改进您的体验，我们会收集匿名使用数据。这些数据是安全的，不包含任何个人信息。您可以选择允许或拒绝网络访问。";
+"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";

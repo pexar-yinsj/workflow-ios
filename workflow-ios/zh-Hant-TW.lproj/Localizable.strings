@@ -115,3 +115,4 @@
 "not_now" = "暫時不用";
 "data_reporting_confirm_title" = "允許資料收集以提升體驗";
 "data_reporting_confirm_message" = "為了幫助我們改進您的體驗，我們會收集匿名使用數據。這些數據是安全的，不包含任何個人資訊。您可以選擇允許或拒絕網路存取。";
+"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";

@@ -115,3 +115,4 @@
 "not_now" = "Non ora";
 "data_reporting_confirm_title" = "Consenti la raccolta dei dati per migliorare l'esperienza";
 "data_reporting_confirm_message" = "Per aiutarci a migliorare la tua esperienza, raccogliamo dati di utilizzo anonimi. Questi dati sono sicuri e non includono informazioni personali. Puoi scegliere di consentire o rifiutare l'accesso alla rete.";
+"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";

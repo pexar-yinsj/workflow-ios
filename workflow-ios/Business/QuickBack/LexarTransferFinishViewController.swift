@@ -17,6 +17,7 @@ enum overViewErrorType {
     case error_write
     case error_no_space
     case error_file_integrity
+    case error_file_deleted
 }
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate ,UIDocumentInteractionControllerDelegate {
@@ -74,6 +75,9 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             case .error_cancel:
                 msg = ""
                 break
+            case .error_file_deleted:
+                msg = NSLocalizedString("file_transfer_interrupted", comment: "")
+                break
             case .error_nofile:
                 msg = NSLocalizedString("file_manager_no_increment_files_tip", comment: "")
                 break
@@ -101,6 +105,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 tfModel.finish_error_reason == .error_read ||
                 tfModel.finish_error_reason == .error_no_space ||
                 tfModel.finish_error_reason == .error_file_integrity ||
+                tfModel.finish_error_reason == .error_file_deleted ||
                 tfModel.finish_error_reason == .error_cancel
             {
                 let overView = LexarTransferErrorDetailOverView()
