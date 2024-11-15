@@ -7,169 +7,97 @@
 
 import UIKit
 
-//class LexarProgressView: UIView {
-//    
-//    public var progress: Float = 0 {
-//        didSet {
-//            gradientLayer.frame = bounds
-//            var bounds = gradientLayer.bounds
-//            bounds.size.width *= CGFloat(progress)
-//            maskLayer.frame = bounds
-//        }
-//    }
-//    
-//    lazy var gradientLayer: CAGradientLayer = {
-//        
-//        let layer = CAGradientLayer()
-//        layer.startPoint = .zero
-//        layer.endPoint = CGPoint(x: 1.0, y: 0)
-//        layer.cornerRadius = layer.bounds.height / 2
-//        return layer
-//    }()
-//    
-//    lazy var maskLayer: CALayer = {
-//        let layer  = CALayer()
-//        layer.backgroundColor = getLexarColor(type: .color_background1).cgColor
-//        layer.cornerRadius = self.height / 2
-//        layer.masksToBounds = true
-//        return layer
-//    }()
-//    
-//    //进度条完成部分的渐变颜色，设置单个为纯色，设置多个为渐变色
-//    public var progressColors: [UIColor] = [] {
-//        didSet{
-//            if progressColors.count == 0 {
-//                gradientLayer.colors = nil
-//            }else{
-//                gradientLayer.colors = progressColors.map({ (color) -> CGColor in
-//                    return color.cgColor
-//                })
-//            }
-//        }
-//    }
-//
-//    override init(frame: CGRect) {
-//        super.init(frame: frame)
-//        
-//        createSubViews()
-//    }
-//    
-//    func createSubViews()  {
-//        self.layer.cornerRadius = 4
-//        self.layer.masksToBounds = true
-//        self.backgroundColor = getLexarColor(type: .color_background1)
-//        
-//        gradientLayer.mask = maskLayer
-//        layer.addSublayer(gradientLayer)
-//    }
-//    
-//    
-//    override func layoutSubviews() {
-//        super.layoutSubviews()
-//        
-//        gradientLayer.frame = bounds
-//        var bounds = gradientLayer.bounds
-//        bounds.size.width *= CGFloat(progress)
-//        maskLayer.frame = bounds
-//    
-//    }
-//    
-//    required init?(coder: NSCoder) {
-//        super.init(coder: coder)
-//        createSubViews()
-//    }
-//    
-//}
 class LexarProgressView: UIView {
 
-    private let progressView = UIProgressView(progressViewStyle: .default)
+    private let backgroundView = UIView() // Background for track
+    private let gradientLayer = CAGradientLayer() // Gradient for progress
+    private let maskLayer = CALayer() // Mask for progress
+
+    private var lastUpdateTime: TimeInterval = 0 // 用于限制更新频率
+    private let updateInterval: TimeInterval = 0.1 // 最小更新间隔（单位：秒）
+    private var lastProgress: Float = 0 // 上一次更新的 progress 值
+    private let progressThreshold: Float = 0.01 // 最小变化阈值
 
     // Progress value, from 0.0 to 1.0
     public var progress: Float = 0 {
         didSet {
-            progressView.setProgress(progress, animated: true)
+            // 限制更新频率和最小变化值
+            let currentTime = CACurrentMediaTime()
+            if abs(progress - lastProgress) >= progressThreshold || currentTime - lastUpdateTime >= updateInterval {
+                lastUpdateTime = currentTime
+                lastProgress = progress
+                updateProgress()
+            }
         }
     }
 
     // Gradient colors for the progress view
     public var progressColors: [UIColor] = [] {
         didSet {
-            updateProgressGradient()
+            updateGradientColors()
         }
     }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        setupProgressView()
+        setupView()
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupProgressView()
+        setupView()
     }
 
-    private func setupProgressView() {
-        // Add the progress view to the view hierarchy
-        addSubview(progressView)
+    private func setupView() {
+        // Setup background view (track)
+        backgroundView.backgroundColor = UIColor.lightGray.withAlphaComponent(0.5)
+        backgroundView.layer.cornerRadius = 4
+        backgroundView.clipsToBounds = true
+        addSubview(backgroundView)
 
-        // Configure the progress view appearance
-        progressView.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            progressView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            progressView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            progressView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            progressView.heightAnchor.constraint(equalToConstant: 8)
-        ])
-
-        // Set default appearance
-        progressView.trackTintColor = UIColor.lightGray.withAlphaComponent(0.5)
-        progressView.clipsToBounds = true
-        progressView.layer.cornerRadius = 4 // Half of height to make it fully rounded
-        progressView.subviews.first?.clipsToBounds = true // Ensure the progress sublayer is clipped
-        updateProgressGradient()
-    }
-
-    // Set gradient colors to progress bar using an image
-    private func updateProgressGradient() {
-        guard !progressColors.isEmpty else {
-            progressView.progressTintColor = UIColor.systemBlue
-            return
-        }
-
-        // Create gradient layer with colors
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.colors = progressColors.map { $0.cgColor }
+        // Setup gradient layer for progress
         gradientLayer.startPoint = CGPoint(x: 0, y: 0.5)
         gradientLayer.endPoint = CGPoint(x: 1, y: 0.5)
-        gradientLayer.frame = bounds
-        gradientLayer.cornerRadius = 4 // Match progress view corner radius
+        gradientLayer.cornerRadius = 4
+        gradientLayer.mask = maskLayer
+        backgroundView.layer.addSublayer(gradientLayer)
 
-        // Render the gradient to an image and set it as the progress tint
-        UIGraphicsBeginImageContext(gradientLayer.frame.size)
-        gradientLayer.render(in: UIGraphicsGetCurrentContext()!)
-        let gradientImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
+        // Configure layout
+        backgroundView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            backgroundView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            backgroundView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            backgroundView.topAnchor.constraint(equalTo: topAnchor),
+            backgroundView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
 
-        // Apply the gradient image to progress
-        progressView.progressImage = gradientImage?.withRoundedCorners(radius: 4)
+        updateGradientColors()
+    }
+
+    private func updateProgress() {
+        // Update mask layer size based on progress
+        let width = bounds.width * CGFloat(progress)
+        maskLayer.frame = CGRect(x: 0, y: 0, width: width, height: bounds.height)
+    }
+
+    private func updateGradientColors() {
+        guard !progressColors.isEmpty else {
+            gradientLayer.colors = [UIColor.systemBlue.cgColor]
+            return
+        }
+        gradientLayer.colors = progressColors.map { $0.cgColor }
+        gradientLayer.frame = bounds // Ensure gradient layer matches bounds
+        maskLayer.frame = CGRect(x: 0, y: 0, width: bounds.width * CGFloat(progress), height: bounds.height)
+        maskLayer.backgroundColor = UIColor.black.cgColor // Ensure mask visibility
+        gradientLayer.mask = maskLayer // Apply mask
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // Ensure gradient image matches new size
-        updateProgressGradient()
-    }
-}
-
-// UIImage extension to create rounded corners for progress image
-extension UIImage {
-    func withRoundedCorners(radius: CGFloat) -> UIImage? {
-        let rect = CGRect(origin: CGPoint.zero, size: self.size)
-        UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
-        UIBezierPath(roundedRect: rect, cornerRadius: radius).addClip()
-        self.draw(in: rect)
-        let image = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return image
+        // Ensure layers match the current view size
+        backgroundView.layer.cornerRadius = bounds.height / 2
+        gradientLayer.frame = backgroundView.bounds
+        maskLayer.cornerRadius = bounds.height / 2
+        updateProgress()
     }
 }
