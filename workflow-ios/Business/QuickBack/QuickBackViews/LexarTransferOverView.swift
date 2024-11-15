@@ -304,7 +304,7 @@ class LexarTransferErrorDetailOverView: UIView {
         reason_label.text = reason
         right_size_label.text = totalSize
         right_files_label.text = files
-        right_remaining_label.text = remaining
+        right_remaining_label.text = remaining == "-1" ? "-" : remaining
         right_duration_label.text = duration
     }
     

@@ -209,6 +209,14 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             tfModel.file_integrity_count = self.file_integrity_count
             
             tfModel.file_remaining_count = Int64(Int(totalFilesCount) - self.transferredFilesCount)
+            // 断连 且 传输为 0
+            if error == .error_connection &&
+                completeFileSize == 0 {
+                tfModel.totalSize = "-"
+                tfModel.totalFiles = "-"
+                tfModel.duration = "-"
+                tfModel.file_remaining_count = -1
+            }
             
             // Check if an instance of LexarTransferFinishViewController is already presented
             showTransferFinishController(with: tfModel)
