@@ -490,27 +490,27 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-//                                self.copyFile_V2(at: file, to: URL(string: destinationPath)!)
+                                self.copyFile_V2(at: file, to: URL(string: destinationPath)!)
                                 
-                                do {
-                                    try self.copyFile_V3(at: file, to: URL(string: destinationPath)!)
-                                } catch StreamError.writeTimeout {
-                                    print("写入超时")
-                                    // 处理超时
-                                } catch StreamError.unexpectedStreamClosure {
-                                    print("流意外关闭")
-                                    // 处理流关闭
-                                } catch StreamError.writeError {
-                                    print("写入错误")
-                                    // 处理写入错误
-                                } catch StreamError.readError {
-                                    print("读取错误")
-                                    // 处理读取错误
-                                } catch {
-                                    print("未知错误: \(error)")
-                                    // 处理其他错误
-                                }
-                                
+//                                do {
+//                                    try self.copyFile_V3(at: file, to: URL(string: destinationPath)!)
+//                                } catch StreamError.writeTimeout {
+//                                    print("写入超时")
+//                                    // 处理超时
+//                                } catch StreamError.unexpectedStreamClosure {
+//                                    print("流意外关闭")
+//                                    // 处理流关闭
+//                                } catch StreamError.writeError {
+//                                    print("写入错误")
+//                                    // 处理写入错误
+//                                } catch StreamError.readError {
+//                                    print("读取错误")
+//                                    // 处理读取错误
+//                                } catch {
+//                                    print("未知错误: \(error)")
+//                                    // 处理其他错误
+//                                }
+//                                
                                 
                             }
                            
@@ -721,68 +721,82 @@ extension LXQuickBackProgressVC_V2 {
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
+        let writeTimeout: TimeInterval = 3.0 // Timeout interval for each write operation
 
         guard let inputStream = InputStream(url: sourceURL),
               let outputStream = OutputStream(url: destinationURL, append: false) else {
-            print("[copyFile] Unable to create input or output stream")
+            print("Unable to create input or output stream")
             return
         }
+        
         inputStream.open()
         outputStream.open()
-
+        
         defer {
             inputStream.close()
             outputStream.close()
         }
-
+        
         DispatchQueue.main.async {
             self.transferStatusView.file_name = fileName
             self.updateProgress()
         }
-
-        var lastUpdate = Date()
+        
+        var lastUpdate = Date() // To control the frequency of UI updates
 
         while inputStream.hasBytesAvailable {
             if transfer_cancel {
-                print("[copyFile] Transfer canceled.")
+                print("Transfer canceled.")
                 return
             }
-
-            if inputStream.streamStatus != .open || outputStream.streamStatus != .open {
-                print("[copyFile] Stream closed unexpectedly.")
-                handleStreamError(stream: inputStream, context: "inputStream")
-                handleStreamError(stream: outputStream, context: "outputStream")
-                return
-            }
-
+            
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
+                // Start the write operation and measure time
+                let writeStartTime = Date()
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                
+                // Check for write timeout
+                if Date().timeIntervalSince(writeStartTime) > writeTimeout {
+                    print("Write operation timed out.")
+                    handleErrorDuringTransfer(error: StreamError.writeTimeout as NSError)
+                    return
+                }
+                
+                // Handle write errors
                 if bytesWritten <= 0 {
-                    handleStreamError(stream: outputStream, context: "outputStream")
+                    if let error = outputStream.streamError as NSError? {
+                        print("outputStream.streamError : \(error.code) - \(error.localizedDescription)")
+                        handleErrorDuringTransfer(error: error)
+                        return
+                    }
                     return
                 }
             } else if bytesRead < 0 {
-                handleStreamError(stream: inputStream, context: "inputStream")
-                return
-            } else if bytesRead == 0 {
+                // Handle read errors
                 if let error = inputStream.streamError as NSError? {
+                    print("inputStream.streamError : \(error.code) - \(error.localizedDescription)")
                     handleErrorDuringTransfer(error: error)
-                    print("[copyFile] Error when bytesRead == 0: \(error.localizedDescription)")
                     return
                 }
-                print("[copyFile] File read completed.")
+            } else {
+                // End of file reached
+                if let error = inputStream.streamError as NSError? {
+                    print("inputStream.streamError : \(error.code) - \(error.localizedDescription)")
+                    handleErrorDuringTransfer(error: error)
+                    return
+                }
+                print("[bytesRead == 0]--End of file reached")
                 break
             }
-
+            
             // Update file transfer progress
             completeFileSizeQueue.async(flags: .barrier) {
                 self.completeFileSize += Int64(bytesRead)
             }
-
             updateProgress()
-
-            // Refresh file name periodically
+            
+            // Update UI file name every 2 seconds if file is large
             let now = Date()
             if now.timeIntervalSince(lastUpdate) >= 2.0 {
                 lastUpdate = now
@@ -791,10 +805,10 @@ extension LXQuickBackProgressVC_V2 {
                 }
             }
         }
-
+        
         transferredFilesCount += 1
-
-        // Check file integrity if required
+        
+        // Verify file integrity if enabled
         if check_integrity {
             self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
         }
