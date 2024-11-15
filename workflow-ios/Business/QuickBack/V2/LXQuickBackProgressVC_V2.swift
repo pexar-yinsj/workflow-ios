@@ -61,6 +61,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         let to = fileManager.fileExists(atPath: item_to.path.path())
         if !from || !to {
             print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
+            transfer_cancel = true
             transferFinish(finishStatus: false, error: .error_connection)
         }
     }
