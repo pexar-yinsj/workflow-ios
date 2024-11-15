@@ -119,6 +119,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         
         initViews()
         scannFilesAndTransfer()
+        // 注册前台通知
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
@@ -246,7 +247,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                                        buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
-                    
+                    // 取消备份任务，此时也要把所有Md5校验任务取消
+                    cancelVerificationTasks()
                     transferFinish(finishStatus: false, error: .error_cancel)
                 }
             }
@@ -619,7 +621,6 @@ extension LXQuickBackProgressVC_V2 {
             } else if bytesRead == 0 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
-//                    handleError(error: error)
                     handleErrorDuringTransfer(error: error)
                     print("[bytesRead == 0]--error")
                     return
@@ -640,8 +641,6 @@ extension LXQuickBackProgressVC_V2 {
         
         transferredFilesCount += 1
         
-        // TODO:Comic 这里什么意思 ？
-        //                transferredFilesCount += 1
         // 校验文件前后一致性
         if check_integrity
         {
