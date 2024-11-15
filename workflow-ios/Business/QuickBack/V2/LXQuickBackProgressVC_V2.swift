@@ -216,7 +216,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     // Helper function to present the transfer finish controller
-    // Helper function to present the transfer finish controller
     private func showTransferFinishController(with tfModel: transferFinishModel) {
         let transferfinish = LexarTransferFinishViewController()
         transferfinish.modalPresentationStyle = .fullScreen
@@ -402,7 +401,6 @@ extension LXQuickBackProgressVC_V2 {
                 return
             }
             // Start transferring files after scanning
-            //            strongSelf.transferFiles()
             strongSelf.transferFiles()
         }
     }
@@ -437,7 +435,6 @@ extension LXQuickBackProgressVC_V2 {
                             semaphore.wait()
                             
                             filesCount += 1
-//                            print(message: destinationPath)
                             transferQueue.async {
                                 defer {
                                     semaphore.signal() // Release the semaphore
@@ -452,9 +449,7 @@ extension LXQuickBackProgressVC_V2 {
                 } catch {
                     if let err = error as NSError? {
                         print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
-                        // TODO:Comic
                         handleError(error: err)
-//                        transferFinish(finishStatus: false, error: .error_connection)
                         return
                     }
                     
@@ -544,9 +539,7 @@ extension LXQuickBackProgressVC_V2 {
                     return
                 } else {
                     transfer_cancel = true
-                    // TODO:Comic
                     handleError(error: err)
-//                    transferFinish(finishStatus: false, error: .error_read)
                     return
                 }
             }
@@ -590,20 +583,15 @@ extension LXQuickBackProgressVC_V2 {
                         print(message: "outputStream.streamError : \(error.code)-\(error.localizedDescription)")
                         if error.code == 28 { // 28 : 设备上无剩余空间
                             print(message: "NSFileWriteOutOfSpaceError -- \(error.localizedDescription)")
-//                            handleError(error: error)
                             handleErrorDuringTransfer(error: error)
                             return
                         } else if error.code == 2 || error.code == 5 || error.code == 6 { // 2 - 文件夹/文件 无法访问  ; 5 输出错误 ; 6 未能完成该操作。设备未配置
                             print(message: "NSFileWriteNoPermissionError -- \(error.localizedDescription)")
                             
-//                            handleError(error: error)
                             handleErrorDuringTransfer(error: error)
-//                            transferFinish(finishStatus: false, error: .error_connection)
                             return
                         }else {
-//                            handleError(error: error)
                             handleErrorDuringTransfer(error: error)
-//                            transferFinish(finishStatus: false, error: .error_write)
                             return
                         }
                     }
