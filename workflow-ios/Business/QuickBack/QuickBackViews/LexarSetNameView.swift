@@ -268,7 +268,7 @@ extension LexarSetNameView: UITextFieldDelegate {
             }
             
             // 特殊字符禁止输入 不得包含标点符号： '?', '、', '/', '╲', '*', '<', '>', '|'，
-            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|", "、"]
+            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|", "、", "#"]
             if forbiddenStrs.contains(string) {
                 return false
             }
