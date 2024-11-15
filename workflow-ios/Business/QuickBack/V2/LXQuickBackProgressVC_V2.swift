@@ -577,6 +577,8 @@ extension LXQuickBackProgressVC_V2 {
             self.transferStatusView.file_name = fileName
             self.updateProgress()
         }
+        
+        var lastUpdate = Date() // Initialize outside the loop to avoid frequent Date() creation
 
         while inputStream.hasBytesAvailable {
             if transfer_cancel == true {
@@ -633,7 +635,17 @@ extension LXQuickBackProgressVC_V2 {
             completeFileSizeQueue.async(flags: .barrier) {
                 self.completeFileSize += Int64(bytesRead)
             }
+            
             updateProgress()
+            
+            // 刷新名字，如果文件比较大的话，名字更新不及时 TODO:Comic 先设一下2秒，待验证取一个合理的值
+            let now = Date()
+            if now.timeIntervalSince(lastUpdate) >= 2.0 {
+                lastUpdate = now // Update the last update time
+                DispatchQueue.main.async {
+                    self.transferStatusView.file_name = fileName
+                }
+            }
             
         }
         
