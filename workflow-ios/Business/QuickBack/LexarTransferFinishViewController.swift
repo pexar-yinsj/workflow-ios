@@ -60,6 +60,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_no_increment_files_title", comment: "")
         }
         
+        if tfModel.finish_error_reason == .error_file_integrity {
+            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
+        }
+        
         if tfModel.finishStatus == true && tfModel.finish_error_reason != .error_nofile {
             let overView = LexarTransferSuccessOverView()
             overView.setContent(totalSize: tfModel.totalSize, files: tfModel.totalFiles, duration: tfModel.duration)
