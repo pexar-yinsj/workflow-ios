@@ -490,7 +490,28 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-                                self.copyFile_V2(at: file, to: URL(string: destinationPath)!)
+//                                self.copyFile_V2(at: file, to: URL(string: destinationPath)!)
+                                
+                                do {
+                                    try self.copyFile_V3(at: file, to: URL(string: destinationPath)!)
+                                } catch StreamError.writeTimeout {
+                                    print("写入超时")
+                                    // 处理超时
+                                } catch StreamError.unexpectedStreamClosure {
+                                    print("流意外关闭")
+                                    // 处理流关闭
+                                } catch StreamError.writeError {
+                                    print("写入错误")
+                                    // 处理写入错误
+                                } catch StreamError.readError {
+                                    print("读取错误")
+                                    // 处理读取错误
+                                } catch {
+                                    print("未知错误: \(error)")
+                                    // 处理其他错误
+                                }
+                                
+                                
                             }
                            
                         }
@@ -779,6 +800,117 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
+    func copyFile_V3(at sourceURL: URL, to destinationURL: URL) throws {
+        let fileName = sourceURL.lastPathComponent
+        let bufferSize = 256 * 1024
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
+        
+        let deviceMonitor = StreamDeviceMonitor()
+        let writeTimeout: TimeInterval = 3.0
+        var lastWriteTime = Date()
+
+        guard let inputStream = InputStream(url: sourceURL),
+              let outputStream = OutputStream(url: destinationURL, append: false) else {
+            throw StreamError.unexpectedStreamClosure
+        }
+        
+        defer {
+            deviceMonitor.stopMonitoring()
+            inputStream.close()
+            outputStream.close()
+        }
+        
+        inputStream.open()
+        outputStream.open()
+        
+        deviceMonitor.startMonitoring(path: destinationURL.path, stream: outputStream)
+
+        while inputStream.hasBytesAvailable {
+            if transfer_cancel { return }
+            
+            // 检查超时
+            if Date().timeIntervalSince(lastWriteTime) > writeTimeout {
+                throw StreamError.writeTimeout
+            }
+            
+            // 检查流状态
+            guard inputStream.streamStatus == .open,
+                  outputStream.streamStatus == .open else {
+                throw StreamError.unexpectedStreamClosure
+            }
+            
+            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
+            
+            if bytesRead > 0 {
+                lastWriteTime = Date()
+                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                try verifyWrite(written: bytesWritten, expected: bytesRead, stream: outputStream)
+                
+                completeFileSizeQueue.async(flags: .barrier) {
+                    self.completeFileSize += Int64(bytesRead)
+                }
+                
+                updateProgress()
+            } else if bytesRead < 0 {
+                throw StreamError.readError
+            } else {
+                break  // 完成读取
+            }
+        }
+        
+        // 确保所有数据都已写入
+        outputStream.close()
+        
+        // 验证文件大小
+        let sourceSize = try FileManager.default.attributesOfItem(atPath: sourceURL.path)[.size] as! UInt64
+        let destSize = try FileManager.default.attributesOfItem(atPath: destinationURL.path)[.size] as! UInt64
+        
+        guard sourceSize == destSize else {
+            throw StreamError.writeError
+        }
+    }
+    
+    func verifyWrite(written: Int, expected: Int, stream: OutputStream) throws {
+        guard written == expected else {
+            if stream.streamStatus != .open {
+                throw StreamError.deviceDisconnected
+            }
+            throw StreamError.writeError
+        }
+    }
+    
+    enum StreamError: Error {
+        case deviceDisconnected
+        case writeTimeout
+        case readError
+        case writeError
+        case unexpectedStreamClosure
+    }
+
+    func handleStreamError_v3(stream: Stream, context: String) throws{
+        guard let error = stream.streamError as NSError? else {
+            print("[copyFile] Unknown stream error in \(context)")
+            return
+        }
+        
+        switch error.domain {
+        case NSPOSIXErrorDomain:
+            switch error.code {
+            case Int(ENODEV): // 设备不存在
+                throw StreamError.deviceDisconnected
+            case Int(ETIMEDOUT): // 超时
+                throw StreamError.writeTimeout
+            default:
+                print("[copyFile] POSIX error: \(error.code) in \(context)")
+            }
+        case NSStreamSocketSSLErrorDomain:
+            print("[copyFile] SSL error in \(context)")
+        default:
+            print("[copyFile] Error domain: \(error.domain), code: \(error.code) in \(context)")
+        }
+    }
+    
+    
     private func handleStreamError(stream: Stream, context: String) {
         if let error = stream.streamError as NSError? {
             print("[handleStreamError] \(context) error: \(error.code) - \(error.localizedDescription)")
@@ -919,3 +1051,25 @@ extension LXQuickBackProgressVC_V2 {
     
 }
 
+class StreamDeviceMonitor {
+    private var isMonitoring = false
+    private var timer: Timer?
+    
+    func startMonitoring(path: String, stream: Stream) {
+        isMonitoring = true
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            guard self?.isMonitoring == true else { return }
+            
+            if !FileManager.default.fileExists(atPath: path) {
+                stream.close()
+                self?.stopMonitoring()
+            }
+        }
+    }
+    
+    func stopMonitoring() {
+        isMonitoring = false
+        timer?.invalidate()
+        timer = nil
+    }
+}
