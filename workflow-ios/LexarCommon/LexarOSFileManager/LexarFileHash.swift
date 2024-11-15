@@ -12,9 +12,9 @@ import CryptoSwift
 
 struct LexarFileHashConfig {
     static let eachReadLength = 4096
-    
-    static let largeFileThreshold: Int64 = 20 * 1024 * 1024 // 50 MB
-    static let hashChunkSize: Int64 = 4 * 1024 * 1024 // 4 MB
+    static let bufferSize: Int64 = 4 * 1024 * 1024 // 4 MB
+    static let largeFileThreshold: Int64 = 8 * 1024 * 1024 //8 MB
+    static let hashChunkSize: Int64 = 100 * 1024 // 4 MB
 }
 
 
@@ -200,135 +200,631 @@ struct LexarFileHashConfig {
 //    }
 //}
 
+//class LexarFileHash: NSObject {
+//    static let shared = LexarFileHash()
+//    private var shouldCancel = false
+//    
+//    /// Calculate MD5 hash for the given file URL
+//    func calculateFileHash(fileURL: URL) -> String? {
+//        do {
+//            // Determine file size
+//            let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+//            let fileSize = fileAttributes[.size] as? Int64 ?? 0
+//            
+//            if shouldCancel {
+//                logError("[calculateFileHash] -- Task was cancelled before starting.")
+//                return nil
+//            }
+//            
+//            if fileSize > LexarFileHashConfig.largeFileThreshold {
+//                return calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
+//            } else {
+//                return calculateHashForSmallFile(fileURL: fileURL)
+//            }
+//        } catch {
+//            logError("[calculateFileHash] -- Error accessing file attributes: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//    
+//    /// Calculate MD5 hash for small files
+//    private func calculateHashForSmallFile(fileURL: URL) -> String? {
+//        var md5 = MD5()
+//        let bufferSize = 1024 * 1024 // 1 MB
+//        do {
+//            let fileHandle = try FileHandle(forReadingFrom: fileURL)
+//            defer { fileHandle.closeFile() }
+//            
+//            while !shouldCancel && autoreleasepool(invoking: {
+//                do {
+//                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+//                    
+//                    guard !data.isEmpty else {
+//                        logError("[calculateHashForSmallFile] -- Reached end of file.")
+//                        return true // Exit loop if no more data
+//                    }
+//                    
+//                    try md5.update(withBytes: data.bytes, isLast: false)
+//                    return false
+//                } catch {
+//                    logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
+//                    return true // Break loop on error
+//                }
+//            }) {}
+//            
+//            if shouldCancel {
+//                logError("[calculateHashForSmallFile] -- Task was cancelled.")
+//                return nil
+//            }
+//            
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForSmallFile] -- Error: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//    
+//    /// Calculate MD5 hash for large files
+//    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+//        var md5 = MD5()
+//        do {
+//            let fileHandle = try FileHandle(forReadingFrom: fileURL)
+//            defer { fileHandle.closeFile() }
+//            
+//            if shouldCancel {
+//                logError("[calculateHashForLargeFile] -- Task was cancelled before processing.")
+//                return nil
+//            }
+//            
+//            print(message: "[calculateHashForLargeFile] 有文件开始拷贝")
+//            
+//            // Process chunks
+//            try hashChunk(fileHandle: fileHandle, md5: &md5, offset: 0, isLast: false) // First chunk
+//            
+//            if !shouldCancel {
+//                let middleOffset = fileSize / 2
+//                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: middleOffset, isLast: false) // Middle chunk
+//            } else {
+//                logError("[calculateHashForLargeFile] -- Task was cancelled during middle chunk.")
+//                return nil
+//            }
+//            
+//            if !shouldCancel {
+//                let lastChunkOffset = max(0, fileSize - LexarFileHashConfig.hashChunkSize)
+//                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: lastChunkOffset, isLast: true) // Last chunk
+//            } else {
+//                logError("[calculateHashForLargeFile] -- Task was cancelled during last chunk.")
+//                return nil
+//            }
+//            
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForLargeFile] -- Error: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//    
+//    /// Hash a specific chunk of the file
+//    private func hashChunk(fileHandle: FileHandle, md5: inout MD5, offset: Int64, isLast: Bool) throws {
+//        guard !shouldCancel else {
+//            logError("[hashChunk] -- Task was cancelled before processing offset \(offset).")
+//            return
+//        }
+//        
+//        do {
+//            try fileHandle.seek(toOffset: UInt64(offset))
+//            let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
+//            
+//            guard !data.isEmpty else {
+//                logError("[hashChunk] -- No data at offset \(offset).")
+//                return
+//            }
+//            
+//            try md5.update(withBytes: data.bytes, isLast: isLast)
+//        } catch {
+//            logError("[hashChunk] -- Error at offset \(offset): \(error.localizedDescription)")
+//            throw error
+//        }
+//    }
+//    
+//    /// Compare two files based on their MD5 hashes
+//    func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
+//        guard let hash1 = calculateFileHash(fileURL: fileURL1),
+//              let hash2 = calculateFileHash(fileURL: fileURL2) else {
+//            logError("[areFilesEqual] -- Error calculating file hashes.")
+//            return false
+//        }
+//        return hash1 == hash2
+//    }
+//    
+//    /// Cancel the current task
+//    func cancelCurrentTask() {
+//        shouldCancel = true
+//        print("[cancelCurrentTask] -- Task cancelled.")
+//    }
+//    
+//    /// Reset the cancellation flag
+//    func resetCancellation() {
+//        shouldCancel = false
+//        print("[resetCancellation] -- Task cancellation reset.")
+//    }
+//    
+//    /// Log errors
+//    private func logError(_ message: String) {
+//        // Add centralized logging here if needed, e.g., send to a server or save to a file
+//        print(message)
+//    }
+//}
+
+//class LexarFileHash: NSObject {
+//    static let shared = LexarFileHash()
+//    private var shouldCancel = false
+//
+//    /// Calculate MD5 hash for the given file URL
+//    func calculateFileHash(fileURL: URL) -> String? {
+//        guard !shouldCancel else {
+//            logError("[calculateFileHash] -- Task was cancelled.")
+//            return nil
+//        }
+//        do {
+//            // Determine file size
+//            let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+//            let fileSize = fileAttributes[.size] as? Int64 ?? 0
+//            
+//            return fileSize > LexarFileHashConfig.largeFileThreshold
+//                ? calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
+//                : calculateHashForSmallFile(fileURL: fileURL)
+//        } catch {
+//            logError("[calculateFileHash] -- Error accessing file attributes: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Calculate MD5 hash for small files
+//    private func calculateHashForSmallFile(fileURL: URL) -> String? {
+//        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+//            logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+//            return nil
+//        }
+//        defer { fileHandle.closeFile() }
+//
+//        var md5 = MD5()
+//        let bufferSize = 4 * 1024 * 1024  // 1 MB
+//
+//        while !shouldCancel {
+//            let data = fileHandle.readData(ofLength: bufferSize)
+//            if data.isEmpty {
+//                logError("[calculateHashForSmallFile] -- Reached end of file: \(fileURL.lastPathComponent)")
+//                break
+//            }
+//            do {
+//                try md5.update(withBytes: data.bytes, isLast: false)
+//            } catch {
+//                logError("[calculateHashForSmallFile] -- Error updating MD5: \(error.localizedDescription)")
+//                return nil
+//            }
+//        }
+//
+//        guard !shouldCancel else {
+//            logError("[calculateHashForSmallFile] -- Task was cancelled.")
+//            return nil
+//        }
+//
+//        do {
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForSmallFile] -- Error finalizing hash: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Calculate MD5 hash for large files
+//    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+//        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+//            logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+//            return nil
+//        }
+//        defer { fileHandle.closeFile() }
+//
+//        var md5 = MD5()
+//
+//        let offsets: [Int64] = [
+//            0,
+//            fileSize / 2,
+//            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
+//        ]
+//        
+//        for (index, offset) in offsets.enumerated() {
+//            guard !shouldCancel else {
+//                logError("[calculateHashForLargeFile] -- Task was cancelled during chunk \(index + 1).")
+//                return nil
+//            }
+//            do {
+//                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: offset, isLast: index == offsets.count - 1)
+//            } catch {
+//                logError("[calculateHashForLargeFile] -- Error hashing chunk \(index + 1): \(error.localizedDescription)")
+//                return nil
+//            }
+//        }
+//
+//        guard !shouldCancel else {
+//            logError("[calculateHashForLargeFile] -- Task was cancelled.")
+//            return nil
+//        }
+//
+//        do {
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForLargeFile] -- Error finalizing hash: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Hash a specific chunk of the file
+//    private func hashChunk(fileHandle: FileHandle, md5: inout MD5, offset: Int64, isLast: Bool) throws {
+//        guard !shouldCancel else {
+//            logError("[hashChunk] -- Task was cancelled before processing offset \(offset).")
+//            return
+//        }
+//
+//        try fileHandle.seek(toOffset: UInt64(offset))
+//        let data = fileHandle.readData(ofLength: Int(LexarFileHashConfig.hashChunkSize))
+//
+//        guard !data.isEmpty else {
+//            logError("[hashChunk] -- No data at offset \(offset).")
+//            return
+//        }
+//
+//        try md5.update(withBytes: data.bytes, isLast: isLast)
+//    }
+//
+//    /// Compare two files based on their MD5 hashes
+//    func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
+//        guard let hash1 = calculateFileHash(fileURL: fileURL1),
+//              let hash2 = calculateFileHash(fileURL: fileURL2) else {
+//            logError("[areFilesEqual] -- Error calculating file hashes.")
+//            return false
+//        }
+//        return hash1 == hash2
+//    }
+//
+//    /// Cancel the current task
+//    func cancelCurrentTask() {
+//        shouldCancel = true
+//        logError("[cancelCurrentTask] -- Task cancelled.")
+//    }
+//
+//    /// Reset the cancellation flag
+//    func resetCancellation() {
+//        shouldCancel = false
+//        logError("[resetCancellation] -- Task cancellation reset.")
+//    }
+//
+//    /// Log errors
+//    private func logError(_ message: String) {
+//        print(message)
+//    }
+//}
+
+
+//class LexarFileHash: NSObject {
+//    static let shared = LexarFileHash()
+//    private var shouldCancel = false
+//
+//    /// Calculate MD5 hash for the given file URL
+//    func calculateFileHash(fileURL: URL) -> String? {
+//        let startTime = Date()
+//        guard !shouldCancel else {
+//            logError("[calculateFileHash] -- Task was cancelled.")
+//            return nil
+//        }
+//        do {
+//            // Determine file size
+//            let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+//            let fileSize = fileAttributes[.size] as? Int64 ?? 0
+//            
+//            if fileSize > LexarFileHashConfig.largeFileThreshold {
+//                logInfo("[calculateFileHash] [Large File] -- Starting hash calculation for: \(fileURL.lastPathComponent), size: \(fileSize) bytes")
+//                let result = calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
+//                logInfo("[calculateFileHash] [Large File] -- Finished hash calculation in \(Date().timeIntervalSince(startTime)) seconds")
+//                return result
+//            } else {
+//                logInfo("[calculateFileHash] [Small File] -- Starting hash calculation for: \(fileURL.lastPathComponent), size: \(fileSize) bytes")
+//                let result = calculateHashForSmallFile(fileURL: fileURL)
+//                logInfo("[calculateFileHash] [Small File] -- Finished hash calculation in \(Date().timeIntervalSince(startTime)) seconds")
+//                return result
+//            }
+//        } catch {
+//            logError("[calculateFileHash] -- Error accessing file attributes: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Calculate MD5 hash for small files
+//    private func calculateHashForSmallFile(fileURL: URL) -> String? {
+//        let startTime = Date()
+//        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+//            logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+//            return nil
+//        }
+//        defer { fileHandle.closeFile() }
+//
+//        var md5 = MD5()
+//        let bufferSize = 4 * 1024 * 1024  // 4 MB
+//
+//        while !shouldCancel {
+//            let chunkStartTime = Date()
+//            let data = fileHandle.readData(ofLength: bufferSize)
+//            if data.isEmpty {
+//                logInfo("[calculateHashForSmallFile] -- Reached end of file: \(fileURL.lastPathComponent)")
+//                break
+//            }
+//            do {
+//                try md5.update(withBytes: data.bytes, isLast: false)
+//            } catch {
+//                logError("[calculateHashForSmallFile] -- Error updating MD5: \(error.localizedDescription)")
+//                return nil
+//            }
+//            logInfo("[calculateHashForSmallFile] -- Processed chunk in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+//        }
+//
+//        guard !shouldCancel else {
+//            logError("[calculateHashForSmallFile] -- Task was cancelled.")
+//            return nil
+//        }
+//
+//        do {
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForSmallFile] -- Error finalizing hash: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Calculate MD5 hash for large files
+//    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+//        let startTime = Date()
+//        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+//            logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+//            return nil
+//        }
+//        defer { fileHandle.closeFile() }
+//
+//        var md5 = MD5()
+//
+//        let offsets: [Int64] = [
+//            0,
+//            fileSize / 2,
+//            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
+//        ]
+//        
+//        for (index, offset) in offsets.enumerated() {
+//            let chunkStartTime = Date()
+//            guard !shouldCancel else {
+//                logError("[calculateHashForLargeFile] -- Task was cancelled during chunk \(index + 1).")
+//                return nil
+//            }
+//            do {
+//                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: offset, isLast: index == offsets.count - 1)
+//                logInfo("[calculateHashForLargeFile] -- Chunk \(index + 1) processed in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+//            } catch {
+//                logError("[calculateHashForLargeFile] -- Error hashing chunk \(index + 1): \(error.localizedDescription)")
+//                return nil
+//            }
+//        }
+//
+//        guard !shouldCancel else {
+//            logError("[calculateHashForLargeFile] -- Task was cancelled.")
+//            return nil
+//        }
+//
+//        do {
+//            let hashBytes = try md5.update(withBytes: [], isLast: true)
+//            logInfo("[calculateHashForLargeFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
+//            return hashBytes.toHexString()
+//        } catch {
+//            logError("[calculateHashForLargeFile] -- Error finalizing hash: \(error.localizedDescription)")
+//            return nil
+//        }
+//    }
+//
+//    /// Hash a specific chunk of the file
+//    private func hashChunk(fileHandle: FileHandle, md5: inout MD5, offset: Int64, isLast: Bool) throws {
+//        guard !shouldCancel else {
+//            logError("[hashChunk] -- Task was cancelled before processing offset \(offset).")
+//            return
+//        }
+//
+//        try fileHandle.seek(toOffset: UInt64(offset))
+//        let data = fileHandle.readData(ofLength: Int(LexarFileHashConfig.hashChunkSize))
+//
+//        guard !data.isEmpty else {
+//            logError("[hashChunk] -- No data at offset \(offset).")
+//            return
+//        }
+//
+//        try md5.update(withBytes: data.bytes, isLast: isLast)
+//    }
+//
+//    /// Compare two files based on their MD5 hashes
+//    func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
+//        guard let hash1 = calculateFileHash(fileURL: fileURL1),
+//              let hash2 = calculateFileHash(fileURL: fileURL2) else {
+//            logError("[areFilesEqual] -- Error calculating file hashes.")
+//            return false
+//        }
+//        return hash1 == hash2
+//    }
+//
+//    /// Cancel the current task
+//    func cancelCurrentTask() {
+//        shouldCancel = true
+//        logError("[cancelCurrentTask] -- Task cancelled.")
+//    }
+//
+//    /// Reset the cancellation flag
+//    func resetCancellation() {
+//        shouldCancel = false
+//        logError("[resetCancellation] -- Task cancellation reset.")
+//    }
+//
+//    /// Log methods
+//    private func logInfo(_ message: String) {
+//        print("[INFO] \(message)")
+//    }
+//
+//    private func logError(_ message: String) {
+//        print("[ERROR] \(message)")
+//    }
+//}
+
 class LexarFileHash: NSObject {
     static let shared = LexarFileHash()
     private var shouldCancel = false
-    
+
     /// Calculate MD5 hash for the given file URL
     func calculateFileHash(fileURL: URL) -> String? {
+        let startTime = Date()
+        guard !shouldCancel else {
+            logError("[calculateFileHash] -- Task was cancelled.")
+            return nil
+        }
         do {
             // Determine file size
             let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
             let fileSize = fileAttributes[.size] as? Int64 ?? 0
             
-            if shouldCancel {
-                logError("[calculateFileHash] -- Task was cancelled before starting.")
-                return nil
-            }
-            
             if fileSize > LexarFileHashConfig.largeFileThreshold {
-                return calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
+                logInfo("[calculateFileHash] [Large File] -- \(fileURL.lastPathComponent), size: \(fileSize) bytes")
+                let result = calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
+                logInfo("[calculateFileHash] [Large File] -- Finished in \(Date().timeIntervalSince(startTime)) seconds")
+                return result
             } else {
-                return calculateHashForSmallFile(fileURL: fileURL)
+                logInfo("[calculateFileHash] [Small File] -- \(fileURL.lastPathComponent), size: \(fileSize) bytes")
+                let result = calculateHashForSmallFile(fileURL: fileURL)
+                logInfo("[calculateFileHash] [Small File] -- Finished in \(Date().timeIntervalSince(startTime)) seconds")
+                return result
             }
         } catch {
             logError("[calculateFileHash] -- Error accessing file attributes: \(error.localizedDescription)")
             return nil
         }
     }
-    
+
     /// Calculate MD5 hash for small files
     private func calculateHashForSmallFile(fileURL: URL) -> String? {
+        let startTime = Date()
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+            return nil
+        }
+        defer { fileHandle.closeFile() }
+
         var md5 = MD5()
-        let bufferSize = 1024 * 1024 // 1 MB
-        do {
-            let fileHandle = try FileHandle(forReadingFrom: fileURL)
-            defer { fileHandle.closeFile() }
-            
-            while !shouldCancel && autoreleasepool(invoking: {
-                do {
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                    
-                    guard !data.isEmpty else {
-                        logError("[calculateHashForSmallFile] -- Reached end of file.")
-                        return true // Exit loop if no more data
-                    }
-                    
-                    try md5.update(withBytes: data.bytes, isLast: false)
-                    return false
-                } catch {
-                    logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
-                    return true // Break loop on error
+        let bufferSize = 4 * 1024 * 1024  // 4 MB
+
+        while !shouldCancel {
+            let chunkStartTime = Date()
+            do {
+                let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                if data.isEmpty {
+                    logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
+                    break
                 }
-            }) {}
-            
-            if shouldCancel {
-                logError("[calculateHashForSmallFile] -- Task was cancelled.")
+                try md5.update(withBytes: data.bytes, isLast: false)
+                logInfo("[calculateHashForSmallFile] -- Processed chunk in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+            } catch {
+                logError("[calculateHashForSmallFile] -- Error reading or updating MD5: \(error.localizedDescription)")
                 return nil
             }
-            
+        }
+
+        guard !shouldCancel else {
+            logError("[calculateHashForSmallFile] -- Task was cancelled.")
+            return nil
+        }
+
+        do {
             let hashBytes = try md5.update(withBytes: [], isLast: true)
+            logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
             return hashBytes.toHexString()
         } catch {
-            logError("[calculateHashForSmallFile] -- Error: \(error.localizedDescription)")
+            logError("[calculateHashForSmallFile] -- Error finalizing hash: \(error.localizedDescription)")
             return nil
         }
     }
-    
+
     /// Calculate MD5 hash for large files
     private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+        let startTime = Date()
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+            return nil
+        }
+        defer { fileHandle.closeFile() }
+
         var md5 = MD5()
+
+        let offsets: [Int64] = [
+            0,
+            fileSize / 2,
+            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
+        ]
+        
+        for (index, offset) in offsets.enumerated() {
+            let chunkStartTime = Date()
+            guard !shouldCancel else {
+                logError("[calculateHashForLargeFile] -- Task was cancelled during chunk \(index + 1).")
+                return nil
+            }
+            do {
+                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: offset, isLast: index == offsets.count - 1)
+                logInfo("[calculateHashForLargeFile] -- Chunk \(index + 1) processed in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+            } catch {
+                logError("[calculateHashForLargeFile] -- Error hashing chunk \(index + 1): \(error.localizedDescription)")
+                return nil
+            }
+        }
+
+        guard !shouldCancel else {
+            logError("[calculateHashForLargeFile] -- Task was cancelled.")
+            return nil
+        }
+
         do {
-            let fileHandle = try FileHandle(forReadingFrom: fileURL)
-            defer { fileHandle.closeFile() }
-            
-            if shouldCancel {
-                logError("[calculateHashForLargeFile] -- Task was cancelled before processing.")
-                return nil
-            }
-            
-            print(message: "[calculateHashForLargeFile] 有文件开始拷贝")
-            
-            // Process chunks
-            try hashChunk(fileHandle: fileHandle, md5: &md5, offset: 0, isLast: false) // First chunk
-            
-            if !shouldCancel {
-                let middleOffset = fileSize / 2
-                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: middleOffset, isLast: false) // Middle chunk
-            } else {
-                logError("[calculateHashForLargeFile] -- Task was cancelled during middle chunk.")
-                return nil
-            }
-            
-            if !shouldCancel {
-                let lastChunkOffset = max(0, fileSize - LexarFileHashConfig.hashChunkSize)
-                try hashChunk(fileHandle: fileHandle, md5: &md5, offset: lastChunkOffset, isLast: true) // Last chunk
-            } else {
-                logError("[calculateHashForLargeFile] -- Task was cancelled during last chunk.")
-                return nil
-            }
-            
             let hashBytes = try md5.update(withBytes: [], isLast: true)
+            logInfo("[calculateHashForLargeFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
             return hashBytes.toHexString()
         } catch {
-            logError("[calculateHashForLargeFile] -- Error: \(error.localizedDescription)")
+            logError("[calculateHashForLargeFile] -- Error finalizing hash: \(error.localizedDescription)")
             return nil
         }
     }
-    
+
     /// Hash a specific chunk of the file
     private func hashChunk(fileHandle: FileHandle, md5: inout MD5, offset: Int64, isLast: Bool) throws {
         guard !shouldCancel else {
             logError("[hashChunk] -- Task was cancelled before processing offset \(offset).")
             return
         }
-        
-        do {
-            try fileHandle.seek(toOffset: UInt64(offset))
-            let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
-            
-            guard !data.isEmpty else {
-                logError("[hashChunk] -- No data at offset \(offset).")
-                return
-            }
-            
-            try md5.update(withBytes: data.bytes, isLast: isLast)
-        } catch {
-            logError("[hashChunk] -- Error at offset \(offset): \(error.localizedDescription)")
-            throw error
+
+        try fileHandle.seek(toOffset: UInt64(offset))
+        let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
+
+        guard !data.isEmpty else {
+            logError("[hashChunk] -- No data at offset \(offset).")
+            return
         }
+
+        try md5.update(withBytes: data.bytes, isLast: isLast)
     }
-    
+
     /// Compare two files based on their MD5 hashes
     func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
         guard let hash1 = calculateFileHash(fileURL: fileURL1),
@@ -338,22 +834,25 @@ class LexarFileHash: NSObject {
         }
         return hash1 == hash2
     }
-    
+
     /// Cancel the current task
     func cancelCurrentTask() {
         shouldCancel = true
-        print("[cancelCurrentTask] -- Task cancelled.")
+        logError("[cancelCurrentTask] -- Task cancelled.")
     }
-    
+
     /// Reset the cancellation flag
     func resetCancellation() {
         shouldCancel = false
-        print("[resetCancellation] -- Task cancellation reset.")
+        logError("[resetCancellation] -- Task cancellation reset.")
     }
-    
-    /// Log errors
+
+    /// Log methods
+    private func logInfo(_ message: String) {
+        print("[INFO] \(message)")
+    }
+
     private func logError(_ message: String) {
-        // Add centralized logging here if needed, e.g., send to a server or save to a file
-        print(message)
+        print("[ERROR] \(message)")
     }
 }

@@ -30,6 +30,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         
     private var check_integrity = false
     private var file_integrity_count: Int64 = 0
+    // 已检验文件数
+    private var verifiedFilesCount: Int64 = 0
     
     var filesToTransfer: [URL] = []
     let fileManager = FileManager.default
@@ -39,7 +41,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     private var alert: UIAlertController?
     
     // 初始化低优先级的校验队列
-    let fileVerificationQueue = DispatchQueue(label: "com.lexar.fileVerificationQueue", qos: .background)
+    let fileVerificationQueue = DispatchQueue(label: "com.lexar.fileVerificationQueue", qos: .userInitiated)
     
 //    let bufferSize = 1024*1024
 //    var buffer = [UInt8](repeating: 0, count: 1024*1024)
@@ -96,6 +98,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         file_integrity_count = 0
         filesToTransfer = []
         transferStartTime = Date() // Start time for transfer
+        verifiedFilesCount = 0
+        isTransferFinishControllerPresented = false
         resetHashingState()
     }
     
@@ -195,9 +199,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             transfer_cancel = true
             let tfModel = transferFinishModel()
             tfModel.finishStatus = finishStatus
-            if(!finishStatus){
-                cancelVerificationTasks()
-            }
+           
             tfModel.source = item_from.name
             tfModel.des = item_to.name
             tfModel.folder = "/" + folderName
@@ -223,7 +225,19 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                 tfModel.file_remaining_count = -1
             }
             
-            // Check if an instance of LexarTransferFinishViewController is already presented
+            
+            if !areSourceAndDestinationPathsReadable() {
+                print("[areSourceAndDestinationPathsReadable] 源路径或目标路径不可读")
+            }
+            else
+            {
+                if self.check_integrity && self.verifiedFilesCount < self.totalFilesCount {
+                    print("[transferFinish] 校验未完成，等待校验完成后弹出结果页")
+                    return
+                }
+            }
+            
+            // 弹出结果页
             showTransferFinishController(with: tfModel)
         }
     }
@@ -298,10 +312,34 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             
+            // Calculate transfer progress
+            let transferProgress = Double(self.completeFileSize) / Double(self.totalFileSize)
+            // Calculate overall progress
+            var overallProgress: Double
+            if self.check_integrity {
+                // When integrity check is enabled, include verification progress with 20% weight
+                let verificationProgress = Double(self.verifiedFilesCount) / Double(self.totalFilesCount)
+                overallProgress = (transferProgress * 0.8) + (verificationProgress * 0.2)
+            } else {
+                // When integrity check is disabled, overall progress equals transfer progress
+                overallProgress = transferProgress
+            }
+            
             // Safely update UI elements
-            self.transferStatusView.progress = Double(self.completeFileSize) / Double(self.totalFileSize)
-            self.transferStatusView.time_speed = self.getSpeedWithComplete(complete: self.completeFileSize)
-            self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) of \(self.formatFileSizeNew(bytes: self.totalFileSize))"
+            self.transferStatusView.progress = overallProgress
+            // 展示速度或者校验文件数变化
+            if self.check_integrity {
+                if self.completeFileSize < self.totalFileSize {
+                    self.transferStatusView.time_speed = self.getSpeedWithComplete(complete: self.completeFileSize)
+                    self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) of \(self.formatFileSizeNew(bytes: self.totalFileSize))"
+                } else if self.check_integrity {
+                    self.transferStatusView.time_speed = "\(self.verifiedFilesCount) of \(self.totalFilesCount) files verified"
+                }
+            } else {
+                self.transferStatusView.time_speed = self.getSpeedWithComplete(complete: self.completeFileSize)
+                self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) of \(self.formatFileSizeNew(bytes: self.totalFileSize))"
+            }
+        
         }
     }
     
@@ -452,7 +490,7 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-                                self.copyFile(at: file, to: URL(string: destinationPath)!)
+                                self.copyFile_V2(at: file, to: URL(string: destinationPath)!)
                             }
                            
                         }
@@ -658,6 +696,106 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
+    func copyFile_V2(at sourceURL: URL, to destinationURL: URL) {
+        let fileName = sourceURL.lastPathComponent
+        let bufferSize = 256 * 1024
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
+
+        guard let inputStream = InputStream(url: sourceURL),
+              let outputStream = OutputStream(url: destinationURL, append: false) else {
+            print("[copyFile] Unable to create input or output stream")
+            return
+        }
+        inputStream.open()
+        outputStream.open()
+
+        defer {
+            inputStream.close()
+            outputStream.close()
+        }
+
+        DispatchQueue.main.async {
+            self.transferStatusView.file_name = fileName
+            self.updateProgress()
+        }
+
+        var lastUpdate = Date()
+
+        while inputStream.hasBytesAvailable {
+            if transfer_cancel {
+                print("[copyFile] Transfer canceled.")
+                return
+            }
+
+            if inputStream.streamStatus != .open || outputStream.streamStatus != .open {
+                print("[copyFile] Stream closed unexpectedly.")
+                handleStreamError(stream: inputStream, context: "inputStream")
+                handleStreamError(stream: outputStream, context: "outputStream")
+                return
+            }
+
+            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
+            if bytesRead > 0 {
+                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                if bytesWritten <= 0 {
+                    handleStreamError(stream: outputStream, context: "outputStream")
+                    return
+                }
+            } else if bytesRead < 0 {
+                handleStreamError(stream: inputStream, context: "inputStream")
+                return
+            } else if bytesRead == 0 {
+                if let error = inputStream.streamError as NSError? {
+                    handleErrorDuringTransfer(error: error)
+                    print("[copyFile] Error when bytesRead == 0: \(error.localizedDescription)")
+                    return
+                }
+                print("[copyFile] File read completed.")
+                break
+            }
+
+            // Update file transfer progress
+            completeFileSizeQueue.async(flags: .barrier) {
+                self.completeFileSize += Int64(bytesRead)
+            }
+
+            updateProgress()
+
+            // Refresh file name periodically
+            let now = Date()
+            if now.timeIntervalSince(lastUpdate) >= 2.0 {
+                lastUpdate = now
+                DispatchQueue.main.async {
+                    self.transferStatusView.file_name = fileName
+                }
+            }
+        }
+
+        transferredFilesCount += 1
+
+        // Check file integrity if required
+        if check_integrity {
+            self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
+        }
+    }
+    
+    private func handleStreamError(stream: Stream, context: String) {
+        if let error = stream.streamError as NSError? {
+            print("[handleStreamError] \(context) error: \(error.code) - \(error.localizedDescription)")
+            switch error.code {
+            case 28: // No space left on device
+                print("[handleStreamError] Device out of space.")
+                handleErrorDuringTransfer(error: error)
+            case 2, 5, 6: // File not found, IO error, or device not configured
+                print("[handleStreamError] Device or file access error.")
+                handleErrorDuringTransfer(error: error)
+            default:
+                print("[handleStreamError] General error.")
+                handleErrorDuringTransfer(error: error)
+            }
+        }
+    }
+    
     private func handleErrorDuringTransfer(error: NSError) {
         if error.code == NSFileNoSuchFileError || error.code == NSFileReadNoSuchFileError {
             print("Device or file was removed: \(error.localizedDescription)")
@@ -674,29 +812,63 @@ extension LXQuickBackProgressVC_V2 {
     private func verifyFileIntegrity(sourceURL: URL, destinationURL: URL) {
         // 使用 fileVerificationQueue 进行异步文件完整性校验
         fileVerificationQueue.async { [weak self, sourceURL, destinationURL] in
-            guard let self = self, !self.transfer_cancel else { return }
+            guard let self = self else { return }
+           
+            // 检查源路径和目标路径是否可读
+            if !self.areSourceAndDestinationPathsReadable() {
+                print("[areSourceAndDestinationPathsReadable] 源路径或目标路径不可读，停止任务")
+                self.cancelVerificationTasks()
+                DispatchQueue.main.async {
+                    self.transferFinish(finishStatus: false, error: .error_connection)
+                }
+                return
+            }
             
             // 确保在文件校验期间访问文件的权限
             if self.item_from.path.startAccessingSecurityScopedResource() &&
                 self.item_to.path.startAccessingSecurityScopedResource() {
                 
-                defer {
-                    // 校验完成后，停止访问文件资源
-                    self.item_from.path.stopAccessingSecurityScopedResource()
-                    self.item_to.path.stopAccessingSecurityScopedResource()
-                }
+//                defer {
+//                    // 校验完成后，停止访问文件资源
+//                    self.item_from.path.stopAccessingSecurityScopedResource()
+//                    self.item_to.path.stopAccessingSecurityScopedResource()
+//                }
+                
+                print("[verifyFileIntegrity] 已校验文件数: \(self.verifiedFilesCount)")
+                
                 // 更新校验状态文案
                 DispatchQueue.main.async {
                     self.transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
                 }
                 
                 let areFilesSame = LexarFileHash.shared.areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
-                if !areFilesSame {
-                    print("[verifyFileIntegrity] File mismatch at \(destinationURL)")
-                    DispatchQueue.main.async {
+                
+                DispatchQueue.main.async {
+                    self.verifiedFilesCount += 1
+                    
+                    if !areFilesSame {
                         self.file_integrity_count += 1
+                        print("[verifyFileIntegrity] 文件不一致: \(destinationURL)")
+                    } else {
+                        print("[verifyFileIntegrity] 文件一致: \(destinationURL)")
+                    }
+                    
+                    // 更新进度
+                    self.updateProgress()
+                    
+                    // 如果此时已经全部校验完，则弹出结果页
+                    if self.verifiedFilesCount >= self.totalFilesCount {
+                        print("[verifyFileIntegrity] 所有文件校验结束: 已校验文件数: \(self.verifiedFilesCount), 总文件数: \(self.totalFilesCount)")
+                        
+                        if self.file_integrity_count > 0 {
+                            self.transferFinish(finishStatus: false, error: .error_file_integrity)
+                        } else {
+                            self.transferFinish(finishStatus: true, error: .error_none)
+                        }
                     }
                 }
+            } else {
+                print("[verifyFileIntegrity] 无法访问文件资源: \(sourceURL)")
             }
         }
     }
@@ -728,5 +900,22 @@ extension LXQuickBackProgressVC_V2 {
             }
         }
     }
+    
+    // 判断源路径和目标路径
+    func areSourceAndDestinationPathsReadable() -> Bool {
+        let isSourceReadable = fileManager.isReadableFile(atPath: item_from.path.path())
+        let isDestinationReadable = fileManager.isReadableFile(atPath: item_to.path.path())
+        
+        if !isSourceReadable {
+            print("[areSourceAndDestinationPathsReadable] item_from 不可读")
+        }
+        
+        if !isDestinationReadable {
+            print("[areSourceAndDestinationPathsReadable] item_to 不可读")
+        }
+        
+        return isSourceReadable || isDestinationReadable
+    }
+    
 }
 
