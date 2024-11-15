@@ -36,6 +36,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     private var transferStartTime: Date?
     
+    private var alert: UIAlertController?
+    
     // 初始化低优先级的校验队列
     let fileVerificationQueue = DispatchQueue(label: "com.lexar.fileVerificationQueue", qos: .background)
     
@@ -186,6 +188,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                 print("[transferFinish]已经弹出过一次，不再弹出(这里可能会触发多次弹框)")
                 return
             }
+            if let alerter = alert {
+                alerter.dismiss(animated: true)
+            }
             
             transfer_cancel = true
             let tfModel = transferFinishModel()
@@ -252,7 +257,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         let no = NSLocalizedString("no", comment: "No")
         switch ert {
         case .error_cancel:
-            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_cancel_content", comment: ""),
+            alert = LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_cancel_content", comment: ""),
                                        buttons: [no, yes]) { [self] action, idx in
                 if idx == 1 {
                     self.transfer_cancel = true
@@ -264,7 +269,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             break
         case .error_folder_exist:
             let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), folderName)
-            LexarAlertController.alert("", message: msg,
+            alert = LexarAlertController.alert("", message: msg,
                                        buttons: [no, yes]) { action, idx in
                 if idx == 1 {
                     
@@ -272,13 +277,13 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             }
             break
         case .error_no_space:
-            LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""),
+            alert = LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""),
                                        buttons: [yes]) { action, idx in
             }
             break
         case .error_less_space:
             let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
-            LexarAlertController.alert("", message: msg,
+            alert = LexarAlertController.alert("", message: msg,
                                        buttons: [no, yes]) { action, idx in
             }
             break
