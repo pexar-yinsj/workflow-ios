@@ -95,7 +95,7 @@
 "settings" = "设置";
 "connection_error_title" = "连接错误";
 "connection_error_desc" = "连接错误，请检查网络后重试。";
-"do_not_support" = "Unsupported file or location. Please choose another location.";
+"do_not_support" = "不支持的文件或位置，请选择其他位置。";
 "do_not_select_icloud" = "由于iOS的系统限制，iCloud无法作为“源”或“目标”。";
 "file_manager_backup_driver_disconnect" = "存储设备已断开连接，请确保电源供应充足，检查连接，并重新开始拷贝。";
 "file_manager_backup_driver_disconnect_power_supply" = "电源供应";
@@ -114,4 +114,5 @@
 "not_now" = "暂时不用";
 "data_reporting_confirm_title" = "允许数据收集以提升体验";
 "data_reporting_confirm_message" = "为了帮助我们改进您的体验，我们会收集匿名使用数据。这些数据是安全的，不包含任何个人信息。您可以选择允许或拒绝网络访问。";
-"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";
+"file_transfer_interrupted" = "文件传输中断，请确保文件未被删除或移动。";
+"calculating" = "正在计算...";

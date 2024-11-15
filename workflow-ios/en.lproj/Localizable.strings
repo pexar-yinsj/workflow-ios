@@ -115,3 +115,4 @@
 "data_reporting_confirm_title" = "Allow Data Collection to Improve Experience";
 "data_reporting_confirm_message" = "To help us improve your experience, we collect anonymous usage data. This data is secure and doesn’t include any personal information. You can choose to allow or decline network access.";
 "file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";
+"calculating" = "Calculating...";

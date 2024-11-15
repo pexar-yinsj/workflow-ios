@@ -95,7 +95,7 @@
 "settings" = "設定";
 "connection_error_title" = "接続エラー";
 "connection_error_desc" = "接続エラーです。ネットワークを確認して、もう一度お試しください。";
-"do_not_support" = "Unsupported file or location. Please choose another location.";
+"do_not_support" = "対応していないファイルまたは場所です。他の場所を選択してください。";
 "do_not_select_icloud" = "iOSの制限により、iCloudをソースまたはデスティネーションとして使用できません。";
 "file_manager_backup_driver_disconnect" = "ドライブが切断されました。電源と接続を確認し、オフロードを再起動してください。";
 "file_manager_backup_driver_disconnect_power_supply" = "電源";
@@ -115,4 +115,5 @@
 "not_now" = "今はしない";
 "data_reporting_confirm_title" = "エクスペリエンス向上のためにデータ収集を許可する";
 "data_reporting_confirm_message" = "お客様のエクスペリエンス向上のために、匿名の使用データを収集します。このデータは安全で、個人情報は含まれていません。ネットワークアクセスを許可するか拒否するかを選択できます。";
-"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";
+"file_transfer_interrupted" = "ファイル転送が中断されました。ファイルが削除または移動されていないことを確認してください。";
+"calculating" = "計算中...";

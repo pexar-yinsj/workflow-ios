@@ -95,7 +95,7 @@
 "settings" = "Ajustes";
 "connection_error_title" = "Error de conexión";
 "connection_error_desc" = "Error de conexión, por favor verifica tu red y vuelve a intentarlo.";
-"do_not_support" = "Unsupported file or location. Please choose another location.";
+"do_not_support" = "Archivo o ubicación no compatible. Por favor, elige otra ubicación.";
 "do_not_select_icloud" = "Debido a las restricciones de iOS, iCloud no se puede usar como Origen o Destino.";
 "file_manager_backup_driver_disconnect" = "Unidad desconectada. Por favor, verifique la alimentación y la conexión, luego reinicie la transferencia.";
 "file_manager_backup_driver_disconnect_power_supply" = "alimentación";
@@ -115,4 +115,5 @@
 "not_now" = "No ahora";
 "data_reporting_confirm_title" = "Permitir la recopilación de datos para mejorar la experiencia";
 "data_reporting_confirm_message" = "Para ayudarnos a mejorar su experiencia, recopilamos datos de uso anónimos. Estos datos son seguros y no incluyen información personal. Puede elegir permitir o rechazar el acceso a la red.";
-"file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";
+"file_transfer_interrupted" = "Transferencia de archivos interrumpida. Por favor, asegúrate de que los archivos no hayan sido eliminados o movidos.";
+"calculating" = "Calculando...";
