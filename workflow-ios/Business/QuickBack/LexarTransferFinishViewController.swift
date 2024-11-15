@@ -233,6 +233,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                         url = URL(string: urlstring + folder)!
                     }
                     let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.item])
+                    documentPicker.isModalInPresentation = true
                     documentPicker.delegate = self
                     documentPicker.directoryURL = url
                     self.present(documentPicker, animated: true, completion: nil)
