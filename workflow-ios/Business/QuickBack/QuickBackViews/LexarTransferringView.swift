@@ -108,6 +108,8 @@ class LexarTransferringView: UIView {
         let progress = LexarProgressView(frame: CGRectMake(0, 1, kScreenWidth-72, 8))
         progress.progressColors = [.colorWith(hexString: "#8CF18C"), .colorWith(hexString: "#087D10")]
         progress.progress = 0
+        progress.layer.cornerRadius = 4.0
+        progress.clipsToBounds = true
         return progress
     }()
     // transferring file name
