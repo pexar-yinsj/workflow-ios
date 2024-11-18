@@ -403,6 +403,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             
+            // 启动ProgressMonitor
+            self.startProgressMonitor()
+            
             // Calculate transfer progress
             let transferProgress = Double(self.completeFileSize) / Double(self.totalFileSize)
             // Calculate overall progress
@@ -547,11 +550,7 @@ extension LXQuickBackProgressVC_V2 {
     }
     
     // 恢复文件夹结构并传输文件
-    func transferFiles() {
-        DispatchQueue.main.async {
-            self.startProgressMonitor()
-        }
-    
+    func transferFiles() {    
         let transferGroup = DispatchGroup() // Tracks file transfer completion
         let semaphore = DispatchSemaphore(value: 20) // Limits concurrent file transfers
         
@@ -1255,6 +1254,18 @@ extension LXQuickBackProgressVC_V2 {
     }
 
     func startProgressMonitor(interval: TimeInterval = 2.0) {
+        if transfer_cancel {
+            progressMonitorTimer?.invalidate()
+            print(message: "[ProgressMonitor] transfer_cancel == ture.")
+            return
+        }
+        
+        // 如果计时器已经存在或者传输已取消，则直接返回
+        if progressMonitorTimer != nil{
+            print(message: "[ProgressMonitor] Timer already running or transfer canceled. Skipping timer creation.")
+            return
+        }
+        
         progressMonitorTimer?.invalidate() // Ensure no duplicate timers
         lastCheckedFileSize = -1
         noProgressTime = 0
