@@ -75,6 +75,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     deinit {
+        stopProgressMonitor()
+        
         // Ensure security-scoped resources are released when the view controller is deallocated
         if let sourcePath = sourcePath {
             sourcePath.stopAccessingSecurityScopedResource()
@@ -249,7 +251,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                     return
                 }
             }
-
+            
+            // 停止进度监控
+            stopProgressMonitor()
                 
             // 弹出结果页
             showTransferFinishController(with: tfModel)
@@ -544,7 +548,6 @@ extension LXQuickBackProgressVC_V2 {
     
     // 恢复文件夹结构并传输文件
     func transferFiles() {
-        
         DispatchQueue.main.async {
             self.startProgressMonitor()
         }
@@ -1317,9 +1320,16 @@ extension LXQuickBackProgressVC_V2 {
 
         progressMonitorTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-            
+           
             // 确保 `completeFileSize` 有效数据之后再开始检测
             let currentCompleteFileSize = self.completeFileSizeQueue.sync { self.completeFileSize }
+            
+            // 如果当前传输完成，跳过处理
+            if currentCompleteFileSize >= self.totalFileSize {
+                print(message: "[ProgressMonitor] Transfer complete, skipping no-progress detection.")
+                return
+            }
+                   
             if self.lastCheckedFileSize == -1 {
                 // 初始化状态，记录第一个有效文件大小，跳过检测
                 self.lastCheckedFileSize = currentCompleteFileSize
@@ -1350,6 +1360,7 @@ extension LXQuickBackProgressVC_V2 {
     
     // Stops the progress monitoring timer
     func stopProgressMonitor() {
+        guard progressMonitorTimer != nil else { return }
         progressMonitorTimer?.invalidate()
         progressMonitorTimer = nil
         print(message: "[ProgressMonitor] Stopped monitoring progress.")
