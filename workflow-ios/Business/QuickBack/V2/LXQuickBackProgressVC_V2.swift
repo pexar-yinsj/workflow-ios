@@ -796,7 +796,6 @@ extension LXQuickBackProgressVC_V2 {
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
-        let writeTimeout: TimeInterval = 1.0 // Timeout interval for each write operation
 
         guard let inputStream = InputStream(url: sourceURL),
               let outputStream = OutputStream(url: destinationURL, append: false) else {
@@ -830,14 +829,7 @@ extension LXQuickBackProgressVC_V2 {
                 // Start the write operation and measure time
                 let writeStartTime = Date()
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                
-                // Check for write timeout
-                if Date().timeIntervalSince(writeStartTime) > writeTimeout {
-                    print(message: "Write operation timed out.")
-                    handleErrorDuringTransfer(error: StreamError.writeTimeout as NSError)
-                    return
-                }
-                
+ 
                 // Handle write errors
                 if bytesWritten <= 0 {
                     if let error = outputStream.streamError as NSError? {
@@ -970,7 +962,6 @@ extension LXQuickBackProgressVC_V2 {
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
-        let writeTimeout: TimeInterval = 3.0 // Timeout interval for each write operation
 
         guard let inputStream = InputStream(url: sourceURL),
               let outputStream = OutputStream(url: destinationURL, append: false) else {
@@ -1004,13 +995,6 @@ extension LXQuickBackProgressVC_V2 {
                 // Start the write operation and measure time
                 let writeStartTime = Date()
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-
-                // Check for write timeout
-                if Date().timeIntervalSince(writeStartTime) > writeTimeout{
-                    print(message: "Write operation timed out or target disk is not writable.")
-                    handleErrorDuringTransfer(error: StreamError.writeTimeout as NSError)
-                    return
-                }
 
                 // Handle write errors
                 if bytesWritten <= 0 {
@@ -1063,49 +1047,6 @@ extension LXQuickBackProgressVC_V2 {
             self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
         }
     }
-
-   
-//    /// 启动目标盘写入监测
-//    /// - Parameters:
-//    ///   - destinationPath: 目标路径
-//    ///   - interval: 检测间隔（秒）
-//    func startMonitoring(destinationPath: String, interval: TimeInterval = 1.0) {
-//        guard !monitorActive else {
-//            print("Monitoring already active.")
-//            return
-//        }
-//        
-//        monitorActive = true
-//        monitorQueue = DispatchQueue(label: "com.lexar.diskWriteMonitor", qos: .background)
-//        
-//        monitorQueue?.async { [weak self] in
-//            guard let self = self else { return }
-//            
-//            while self.monitorActive {
-//                let isWritable = self.fileManager.isWritableFile(atPath: destinationPath)
-//                print("[DiskWriteMonitor] Target disk writable: \(isWritable)")
-//                
-//                // 如果不可写，打印警告或采取措施
-//                if !isWritable {
-//                    print("[DiskWriteMonitor] Warning: Target disk is not writable.")
-//                }
-//                
-//                // 睡眠间隔
-//                Thread.sleep(forTimeInterval: interval)
-//            }
-//        }
-//    }
-
-    enum StreamError: Error {
-        case deviceDisconnected
-        case writeTimeout
-        case readError
-        case writeError
-        case unexpectedStreamClosure
-    }
-
-
-    
     
     private func handleStreamError(stream: Stream, context: String) {
         if let error = stream.streamError as NSError? {
