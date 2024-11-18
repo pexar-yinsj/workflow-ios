@@ -18,6 +18,7 @@ enum overViewErrorType {
     case error_no_space
     case error_file_integrity
     case error_file_deleted
+    case error_progress_stuck //进度卡住的情况
 }
 
 class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate ,UIDocumentInteractionControllerDelegate {

@@ -94,6 +94,9 @@
 		3640B161091B5E960201E0C4 /* libPods-Lexar-International.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4432A3DAF1C05646E1D3570A /* libPods-Lexar-International.a */; };
 		5C252DF811D441E026805E0B /* libPods-Lexar-Domestic.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 618D24441A0F034C2D7FD583 /* libPods-Lexar-Domestic.a */; };
 		9862D162A7AADC95A5553005 /* libPods-Lexar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DC2949DC270B4FCC94C1DF1 /* libPods-Lexar.a */; };
+		E95380652CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95380642CEB1C0900263D38 /* LXExternalDriveWriteTester.swift */; };
+		E95380662CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95380642CEB1C0900263D38 /* LXExternalDriveWriteTester.swift */; };
+		E95380672CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95380642CEB1C0900263D38 /* LXExternalDriveWriteTester.swift */; };
 		E98145362CE1E5DC009A9E91 /* LexarDiskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */; };
 		E98145372CE1E5DC009A9E91 /* LexarSupperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614892C5B9523001216B4 /* LexarSupperView.swift */; };
 		E98145382CE1E5DC009A9E91 /* LexarOSFileManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */; };
@@ -471,6 +474,7 @@
 		9629CD65D46CD2FA5ECCF453 /* Pods-Lexar-Domestic.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic.release.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic.release.xcconfig"; sourceTree = "<group>"; };
 		B1FB04A396D325A7A26C702E /* Pods-Lexar-International.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.release.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.release.xcconfig"; sourceTree = "<group>"; };
 		CEB3263E4BF98F2E0B843A39 /* Pods-Lexar.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar/Pods-Lexar.testflight.xcconfig"; sourceTree = "<group>"; };
+		E95380642CEB1C0900263D38 /* LXExternalDriveWriteTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXExternalDriveWriteTester.swift; sourceTree = "<group>"; };
 		E98145942CE1E5DC009A9E91 /* Lexar-Domestic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-Domestic.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E98145952CE1E5DC009A9E91 /* Lexar copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Lexar copy-Info.plist"; path = "/Users/comiczhang/Documents/workspace/workflow/Publish/quickback/offshore/Lexar copy-Info.plist"; sourceTree = "<absolute>"; };
 		E98145F72CE1E5F2009A9E91 /* Lexar-International.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-International.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -739,6 +743,7 @@
 		12DC8DC92C0D992E00330F35 /* LexarCommon */ = {
 			isa = PBXGroup;
 			children = (
+				E95380612CEB1B0300263D38 /* DiskWriterTester */,
 				12E558C02C7C279F002CFB83 /* LexarPermissionsRequest */,
 				12E54C602C73420100B1CBF0 /* LexarNetworkAccessibility */,
 				12DC8DE12C0DB3B500330F35 /* Base */,
@@ -884,6 +889,14 @@
 				F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		E95380612CEB1B0300263D38 /* DiskWriterTester */ = {
+			isa = PBXGroup;
+			children = (
+				E95380642CEB1C0900263D38 /* LXExternalDriveWriteTester.swift */,
+			);
+			path = DiskWriterTester;
 			sourceTree = "<group>";
 		};
 		E98145F92CE20834009A9E91 /* Report */ = {
@@ -1261,6 +1274,7 @@
 				12E54C7A2C75C3EB00B1CBF0 /* LexarTabbarProvider.swift in Sources */,
 				12DC8DDC2C0DADBA00330F35 /* MacroDefines.swift in Sources */,
 				12E558BB2C787250002CFB83 /* LexarDestinationSetController.swift in Sources */,
+				E95380652CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */,
 				12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */,
 				125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */,
 				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
@@ -1346,6 +1360,7 @@
 				E98145752CE1E5DC009A9E91 /* LexarTabbarProvider.swift in Sources */,
 				E98145762CE1E5DC009A9E91 /* MacroDefines.swift in Sources */,
 				E98145772CE1E5DC009A9E91 /* LexarDestinationSetController.swift in Sources */,
+				E95380662CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */,
 				E98145782CE1E5DC009A9E91 /* BackupOptionCell.swift in Sources */,
 				E98145792CE1E5DC009A9E91 /* LexarCodeVeryfyView.swift in Sources */,
 				E981457A2CE1E5DC009A9E91 /* LexarSetNameView.swift in Sources */,
@@ -1431,6 +1446,7 @@
 				E98145D82CE1E5F2009A9E91 /* LexarTabbarProvider.swift in Sources */,
 				E98145D92CE1E5F2009A9E91 /* MacroDefines.swift in Sources */,
 				E98145DA2CE1E5F2009A9E91 /* LexarDestinationSetController.swift in Sources */,
+				E95380672CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */,
 				E98145DB2CE1E5F2009A9E91 /* BackupOptionCell.swift in Sources */,
 				E98145DC2CE1E5F2009A9E91 /* LexarCodeVeryfyView.swift in Sources */,
 				E98145DD2CE1E5F2009A9E91 /* LexarSetNameView.swift in Sources */,
