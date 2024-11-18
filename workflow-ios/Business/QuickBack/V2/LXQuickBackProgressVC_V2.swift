@@ -56,6 +56,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     private var progressMonitorTimer: Timer?
     private var lastCheckedFileSize: Int64 = 0
+    private var lastCheckedFileCount: Int = 0
+    
     private var noProgressTime: TimeInterval = 0
     
     override func viewWillAppear(_ animated: Bool) {
@@ -550,7 +552,7 @@ extension LXQuickBackProgressVC_V2 {
     }
     
     // 恢复文件夹结构并传输文件
-    func transferFiles() {    
+    func transferFiles() {
         let transferGroup = DispatchGroup() // Tracks file transfer completion
         let semaphore = DispatchSemaphore(value: 20) // Limits concurrent file transfers
         
@@ -1019,7 +1021,6 @@ extension LXQuickBackProgressVC_V2 {
                     handleErrorDuringTransfer(error: error)
                     return
                 }
-                print(message: "[bytesRead == 0]--End of file reached")
                 break
             }
 
@@ -1253,7 +1254,7 @@ extension LXQuickBackProgressVC_V2 {
         return result
     }
 
-    func startProgressMonitor(interval: TimeInterval = 2.0) {
+    func startProgressMonitor(interval: TimeInterval = 2.5) {
         if transfer_cancel {
             progressMonitorTimer?.invalidate()
             print(message: "[ProgressMonitor] transfer_cancel == ture.")
@@ -1262,12 +1263,12 @@ extension LXQuickBackProgressVC_V2 {
         
         // 如果计时器已经存在或者传输已取消，则直接返回
         if progressMonitorTimer != nil{
-            print(message: "[ProgressMonitor] Timer already running or transfer canceled. Skipping timer creation.")
             return
         }
         
         progressMonitorTimer?.invalidate() // Ensure no duplicate timers
         lastCheckedFileSize = -1
+        lastCheckedFileCount = -1 // 初始化文件数检查
         noProgressTime = 0
 
         progressMonitorTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
@@ -1275,6 +1276,7 @@ extension LXQuickBackProgressVC_V2 {
            
             // 确保 `completeFileSize` 有效数据之后再开始检测
             let currentCompleteFileSize = self.completeFileSizeQueue.sync { self.completeFileSize }
+            let currentTransferredFilesCount = self.transferQueue.sync { self.transferredFilesCount }
             
             // 如果当前传输完成，跳过处理
             if currentCompleteFileSize >= self.totalFileSize {
@@ -1289,13 +1291,22 @@ extension LXQuickBackProgressVC_V2 {
                 return
             }
 
-            if currentCompleteFileSize > self.lastCheckedFileSize {
-                // 文件进度有变化，重置无进展时间
+            // 初始化状态，记录第一个有效文件大小和文件数，跳过首次检测
+            if self.lastCheckedFileSize == -1 && self.lastCheckedFileCount == -1 {
                 self.lastCheckedFileSize = currentCompleteFileSize
+                self.lastCheckedFileCount = currentTransferredFilesCount
+                print(message: "[ProgressMonitor] Initialized monitoring with file size: \(currentCompleteFileSize), file count: \(currentTransferredFilesCount)")
+                return
+            }
+            
+            if currentCompleteFileSize > self.lastCheckedFileSize || currentTransferredFilesCount > self.lastCheckedFileCount {
+                // 文件进度或文件数有变化，重置无进展时间
+                self.lastCheckedFileSize = currentCompleteFileSize
+                self.lastCheckedFileCount = currentTransferredFilesCount
                 self.noProgressTime = 0
-                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize)")
+                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize), file count: \(currentTransferredFilesCount)")
             } else {
-                // 文件进度无变化，累计无进展时间
+                // 文件进度和文件数均无变化，累计无进展时间
                 self.noProgressTime += interval
                 print(message: "[ProgressMonitor] No progress detected. No-progress time: \(self.noProgressTime)s")
                 
