@@ -594,7 +594,7 @@ extension LXQuickBackProgressVC {
                 item_from.path.stopAccessingSecurityScopedResource()
                 item_to.path.stopAccessingSecurityScopedResource()
             }
-            let integrityMatch = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+            let integrityMatch = LexarFileHash.shared.areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
             if !integrityMatch {
                 DispatchQueue.main.async { [self] in
                     file_integrity_count += 1

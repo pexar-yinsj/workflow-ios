@@ -293,14 +293,15 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
     
     func fixItemsSize(url: URL) {
         var volumeId: NSObject?
-        var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
+        var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0, isRemovable = false
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey,
                                                                   .volumeTypeNameKey,
                                                                   .volumeTotalCapacityKey,
                                                                   .volumeAvailableCapacityKey,
                                                                   .volumeNameKey,
-                                                                  .volumeIdentifierKey])
+                                                                  .volumeIdentifierKey,
+                                                                  .volumeIsRemovableKey])
             if let volumeIdentifier: NSObject = resourceValues.volumeIdentifier as? NSObject {
                 volumeId = volumeIdentifier
             }
@@ -323,6 +324,10 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
                 available = Int64(availableCapacity)
             }
             
+            if let isVolumeRemovable = resourceValues.volumeIsRemovable {
+                isRemovable = isVolumeRemovable
+            }
+            
             print(message: "[QuickBack] 磁盘信息：volumeName:\(mainVolumeName) localizedName:\(name)")
         } catch {
             print(message: "获取资源值出错：\(error.localizedDescription)")
@@ -336,6 +341,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         }
         
         let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        info.isRemovable = isRemovable
         
         if isSRC_URL == true {
             // 设置正在计算标志

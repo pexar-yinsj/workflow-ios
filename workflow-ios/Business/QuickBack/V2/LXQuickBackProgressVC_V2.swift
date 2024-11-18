@@ -89,7 +89,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     func initValues() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
         check_integrity = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
-        
+         
         completeFileSize = 0
         totalFileSize = 0
         totalFilesCount = 0
@@ -225,13 +225,14 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                 tfModel.file_remaining_count = -1
             }
             
+            print(message: "[transferFinish--transfer_cancel]-- transfer_cancel = true error:\(String(describing: error))")
             
             if !areSourceAndDestinationPathsReadable() {
                 print("[areSourceAndDestinationPathsReadable] 源路径或目标路径不可读")
             }
             else
             {
-                if self.check_integrity && self.verifiedFilesCount < self.totalFilesCount {
+                if self.check_integrity && self.verifiedFilesCount < self.totalFilesCount && error == .error_none {
                     print("[transferFinish] 校验未完成，等待校验完成后弹出结果页")
                     return
                 }
@@ -446,6 +447,7 @@ extension LXQuickBackProgressVC_V2 {
             strongSelf.scanFilesToTransfer(from: sourcePath, to: destPath.appendingPathComponent(strongSelf.folderName))
             if strongSelf.filesToTransfer.isEmpty {
                 strongSelf.transfer_cancel = true
+                print("[scannFilesAndTransfer--transfer_cancel]-- transfer_cancel = true")
                 strongSelf.transferFinish(finishStatus: true, error: .error_nofile)
                 return
             }
@@ -466,7 +468,7 @@ extension LXQuickBackProgressVC_V2 {
                 let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
                 var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
                 do {
-                    print(message: destinationPath)
+//                    print(message: destinationPath)
                     var isDirectory: ObjCBool = false
                     if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
                         if isDirectory.boolValue {
@@ -536,6 +538,7 @@ extension LXQuickBackProgressVC_V2 {
                 if self.totalFilesCount == 0 && self.totalFileSize == 0 { // 需要创建空文件夹
                     print(message: "空文件夹创建 成功")
                     self.transfer_cancel = true
+                    print("[空文件夹创建 --transfer_cancel]-- transfer_cancel = true")
                     self.transferFinish(finishStatus: true, error: .error_nofile)
                     return
                 }
@@ -758,7 +761,7 @@ extension LXQuickBackProgressVC_V2 {
                 
                 // Check for write timeout
                 if Date().timeIntervalSince(writeStartTime) > writeTimeout {
-                    print("Write operation timed out.")
+                    print(message: "Write operation timed out.")
                     handleErrorDuringTransfer(error: StreamError.writeTimeout as NSError)
                     return
                 }
@@ -766,7 +769,7 @@ extension LXQuickBackProgressVC_V2 {
                 // Handle write errors
                 if bytesWritten <= 0 {
                     if let error = outputStream.streamError as NSError? {
-                        print("outputStream.streamError : \(error.code) - \(error.localizedDescription)")
+                        print(message: "outputStream.streamError : \(error.code) - \(error.localizedDescription)")
                         handleErrorDuringTransfer(error: error)
                         return
                     }
@@ -786,7 +789,7 @@ extension LXQuickBackProgressVC_V2 {
                     handleErrorDuringTransfer(error: error)
                     return
                 }
-                print("[bytesRead == 0]--End of file reached")
+                print(message: "[bytesRead == 0]--End of file reached")
                 break
             }
             
@@ -1032,7 +1035,7 @@ extension LXQuickBackProgressVC_V2 {
     // Handle errors during file streaming
     private func handleError(error: NSError) {
         DispatchQueue.main.async { [self] in
-            print("Handling error with code: \(error.code), description: \(error.localizedDescription)")
+            print(message: "Handling error with code: \(error.code), description: \(error.localizedDescription)")
             
             switch error.code {
             case 2, 5, 6, 512, 513, 260:
@@ -1049,18 +1052,52 @@ extension LXQuickBackProgressVC_V2 {
     
     // 判断源路径和目标路径
     func areSourceAndDestinationPathsReadable() -> Bool {
-        let isSourceReadable = fileManager.isReadableFile(atPath: item_from.path.path())
-        let isDestinationReadable = fileManager.isReadableFile(atPath: item_to.path.path())
+        let sourcePath = item_from.path.path()
+        let destinationPath = item_to.path.path()
         
-        if !isSourceReadable {
-            print("[areSourceAndDestinationPathsReadable] item_from 不可读")
+        let isSourceRemovalbe = item_from.isRemovable
+        let isDestinationRemovalbe = item_to.isRemovable
+        
+        let isSourceReadable = fileManager.isReadableFile(atPath: sourcePath)
+        let isDestinationReadable = fileManager.isReadableFile(atPath: destinationPath)
+        
+        var isSourceAvaiable = true
+        var isDestinationAvaiable = true
+        
+        if isSourceRemovalbe && !isSourceReadable {
+            isSourceAvaiable = false
+            print("[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
         }
         
-        if !isDestinationReadable {
-            print("[areSourceAndDestinationPathsReadable] item_to 不可读")
+        if isDestinationRemovalbe && !isDestinationReadable {
+            isDestinationAvaiable = false
+            print("[areSourceAndDestinationPathsReadable] Destination path does not exist: \(sourcePath)")
         }
         
-        return isSourceReadable || isDestinationReadable
+        // Check if paths exist
+//        let doesSourceExist = fileManager.fileExists(atPath: sourcePath)
+//        let doesDestinationExist = fileManager.fileExists(atPath: destinationPath)
+//        
+//        if !doesSourceExist {
+//            print("[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
+//        } else if !isSourceReadable {
+//            print("[areSourceAndDestinationPathsReadable] Source path is not readable: \(sourcePath)")
+//        }
+//        
+//        if !doesDestinationExist {
+//            print("[areSourceAndDestinationPathsReadable] Destination path does not exist: \(destinationPath)")
+//        } else if !isDestinationReadable {
+//            print("[areSourceAndDestinationPathsReadable] Destination path is not readable: \(destinationPath)")
+//        }
+//        
+//        if let attributes = try? fileManager.attributesOfItem(atPath: sourcePath),
+//           let fileType = attributes[.type] as? FileAttributeType {
+//            print("[areSourceAndDestinationPathsReadable] Source path type: \(fileType.rawValue)")
+//        } else {
+//            print("[areSourceAndDestinationPathsReadable] Unable to retrieve attributes for source path.")
+//        }
+        
+        return isSourceAvaiable && isDestinationAvaiable
     }
     
 }

@@ -31,6 +31,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
     public var total: Int64 = 0
     public var available: Int64 = 0
     public var isSourceUrl: Bool = false
+    public var isRemovable: Bool = false // 是否可移除磁盘，即是否是外接磁盘
     
         
     init(diskId: NSObject,
@@ -61,6 +62,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding {
         coder.encode(total, forKey: "total")
         coder.encode(available, forKey: "available")
         coder.encode(isSourceUrl, forKey: "isSourceUrl")
+        coder.encode(isRemovable, forKey: "isRemovable")
     }
     
     required convenience init?(coder: NSCoder) {
