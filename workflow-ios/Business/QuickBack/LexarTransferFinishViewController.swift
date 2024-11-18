@@ -89,7 +89,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             case .error_file_integrity:
                 msg = String(format: NSLocalizedString("file_manager_backup_md5_check_error", comment: "") ,tfModel.file_integrity_count)
                 break
-            case .error_connection:
+            case .error_connection, .error_progress_stuck:
                 msg = NSLocalizedString("file_manager_backup_driver_disconnect", comment: "")
                 break
             case .error_read:
@@ -107,6 +107,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             }
             
             if tfModel.finish_error_reason == .error_connection ||
+                tfModel.finish_error_reason == .error_progress_stuck ||
                 tfModel.finish_error_reason == .error_read ||
                 tfModel.finish_error_reason == .error_no_space ||
                 tfModel.finish_error_reason == .error_file_integrity ||
@@ -244,6 +245,11 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     @objc func OKAction() {
+        if tfModel.finish_error_reason == .error_progress_stuck {
+            print(message: "[OKAction] 退出，Workflow 断电结束")
+            dismissToInitialViewController()
+            return
+        }
         // Notify LexarQuickBackController of the action through the notification center.
         NotificationCenter.default.post(name: Notification.Name("LexarQuickBackNotification"), object: nil)
         
