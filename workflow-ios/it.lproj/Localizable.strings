@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Se si attiva la Verifica dell'integrità dei file si verifica il codice hash dei file, che ne garantisce la coerenza ed impedisce che si danneggino durante i trasferimenti. I tempi di trasferimento si allungheranno del 30%.";
 "file_manager_backup" = "Avvio";
 "file_manager_create_backup_folder" = "Nome della cartella di destinazione";
-"file_manager_backup_folder_name_rules" = "Il nome della cartella di destinazione non può contenere i seguenti simboli: '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Il nome della cartella di destinazione non può contenere i seguenti simboli: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Data";
 "file_manager_insufficient_space_tip" = "Lo spazio sul disco di destinazione è insufficiente. Si prega di liberare spazio e riprovare.";
 "file_manager_insufficient_space_tip_insufficient" = "insufficiente";

@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "L'activation du contrôle d'intégrité des fichiers permet de vérifier le hachage du fichier, ce qui garantit sa cohérence et évite qu'il ne soit endommagé pendant le transfert. Notez que cela augmentera le temps de transfert de 30%.";
 "file_manager_backup" = "Début";
 "file_manager_create_backup_folder" = "Nom Dossier de destination";
-"file_manager_backup_folder_name_rules" = "Le nom ne doit pas contenir les symboles suivants : '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Le nom ne doit pas contenir les symboles suivants : ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Date";
 "file_manager_insufficient_space_tip" = "Le lecteur de destination a un espace insuffisant. Veuillez libérer de l'espace et réessayer.";
 "file_manager_insufficient_space_tip_insufficient" = "un espace insuffisant";

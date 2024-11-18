@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "启用文件完整性检查后，系统将验证文件的哈希值，以确保一致性并防止传输过程中的损坏。请注意，这可能会增加30%的传输时间。";
 "file_manager_backup" = "开始";
 "file_manager_create_backup_folder" = "命名文件夹";
-"file_manager_backup_folder_name_rules" = "名称不得包含以下符号：'?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名称不得包含以下符号：? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "日期";
 "file_manager_insufficient_space_tip" = "目标存储设备不足，请清理后重试。";
 "file_manager_insufficient_space_tip_insufficient" = "不足";

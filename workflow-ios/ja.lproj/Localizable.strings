@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "ファイル整合性チェックをオンにすると、ファイルのハッシュを検証します。これにより一貫性を確約し、転送中の破損を防止できます。これにより転送時間が30%長くなるため、ご注意ください。";
 "file_manager_backup" = "開始";
 "file_manager_create_backup_folder" = "保存先フォルダーに名前を付ける";
-"file_manager_backup_folder_name_rules" = "名前に次の記号を含めることはできません：'?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名前に次の記号を含めることはできません: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "日付";
 "file_manager_insufficient_space_tip" = "宛先ドライブに空き容量が不足しています。スペースを空けて、もう一度お試しください。";
 "file_manager_insufficient_space_tip_insufficient" = "空き容量が不足しています";

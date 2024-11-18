@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Ativando a Verificação da Integridade do Arquivo verificará o hash do arquivo, garantindo a consistência e evitando danos durante a transferência. Note que isso aumentará o tempo de transferência em 30%.";
 "file_manager_backup" = "Iniciar";
 "file_manager_create_backup_folder" = "Nomear Pasta de Destino";
-"file_manager_backup_folder_name_rules" = "O nome não deve incluir os seguintes símbolos: '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "O nome não deve incluir os seguintes símbolos: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Data";
 "file_manager_insufficient_space_tip" = "A unidade de destino não tem <b>espaço suficiente</b>. Por favor, libere algum espaço e tente de novo.";
 "file_manager_backup_source_storage_error" = "Não é possível ler os dados de origem. Por favor, verifique os arquivos de origem por problemas e tente novamente.";

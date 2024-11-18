@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "啟用文件完整性檢查後，系統將驗證文件的哈希值，以確保一致性並防止傳輸過程中的損壞。請注意，這可能會增加30%的傳輸時間。";
 "file_manager_backup" = "開始";
 "file_manager_create_backup_folder" = "命名文件夾";
-"file_manager_backup_folder_name_rules" = "名稱不得包含以下符號：'?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名稱不得包含以下符號：? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "日期";
 "file_manager_insufficient_space_tip" = "目標存儲設備不足，請清理後重試。";
 "file_manager_insufficient_space_tip_insufficient" = "不足";

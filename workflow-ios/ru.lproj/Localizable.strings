@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Включение проверки целостности файлов активирует проверку хэш-кода файлов, чтобы обеспечить его непротиворечивость и предотвратить повреждение данных при передаче. Учтите, что время передачи при этом увеличивается на 30%.";
 "file_manager_backup" = "Пуск";
 "file_manager_create_backup_folder" = "Имя целевой папки";
-"file_manager_backup_folder_name_rules" = "Имя не должно содержать следующих символов: '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Имя не должно содержать следующих символов: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Дата";
 "file_manager_insufficient_space_tip" = "На целевом диске недостаточно места. Освободите место и повторите попытку.";
 "file_manager_insufficient_space_tip_insufficient" = "недостаточно места";

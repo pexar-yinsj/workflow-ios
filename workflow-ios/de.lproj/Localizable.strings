@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Wenn Sie die Datei-Integritätsprüfung aktivieren, wird die Dateiübertragung überprüft, um die Konsistenz sicherzustellen und Beschädigungen während der Übertragung zu verhindern. Beachten Sie, dass sich die Übertragungszeit um 30% erhöht.";
 "file_manager_backup" = "Start";
 "file_manager_create_backup_folder" = "Name Zielordner";
-"file_manager_backup_folder_name_rules" = "Der Name darf nicht die folgenden Symbole enthalten: '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "Der Name darf nicht die folgenden Symbole enthalten: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Datum";
 "file_manager_insufficient_space_tip" = "Das Ziellaufwerk hat nicht genügend Speicherplatz. Bitte löschen Sie etwas Speicherplatz und versuchen Sie es erneut.";
 "file_manager_insufficient_space_tip_insufficient" = "nicht genügend Speicherplatz";

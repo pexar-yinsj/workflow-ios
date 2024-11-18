@@ -267,11 +267,11 @@ extension LexarSetNameView: UITextFieldDelegate {
                 }
             }
             
-            // 特殊字符禁止输入 不得包含标点符号： '?', '、', '/', '╲', '*', '<', '>', '|'，
-            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|", "、", "#"]
-            if forbiddenStrs.contains(string) {
-                return false
-            }
+//            // 特殊字符禁止输入 不得包含标点符号： '?', '、', '/', '╲', '*', '<', '>', '|'，
+//            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|", "、", "#"]
+//            if forbiddenStrs.contains(string) {
+//                return false
+//            }
             
             // 超过255字符，限制输入
             guard let textFieldText = textField.text,

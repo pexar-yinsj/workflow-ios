@@ -13,7 +13,7 @@
 "file_manager_integrity_check_description" = "Turning on the File Integrity Check will verify the file's hash, which will ensure consistency and prevent damage during transfer. Note that this will increase transfer time by 30%.";
 "file_manager_backup" = "Start";
 "file_manager_create_backup_folder" = "Name Destination Folder";
-"file_manager_backup_folder_name_rules" = "The name must not include the following symbols: '?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "The name must not include the following symbols: ? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "Date";
 "file_manager_insufficient_space_tip" = "Destination drive has insufficient space. Please clear some space and try again.";
 "file_manager_insufficient_space_tip_insufficient" = "insufficient space";
