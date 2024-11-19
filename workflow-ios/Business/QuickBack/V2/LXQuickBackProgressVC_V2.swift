@@ -586,9 +586,14 @@ extension LXQuickBackProgressVC_V2 {
                             if let range = destinationPath.range(of: "//", options: .backwards) {
                                 destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
                             }
+                            // TODO:Comic iOS 18 url 异常
+                            print("Original path: \(destinationPath)")
                             if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
                                 destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
                             }
+                            print("Formatted path: \(destinationPath)")
+
+                            assert(URL(string: destinationPath) != nil, "Invalid URL format: \(destinationPath)")
                             
                             
                             transferGroup.enter()
