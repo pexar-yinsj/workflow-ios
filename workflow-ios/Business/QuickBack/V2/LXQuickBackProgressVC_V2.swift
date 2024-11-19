@@ -1332,7 +1332,7 @@ extension LXQuickBackProgressVC_V2 {
                     consecutiveNoProgressCount += 1 // 增加连续无进展计数
                     // 超过无进展阈值，触发处理逻辑
                     print(message: "[ProgressMonitor] No progress detected for \(self.noProgressTime)s. Consecutive count: \(consecutiveNoProgressCount)")
-                    if consecutiveNoProgressCount >= 3 {
+                    if consecutiveNoProgressCount >= 100 {
                         // 连续三次满足无进展条件，触发处理逻辑
                         print(message: "[ProgressMonitor] Triggering handler after \(consecutiveNoProgressCount) consecutive detections.")
                         self.handleNoProgressDetected()
