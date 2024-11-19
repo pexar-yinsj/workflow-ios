@@ -57,6 +57,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     private var progressMonitorTimer: Timer?
     private var lastCheckedFileSize: Int64 = 0
     private var lastCheckedFileCount: Int = 0
+    private var totalBytesTransferred: Int64 = 0
+    private var lastCheckedTransferredBytes: Int64 = 0
     
     private var noProgressTime: TimeInterval = 0
     
@@ -984,6 +986,7 @@ extension LXQuickBackProgressVC_V2 {
         }
 
         var lastUpdate = Date() // To control the frequency of UI updates
+        var bytesTransferredForCurrentFile: Int64 = 0 // 当前文件的字节传输统计
 
         while inputStream.hasBytesAvailable {
             if transfer_cancel {
@@ -994,7 +997,6 @@ extension LXQuickBackProgressVC_V2 {
             let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
             if bytesRead > 0 {
                 // Start the write operation and measure time
-                let writeStartTime = Date()
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
 
                 // Handle write errors
@@ -1006,6 +1008,14 @@ extension LXQuickBackProgressVC_V2 {
                     }
                     return
                 }
+                
+                bytesTransferredForCurrentFile += Int64(bytesRead)
+                
+                // 更新全局字节计数
+                completeFileSizeQueue.async(flags: .barrier) {
+                    self.totalBytesTransferred += Int64(bytesRead) // 更新全局字节计数
+                }
+                
             } else if bytesRead < 0 {
                 // Handle read errors
                 print(message: " [bytesRead < 0] -- inputStream.streamError")
@@ -1229,8 +1239,8 @@ extension LXQuickBackProgressVC_V2 {
         let isSourceRemovalbe = item_from.isRemovable
         let isDestinationRemovalbe = item_to.isRemovable
         
-        let isSourceReadable = fileManager.isReadableFile(atPath: sourcePath)
-        let isDestinationReadable = fileManager.isReadableFile(atPath: destinationPath)
+        let isSourceReadable = fileManager.fileExists(atPath: sourcePath)
+        let isDestinationReadable = fileManager.fileExists(atPath: destinationPath)
         
         var isSourceAvaiable = true
         var isDestinationAvaiable = true
@@ -1254,7 +1264,7 @@ extension LXQuickBackProgressVC_V2 {
         return result
     }
 
-    func startProgressMonitor(interval: TimeInterval = 2.5) {
+    func startProgressMonitor(interval: TimeInterval = 2.0) {
         if transfer_cancel {
             progressMonitorTimer?.invalidate()
             print(message: "[ProgressMonitor] transfer_cancel == ture.")
@@ -1269,48 +1279,45 @@ extension LXQuickBackProgressVC_V2 {
         progressMonitorTimer?.invalidate() // Ensure no duplicate timers
         lastCheckedFileSize = -1
         lastCheckedFileCount = -1 // 初始化文件数检查
+        lastCheckedTransferredBytes = -1
         noProgressTime = 0
-
+        
         progressMonitorTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             guard let self = self else { return }
            
             // 确保 `completeFileSize` 有效数据之后再开始检测
             let currentCompleteFileSize = self.completeFileSizeQueue.sync { self.completeFileSize }
             let currentTransferredFilesCount = self.transferQueue.sync { self.transferredFilesCount }
+            let currentTransferredBytes = self.completeFileSizeQueue.sync { self.totalBytesTransferred }
             
             // 如果当前传输完成，跳过处理
-            if currentCompleteFileSize >= self.totalFileSize {
+            if currentCompleteFileSize >= self.totalFileSize || currentTransferredFilesCount >= self.totalFilesCount  ||  currentTransferredBytes >= self.totalBytesTransferred {
                 print(message: "[ProgressMonitor] Transfer complete, skipping no-progress detection.")
                 return
             }
-                   
-            if self.lastCheckedFileSize == -1 {
-                // 初始化状态，记录第一个有效文件大小，跳过检测
-                self.lastCheckedFileSize = currentCompleteFileSize
-                print(message: "[ProgressMonitor] Initialized monitoring with file size: \(currentCompleteFileSize)")
-                return
-            }
-
+            
             // 初始化状态，记录第一个有效文件大小和文件数，跳过首次检测
             if self.lastCheckedFileSize == -1 && self.lastCheckedFileCount == -1 {
                 self.lastCheckedFileSize = currentCompleteFileSize
                 self.lastCheckedFileCount = currentTransferredFilesCount
+                self.lastCheckedTransferredBytes = currentTransferredBytes
                 print(message: "[ProgressMonitor] Initialized monitoring with file size: \(currentCompleteFileSize), file count: \(currentTransferredFilesCount)")
                 return
             }
             
-            if currentCompleteFileSize > self.lastCheckedFileSize || currentTransferredFilesCount > self.lastCheckedFileCount {
+            if currentCompleteFileSize > self.lastCheckedFileSize || currentTransferredFilesCount > self.lastCheckedFileCount || currentTransferredBytes > self.lastCheckedTransferredBytes{
                 // 文件进度或文件数有变化，重置无进展时间
                 self.lastCheckedFileSize = currentCompleteFileSize
                 self.lastCheckedFileCount = currentTransferredFilesCount
+                self.lastCheckedTransferredBytes = currentTransferredBytes
                 self.noProgressTime = 0
-                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize), file count: \(currentTransferredFilesCount)")
+                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize) lastCheckedFileSize:\(lastCheckedFileSize), file count: \(currentTransferredFilesCount) lastCheckedFileCount:\(self.lastCheckedFileCount), currentTransferredBytes:\(currentTransferredBytes) lastCheckedTransferredBytes:\(lastCheckedTransferredBytes)")
             } else {
                 // 文件进度和文件数均无变化，累计无进展时间
                 self.noProgressTime += interval
                 print(message: "[ProgressMonitor] No progress detected. No-progress time: \(self.noProgressTime)s")
                 
-                if self.noProgressTime >= 2.0 {
+                if self.noProgressTime >= 2.5 {
                     // 超过无进展阈值，触发处理逻辑
                     print(message: "[ProgressMonitor] No progress detected for \(self.noProgressTime)s. Triggering handler.")
                     self.handleNoProgressDetected()
