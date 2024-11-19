@@ -130,9 +130,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         UIApplication.shared.isIdleTimerDisabled = true
         
         do {
-            // 禁用目标磁盘的 Spotlight 索引
-            disableSpotlightForDisk(at: item_to.path.path) // 确保传入的路径是磁盘根路径或目标目录
+            let folderPath = item_to.path.appendingPathComponent(folderName).path
             
+            // 禁用目标文件夹的 Spotlight 索引
+            disableSpotlightForDirectory(at: folderPath)
+            
+            // 创建目标文件夹
             try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
         } catch {
             if let err = error as NSError? {
@@ -1363,27 +1366,49 @@ extension LXQuickBackProgressVC_V2 {
     
     
     // Core spotlight 多线程访问文件
-    func disableSpotlightForDisk(at path: String) {
+    func disableSpotlightForDirectory(at path: String) {
         let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
         let fileManager = FileManager.default
+        
+        // 如果目标文件夹不存在，先创建
+        if !fileManager.fileExists(atPath: path) {
+            do {
+                try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                print("Failed to create directory for disabling Spotlight: \(error)")
+                return
+            }
+        }
+        
+        // 创建 .metadata_never_index 文件
         if !fileManager.fileExists(atPath: neverIndexFile) {
             fileManager.createFile(atPath: neverIndexFile, contents: nil, attributes: nil)
-            print(message: "Spotlight indexing disabled for disk: \(path)")
+            print("Spotlight indexing disabled for directory: \(path)")
+        } else {
+            print("Spotlight already disabled for directory: \(path)")
         }
     }
 
     func enableSpotlightForDisk(at path: String) {
         let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
         let fileManager = FileManager.default
+
         do {
-            if fileManager.fileExists(atPath: neverIndexFile) {
-                try fileManager.removeItem(atPath: neverIndexFile)
-                print(message: "Spotlight indexing re-enabled for disk: \(path)")
+            // 验证路径是否为目录
+            var isDirectory: ObjCBool = false
+            if fileManager.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue {
+                // 检查是否存在 `.metadata_never_index` 文件
+                if fileManager.fileExists(atPath: neverIndexFile) {
+                    try fileManager.removeItem(atPath: neverIndexFile)
+                    print("Spotlight indexing re-enabled for disk: \(path)")
+                } else {
+                    print("No .metadata_never_index file found at: \(path)")
+                }
             } else {
-                print(message: "No .metadata_never_index file found at: \(path)")
+                print("Path is not a valid directory: \(path)")
             }
         } catch {
-            print(message:"Failed to re-enable Spotlight for disk: \(path), error: \(error)")
+            print("Failed to re-enable Spotlight for disk: \(path), error: \(error)")
         }
     }
 }
