@@ -57,7 +57,6 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     private var progressMonitorTimer: Timer?
     private var lastCheckedFileSize: Int64 = 0
     private var lastCheckedFileCount: Int = 0
-    private var totalBytesTransferred: Int64 = 0
     private var lastCheckedTransferredBytes: Int64 = 0
     
     private var noProgressTime: TimeInterval = 0
@@ -1011,11 +1010,6 @@ extension LXQuickBackProgressVC_V2 {
                 
                 bytesTransferredForCurrentFile += Int64(bytesRead)
                 
-                // 更新全局字节计数
-                completeFileSizeQueue.async(flags: .barrier) {
-                    self.totalBytesTransferred += Int64(bytesRead) // 更新全局字节计数
-                }
-                
             } else if bytesRead < 0 {
                 // Handle read errors
                 print(message: " [bytesRead < 0] -- inputStream.streamError")
@@ -1230,38 +1224,39 @@ extension LXQuickBackProgressVC_V2 {
         return isSourceAvaiable && isDestinationAvaiable
     }
     
+    // TODO:Comic 先不用缓存，定期去检测一下
+//    private var cachedSourcePathStatus: Bool?
+//    private var cachedDestinationPathStatus: Bool?
+
     func areSourceAndDestinationPathsReadable() -> Bool {
-        let startTime = Date() // 记录开始时间
-        
+        // 使用缓存的路径状态 // TODO:Comic 先不用缓存
+//        if let cachedSource = cachedSourcePathStatus, let cachedDestination = cachedDestinationPathStatus {
+//            return cachedSource && cachedDestination
+//        }
+
+        let startTime = Date()
+
         let sourcePath = item_from.path.path()
         let destinationPath = item_to.path.path()
-        
-        let isSourceRemovalbe = item_from.isRemovable
-        let isDestinationRemovalbe = item_to.isRemovable
-        
-        let isSourceReadable = fileManager.fileExists(atPath: sourcePath)
-        let isDestinationReadable = fileManager.fileExists(atPath: destinationPath)
-        
-        var isSourceAvaiable = true
-        var isDestinationAvaiable = true
-        
-        if isSourceRemovalbe && !isSourceReadable {
-            isSourceAvaiable = false
-            print("[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
+
+        let sourceExists = item_from.isRemovable && fileManager.fileExists(atPath: sourcePath)
+        let destinationExists = item_to.isRemovable && fileManager.fileExists(atPath: destinationPath)
+
+        // 缓存路径状态
+//        cachedSourcePathStatus = sourceExists
+//        cachedDestinationPathStatus = destinationExists
+
+        if !sourceExists {
+            print(message: "[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
         }
-        
-        if isDestinationRemovalbe && !isDestinationReadable {
-            isDestinationAvaiable = false
-            print("[areSourceAndDestinationPathsReadable] Destination path does not exist: \(sourcePath)")
+        if !destinationExists {
+            print(message: "[areSourceAndDestinationPathsReadable] Destination path does not exist: \(destinationPath)")
         }
+
+        let duration = Date().timeIntervalSince(startTime)
+        print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
         
-        let result = isSourceAvaiable && isDestinationAvaiable
-        
-        let endTime = Date() // 记录结束时间
-        let duration = endTime.timeIntervalSince(startTime) // 计算耗时
-        print("[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
-        
-        return result
+        return sourceExists && destinationExists
     }
 
     func startProgressMonitor(interval: TimeInterval = 3.0) {
@@ -1279,8 +1274,8 @@ extension LXQuickBackProgressVC_V2 {
         progressMonitorTimer?.invalidate() // Ensure no duplicate timers
         lastCheckedFileSize = -1
         lastCheckedFileCount = -1 // 初始化文件数检查
-        lastCheckedTransferredBytes = -1
         noProgressTime = 0
+        var consecutiveNoProgressCount = 0 // 新增计数器，记录连续无进展次数
         
         progressMonitorTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -1288,39 +1283,43 @@ extension LXQuickBackProgressVC_V2 {
             // 确保 `completeFileSize` 有效数据之后再开始检测
             let currentCompleteFileSize = self.completeFileSizeQueue.sync { self.completeFileSize }
             let currentTransferredFilesCount = self.transferQueue.sync { self.transferredFilesCount }
-            let currentTransferredBytes = self.completeFileSizeQueue.sync { self.totalBytesTransferred }
             
             // 如果当前传输完成，跳过处理
-            if currentCompleteFileSize >= self.totalFileSize || currentTransferredFilesCount >= self.totalFilesCount  ||  currentTransferredBytes >= self.totalBytesTransferred {
+            if currentCompleteFileSize >= self.totalFileSize || currentTransferredFilesCount >= self.totalFilesCount {
                 print(message: "[ProgressMonitor] Transfer complete, skipping no-progress detection.")
                 return
             }
             
             // 初始化状态，记录第一个有效文件大小和文件数，跳过首次检测
-            if self.lastCheckedFileSize == -1 || self.lastCheckedFileCount == -1 || self.lastCheckedTransferredBytes == -1 {
+            if self.lastCheckedFileSize == -1 || self.lastCheckedFileCount == -1{
                 self.lastCheckedFileSize = currentCompleteFileSize
                 self.lastCheckedFileCount = currentTransferredFilesCount
-                self.lastCheckedTransferredBytes = currentTransferredBytes
                 print(message: "[ProgressMonitor] Initialized monitoring with file size: \(currentCompleteFileSize), file count: \(currentTransferredFilesCount)")
                 return
             }
             
-            if currentCompleteFileSize > self.lastCheckedFileSize || currentTransferredFilesCount > self.lastCheckedFileCount || currentTransferredBytes > self.lastCheckedTransferredBytes{
+            if currentCompleteFileSize > self.lastCheckedFileSize || currentTransferredFilesCount > self.lastCheckedFileCount{
                 // 文件进度或文件数有变化，重置无进展时间
                 self.lastCheckedFileSize = currentCompleteFileSize
                 self.lastCheckedFileCount = currentTransferredFilesCount
-                self.lastCheckedTransferredBytes = currentTransferredBytes
                 self.noProgressTime = 0
-                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize) lastCheckedFileSize:\(lastCheckedFileSize), file count: \(currentTransferredFilesCount) lastCheckedFileCount:\(self.lastCheckedFileCount), currentTransferredBytes:\(currentTransferredBytes) lastCheckedTransferredBytes:\(lastCheckedTransferredBytes)")
+                consecutiveNoProgressCount = 0
+                print(message: "[ProgressMonitor] Progress detected. Current size: \(currentCompleteFileSize) lastCheckedFileSize:\(lastCheckedFileSize), file count: \(currentTransferredFilesCount) lastCheckedFileCount:\(self.lastCheckedFileCount)")
             } else {
                 // 文件进度和文件数均无变化，累计无进展时间
                 self.noProgressTime += interval
                 print(message: "[ProgressMonitor] No progress detected. No-progress time: \(self.noProgressTime)s")
                 
                 if self.noProgressTime >= 2 {
+                    consecutiveNoProgressCount += 1 // 增加连续无进展计数
                     // 超过无进展阈值，触发处理逻辑
-                    print(message: "[ProgressMonitor] No progress detected for \(self.noProgressTime)s. Triggering handler.")
-                    self.handleNoProgressDetected()
+                    print(message: "[ProgressMonitor] No progress detected for \(self.noProgressTime)s. Consecutive count: \(consecutiveNoProgressCount)")
+                    if consecutiveNoProgressCount >= 3 {
+                        // 连续三次满足无进展条件，触发处理逻辑
+                        print(message: "[ProgressMonitor] Triggering handler after \(consecutiveNoProgressCount) consecutive detections.")
+                        self.handleNoProgressDetected()
+                        consecutiveNoProgressCount = 0 // 重置计数器
+                    }
                 }
             }
         }
