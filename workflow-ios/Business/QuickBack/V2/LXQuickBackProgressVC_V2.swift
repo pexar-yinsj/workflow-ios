@@ -74,8 +74,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     @objc private func handleEnterForeground() {
-        let from = fileManager.fileExists(atPath: item_from.path.path())
-        let to = fileManager.fileExists(atPath: item_to.path.path())
+        let from = item_from.isRemovable ? fileManager.fileExists(atPath: item_from.path.path()) : true
+        let to = item_to.isRemovable ? fileManager.fileExists(atPath: item_to.path.path()) : true
         if !from || !to {
             print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
             transfer_cancel = true
