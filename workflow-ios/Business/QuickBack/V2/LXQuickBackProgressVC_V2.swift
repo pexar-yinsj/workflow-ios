@@ -1264,7 +1264,7 @@ extension LXQuickBackProgressVC_V2 {
         return result
     }
 
-    func startProgressMonitor(interval: TimeInterval = 2.0) {
+    func startProgressMonitor(interval: TimeInterval = 3.0) {
         if transfer_cancel {
             progressMonitorTimer?.invalidate()
             print(message: "[ProgressMonitor] transfer_cancel == ture.")
@@ -1297,7 +1297,7 @@ extension LXQuickBackProgressVC_V2 {
             }
             
             // 初始化状态，记录第一个有效文件大小和文件数，跳过首次检测
-            if self.lastCheckedFileSize == -1 && self.lastCheckedFileCount == -1 {
+            if self.lastCheckedFileSize == -1 || self.lastCheckedFileCount == -1 || self.lastCheckedTransferredBytes == -1 {
                 self.lastCheckedFileSize = currentCompleteFileSize
                 self.lastCheckedFileCount = currentTransferredFilesCount
                 self.lastCheckedTransferredBytes = currentTransferredBytes
@@ -1317,7 +1317,7 @@ extension LXQuickBackProgressVC_V2 {
                 self.noProgressTime += interval
                 print(message: "[ProgressMonitor] No progress detected. No-progress time: \(self.noProgressTime)s")
                 
-                if self.noProgressTime >= 2.5 {
+                if self.noProgressTime >= 2 {
                     // 超过无进展阈值，触发处理逻辑
                     print(message: "[ProgressMonitor] No progress detected for \(self.noProgressTime)s. Triggering handler.")
                     self.handleNoProgressDetected()
