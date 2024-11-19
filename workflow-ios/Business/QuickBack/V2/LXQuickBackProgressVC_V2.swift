@@ -130,11 +130,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         UIApplication.shared.isIdleTimerDisabled = true
         
         do {
-            if let desPath = item_to.path.appendingPathComponent(folderName).absoluteString.removingPercentEncoding {
-                try fileManager.createDirectory(at: URL(string: desPath)!, withIntermediateDirectories: true, attributes: nil)
-            } else {
-                print(message: "destinationPath.removingPercentEncoding == item_to.path = \(item_to.path) folderName = \(folderName)")
-            }
+            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
         } catch {
             if let err = error as NSError? {
                 print(message: "viewDidLoad \(err.code)- \(err.localizedDescription)")
@@ -576,20 +572,17 @@ extension LXQuickBackProgressVC_V2 {
                 do {
                     var isDirectory: ObjCBool = false
                     if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
-                        if let range = destinationPath.range(of: "//", options: .backwards) {
-                            destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
-                        }
-                        if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
-                            destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
-                        }
-                        
                         if isDirectory.boolValue {
-                            if let des = destinationPath.removingPercentEncoding {
-                                try fileManager.createDirectory(at: URL(string: des)!, withIntermediateDirectories: true, attributes: nil)
-                            } else {
-                                print(message: "destinationPath.removingPercentEncoding == \(destinationPath)")
-                            }
+                            try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
                         } else {
+                            if let range = destinationPath.range(of: "//", options: .backwards) {
+                                destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
+                            }
+                            if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
+                                destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
+                            }
+                            
+                            
                             transferGroup.enter()
                             semaphore.wait()
                             
@@ -600,12 +593,7 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-                                destinationPath = destinationPath.removingPercentEncoding!
-                                if let des = destinationPath.removingPercentEncoding {
-                                    self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
-                                } else {
-                                    print(message: "destinationPath.removingPercentEncoding == \(destinationPath)")
-                                }
+                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
                             }
                            
                         }
