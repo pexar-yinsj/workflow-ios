@@ -61,6 +61,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     
     private var noProgressTime: TimeInterval = 0
     
+    private var cachedSourcePathStatus: Bool?
+    private var cachedDestinationPathStatus: Bool?
+    private var lastCacheUpdateTime: Date?
+    // 缓存有限期（单位：秒）
+    private let cacheExpiryInterval: TimeInterval = 3.0
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.cancelEdge = true
@@ -1224,35 +1230,39 @@ extension LXQuickBackProgressVC_V2 {
         return isSourceAvaiable && isDestinationAvaiable
     }
     
-    // TODO:Comic 先不用缓存，定期去检测一下
-//    private var cachedSourcePathStatus: Bool?
-//    private var cachedDestinationPathStatus: Bool?
-
     func areSourceAndDestinationPathsReadable() -> Bool {
-        // 使用缓存的路径状态 // TODO:Comic 先不用缓存
-//        if let cachedSource = cachedSourcePathStatus, let cachedDestination = cachedDestinationPathStatus {
-//            return cachedSource && cachedDestination
-//        }
+        let currentTime = Date()
+        
+        // 如果缓存存在且未过期，直接返回缓存结果
+        if let cachedSource = cachedSourcePathStatus,
+           let cachedDestination = cachedDestinationPathStatus,
+           let lastUpdate = lastCacheUpdateTime,
+           currentTime.timeIntervalSince(lastUpdate) < cacheExpiryInterval {
+            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
+            return cachedSource && cachedDestination
+        }
 
+        // 开始检测
         let startTime = Date()
-
         let sourcePath = item_from.path.path()
         let destinationPath = item_to.path.path()
-
-        let sourceExists = item_from.isRemovable && fileManager.fileExists(atPath: sourcePath)
-        let destinationExists = item_to.isRemovable && fileManager.fileExists(atPath: destinationPath)
-
-        // 缓存路径状态
-//        cachedSourcePathStatus = sourceExists
-//        cachedDestinationPathStatus = destinationExists
-
+        
+        // 如果 isRemovable == false，直接认为路径有效
+        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: sourcePath) : true
+        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: destinationPath) : true
+        
+        // 更新缓存
+        cachedSourcePathStatus = sourceExists
+        cachedDestinationPathStatus = destinationExists
+        lastCacheUpdateTime = currentTime
+        
         if !sourceExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(sourcePath)")
         }
         if !destinationExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Destination path does not exist: \(destinationPath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(destinationPath)")
         }
-
+        
         let duration = Date().timeIntervalSince(startTime)
         print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
         
