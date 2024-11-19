@@ -130,11 +130,10 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         UIApplication.shared.isIdleTimerDisabled = true
         
         do {
-            if let desPath = item_to.path.appendingPathComponent(folderName).absoluteString.removingPercentEncoding {
-                try fileManager.createDirectory(at: URL(string: desPath)!, withIntermediateDirectories: true, attributes: nil)
-            } else {
-                print(message: "destinationPath.removingPercentEncoding == item_to.path = \(item_to.path) folderName = \(folderName)")
-            }
+            // 禁用目标磁盘的 Spotlight 索引
+            disableSpotlightForDisk(at: item_to.path.path) // 确保传入的路径是磁盘根路径或目标目录
+            
+            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
         } catch {
             if let err = error as NSError? {
                 print(message: "viewDidLoad \(err.code)- \(err.localizedDescription)")
@@ -267,6 +266,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             // 停止进度监控
             stopProgressMonitor()
+            enableSpotlightForDisk(at: item_to.path.path)
                 
             // 弹出结果页
             showTransferFinishController(with: tfModel)
@@ -418,6 +418,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             // 启动ProgressMonitor
             self.startProgressMonitor()
+            self.transferStatusView.startAnimation()
             
             // Calculate transfer progress
             let transferProgress = Double(self.completeFileSize) / Double(self.totalFileSize)
@@ -599,13 +600,8 @@ extension LXQuickBackProgressVC_V2 {
                                     semaphore.signal() // Release the semaphore
                                     transferGroup.leave() // Leave the group
                                 }
-                                // Perform the file copy with a completion callback
-                                destinationPath = destinationPath.removingPercentEncoding!
-                                if let des = destinationPath.removingPercentEncoding {
-                                    self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
-                                } else {
-                                    print(message: "destinationPath.removingPercentEncoding == \(destinationPath)")
-                                }
+                                
+                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
                             }
                            
                         }
@@ -980,7 +976,7 @@ extension LXQuickBackProgressVC_V2 {
     
     func copyFile_V4(at sourceURL: URL, to destinationURL: URL) {
         let fileName = sourceURL.lastPathComponent
-        let bufferSize = 256 * 1024
+        let bufferSize = 1024 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
 
         guard let inputStream = InputStream(url: sourceURL),
@@ -1365,6 +1361,32 @@ extension LXQuickBackProgressVC_V2 {
             self.transfer_cancel = true
             self.transferFinish(finishStatus: false, error: .error_progress_stuck)
             self.stopProgressMonitor()
+        }
+    }
+    
+    
+    // Core spotlight 多线程访问文件
+    func disableSpotlightForDisk(at path: String) {
+        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
+        let fileManager = FileManager.default
+        if !fileManager.fileExists(atPath: neverIndexFile) {
+            fileManager.createFile(atPath: neverIndexFile, contents: nil, attributes: nil)
+            print(message: "Spotlight indexing disabled for disk: \(path)")
+        }
+    }
+
+    func enableSpotlightForDisk(at path: String) {
+        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
+        let fileManager = FileManager.default
+        do {
+            if fileManager.fileExists(atPath: neverIndexFile) {
+                try fileManager.removeItem(atPath: neverIndexFile)
+                print(message: "Spotlight indexing re-enabled for disk: \(path)")
+            } else {
+                print(message: "No .metadata_never_index file found at: \(path)")
+            }
+        } catch {
+            print(message:"Failed to re-enable Spotlight for disk: \(path), error: \(error)")
         }
     }
 }
