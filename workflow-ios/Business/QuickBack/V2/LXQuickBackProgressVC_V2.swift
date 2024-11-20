@@ -587,14 +587,13 @@ extension LXQuickBackProgressVC_V2 {
                                 destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
                             }
                             // TODO:Comic iOS 18 url 异常
-                            print("Original path: \(destinationPath)")
+//                            print("Original path: \(destinationPath)")
                             if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
                                 destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
                             }
-                            print("Formatted path: \(destinationPath)")
 
-                            assert(URL(string: destinationPath) != nil, "Invalid URL format: \(destinationPath)")
-                            
+                            // [系统文件监听Crash] 创建临时文件路径
+                            let tempDestinationPath = destinationPath + ".tmp"
                             
                             transferGroup.enter()
                             semaphore.wait()
@@ -606,7 +605,28 @@ extension LXQuickBackProgressVC_V2 {
                                     transferGroup.leave() // Leave the group
                                 }
                                 // Perform the file copy with a completion callback
-                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
+//                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
+                                
+                                // Perform the file copy with temporary file
+                                self.copyFile_V4(at: file, to: URL(string: tempDestinationPath)!) { sourceURL, completedTempPath in
+                                    // 在临时路径完成文件拷贝后，修改名称
+                                    do {
+                                        // 基于 completedTempPath 去掉 .tmp 后缀生成目标路径
+                                        let desPath = (completedTempPath.path as NSString).deletingPathExtension
+                                        
+                                        // 执行重命名操作
+                                        try self.fileManager.moveItem(atPath: completedTempPath.path, toPath: desPath)
+                                        
+                                        // 在改名后进行完整性校验
+                                        if self.check_integrity {
+                                            self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: URL(fileURLWithPath: desPath))
+                                        }
+                                    } catch {
+                                        print("Failed to rename file: \(error.localizedDescription)")
+                                        // handleErrorDuringTransfer(error: error as NSError)
+                                    }
+                                }
+                                
                             }
                            
                         }
@@ -902,86 +922,9 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
-//    func copyFile_V3(at sourceURL: URL, to destinationURL: URL) throws {
-//        let fileName = sourceURL.lastPathComponent
-//        let bufferSize = 256 * 1024
-//        var buffer = [UInt8](repeating: 0, count: bufferSize)
-//        
-//        let deviceMonitor = StreamDeviceMonitor()
-//        let writeTimeout: TimeInterval = 3.0
-//        var lastWriteTime = Date()
-//
-//        guard let inputStream = InputStream(url: sourceURL),
-//              let outputStream = OutputStream(url: destinationURL, append: false) else {
-//            throw StreamError.unexpectedStreamClosure
-//        }
-//        
-//        defer {
-//            deviceMonitor.stopMonitoring()
-//            inputStream.close()
-//            outputStream.close()
-//        }
-//        
-//        inputStream.open()
-//        outputStream.open()
-//        
-//        while inputStream.hasBytesAvailable {
-//            if transfer_cancel { return }
-//            
-//            // 检查超时
-//            if Date().timeIntervalSince(lastWriteTime) > writeTimeout {
-//                throw StreamError.writeTimeout
-//            }
-//            
-//            // 检查流状态
-//            guard inputStream.streamStatus == .open,
-//                  outputStream.streamStatus == .open else {
-//                throw StreamError.unexpectedStreamClosure
-//            }
-//            
-//            let bytesRead = inputStream.read(&buffer, maxLength: bufferSize)
-//            
-//            if bytesRead > 0 {
-//                lastWriteTime = Date()
-//                let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-//                try verifyWrite(written: bytesWritten, expected: bytesRead, stream: outputStream)
-//                
-//                completeFileSizeQueue.async(flags: .barrier) {
-//                    self.completeFileSize += Int64(bytesRead)
-//                }
-//                
-//                updateProgress()
-//            } else if bytesRead < 0 {
-//                throw StreamError.readError
-//            } else {
-//                break  // 完成读取
-//            }
-//        }
-//        
-//        // 确保所有数据都已写入
-//        outputStream.close()
-//        
-//        // 验证文件大小
-//        let sourceSize = try FileManager.default.attributesOfItem(atPath: sourceURL.path)[.size] as! UInt64
-//        let destSize = try FileManager.default.attributesOfItem(atPath: destinationURL.path)[.size] as! UInt64
-//        
-//        guard sourceSize == destSize else {
-//            throw StreamError.writeError
-//        }
-//    }
-    
-//    func verifyWrite(written: Int, expected: Int, stream: OutputStream) throws {
-//        guard written == expected else {
-//            if stream.streamStatus != .open {
-//                throw StreamError.deviceDisconnected
-//            }
-//            throw StreamError.writeError
-//        }
-//    }
-    
-    func copyFile_V4(at sourceURL: URL, to destinationURL: URL) {
+    func copyFile_V4(at sourceURL: URL, to destinationURL: URL, completion: @escaping (URL, URL) -> Void)  {
         let fileName = sourceURL.lastPathComponent
-        let bufferSize = 1024 * 1024
+        let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
 
         guard let inputStream = InputStream(url: sourceURL),
@@ -996,6 +939,7 @@ extension LXQuickBackProgressVC_V2 {
         defer {
             inputStream.close()
             outputStream.close()
+            completion(sourceURL, destinationURL)
         }
 
         DispatchQueue.main.async {
@@ -1004,7 +948,6 @@ extension LXQuickBackProgressVC_V2 {
         }
 
         var lastUpdate = Date() // To control the frequency of UI updates
-        var bytesTransferredForCurrentFile: Int64 = 0 // 当前文件的字节传输统计
 
         while inputStream.hasBytesAvailable {
             if transfer_cancel {
@@ -1026,9 +969,7 @@ extension LXQuickBackProgressVC_V2 {
                     }
                     return
                 }
-                
-                bytesTransferredForCurrentFile += Int64(bytesRead)
-                
+                                
             } else if bytesRead < 0 {
                 // Handle read errors
                 print(message: " [bytesRead < 0] -- inputStream.streamError")
@@ -1066,9 +1007,11 @@ extension LXQuickBackProgressVC_V2 {
         transferredFilesCount += 1
 
         // Verify file integrity if enabled
-        if check_integrity {
-            self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
-        }
+//        if check_integrity {
+//            self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: destinationURL)
+//        }
+        
+//        completion()
     }
     
     private func handleStreamError(stream: Stream, context: String) {
@@ -1372,49 +1315,49 @@ extension LXQuickBackProgressVC_V2 {
     
     // Core spotlight 多线程访问文件
     func disableSpotlightForDirectory(at path: String) {
-        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
-        let fileManager = FileManager.default
-        
-        // 如果目标文件夹不存在，先创建
-        if !fileManager.fileExists(atPath: path) {
-            do {
-                try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
-            } catch {
-                print("Failed to create directory for disabling Spotlight: \(error)")
-                return
-            }
-        }
-        
-        // 创建 .metadata_never_index 文件
-        if !fileManager.fileExists(atPath: neverIndexFile) {
-            fileManager.createFile(atPath: neverIndexFile, contents: nil, attributes: nil)
-            print("Spotlight indexing disabled for directory: \(path)")
-        } else {
-            print("Spotlight already disabled for directory: \(path)")
-        }
+//        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
+//        let fileManager = FileManager.default
+//        
+//        // 如果目标文件夹不存在，先创建
+//        if !fileManager.fileExists(atPath: path) {
+//            do {
+//                try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
+//            } catch {
+//                print("Failed to create directory for disabling Spotlight: \(error)")
+//                return
+//            }
+//        }
+//        
+//        // 创建 .metadata_never_index 文件
+//        if !fileManager.fileExists(atPath: neverIndexFile) {
+//            fileManager.createFile(atPath: neverIndexFile, contents: nil, attributes: nil)
+//            print("Spotlight indexing disabled for directory: \(path)")
+//        } else {
+//            print("Spotlight already disabled for directory: \(path)")
+//        }
     }
 
     func enableSpotlightForDisk(at path: String) {
-        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
-        let fileManager = FileManager.default
-
-        do {
-            // 验证路径是否为目录
-            var isDirectory: ObjCBool = false
-            if fileManager.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue {
-                // 检查是否存在 `.metadata_never_index` 文件
-                if fileManager.fileExists(atPath: neverIndexFile) {
-                    try fileManager.removeItem(atPath: neverIndexFile)
-                    print("Spotlight indexing re-enabled for disk: \(path)")
-                } else {
-                    print("No .metadata_never_index file found at: \(path)")
-                }
-            } else {
-                print("Path is not a valid directory: \(path)")
-            }
-        } catch {
-            print("Failed to re-enable Spotlight for disk: \(path), error: \(error)")
-        }
+//        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
+//        let fileManager = FileManager.default
+//
+//        do {
+//            // 验证路径是否为目录
+//            var isDirectory: ObjCBool = false
+//            if fileManager.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue {
+//                // 检查是否存在 `.metadata_never_index` 文件
+//                if fileManager.fileExists(atPath: neverIndexFile) {
+//                    try fileManager.removeItem(atPath: neverIndexFile)
+//                    print("Spotlight indexing re-enabled for disk: \(path)")
+//                } else {
+//                    print("No .metadata_never_index file found at: \(path)")
+//                }
+//            } else {
+//                print("Path is not a valid directory: \(path)")
+//            }
+//        } catch {
+//            print("Failed to re-enable Spotlight for disk: \(path), error: \(error)")
+//        }
     }
 }
 
