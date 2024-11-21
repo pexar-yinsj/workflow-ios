@@ -90,7 +90,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     deinit {
-        stopProgressMonitor()
+//        stopProgressMonitor()
         
         // Ensure security-scoped resources are released when the view controller is deallocated
         if let sourcePath = sourcePath {
@@ -426,7 +426,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             guard let self = self else { return }
             
             // 启动ProgressMonitor
-            self.startProgressMonitor()
+//            self.startProgressMonitor()
 //            self.transferStatusView.startAnimation()
             
             // Calculate transfer progress
@@ -612,8 +612,7 @@ extension LXQuickBackProgressVC_V2 {
                                 }
                                 // Perform the file copy with a completion callback
 //                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
-                                
-                                // Perform the file copy with temporary file
+                            
                                 self.copyFile_V4(at: file, to: URL(string: tempDestinationPath)!) { sourceURL, completedTempPath in
                                     // 在临时路径完成文件拷贝后，修改名称
                                     do {
@@ -932,6 +931,11 @@ extension LXQuickBackProgressVC_V2 {
         let fileName = sourceURL.lastPathComponent
         let bufferSize = 256 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
+        
+        guard isFileAccessible(sourceURL) else {
+             print("[copyFile_V4] Source file is no longer accessible: \(sourceURL.path)")
+             return
+         }
 
         guard let inputStream = InputStream(url: sourceURL),
               let outputStream = OutputStream(url: destinationURL, append: false) else {
@@ -1031,9 +1035,13 @@ extension LXQuickBackProgressVC_V2 {
 //        completion()
     }
     
+    
+    func isFileAccessible(_ url: URL) -> Bool {
+        return FileManager.default.fileExists(atPath: url.path)
+    }
+    
     // 拷贝文件的文件创建时间和修改时间同步
     private func synchronizeFileAttributes(sourceURL: URL, destinationURL: URL) {
-        let fileManager = FileManager.default
         do {
             let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceURL.path)
             
