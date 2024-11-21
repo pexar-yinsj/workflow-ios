@@ -12,7 +12,7 @@ import CryptoSwift
 
 struct LexarFileHashConfig {
     static let eachReadLength = 4096
-    static let bufferSize: Int64 = 4 * 1024 * 1024 // 4 MB
+    static let smallFileBufferSize: Int64 = 1024 * 1024 // 4 MB
     static let largeFileThreshold: Int64 = 8 * 1024 * 1024 //2 MB
     static let hashChunkSize: Int64 = 100 * 1024 // 1 MB
 }
@@ -1068,16 +1068,13 @@ class LexarFileHash: NSObject {
         }
     }
 
-    /// Calculate SHA256 hash for small files
-    private func calculateHashForSmallFile(fileURL: URL) -> String? {
+    private func calculateHashForSmallFile_old(fileURL: URL) -> String? {
         let startTime = Date()
-        
-        // 打开文件句柄
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
             logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
             return nil
         }
-        
+
         defer {
             do {
                 try fileHandle.close()
@@ -1085,48 +1082,96 @@ class LexarFileHash: NSObject {
                 logError("[calculateHashForSmallFile] -- Failed to close file: \(error.localizedDescription)")
             }
         }
-        
+
         var hasher = SHA256()
-        var bufferSize = 512 * 1024 // 初始缓冲区大小为 512 KB
-        let minBufferSize = 64 * 1024 // 最小缓冲区大小为 64 KB
-        
+        let bufferSize = 4 * 1024 * 1024 // 4 MB
+
         while !shouldCancel {
-            autoreleasepool {
-                let chunkStartTime = Date()
-                do {
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                    if data.isEmpty {
-                        logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
-                        return
-                    }
-                    
-                    // 更新哈希值
-                    hasher.update(data: data)
-                    
-                    logInfo("[calculateHashForSmallFile] -- Processed chunk of size \(data.count) bytes in \(Date().timeIntervalSince(chunkStartTime)) seconds")
-                } catch {
-                    logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
-                    
-                    // 如果是内存相关错误，缩小缓冲区大小
-                    if (error as NSError).domain == NSCocoaErrorDomain && bufferSize > minBufferSize {
-                        bufferSize = max(bufferSize / 2, minBufferSize)
-                        logError("[calculateHashForSmallFile] -- Reduced buffer size to \(bufferSize) bytes due to error.")
-                    } else {
-                        return
-                    }
+            let chunkStartTime = Date()
+            do {
+//                let data = NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                if data.isEmpty {
+                    logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
+                    break
                 }
+                hasher.update(data: data)
+                logInfo("[calculateHashForSmallFile] -- Processed chunk in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+            } catch {
+                logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
+                return nil
             }
         }
-        
+
         guard !shouldCancel else {
             logError("[calculateHashForSmallFile] -- Task was cancelled.")
             return nil
         }
-        
-        // 计算最终哈希值
+
         let digest = hasher.finalize()
-        logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds, Hash: \(digest.map { String(format: "%02x", $0) }.joined())")
+        logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
         return digest.map { String(format: "%02x", $0) }.joined()
+    }
+    
+    /// Calculate SHA256 hash for small files
+    private func calculateHashForSmallFile(fileURL: URL) -> String? {
+        let startTime = Date()
+
+        // 打开文件句柄
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+            return nil
+        }
+
+        defer {
+            do {
+                try fileHandle.close()
+            } catch {
+                logError("[calculateHashForSmallFile] -- Failed to close file: \(error.localizedDescription)")
+            }
+        }
+
+        // 初始化哈希计算
+        var hasher = SHA256()
+        var bufferSize = 4 * 1024 * 1024 // 初始缓冲区大小 4 MB
+
+        var shouldExit = false
+
+        while !shouldCancel && !shouldExit {
+            autoreleasepool {
+                do {
+                    let chunkStartTime = Date()
+                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+
+                    if data.isEmpty {
+                        // 文件结束时退出
+                        logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
+                        shouldExit = true
+                        return // 退出整个方法
+                    }
+
+                    // 更新哈希值
+                    hasher.update(data: data)
+                    logInfo("[calculateHashForSmallFile] -- Processed chunk of size \(data.count) bytes in \(Date().timeIntervalSince(chunkStartTime)) seconds")
+                } catch {
+                    logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
+                    shouldExit = true
+                    return // 退出整个方法
+                }
+            }
+        }
+
+        // 检查是否被取消
+        guard !shouldCancel else {
+            logError("[calculateHashForSmallFile] -- Task was cancelled.")
+            return nil
+        }
+
+        // 完成哈希计算
+        let digest = hasher.finalize()
+        let hashString = digest.map { String(format: "%02x", $0) }.joined()
+        logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds, Hash: \(hashString)")
+        return hashString
     }
 
     /// Calculate SHA256 hash for large files
