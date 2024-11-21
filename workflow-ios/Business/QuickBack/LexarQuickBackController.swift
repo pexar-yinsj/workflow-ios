@@ -275,13 +275,14 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 
 extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresentationControllerDelegate{
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        
         print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
+        // 提前放在这里，防止被下面的return,导致页面卡住
+        self.isDocumentPickerPresented = false
+        
         guard let url = urls.first else { return }
         fixItemsSize(url: url)
        
         // [UIDocumentPickerViewController] End.........
-        self.isDocumentPickerPresented = false
         tableView.reloadData()
     }
     

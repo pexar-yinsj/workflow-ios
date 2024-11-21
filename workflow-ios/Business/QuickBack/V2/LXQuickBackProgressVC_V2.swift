@@ -952,6 +952,9 @@ extension LXQuickBackProgressVC_V2 {
 //            unregisterStream(inputStream)
 //            unregisterStream(outputStream)
             
+            // 同步文件时间元数据
+            synchronizeFileAttributes(sourceURL: sourceURL, destinationURL: destinationURL)
+            
             completion(sourceURL, destinationURL)
         }
 
@@ -1028,6 +1031,26 @@ extension LXQuickBackProgressVC_V2 {
 //        completion()
     }
     
+    // 拷贝文件的文件创建时间和修改时间同步
+    private func synchronizeFileAttributes(sourceURL: URL, destinationURL: URL) {
+        let fileManager = FileManager.default
+        do {
+            let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceURL.path)
+            
+            if let modificationDate = sourceAttributes[.modificationDate] as? Date,
+               let creationDate = sourceAttributes[.creationDate] as? Date {
+                let attributes: [FileAttributeKey: Any] = [
+                    .modificationDate: modificationDate,
+                    .creationDate: creationDate
+                ]
+                try fileManager.setAttributes(attributes, ofItemAtPath: destinationURL.path)
+                print("[synchronizeFileAttributes] -- Synchronized modification and creation dates.")
+            }
+        } catch {
+            print("[synchronizeFileAttributes] -- Error synchronizing file attributes: \(error.localizedDescription)")
+        }
+    }
+    
     private func handleStreamError(stream: Stream, context: String) {
         if let error = stream.streamError as NSError? {
             print("[handleStreamError] \(context) error: \(error.code) - \(error.localizedDescription)")
@@ -1080,11 +1103,12 @@ extension LXQuickBackProgressVC_V2 {
             if self.item_from.path.startAccessingSecurityScopedResource() &&
                 self.item_to.path.startAccessingSecurityScopedResource() {
                 
-//                defer {
-//                    // 校验完成后，停止访问文件资源
+                defer {
+                    // 校验完成后，停止访问文件资源
 //                    self.item_from.path.stopAccessingSecurityScopedResource()
 //                    self.item_to.path.stopAccessingSecurityScopedResource()
-//                }
+                    print("[verifyFileIntegrity]--defer 已校验文件数: \(self.verifiedFilesCount)")
+                }
                 
                 print("[verifyFileIntegrity] 已校验文件数: \(self.verifiedFilesCount)")
                 
