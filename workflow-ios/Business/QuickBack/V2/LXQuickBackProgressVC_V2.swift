@@ -631,6 +631,23 @@ extension LXQuickBackProgressVC_V2 {
                                     } catch {
                                         print("Failed to rename file: \(error.localizedDescription)")
                                         // handleErrorDuringTransfer(error: error as NSError)
+                                        DispatchQueue.main.async {
+                                            if self.check_integrity {
+                                                self.verifiedFilesCount += 1
+                                                print("[verifyFileIntegrity] Rename failed, skipping file: \(completedTempPath.path)")
+                                                self.updateProgress()
+                                                
+                                                // 如果总校验数已达成，触发结束逻辑
+                                                if self.verifiedFilesCount >= self.totalFilesCount {
+                                                    if self.file_integrity_count > 0 {
+                                                        self.transferFinish(finishStatus: false, error: .error_file_integrity)
+                                                    } else {
+                                                        self.transferFinish(finishStatus: true, error: .error_none)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        
                                     }
                                 }
                                 
