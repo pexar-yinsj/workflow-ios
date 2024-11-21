@@ -39,6 +39,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     private var transferStartTime: Date?
     
     private var alert: UIAlertController?
+    private var activeStreams: [Stream] = []
     
     // 初始化低优先级的校验队列
     let fileVerificationQueue = DispatchQueue(label: "com.lexar.fileVerificationQueue", qos: .userInitiated)
@@ -128,7 +129,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         super.viewDidLoad()
         
         UIApplication.shared.isIdleTimerDisabled = true
-        
+      
         do {
             let folderPath = item_to.path.appendingPathComponent(folderName).path
             
@@ -870,7 +871,7 @@ extension LXQuickBackProgressVC_V2 {
                 // Start the write operation and measure time
                 let writeStartTime = Date()
                 let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
- 
+
                 // Handle write errors
                 if bytesWritten <= 0 {
                     if let error = outputStream.streamError as NSError? {
@@ -935,10 +936,17 @@ extension LXQuickBackProgressVC_V2 {
 
         inputStream.open()
         outputStream.open()
+//        
+//        registerStream(inputStream)
+//        registerStream(outputStream)
 
         defer {
             inputStream.close()
             outputStream.close()
+            
+//            unregisterStream(inputStream)
+//            unregisterStream(outputStream)
+            
             completion(sourceURL, destinationURL)
         }
 
@@ -965,6 +973,7 @@ extension LXQuickBackProgressVC_V2 {
                     if let error = outputStream.streamError as NSError? {
                         print(message: "outputStream.streamError : \(error.code) - \(error.localizedDescription)")
                         handleErrorDuringTransfer(error: error)
+                        handleWriteDiskError()
                         return
                     }
                     return
@@ -1049,6 +1058,9 @@ extension LXQuickBackProgressVC_V2 {
         fileVerificationQueue.async { [weak self, sourceURL, destinationURL] in
             guard let self = self else { return }
            
+            print(message:"[verifyFileIntegrity] Thread: \(Thread.current) Verifying source: \(sourceURL.path), destination: \(destinationURL.path)")
+
+            
             // 检查源路径和目标路径是否可读
             if !self.areSourceAndDestinationPathsReadable() {
                 print("[areSourceAndDestinationPathsReadable] 源路径或目标路径不可读，停止任务")
@@ -1136,56 +1148,6 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
-    // 判断源路径和目标路径
-    func areSourceAndDestinationPathsReadable_old() -> Bool {
-        let sourcePath = item_from.path.path()
-        let destinationPath = item_to.path.path()
-        
-        let isSourceRemovalbe = item_from.isRemovable
-        let isDestinationRemovalbe = item_to.isRemovable
-        
-        let isSourceReadable = fileManager.isReadableFile(atPath: sourcePath)
-        let isDestinationReadable = fileManager.isReadableFile(atPath: destinationPath)
-        
-        var isSourceAvaiable = true
-        var isDestinationAvaiable = true
-        
-        if isSourceRemovalbe && !isSourceReadable {
-            isSourceAvaiable = false
-            print("[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
-        }
-        
-        if isDestinationRemovalbe && !isDestinationReadable {
-            isDestinationAvaiable = false
-            print("[areSourceAndDestinationPathsReadable] Destination path does not exist: \(sourcePath)")
-        }
-        
-        // Check if paths exist
-//        let doesSourceExist = fileManager.fileExists(atPath: sourcePath)
-//        let doesDestinationExist = fileManager.fileExists(atPath: destinationPath)
-//        
-//        if !doesSourceExist {
-//            print("[areSourceAndDestinationPathsReadable] Source path does not exist: \(sourcePath)")
-//        } else if !isSourceReadable {
-//            print("[areSourceAndDestinationPathsReadable] Source path is not readable: \(sourcePath)")
-//        }
-//        
-//        if !doesDestinationExist {
-//            print("[areSourceAndDestinationPathsReadable] Destination path does not exist: \(destinationPath)")
-//        } else if !isDestinationReadable {
-//            print("[areSourceAndDestinationPathsReadable] Destination path is not readable: \(destinationPath)")
-//        }
-//        
-//        if let attributes = try? fileManager.attributesOfItem(atPath: sourcePath),
-//           let fileType = attributes[.type] as? FileAttributeType {
-//            print("[areSourceAndDestinationPathsReadable] Source path type: \(fileType.rawValue)")
-//        } else {
-//            print("[areSourceAndDestinationPathsReadable] Unable to retrieve attributes for source path.")
-//        }
-        
-        return isSourceAvaiable && isDestinationAvaiable
-    }
-    
     func areSourceAndDestinationPathsReadable() -> Bool {
         let currentTime = Date()
         
@@ -1201,11 +1163,13 @@ extension LXQuickBackProgressVC_V2 {
         // 开始检测
         let startTime = Date()
         let sourcePath = item_from.path.path()
+        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
         let destinationPath = item_to.path.path()
+        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
         
         // 如果 isRemovable == false，直接认为路径有效
-        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: sourcePath) : true
-        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: destinationPath) : true
+        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
+        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
         
         // 更新缓存
         cachedSourcePathStatus = sourceExists
@@ -1213,10 +1177,10 @@ extension LXQuickBackProgressVC_V2 {
         lastCacheUpdateTime = currentTime
         
         if !sourceExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(sourcePath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(decodedSourcePath)")
         }
         if !destinationExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(destinationPath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(decodedDestinationPath)")
         }
         
         let duration = Date().timeIntervalSince(startTime)
@@ -1358,6 +1322,88 @@ extension LXQuickBackProgressVC_V2 {
 //        } catch {
 //            print("Failed to re-enable Spotlight for disk: \(path), error: \(error)")
 //        }
+    }
+    
+    // 处理磁盘写入错误，此时要关闭所有流，然后强制unmount磁盘
+    private func handleWriteDiskError() {
+        // 取消所有hash校验
+//        cancelVerificationTasks()
+//        // 取消所有拷贝操作
+//        cancelAllCopyOperations()
+        // 在卸载卷之前等待所有拷贝操作完全停止
+//        transferQueue.sync(flags: .barrier) {
+//            print("[handleWriteDiskError] All copy operations cancelled, proceeding to unmount volume.")
+//        }
+        // 无法尝试卸载目标磁盘卷
+    }
+    
+    // 取消所有拷贝操作，关闭所有流
+    private func cancelAllCopyOperations() {
+        closeAllStreams()
+    }
+    
+    // InputStream 和 OutputStream 读写流的处理逻辑
+    /// 注册流
+    func registerStream(_ stream: Stream) {
+        transferQueue.async(flags: .barrier) { // 使用 barrier 确保线程安全
+            self.activeStreams.append(stream)
+        }
+    }
+    
+    /// 安全关闭流
+    private func safelyCloseStream(_ stream: Stream) {
+        guard stream.streamStatus != .closed else {
+            print("Stream already closed.")
+            return
+        }
+        if stream.streamStatus == .error {
+            print("Stream is in error state. Cleaning up.")
+            // 如果流处于错误状态，可以在这里进行更多清理逻辑，例如记录日志或上报错误。
+        }
+        stream.close()
+        print("Stream closed successfully.")
+    }
+    
+    /// 关闭所有流
+    func closeAllStreams() {
+        transferQueue.async(flags: .barrier) { // 确保所有流操作是线程安全的
+            for stream in self.activeStreams {
+                self.safelyCloseStream(stream)
+            }
+            self.activeStreams.removeAll()
+        }
+    }
+    
+    /// 移除特定流（确保在 transferQueue 中执行）
+    func removeStream(_ stream: Stream) {
+        transferQueue.async(flags: .barrier) { // 使用 barrier 确保移除操作的安全性
+            if let index = self.activeStreams.firstIndex(of: stream) {
+                self.safelyCloseStream(self.activeStreams[index]) // 安全关闭流
+                self.activeStreams.remove(at: index) // 移除流
+                print("Stream removed successfully.")
+            } else {
+                print("Stream not found.")
+            }
+        }
+    }
+    
+    /// 注销已关闭的流
+    func unregisterStream(_ stream: Stream) {
+        transferQueue.async(flags: .barrier) { // 使用 barrier 确保线程安全
+            if let index = self.activeStreams.firstIndex(of: stream) {
+                self.activeStreams.remove(at: index)
+                print("[unregisterStream] Stream unregistered: \(stream)")
+            } else {
+                print("[unregisterStream] Stream not found: \(stream)")
+            }
+        }
+    }
+    
+    /// 获取所有活动流（只读操作）
+    func getActiveStreams(completion: @escaping ([Stream]) -> Void) {
+        transferQueue.async {
+            completion(self.activeStreams)
+        }
     }
 }
 
