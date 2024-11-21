@@ -257,6 +257,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             if error == .error_progress_stuck
             {
                 // TODO:Comic 当前极有可能stream读写超时无法返回，确认这里要不要清理一下stream
+                self.transferStatusView.stopAnimation()
                 forceCancelAllPendingOperations()
                 forceShowTransferFinishController(with: tfModel)
                 return
@@ -276,7 +277,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             // 停止进度监控
             stopProgressMonitor()
             enableSpotlightForDisk(at: item_to.path.path)
-                
+            
+            self.transferStatusView.stopAnimation()
             // 弹出结果页
             showTransferFinishController(with: tfModel)
         }
@@ -427,7 +429,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             // 启动ProgressMonitor
 //            self.startProgressMonitor()
-//            self.transferStatusView.startAnimation()
+            self.transferStatusView.startAnimation()
             
             // Calculate transfer progress
             let transferProgress = Double(self.completeFileSize) / Double(self.totalFileSize)

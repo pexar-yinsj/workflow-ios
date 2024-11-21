@@ -68,10 +68,21 @@ class LexarTransferringView: UIView {
         
         return label
     }()
+//    private lazy var transfer_img: UIImageView = {
+//        let img = UIImageView(image: UIImage(named: "transform_dir"))
+//        return img
+//    }()
+    
     private lazy var transfer_img: UIImageView = {
-        let img = UIImageView(image: UIImage(named: "transform_dir"))
+        let img = UIImageView()
+        img.contentMode = .scaleAspectFit
+        img.animationImages = (1...12).compactMap { UIImage(named: "quickbackup_running_\($0)") }
+        img.animationDuration = 0.6 // 设置轮播间隔（1.5秒）
+        img.animationRepeatCount = 0 // 无限循环
+        img.startAnimating() // 开始动画
         return img
     }()
+    
     // 文件夹名称
     private lazy var name_folder: UILabel = {
         let label = UILabel()
@@ -224,6 +235,16 @@ class LexarTransferringView: UIView {
         name_from_disk.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         name_to_disk.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         
+    }
+    
+    func startAnimation() {
+        guard !transfer_img.isAnimating else { return } // 如果已经在动画中，直接返回
+        transfer_img.startAnimating()
+    }
+    
+    func stopAnimation() {
+        guard transfer_img.isAnimating else { return } // 如果动画已经停止，直接返回
+        transfer_img.stopAnimating()
     }
     
     required init?(coder: NSCoder) {
