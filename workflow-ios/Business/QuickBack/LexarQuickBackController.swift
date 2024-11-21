@@ -259,8 +259,10 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("ok", comment: "")]) { action, idx in
                 let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: self.isSRC_URL)
                 if self.isSRC_URL {
+                    self.source_setted = false
                     self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo)
                 } else {
+                    self.destination_setted = false
                     self.replaceItem(in: &self.infoItems, at: 1, with: diskInfo)
                 }
                 self.tableView.reloadData()
