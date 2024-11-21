@@ -694,6 +694,18 @@ extension LXQuickBackProgressVC_V2 {
                         // 如果是目录，递归扫描
                         scanFilesToTransfer(from: sourceFilePath, to: destinationFilePath)
                     } else {
+                        // 检查目标路径是否有对应的临时文件
+                        let tempDestinationPath = destinationFilePath.path + ".tmp"
+                        if fileManager.fileExists(atPath: tempDestinationPath) {
+                            do {
+                                // 删除临时文件
+                                try fileManager.removeItem(atPath: tempDestinationPath)
+                                print("[scanFilesToTransfer] Removed temporary file: \(tempDestinationPath)")
+                            } catch {
+                                print("[scanFilesToTransfer] Failed to remove temporary file: \(tempDestinationPath), error: \(error.localizedDescription)")
+                            }
+                        }
+                        
                         // 检查文件是否在 item_to 中，并且大小相同
                         if !fileManager.fileExists(atPath: destinationFilePath.path) {
                             // 文件不存在于 item_to
