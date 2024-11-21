@@ -634,6 +634,7 @@ extension LXQuickBackProgressVC_V2 {
                                         DispatchQueue.main.async {
                                             if self.check_integrity {
                                                 self.verifiedFilesCount += 1
+                                                self.file_integrity_count += 1
                                                 print("[verifyFileIntegrity] Rename failed, skipping file: \(completedTempPath.path)")
                                                 self.updateProgress()
                                                 
