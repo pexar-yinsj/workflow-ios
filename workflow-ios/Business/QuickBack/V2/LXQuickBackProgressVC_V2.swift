@@ -74,11 +74,24 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         initViews()
     }
     
+//    @objc private func handleEnterForeground_old() {
+//        let sourcePath = item_from.path.path()
+//        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
+//        let destinationPath = item_to.path.path()
+//        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
+//        
+//        let from = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
+//        let to = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
+//        if !from || !to {
+//            print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
+//            transfer_cancel = true
+//            transferFinish(finishStatus: false, error: .error_file_deleted)
+//        }
+//    }
+    
     @objc private func handleEnterForeground() {
-        let sourcePath = item_from.path.path()
-        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
-        let destinationPath = item_to.path.path()
-        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
+        let decodedSourcePath = item_from.path.normalizedPath()
+        let decodedDestinationPath = item_to.path.normalizedPath()
         
         let from = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
         let to = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
@@ -88,6 +101,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             transferFinish(finishStatus: false, error: .error_file_deleted)
         }
     }
+    
     
     deinit {
 //        stopProgressMonitor()
@@ -134,15 +148,23 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         super.viewDidLoad()
         
         UIApplication.shared.isIdleTimerDisabled = true
+        
+        // 确保路径处理符合安全逻辑
+        guard let toPath = item_to.path.safeURL()?.appendingPathComponent(folderName).safeURL() else {
+            print("Invalid destination folder path.")
+            transfer_cancel = true
+            return
+        }
       
         do {
-            let folderPath = item_to.path.appendingPathComponent(folderName).path
-            
-            // 禁用目标文件夹的 Spotlight 索引
-            disableSpotlightForDirectory(at: folderPath)
+            // 获取安全路径
+            let folderPath = toPath.normalizedPath()
             
             // 创建目标文件夹
-            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+//            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+            // 创建目标文件夹
+            try fileManager.createDirectory(at: toPath, withIntermediateDirectories: true, attributes: nil)
+            
         } catch {
             if let err = error as NSError? {
                 print(message: "viewDidLoad \(err.code)- \(err.localizedDescription)")
@@ -283,8 +305,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             
             // 停止进度监控
             stopProgressMonitor()
-            enableSpotlightForDisk(at: item_to.path.path)
-            
+
             self.transferStatusView.stopAnimation()
             // 弹出结果页
             showTransferFinishController(with: tfModel)
@@ -559,8 +580,10 @@ extension LXQuickBackProgressVC_V2 {
     // Initialize file transfer scanning and processing
     func scannFilesAndTransfer() {
         // Store strong references for security scoped URLs
-        sourcePath = item_from.path
-        destinationPath = item_to.path
+//        sourcePath = item_from.path
+//        destinationPath = item_to.path
+        sourcePath = item_from.path.safeURL() // 【修改点1】对原始路径进行安全处理
+        destinationPath = item_to.path.safeURL() // 【修改点2】对目标路径进行安全处理
         
         // Print memory addresses (for debugging)
         print("sourcePath address: \(Unmanaged.passUnretained(sourcePath! as AnyObject).toOpaque())")
@@ -580,7 +603,7 @@ extension LXQuickBackProgressVC_V2 {
                   destPath.startAccessingSecurityScopedResource() else {
                 return
             }
-            defer {
+                defer {
                 print("Stopping access to security scoped resources.")
             }
             
@@ -606,87 +629,106 @@ extension LXQuickBackProgressVC_V2 {
         for file in filesToTransfer {
             if self.transfer_cancel {return}
             autoreleasepool { [self] in
-                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
-                var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
-                do {
-                    var isDirectory: ObjCBool = false
-                    if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
-                        if isDirectory.boolValue {
-                            try fileManager.createDirectory(at: URL(string: destinationPath)!, withIntermediateDirectories: true, attributes: nil)
-                        } else {
-                            if let range = destinationPath.range(of: "//", options: .backwards) {
-                                destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
-                            }
-                            // TODO:Comic iOS 18 url 异常
-//                            print("Original path: \(destinationPath)")
-                            if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
-                                destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
-                            }
-
-                            // [系统文件监听Crash] 创建临时文件路径
-                            let tempDestinationPath = destinationPath + ".tmp"
-                            
-                            transferGroup.enter()
-                            semaphore.wait()
-                            
-                            filesCount += 1
-                            transferQueue.async {
-                                defer {
-                                    semaphore.signal() // Release the semaphore
-                                    transferGroup.leave() // Leave the group
-                                }
-                                // Perform the file copy with a completion callback
-//                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
-                            
-                                self.copyFile_V4(at: file, to: URL(string: tempDestinationPath)!) { sourceURL, completedTempPath in
-                                    // 在临时路径完成文件拷贝后，修改名称
-                                    do {
-                                        // 基于 completedTempPath 去掉 .tmp 后缀生成目标路径
-                                        let desPath = (completedTempPath.path as NSString).deletingPathExtension
-                                        
-                                        // 执行重命名操作
-                                        try self.fileManager.moveItem(atPath: completedTempPath.path, toPath: desPath)
-                                        
-                                        // 在改名后进行完整性校验
-                                        if self.check_integrity {
-                                            self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: URL(fileURLWithPath: desPath))
-                                        }
-                                    } catch {
-                                        print("Failed to rename file: \(error.localizedDescription)")
-                                        // handleErrorDuringTransfer(error: error as NSError)
-                                        DispatchQueue.main.async {
+                guard let fromPath = item_from.path.safeURL(),
+                      let toPath = item_to.path.safeURL()?.appendingPathComponent(folderName).safeURL() else {
+                    print("Invalid source or destination path.")
+                    return
+                }
+                
+                
+                //                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
+                //                var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
+                
+                let destinationPath = file.absoluteString
+                    .replacingOccurrences(of: fromPath.absoluteString, with: toPath.absoluteString)
+                
+                if let safeDestinationPath = URL(string: destinationPath)?.normalizedSafeURL()  {
+                    do {
+                        var isDirectory: ObjCBool = false
+                        if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
+                            if isDirectory.boolValue {
+                                try fileManager.createDirectory(at:safeDestinationPath, withIntermediateDirectories: true, attributes: nil)
+                            } else {
+                                //                            if let range = destinationPath.range(of: "//", options: .backwards) {
+                                //                                destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
+                                //                            }
+                                //                            // TODO:Comic iOS 18 url 异常
+                                ////                            print("Original path: \(destinationPath)")
+                                //                            if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
+                                //                                destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
+                                //                            }
+                                
+                                // [系统文件监听Crash] 创建临时文件路径
+                                let tempDestinationPath = safeDestinationPath.appendingPathExtension("tmp")
+                                
+                                transferGroup.enter()
+                                semaphore.wait()
+                                
+                                filesCount += 1
+                                transferQueue.async {
+                                    defer {
+                                        semaphore.signal() // Release the semaphore
+                                        transferGroup.leave() // Leave the group
+                                    }
+                                    // Perform the file copy with a completion callback
+                                    //                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
+                                    
+                                    self.copyFile_V4(at: file, to: tempDestinationPath) { sourceURL, completedTempPath in
+                                        // 在临时路径完成文件拷贝后，修改名称
+                                        do {
+                                            // 基于 completedTempPath 去掉 .tmp 后缀生成目标路径
+                                            let desPath = (completedTempPath.path as NSString).deletingPathExtension
+                                            
+                                            // 执行重命名操作
+                                            try self.fileManager.moveItem(atPath: completedTempPath.path, toPath: desPath)
+                                            
+                                            // 在改名后进行完整性校验
                                             if self.check_integrity {
-                                                self.verifiedFilesCount += 1
-                                                self.file_integrity_count += 1
-                                                print("[verifyFileIntegrity] Rename failed, skipping file: \(completedTempPath.path)")
-                                                self.updateProgress()
-                                                
-                                                // 如果总校验数已达成，触发结束逻辑
-                                                if self.verifiedFilesCount >= self.totalFilesCount {
-                                                    if self.file_integrity_count > 0 {
-                                                        self.transferFinish(finishStatus: false, error: .error_file_integrity)
-                                                    } else {
-                                                        self.transferFinish(finishStatus: true, error: .error_none)
+                                                self.verifyFileIntegrity(sourceURL: sourceURL, destinationURL: URL(fileURLWithPath: desPath))
+                                            }
+                                        } catch {
+                                            print("Failed to rename file: \(error.localizedDescription)")
+                                            // handleErrorDuringTransfer(error: error as NSError)
+                                            DispatchQueue.main.async {
+                                                if self.check_integrity {
+                                                    self.verifiedFilesCount += 1
+                                                    self.file_integrity_count += 1
+                                                    print("[verifyFileIntegrity] Rename failed, skipping file: \(completedTempPath.path)")
+                                                    self.updateProgress()
+                                                    
+                                                    // 如果总校验数已达成，触发结束逻辑
+                                                    if self.verifiedFilesCount >= self.totalFilesCount {
+                                                        if self.file_integrity_count > 0 {
+                                                            self.transferFinish(finishStatus: false, error: .error_file_integrity)
+                                                        } else {
+                                                            self.transferFinish(finishStatus: true, error: .error_none)
+                                                        }
                                                     }
                                                 }
                                             }
+                                            
                                         }
-                                        
                                     }
+                                    
                                 }
                                 
                             }
-                           
                         }
-                    }
-                } catch {
-                    if let err = error as NSError? {
-                        print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
-                        handleError(error: err)
-                        return
+                    } catch {
+                        if let err = error as NSError? {
+                            print(message: "transferFiles - \(err.code)-\(err.localizedDescription)")
+                            handleError(error: err)
+                            return
+                        }
+                        
                     }
                     
+                }else{
+                    // 无效路径，记录日志并跳过
+                    print("Failed to normalize destination path: \(destinationPath)")
                 }
+                
+                
             }
         
             // Completion handler once all file transfers are done
@@ -994,6 +1036,8 @@ extension LXQuickBackProgressVC_V2 {
 
         guard let inputStream = InputStream(url: sourceURL),
               let outputStream = OutputStream(url: destinationURL, append: false) else {
+            print("[Unable to create input or output stream]-- Source URL: \(sourceURL.absoluteString)")
+            print("[Unable to create input or output stream]-- Destination URL: \(destinationURL.absoluteString)")
             print("Unable to create input or output stream")
             return
         }
@@ -1250,9 +1294,50 @@ extension LXQuickBackProgressVC_V2 {
         }
     }
     
+//    func areSourceAndDestinationPathsReadable_old() -> Bool {
+//        let currentTime = Date()
+//        
+//        // 如果缓存存在且未过期，直接返回缓存结果
+//        if let cachedSource = cachedSourcePathStatus,
+//           let cachedDestination = cachedDestinationPathStatus,
+//           let lastUpdate = lastCacheUpdateTime,
+//           currentTime.timeIntervalSince(lastUpdate) < cacheExpiryInterval {
+//            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
+//            return cachedSource && cachedDestination
+//        }
+//
+//        // 开始检测
+//        let startTime = Date()
+//        let sourcePath = item_from.path.path()
+//        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
+//        let destinationPath = item_to.path.path()
+//        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
+//        
+//        // 如果 isRemovable == false，直接认为路径有效
+//        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
+//        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
+//        
+//        // 更新缓存
+//        cachedSourcePathStatus = sourceExists
+//        cachedDestinationPathStatus = destinationExists
+//        lastCacheUpdateTime = currentTime
+//        
+//        if !sourceExists {
+//            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(decodedSourcePath)")
+//        }
+//        if !destinationExists {
+//            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(decodedDestinationPath)")
+//        }
+//        
+//        let duration = Date().timeIntervalSince(startTime)
+//        print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
+//        
+//        return sourceExists && destinationExists
+//    }
+    
     func areSourceAndDestinationPathsReadable() -> Bool {
         let currentTime = Date()
-        
+
         // 如果缓存存在且未过期，直接返回缓存结果
         if let cachedSource = cachedSourcePathStatus,
            let cachedDestination = cachedDestinationPathStatus,
@@ -1264,32 +1349,38 @@ extension LXQuickBackProgressVC_V2 {
 
         // 开始检测
         let startTime = Date()
-        let sourcePath = item_from.path.path()
-        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
-        let destinationPath = item_to.path.path()
-        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
-        
+
+        // 使用安全路径方法
+        guard let sourcePath = item_from.path.safeURL()?.normalizedPath(),
+              let destinationPath = item_to.path.safeURL()?.normalizedPath() else {
+            print(message: "[areSourceAndDestinationPathsReadable] Invalid source or destination path.")
+            return false
+        }
+
         // 如果 isRemovable == false，直接认为路径有效
-        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
-        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
-        
+        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: sourcePath) : true
+        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: destinationPath) : true
+
         // 更新缓存
         cachedSourcePathStatus = sourceExists
         cachedDestinationPathStatus = destinationExists
         lastCacheUpdateTime = currentTime
-        
+
+        // 打印路径状态
         if !sourceExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(decodedSourcePath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(sourcePath)")
         }
         if !destinationExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(decodedDestinationPath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(destinationPath)")
         }
-        
+
+        // 打印方法执行时间
         let duration = Date().timeIntervalSince(startTime)
         print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
-        
+
         return sourceExists && destinationExists
     }
+    
 
     func startProgressMonitor(interval: TimeInterval = 3.0) {
         if transfer_cancel {
@@ -1376,54 +1467,6 @@ extension LXQuickBackProgressVC_V2 {
             self.transferFinish(finishStatus: false, error: .error_progress_stuck)
             self.stopProgressMonitor()
         }
-    }
-    
-    
-    // Core spotlight 多线程访问文件
-    func disableSpotlightForDirectory(at path: String) {
-//        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
-//        let fileManager = FileManager.default
-//        
-//        // 如果目标文件夹不存在，先创建
-//        if !fileManager.fileExists(atPath: path) {
-//            do {
-//                try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
-//            } catch {
-//                print("Failed to create directory for disabling Spotlight: \(error)")
-//                return
-//            }
-//        }
-//        
-//        // 创建 .metadata_never_index 文件
-//        if !fileManager.fileExists(atPath: neverIndexFile) {
-//            fileManager.createFile(atPath: neverIndexFile, contents: nil, attributes: nil)
-//            print("Spotlight indexing disabled for directory: \(path)")
-//        } else {
-//            print("Spotlight already disabled for directory: \(path)")
-//        }
-    }
-
-    func enableSpotlightForDisk(at path: String) {
-//        let neverIndexFile = (path as NSString).appendingPathComponent(".metadata_never_index")
-//        let fileManager = FileManager.default
-//
-//        do {
-//            // 验证路径是否为目录
-//            var isDirectory: ObjCBool = false
-//            if fileManager.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue {
-//                // 检查是否存在 `.metadata_never_index` 文件
-//                if fileManager.fileExists(atPath: neverIndexFile) {
-//                    try fileManager.removeItem(atPath: neverIndexFile)
-//                    print("Spotlight indexing re-enabled for disk: \(path)")
-//                } else {
-//                    print("No .metadata_never_index file found at: \(path)")
-//                }
-//            } else {
-//                print("Path is not a valid directory: \(path)")
-//            }
-//        } catch {
-//            print("Failed to re-enable Spotlight for disk: \(path), error: \(error)")
-//        }
     }
     
     // 处理磁盘写入错误，此时要关闭所有流，然后强制unmount磁盘
