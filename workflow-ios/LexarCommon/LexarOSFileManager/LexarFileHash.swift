@@ -158,7 +158,7 @@ class LexarFileHash: NSObject {
     }
 
     /// Calculate SHA256 hash for large files
-    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+    private func calculateHashForLargeFile_old(fileURL: URL, fileSize: Int64) -> String? {
         let startTime = Date()
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
             logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
@@ -210,6 +210,44 @@ class LexarFileHash: NSObject {
         logInfo("[calculateHashForLargeFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
         return digest.map { String(format: "%02x", $0) }.joined()
     }
+    
+    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            logError("[calculateHashForLargeFile] Failed to open file: \(fileURL.lastPathComponent)")
+            return nil
+        }
+
+        defer {
+            do { try fileHandle.close() } catch {
+                logError("[calculateHashForLargeFile] Failed to close file: \(error.localizedDescription)")
+            }
+        }
+
+        var hasher = SHA256()
+        let offsets: [Int64] = [
+            0,
+            fileSize / 2,
+            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
+        ]
+
+        for (index, offset) in offsets.enumerated() {
+            autoreleasepool {
+                do {
+                    try fileHandle.seek(toOffset: UInt64(offset))
+                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
+                    if data.isEmpty { return }
+                    hasher.update(data: data)
+                    logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
+                } catch {
+                    logError("[calculateHashForLargeFile] Error reading chunk \(index + 1): \(error.localizedDescription)")
+                    return
+                }
+            }
+        }
+
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+    
     
     func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
          guard let hash1 = calculateFileHash(fileURL: fileURL1),
