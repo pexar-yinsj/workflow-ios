@@ -1074,6 +1074,16 @@ extension LXQuickBackProgressVC_V2 {
     
     // 拷贝文件的文件创建时间和修改时间同步
     private func synchronizeFileAttributes(sourceURL: URL, destinationURL: URL) {
+        guard fileManager.fileExists(atPath: sourceURL.path) else {
+            print("[synchronizeFileAttributes] -- Source file does not exist: \(sourceURL.path)")
+            return
+        }
+        
+        guard fileManager.fileExists(atPath: destinationURL.path) else {
+            print("[synchronizeFileAttributes] -- Destination file does not exist: \(destinationURL.path)")
+            return
+        }
+        
         do {
             let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceURL.path)
             
