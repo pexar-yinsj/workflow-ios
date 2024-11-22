@@ -10,27 +10,39 @@
 @implementation NSFileHandleHelper
 
 + (NSData *)readDataFromFileHandle:(NSFileHandle *)fileHandle
-                            length:(NSUInteger)length
+                           length:(NSUInteger)length
                              error:(NSError **)error {
+    if (!fileHandle) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"FileHandleErrorDomain"
+                                         code:3
+                                     userInfo:@{NSLocalizedDescriptionKey: @"Invalid file handle"}];
+        }
+        return nil;
+    }
+    
     @autoreleasepool {
+        NSData *data = nil;
         @try {
-            NSData *data = [fileHandle readDataOfLength:length];
-            if (data == nil || data.length == 0) {
+            data = [fileHandle readDataOfLength:length];
+            if (!data || data.length == 0) {
                 if (error) {
                     *error = [NSError errorWithDomain:@"FileHandleErrorDomain"
                                                  code:2
-                                             userInfo:@{NSLocalizedDescriptionKey : @"No data read from file."}];
+                                             userInfo:@{NSLocalizedDescriptionKey: @"No data read"}];
                 }
                 return nil;
             }
-            return [NSData dataWithData:data]; // 显式拷贝
-        } @catch (NSException *exception) {
+            // 创建不可变副本
+            return [[NSData alloc] initWithData:data];
+        }
+        @catch (NSException *exception) {
             if (error) {
                 *error = [NSError errorWithDomain:@"FileHandleErrorDomain"
                                              code:1
                                          userInfo:@{
-                    NSLocalizedDescriptionKey : exception.reason ?: @"Unknown error",
-                    NSLocalizedFailureReasonErrorKey : exception.name ?: @"Unknown reason"
+                    NSLocalizedDescriptionKey: exception.reason ?: @"Unknown error",
+                    NSLocalizedFailureReasonErrorKey: exception.name ?: @"Unknown reason"
                 }];
             }
             return nil;

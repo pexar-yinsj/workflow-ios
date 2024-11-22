@@ -234,6 +234,12 @@ class LexarFileHash: NSObject {
             return nil
         }
         
+        // **文件句柄有效性检查**
+        guard fileHandle.offsetInFile < UInt64(fileSize) else {
+            logError("[calculateHashForLargeFile] Invalid file handle or offset.")
+            return nil
+        }
+
         defer {
             do {
                 try fileHandle.close()
@@ -241,50 +247,60 @@ class LexarFileHash: NSObject {
                 logError("[calculateHashForLargeFile] Failed to close file: \(error.localizedDescription)")
             }
         }
-        
+
         var hasher = SHA256() // 创建哈希器
         let offsets: [Int64] = [
             0,
             fileSize / 2,
             max(0, fileSize - LexarFileHashConfig.hashChunkSize)
         ]
-        
-        // 遍历偏移量
+
+        var shouldExit = false // 标志任务是否需要中断
+
         for (index, offset) in offsets.enumerated() {
             autoreleasepool {
                 do {
-                    // **检查偏移是否合法**
-                    guard offset < fileSize else {
-                        logError("[calculateHashForLargeFile] Invalid offset \(offset). File size: \(fileSize).")
+                    // 检查设备是否仍可访问
+                    guard FileManager.default.fileExists(atPath: fileURL.path) else {
+                        logError("[calculateHashForLargeFile] Device disconnected or file unavailable: \(fileURL.lastPathComponent)")
+                        shouldExit = true
                         return
                     }
 
-                    // **调整文件句柄到指定偏移位置**
+                    // 检查偏移是否合法
+                    guard offset < fileSize else {
+                        logError("[calculateHashForLargeFile] Invalid offset \(offset). File size: \(fileSize).")
+                        shouldExit = true
+                        return
+                    }
+
+                    // 调整文件句柄到指定偏移位置
                     try fileHandle.seek(toOffset: UInt64(offset))
-                    
-                    // **读取数据块并显式拷贝**
+
+                    // 读取数据块并显式拷贝
                     let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
                     guard !rawData.isEmpty else {
                         logInfo("[calculateHashForLargeFile] End of file reached at chunk \(index + 1).")
                         return
                     }
-                    
+
                     let data = NSData(data: rawData) as Data // 显式拷贝数据，防止原始数据未被及时释放
-                    
-                    // **更新哈希器**
+
+                    // 更新哈希器
                     hasher.update(data: data)
                     logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
-                    
+
                 } catch {
-                    // **记录异常日志**
+                    // 记录异常日志
                     logError("[calculateHashForLargeFile] Error at chunk \(index + 1): \(error.localizedDescription)")
+                    shouldExit = true
                     return
                 }
             }
+            if shouldExit { break } // 如果需要中断任务，跳出循环
         }
-        
-        // 返回最终哈希结果
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+
+        return shouldExit ? nil : hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
     
     
