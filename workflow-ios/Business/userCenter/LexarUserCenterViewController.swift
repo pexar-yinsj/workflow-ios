@@ -57,7 +57,7 @@ class LexarUserCenterViewController: LexarViewController {
         
         // Add App Version item without a link, and mark it as version info
         let versionItem = itemInfo()
-        versionItem.title = "App Version" // TODO:Comic 国际化
+        versionItem.title = NSLocalizedString("app_mine_software_version", comment: "")// "App Version" // TODO:Comic 国际化
         versionItem.isVersionInfo = true
         items.append(versionItem)
         
