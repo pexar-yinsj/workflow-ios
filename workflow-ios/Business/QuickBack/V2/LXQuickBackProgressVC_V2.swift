@@ -158,6 +158,13 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     func initViews() {
+        if !Thread.isMainThread {
+            DispatchQueue.main.sync {
+                self.initViews()
+            }
+            return
+        }
+        
         titleView.rightBarType = .r_exit
         titleView.leftBarType = .l_back
         titleView.title = NSLocalizedString("app_filemanager_transferring", comment: "")
@@ -431,14 +438,29 @@ class LXQuickBackProgressVC_V2: LexarViewController {
 //            self.startProgressMonitor()
             self.transferStatusView.startAnimation()
             
+            // 分母检查
+            guard self.totalFileSize > 0 else {
+                print("[updateProgress] totalFileSize is zero.")
+                self.transferStatusView.progress = 0
+                self.transferStatusView.time_speed = "Error: File size is zero"
+                return
+            }
+            
             // Calculate transfer progress
             let transferProgress = Double(self.completeFileSize) / Double(self.totalFileSize)
             // Calculate overall progress
             var overallProgress: Double
             if self.check_integrity {
-                // When integrity check is enabled, include verification progress with 20% weight
-                let verificationProgress = Double(self.verifiedFilesCount) / Double(self.totalFilesCount)
-                overallProgress = (transferProgress * 0.8) + (verificationProgress * 0.2)
+                // 检查 totalFilesCount 是否有效
+                if self.totalFilesCount > 0 {
+                    // 使用 verificationProgress 计算
+                    let verificationProgress = Double(self.verifiedFilesCount) / Double(self.totalFilesCount)
+                    overallProgress = (transferProgress * 0.8) + (verificationProgress * 0.2)
+                } else {
+                    // 当 totalFilesCount <= 0，直接使用 transferProgress
+                    print("[updateProgress] totalFilesCount is zero or invalid, falling back to transferProgress.")
+                    overallProgress = transferProgress
+                }
             } else {
                 // When integrity check is disabled, overall progress equals transfer progress
                 overallProgress = transferProgress
