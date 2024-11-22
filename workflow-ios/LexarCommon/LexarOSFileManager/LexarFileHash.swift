@@ -124,7 +124,12 @@ class LexarFileHash: NSObject {
             autoreleasepool {
                 do {
                     let chunkStartTime = Date()
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+//                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                    // Read data from the file
+                    let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                    
+                    // Explicitly copy the data to manage memory
+                    let data = NSData(data: rawData) as Data
 
                     if data.isEmpty {
                         // 文件结束时退出
@@ -216,26 +221,36 @@ class LexarFileHash: NSObject {
             logError("[calculateHashForLargeFile] Failed to open file: \(fileURL.lastPathComponent)")
             return nil
         }
-
+        
         defer {
-            do { try fileHandle.close() } catch {
+            do {
+                try fileHandle.close()
+            } catch {
                 logError("[calculateHashForLargeFile] Failed to close file: \(error.localizedDescription)")
             }
         }
-
+        
         var hasher = SHA256()
         let offsets: [Int64] = [
             0,
             fileSize / 2,
             max(0, fileSize - LexarFileHashConfig.hashChunkSize)
         ]
-
+        
         for (index, offset) in offsets.enumerated() {
             autoreleasepool {
                 do {
                     try fileHandle.seek(toOffset: UInt64(offset))
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
-                    if data.isEmpty { return }
+                    
+                    // Read data and explicitly copy it
+                    let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
+                    let data = NSData(data: rawData) as Data // Explicit copy to manage memory
+                    
+                    if data.isEmpty {
+                        logInfo("[calculateHashForLargeFile] End of file reached at chunk \(index + 1).")
+                        return
+                    }
+                    
                     hasher.update(data: data)
                     logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
                 } catch {
@@ -244,7 +259,7 @@ class LexarFileHash: NSObject {
                 }
             }
         }
-
+        
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
     
