@@ -116,20 +116,37 @@ class LexarFileHash: NSObject {
 
         // 初始化哈希计算
         var hasher = SHA256()
-        var bufferSize = 4 * 1024 * 1024 // 初始缓冲区大小 4 MB
+        var bufferSize = 512 * 1024 // 初始缓冲区大小 512 KB
 
         var shouldExit = false
 
         while !shouldCancel && !shouldExit {
             autoreleasepool {
                 do {
+                    let currentOffset = try fileHandle.offset()
+                    let fileSize = try fileHandle.seekToEnd()
+
+                    // 检查偏移是否合法
+                    guard currentOffset < fileSize else {
+                        logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
+                        shouldExit = true
+                        return
+                    }
+
+                    // 重置到之前的偏移
+                    try fileHandle.seek(toOffset: currentOffset)
+
+                    // 动态调整缓冲区大小，避免浪费内存
+                    let remainingBytes = fileSize - currentOffset
+                    bufferSize = min(Int(remainingBytes), bufferSize)
+
                     let chunkStartTime = Date()
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+                    let data = try fileHandle.read(upToCount: bufferSize) ?? Data()
                     if data.isEmpty {
                         // 文件结束时退出
                         logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
                         shouldExit = true
-                        return // 退出整个方法
+                        return
                     }
 
                     // 更新哈希值
@@ -138,7 +155,7 @@ class LexarFileHash: NSObject {
                 } catch {
                     logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
                     shouldExit = true
-                    return // 退出整个方法
+                    return
                 }
             }
         }
