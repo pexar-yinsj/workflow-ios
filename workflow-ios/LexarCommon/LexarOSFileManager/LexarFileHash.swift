@@ -211,6 +211,7 @@ class LexarFileHash: NSObject {
     }
     
     private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+        // 尝试打开文件句柄
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
             logError("[calculateHashForLargeFile] Failed to open file: \(fileURL.lastPathComponent)")
             return nil
@@ -224,36 +225,48 @@ class LexarFileHash: NSObject {
             }
         }
         
-        var hasher = SHA256()
+        var hasher = SHA256() // 创建哈希器
         let offsets: [Int64] = [
             0,
             fileSize / 2,
             max(0, fileSize - LexarFileHashConfig.hashChunkSize)
         ]
         
+        // 遍历偏移量
         for (index, offset) in offsets.enumerated() {
             autoreleasepool {
                 do {
+                    // **检查偏移是否合法**
+                    guard offset < fileSize else {
+                        logError("[calculateHashForLargeFile] Invalid offset \(offset). File size: \(fileSize).")
+                        return
+                    }
+
+                    // **调整文件句柄到指定偏移位置**
                     try fileHandle.seek(toOffset: UInt64(offset))
                     
-                    // Read data and explicitly copy it
+                    // **读取数据块并显式拷贝**
                     let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
-                    let data = NSData(data: rawData) as Data // Explicit copy to manage memory
-                    
-                    if data.isEmpty {
+                    guard !rawData.isEmpty else {
                         logInfo("[calculateHashForLargeFile] End of file reached at chunk \(index + 1).")
                         return
                     }
                     
+                    let data = NSData(data: rawData) as Data // 显式拷贝数据，防止原始数据未被及时释放
+                    
+                    // **更新哈希器**
                     hasher.update(data: data)
                     logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
+                    
                 } catch {
-                    logError("[calculateHashForLargeFile] Error reading chunk \(index + 1): \(error.localizedDescription)")
+                    // **记录异常日志**
+                    logError("[calculateHashForLargeFile] Error at chunk \(index + 1): \(error.localizedDescription)")
                     return
                 }
             }
         }
         
+        // 返回最终哈希结果
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
     

@@ -577,7 +577,7 @@ extension LXQuickBackProgressVC_V2 {
     // 恢复文件夹结构并传输文件
     func transferFiles() {
         let transferGroup = DispatchGroup() // Tracks file transfer completion
-        let semaphore = DispatchSemaphore(value: 20) // Limits concurrent file transfers
+        let semaphore = DispatchSemaphore(value: 10) // Limits concurrent file transfers
         
         var filesCount = 0 // 文件计数
         for file in filesToTransfer {

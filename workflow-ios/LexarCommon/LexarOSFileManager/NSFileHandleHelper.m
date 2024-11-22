@@ -10,22 +10,27 @@
 @implementation NSFileHandleHelper
 
 + (NSData *)readDataFromFileHandle:(NSFileHandle *)fileHandle
-                          length:(NSUInteger)length
-                           error:(NSError **)error {
+                            length:(NSUInteger)length
+                             error:(NSError **)error {
     @autoreleasepool {
         @try {
-            // Read data from the file handle
             NSData *data = [fileHandle readDataOfLength:length];
-            // Create a copy to ensure timely release of the original data
-            return [NSData dataWithData:data];
-        }
-        @catch (NSException *exception) {
+            if (data == nil || data.length == 0) {
+                if (error) {
+                    *error = [NSError errorWithDomain:@"FileHandleErrorDomain"
+                                                 code:2
+                                             userInfo:@{NSLocalizedDescriptionKey : @"No data read from file."}];
+                }
+                return nil;
+            }
+            return [NSData dataWithData:data]; // 显式拷贝
+        } @catch (NSException *exception) {
             if (error) {
                 *error = [NSError errorWithDomain:@"FileHandleErrorDomain"
-                                           code:1
-                                       userInfo:@{
-                    NSLocalizedDescriptionKey: exception.reason ?: @"Unknown error",
-                    NSLocalizedFailureReasonErrorKey: exception.name ?: @"Unknown reason"
+                                             code:1
+                                         userInfo:@{
+                    NSLocalizedDescriptionKey : exception.reason ?: @"Unknown error",
+                    NSLocalizedFailureReasonErrorKey : exception.name ?: @"Unknown reason"
                 }];
             }
             return nil;
