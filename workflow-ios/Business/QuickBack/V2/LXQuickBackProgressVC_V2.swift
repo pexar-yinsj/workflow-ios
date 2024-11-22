@@ -472,13 +472,14 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             if self.check_integrity {
                 if self.completeFileSize < self.totalFileSize {
                     self.transferStatusView.time_speed = self.getSpeedWithComplete(complete: self.completeFileSize)
-                    self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) of \(self.formatFileSizeNew(bytes: self.totalFileSize))"
+                    self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) / \(self.formatFileSizeNew(bytes: self.totalFileSize))"
                 } else if self.check_integrity {
-                    self.transferStatusView.time_speed = "\(self.verifiedFilesCount) of \(self.totalFilesCount) files verified"
+                    // x / xs files verified
+                    self.transferStatusView.time_speed = "\(self.verifiedFilesCount) / \(self.totalFilesCount)"
                 }
             } else {
                 self.transferStatusView.time_speed = self.getSpeedWithComplete(complete: self.completeFileSize)
-                self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) of \(self.formatFileSizeNew(bytes: self.totalFileSize))"
+                self.transferStatusView.percentageOfAll = "\(self.formatFileSizeNew(bytes: self.completeFileSize)) / \(self.formatFileSizeNew(bytes: self.totalFileSize))"
             }
         
         }
