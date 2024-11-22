@@ -10,6 +10,7 @@ import UIKit
 class itemInfo: NSObject {
     var title : String = ""
     var link  : String = ""
+    var isVersionInfo: Bool = false // New property to indicate "App Version" row
 }
 
 class LexarUserCenterViewController: LexarViewController {
@@ -54,6 +55,12 @@ class LexarUserCenterViewController: LexarViewController {
         items.append(item)
         items.append(item2)
         
+        // Add App Version item without a link, and mark it as version info
+        let versionItem = itemInfo()
+        versionItem.title = "App Version" // TODO:Comic 国际化
+        versionItem.isVersionInfo = true
+        items.append(versionItem)
+        
         tableView.reloadData()
     }
     
@@ -86,12 +93,29 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
         let cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier) as! LexarTableCell
         let iteminf = items[indexPath.row]
         cell.l_titleLabel.text = iteminf.title
+       
+        if iteminf.isVersionInfo {
+            // Configure specifically for App Version cell
+            let appVersion = kAppVersion
+ 
+            cell.configureForAppVersion(version: "V\(appVersion ?? "Unknown")")
+        } else {
+            // Reset cell for normal items
+            cell.l_icon.isHidden = false
+            cell.versionLabel.text = ""
+            cell.selectionStyle = .default
+        }
+
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let iteminf = items[indexPath.row]
+        
+        let item = items[indexPath.row]
+        guard !item.isVersionInfo else { return } // Prevent action
+        
         let web = LexarWebViewController()
         web.urlString = iteminf.link
         web.modalPresentationStyle = .fullScreen
