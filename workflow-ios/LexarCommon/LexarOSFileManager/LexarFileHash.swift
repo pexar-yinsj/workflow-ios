@@ -124,13 +124,7 @@ class LexarFileHash: NSObject {
             autoreleasepool {
                 do {
                     let chunkStartTime = Date()
-//                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                    // Read data from the file
-                    let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                    
-                    // Explicitly copy the data to manage memory
-                    let data = NSData(data: rawData) as Data
-
+                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
                     if data.isEmpty {
                         // 文件结束时退出
                         logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
