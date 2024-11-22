@@ -1,12 +1,13 @@
 "main_nav_home" = "Startseite";
 "main_nav_more" = "Mehr";
-"login_dialog_pricacy_tip" = "Gemäß den geltenden Gesetzen und Vorschriften erheben und verwenden wir Ihre personenbezogenen Daten nur, nachdem Sie über Ihre Rechte informiert wurden und Ihre ausdrückliche Zustimmung erteilt haben.";
-"login_dialog_pricacy" = "Bitte nehmen Sie sich einen Moment Zeit, um unsere Nutzungsbedingungen und Datenschutzrichtlinie sorgfältig durchzulesen, damit Sie die Regeln und Praktiken in Bezug auf die Erfassung und Verwendung Ihrer persönlichen Daten vollständig verstehen.";
-"login_dialog_terms_of_user" = "Nutzungsbedingungen";
-"login_dialog_privacy_policy" = "Datenschutzrichtlinie";
-"splash_using_the_lexar_app_tip" = "Vielen Dank für Ihr Vertrauen und die Nutzung der Lexar App.";
+// "login_dialog_pricacy_tip" = "Gemäß den geltenden Gesetzen und Vorschriften erheben und verwenden wir Ihre personenbezogenen Daten nur, nachdem Sie über Ihre Rechte informiert wurden und Ihre ausdrückliche Zustimmung erteilt haben.";
+"login_dialog_pricacy" = "Durch die Fortsetzung stimmen Sie der Lexar-Lizenzvereinbarung und der Datenschutzerklärung zu.";
+"login_dialog_terms_of_user" = "Lexar-Lizenzvereinbarung";
+"login_dialog_terms_of_user_highlight" = "";
+"login_dialog_privacy_policy" = "Datenschutzerklärung";
+"splash_using_the_lexar_app_tip" = "Danke, dass Sie die Lexar-App verwenden.";
 "btn_disagree" = "Ablehnen und Beenden";
-"btn_agree" = "Zulassen";
+"btn_agree" = "Zustimmen";
 "file_manager_backup_source" = "Quelle";
 "file_manager_backup_destination" = "Ziel";
 "file_manager_integrity_check" = "Datei-Integritätsprüfung";
@@ -48,11 +49,11 @@
 "app_filemanager_duration" = "Dauer";
 "app_filemanager_view_transferred_files" = "Übertragene Dateien anzeigen";
 "app_filemanager_file_access_permission_title" = "Dateizugriffsberechtigung";
-"app_filemanager_file_access_permission_desc" = "Die Lexar App muss auf Ihre Dateien und Medien zugreifen können, um die Dateiübertragung über die App abzuschließen.";
+"app_filemanager_file_access_permission_desc" = "Die Lexar-App möchte auf Ihre Dateien und Medien zugreifen, um die Dateiübertragung abzuschließen.";
 "app_filemanager_storage_permission_title" = "Speicherberechtigung";
-"app_filemanager_storage_permission_desc" = "Die Lexar App muss auf Ihre Dateien und Medien zugreifen können, um die Dateiübertragung über die App abzuschließen.";
+"app_filemanager_storage_permission_desc" = "Die Lexar-App möchte auf Ihre Dateien und Medien zugreifen, um die Dateiübertragung über die App abzuschließen.";
 "app_filemanager_notification_permission_title" = "Benachrichtigungsberechtigung";
-"app_filemanager_notification_permission_desc" = "Die Lexar App benötigt Ihre Zustimmung, um Ihnen Benachrichtigungen über den Fortschritt der Dateiübertragung zu senden.";
+"app_filemanager_notification_permission_desc" = "Die Lexar-App möchte Ihre Zustimmung, um Ihnen Benachrichtigungen zum Fortschritt der Dateiübertragung zu senden.";
 "app_main_function_tip" = "Sichere Datenauslagerungen für zuverlässige und effiziente Backups";
 "app_filemanager_fail_to_backup" = "Übertragung fehlgeschlagen";
 "app_filemanager_file_integroty_fail" = "Problem mit der Dateiintegrität erkannt";
@@ -82,15 +83,15 @@
 "app_filemanager_user_manual_desc_2" = "Stellen Sie sicher, dass die Lexar Professional Workflow Go Powerbank vollständig aufgeladen ist.";
 //"app_filemanager_user_manual_desc_3" = "Beachten Sie, dass einige Android-Geräte eine ID-Zeichenfolge anstelle des Laufwerksnamens anzeigen. Sie können den Laufwerk anhand seiner Kapazität identifizieren.";
 //"app_filemanager_user_manual_desc_4" = "Beachten Sie, dass einige Android-Geräte möglicherweise automatisch Systemordner für eingelegte Laufwerke erstellen. Merken Sie sich den Namen Ihres Sicherungsordners für einen einfachen Zugriff.";
-"app_filemanager_user_manual_desc_5" = "Sobald Sie Quelle und Ziel bestätigt haben, tippen Sie auf Start, um mit der Auslagerung zu beginnen.";
+"app_filemanager_user_manual_desc_5" = "Sobald Quelle und Ziel bestätigt sind, tippen Sie auf Start, um die Übertragung zu starten.";
 "file_manager_backup_fail_other_error" = "Datei kann nicht auf das Ziellaufwerk geschrieben werden:\n1. Nicht unterstütztes Dateisystem, bitte verwenden Sie FAT32 oder exFAT.\n2. Wenn Sie eine SD-Karte verwenden, stellen Sie bitte sicher, dass sie nicht gesperrt ist.\n3. Stellen Sie sicher, dass das Ziellaufwerk schreibbar ist und Sie die erforderlichen Berechtigungen haben.";
 "file_manager_backup_fail_other_error_FAT32" = "FAT32";
 "file_manager_backup_fail_other_error_exFAT" = "exFAT";
 "file_manager_backup_fail_other_error_locked" = "gesperrt";
 "file_manager_backup_fail_other_error_supports writing" = "schreibbar";
 "app_filemanager_user_manual_title_6" = "Laufwerke auswählen";
-"app_filemanager_user_manual_desc_6" = "1. Tippen Sie auf Quelle oder Ziel, um einen Laufwerk auszuwählen.\n2. Tippen Sie auf die Registerkarte Durchsuchen, um auf den Laufwerk zuzugreifen, den Sie für die Auslagerung oder Sicherung verwenden möchten.\n3. Tippen Sie oben rechts auf „Öffnen“, um ihn auszuwählen.";
-"app_filemanager_user_manual_desc_7" = "Sichere, zuverlässige und effiziente Sicherungen für die Speicherung von Kameras, Drohnen und Action-Kameras, jederzeit und überall.\n\nFür eine optimale Leistung wird empfohlen, das iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle) oder das neueste Gerät zu verwenden, um eine schnelle Datenübertragung zu gewährleisten.";
+"app_filemanager_user_manual_desc_6" = "1. Tippen Sie auf Quelle oder Ziel, um ein Laufwerk auszuwählen.\n2. Tippen Sie auf die Registerkarte „Durchsuchen“, um auf das Laufwerk zuzugreifen, das Sie zum Offloaden oder Sichern verwenden möchten.\n3. Tippen Sie oben rechts auf „Öffnen“, um es auszuwählen.";
+"app_filemanager_user_manual_desc_7" = "Sicheres, zuverlässiges und effizientes Backup für Speicher von Kameras, Drohnen und Action-Kameras, jederzeit und überall. \n\nFür optimale Leistung empfehlen wir die Verwendung eines iPhone 15 Pro oder neuer Geräte (USB 3.2-Schnittstelle), um eine schnellere Datenübertragung zu gewährleisten.";
 "yes" = "Ja";
 "settings" = "Einstellungen";
 "connection_error_title" = "Verbindungsfehler";
@@ -102,7 +103,7 @@
 "file_manager_backup_driver_disconnect_connection" = "Verbindung";
 "app_filemanager_total_remaining" = "Verbleibende Dateien";
 
-"guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2-Schnittstelle)";
+"guide_iphone15_bold" = "iPhone 15 Pro oder neuer Geräte (USB 3.2-Schnittstelle)";
 
 
 "file_manager_backup_source_destination_same_disk_check" = "Quell- und Ziel-Speichergerät dürfen nicht identisch sein, bitte wählen Sie ein anderes Speichergerät.";

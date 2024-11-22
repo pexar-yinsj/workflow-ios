@@ -22,7 +22,7 @@ class LexarPrivacyViewController: LexarViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        terms = NSLocalizedString("login_dialog_terms_of_user", comment: "")
+        terms = NSLocalizedString("login_dialog_terms_of_user_highlight", comment: "")
         privacy = NSLocalizedString("login_dialog_privacy_policy", comment: "")
         fullText = NSLocalizedString("login_dialog_pricacy", comment: "")
         
@@ -57,22 +57,22 @@ class LexarPrivacyViewController: LexarViewController {
         
         let fontSize = getLexarFont(type: .font_body_regular2).pointSize
         let negativeKernValue = -0.01 * fontSize
-        let text = NSLocalizedString("login_dialog_pricacy_tip", comment: "")
-        
-        let text_label0 = UILabel()
-        text_label0.attributed.text = """
-            \(text, .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
-            """
-        text_label0.font = getLexarFont(type: .font_body_regular2)
-        text_label0.textColor = getLexarColor(type: .color_text0)
-        text_label0.numberOfLines = 0
-        text_label0.isUserInteractionEnabled = true
-        view.addSubview(text_label0)
-        text_label0.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(thx_label.snp.bottom).offset(12)
-        }
+//        let text = NSLocalizedString("login_dialog_pricacy_tip", comment: "")
+//        
+//        let text_label0 = UILabel()
+//        text_label0.attributed.text = """
+//            \(text, .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
+//            """
+//        text_label0.font = getLexarFont(type: .font_body_regular2)
+//        text_label0.textColor = getLexarColor(type: .color_text0)
+//        text_label0.numberOfLines = 0
+//        text_label0.isUserInteractionEnabled = true
+//        view.addSubview(text_label0)
+//        text_label0.snp.makeConstraints { make in
+//            make.left.equalTo(24)
+//            make.right.equalTo(-24)
+//            make.top.equalTo(thx_label.snp.bottom).offset(12)
+//        }
         
         
         text_label1.font = getLexarFont(type: .font_body_regular2)
@@ -83,7 +83,7 @@ class LexarPrivacyViewController: LexarViewController {
         text_label1.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(text_label0.snp.bottom).offset(12)
+            make.top.equalTo(thx_label.snp.bottom).offset(12)
         }
         
         let parts0 = fullText.components(separatedBy: terms)

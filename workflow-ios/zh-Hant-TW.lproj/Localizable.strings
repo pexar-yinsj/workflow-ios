@@ -1,8 +1,9 @@
 "main_nav_home" = "首頁";
 "main_nav_more" = "更多";
-"login_dialog_pricacy_tip" = "根據相關法律法規，我們將在確保您的知情權並獲得您的明確同意後，收集和使用您的個人信息。";
-"login_dialog_pricacy" = "請花點時間仔細閱讀我們的使用條款和隱私協議，以充分了解有關收集和使用您的個人信息的規則和做法。";
-"login_dialog_terms_of_user" = "使用條款";
+// "login_dialog_pricacy_tip" = "根據相關法律法規，我們將在確保您的知情權並獲得您的明確同意後，收集和使用您的個人信息。";
+"login_dialog_pricacy" = "在使用本軟體產品前，請仔細閱讀我們的最終使用者授權合約和隱私政策，以充分了解我們將如何收集和使用您的個人資訊。繼續即代表您已同意條款內容。";
+"login_dialog_terms_of_user" = "最終使用者授權合約";
+"login_dialog_terms_of_user_highlight" = "最終使用者授權合約";
 "login_dialog_privacy_policy" = "隱私協議";
 "splash_using_the_lexar_app_tip" = "感謝使用Lexar App。";
 "btn_disagree" = "拒絕";

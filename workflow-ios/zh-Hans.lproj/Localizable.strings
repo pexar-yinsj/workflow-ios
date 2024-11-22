@@ -1,11 +1,12 @@
 "main_nav_home" = "首页";
 "main_nav_more" = "更多";
-"login_dialog_pricacy_tip" = "根据相关法律法规，我们将在确保您的知情权并获得您的明确同意后，收集和使用您的个人信息。";
-"login_dialog_pricacy" = "请花点时间仔细阅读我们的使用条款和隐私协议，以充分了解有关收集和使用您的个人信息的规则和做法。";
-"login_dialog_terms_of_user" = "使用条款";
-"login_dialog_privacy_policy" = "隐私协议";
+// "login_dialog_pricacy_tip" = "根据相关法律法规，我们将在确保您的知情权并获得您的明确同意后，收集和使用您的个人信息。";
+"login_dialog_pricacy" = "在使用本软件产品前，请仔细阅读我们的最终用户许可协议和隐私政策，以充分了解我们将如何收集和使用您的个人信息。继续即代表您已同意条款内容。";
+"login_dialog_terms_of_user" = "最终用户许可协议";
+"login_dialog_terms_of_user_highlight" = "最终用户许可协议";
+"login_dialog_privacy_policy" = "隐私政策";
 "splash_using_the_lexar_app_tip" = "感谢使用Lexar App。";
-"btn_disagree" = "拒绝";
+"btn_disagree" = "不同意";
 "btn_agree" = "允许";
 "file_manager_backup_source" = "源";
 "file_manager_backup_destination" = "目标";
