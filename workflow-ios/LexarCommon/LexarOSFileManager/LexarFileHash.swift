@@ -171,62 +171,8 @@ class LexarFileHash: NSObject {
         logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds, Hash: \(hashString)")
         return hashString
     }
-
-    /// Calculate SHA256 hash for large files
-    private func calculateHashForLargeFile_old(fileURL: URL, fileSize: Int64) -> String? {
-        let startTime = Date()
-        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
-            return nil
-        }
-
-        defer {
-            do {
-                try fileHandle.close()
-            } catch {
-                logError("[calculateHashForLargeFile] -- Failed to close file: \(error.localizedDescription)")
-            }
-        }
-
-        var hasher = SHA256()
-        let offsets: [Int64] = [
-            0,
-            fileSize / 2,
-            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
-        ]
-
-        for (index, offset) in offsets.enumerated() {
-            let chunkStartTime = Date()
-            guard !shouldCancel else {
-                logError("[calculateHashForLargeFile] -- Task was cancelled during chunk \(index + 1).")
-                return nil
-            }
-            
-            autoreleasepool {
-                do {
-                    try fileHandle.seek(toOffset: UInt64(offset))
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
-                    if data.isEmpty { return }
-                    hasher.update(data: data)
-                    logInfo("[calculateHashForLargeFile] -- Chunk \(index + 1) processed successfully.")
-                } catch {
-                    logError("[calculateHashForLargeFile] -- Error reading or hashing chunk \(index + 1): \(error.localizedDescription)")
-                    return
-                }
-            }
-        }
-
-        guard !shouldCancel else {
-            logError("[calculateHashForLargeFile] -- Task was cancelled.")
-            return nil
-        }
-
-        let digest = hasher.finalize()
-        logInfo("[calculateHashForLargeFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
-        return digest.map { String(format: "%02x", $0) }.joined()
-    }
     
-    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+    private func calculateHashForLargeFile_old(fileURL: URL, fileSize: Int64) -> String? {
         // 尝试打开文件句柄
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
             logError("[calculateHashForLargeFile] Failed to open file: \(fileURL.lastPathComponent)")
@@ -311,6 +257,90 @@ class LexarFileHash: NSObject {
         return shouldExit ? nil : hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
     
+    private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
+        let startTime = Date()
+        
+        // 打开文件句柄
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            logError("[calculateHashForLargeFile] -- Failed to open file: \(fileURL.lastPathComponent)")
+            return nil
+        }
+        
+        defer {
+            do {
+                try fileHandle.close()
+            } catch {
+                logError("[calculateHashForLargeFile] -- Failed to close file: \(error.localizedDescription)")
+            }
+        }
+        
+        // 初始化哈希计算
+        var hasher = SHA256()
+        let chunkSize = Int(LexarFileHashConfig.hashChunkSize) // 每次读取的块大小
+        let offsets: [Int64] = [
+            0,                                 // 文件开头
+            fileSize / 2,                      // 文件中间
+            max(0, fileSize - Int64(chunkSize)) // 文件结尾
+        ]
+        var shouldExit = false
+        
+        for (index, offset) in offsets.enumerated() {
+            autoreleasepool {
+                do {
+                    // 检查文件是否存在
+                    guard FileManager.default.fileExists(atPath: fileURL.path) else {
+                        logError("[calculateHashForLargeFile] -- File unavailable or removed.")
+                        shouldExit = true
+                        return
+                    }
+                    
+                    // 检查偏移是否合法
+                    guard offset < fileSize else {
+                        logError("[calculateHashForLargeFile] -- Invalid offset \(offset). File size: \(fileSize).")
+                        shouldExit = true
+                        return
+                    }
+                    
+                    // 使用顺序读取代替 `seek`，跳过到目标偏移
+                    var bytesToSkip = offset
+                    while bytesToSkip > 0 {
+                        let skipChunkSize = min(bytesToSkip, Int64(chunkSize))
+                        _ = try fileHandle.read(upToCount: Int(skipChunkSize))
+                        bytesToSkip -= skipChunkSize
+                    }
+                    
+                    // 读取目标块
+                    let data = try fileHandle.read(upToCount: chunkSize) ?? Data()
+                    guard !data.isEmpty else {
+                        logInfo("[calculateHashForLargeFile] -- End of file reached at chunk \(index + 1).")
+                        return
+                    }
+                    
+                    // 更新哈希值
+                    hasher.update(data: data)
+                    logInfo("[calculateHashForLargeFile] -- Processed chunk \(index + 1) successfully.")
+                } catch {
+                    logError("[calculateHashForLargeFile] -- Error processing chunk \(index + 1): \(error.localizedDescription)")
+                    shouldExit = true
+                    return
+                }
+            }
+            
+            if shouldExit { break }
+        }
+        
+        // 检查是否被取消
+        guard !shouldCancel else {
+            logError("[calculateHashForLargeFile] -- Task was cancelled.")
+            return nil
+        }
+        
+        // 完成哈希计算
+        let digest = hasher.finalize()
+        let hashString = digest.map { String(format: "%02x", $0) }.joined()
+        logInfo("[calculateHashForLargeFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds, Hash: \(hashString)")
+        return hashString
+    }
     
     func areFilesEqual(fileURL1: URL, fileURL2: URL) -> Bool {
          guard let hash1 = calculateFileHash(fileURL: fileURL1),
