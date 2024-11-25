@@ -90,13 +90,28 @@ class LXQuickBackProgressVC_V2: LexarViewController {
 //    }
     
     @objc private func handleEnterForeground() {
-        let decodedSourcePath = item_from.path.normalizedPath()
-        let decodedDestinationPath = item_to.path.normalizedPath()
-        
-        let from = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
-        let to = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
-        if !from || !to {
-            print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
+        // **路径解析**
+        guard let rawSourcePath = item_from.path.safeURL()?.path,
+              let rawDestinationPath = item_to.path.safeURL()?.path else {
+            print(message: "[handleEnterForeground] Invalid source or destination path.")
+            return
+        }
+
+        // **打印调试信息**
+        print(message: "[handleEnterForeground] Raw Source Path: \(rawSourcePath)")
+        print(message: "[handleEnterForeground] Raw Destination Path: \(rawDestinationPath)")
+
+        // **检查文件是否存在**
+        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: rawSourcePath) : true
+        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: rawDestinationPath) : true
+        // **打印状态**
+        if !sourceExists {
+            print(message: "[handleEnterForeground] Source path is not accessible: \(rawSourcePath)")
+            transfer_cancel = true
+            transferFinish(finishStatus: false, error: .error_file_deleted)
+        }
+        if !destinationExists {
+            print(message: "[handleEnterForeground] Destination path is not accessible: \(rawDestinationPath)")
             transfer_cancel = true
             transferFinish(finishStatus: false, error: .error_file_deleted)
         }
