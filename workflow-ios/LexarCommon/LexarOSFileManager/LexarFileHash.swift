@@ -140,7 +140,9 @@ class LexarFileHash: NSObject {
                     bufferSize = min(Int(remainingBytes), bufferSize)
 
                     let chunkStartTime = Date()
-                    let data = try fileHandle.read(upToCount: bufferSize) ?? Data()
+                    
+                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
+//                    let data = try fileHandle.read(upToCount: bufferSize) ?? Data()
                     if data.isEmpty {
                         // 文件结束时退出
                         logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
@@ -284,6 +286,14 @@ class LexarFileHash: NSObject {
         ]
         var shouldExit = false
         
+        // 验证文件句柄是否有效
+        do {
+            _ = try fileHandle.offset()
+        } catch {
+            logError("[calculateHashForLargeFile] -- File handle invalid at the beginning: \(error.localizedDescription)")
+            return nil
+        }
+        
         for (index, offset) in offsets.enumerated() {
             autoreleasepool {
                 do {
@@ -301,12 +311,31 @@ class LexarFileHash: NSObject {
                         return
                     }
                     
-                    // 使用顺序读取代替 `seek`，跳过到目标偏移
-                    var bytesToSkip = offset
-                    while bytesToSkip > 0 {
-                        let skipChunkSize = min(bytesToSkip, Int64(chunkSize))
-                        _ = try fileHandle.read(upToCount: Int(skipChunkSize))
-                        bytesToSkip -= skipChunkSize
+//                    // 使用顺序读取代替 `seek`，跳过到目标偏移
+//                    var bytesToSkip = offset
+//                    while bytesToSkip > 0 {
+//                        let skipChunkSize = min(bytesToSkip, Int64(chunkSize))
+//                        _ = try fileHandle.read(upToCount: Int(skipChunkSize))
+//                        bytesToSkip -= skipChunkSize
+//                    }
+                    
+                    // **使用 seek 跳到目标位置**
+                    do {
+                        // 验证文件句柄有效性
+                        _ = try fileHandle.offset()
+                    } catch {
+                        logError("[calculateHashForLargeFile] -- File handle invalid or inaccessible before seek: \(error.localizedDescription)")
+                        shouldExit = true
+                        return
+                    }
+                    
+                    // **使用 seek 跳到目标位置**
+                    do {
+                        try fileHandle.seek(toOffset: UInt64(offset))
+                    } catch {
+                        logError("[calculateHashForLargeFile] -- Seek failed at offset \(offset): \(error.localizedDescription)")
+                        shouldExit = true
+                        return
                     }
                     
                     // 读取目标块
