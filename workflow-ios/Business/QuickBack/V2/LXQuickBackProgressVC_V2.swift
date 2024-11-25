@@ -580,8 +580,6 @@ extension LXQuickBackProgressVC_V2 {
     // Initialize file transfer scanning and processing
     func scannFilesAndTransfer() {
         // Store strong references for security scoped URLs
-//        sourcePath = item_from.path
-//        destinationPath = item_to.path
         sourcePath = item_from.path.safeURL() // 【修改点1】对原始路径进行安全处理
         destinationPath = item_to.path.safeURL() // 【修改点2】对目标路径进行安全处理
         
@@ -641,8 +639,13 @@ extension LXQuickBackProgressVC_V2 {
                 
                 let destinationPath = file.absoluteString
                     .replacingOccurrences(of: fromPath.absoluteString, with: toPath.absoluteString)
+//                let sanitizedDestinationPath = file.absoluteString
+//                    .replacingOccurrences(of: fromPath.absoluteString, with: toPath.absoluteString)
+//                    .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) // 确保路径中包含的特殊字符被正确编码
                 
-                if let safeDestinationPath = URL(string: destinationPath)?.normalizedSafeURL()  {
+                if let sanitizedDestinationPath = destinationPath
+                        .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed), // 确保 sanitizedDestinationPath 是非空字符串
+                   let safeDestinationPath = URL(string: sanitizedDestinationPath)?.normalizedSafeURL()  {
                     do {
                         var isDirectory: ObjCBool = false
                         if fileManager.fileExists(atPath: file.path, isDirectory: &isDirectory) {
@@ -671,7 +674,7 @@ extension LXQuickBackProgressVC_V2 {
                                         transferGroup.leave() // Leave the group
                                     }
                                     // Perform the file copy with a completion callback
-                                    //                                self.copyFile_V4(at: file, to: URL(string: destinationPath)!)
+  
                                     
                                     self.copyFile_V4(at: file, to: tempDestinationPath) { sourceURL, completedTempPath in
                                         // 在临时路径完成文件拷贝后，修改名称
