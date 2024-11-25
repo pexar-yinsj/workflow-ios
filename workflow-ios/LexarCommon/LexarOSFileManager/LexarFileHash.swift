@@ -285,6 +285,15 @@ class LexarFileHash: NSObject {
 
                     let data = NSData(data: rawData) as Data // 显式拷贝数据，防止原始数据未被及时释放
 
+                    // 文件最初是可用的，但在某次读写后，设备被移除
+                    // 下一次操作会因为句柄失效或文件被移除而失败
+                    // **检查文件句柄是否有效**
+                    guard try fileHandle.offset() <= fileSize else {
+                        logError("[calculateHashForLargeFile] File handle invalid after read operation.")
+                        shouldExit = true
+                        return
+                    }
+                    
                     // 更新哈希器
                     hasher.update(data: data)
                     logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
