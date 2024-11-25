@@ -177,14 +177,16 @@ class LexarActionSheetViewController: UIViewController {
             print(message: "Failed to create url: \(des)")
             return
         }
-        let safePath = desUrl.safeURL()?.path() ?? desUrl.path()
+        let safePath = desUrl.path()
+        let safePath1 = desUrl.safeURL()?.path() ?? desUrl.path()
+        let safePath2 = desUrl.normalizedSafeURL()?.path() ?? desUrl.path()
+        let safePath3 = desUrl.normalizedPath()
         let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: safePath) {
-            if item_from.path.startAccessingSecurityScopedResource() &&
-                item_to.path.startAccessingSecurityScopedResource() {
-                checkDiskSize(name: name)
-            }
-        } else {
+        
+        if fileManager.fileExists(atPath: safePath) ||
+            fileManager.fileExists(atPath: safePath1) ||
+            fileManager.fileExists(atPath: safePath2) ||
+            fileManager.fileExists(atPath: safePath3) {
             // 目录已存在
             let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
             LexarAlertController.alert("", message: msg,
@@ -195,6 +197,11 @@ class LexarActionSheetViewController: UIViewController {
                     // 重置标志位，允许再次点击
                     self.isCheckingName = false
                 }
+            }
+        } else {
+            if item_from.path.startAccessingSecurityScopedResource() &&
+                item_to.path.startAccessingSecurityScopedResource() {
+                checkDiskSize(name: name)
             }
         }
     }
