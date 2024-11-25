@@ -8,7 +8,6 @@
 import UIKit
 import CryptoKit
 import Foundation
-import CryptoSwift
 
 struct LexarFileHashConfig {
     static let eachReadLength = 4096

@@ -2,7 +2,6 @@ PODS:
   - AttributedString (3.4.1):
     - AttributedString/Privacy (= 3.4.1)
   - AttributedString/Privacy (3.4.1)
-  - CryptoSwift (1.8.3)
   - FirebaseABTesting (11.5.0):
     - FirebaseCore (= 11.5)
   - FirebaseAnalytics (11.5.0):
@@ -145,7 +144,6 @@ PODS:
 
 DEPENDENCIES:
   - AttributedString (= 3.4.1)
-  - CryptoSwift
   - FirebaseAnalytics
   - FirebaseCrashlytics
   - FirebasePerformance
@@ -160,7 +158,6 @@ DEPENDENCIES:
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
     - AttributedString
-    - CryptoSwift
     - FirebaseABTesting
     - FirebaseAnalytics
     - FirebaseCore
@@ -190,7 +187,6 @@ SPEC REPOS:
 
 SPEC CHECKSUMS:
   AttributedString: 7fa84b52e32feaeab9a484e8a1dc2840d6f0a6cf
-  CryptoSwift: 967f37cea5a3294d9cce358f78861652155be483
   FirebaseABTesting: 42403a7ffdde1904cb063b5bc2d27dd200e37ac2
   FirebaseAnalytics: 2f4a11eeb7a0e9c6fcf642d4e6aaca7fa4d38c28
   FirebaseCore: 93abc05437f8064cd2bc0a53b768fb0bc5a1d006
@@ -218,6 +214,6 @@ SPEC CHECKSUMS:
   UMCommonLog: f3741161dc46e9f56f050e5ca331043f58fe7d4f
   UMDevice: dcdf7ec167387837559d149fbc7d793d984faf82
 
-PODFILE CHECKSUM: 594b3bf93e840653e5a0c202b37e5cbc86a82670
+PODFILE CHECKSUM: 350ad112066492881bf43223bf609190a3418711
 
 COCOAPODS: 1.15.2

@@ -12,7 +12,6 @@ def common_pods
   pod 'MMKV', '1.3.5'
   pod 'AttributedString', '3.4.1'
   pod 'ProgressHUD', '14.1.1'
-  pod 'CryptoSwift'
 end
 
 def data_reporting_pods(target)

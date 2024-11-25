@@ -32,12 +32,9 @@ class LexarQuickBackController: LexarViewController {
     private var source_setted = false
     private var destination_setted = false
     
-    
     // 添加两个布尔变量
     private var isSrcCalculating: Bool = false
     
-    private var isDocumentPickerPresented = false
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -170,7 +167,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         cell.setDiskInfo(diskInfo: infoItems[indexPath.section])
                 
         cell.onOpenFilesClosure = { [self] in
-            if isDocumentPickerPresented {
+            if let presentedVC = self.presentedViewController, presentedVC is UIDocumentPickerViewController {
                 print("[LexarQuickBackController] -- onOpenFilesClosure: Picker is already presented.")
                 return
             }
@@ -185,7 +182,6 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
             
             // 弹出Picker之后，再刷启动loading动画
-            isDocumentPickerPresented = true
             self.present(documentPicker, animated: true) { [weak self] in
                 self?.tableView.reloadData()
                 print("[UIDocumentPickerViewController] begin.........")
@@ -194,7 +190,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
         }
             
         cell.onClearFilesClosure = { [self] in
-            if isDocumentPickerPresented {
+            if let presentedVC = self.presentedViewController, presentedVC is UIDocumentPickerViewController {
                 print("[LexarQuickBackController] -- onClearFilesClosure: Picker is already presented.")
                 return
             }
@@ -276,8 +272,6 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresentationControllerDelegate{
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         print(message: "[LexarQuickBackController] -- didPickDocumentsAt")
-        // 提前放在这里，防止被下面的return,导致页面卡住
-        self.isDocumentPickerPresented = false
         
         guard let url = urls.first else { return }
         fixItemsSize(url: url)
@@ -290,7 +284,6 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         print(message: "[LexarQuickBackController] -- documentPickerWasCancelled")
         
         // [UIDocumentPickerViewController] End.........
-        self.isDocumentPickerPresented = false
         tableView.reloadData()
     }
     
