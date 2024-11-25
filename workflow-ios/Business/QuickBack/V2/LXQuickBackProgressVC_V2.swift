@@ -658,11 +658,16 @@ extension LXQuickBackProgressVC_V2 {
                                     }
                                     
                                     // Perform the file copy with a completion callback
-                                    self.copyFile_V4(at: file, to: tempDestinationPath) { sourceURL, completedTempPath in
+                                    self.copyFile_V4(at: file, to: tempDestinationPath) { [self] sourceURL, completedTempPath in
                                         // 在临时路径完成文件拷贝后，修改名称
                                         do {
                                             // 基于 completedTempPath 去掉 .tmp 后缀生成目标路径
                                             let desPath = (completedTempPath.path as NSString).deletingPathExtension
+                                            
+                                            // 如果目标路径已有文件，先删除
+                                            if self.fileManager.fileExists(atPath: desPath) {
+                                                try fileManager.removeItem(atPath: desPath)
+                                            }
                                             
                                             // 执行重命名操作
                                             try self.fileManager.moveItem(atPath: completedTempPath.path, toPath: desPath)
@@ -790,15 +795,6 @@ extension LXQuickBackProgressVC_V2 {
                                let destinationSize = destinationAttributes[.size] as? Int64 {
                                 if sourceSize != destinationSize {
                                     filesToTransfer.append(sourceFilePath)
-                                    // 删除文件大小不一样的 destinationFilePath
-                                    do {
-                                        // 删除临时文件
-                                        try fileManager.removeItem(at: destinationFilePath)
-                                        print("[scanFilesToTransfer] Removed destinationFilePath file: \(destinationFilePath)")
-                                    } catch {
-                                        print("[scanFilesToTransfer] Failed to remove destinationFilePath file: \(destinationFilePath), error: \(error.localizedDescription)")
-                                    }
-                                    
                                     totalFileSize += sourceSize
                                     totalFilesCount += 1
                                 }
