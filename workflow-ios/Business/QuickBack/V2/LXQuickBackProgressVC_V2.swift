@@ -1296,90 +1296,46 @@ extension LXQuickBackProgressVC_V2 {
             }
         }
     }
-    
-//    func areSourceAndDestinationPathsReadable_old() -> Bool {
-//        let currentTime = Date()
-//        
-//        // 如果缓存存在且未过期，直接返回缓存结果
-//        if let cachedSource = cachedSourcePathStatus,
-//           let cachedDestination = cachedDestinationPathStatus,
-//           let lastUpdate = lastCacheUpdateTime,
-//           currentTime.timeIntervalSince(lastUpdate) < cacheExpiryInterval {
-//            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
-//            return cachedSource && cachedDestination
-//        }
-//
-//        // 开始检测
-//        let startTime = Date()
-//        let sourcePath = item_from.path.path()
-//        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
-//        let destinationPath = item_to.path.path()
-//        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
-//        
-//        // 如果 isRemovable == false，直接认为路径有效
-//        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
-//        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
-//        
-//        // 更新缓存
-//        cachedSourcePathStatus = sourceExists
-//        cachedDestinationPathStatus = destinationExists
-//        lastCacheUpdateTime = currentTime
-//        
-//        if !sourceExists {
-//            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(decodedSourcePath)")
-//        }
-//        if !destinationExists {
-//            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(decodedDestinationPath)")
-//        }
-//        
-//        let duration = Date().timeIntervalSince(startTime)
-//        print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
-//        
-//        return sourceExists && destinationExists
-//    }
-    
+        
     func areSourceAndDestinationPathsReadable() -> Bool {
         let currentTime = Date()
 
-        // 如果缓存存在且未过期，直接返回缓存结果
+        // **缓存检查**
         if let cachedSource = cachedSourcePathStatus,
            let cachedDestination = cachedDestinationPathStatus,
            let lastUpdate = lastCacheUpdateTime,
            currentTime.timeIntervalSince(lastUpdate) < cacheExpiryInterval {
-            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
+//            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
             return cachedSource && cachedDestination
         }
 
-        // 开始检测
-        let startTime = Date()
-
-        // 使用安全路径方法
-        guard let sourcePath = item_from.path.safeURL()?.normalizedPath(),
-              let destinationPath = item_to.path.safeURL()?.normalizedPath() else {
+        // **路径解析**
+        guard let rawSourcePath = item_from.path.safeURL()?.path,
+              let rawDestinationPath = item_to.path.safeURL()?.path else {
             print(message: "[areSourceAndDestinationPathsReadable] Invalid source or destination path.")
             return false
         }
 
-        // 如果 isRemovable == false，直接认为路径有效
-        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: sourcePath) : true
-        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: destinationPath) : true
+        // **打印调试信息**
+        print(message: "[areSourceAndDestinationPathsReadable] Raw Source Path: \(rawSourcePath)")
+        print(message: "[areSourceAndDestinationPathsReadable] Raw Destination Path: \(rawDestinationPath)")
 
-        // 更新缓存
+        // **检查文件是否存在**
+        let sourceExists = item_from.isRemovable ? fileManager.fileExists(atPath: rawSourcePath) : true
+        let destinationExists = item_to.isRemovable ? fileManager.fileExists(atPath: rawDestinationPath) : true
+
+        // **更新缓存**
         cachedSourcePathStatus = sourceExists
         cachedDestinationPathStatus = destinationExists
         lastCacheUpdateTime = currentTime
 
-        // 打印路径状态
+        // **打印状态**
         if !sourceExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(sourcePath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Source path is not accessible: \(rawSourcePath)")
         }
         if !destinationExists {
-            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(destinationPath)")
+            print(message: "[areSourceAndDestinationPathsReadable] Destination path is not accessible: \(rawDestinationPath)")
         }
-
-        // 打印方法执行时间
-        let duration = Date().timeIntervalSince(startTime)
-        print(message: "[areSourceAndDestinationPathsReadable] Method execution time: \(duration) seconds.")
 
         return sourceExists && destinationExists
     }
