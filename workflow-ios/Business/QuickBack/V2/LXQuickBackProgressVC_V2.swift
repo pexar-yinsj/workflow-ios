@@ -790,6 +790,15 @@ extension LXQuickBackProgressVC_V2 {
                                let destinationSize = destinationAttributes[.size] as? Int64 {
                                 if sourceSize != destinationSize {
                                     filesToTransfer.append(sourceFilePath)
+                                    // 删除文件大小不一样的 destinationFilePath
+                                    do {
+                                        // 删除临时文件
+                                        try fileManager.removeItem(at: destinationFilePath)
+                                        print("[scanFilesToTransfer] Removed destinationFilePath file: \(destinationFilePath)")
+                                    } catch {
+                                        print("[scanFilesToTransfer] Failed to remove destinationFilePath file: \(destinationFilePath), error: \(error.localizedDescription)")
+                                    }
+                                    
                                     totalFileSize += sourceSize
                                     totalFilesCount += 1
                                 }
