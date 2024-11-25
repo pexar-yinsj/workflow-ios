@@ -10,10 +10,10 @@ import CryptoKit
 import Foundation
 
 struct LexarFileHashConfig {
-    static let eachReadLength = 4096
-    static let smallFileBufferSize: Int64 = 1024 * 1024 // 4 MB
-    static let largeFileThreshold: Int64 = 8 * 1024 * 1024 //2 MB
-    static let hashChunkSize: Int64 = 64 * 1024 // 1 MB
+    static let eachReadLength = 4096 // 基本单位 4KB
+    static let smallFileBufferSize: Int64 = 1 * 1024 * 1024 // 1 MB
+    static let largeFileThreshold: Int64 = 8 * 1024 * 1024 // 8 MB
+    static let hashChunkSize: Int64 = 64 * 1024 // 64 KB
 }
 
 // MARK: -- [CryptoKit] Hash Implementation Begin --[Autorelease]
