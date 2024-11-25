@@ -228,11 +228,11 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         let info_key = Module_FilesManager_keys.k_last_selectDisks_DES_URL
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         if let urlstring = kv.string(forKey: info_key) {
-            if var url = URL(string: urlstring) {
+            if var url = URL(string: urlstring)?.safeURL() {
                 if url.startAccessingSecurityScopedResource() {
                     let folder = tfModel.folder
                     if folder.count > 1 {
-                        url = URL(string: urlstring + folder)!
+                        url = url.appendingPathComponent(folder).safeURL() ?? url
                     }
                     let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.item])
                     documentPicker.isModalInPresentation = true

@@ -173,9 +173,13 @@ class LexarActionSheetViewController: UIViewController {
     func checkFolder(name: String) {
         let des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
         
-        let desUrl = URL(string: des)
+        guard let desUrl = URL(string: des) else {
+            print(message: "Failed to create url: \(des)")
+            return
+        }
+        let safePath = desUrl.safeURL()?.path() ?? desUrl.path()
         let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: desUrl!.path) {
+        if !fileManager.fileExists(atPath: safePath) {
             if item_from.path.startAccessingSecurityScopedResource() &&
                 item_to.path.startAccessingSecurityScopedResource() {
                 checkDiskSize(name: name)
