@@ -73,22 +73,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         self.cancelEdge = true
         initViews()
     }
-    
-//    @objc private func handleEnterForeground_old() {
-//        let sourcePath = item_from.path.path()
-//        let decodedSourcePath = sourcePath.removingPercentEncoding ?? sourcePath
-//        let destinationPath = item_to.path.path()
-//        let decodedDestinationPath = sourcePath.removingPercentEncoding ?? destinationPath
-//        
-//        let from = item_from.isRemovable ? fileManager.fileExists(atPath: decodedSourcePath) : true
-//        let to = item_to.isRemovable ? fileManager.fileExists(atPath: decodedDestinationPath) : true
-//        if !from || !to {
-//            print("LXQuickBackProgressVC_V2 handleEnterForeground Fail: Source:\(from) , Des: \(to)")
-//            transfer_cancel = true
-//            transferFinish(finishStatus: false, error: .error_file_deleted)
-//        }
-//    }
-    
+        
     @objc private func handleEnterForeground() {
         // **路径解析**
         guard let rawSourcePath = item_from.path.safeURL()?.path,
@@ -174,9 +159,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         do {
             // 获取安全路径
             let folderPath = toPath.normalizedPath()
-            
-            // 创建目标文件夹
-//            try fileManager.createDirectory(at: item_to.path.appendingPathComponent(folderName), withIntermediateDirectories: true, attributes: nil)
+
             // 创建目标文件夹
             try fileManager.createDirectory(at: toPath, withIntermediateDirectories: true, attributes: nil)
             
@@ -648,18 +631,12 @@ extension LXQuickBackProgressVC_V2 {
                     return
                 }
                 
-                
-                //                let fileString = file.absoluteString, fromstring = item_from.path.absoluteString, tostring = item_to.path.absoluteString + "/" + folderName + "/"
-                //                var destinationPath = fileString.replacingOccurrences(of: fromstring, with: tostring)
-                
+                // 拼接目标路径
                 let destinationPath = file.absoluteString
                     .replacingOccurrences(of: fromPath.absoluteString, with: toPath.absoluteString)
-//                let sanitizedDestinationPath = file.absoluteString
-//                    .replacingOccurrences(of: fromPath.absoluteString, with: toPath.absoluteString)
-//                    .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) // 确保路径中包含的特殊字符被正确编码
                 
                 if let sanitizedDestinationPath = destinationPath
-                        .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed), // 确保 sanitizedDestinationPath 是非空字符串
+                    .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed), // 确保 sanitizedDestinationPath 是非空字符串
                    let safeDestinationPath = URL(string: sanitizedDestinationPath)?.normalizedSafeURL()  {
                     do {
                         var isDirectory: ObjCBool = false
@@ -667,15 +644,6 @@ extension LXQuickBackProgressVC_V2 {
                             if isDirectory.boolValue {
                                 try fileManager.createDirectory(at:safeDestinationPath, withIntermediateDirectories: true, attributes: nil)
                             } else {
-                                //                            if let range = destinationPath.range(of: "//", options: .backwards) {
-                                //                                destinationPath = destinationPath.replacingCharacters(in: range, with: "/")
-                                //                            }
-                                //                            // TODO:Comic iOS 18 url 异常
-                                ////                            print("Original path: \(destinationPath)")
-                                //                            if destinationPath.hasPrefix("file://") && !destinationPath.hasPrefix("file:///") {
-                                //                                destinationPath = destinationPath.replacingOccurrences(of: "file://", with: "file:///")
-                                //                            }
-                                
                                 // [系统文件监听Crash] 创建临时文件路径
                                 let tempDestinationPath = safeDestinationPath.appendingPathExtension("tmp")
                                 
@@ -688,9 +656,8 @@ extension LXQuickBackProgressVC_V2 {
                                         semaphore.signal() // Release the semaphore
                                         transferGroup.leave() // Leave the group
                                     }
-                                    // Perform the file copy with a completion callback
-  
                                     
+                                    // Perform the file copy with a completion callback
                                     self.copyFile_V4(at: file, to: tempDestinationPath) { sourceURL, completedTempPath in
                                         // 在临时路径完成文件拷贝后，修改名称
                                         do {
@@ -745,17 +712,10 @@ extension LXQuickBackProgressVC_V2 {
                     // 无效路径，记录日志并跳过
                     print("Failed to normalize destination path: \(destinationPath)")
                 }
-                
-                
             }
-        
+            
             // Completion handler once all file transfers are done
             transferGroup.notify(queue: DispatchQueue.main) {
-                // TODO:Comic 这里还有部分拷贝的情况
-                self.completeFileSizeQueue.sync {
-                    print("[transferGroup] totalFileSize: \(self.totalFileSize), completeFileSize: \(self.completeFileSize)")
-                }
-                
                 if self.totalFilesCount == 0 && self.totalFileSize == 0 { // 需要创建空文件夹
                     print(message: "空文件夹创建 成功")
                     self.transfer_cancel = true
@@ -765,6 +725,10 @@ extension LXQuickBackProgressVC_V2 {
                 }
                 
                 if self.completeFileSize >= self.totalFileSize && self.completeFileSize > 0 {
+                    self.completeFileSizeQueue.sync {
+                        print("[transferGroup] totalFileSize: \(self.totalFileSize), completeFileSize: \(self.completeFileSize)")
+                    }
+                    
                     if self.file_integrity_count > 0 {
                         print(message: "存在不同的文件 成功")
                         self.transferFinish(finishStatus: false, error: .error_file_integrity)
@@ -838,6 +802,7 @@ extension LXQuickBackProgressVC_V2 {
             if let err = error as NSError? {
                 print(message: "scanFilesToTransfer \(err.code)- \(err.localizedDescription)")
                 if err.code == 256 {
+                    // 这个code == 256的情况下，文件数 == -1 此时会跳过
                 }
                 else if err.code == 260 {
                     transfer_cancel = true
@@ -907,8 +872,7 @@ extension LXQuickBackProgressVC_V2 {
                 }
             } else if bytesRead < 0 {
                 // TODO:Comic 这里可能出现拔掉电源crash,待验证
-                
-                print("[Crash Checking---------]-- streamError: \(String(describing: inputStream.streamError))")
+                print(message:"[Crash Checking---------]-- streamError: \(String(describing: inputStream.streamError))")
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     handleErrorDuringTransfer(error: error)
@@ -918,7 +882,7 @@ extension LXQuickBackProgressVC_V2 {
                 if let error = inputStream.streamError as NSError? {
                     print(message: "inputStream.streamError : \(error.code)-\(error.localizedDescription)")
                     handleErrorDuringTransfer(error: error)
-                    print("[bytesRead == 0]--error")
+                    print(message:"[bytesRead == 0]--error")
                     return
                 }
                 // 文件读取完成，跳出循环 debug日志
@@ -1320,7 +1284,6 @@ extension LXQuickBackProgressVC_V2 {
            let cachedDestination = cachedDestinationPathStatus,
            let lastUpdate = lastCacheUpdateTime,
            currentTime.timeIntervalSince(lastUpdate) < cacheExpiryInterval {
-//            print(message: "[areSourceAndDestinationPathsReadable] Returning cached status.")
             return cachedSource && cachedDestination
         }
 
