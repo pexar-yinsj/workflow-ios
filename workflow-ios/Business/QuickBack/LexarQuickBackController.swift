@@ -48,38 +48,42 @@ class LexarQuickBackController: LexarViewController {
 
     @objc private func handleEnterForeground() {
         if let diskInfo_s = infoItems.first {
-            if diskInfo_s.path.startAccessingSecurityScopedResource() {
-                calculateFolderSizeAsync(at: diskInfo_s.path) { folderSize in
-                    diskInfo_s.total = folderSize
-                    print("[handleEnterForeground] folderSize \(folderSize)")
-                    self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
-                    self.tableView.reloadData()
+            if let rawSourcePath = diskInfo_s.path.safeURL()?.path {
+                let sourceExists = diskInfo_s.isRemovable ? FileManager.default.fileExists(atPath: rawSourcePath) : true
+                if sourceExists && diskInfo_s.path.startAccessingSecurityScopedResource() {
+                    calculateFolderSizeAsync(at: diskInfo_s.path) { folderSize in
+                        diskInfo_s.total = folderSize
+                        print("[handleEnterForeground] folderSize \(folderSize)")
+                        self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
+                        self.tableView.reloadData()
+                    }
+                } else {
+                    print("[handleEnterForeground]--[source] diskInfo_s.path:\(diskInfo_s.path) Failed to access security-scoped resource for source disk. sourceExists: \(sourceExists)")
                 }
-            }
-            else{
-                print("[handleEnterForeground]--[source] diskInfo_s.path:\(diskInfo_s.path) Failed to access security-scoped resource for source disk.")
             }
         }
+        
         if let diskInfo_d = infoItems.last {
-            if diskInfo_d.path.startAccessingSecurityScopedResource() {
-                do {
-                    var available: Int64 = 0
-                    let resourceValues = try diskInfo_d.path.resourceValues(forKeys: [.volumeAvailableCapacityKey,])
-                    
-                    if let availableCapacity = resourceValues.volumeAvailableCapacity {
-                        available = Int64(availableCapacity)
+            if let rawDestinationPath = diskInfo_d.path.safeURL()?.path {
+                let destinationExists = diskInfo_d.isRemovable ? FileManager.default.fileExists(atPath: rawDestinationPath) : true
+                if destinationExists && diskInfo_d.path.startAccessingSecurityScopedResource() {
+                    do {
+                        var available: Int64 = 0
+                        let resourceValues = try diskInfo_d.path.resourceValues(forKeys: [.volumeAvailableCapacityKey,])
+                        
+                        if let availableCapacity = resourceValues.volumeAvailableCapacity {
+                            available = Int64(availableCapacity)
+                        }
+                        
+                        diskInfo_d.available = available
+                        replaceItem(in: &infoItems, at: 1, with: diskInfo_d)
+                        tableView.reloadData()
+                    } catch {
+                        print("[handleEnterForeground] error \(error.localizedDescription)")
                     }
-                    
-                    diskInfo_d.available = available
-                    replaceItem(in: &infoItems, at: 1, with: diskInfo_d)
-                    tableView.reloadData()
-                } catch {
-                    print("[handleEnterForeground] error \(error.localizedDescription)")
+                } else {
+                    print("[handleEnterForeground]--[destination] diskInfo_d.path:\(diskInfo_d.path) Failed to access security-scoped resource for source disk.  destinationExists: \(destinationExists)")
                 }
-            }
-            else
-            {
-                print("[handleEnterForeground]--[destination] diskInfo_d.path:\(diskInfo_d.path) Failed to access security-scoped resource for source disk.")
             }
         }
     }
