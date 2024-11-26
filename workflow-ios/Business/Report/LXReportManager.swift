@@ -24,7 +24,7 @@ import UMCommon
 #elseif INTERNATIONAL
 import FirebaseCore
 import FirebaseAnalytics
-import FirebaseCrashlytics
+//import FirebaseCrashlytics
 #elseif DEV_ENV
 import UMCommon
 // Additional local configuration imports can be added here
@@ -84,10 +84,10 @@ class LXReportManager {
          ]
          MobClick.event("error_event", attributes: errorInfo)  // 使用自定义事件记录错误
         #elseif INTERNATIONAL
-        Crashlytics.crashlytics().record(error: error)
-        if let description = description {
-            Crashlytics.crashlytics().log(description)
-        }
+//        Crashlytics.crashlytics().record(error: error)
+//        if let description = description {
+//            Crashlytics.crashlytics().log(description)
+//        }
         #endif
     }
     
