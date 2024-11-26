@@ -49,51 +49,6 @@ class LexarFileHash: NSObject {
             return nil
         }
     }
-
-    private func calculateHashForSmallFile_old(fileURL: URL) -> String? {
-        let startTime = Date()
-        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            logError("[calculateHashForSmallFile] -- Failed to open file: \(fileURL.lastPathComponent)")
-            return nil
-        }
-
-        defer {
-            do {
-                try fileHandle.close()
-            } catch {
-                logError("[calculateHashForSmallFile] -- Failed to close file: \(error.localizedDescription)")
-            }
-        }
-
-        var hasher = SHA256()
-        let bufferSize = 4 * 1024 * 1024 // 4 MB
-
-        while !shouldCancel {
-            let chunkStartTime = Date()
-            do {
-//                let data = NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-                if data.isEmpty {
-                    logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
-                    break
-                }
-                hasher.update(data: data)
-                logInfo("[calculateHashForSmallFile] -- Processed chunk in \(Date().timeIntervalSince(chunkStartTime)) seconds")
-            } catch {
-                logError("[calculateHashForSmallFile] -- Error reading file: \(error.localizedDescription)")
-                return nil
-            }
-        }
-
-        guard !shouldCancel else {
-            logError("[calculateHashForSmallFile] -- Task was cancelled.")
-            return nil
-        }
-
-        let digest = hasher.finalize()
-        logInfo("[calculateHashForSmallFile] -- Total time: \(Date().timeIntervalSince(startTime)) seconds")
-        return digest.map { String(format: "%02x", $0) }.joined()
-    }
     
     /// Calculate SHA256 hash for small files
     private func calculateHashForSmallFile(fileURL: URL) -> String? {
@@ -173,91 +128,6 @@ class LexarFileHash: NSObject {
         return hashString
     }
     
-    private func calculateHashForLargeFile_old(fileURL: URL, fileSize: Int64) -> String? {
-        // 尝试打开文件句柄
-        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            logError("[calculateHashForLargeFile] Failed to open file: \(fileURL.lastPathComponent)")
-            return nil
-        }
-        
-        // **文件句柄有效性检查**
-        guard fileHandle.offsetInFile < UInt64(fileSize) else {
-            logError("[calculateHashForLargeFile] Invalid file handle or offset.")
-            return nil
-        }
-
-        defer {
-            do {
-                try fileHandle.close()
-            } catch {
-                logError("[calculateHashForLargeFile] Failed to close file: \(error.localizedDescription)")
-            }
-        }
-
-        var hasher = SHA256() // 创建哈希器
-        let offsets: [Int64] = [
-            0,
-            fileSize / 2,
-            max(0, fileSize - LexarFileHashConfig.hashChunkSize)
-        ]
-
-        var shouldExit = false // 标志任务是否需要中断
-
-        for (index, offset) in offsets.enumerated() {
-            autoreleasepool {
-                do {
-                    // 检查设备是否仍可访问
-                    guard FileManager.default.fileExists(atPath: fileURL.path) else {
-                        logError("[calculateHashForLargeFile] Device disconnected or file unavailable: \(fileURL.lastPathComponent)")
-                        shouldExit = true
-                        return
-                    }
-
-                    // 检查偏移是否合法
-                    guard offset < fileSize else {
-                        logError("[calculateHashForLargeFile] Invalid offset \(offset). File size: \(fileSize).")
-                        shouldExit = true
-                        return
-                    }
-
-                    // 调整文件句柄到指定偏移位置
-                    try fileHandle.seek(toOffset: UInt64(offset))
-
-                    // 读取数据块并显式拷贝
-                    let rawData = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(LexarFileHashConfig.hashChunkSize))
-                    guard !rawData.isEmpty else {
-                        logInfo("[calculateHashForLargeFile] End of file reached at chunk \(index + 1).")
-                        return
-                    }
-
-                    let data = NSData(data: rawData) as Data // 显式拷贝数据，防止原始数据未被及时释放
-
-                    // 文件最初是可用的，但在某次读写后，设备被移除
-                    // 下一次操作会因为句柄失效或文件被移除而失败
-                    // **检查文件句柄是否有效**
-                    guard try fileHandle.offset() <= fileSize else {
-                        logError("[calculateHashForLargeFile] File handle invalid after read operation.")
-                        shouldExit = true
-                        return
-                    }
-                    
-                    // 更新哈希器
-                    hasher.update(data: data)
-                    logInfo("[calculateHashForLargeFile] Chunk \(index + 1) processed successfully.")
-
-                } catch {
-                    // 记录异常日志
-                    logError("[calculateHashForLargeFile] Error at chunk \(index + 1): \(error.localizedDescription)")
-                    shouldExit = true
-                    return
-                }
-            }
-            if shouldExit { break } // 如果需要中断任务，跳出循环
-        }
-
-        return shouldExit ? nil : hasher.finalize().map { String(format: "%02x", $0) }.joined()
-    }
-    
     private func calculateHashForLargeFile(fileURL: URL, fileSize: Int64) -> String? {
         let startTime = Date()
         
@@ -309,15 +179,7 @@ class LexarFileHash: NSObject {
                         shouldExit = true
                         return
                     }
-                    
-//                    // 使用顺序读取代替 `seek`，跳过到目标偏移
-//                    var bytesToSkip = offset
-//                    while bytesToSkip > 0 {
-//                        let skipChunkSize = min(bytesToSkip, Int64(chunkSize))
-//                        _ = try fileHandle.read(upToCount: Int(skipChunkSize))
-//                        bytesToSkip -= skipChunkSize
-//                    }
-                    
+                                        
                     // **使用 seek 跳到目标位置**
                     do {
                         // 验证文件句柄有效性
