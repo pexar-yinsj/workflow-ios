@@ -16,9 +16,11 @@ class LexarQuickBackController: LexarViewController {
         
     private let sectionTitles = [NSLocalizedString("app_filemanager_source", comment: ""), NSLocalizedString("app_filemanager_destination", comment: "")]
     
+    private let disk_none_path = URL(string: "-")!
+    
     private lazy var infoItems:Array = {
-        let diskInfo_s = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
-        let diskInfo_d = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: false)
+        let diskInfo_s = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo_d = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: false)
         diskInfo_d.isSourceUrl = false
         let array = [diskInfo_s, diskInfo_d]
         return array
@@ -54,8 +56,17 @@ class LexarQuickBackController: LexarViewController {
                     calculateFolderSizeAsync(at: diskInfo_s.path) { folderSize in
                         diskInfo_s.total = folderSize
                         print("[handleEnterForeground] folderSize \(folderSize)")
-                        self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
-                        self.tableView.reloadData()
+                        if let diskInfo_s1 = self.infoItems.first {
+                            if diskInfo_s1.path != self.disk_none_path { // 确认盘当前状态是否被删除
+                                self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo_s)
+                                self.tableView.reloadData()
+                                self.source_setted = true
+                            } else {
+                                self.source_setted = false
+                                print(message: "[handleEnterForeground] source deleted diskInfo_s1.path \(diskInfo_s1.path)")
+                            }
+                            self.changeBackupButtonStatus(source: self.source_setted, des: self.destination_setted)
+                        }
                     }
                 } else {
                     print("[handleEnterForeground]--[source] diskInfo_s.path:\(diskInfo_s.path) Failed to access security-scoped resource for source disk. sourceExists: \(sourceExists)")
@@ -76,8 +87,17 @@ class LexarQuickBackController: LexarViewController {
                         }
                         
                         diskInfo_d.available = available
-                        replaceItem(in: &infoItems, at: 1, with: diskInfo_d)
-                        tableView.reloadData()
+                        if let diskInfo_d2 = self.infoItems.last {
+                            if diskInfo_d2.path != self.disk_none_path { // 确认盘当前状态是否被删除
+                                replaceItem(in: &infoItems, at: 1, with: diskInfo_d)
+                                tableView.reloadData()
+                                destination_setted = true
+                            } else {
+                                destination_setted = false
+                                print(message: "[handleEnterForeground] source deleted diskInfo_s1.path \(diskInfo_d2.path)")
+                            }
+                            changeBackupButtonStatus(source: source_setted, des: destination_setted)
+                        }
                     } catch {
                         print("[handleEnterForeground] error \(error.localizedDescription)")
                     }
@@ -200,7 +220,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             }
             
             isSRC_URL = indexPath.section == 0
-            let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
+            let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
             if isSRC_URL == true {
                 changeBackupButtonStatus(source: false, des: destination_setted)
@@ -257,7 +277,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 //            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: ""))
             let msg = NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: "")
             LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("ok", comment: "")]) { action, idx in
-                let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: self.isSRC_URL)
+                let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: self.disk_none_path, format: "", total: 0, available: 0, isSourceUrl: self.isSRC_URL)
                 if self.isSRC_URL {
                     self.source_setted = false
                     self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo)
