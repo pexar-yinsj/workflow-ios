@@ -24,7 +24,7 @@ def data_reporting_pods(target)
   when 'Lexar-International'
     pod 'FirebaseAnalytics'
     pod 'FirebaseCrashlytics'
-    pod 'FirebasePerformance'
+#    pod 'FirebasePerformance'
   when 'Lexar'
     # Choose dependencies based on the environment, or include both sets if needed
     pod 'UMCommon', :modular_headers => true

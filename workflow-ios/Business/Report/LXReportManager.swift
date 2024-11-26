@@ -25,7 +25,6 @@ import UMCommon
 import FirebaseCore
 import FirebaseAnalytics
 import FirebaseCrashlytics
-import FirebasePerformance
 #elseif DEV_ENV
 import UMCommon
 // Additional local configuration imports can be added here
