@@ -141,8 +141,7 @@ class LexarFileHash: NSObject {
 
                     let chunkStartTime = Date()
                     
-                    let data = try NSFileHandleHelper.readData(from: fileHandle, length: UInt(bufferSize))
-//                    let data = try fileHandle.read(upToCount: bufferSize) ?? Data()
+                    let data = try fileHandle.read(upToCount: bufferSize) ?? Data()
                     if data.isEmpty {
                         // 文件结束时退出
                         logInfo("[calculateHashForSmallFile] -- End of file reached: \(fileURL.lastPathComponent)")
