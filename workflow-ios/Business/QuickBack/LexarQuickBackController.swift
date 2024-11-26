@@ -373,9 +373,18 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
                 calculateFolderSizeAsync(at: info.path) { folderSize in
                     info.total = folderSize
                     self.isSrcCalculating = false
-                    self.changeBackupButtonStatus(source: true, des: self.destination_setted)
+                    if let diskInfo_s1 = self.infoItems.first {
+                        if diskInfo_s1.path != self.disk_none_path { // 确认盘当前状态是否被删除
+                            self.source_setted = true
+                            self.tableView.reloadData()
+                        } else {
+                            self.source_setted = false
+                            print(message: "[calculateFolderSizeAsync]  source deleted diskInfo_s1.path : \(diskInfo_s1.path)")
+                        }
+                    }
+                    self.changeBackupButtonStatus(source: self.source_setted, des: self.destination_setted)
                     print(" [calculateFolderSizeAsync]--Folder size: \(folderSize / (1024 * 1024)) MB")
-                    self.tableView.reloadData()
+                    
                 }
             }
             else
