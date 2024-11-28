@@ -115,6 +115,8 @@
 "file_manager_backup_integrity_checking" = "Verificación de integridad de archivos...";
 "not_now" = "No ahora";
 "data_reporting_confirm_title" = "Permitir la recopilación de datos para mejorar la experiencia";
-"data_reporting_confirm_message" = "Para ayudarnos a mejorar su experiencia, recopilamos datos de uso anónimos. Estos datos son seguros y no incluyen información personal. Puede elegir permitir o rechazar el acceso a la red.";
+"data_reporting_confirm_message" = "Para mejorar su experiencia de usuario, recopilamos datos de uso anónimos. Estos datos no incluyen información personal ni afectan los datos personales que transfiere o copia en el dispositivo. Puede elegir permitir o denegar el acceso a la red.";
 "file_transfer_interrupted" = "Transferencia de archivos interrumpida. Por favor, asegúrate de que los archivos no hayan sido eliminados o movidos.";
 "calculating" = "Calculando...";
+"dont_show_again" = "No volver a mostrar esto";
+"enough_power_tips" = "Asegúrate de que tu batería externa Workflow Go tenga suficiente energía para completar la transferencia.\n\nRecomendamos tener al menos dos barras de carga. Si la batería tiene poca energía, la transferencia podría fallar.";

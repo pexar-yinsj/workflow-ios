@@ -114,6 +114,8 @@
 "file_manager_backup_integrity_checking" = "文件完整性检查中...";
 "not_now" = "暂时不用";
 "data_reporting_confirm_title" = "允许数据收集以提升体验";
-"data_reporting_confirm_message" = "为了帮助我们改进您的体验，我们会收集匿名使用数据。这些数据是安全的，不包含任何个人信息。您可以选择允许或拒绝网络访问。";
+"data_reporting_confirm_message" = "为了改进您的使用体验，我们会收集匿名的使用数据。这些数据不会包含任何个人信息，也不会涉及您在设备上传输或拷贝的个人数据。您可以选择允许或拒绝网络访问。";
 "file_transfer_interrupted" = "文件传输中断，请确保文件未被删除或移动。";
 "calculating" = "正在计算...";
+"dont_show_again" = "不再提示";
+"enough_power_tips" = "请确保您的 Workflow Go 移动电源有足够的电量完成传输。\n\n我们建议至少保持两格电量。如果移动电源电量不足，传输可能会失败。";

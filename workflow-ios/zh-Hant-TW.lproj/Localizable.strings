@@ -4,7 +4,7 @@
 "login_dialog_pricacy" = "在使用本軟體產品前，請仔細閱讀我們的最終使用者授權合約和隱私政策，以充分了解我們將如何收集和使用您的個人資訊。繼續即代表您已同意條款內容。";
 "login_dialog_terms_of_user" = "最終使用者授權合約";
 "login_dialog_terms_of_user_highlight" = "最終使用者授權合約";
-"login_dialog_privacy_policy" = "隱私協議";
+"login_dialog_privacy_policy" = "隱私政策";
 "splash_using_the_lexar_app_tip" = "感謝使用Lexar App。";
 "btn_disagree" = "拒絕";
 "btn_agree" = "允許";
@@ -115,6 +115,8 @@
 "file_manager_backup_integrity_checking" = "文件完整性檢查中...";
 "not_now" = "暫時不用";
 "data_reporting_confirm_title" = "允許資料收集以提升體驗";
-"data_reporting_confirm_message" = "為了幫助我們改進您的體驗，我們會收集匿名使用數據。這些數據是安全的，不包含任何個人資訊。您可以選擇允許或拒絕網路存取。";
+"data_reporting_confirm_message" = "為了改進您的使用體驗，我們會收集匿名的使用數據。這些數據不會包含任何個人資訊，也不會涉及您在裝置上傳輸或拷貝的個人資料。您可以選擇允許或拒絕網路訪問。";
 "file_transfer_interrupted" = "檔案傳輸中斷，請確保檔案未被刪除或移動。";
 "calculating" = "正在計算...";
+"dont_show_again" = "不再提示";
+"enough_power_tips" = "請確認您的 Workflow Go 行動電源有足夠的電量以完成傳輸。\n\n我們建議至少保留兩格電量。如果行動電源電量不足，傳輸可能會失敗。";

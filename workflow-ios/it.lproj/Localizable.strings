@@ -115,6 +115,8 @@
 "file_manager_backup_integrity_checking" = "Verifica dell'integrità dei file...";
 "not_now" = "Non ora";
 "data_reporting_confirm_title" = "Consenti la raccolta dei dati per migliorare l'esperienza";
-"data_reporting_confirm_message" = "Per aiutarci a migliorare la tua esperienza, raccogliamo dati di utilizzo anonimi. Questi dati sono sicuri e non includono informazioni personali. Puoi scegliere di consentire o rifiutare l'accesso alla rete.";
+"data_reporting_confirm_message" = "Per migliorare la tua esperienza utente, raccogliamo dati di utilizzo anonimi. Questi dati non includono informazioni personali né riguardano i dati personali che trasferisci o copi sul dispositivo. Puoi scegliere di consentire o negare l'accesso alla rete.";
 "file_transfer_interrupted" = "Trasferimento file interrotto. Assicurati che i file non siano stati eliminati o spostati.";
 "calculating" = "Calcolo in corso...";
+"dont_show_again" = "Non mostrarlo più";
+"enough_power_tips" = "Assicurati che la tua power bank Workflow Go abbia abbastanza energia per completare il trasferimento.\n\nConsigliamo di avere almeno due tacche di carica. Se la power bank è scarica, il trasferimento potrebbe fallire.";

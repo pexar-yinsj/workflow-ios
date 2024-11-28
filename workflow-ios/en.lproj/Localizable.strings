@@ -114,6 +114,8 @@
 "file_manager_backup_integrity_checking" = "File integrity checking...";
 "not_now" = "Not Now";
 "data_reporting_confirm_title" = "Allow Data Collection to Improve Experience";
-"data_reporting_confirm_message" = "To help us improve your experience, we collect anonymous usage data. This data is secure and doesn’t include any personal information. You can choose to allow or decline network access.";
+"data_reporting_confirm_message" = "To improve your user experience, we collect anonymous usage data. This data does not include any personal information or involve the personal data you transfer or copy on the device. You can choose to allow or deny network access.";
 "file_transfer_interrupted" = "File transfer interrupted. Please ensure files haven't been deleted or moved.";
 "calculating" = "Calculating...";
+"dont_show_again" = "Don't show this again";
+"enough_power_tips" = "Make sure your Workflow Go power bank has enough power to complete the transfer.\n\nWe recommend you have at least two bars. If the power bank is low on power, the transfer may fail.";
