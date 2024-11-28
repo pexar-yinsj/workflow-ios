@@ -116,7 +116,7 @@ class LexarQuickBackController: LexarViewController {
         view.addSubview(titleView)
         
         startBackUp = getLexarPriaryButton(title: NSLocalizedString("file_manager_backup", comment: ""), sizeType: .s_large)
-        startBackUp.addTarget(self, action: #selector(backupAction), for: .touchUpInside)
+        startBackUp.addTarget(self, action: #selector(backupActionBefore), for: .touchUpInside)
         startBackUp.isEnabled = false
         view.addSubview(startBackUp)
         startBackUp.snp.makeConstraints { make in
@@ -152,7 +152,7 @@ class LexarQuickBackController: LexarViewController {
         }
     }
      
-    @objc func backupAction() {
+    func backupAction() {
         let setname = LexarActionSheetViewController()
         setname.actionSheetType = .setFolderName
         setname.item_from = infoItems[0]
@@ -167,6 +167,23 @@ class LexarQuickBackController: LexarViewController {
             }, completion: nil)
         }
         
+    }
+    
+    @objc func backupActionBefore() {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let enoughPowerTips = mmkv.bool(forKey: Module_user_local_keys.k_enough_power)
+        if enoughPowerTips == false {
+            let enoughPower = LexarActionSheetViewController()
+            enoughPower.powerTipsClosure = { notShow in
+                self.backupAction()
+                mmkv.set(notShow, forKey: Module_user_local_keys.k_enough_power)
+            }
+            enoughPower.actionSheetType = .enoughPowerTips
+            enoughPower.modalPresentationStyle = .overFullScreen
+            self.present(enoughPower, animated: false)
+        } else {
+            backupAction()
+        }
     }
     
     deinit {

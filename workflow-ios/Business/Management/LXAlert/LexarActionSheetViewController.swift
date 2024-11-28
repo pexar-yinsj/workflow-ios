@@ -11,6 +11,7 @@ enum ActionSheetContentType {
     case setFolderName
     case calendarPicker
     case backupRules
+    case enoughPowerTips
 }
 
 typealias StringClosureCallback = (String) -> Void
@@ -22,6 +23,7 @@ class LexarActionSheetViewController: UIViewController {
     
     var nextStepClosure: StringClosureCallback?
     var ruleSelectedClosure: ((ruleType) -> Void)?
+    var powerTipsClosure:  ((Bool) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     
@@ -34,6 +36,11 @@ class LexarActionSheetViewController: UIViewController {
     
     private lazy var backupRules: BackupRulesSelectView = {
         let view = BackupRulesSelectView()
+        return view
+    }()
+    
+    private lazy var enoughPower: LexarEnoughPowerView = {
+        let view = LexarEnoughPowerView()
         return view
     }()
     
@@ -87,6 +94,8 @@ class LexarActionSheetViewController: UIViewController {
             case .setFolderName:
                 // 文夹名选择
                 setFolderName()
+            case .enoughPowerTips:
+                setEnoughTips()
             default:
                 print(message: "Unknow actionSheetType")
         }
@@ -114,7 +123,39 @@ class LexarActionSheetViewController: UIViewController {
             self.dismiss(animated: false, completion: nil)
         })
     }
-
+    
+    func setEnoughTips() {
+        enoughPower.dismissClosure = { notshow in
+            print(message: "[enoughPowerTipsView] enoughPower = \(notshow)")
+            self.dismiss(animated: true)
+            if let tips = self.powerTipsClosure {
+                tips(notshow)
+            }
+        }
+        
+        let epView = UIView()
+        epView.backgroundColor = getLexarColor(type: .color_card0)
+        epView.layer.cornerRadius = 16
+        epView.layer.masksToBounds = true
+        epView.addSubview(enoughPower)
+        view.addSubview(epView)
+        epView.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
+            make.center.equalTo(view.snp.center)
+        }
+        enoughPower.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        epView.y = self.view.height
+        // 名称选择器
+        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
+            epView.y = (self.view.height - epView.height) / 2
+        }, completion: { _ in
+            print(message: "[enoughPowerView] show enoughPowerView animation complete")
+        })
+    }
     
     func setFolderName() {
         view.addSubview(setNameView)

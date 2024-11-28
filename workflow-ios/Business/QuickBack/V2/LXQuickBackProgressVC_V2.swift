@@ -1267,13 +1267,16 @@ extension LXQuickBackProgressVC_V2 {
     private func handleError(error: NSError) {
         DispatchQueue.main.async { [self] in
             print(message: "Handling error with code: \(error.code), description: \(error.localizedDescription)")
-            
+            /// FoundationErrors.h
+            /// Read 4, 255, 256, 257, 258, 259,260, 261, 262, 263, 264
+            /// Write 512, 513, 514, 516, 517, 518, 640(NSFileWriteOutOfSpaceError), 642(NSFileWriteVolumeReadOnlyError)
+            ///
             switch error.code {
-            case 2, 5, 6, 512, 513, 260:
+            case 2, 5, 6, 260:
                 transferFinish(finishStatus: false, error: .error_connection)
             case 28:
                 transferFinish(finishStatus: false, error: .error_no_space)
-            case 642:
+            case 512, 513, 514, 642:
                 transferFinish(finishStatus: false, error: .error_write)
             default:
                 transferFinish(finishStatus: false, error: .error_write)
