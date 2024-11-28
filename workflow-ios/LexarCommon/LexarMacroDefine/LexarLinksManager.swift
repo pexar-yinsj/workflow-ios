@@ -20,15 +20,15 @@ internal func getLexarPrivacy(type: editionType) -> String {
     var link = ""
     switch type {
     case .userTerm_domestic:
-        link = host + "/legal/userTerm?editionType=domestic"
+        link = host + "/legal/lexarEULA?editionType=china"
         break
     case .userTerm_international:
-        link = host + "/legal/userTerm?editionType=international"
+        link = host + "/legal/lexarEULA?editionType=global"
         break
     case .privacy_domestic:
-        link = host + "/legal/privacyPolicy?editionType=domestic"
+        link = host + "/legal/privacyNotice?editionType=china"
     case .privacy_international:
-        link = host + "/legal/privacyPolicy?editionType=international"
+        link = host + "/legal/privacyNotice?editionType=global"
     }
     return link
 }
