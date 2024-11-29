@@ -531,8 +531,10 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         let estimatedRemainingTime = remainingBytes > 0 && speed > 0 ? Double(remainingBytes) / speed : Double.infinity
         
         // Ensure the value is finite and not NaN
-        let remainingTimeInt64 = estimatedRemainingTime.isFinite ? Int64(estimatedRemainingTime) : Int64.max
-
+        let remainingTimeInt64 = (complete > 0 && estimatedRemainingTime.isFinite) ? Int64(estimatedRemainingTime) : 0
+        if remainingTimeInt64 == 0 {
+            return ""
+        }
         cachedSpeedString = formatSecondsToStringNew(seconds: remainingTimeInt64) + " (" + formatFileSizeNew(bytes: Int64(speed)) + "/s)"
         return cachedSpeedString
     }
