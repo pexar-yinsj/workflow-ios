@@ -12,6 +12,7 @@ enum ActionSheetContentType {
     case calendarPicker
     case backupRules
     case filterTypes
+    case enoughPowerTips
 }
 
 typealias StringClosureCallback = (String) -> Void
@@ -26,11 +27,14 @@ class LexarActionSheetViewController: UIViewController {
     
     var nextStepClosure: StringClosureCallback?
     var ruleSelectedClosure: (([Int]) -> Void)?
+    var powerTipsClosure:  ((Bool) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
     var listType: PhotosListType = .drive  // New parameter to differentiate drive and phone
     
     private var currentContentView: UIView?
+    
+    private var isCheckingName = false  // 标志位，防止多次点击
     
     private lazy var setNameView: LexarSetNameView = {
         let view = LexarSetNameView()
@@ -39,6 +43,11 @@ class LexarActionSheetViewController: UIViewController {
     
     private lazy var backupRules: BackupRulesSelectView = {
         let view = BackupRulesSelectView()
+        return view
+    }()
+    
+    private lazy var enoughPower: LexarEnoughPowerView = {
+        let view = LexarEnoughPowerView()
         return view
     }()
     
@@ -97,6 +106,8 @@ class LexarActionSheetViewController: UIViewController {
         case .setFolderName:
             // 文夹名选择
             setFolderName()
+        case .enoughPowerTips:
+            setEnoughTips()
         case .backupRules:
             // 备份规则
             backupRulesSet()
@@ -105,7 +116,6 @@ class LexarActionSheetViewController: UIViewController {
         case .filterTypes:
                   backupRulesSet()
                   backupRules.configDataSource(items: filterData, acType: .filterTypes,listType: listType,selectedFilterData: selectedFilterData)
-            
         default:
             print(message: "Unknow actionSheetType")
         }
@@ -113,11 +123,8 @@ class LexarActionSheetViewController: UIViewController {
     }
     
     func initView() {
-        let topButton = UIButton()
-        topButton.addTarget(self, action: #selector(topTapped), for: .touchUpInside)
-        view.addSubview(topButton)
-        topButton.snp.makeConstraints { make in
-            make.edges.equalTo(0)
+        if actionSheetType == .backupRules {
+            backupRulesSet()
         }
     }
     
@@ -143,7 +150,40 @@ class LexarActionSheetViewController: UIViewController {
             self.dismiss(animated: false, completion: nil)
         })
     }
-
+    
+    func setEnoughTips() {
+        enoughPower.dismissClosure = { notshow in
+            print(message: "[enoughPowerTipsView] enoughPower = \(notshow)")
+            self.dismiss(animated: true)
+            if let tips = self.powerTipsClosure {
+                tips(notshow)
+            }
+        }
+        
+        let epView = UIView()
+        epView.backgroundColor = getLexarColor(type: .color_card0)
+        epView.layer.cornerRadius = 16
+        epView.layer.masksToBounds = true
+        epView.addSubview(enoughPower)
+        view.addSubview(epView)
+        epView.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(24)
+            make.right.equalToSuperview().offset(-24)
+            make.center.equalTo(view.snp.center)
+        }
+        enoughPower.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        epView.y = self.view.height
+        // 名称选择器
+        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
+            epView.y = (self.view.height - epView.height) / 2
+        }, completion: { _ in
+            print(message: "[enoughPowerView] show enoughPowerView animation complete")
+        })
+    }
+    
     func setFolderName() {
         view.addSubview(setNameView)
         setNameView.snp.makeConstraints { make in
@@ -172,13 +212,20 @@ class LexarActionSheetViewController: UIViewController {
             }
         }
         
-        setNameView.nextClosure = { [self] (name) in
-            let nameValid = checkName(name: name)
+        // 防止快速点击，出现弹出两次LXQuickBackProgressVC_V2
+        setNameView.nextClosure = { [weak self] (name) in
+            guard let self = self else { return }
+            // 防止多次点击
+            guard !self.isCheckingName else { return }
+            self.isCheckingName = true  // 设置标志位
+            
+            let nameValid = self.checkName(name: name)
             if nameValid {
-                checkFolder(name: name)
+                self.checkFolder(name: name)
             } else {
                 LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_folder_name_rules", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
-                    
+                    // 重置标志位，允许再次点击
+                    self.isCheckingName = false
                 }
             }
         }
@@ -196,50 +243,75 @@ class LexarActionSheetViewController: UIViewController {
     func checkFolder(name: String) {
         let des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
         
-        let desUrl = URL(string: des)
+        guard let desUrl = URL(string: des) else {
+            print(message: "Failed to create url: \(des)")
+            return
+        }
+        let safePath = desUrl.path()
+        let safePath1 = desUrl.safeURL()?.path() ?? desUrl.path()
+        let safePath2 = desUrl.normalizedSafeURL()?.path() ?? desUrl.path()
+        let safePath3 = desUrl.normalizedPath()
         let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: desUrl!.path) {
-            if item_from.path.startAccessingSecurityScopedResource() &&
-                item_to.path.startAccessingSecurityScopedResource() {
-                checkDiskSize(name: name)
-            }
-        } else {
+        
+        if fileManager.fileExists(atPath: safePath) ||
+            fileManager.fileExists(atPath: safePath1) ||
+            fileManager.fileExists(atPath: safePath2) ||
+            fileManager.fileExists(atPath: safePath3) {
             // 目录已存在
-            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), folderName)
+            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
             LexarAlertController.alert("", message: msg,
                                        buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
                 if idx == 1 {
                     checkDiskSize(name: name)
+                } else {
+                    // 重置标志位，允许再次点击
+                    self.isCheckingName = false
                 }
+            }
+        } else {
+            if item_from.path.startAccessingSecurityScopedResource() &&
+                item_to.path.startAccessingSecurityScopedResource() {
+                checkDiskSize(name: name)
             }
         }
     }
     
     func checkDiskSize(name: String) {
-        var item_fsize: Int64 = 0
-        if item_from.path.startAccessingSecurityScopedResource() {
-            item_fsize = folderSize(at: item_from.path)
-        }
+        let item_fsize = item_from.total
         let item_tsize = item_to.available
         if item_tsize < item_fsize {
             LexarAlertController.alert("", message: NSLocalizedString("app_filemanager_destination_no_enough_space", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
-                
+                // 重置标志位，允许再次点击
+                self.isCheckingName = false
             }
         } else {
-            if item_fsize > 0 && Double(item_tsize) < 1.1 * Double(item_fsize) {
+            // 检查源文件是否大于0
+            let hasFilesToTransfer = item_fsize > 0
+
+            // 检查目标位置是否有不足1.1倍文件大小的空间
+            let isSpaceInsufficient = Double(item_tsize) < 1.1 * Double(item_fsize)
+
+            if hasFilesToTransfer && isSpaceInsufficient{
                 let msg = NSLocalizedString("app_filemanager_ten_percent_more_space_tip", comment: "")
                 LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { action, index in
                     if index == 1 {
-                        let quickStatus = LexarQuickBackProgressController()
+//                        let quickStatus = LexarQuickBackProgressController()
+                        // TODO:Comic 替换新类
+                        let quickStatus = LXQuickBackProgressVC_V2()
                         quickStatus.modalPresentationStyle = .fullScreen
                         quickStatus.item_from = self.item_from
                         quickStatus.item_to = self.item_to
                         quickStatus.folderName = name
                         self.present(quickStatus, animated: true)
+                    } else {
+                        // 重置标志位，允许再次点击
+                        self.isCheckingName = false
                     }
                 }
             } else {
-                let quickStatus = LexarQuickBackProgressController()
+//                let quickStatus = LexarQuickBackProgressController()
+                // TODO:Comic 替换新类
+                let quickStatus = LXQuickBackProgressVC_V2()
                 quickStatus.modalPresentationStyle = .fullScreen
                 quickStatus.item_from = self.item_from
                 quickStatus.item_to = self.item_to
@@ -344,7 +416,7 @@ extension LexarActionSheetViewController {
         let range = NSRange(location: 0, length: name.utf16.count)
         if regex.firstMatch(in: name, options: [], range: range) != nil {
             // The string does not start with a space or period
-            let array = ["?", "/", "\\", "*", "<", ">", "|"]
+            let array = ["?", "、", "/", "\\", "*", "<", ">", "|", ":", "\"", "#"]
             for item in array {
                 if name.contains(item) {
                     return false

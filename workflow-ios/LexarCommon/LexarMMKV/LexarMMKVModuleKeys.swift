@@ -77,4 +77,5 @@ public struct Module_user_local_keys {
     
     static let k_file_integrity_check = "file_integrity_check"
     static let k_quick_backup_guide = "quick_backup_guide"
+    static let k_enough_power = "quick_backup_enough_power"
 }

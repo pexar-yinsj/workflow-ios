@@ -23,6 +23,8 @@ class LexarViewController: UIViewController {
         super.viewDidLoad()
 
         // Do any additional setup after loading the view.
+        overrideUserInterfaceStyle = .light  // 强制为浅色模式
+        
         view.backgroundColor = getLexarColor(type: .color_background0)
         
         cancelEdge = false

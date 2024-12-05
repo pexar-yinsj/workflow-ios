@@ -57,7 +57,7 @@ class LexarUserCenterViewController: LexarViewController {
         
         // Add App Version item without a link, and mark it as version info
         let versionItem = itemInfo()
-        versionItem.title = "App Version"
+        versionItem.title = NSLocalizedString("app_mine_software_version", comment: "")// "App Version" // TODO:Comic 国际化
         versionItem.isVersionInfo = true
         items.append(versionItem)
         
@@ -100,11 +100,10 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: Misc.cellIdentifier) as! LexarTableCell
-        let item = items[indexPath.row]
-        
-        cell.l_titleLabel.text = item.title
-        
-        if item.isVersionInfo {
+        let iteminf = items[indexPath.row]
+        cell.l_titleLabel.text = iteminf.title
+       
+        if iteminf.isVersionInfo {
             // Configure specifically for App Version cell
             let appVersion = kAppVersion
  
@@ -115,13 +114,11 @@ extension LexarUserCenterViewController: UITableViewDelegate, UITableViewDataSou
             cell.versionLabel.text = ""
             cell.selectionStyle = .default
         }
-        
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
-        
+        tableView.deselectRow(at: indexPath, animated: true)        
         let item = items[indexPath.row]
         guard !item.isVersionInfo else { return } // Prevent action for App Version cell
         

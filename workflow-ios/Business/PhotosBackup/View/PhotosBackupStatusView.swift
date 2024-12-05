@@ -82,11 +82,6 @@ class PhotosBackupStatusView: UIView {
         totalSize = size
     }
     
-    // Public read-only property to get the raw total size
-    public var currentTotalSize: Int64 {
-        return totalSize
-    }
-    
     // Allow read access to the currentBackupStatus outside the class
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
         didSet {

@@ -19,6 +19,7 @@ class LexarSetNameView: UIView {
     
     var folderName : String = "" {
         didSet {
+            folderName = trimStringTo255Characters(folderName)
             updateTextFieldAndButton()
         }
     }
@@ -192,6 +193,8 @@ class LexarSetNameView: UIView {
             make.top.equalTo(ruleLabel.snp.bottom).offset(24)
             make.bottom.equalTo(-54)
         }
+        
+        nameTextfield.becomeFirstResponder()
     }
     
     private func updateTextFieldAndButton() {
@@ -221,9 +224,13 @@ class LexarSetNameView: UIView {
     @objc func nextStep() {
         if nextClosure != nil {
             if let text = nameTextfield.text {
-                nextClosure!(text)
+                nextClosure!(text.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         }
+    }
+    /// 字符长度超过 255 处理
+    func trimStringTo255Characters(_ input: String) -> String {
+        return String(input.prefix(NameViewConstants.inputMaxLength))
     }
 }
 
@@ -260,13 +267,11 @@ extension LexarSetNameView: UITextFieldDelegate {
                 }
             }
             
-            // 特殊字符禁止输入
-            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|"]
-            for itemStr in forbiddenStrs{
-                if string == itemStr{
-                    return false
-                }
-            }
+//            // 特殊字符禁止输入 不得包含标点符号： '?', '、', '/', '╲', '*', '<', '>', '|'，
+//            let forbiddenStrs = ["?", "/", "\\", "*", "<", ">", "|", "、", "#"]
+//            if forbiddenStrs.contains(string) {
+//                return false
+//            }
             
             // 超过255字符，限制输入
             guard let textFieldText = textField.text,
@@ -289,6 +294,9 @@ extension LexarSetNameView: UITextFieldDelegate {
     // UITextFieldDelegate 方法 - 结束编辑
     func textFieldDidEndEditing(_ textField: UITextField) {
         nameBorder.layer.borderColor = getLexarColor(type: .color_boarder0).cgColor
+        if let text = textField.text, text.count <= NameViewConstants.inputMaxLength {
+            updateTextFieldAndButton()
+        }
     }
     
     // MARK: - UITextFieldDelegate

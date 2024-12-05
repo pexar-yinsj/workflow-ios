@@ -154,21 +154,43 @@ public func getLexarFileUrl(sourceUrl: String, item: String) -> String {
     return des
 }
 
-public func folderSize(at url: URL) -> Int64 {
-    var totalSize: Int64 = 0
-    
-    do {
-        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-        while let fileURL = fileEnumerator?.nextObject() as? URL {
-            let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            totalSize += Int64(size)
+//public func folderSize(at url: URL) -> Int64 {
+//    var totalSize: Int64 = 0
+//    
+//    do {
+//        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+//        while let fileURL = fileEnumerator?.nextObject() as? URL {
+//            let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+//            totalSize += Int64(size)
+//        }
+//    } catch {
+//        print("Error while trying to get folder size: \(error)")
+//    }
+//    
+//    return totalSize
+//}
+
+public func calculateFolderSizeAsync(at url: URL, completion: @escaping (Int64) -> Void) {
+    DispatchQueue.global(qos: .userInitiated).async {
+        var totalSize: Int64 = 0
+        
+        do {
+            let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles])
+            while let fileURL = fileEnumerator?.nextObject() as? URL {
+                let size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                totalSize += Int64(size)
+            }
+        } catch {
+            print("Error while trying to get folder size: \(error)")
         }
-    } catch {
-        print("Error while trying to get folder size: \(error)")
+        
+        // Return the result back on the main thread
+        DispatchQueue.main.async {
+            completion(totalSize)
+        }
     }
-    
-    return totalSize
 }
+
 
 public func formatFileSize(bytes: String) -> String {
     var result = ""

@@ -1,11 +1,12 @@
 "main_nav_home" = "首页";
 "main_nav_more" = "更多";
-"login_dialog_pricacy_tip" = "根据相关法律法规，我们将在确保您的知情权并获得您的明确同意后，收集和使用您的个人信息。";
-"login_dialog_pricacy" = "请花点时间仔细阅读我们的使用条款和隐私协议，以充分了解有关收集和使用您的个人信息的规则和做法。";
-"login_dialog_terms_of_user" = "使用条款";
-"login_dialog_privacy_policy" = "隐私协议";
-"splash_using_the_lexar_app_tip" = "感谢使用Lexar App";
-"btn_disagree" = "拒绝";
+// "login_dialog_pricacy_tip" = "根据相关法律法规，我们将在确保您的知情权并获得您的明确同意后，收集和使用您的个人信息。";
+"login_dialog_pricacy" = "在使用本软件产品前，请仔细阅读我们的最终用户许可协议和隐私政策，以充分了解我们将如何收集和使用您的个人信息。继续即代表您已同意条款内容。";
+"login_dialog_terms_of_user" = "最终用户许可协议";
+"login_dialog_terms_of_user_highlight" = "最终用户许可协议";
+"login_dialog_privacy_policy" = "隐私政策";
+"splash_using_the_lexar_app_tip" = "感谢使用Lexar App。";
+"btn_disagree" = "不同意";
 "btn_agree" = "允许";
 "file_manager_backup_source" = "源";
 "file_manager_backup_destination" = "目标";
@@ -13,7 +14,7 @@
 "file_manager_integrity_check_description" = "启用文件完整性检查后，系统将验证文件的哈希值，以确保一致性并防止传输过程中的损坏。请注意，这可能会增加30%的传输时间。";
 "file_manager_backup" = "开始";
 "file_manager_create_backup_folder" = "命名文件夹";
-"file_manager_backup_folder_name_rules" = "名称不得包含以下符号：'?', '、', '/', '\\', '*', '<', '>', '|'";
+"file_manager_backup_folder_name_rules" = "名称不得包含以下符号：? , 、 , / , \\ , * , < , > , | , : , \" , #";
 "file_manager_name_by_date" = "日期";
 "file_manager_insufficient_space_tip" = "目标存储设备不足，请清理后重试。";
 "file_manager_insufficient_space_tip_insufficient" = "不足";
@@ -95,10 +96,12 @@
 "settings" = "设置";
 "connection_error_title" = "连接错误";
 "connection_error_desc" = "连接错误，请检查网络后重试。";
+"do_not_support" = "不支持的文件或位置，请选择其他位置。";
 "do_not_select_icloud" = "由于iOS的系统限制，iCloud无法作为“源”或“目标”。";
-"file_manager_backup_driver_disconnect" = "源存储设备已断开连接，请确保电源供应充足，检查连接，并重新开始拷贝。";
+"file_manager_backup_driver_disconnect" = "存储设备已断开连接，请确保电源供应充足，检查连接，并重新开始拷贝。";
 "file_manager_backup_driver_disconnect_power_supply" = "电源供应";
 "file_manager_backup_driver_disconnect_connection" = "连接";
+"app_filemanager_total_remaining" = "剩余文件";
 
 "guide_iphone15_bold" = "iPhone 15 Pro / Pro Max (USB 3.2 接口)";
 
@@ -109,3 +112,10 @@
 
 "file_manager_backup_drive_unsupported" = "当前文件系统不支持，请使用FAT32或exFAT。";
 "file_manager_backup_integrity_checking" = "文件完整性检查中...";
+"not_now" = "暂时不用";
+"data_reporting_confirm_title" = "允许数据收集以提升体验";
+"data_reporting_confirm_message" = "为了改进您的使用体验，我们会收集匿名的使用数据。这些数据不会包含任何个人信息，也不会涉及您在设备上传输或拷贝的个人数据。您可以选择允许或拒绝网络访问。";
+"file_transfer_interrupted" = "文件传输中断，请确保文件未被删除或移动。";
+"calculating" = "正在计算...";
+"dont_show_again" = "不再提示";
+"enough_power_tips" = "请确保您的 Workflow Go 移动电源有足够的电量完成传输。\n\n我们建议至少保持两格电量。如果移动电源电量不足，传输可能会失败。";

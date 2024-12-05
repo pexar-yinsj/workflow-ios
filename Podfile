@@ -1,22 +1,66 @@
 source 'https://github.com/CocoaPods/Specs.git'
-platform:ios,'17.0'
-target 'workflow-ios' do
-  inhibit_all_warnings!
-  
+platform :ios, '17.0'
+
+#use_frameworks!
+
+use_modular_headers!
+inhibit_all_warnings!
+
+def common_pods
   pod 'IQKeyboardManager', '6.5.19'
   pod 'SnapKit', '5.7.1'
   pod 'MMKV', '1.3.5'
-  
   pod 'AttributedString', '3.4.1'
-  
   pod 'ProgressHUD', '14.1.1'
   
   pod 'FLAnimatedImage', '1.0.17'
   
-  use_frameworks!
+#  use_frameworks!
   pod 'SDWebImage', '5.19.7'
   pod 'SDWebImageWebPCoder', '0.8.5'
   
 end
 
 
+def data_reporting_pods(target)
+  case target
+  when 'Lexar-Domestic'
+    pod 'UMCommon', :modular_headers => true
+    pod 'UMCommonLog', :modular_headers => true
+    pod 'UMDevice', :modular_headers => true
+    # pod 'UMAPM', :modular_headers => true # 友盟性能监控
+  when 'Lexar-International'
+    pod 'FirebaseAnalytics'
+#    pod 'FirebaseCrashlytics'
+#    pod 'FirebasePerformance'
+  when 'Lexar'
+    # Choose dependencies based on the environment, or include both sets if needed
+    pod 'UMCommon', :modular_headers => true
+    pod 'UMCommonLog', :modular_headers => true
+    pod 'UMDevice', :modular_headers => true
+    # Uncomment the line below if UMAPM is required for Lexar
+    # pod 'UMAPM', :modular_headers => true
+  end
+end
+target 'Lexar' do
+  common_pods
+  data_reporting_pods('Lexar')
+end
+
+target 'Lexar-Domestic' do
+  common_pods
+  data_reporting_pods('Lexar-Domestic')
+end
+
+target 'Lexar-International' do
+  common_pods
+  data_reporting_pods('Lexar-International')
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+    end
+  end
+end

@@ -198,7 +198,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             if let backListVC = self?.backListVC {
                 self?.present(backListVC, animated: true) {
                     backListVC.updateBackupStatus(self?.statusView.currentBackupStatus ?? .idle)
-                    backListVC.statusView?.updateTotalSize(self?.statusView.currentTotalSize ?? 0)
                 }
             }
         }

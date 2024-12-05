@@ -7,19 +7,6 @@
 
 import UIKit
 
-let supportedLanguages = [
-    "zh-Hans", // Simplified Chinese
-    "en", // English
-    "zh-Hant-TW", // Traditional Chinese (Taiwan)
-    "de", // German
-    "es", // Spanish
-    "fr", // French
-    "it", // Italian
-    "ja", // Japanese
-    "ko", // Korean
-    "ru"  // Russian
-]
-
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
@@ -30,22 +17,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 启动App，beginning
         logAppStart()
         
-        setAppLanguage()
+#if DOMESTIC
+        print("Running Domestic Version with Umeng SDK")
+#elseif INTERNATIONAL
+        print("Running International Version with Firebase SDK")
+#elseif DEV_ENV
+        print("Setting up DEV_ENV configuration for Lexar")
+        // Debug configurations
+#endif
+
+//        // 初始化数据上报
+//        LXReportManager.shared.initialize()
         
         return true
-    }
-    
-    func setAppLanguage() {
-        if let preferredLanguage = Locale.preferredLanguages.first {
-            let isSupported = supportedLanguages.contains { supportedLanguage in
-                preferredLanguage.hasPrefix(supportedLanguage)
-            }
-            
-            if !isSupported {
-                UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
-                UserDefaults.standard.synchronize()
-            }
-        }
     }
 
     // MARK: UISceneSession Lifecycle
@@ -83,4 +67,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return keyWindow.safeAreaInsets
     }
 }
-
