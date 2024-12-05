@@ -38,6 +38,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         titleView.rightBarType = .r_exit
         titleView.leftBarType = .l_back
         titleView.title = ""
+        titleView.dismissClosure = { [weak self] in
+            guard let self = self else { return }
+            self.dismiss(animated: true)
+        }
         view.addSubview(titleView)
         
         finishView = LexarTransferFinish(frame: CGRectZero)

@@ -154,12 +154,12 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         titleView.dismissClosure = { [weak self] in
             guard let self = self else { return }
             // TODO:Comic 先加到这里，待优化
-            
-            if LXPhotoBackupManager.shared.currentBackupStatus == .backuping {
-                // Show confirmation alert if a backup is in progress
+            let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+            if [.backuping, .checking, .scanning].contains(currentStatus) {
+                // Show confirmation alert if a backup, checking, or scanning process is in progress
                 self.showExitConfirmationAlert()
             } else {
-                // 调用 delegate 来执行清理操作
+                // Call delegate to perform cleanup
                 self.clearPhotobackupResources()
                 self.delegate?.didRequestCleanupPhotosBackup()
             }
@@ -198,6 +198,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             if let backListVC = self?.backListVC {
                 self?.present(backListVC, animated: true) {
                     backListVC.updateBackupStatus(self?.statusView.currentBackupStatus ?? .idle)
+                    backListVC.statusView?.updateTotalSize(self?.statusView.currentTotalSize ?? 0)
                 }
             }
         }
@@ -306,6 +307,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             print("[checkAndScanForUnbackedAssets]-- Asynchronously estimated time to backup: \(estimatedTime) seconds.")
             // Update UI or other components with the accurate size and time information
             self.statusView.updateTotalSize(totalSize)
+            self.backListVC?.statusView?.updateTotalSize(totalSize)
         })
     }
     

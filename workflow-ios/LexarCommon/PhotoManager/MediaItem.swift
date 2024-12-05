@@ -38,6 +38,11 @@ class MediaItem: Hashable {
         self.backupStatus = backupStatus
     }
     
+    // Computed property to check if backup is completed
+     var isBackupCompleted: Bool {
+         return ![.unknown, .pending, .waitingForBackup, .backupFailed].contains(backupStatus)
+     }
+    
     // 更新备份状态
     func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
         self.backupStatus = newStatus

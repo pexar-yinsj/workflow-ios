@@ -117,6 +117,34 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             }
         }
     }
+    
+    // 备份列表详情页中
+    func loadUnbackedupAssets(animated: Bool = false) {
+         // Start loading UI, if applicable
+        if self.mediaItems.count == 0 {
+            DispatchQueue.main.async {
+                self.startLoading()
+            }
+        }
+         
+         // Fetch unbacked assets from LXPhotoBackupManager
+         LXPhotoBackupManager.shared.getUnbackedAssets { [weak self] unbackedAssets in
+             guard let self = self else { return }
+             
+             // Set mediaItems to unbacked assets only
+             self.mediaItems = unbackedAssets
+             
+             // Group media items by view type if necessary
+            self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
+             
+             // Stop loading UI and update collection view
+             DispatchQueue.main.async {
+                 self.stopLoading()
+                 self.updateCollectionView(animated: animated)
+             }
+         }
+     }
+    
 
     private func handlePhotoLibraryAccess() {
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in

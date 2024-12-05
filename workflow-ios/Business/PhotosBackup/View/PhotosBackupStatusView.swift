@@ -82,6 +82,11 @@ class PhotosBackupStatusView: UIView {
         totalSize = size
     }
     
+    // Public read-only property to get the raw total size
+    public var currentTotalSize: Int64 {
+        return totalSize
+    }
+    
     // Allow read access to the currentBackupStatus outside the class
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
         didSet {
@@ -308,7 +313,7 @@ class PhotosBackupStatusView: UIView {
             let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
             
             titleLabel.text = "Backing up, \(itemsLeft) items left"
-            descriptionLabel.text = String(format: "About %@ (%.0f MB/s)", estimatedTime, speed / (1024 * 1024))
+            descriptionLabel.text = estimatedTime
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
             stopIndicatorPlaying()
@@ -384,14 +389,18 @@ class PhotosBackupStatusView: UIView {
         guard totalSize > 0 else {
             return "Calculating"
         }
-
+        
+        guard speed > 0 else {
+            return "Calculating"
+        }
+        
         let remainingSize = Double(totalSize) * (1.0 - progress)
         let remainingTime = remainingSize / speed
-
+        
         let hours = Int(remainingTime) / 3600
         let minutes = (Int(remainingTime) % 3600) / 60
         let seconds = Int(remainingTime) % 60
-
+        
         var timeComponents: [String] = []
         if hours > 0 {
             timeComponents.append("\(hours) hr")
@@ -400,8 +409,11 @@ class PhotosBackupStatusView: UIView {
             timeComponents.append("\(minutes) min")
         }
         timeComponents.append("\(seconds) sec")
-
-        return timeComponents.joined(separator: " ")
+        
+        let estimatedTimeString = timeComponents.joined(separator: " ")
+        
+        // Format the final result with speed in MB/s
+        return String(format: "About %@ (%.0f MB/s)", estimatedTimeString, speed / (1024 * 1024))
     }
     
     // Helper method to center title when description is hidden

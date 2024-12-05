@@ -19,7 +19,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
     var backupStatus: PhotosBackupViewStatus = .idle
 
-    private var statusView: PhotosBackupStatusView?
+    var statusView: PhotosBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
     
     override func viewDidLoad() {
@@ -142,11 +142,17 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     }
     
     /// Method to refresh the media list view with optional animation.
+//    private func refreshMediaListView(animated: Bool = true) {
+//        // 跳过动画堆积问题，如果动画正在进行，则直接跳过
+//        // 直接调用 loadPhoneMedias 更新数据源
+//        mediaListView?.loadPhoneMedias(animated: animated)
+//    }
     private func refreshMediaListView(animated: Bool = true) {
-        // 跳过动画堆积问题，如果动画正在进行，则直接跳过
-        // 直接调用 loadPhoneMedias 更新数据源
-        mediaListView?.loadPhoneMedias(animated: animated)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            self?.mediaListView?.loadUnbackedupAssets(animated: animated)
+        }
     }
+    
 }
 
 extension BackupListViewController{
@@ -159,20 +165,15 @@ extension BackupListViewController{
                  let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
                  let averageSpeed = userInfo["averageSpeed"] as? Double,
                  let identifier = userInfo["identifier"] as? String else { return } // Added identifier
-           
-//           let totalItems = backedUp + remaining
-//           statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
-//           statusView?.setBackingUpIcon(localIdentifier: identifier)
-//           
-//           // Optionally refresh the list of media item
-//           refreshMediaListView(animated: true)
-           
-           
+
            DispatchQueue.main.async {
                let totalItems = backedUp + remaining
                self.statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
                self.statusView?.setBackingUpIcon(localIdentifier: identifier)
-               self.refreshMediaListView(animated: true)
+               // Refresh view only on major progress updates
+               if backedUp % 20 == 0 { // Throttle updates, e.g., every 10 items
+                   self.refreshMediaListView(animated: true)
+               }
            }
        }
 

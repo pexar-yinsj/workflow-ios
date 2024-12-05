@@ -134,10 +134,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         setupCollectionView()
         setupEmptyView() // Add empty view setup
         filterView.updateForFilterType(self.currentFilterType)
+        
+        setupNotificationObservers()
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
+        print("[LXMediaListBaseView]--deinit")
+    }
+    
+    private func setupNotificationObservers() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupStatusChange), name: .backupStatusDidChange, object: nil)
     }
     
     override func layoutSubviews() {
@@ -351,17 +362,29 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             // Disable saveButton or backupButton if selected count > 1
             if selectedCount > 1 {
                 // Disable save or backup based on media source type
-                if listType == .drive {
-                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
-                } else if listType == .phone {
-                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+                if [.backuping, .checking, .scanning].contains(currentStatus){
+                    bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                }
+                else{
+                    if listType == .drive {
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                    } else if listType == .phone {
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                    }
                 }
             } else {
                 // Re-enable save or backup when selected count is 1 or less
-                if listType == .drive {
-                    bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
-                } else if listType == .phone {
-                    bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+                if [.backuping, .checking, .scanning].contains(currentStatus){
+                    bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                }
+                else{
+                    if listType == .drive {
+                        bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
+                    } else if listType == .phone {
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                    }
                 }
             }
         }
@@ -456,6 +479,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         
         guard let bottomBar = bottomBar else { return }
         addSubview(bottomBar)
+        updateBottomBar()
         
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -471,6 +495,38 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         bottomBar?.removeFromSuperview()
         bottomBar = nil
     }
+    
+    private func updateBottomBar() {
+        var canSave = false
+        var canDelete = false
+        var canBackup = false
+        
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if listType == .phone {
+            canDelete = true
+            canBackup = true
+            canSave = false
+            // Only allow backup if it's not already backed up
+            if [.backuping, .checking, .scanning].contains(currentStatus) {
+                canDelete = false
+                canBackup = false
+            }
+            
+        } else if listType == .drive {
+            canSave = true
+            canDelete = true
+            canBackup = false // No backup from external SSD
+            if [.backuping, .checking, .scanning].contains(currentStatus) {
+                canSave = false
+                canDelete = false
+            }
+        }
+        
+        // Update bottom bar state with available actions
+        bottomBar?.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
+    }
+    
+    
     
     // MARK:-
     // These methods should be overridden by subclasses
@@ -488,21 +544,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Retrieve the saved filter view type by user
     func getFilterViewByUser() -> FilterRuleType {
-//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//        let savedView = mmkv.int32(forKey: getFilterViewKey(), defaultValue: FilterRuleType.filter_view_day.rawValue)
-//        return FilterRuleType(rawValue: savedView) ?? .filter_view_day
-        
         return self.currentFilterMediaType
     }
     
-    // Retrieve the saved filter media type by user
-//    func getFilterTypeByUser() -> FilterRuleType {
-//        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//        let savedType = mmkv.int32(forKey: getFilterTypeKey(), defaultValue: FilterRuleType.filter_type_all.rawValue)
-//        return FilterRuleType(rawValue: savedType) ?? .filter_type_all
-//        
-//        return self.currentFilterType
-//    }
+    @objc private func handleBackupStatusChange(notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            // Check if bottomBar exists before updating the filter view count
+            if let bottomBar = self.bottomBar {
+                self.updateSelectedCountInFilterView()
+            } else {
+                print("Bottom bar does not exist, skipping updateSelectedCountInFilterView.")
+            }
+        }
+    }
 }
 
 extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSource ,UICollectionViewDelegateFlowLayout{

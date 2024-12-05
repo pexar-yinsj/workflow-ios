@@ -231,7 +231,7 @@ class LXExternalSSDMediaAccess {
             // Load thumbnail for video
             loadVideoThumbnail(from: videoUrl, targetSize: targetSize, completion: completion)
         } else {
-            completion(nil)
+            DispatchQueue.main.async { completion(nil) }
         }
     }
     
@@ -246,29 +246,71 @@ class LXExternalSSDMediaAccess {
             context: context,
             progress: nil
         ) { image, _, _, _, _, _ in
-            completion(image)
+            DispatchQueue.main.async {
+                completion(image)
+            }
         }
     }
     
     // Load video thumbnail
+//    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//        let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
+//        
+//        // Check cache first
+//        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+//            completion(cachedImage)
+//            return
+//        }
+//        
+//        // Generate video thumbnail from first frame
+//        let asset = AVAsset(url: videoUrl)
+//        let imageGenerator = AVAssetImageGenerator(asset: asset)
+//        imageGenerator.appliesPreferredTrackTransform = true
+//        imageGenerator.maximumSize = targetSize
+//        
+//        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+//        
+//        DispatchQueue.global().async {
+//            do {
+//                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+//                let thumbnail = UIImage(cgImage: cgImage)
+//                
+//                // Cache the thumbnail
+//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+//                
+//                DispatchQueue.main.async {
+//                    completion(thumbnail)
+//                }
+//            } catch {
+//                print("Failed to generate video thumbnail: \(error)")
+//                DispatchQueue.main.async {
+//                    completion(nil)
+//                }
+//            }
+//        }
+//    }
+    
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
         
-        // Check cache first
-        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-            completion(cachedImage)
-            return
-        }
-        
-        // Generate video thumbnail from first frame
-        let asset = AVAsset(url: videoUrl)
-        let imageGenerator = AVAssetImageGenerator(asset: asset)
-        imageGenerator.appliesPreferredTrackTransform = true
-        imageGenerator.maximumSize = targetSize
-        
-        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-        
-        DispatchQueue.global().async {
+        // Perform all operations on a background thread to avoid main thread blocking
+        DispatchQueue.global(qos: .userInitiated).async {
+            // Check if the thumbnail is already cached
+            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+                DispatchQueue.main.async {
+                    completion(cachedImage)
+                }
+                return
+            }
+            
+            // Generate video thumbnail if not cached
+            let asset = AVAsset(url: videoUrl)
+            let imageGenerator = AVAssetImageGenerator(asset: asset)
+            imageGenerator.appliesPreferredTrackTransform = true
+            imageGenerator.maximumSize = targetSize
+            
+            let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+            
             do {
                 let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
                 let thumbnail = UIImage(cgImage: cgImage)
@@ -276,6 +318,7 @@ class LXExternalSSDMediaAccess {
                 // Cache the thumbnail
                 SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
                 
+                // Pass the generated image back to the main thread for UI update
                 DispatchQueue.main.async {
                     completion(thumbnail)
                 }

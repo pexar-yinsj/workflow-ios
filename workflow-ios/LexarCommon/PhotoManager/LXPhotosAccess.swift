@@ -45,7 +45,7 @@ class LXPhotosAccess {
     static let lexarAlbumName = "Lexar"
     
     // 定义一个全局常量作为批次大小
-    let DEFAULT_BATCH_SIZE = 100
+    let DEFAULT_BATCH_SIZE = 500
     
     // 缓存媒体数据
     private var cachedMediaItems: [MediaItem] = []
@@ -601,43 +601,109 @@ class LXPhotosAccess {
     
     //MARK:-- 分页优化
     // 调整后的 fetchAssetsFromAlbums_v2 方法
+//    func fetchAssetsFromAlbums_v2(
+//        localIdentifiers: [String],
+//        pageCompletion: @escaping ([PHAsset], Bool) -> Void
+//    ) {
+//        // 检查照片库权限
+//        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+//        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+//            // 如果没有权限，直接调用回调返回空数组
+//            pageCompletion([], true)
+//            return
+//        }
+//        
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            var allAssets: [PHAsset] = []
+//            var currentBatch: [PHAsset] = []
+//            var processedAssets = Set<String>() // 用于去重的 Set
+//            var isLastBatch = false
+//
+//            // 使用 fetchAlbum_v2 一次性获取所有相册
+//            let assetCollections = self.fetchAlbum_v2(with: localIdentifiers)
+//            
+//            
+//            // 遍历所有相册集合
+//            for assetCollection in assetCollections {
+//                let assets = self.fetchAssets(in: assetCollection)
+//                
+//                // 遍历相册中的所有资源
+//                for asset in assets {
+//                    // 跳过重复的资源
+//                    if processedAssets.contains(asset.localIdentifier) {
+//                        continue
+//                    }
+//                    
+//                    // 标记此资源已处理
+//                    processedAssets.insert(asset.localIdentifier)
+//                    currentBatch.append(asset)
+//
+//                    // 如果当前批次达到 DEFAULT_BATCH_SIZE，调用 pageCompletion 回调并清空当前批次
+//                    if currentBatch.count >= self.DEFAULT_BATCH_SIZE {
+//                        isLastBatch = false
+//                        pageCompletion(currentBatch, isLastBatch)
+//                        currentBatch.removeAll()
+//                    }
+//                }
+//            }
+//
+//            // 处理剩余未满批次的数据
+//            if !currentBatch.isEmpty {
+//                isLastBatch = true
+//                pageCompletion(currentBatch, isLastBatch)
+//            }
+//        }
+//    }
+    
     func fetchAssetsFromAlbums_v2(
         localIdentifiers: [String],
-        pageCompletion: @escaping ([PHAsset], Bool) -> Void
+        pageCompletion: @escaping ([PHAsset], Bool) -> Void,
+        countCompletion: @escaping (Int) -> Void // New parameter for total asset count
     ) {
-        // 检查照片库权限
+        // Check photo library authorization
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
-            // 如果没有权限，直接调用回调返回空数组
+            // If unauthorized, directly call back with empty data
             pageCompletion([], true)
+            countCompletion(0)
             return
         }
         
         DispatchQueue.global(qos: .userInitiated).async {
             var allAssets: [PHAsset] = []
             var currentBatch: [PHAsset] = []
-            var processedAssets = Set<String>() // 用于去重的 Set
+            var processedAssets = Set<String>() // Set to track processed assets
             var isLastBatch = false
-
-            // 使用 fetchAlbum_v2 一次性获取所有相册
+            var totalAssetCount = 0 // Variable to hold total asset count
+            
+            // Fetch all album collections at once
             let assetCollections = self.fetchAlbum_v2(with: localIdentifiers)
             
-            // 遍历所有相册集合
+            // Use the system API to count all assets in the specified albums
             for assetCollection in assetCollections {
-                let assets = self.fetchAssets(in: assetCollection)
+                let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: nil)
+                totalAssetCount += assetsFetchResult.count // Accumulate asset count
+            }
+            
+            // Trigger countCompletion immediately with the total count
+            countCompletion(totalAssetCount)
+            
+            // Use the system API to count all assets in the specified albums
+            for assetCollection in assetCollections {
+                let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: nil)
                 
-                // 遍历相册中的所有资源
-                for asset in assets {
-                    // 跳过重复的资源
+                // Iterate through assets within each album
+                assetsFetchResult.enumerateObjects { asset, _, _ in
+                    // Skip duplicates
                     if processedAssets.contains(asset.localIdentifier) {
-                        continue
+                        return
                     }
                     
-                    // 标记此资源已处理
+                    // Mark this asset as processed
                     processedAssets.insert(asset.localIdentifier)
                     currentBatch.append(asset)
 
-                    // 如果当前批次达到 DEFAULT_BATCH_SIZE，调用 pageCompletion 回调并清空当前批次
+                    // If the batch reaches the DEFAULT_BATCH_SIZE, trigger the pageCompletion callback
                     if currentBatch.count >= self.DEFAULT_BATCH_SIZE {
                         isLastBatch = false
                         pageCompletion(currentBatch, isLastBatch)
@@ -645,8 +711,8 @@ class LXPhotosAccess {
                     }
                 }
             }
-
-            // 处理剩余未满批次的数据
+            
+            // Handle any remaining assets in the batch
             if !currentBatch.isEmpty {
                 isLastBatch = true
                 pageCompletion(currentBatch, isLastBatch)
@@ -654,79 +720,216 @@ class LXPhotosAccess {
         }
     }
     
+    func fetchUniqueAssetCountAndAssets(
+        localIdentifiers: [String],
+        pageCompletion: @escaping ([PHAsset], Bool) -> Void,
+        countCompletion: @escaping (Int) -> Void
+    ) {
+        // Check photo library authorization
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+            pageCompletion([], true)
+            countCompletion(0)
+            return
+        }
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            var uniqueAssetIdentifiers = Set<String>() // Store unique asset identifiers
+            
+            // Fetch album collections and gather unique asset identifiers
+            let assetCollections = self.fetchAlbum_v2(with: localIdentifiers)
+            for assetCollection in assetCollections {
+                let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: nil)
+                assetsFetchResult.enumerateObjects { asset, _, _ in
+                    uniqueAssetIdentifiers.insert(asset.localIdentifier)
+                }
+            }
+            
+            // Use the unique identifiers to fetch assets directly
+            let uniqueIdentifiersArray = Array(uniqueAssetIdentifiers)
+            let totalAssetCount = uniqueIdentifiersArray.count
+            countCompletion(totalAssetCount) // Trigger count completion with the unique count
+            
+            // Fetch assets by unique identifiers in pages
+            let batchSize = self.DEFAULT_BATCH_SIZE
+            for batchStart in stride(from: 0, to: uniqueIdentifiersArray.count, by: batchSize) {
+                let batchIdentifiers = Array(uniqueIdentifiersArray[batchStart..<min(batchStart + batchSize, uniqueIdentifiersArray.count)])
+                let batchAssets = PHAsset.fetchAssets(withLocalIdentifiers: batchIdentifiers, options: nil)
+                
+                var assetsArray: [PHAsset] = []
+                batchAssets.enumerateObjects { asset, _, _ in
+                    assetsArray.append(asset)
+                }
+                
+                // Call page completion for each batch
+                let isLastBatch = (batchStart + batchSize >= uniqueIdentifiersArray.count)
+                pageCompletion(assetsArray, isLastBatch)
+            }
+        }
+    }
+    
+    
     // 调整后的 fetchAlbumsWithSelectedAlbums_V2 方法
+//    func fetchAlbumsWithSelectedAlbums_V2(
+//        albums: [Album],
+//        backupfilterType: FilterRuleType, // Add backup filter type parameter
+//        pageCompletion: @escaping ([MediaItem], Bool) -> Void, // 分页回调
+//        completion: @escaping ([MediaItem]) -> Void // 最终数据完成回调
+//    ) {
+//        // 检查照片库权限
+//        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+//        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+//            // 如果没有权限，直接调用回调返回空数组
+//            pageCompletion([], true)
+//            completion([])
+//            return
+//        }
+//        
+//        var cachedMediaItems: [MediaItem] = []
+//        var processedAssets = Set<String>()
+//   
+//        func handleBatchCompletion(mediaItems: [MediaItem], isLastBatch: Bool) {
+//            cachedMediaItems.append(contentsOf: mediaItems)
+//            
+//            // 调用分页回调，将每一批分页数据返回出去
+//            pageCompletion(mediaItems, isLastBatch)
+//
+//            // 如果是最后一批数据，调用最终的 completion 回调
+//            if isLastBatch {
+//                completion(cachedMediaItems)
+//            }
+//        }
+//
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            let localIdentifiers = albums.map { $0.localIdentifier }
+//            self.fetchAssetsFromAlbums_v2(localIdentifiers: localIdentifiers) { assets, isLastBatch in
+//                let mediaItems = assets.compactMap { asset -> MediaItem? in
+//                    if processedAssets.contains(asset.localIdentifier) {
+//                        return nil
+//                    }
+//
+//                    let resources = PHAssetResource.assetResources(for: asset)
+////                    if resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
+////                        return nil
+////                    }
+//                    
+//                    guard resources.allSatisfy({ $0.value(forKey: "locallyAvailable") as? Bool != false }) else {
+//                        return nil
+//                    }
+//
+//                    let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
+//                    
+//                    // Filter media items based on the new backup rules
+//                    switch backupfilterType {
+//                    case .rule_photo where mediaItemType != .MediaItem_image && mediaItemType != .MediaItem_livephoto:
+//                        // Skip non-photo and non-livephoto items when rule_photo is active
+//                        return nil
+//                    case .rule_video where mediaItemType != .MediaItem_video:
+//                        // Skip non-video items when rule_video is active
+//                        return nil
+//                    case .rule_photo_video:
+//                        break // Include all types for rule_photo_video
+//                    default:
+//                        break
+//                    }
+//                    
+//                    let mediaItem = MediaItem(
+//                        asset: asset,
+//                        imgUrl: URL(string: "-"),
+//                        creationDate: asset.creationDate ?? Date(),
+//                        mediaItemType: mediaItemType
+//                    )
+//                    
+//                    processedAssets.insert(asset.localIdentifier)
+//                    return mediaItem
+//                }
+//                
+//                handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
+//            }
+//        }
+//    }
+    
     func fetchAlbumsWithSelectedAlbums_V2(
         albums: [Album],
         backupfilterType: FilterRuleType, // Add backup filter type parameter
-        pageCompletion: @escaping ([MediaItem], Bool) -> Void, // 分页回调
-        completion: @escaping ([MediaItem]) -> Void // 最终数据完成回调
+        pageCompletion: @escaping ([MediaItem], Bool) -> Void, // Paging callback
+        completion: @escaping ([MediaItem]) -> Void, // Final data completion callback
+        countCompletion: @escaping (Int) -> Void // Total asset count callback
     ) {
-        // 检查照片库权限
+        // Check photo library authorization
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
-            // 如果没有权限，直接调用回调返回空数组
+            // If unauthorized, directly call back with empty data
             pageCompletion([], true)
             completion([])
+            countCompletion(0)
             return
         }
         
         var cachedMediaItems: [MediaItem] = []
         var processedAssets = Set<String>()
-   
+        
         func handleBatchCompletion(mediaItems: [MediaItem], isLastBatch: Bool) {
             cachedMediaItems.append(contentsOf: mediaItems)
             
-            // 调用分页回调，将每一批分页数据返回出去
+            // Call pageCompletion to return each batch of data
             pageCompletion(mediaItems, isLastBatch)
-
-            // 如果是最后一批数据，调用最终的 completion 回调
+            
+            // If this is the last batch, call final completion
             if isLastBatch {
                 completion(cachedMediaItems)
             }
         }
-
+        
         DispatchQueue.global(qos: .userInitiated).async {
             let localIdentifiers = albums.map { $0.localIdentifier }
-            self.fetchAssetsFromAlbums_v2(localIdentifiers: localIdentifiers) { assets, isLastBatch in
-                let mediaItems = assets.compactMap { asset -> MediaItem? in
-                    if processedAssets.contains(asset.localIdentifier) {
-                        return nil
+            
+            // Fetch total count of assets and notify with countCompletion
+            self.fetchUniqueAssetCountAndAssets(
+                localIdentifiers: localIdentifiers,
+                pageCompletion: { assets, isLastBatch in
+                    let mediaItems = assets.compactMap { asset -> MediaItem? in
+                        if processedAssets.contains(asset.localIdentifier) {
+                            return nil
+                        }
+                        
+                        let resources = PHAssetResource.assetResources(for: asset)
+                        
+                        // Ensure all resources are locally available
+                        guard resources.allSatisfy({ $0.value(forKey: "locallyAvailable") as? Bool != false }) else {
+                            return nil
+                        }
+                        
+                        let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
+                        
+                        // Filter media items based on backup rules
+                        switch backupfilterType {
+                        case .rule_photo where mediaItemType != .MediaItem_image && mediaItemType != .MediaItem_livephoto:
+                            return nil // Exclude non-photo and non-livephoto items
+                        case .rule_video where mediaItemType != .MediaItem_video:
+                            return nil // Exclude non-video items
+                        case .rule_photo_video:
+                            break // Include all types for rule_photo_video
+                        default:
+                            break
+                        }
+                        
+                        let mediaItem = MediaItem(
+                            asset: asset,
+                            imgUrl: URL(string: "-"),
+                            creationDate: asset.creationDate ?? Date(),
+                            mediaItemType: mediaItemType
+                        )
+                        
+                        processedAssets.insert(asset.localIdentifier)
+                        return mediaItem
                     }
-
-                    let resources = PHAssetResource.assetResources(for: asset)
-                    if resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
-                        return nil
-                    }
-
-                    let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
                     
-                    // Filter media items based on the new backup rules
-                    switch backupfilterType {
-                    case .rule_photo where mediaItemType != .MediaItem_image && mediaItemType != .MediaItem_livephoto:
-                        // Skip non-photo and non-livephoto items when rule_photo is active
-                        return nil
-                    case .rule_video where mediaItemType != .MediaItem_video:
-                        // Skip non-video items when rule_video is active
-                        return nil
-                    case .rule_photo_video:
-                        break // Include all types for rule_photo_video
-                    default:
-                        break
-                    }
-                    
-                    let mediaItem = MediaItem(
-                        asset: asset,
-                        imgUrl: URL(string: "-"),
-                        creationDate: asset.creationDate ?? Date(),
-                        mediaItemType: mediaItemType
-                    )
-                    
-                    processedAssets.insert(asset.localIdentifier)
-                    return mediaItem
-                }
-                
-                handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
-            }
+                    // Process each batch of media items
+                    handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
+                },
+                countCompletion: countCompletion // Provide total count through countCompletion
+            )
         }
     }
 }
