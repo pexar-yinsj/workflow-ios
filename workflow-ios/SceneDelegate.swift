@@ -25,7 +25,6 @@ let supportedLanguages = [
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-    var lastTimestamp: TimeInterval = 0 // 记录应用进入后台时的时间戳
     var isAlertPresenting: Bool = false
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
@@ -48,10 +47,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func initalizeData() {
         // 文件校验 默认开启
-        DispatchQueue.once(token: Module_user_local_keys.k_file_integrity_check) {
-            let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
-            mmkv.set(false, forKey: Module_user_local_keys.k_file_integrity_check)
-        }
+      
     }
     
     func selectRootViewController() {
@@ -99,18 +95,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneWillEnterForeground(_ scene: UIScene) {
         // Called as the scene transitions from the background to the foreground.
         // Use this method to undo the changes made on entering the background.
-        // 计算后台时间差并更新计时
-        if let window = self.window, let rootVC = window.rootViewController as? LexarQuickBackProgressController {
-            let timeDifference = Date().timeIntervalSince1970 - lastTimestamp
-            rootVC.updateTime(with: timeDifference)
-        }
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         // Called as the scene transitions from the foreground to the background.
         // Use this method to save data, release shared resources, and store enough scene-specific state information
         // to restore the scene back to its current state.
-        lastTimestamp = Date().timeIntervalSince1970
     }
 
     func showDataReportingConfirmationAlert(pendingRootViewController vc: UIViewController) {

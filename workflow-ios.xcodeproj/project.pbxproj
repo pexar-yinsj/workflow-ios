@@ -379,6 +379,8 @@
 		E9C12DEC2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DEB2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift */; };
 		E9C12DEE2CA417BE0009E939 /* LXBackupSetupDriveCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DED2CA417BE0009E939 /* LXBackupSetupDriveCell.swift */; };
 		E9C12DF02CA417D70009E939 /* LXBackupSetupAlbumsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DEF2CA417D70009E939 /* LXBackupSetupAlbumsCell.swift */; };
+		E9C2D33E2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
+		E9C2D33F2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
 		E9D4F3BB2CD2200600235609 /* LXCustomToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */; };
 		E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */; };
 		E9D4F3C12CD35BFC00235609 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
@@ -1405,6 +1407,7 @@
 				E98145892CE1E5DC009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
 				E981458A2CE1E5DC009A9E91 /* Localizable.strings in Resources */,
 				E981458B2CE1E5DC009A9E91 /* Base in Resources */,
+				E9C2D33E2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */,
 				E981458C2CE1E5DC009A9E91 /* SanFranciscoText-Regular.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1421,6 +1424,7 @@
 				E98145EC2CE1E5F2009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
 				E98145ED2CE1E5F2009A9E91 /* Localizable.strings in Resources */,
 				E98145EE2CE1E5F2009A9E91 /* Base in Resources */,
+				E9C2D33F2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */,
 				E98145EF2CE1E5F2009A9E91 /* SanFranciscoText-Regular.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2010,6 +2014,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -2106,7 +2111,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 8;
@@ -2205,7 +2210,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 8;
@@ -2217,6 +2222,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -2268,6 +2274,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -2318,6 +2325,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need to access your photos";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -2356,7 +2364,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 6;

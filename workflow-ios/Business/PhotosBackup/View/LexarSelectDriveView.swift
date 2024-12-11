@@ -19,7 +19,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
 
     private var isDocumentPickerPresented = false
-    private var isCellLoading = false
 
     private var tableView: UITableView?
     private var diskInfo: LexarDiskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
@@ -71,6 +70,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         tableView?.separatorStyle = .none
         tableView?.estimatedRowHeight = 90
         tableView?.rowHeight = UITableView.automaticDimension
+        tableView?.isScrollEnabled = false
 
         if let tableView = tableView {
             addSubview(tableView)
@@ -143,12 +143,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         cell.layer.cornerRadius = 6
         cell.layer.masksToBounds = true
 
-        if isCellLoading {
-            cell.startLoadingAnimation()
-        } else {
-            cell.stopLoadingAnimation()
-        }
-
         cell.onOpenFilesClosure = { [weak self] in
             self?.openDocumentPicker()
         }
@@ -171,8 +165,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             print("[LexarSelectDriveView] -- Picker is already presented.")
             return
         }
-
-        isCellLoading = true
 
         let documentPicker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         documentPicker.delegate = self
@@ -206,9 +198,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         
         if rootURL != url {
             LexarAlertController.alert("", message: "Please select the root directory of the drive.")
-            
-            // 停止加载动画
-            isCellLoading = false
             isDocumentPickerPresented = false
             self.tableView?.reloadData()
             
@@ -250,8 +239,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             LexarAlertController.alert("", message: "Unable to access the selected drive. Please choose an external drive and try again.")
         }
         
-        // 停止加载动画
-        isCellLoading = false
         isDocumentPickerPresented = false
         self.tableView?.reloadData()
     }
@@ -259,8 +246,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         print("[LexarSelectDriveView] -- documentPickerWasCancelled")
         isDocumentPickerPresented = false
-        
-        isCellLoading = false
         self.tableView?.reloadData()
     }
 
