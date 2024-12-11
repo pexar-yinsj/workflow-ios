@@ -368,16 +368,22 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
-    public func startIndicatorPlaying() {
-        customIndicator.isHidden = false
-        customIndicator.startAnimating()
-        iconImageView.isHidden = true
+    func startIndicatorPlaying() {
+        if customIndicator.isHidden {
+            print("[PhotosBackupViewStatus]--startIndicatorPlaying")
+            customIndicator.isHidden = false
+            customIndicator.startAnimating()
+            iconImageView.isHidden = true
+        }
     }
     
-    public func stopIndicatorPlaying() {
-        customIndicator.stopAnimating()
-        customIndicator.isHidden = true
-        iconImageView.isHidden = false
+    func stopIndicatorPlaying() {
+        if !customIndicator.isHidden {
+            print("[PhotosBackupViewStatus]--stopIndicatorPlaying")
+            customIndicator.stopAnimating()
+            customIndicator.isHidden = true
+            iconImageView.isHidden = false
+        }
     }
     
     private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {

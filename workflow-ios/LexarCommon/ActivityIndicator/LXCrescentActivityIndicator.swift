@@ -64,11 +64,16 @@ class LXCrescentActivityIndicator: UIView {
     
     func startAnimating() {
         isHidden = false
-        animate()
+        
+        // Check if the animation is already running
+        if layer.animation(forKey: "rotationAnimation") == nil {
+            animate()
+        }
     }
     
     func stopAnimating() {
         isHidden = true
+        // Remove the specific animation
         layer.removeAnimation(forKey: "rotationAnimation")
     }
     
