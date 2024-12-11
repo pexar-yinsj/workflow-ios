@@ -18,8 +18,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
 
     var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
 
-    private var isDocumentPickerPresented = false
-
     private var tableView: UITableView?
     private var diskInfo: LexarDiskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
@@ -161,7 +159,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     }
 
     private func openDocumentPicker() {
-        guard !isDocumentPickerPresented else {
+        guard !isDocumentPickerAlreadyPresented() else {
             print("[LexarSelectDriveView] -- Picker is already presented.")
             return
         }
@@ -173,14 +171,20 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         documentPicker.modalPresentationStyle = .fullScreen
 
         if let topController = getTopMostViewController() {
-            isDocumentPickerPresented = true
             topController.present(documentPicker, animated: true) { [weak self] in
                 self?.tableView?.reloadData()
                 print("[UIDocumentPickerViewController] begin.........")
             }
         }
     }
-
+    
+    private func isDocumentPickerAlreadyPresented() -> Bool {
+        if let topController = getTopMostViewController() {
+            return topController.presentedViewController is UIDocumentPickerViewController
+        }
+        return false
+    }
+    
     // MARK: - UIDocumentPickerDelegate   TODO:COmic
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         print("[LexarSelectDriveView] -- didPickDocumentsAt -- successful")
@@ -198,9 +202,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         
         if rootURL != url {
             LexarAlertController.alert("", message: "Please select the root directory of the drive.")
-            isDocumentPickerPresented = false
             self.tableView?.reloadData()
-            
             return
         }
 
@@ -239,13 +241,11 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             LexarAlertController.alert("", message: "Unable to access the selected drive. Please choose an external drive and try again.")
         }
         
-        isDocumentPickerPresented = false
         self.tableView?.reloadData()
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         print("[LexarSelectDriveView] -- documentPickerWasCancelled")
-        isDocumentPickerPresented = false
         self.tableView?.reloadData()
     }
 
