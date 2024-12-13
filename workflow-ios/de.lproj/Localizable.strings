@@ -120,3 +120,8 @@
 "calculating" = "Berechnung läuft...";
 "dont_show_again" = "Nicht mehr anzeigen";
 "enough_power_tips" = "Stellen Sie sicher, dass Ihre Workflow Go Powerbank über genügend Energie verfügt, um die Übertragung abzuschließen.\n\nWir empfehlen, mindestens zwei Balken zu haben. Ist die Powerbank fast leer, kann die Übertragung fehlschlagen.";
+"app_filemanager_job_background_tip" = "Aufgabe in Bearbeitung. Bitte lassen Sie die App geöffnet, um ein Schließen des Systems zu vermeiden.";
+"app_filemanager_offload_success_tip" = "Entladung abgeschlossen! Tippen Sie für weitere Details.";
+"app_filemanager_offload_fail_tip" = "Entladung fehlgeschlagen. Tippen Sie für weitere Details.";
+"app_album_backup_success_tip" = "Sicherung abgeschlossen! Tippen Sie für weitere Details.";
+"app_album_backup_fail_tip" = "Sicherung fehlgeschlagen. Tippen Sie für weitere Details.";

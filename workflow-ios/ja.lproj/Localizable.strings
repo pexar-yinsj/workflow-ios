@@ -120,3 +120,8 @@
 "calculating" = "計算中...";
 "dont_show_again" = "二度と表示しないでください";
 "enough_power_tips" = "Workflow Go モバイルバッテリーに十分な電力があり、転送を完了できることを確認してください。\n\n少なくとも2つのバーを確保することをお勧めします。バッテリーの電力が不足している場合、転送が失敗する可能性があります。";
+"app_filemanager_job_background_tip" = "タスク進行中です。システムの終了を防ぐためにアプリを開いたままにしてください。";
+"app_filemanager_offload_success_tip" = "オフロードが完了しました！詳細を見るにはタップしてください。";
+"app_filemanager_offload_fail_tip" = "オフロードに失敗しました。詳細を見るにはタップしてください。";
+"app_album_backup_success_tip" = "バックアップが完了しました！詳細を見るにはタップしてください。";
+"app_album_backup_fail_tip" = "バックアップに失敗しました。詳細を見るにはタップしてください。";

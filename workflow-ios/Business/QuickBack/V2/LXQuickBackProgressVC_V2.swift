@@ -73,7 +73,21 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         self.cancelEdge = true
         initViews()
     }
-        
+    
+    @objc private func handleEnterBackground() {
+        pushBackupNotification()
+    }
+    
+    // 退到后台时发送通知消息
+    private func pushBackupNotification() {
+        let model = LXLocalNotificationModel()
+        model.notTitle = "Lexar"
+        model.notBody = NSLocalizedString("app_filemanager_job_background_tip", comment: "")
+        model.scheduleTimeInterval = 0.5
+        model.isRepeat = false
+        LXLocalNotificationService.scheduleLocalNotificationWithModel(model)
+    }
+    
     @objc private func handleEnterForeground() {
         // **路径解析**
         guard let rawSourcePath = item_from.path.safeURL()?.path,
@@ -119,6 +133,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         destinationPath = nil
         filesToTransfer.removeAll()
         NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     func initValues() {
@@ -142,6 +157,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         super.viewWillDisappear(animated)
         // 当视图消失时恢复默认设置
         UIApplication.shared.isIdleTimerDisabled = false
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     override func viewDidLoad() {
@@ -175,6 +191,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         scannFilesAndTransfer()
         // 注册前台通知
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
+        // App 退到后台通知
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     func initViews() {

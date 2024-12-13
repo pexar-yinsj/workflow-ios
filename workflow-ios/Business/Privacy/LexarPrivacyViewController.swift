@@ -12,113 +12,140 @@ class LexarPrivacyViewController: LexarViewController {
     
     var acceptClosure: (() -> Void)?
 
-    private let textView = UITextView()
     private var terms = ""
     private var privacy = ""
     private var fullText = ""
-    
-    private let text_label1 = UILabel()
+    private var alertShadowView = UIView()
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = getLexarColor(type: .color_text0)
         
         terms = NSLocalizedString("login_dialog_terms_of_user_highlight", comment: "")
         privacy = NSLocalizedString("login_dialog_privacy_policy", comment: "")
         fullText = NSLocalizedString("login_dialog_pricacy", comment: "")
         
-        initView()
+        titleView.removeFromSuperview()
+//        titleView.rightBarType = .r_none
+//        titleView.leftBarType = .l_back
+//        titleView.title = ""
+//        view.addSubview(titleView)
+        
+        initAlertView()
     }
     
-    func initView() {
-        titleView.rightBarType = .r_none
-        titleView.leftBarType = .l_back
-        titleView.title = ""
-        view.addSubview(titleView)
+    func initAlertView () {
+        let launchImg = UIImageView(image: UIImage(named: "lexar_launch"))
+        view.addSubview(launchImg)
+        launchImg.snp.makeConstraints { make in
+            make.center.equalTo(view.snp.center)
+        }
         
-        let img = UIImageView(image: UIImage(named: "lexar_privacy"))
-        view.addSubview(img)
-        img.snp.makeConstraints { make in
-            make.top.equalTo(titleView.snp.bottom)
+        alertShadowView = UIView()
+        alertShadowView.backgroundColor = .black.withAlphaComponent(0.7)
+        view.addSubview(alertShadowView)
+        alertShadowView.snp.makeConstraints{ make in
+            make.edges.equalToSuperview()
+        }
+        
+        let alertContainerView = UIView()
+        alertContainerView.backgroundColor = getLexarColor(type: .color_card0)
+        alertContainerView.layer.cornerRadius = 16
+        alertContainerView.layer.masksToBounds = true
+        alertShadowView.addSubview(alertContainerView)
+        alertContainerView.snp.makeConstraints { make in
+            make.width.equalTo(328)
+            make.height.equalTo(370)
+            make.center.equalTo(alertShadowView.snp.center)
+        }
+        
+        let topImg = UIImageView(image: UIImage(named: "lexar_privacy"))
+        alertContainerView.addSubview(topImg)
+        topImg.snp.makeConstraints { make in
+            make.top.equalTo(alertContainerView.snp.top).offset(24)
             make.centerX.equalTo(view.snp.centerX)
         }
         
-        let thx_label = UILabel()
-        thx_label.text = NSLocalizedString("splash_using_the_lexar_app_tip", comment: "")
-        thx_label.numberOfLines = 0
-        thx_label.font = getLexarFont(type: .font_body_regular2)
-        thx_label.textColor = getLexarColor(type: .color_text0)
-        thx_label.textAlignment = .left
-        view.addSubview(thx_label)
-        thx_label.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(img.snp.bottom).offset(40)
+        let contentView = UIView()
+        contentView.backgroundColor = getLexarColor(type: .color_card0)
+        alertContainerView.addSubview(contentView)
+        
+        let contentLab1 = UILabel()
+        contentLab1.text = NSLocalizedString("splash_using_the_lexar_app_tip", comment: "")
+        contentLab1.numberOfLines = 0
+        contentLab1.font = getLexarFont(type: .font_body_regular2)
+        contentLab1.textColor = getLexarColor(type: .color_text1)
+        contentLab1.textAlignment = .left
+        contentView.addSubview(contentLab1)
+        contentLab1.snp.makeConstraints { make in
+            make.left.right.top.equalTo(0)
+            make.height.equalTo(20)
         }
         
         let fontSize = getLexarFont(type: .font_body_regular2).pointSize
         let negativeKernValue = -0.01 * fontSize
-//        let text = NSLocalizedString("login_dialog_pricacy_tip", comment: "")
-//        
-//        let text_label0 = UILabel()
-//        text_label0.attributed.text = """
-//            \(text, .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
-//            """
-//        text_label0.font = getLexarFont(type: .font_body_regular2)
-//        text_label0.textColor = getLexarColor(type: .color_text0)
-//        text_label0.numberOfLines = 0
-//        text_label0.isUserInteractionEnabled = true
-//        view.addSubview(text_label0)
-//        text_label0.snp.makeConstraints { make in
-//            make.left.equalTo(24)
-//            make.right.equalTo(-24)
-//            make.top.equalTo(thx_label.snp.bottom).offset(12)
-//        }
         
-        
-        text_label1.font = getLexarFont(type: .font_body_regular2)
-        text_label1.textColor = getLexarColor(type: .color_text0)
-        text_label1.numberOfLines = 0
-        text_label1.isUserInteractionEnabled = true
-        view.addSubview(text_label1)
-        text_label1.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(thx_label.snp.bottom).offset(12)
+        let contentLab2 = UILabel()
+        contentLab2.font = getLexarFont(type: .font_body_regular2)
+        contentLab2.textColor = getLexarColor(type: .color_text0)
+        contentLab2.numberOfLines = 0
+        contentLab2.isUserInteractionEnabled = true
+        contentView.addSubview(contentLab2)
+        contentLab2.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(contentLab1.snp.bottom).offset(16)
         }
-        
         let parts0 = fullText.components(separatedBy: terms)
         let p_1 = parts0.first
         let partsleft = parts0.last
         let parts1 = partsleft?.components(separatedBy: privacy)
         let p_2 = parts1?.first
         let p_3 = parts1?.last
-        
-        text_label1.attributed.text = """
+        contentLab2.attributed.text = """
             \(p_1 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(terms, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_2 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(privacy, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_3 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
             """
+        
+        contentView.snp.makeConstraints { make in
+            make.top.equalTo(topImg.snp.bottom).offset(24)
+            make.left.equalTo(alertContainerView.snp.left).offset(24)
+            make.right.equalTo(alertContainerView.snp.right).offset(-24)
+            make.bottom.equalTo(contentLab2.snp.bottom).offset(0)
+            make.centerX.equalTo(alertContainerView.snp.centerX)
+        }
+
+        let btnContainerView = UIView()
+        btnContainerView.backgroundColor = getLexarColor(type: .color_card0)
+        alertContainerView.addSubview(btnContainerView)
+        
+        let allowButton = getLexarPriaryButton(title: NSLocalizedString("btn_agree", comment: ""), sizeType: .s_large)
+        allowButton.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
+        allowButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+        allowButton.layer.cornerRadius = 10
+        allowButton.layer.masksToBounds = true
+        btnContainerView.addSubview(allowButton)
+        allowButton.snp.makeConstraints { make in
+            make.left.right.top.equalTo(0)
+            make.height.equalTo(52)
+        }
         
         let refuseButton = UIButton(frame: CGRectZero)
         refuseButton.setTitle(NSLocalizedString("btn_disagree", comment: ""), for: .normal)
         refuseButton.titleLabel?.font = getLexarFont(type: .font_body_semibold1)
         refuseButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
         refuseButton.addTarget(self, action: #selector(exitAction), for: .touchUpInside)
-        view.addSubview(refuseButton)
+        btnContainerView.addSubview(refuseButton)
         refuseButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-46)
+            make.left.right.equalTo(0)
+            make.top.equalTo(allowButton.snp.bottom).offset(16)
             make.height.equalTo(52)
         }
         
-        let allowButton = getLexarPriaryButton(title: NSLocalizedString("btn_agree", comment: ""), sizeType: .s_large)
-        allowButton.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
-        allowButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
-        view.addSubview(allowButton)
-        allowButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(refuseButton.snp.top).offset(-12)
-            make.height.equalTo(52)
+        btnContainerView.snp.makeConstraints { make in
+            make.left.equalTo(alertContainerView.snp.left).offset(24)
+            make.right.equalTo(alertContainerView.snp.right).offset(-24)
+            make.bottom.equalTo(alertContainerView.snp.bottom).offset(-16)
+            make.height.equalTo(120)
+            make.centerX.equalTo(alertContainerView.snp.centerX)
         }
     }
     
@@ -155,6 +182,7 @@ class LexarPrivacyViewController: LexarViewController {
         acceptClosure?()
         if let accept = acceptClosure {
             accept()
+            alertShadowView.removeFromSuperview()
         }
     }
     

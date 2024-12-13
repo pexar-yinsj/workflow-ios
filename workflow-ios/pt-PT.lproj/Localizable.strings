@@ -111,3 +111,8 @@
 "calculating" = "Calculando...";
 "dont_show_again" = "Não mostrar isso novamente";
 "enough_power_tips" = "Certifique-se de que seu power bank Workflow Go tenha energia suficiente para concluir a transferência.\n\nRecomendamos que tenha pelo menos duas barras de carga. Se a bateria estiver com pouca carga, a transferência pode falhar.";
+"app_filemanager_job_background_tip" = "Tarefa em andamento. Mantenha o aplicativo aberto para evitar o fechamento do sistema.";
+"app_filemanager_offload_success_tip" = "Descarregamento concluído! Toque para mais detalhes.";
+"app_filemanager_offload_fail_tip" = "Falha no descarregamento. Toque para mais detalhes.";
+"app_album_backup_success_tip" = "Backup concluído! Toque para mais detalhes.";
+"app_album_backup_fail_tip" = "Falha no backup. Toque para mais detalhes.";
