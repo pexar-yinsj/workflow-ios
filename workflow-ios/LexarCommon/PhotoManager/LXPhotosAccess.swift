@@ -445,12 +445,12 @@ class LXPhotosAccess {
     }
     
     // 获取指定名称的相册
-    private func fetchAlbum(named: String) -> PHAssetCollection? {
-        let fetchOptions = PHFetchOptions()
-        fetchOptions.predicate = NSPredicate(format: "title = %@", named)
-        let fetchResult = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
-        return fetchResult.firstObject
-    }
+//    private func fetchAlbum(named: String) -> PHAssetCollection? {
+//        let fetchOptions = PHFetchOptions()
+//        fetchOptions.predicate = NSPredicate(format: "title = %@", named)
+//        let fetchResult = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
+//        return fetchResult.firstObject
+//    }
     
     // 请求相册访问权限
     private func requestAuthorizationIfNeeded(completion: @escaping (PHAuthorizationStatus) -> Void) {
@@ -723,7 +723,8 @@ class LXPhotosAccess {
     func fetchUniqueAssetCountAndAssets(
         localIdentifiers: [String],
         pageCompletion: @escaping ([PHAsset], Bool) -> Void,
-        countCompletion: @escaping (Int) -> Void
+        countCompletion: @escaping (Int) -> Void,
+        sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
     ) {
         // Check photo library authorization
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
@@ -751,6 +752,7 @@ class LXPhotosAccess {
             countCompletion(totalAssetCount) // Trigger count completion with the unique count
             
             // Fetch assets by unique identifiers in pages
+            var totalSize: Int64 = 0
             let batchSize = self.DEFAULT_BATCH_SIZE
             for batchStart in stride(from: 0, to: uniqueIdentifiersArray.count, by: batchSize) {
                 let batchIdentifiers = Array(uniqueIdentifiersArray[batchStart..<min(batchStart + batchSize, uniqueIdentifiersArray.count)])
@@ -759,12 +761,17 @@ class LXPhotosAccess {
                 var assetsArray: [PHAsset] = []
                 batchAssets.enumerateObjects { asset, _, _ in
                     assetsArray.append(asset)
+                    // Estimate size for each asset
+                    totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
                 }
                 
                 // Call page completion for each batch
                 let isLastBatch = (batchStart + batchSize >= uniqueIdentifiersArray.count)
                 pageCompletion(assetsArray, isLastBatch)
             }
+            
+            //TODO:Comic  DispatchQueue.main.async
+            sizeCalculationCompletion(totalSize)
         }
     }
     
@@ -854,7 +861,8 @@ class LXPhotosAccess {
         backupfilterType: FilterRuleType, // Add backup filter type parameter
         pageCompletion: @escaping ([MediaItem], Bool) -> Void, // Paging callback
         completion: @escaping ([MediaItem]) -> Void, // Final data completion callback
-        countCompletion: @escaping (Int) -> Void // Total asset count callback
+        countCompletion: @escaping (Int) -> Void, // Total asset count callback
+        sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
     ) {
         // Check photo library authorization
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
@@ -928,7 +936,14 @@ class LXPhotosAccess {
                     // Process each batch of media items
                     handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
                 },
-                countCompletion: countCompletion // Provide total count through countCompletion
+                countCompletion: countCompletion, // Provide total count through countCompletion
+                sizeCalculationCompletion: { totalSize in
+//                    DispatchQueue.main.async {
+//                        sizeCalculationCompletion(totalSize)
+//                    }
+                    // TODO:Comic 先不放到主线程
+                    sizeCalculationCompletion(totalSize)
+                }
             )
         }
     }

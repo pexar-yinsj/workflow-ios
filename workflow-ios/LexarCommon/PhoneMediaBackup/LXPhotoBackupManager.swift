@@ -219,116 +219,116 @@ class LXPhotoBackupManager {
         return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
     }
        
-    func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
-        // 异步执行检查操作
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            
-            // 确保我们不处于 checking、scanning 或 backuping 状态
-            guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
-                print("[checkAndScanForUnbackedAssets] 已经在执行备份操作。")
-                return
-            }
-            
-            // 设置状态为 'checking'，以便计算未备份的资产
-            currentBackupStatus = .checking
-            
-            // 清除之前的未备份资产
-            clearUnbackedAssets()
-            
-            // 获取用户选择的相册
-            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
-                print("[checkAndScanForUnbackedAssets] 无选中的相册。")
-                completion([], 0, 0)
-                return
-            }
-            
-            // 从 SSD 中加载所有文件名
-            LXExternalSSDMediaAccess.shared.loadMediaFileNamesFromDisk(url: ssdURL) { [weak self] ssdFileNames in
-                guard let self = self else { return }
-                
-                // 从用户选择的相册中获取媒体项目
-                LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] selectedMediaItems in
-                    guard let self = self else { return }
-                    
-                    // 初始化一个数组来保存未备份的媒体项
-                    //                    var unbackedMediaItems: [MediaItem] = []
-                    
-                    // 对比每个选中的媒体项目与 SSD 文件名
-                    for mediaItem in selectedMediaItems {
-                        let safeAssetFileName = self.safeFileName(asset: mediaItem.asset!)
-                        
-                        // 如果资产的文件名不在 SSD 文件名中，标记为未备份
-                        if !ssdFileNames.contains(safeAssetFileName) {
-                            unbackedAssets.append(mediaItem)
-                            mediaItem.updateBackupStatus(.unknown)  // 更新为未备份状态
-                        } else {
-                            mediaItem.updateBackupStatus(.backupCompleted)  // 更新为已备份状态
-                        }
-                    }
-                    
-                    print(message: "[checkAndScanForUnbackedAssets]-- unbackedAssets:\(unbackedAssets.count)")
-                    
-                    // 检查完成后，如果启用了自动备份，则移动到扫描阶段
-                    self.currentBackupStatus = .checkDone // 完成检查
-                    
-                    if self.isSupportAutoBackup() {
-                        self.currentBackupStatus = .scanning
-                        self.scanAssetsForSizeAndTime(self.unbackedAssets, completion: completion)
-                    } else {
-                        self.currentBackupStatus = .pending
-                        DispatchQueue.main.async {
-                            completion([], 0, 0) // 如果未启用自动备份，则状态设置为待处理
-                        }
-                    }
-                }
-            }
-        }
-    }
+//    func checkAndScanForUnbackedAssets(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
+//        // 异步执行检查操作
+//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            // 确保我们不处于 checking、scanning 或 backuping 状态
+//            guard currentBackupStatus != .checking, currentBackupStatus != .scanning, currentBackupStatus != .backuping else {
+//                print("[checkAndScanForUnbackedAssets] 已经在执行备份操作。")
+//                return
+//            }
+//            
+//            // 设置状态为 'checking'，以便计算未备份的资产
+//            currentBackupStatus = .checking
+//            
+//            // 清除之前的未备份资产
+//            clearUnbackedAssets()
+//            
+//            // 获取用户选择的相册
+//            guard let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
+//                print("[checkAndScanForUnbackedAssets] 无选中的相册。")
+//                completion([], 0, 0)
+//                return
+//            }
+//            
+//            // 从 SSD 中加载所有文件名
+//            LXExternalSSDMediaAccess.shared.loadMediaFileNamesFromDisk(url: ssdURL) { [weak self] ssdFileNames in
+//                guard let self = self else { return }
+//                
+//                // 从用户选择的相册中获取媒体项目
+//                LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] selectedMediaItems in
+//                    guard let self = self else { return }
+//                    
+//                    // 初始化一个数组来保存未备份的媒体项
+//                    //                    var unbackedMediaItems: [MediaItem] = []
+//                    
+//                    // 对比每个选中的媒体项目与 SSD 文件名
+//                    for mediaItem in selectedMediaItems {
+//                        let safeAssetFileName = self.safeFileName(asset: mediaItem.asset!)
+//                        
+//                        // 如果资产的文件名不在 SSD 文件名中，标记为未备份
+//                        if !ssdFileNames.contains(safeAssetFileName) {
+//                            unbackedAssets.append(mediaItem)
+//                            mediaItem.updateBackupStatus(.unknown)  // 更新为未备份状态
+//                        } else {
+//                            mediaItem.updateBackupStatus(.backupCompleted)  // 更新为已备份状态
+//                        }
+//                    }
+//                    
+//                    print(message: "[checkAndScanForUnbackedAssets]-- unbackedAssets:\(unbackedAssets.count)")
+//                    
+//                    // 检查完成后，如果启用了自动备份，则移动到扫描阶段
+//                    self.currentBackupStatus = .checkDone // 完成检查
+//                    
+//                    if self.isSupportAutoBackup() {
+//                        self.currentBackupStatus = .scanning
+//                        self.scanAssetsForSizeAndTime(self.unbackedAssets, completion: completion)
+//                    } else {
+//                        self.currentBackupStatus = .pending
+//                        DispatchQueue.main.async {
+//                            completion([], 0, 0) // 如果未启用自动备份，则状态设置为待处理
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
 
-    private func scanAssetsForSizeAndTime(_ mediaItems: [MediaItem], completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
-        // 计算这些媒体项目的总大小和预估的复制时间
-        DispatchQueue.global(qos: .userInitiated).async {
-            // 确保扫描不会被其他操作中断，并且当前状态为 checkDone 或 scanning
-            guard self.currentBackupStatus == .checkDone || self.currentBackupStatus == .scanning else {
-                print("[scanAssetsForSizeAndTime] 无效操作。当前状态: \(self.currentBackupStatus)")
-                return
-            }
-
-            // Log the start time after the guard check
-            let startTime = Date()
-            print("[scanAssetsForSizeAndTime] 开始扫描，媒体项目数量: \(mediaItems.count)")
-            
-            // 从 checkDone 状态转换为 scanning 状态
-            self.currentBackupStatus = .scanning
-            var totalSize: Int64 = 0 // 单位: 字节
-            var estimatedCopyTime: TimeInterval = 0
-            
-            for mediaItem in mediaItems {
-                guard let asset = mediaItem.asset else { continue } // 确保每个 mediaItem 都有一个有效的 PHAsset
-                
-                // 根据媒体类型估算大小和复制时间
-                if asset.mediaType == .image {
-                    totalSize += self.estimateImageSize(asset)
-                    estimatedCopyTime += self.estimateCopyTime(asset)
-                } else if asset.mediaType == .video {
-                    totalSize += self.estimateVideoSize(asset)
-                    estimatedCopyTime += self.estimateCopyTime(asset)
-                }
-            }
-            
-            // 记录耗时
-            let endTime = Date()
-            let duration = endTime.timeIntervalSince(startTime)
-            print("[scanAssetsForSizeAndTime] 扫描完成，耗时: \(duration) 秒，总大小: \(totalSize) 字节，估算复制时间: \(estimatedCopyTime) 秒")
-            
-            // 设置状态为 idle 并完成操作
-            self.currentBackupStatus = .idle
-            DispatchQueue.main.async {
-                completion(mediaItems, totalSize, estimatedCopyTime)
-            }
-        }
-    }
+//    private func scanAssetsForSizeAndTime(_ mediaItems: [MediaItem], completion: @escaping ([MediaItem], Int64, TimeInterval) -> Void) {
+//        // 计算这些媒体项目的总大小和预估的复制时间
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            // 确保扫描不会被其他操作中断，并且当前状态为 checkDone 或 scanning
+//            guard self.currentBackupStatus == .checkDone || self.currentBackupStatus == .scanning else {
+//                print("[scanAssetsForSizeAndTime] 无效操作。当前状态: \(self.currentBackupStatus)")
+//                return
+//            }
+//
+//            // Log the start time after the guard check
+//            let startTime = Date()
+//            print("[scanAssetsForSizeAndTime] 开始扫描，媒体项目数量: \(mediaItems.count)")
+//            
+//            // 从 checkDone 状态转换为 scanning 状态
+//            self.currentBackupStatus = .scanning
+//            var totalSize: Int64 = 0 // 单位: 字节
+//            var estimatedCopyTime: TimeInterval = 0
+//            
+//            for mediaItem in mediaItems {
+//                guard let asset = mediaItem.asset else { continue } // 确保每个 mediaItem 都有一个有效的 PHAsset
+//                
+//                // 根据媒体类型估算大小和复制时间
+//                if asset.mediaType == .image {
+//                    totalSize += self.estimateImageSize(asset)
+//                    estimatedCopyTime += self.estimateCopyTime(asset)
+//                } else if asset.mediaType == .video {
+//                    totalSize += self.estimateVideoSize(asset)
+//                    estimatedCopyTime += self.estimateCopyTime(asset)
+//                }
+//            }
+//            
+//            // 记录耗时
+//            let endTime = Date()
+//            let duration = endTime.timeIntervalSince(startTime)
+//            print("[scanAssetsForSizeAndTime] 扫描完成，耗时: \(duration) 秒，总大小: \(totalSize) 字节，估算复制时间: \(estimatedCopyTime) 秒")
+//            
+//            // 设置状态为 idle 并完成操作
+//            self.currentBackupStatus = .idle
+//            DispatchQueue.main.async {
+//                completion(mediaItems, totalSize, estimatedCopyTime)
+//            }
+//        }
+//    }
 
     // Helper methods to estimate file size and copy time
 
@@ -370,6 +370,23 @@ class LXPhotoBackupManager {
         
         // Sum both the image and video sizes to get the total live photo size
         return imageSize + videoSize
+    }
+    
+    func estimateAssetSize(_ asset: PHAsset) -> Int64 {
+        let fileSize: Int64
+        switch asset.mediaType {
+        case .image:
+            if asset.mediaSubtypes.contains(.photoLive) {
+                fileSize = estimateLivePhotoSize(asset) // Handle LivePhoto
+            } else {
+                fileSize = estimateImageSize(asset) // Handle regular images
+            }
+        case .video:
+            fileSize = estimateVideoSize(asset) // Handle videos
+        default:
+            fileSize = 0 // Unsupported media types default to 0
+        }
+        return fileSize
     }
 
     // Estimate the copy time based on file size and speed of copying (in bytes per second)
@@ -820,32 +837,32 @@ extension LXPhotoBackupManager
         }
     }
     
-    func backupAlbumsToSSD_V2(
-        selectedAlbumsWithAssets: [Album],
-        usbURL: URL,
-        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,  // New preBackupCompletion callback
-        completion: @escaping (Bool, Error?) -> Void
-    ) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-            
-            // 获取所有媒体项
-            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
-                guard let self = self else { return }
-                
-                print(message: "[DataResource-check]-- backupAlbumsToSSD_V2  mediaItems:\(mediaItems.count)")
-                // 直接调用 backupPhotosToSSD_V2 来备份所有媒体项
-                self.backupPhotosToSSD_V2(
-                    mediaItems,
-                    diskPath: backupFolderURL,
-                    progressHandler: progressHandler,
-                    preBackupCompletion: preBackupCompletion,  // Pass the preBackupCompletion callback
-                    completion: completion
-                )
-            }
-        }
-    }
+//    func backupAlbumsToSSD_V2(
+//        selectedAlbumsWithAssets: [Album],
+//        usbURL: URL,
+//        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+//        preBackupCompletion: @escaping ([MediaItem]) -> Void,  // New preBackupCompletion callback
+//        completion: @escaping (Bool, Error?) -> Void
+//    ) {
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
+//            
+//            // 获取所有媒体项
+//            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums(albums: selectedAlbumsWithAssets) { [weak self] mediaItems in
+//                guard let self = self else { return }
+//                
+//                print(message: "[DataResource-check]-- backupAlbumsToSSD_V2  mediaItems:\(mediaItems.count)")
+//                // 直接调用 backupPhotosToSSD_V2 来备份所有媒体项
+//                self.backupPhotosToSSD_V2(
+//                    mediaItems,
+//                    diskPath: backupFolderURL,
+//                    progressHandler: progressHandler,
+//                    preBackupCompletion: preBackupCompletion,  // Pass the preBackupCompletion callback
+//                    completion: completion
+//                )
+//            }
+//        }
+//    }
     
     // Helper function for streaming resource to disk
     private func writeResourceToDisk(
@@ -1419,6 +1436,11 @@ extension LXPhotoBackupManager
                     }
                     
                     dispatchGroup.enter() // Enter dispatch group for the current page
+//                    defer {
+//                        // 确保无论任务成功还是失败，都会调用 leave
+//                        dispatchGroup.leave()
+//                    }
+                    
                     self.backupPhotosToSSD_V3(
                         mediaItems,
                         diskPath: backupFolderURL,
@@ -1478,6 +1500,7 @@ extension LXPhotoBackupManager
                                 print("Page backup failed: \(error?.localizedDescription ?? "Unknown error")")
                                 failedItems += 1 // Track the failure
                             }
+                            // TODO:Comic crash
                             dispatchGroup.leave() // Leave the dispatch group for this page
                         }
                     )
@@ -1531,6 +1554,9 @@ extension LXPhotoBackupManager
                 },countCompletion: { totalCount in
                     progressManager.totalAssets = totalCount
                     print("[backupAlbumsToSSD_V3]--[countCompletion] Total asset count from countCompletion: \(totalCount) progressManager.totalAssets\(progressManager.totalAssets)")
+                },
+                sizeCalculationCompletion: { totalSize in
+                    print("[sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
                 }
             )
         }
@@ -1844,6 +1870,8 @@ extension LXPhotoBackupManager
                 print("[checkAndScanForUnbackedAssets_V2]--[FinalCompletion] Completed checking. Unbacked assets count: \(self.unbackedAssets.count)")
             },countCompletion: { totalCount in
                 print("[checkAndScanForUnbackedAssets_V2]--[countCompletion] Total asset count from countCompletion: \(totalCount)")
+            },sizeCalculationCompletion: { totalSize in
+                print("[sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
             })
         }
     }
