@@ -44,4 +44,14 @@ class LXLocalNotificationService {
             }
         }
     }
+    
+    // 清楚本地通知
+    open class func clearLocalNoitifications () {
+        // 即将收到的
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        // 已经收到的
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+    
+    
 }
