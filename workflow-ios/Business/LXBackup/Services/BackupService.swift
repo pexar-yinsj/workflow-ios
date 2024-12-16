@@ -15,7 +15,7 @@ class BackupService {
     private class func pushLocalNotificationsWithBackupStatus (_ backupModel: transferFinishModel) {
         let model = LXLocalNotificationModel()
         model.notBody = ""
-        if backupModel.finishStatus == true {
+        if (backupModel.finishStatus == true) && (backupModel.finish_error_reason != .error_nofile) {
             model.notBody = NSLocalizedString("app_filemanager_offload_success_tip", comment: "")
         } else {
             model.notBody = NSLocalizedString("app_filemanager_offload_fail_tip", comment: "")
