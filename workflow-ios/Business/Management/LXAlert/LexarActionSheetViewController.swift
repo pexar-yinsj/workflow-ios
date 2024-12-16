@@ -220,20 +220,22 @@ class LexarActionSheetViewController: UIViewController {
     
     // 展示通知权限的弹窗
     private func showNotificationAccessAlert (_ name: String) {
-        let alertView = LXAlertView()
-        let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
-        contentView.acceptClosure = {
-            alertView.dismissCustomContentAlertView()
-            LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
+        DispatchQueue.main.async { [self] in
+            let alertView = LXAlertView()
+            let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
+            contentView.acceptClosure = {
+                alertView.dismissCustomContentAlertView()
+                LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
+                    self.checkFolder(name: name)
+                }
+            }
+            contentView.cancleClosure = {[self] in
+                alertView.dismissCustomContentAlertView()
                 self.checkFolder(name: name)
             }
+            
+            alertView.showCustomContentAlertView(contentView)
         }
-        contentView.cancleClosure = {[self] in
-            alertView.dismissCustomContentAlertView()
-            self.checkFolder(name: name)
-        }
-        
-        alertView.showCustomContentAlertView(contentView)
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
     }
@@ -257,14 +259,16 @@ class LexarActionSheetViewController: UIViewController {
             fileManager.fileExists(atPath: safePath2) ||
             fileManager.fileExists(atPath: safePath3) {
             // 目录已存在
-            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
-            LexarAlertController.alert("", message: msg,
-                                       buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
-                if idx == 1 {
-                    checkDiskSize(name: name)
-                } else {
-                    // 重置标志位，允许再次点击
-                    self.isCheckingName = false
+            DispatchQueue.main.async { [self] in
+                let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
+                LexarAlertController.alert("", message: msg,
+                                           buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
+                    if idx == 1 {
+                        checkDiskSize(name: name)
+                    } else {
+                        // 重置标志位，允许再次点击
+                        self.isCheckingName = false
+                    }
                 }
             }
         } else {
