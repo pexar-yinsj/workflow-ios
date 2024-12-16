@@ -22,6 +22,12 @@ class LXLocalNotificationService {
     
     // 发送本地通知
     open class func scheduleLocalNotificationWithModel(_ model: LXLocalNotificationModel) {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let accept = mmkv.bool(forKey: Module_private_keys.k_notificationAcceptStatus)
+        if accept != true {
+            return
+        }
+        
         requestNotificationAuthorizationWithCompletion{ granted in
             if granted {
                 let content = UNMutableNotificationContent()
