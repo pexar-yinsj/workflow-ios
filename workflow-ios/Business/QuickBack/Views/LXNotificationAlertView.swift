@@ -6,7 +6,7 @@
 //
 
 class LXNotificationAlertView: UIView {
-    var acceptClosure: (() -> Void)?
+    var allowClosure: (() -> Void)?
     var cancleClosure: (() -> Void)?
     
     override init(frame: CGRect) {
@@ -92,17 +92,15 @@ class LXNotificationAlertView: UIView {
     }
 
     @objc func acceptAction() {
-        acceptClosure?()
-        if let accept = acceptClosure {
-            accept()
+        if let allowClosure = allowClosure {
+            allowClosure()
             self.removeFromSuperview()
         }
     }
     
     @objc func cancleAction() {
-        cancleClosure?()
-        if let cancle = cancleClosure {
-            cancle()
+        if let cancleClosure = cancleClosure {
+            cancleClosure()
             self.removeFromSuperview()
         }
     }

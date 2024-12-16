@@ -223,7 +223,7 @@ class LexarActionSheetViewController: UIViewController {
         DispatchQueue.main.async { [self] in
             let alertView = LXAlertView()
             let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
-            contentView.acceptClosure = {
+            contentView.allowClosure = {
                 alertView.dismissCustomContentAlertView()
                 LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
                     self.checkFolder(name: name)

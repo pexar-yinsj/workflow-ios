@@ -179,9 +179,8 @@ class LexarPrivacyViewController: LexarViewController {
     @objc func allowAction() {
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_acceptStatus)
-        acceptClosure?()
-        if let accept = acceptClosure {
-            accept()
+        if let acceptClosure = acceptClosure {
+            acceptClosure()
             alertShadowView.removeFromSuperview()
         }
     }
