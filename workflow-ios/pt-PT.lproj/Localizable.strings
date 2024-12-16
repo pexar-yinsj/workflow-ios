@@ -67,7 +67,7 @@
 "app_mine_software_version" = "Versão do Aplicativo";
 "file_manager_no_increment_files_tip" = "Os arquivos foram transferidos.";
 "file_manager_name_by_date" = "Data";
-"app_filemanager_in_total_tip" = "%s no total";
+"app_filemanager_in_total_tip" = "%@ no total";
 "app_filemanager_no_increment_files_title" = "Cancelado";
 "app_filemanager_user_manual" = "Manual do Usuário";
 "app_filemanager_user_manual_title_1" = "Descarregamento Rápido";
