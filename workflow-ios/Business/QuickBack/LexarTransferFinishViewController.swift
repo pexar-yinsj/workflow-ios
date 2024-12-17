@@ -41,7 +41,12 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     func initView() {
-        if tfModel.finish_error_reason == .error_file_integrity {
+        if tfModel.finishStatus == true {
+            titleView.rightBarType = .r_exit
+            titleView.leftBarType = .l_back
+            titleView.title = ""
+            view.addSubview(titleView)
+        } else {
             titleView.rightBarType = .r_none
             titleView.leftBarType = .l_back_title
             titleView.title = "Transferring"
@@ -49,34 +54,17 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
                 self.dismiss(animated: true)
             }
             view.addSubview(titleView)
-            
-            finishView = LexarTransferFinish(frame: CGRectZero)
-            finishView.finish_status = tfModel.finishStatus
-            finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
-            view.addSubview(finishView)
-            finishView.snp.makeConstraints { make in
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-                make.top.equalTo(titleView.snp.bottom).offset(0)
-            }
-            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
-        } else {
-            titleView.rightBarType = .r_exit
-            titleView.leftBarType = .l_back
-            titleView.title = ""
-            view.addSubview(titleView)
-            
-            finishView = LexarTransferFinish(frame: CGRectZero)
-            finishView.finish_status = tfModel.finishStatus
-            finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
-            view.addSubview(finishView)
-            finishView.snp.makeConstraints { make in
-                make.left.equalTo(24)
-                make.right.equalTo(-24)
-                make.top.equalTo(titleView.snp.bottom).offset(32)
-            }
         }
         
+        finishView = LexarTransferFinish(frame: CGRectZero)
+        finishView.finish_status = tfModel.finishStatus
+        finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
+        view.addSubview(finishView)
+        finishView.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(titleView.snp.bottom).offset(0)
+        }
         
         finishView = LexarTransferFinish(frame: CGRectZero)
         finishView.finish_status = tfModel.finishStatus
