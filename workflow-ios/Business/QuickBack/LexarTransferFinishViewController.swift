@@ -65,17 +65,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             make.right.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom).offset(0)
         }
-        
-        finishView = LexarTransferFinish(frame: CGRectZero)
-        finishView.finish_status = tfModel.finishStatus
-        finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
-        view.addSubview(finishView)
-        finishView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(titleView.snp.bottom).offset(32)
-        }
-        
+                
         if tfModel.finish_error_reason == .error_cancel ||
             tfModel.finish_error_reason == .error_nofile {
             finishView.img.image = UIImage(named: "backup_cancel")
