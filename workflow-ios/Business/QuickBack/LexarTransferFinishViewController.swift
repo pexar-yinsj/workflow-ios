@@ -41,20 +41,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     func initView() {
-        if tfModel.finishStatus == true {
-            titleView.rightBarType = .r_exit
-            titleView.leftBarType = .l_back
-            titleView.title = ""
-            view.addSubview(titleView)
-        } else {
-            titleView.rightBarType = .r_none
-            titleView.leftBarType = .l_back_title
-            titleView.title = "Transferring"
-            titleView.backClosure = {
-                self.dismiss(animated: true)
-            }
-            view.addSubview(titleView)
-        }
+        titleView.rightBarType = .r_none
+        titleView.leftBarType = .l_back
+        titleView.title = ""
+        view.addSubview(titleView)
         
         finishView = LexarTransferFinish(frame: CGRectZero)
         finishView.finish_status = tfModel.finishStatus
