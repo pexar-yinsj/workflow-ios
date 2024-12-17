@@ -209,7 +209,7 @@ class LexarActionSheetViewController: UIViewController {
     @objc func checkNotificationAccess (_ name: String) {
         DispatchQueue.main.async { [self] in
             let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-            let accept = mmkv.bool(forKey: Module_private_keys.k_notificationAcceptStatus)
+            let accept = mmkv.bool(forKey: Module_private_keys.k_notificationPopupShowStatus)
             if accept == true {
                 self.checkFolder(name: name)
             } else {
@@ -224,12 +224,16 @@ class LexarActionSheetViewController: UIViewController {
             let alertView = LXAlertView()
             let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
             contentView.allowClosure = {
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
                 alertView.dismissCustomContentAlertView()
                 LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
                     self.checkFolder(name: name)
                 }
             }
             contentView.cancleClosure = {[self] in
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
                 alertView.dismissCustomContentAlertView()
                 self.checkFolder(name: name)
             }
@@ -237,7 +241,7 @@ class LexarActionSheetViewController: UIViewController {
             alertView.showCustomContentAlertView(contentView)
         }
         let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-        mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
+        mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
     }
     
     

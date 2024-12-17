@@ -41,10 +41,42 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     }
     
     func initView() {
-        titleView.rightBarType = .r_exit
-        titleView.leftBarType = .l_back
-        titleView.title = ""
-        view.addSubview(titleView)
+        if tfModel.finish_error_reason == .error_file_integrity {
+            titleView.rightBarType = .r_none
+            titleView.leftBarType = .l_back_title
+            titleView.title = "Transferring"
+            titleView.backClosure = {
+                self.dismiss(animated: true)
+            }
+            view.addSubview(titleView)
+            
+            finishView = LexarTransferFinish(frame: CGRectZero)
+            finishView.finish_status = tfModel.finishStatus
+            finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
+            view.addSubview(finishView)
+            finishView.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.top.equalTo(titleView.snp.bottom).offset(0)
+            }
+            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
+        } else {
+            titleView.rightBarType = .r_exit
+            titleView.leftBarType = .l_back
+            titleView.title = ""
+            view.addSubview(titleView)
+            
+            finishView = LexarTransferFinish(frame: CGRectZero)
+            finishView.finish_status = tfModel.finishStatus
+            finishView.setContent(finishTime: tfModel.finishTime, source: tfModel.source, des: tfModel.des, folder: tfModel.folder)
+            view.addSubview(finishView)
+            finishView.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.top.equalTo(titleView.snp.bottom).offset(32)
+            }
+        }
+        
         
         finishView = LexarTransferFinish(frame: CGRectZero)
         finishView.finish_status = tfModel.finishStatus
@@ -60,10 +92,6 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
             tfModel.finish_error_reason == .error_nofile {
             finishView.img.image = UIImage(named: "backup_cancel")
             finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_no_increment_files_title", comment: "")
-        }
-        
-        if tfModel.finish_error_reason == .error_file_integrity {
-            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
         }
         
         if tfModel.finishStatus == true && tfModel.finish_error_reason != .error_nofile {

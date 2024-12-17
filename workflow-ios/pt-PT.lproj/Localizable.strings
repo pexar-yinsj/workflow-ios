@@ -30,9 +30,9 @@
 "app_filemanager_select_destination" = "Selecionar Destino";
 "app_filemanager_source_not_detected" = "Armazenamento de dados de origem não detectado";
 "app_filemanager_destination_not_detected" = "Armazenamento de destino não detectado";
-"app_filemanager_free_tip" = "%s livre";
-"app_filemanager_used_tip" = "%s usado";
-"file_manager_backup_destinational_already_exist" = "A pasta %s já existe. Você deseja continuar a transferência?";
+"app_filemanager_free_tip" = "%@ livre";
+"app_filemanager_used_tip" = "%@ usado";
+"file_manager_backup_destinational_already_exist" = "A pasta %@ já existe. Você deseja continuar a transferência?";
 "app_filemanager_destination_no_enough_space" = "A unidade de destino não tem espaço suficiente. Por favor, libere algum espaço e tente de novo.";
 "app_filemanager_ten_percent_more_space_tip" = "A unidade de destino tem apenas 10% mais espaço do que os dados de origem, o que pode resultar em falha na transferência. Você deseja continuar?";
 "app_filemanager_transferring" = "Transferindo";
