@@ -85,7 +85,7 @@ class LexarActionSheetViewController: UIViewController {
         view.backgroundColor = getLexarColor(type: .color_view_clear)
         
         if (actionSheetType == .setFolderName) {
-            IQKeyboardManager.shared().keyboardDistanceFromTextField = 90.0
+            IQKeyboardManager.shared().keyboardDistanceFromTextField = 120.0
         }
         
         initView()
