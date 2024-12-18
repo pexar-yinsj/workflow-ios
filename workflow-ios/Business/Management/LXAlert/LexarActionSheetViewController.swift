@@ -84,19 +84,13 @@ class LexarActionSheetViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_view_clear)
         
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-        // 要禁用 IQKeyboardManager 否则会自动给输入框设置偏移量
-        IQKeyboardManager.shared().isEnabled = false
+        if (actionSheetType == .setFolderName) {
+            IQKeyboardManager.shared().keyboardDistanceFromTextField = 90.0
+        }
+        
         initView()
     }
-    
-    override func viewWillDisappear(_ animated: Bool) {
-        IQKeyboardManager.shared().isEnabled = true
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
-    }
-    
+        
     override func viewDidAppear(_ animated: Bool) {
         switch actionSheetType {
             case .calendarPicker:
@@ -118,27 +112,7 @@ class LexarActionSheetViewController: UIViewController {
             backupRulesSet()
         }
     }
-    
-    @objc private func keyboardWillShow(_ notification: Notification) {
-        // 处理键盘遮挡
-        if let keyboardSize = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
-            UIView.animate(withDuration: 0.1, delay: 0.0, options: [], animations: {
-                self.setNameView.y = self.view.height - self.setNameView.height - keyboardSize.height + self.view.safeAreaInsets.bottom
-            }, completion: { _ in
-                print(message: "[setFolderName] show nameView animation complete")
-            })
-        }
-    }
-    
-    @objc private func keyboardWillHide(_ notification: Notification) {
-        // 键盘收起后恢复位置
-        UIView.animate(withDuration: 0.1, delay: 0.0, options: [], animations: {
-            self.setNameView.y = self.view.height - self.setNameView.height
-        }, completion: { _ in
-            print(message: "[setFolderName] show nameView animation complete")
-        })
-    }
- 
+     
     // 消失动画体验优化
     func dismissPresentVC(animated flag: Bool)
     {
@@ -225,16 +199,14 @@ class LexarActionSheetViewController: UIViewController {
                 }
             }
         }
-        
-        self.setNameView.y = self.view.height - self.setNameView.height
-        
-//        self.setNameView.y = self.view.height
-//        // 名称选择器
-//        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
-//            self.setNameView.y = self.view.height - self.setNameView.height
-//        }, completion: { _ in
-//            print(message: "[setFolderName] show nameView animation complete")
-//        })
+                
+        self.setNameView.y = self.view.height
+        // 名称选择器
+        UIView.animate(withDuration: 0.1, delay: 0.0, options: [], animations: {
+            self.setNameView.y = self.view.height - self.setNameView.height
+        }, completion: { _ in
+            print(message: "[setFolderName] show nameView animation complete")
+        })
     
     }
     

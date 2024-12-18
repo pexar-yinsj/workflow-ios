@@ -55,28 +55,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func selectRootViewController() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-        let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
-        if accept == true {
+        let vc = LexarPrivacyViewController()
+        vc.acceptClosure = { [self] in
+            // 用户点了允许才能启动上报
+            // 初始化数据上报
+            showDataReportingConfirmationAlert(pendingRootViewController: LexarTabbarProvider())
+        }
+        vc.showTabbarClosure = { [self] in
             window?.rootViewController = LexarTabbarProvider()
-            
-            // Initialize data reporting only if network is available
             if isNetworkAvailable() {
                 print("Network is Available,  LXReportManager is starting")
                 LXReportManager.shared.initialize()
             }
-
-        } else {
-            let vc = LexarPrivacyViewController()
-            vc.acceptClosure = { [self] in
-//                window?.rootViewController = LexarTabbarProvider()
-                
-                // 用户点了允许才能启动上报
-                // 初始化数据上报
-                showDataReportingConfirmationAlert(pendingRootViewController: LexarTabbarProvider())
-            }
-            window?.rootViewController = vc
         }
+        window?.rootViewController = vc
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

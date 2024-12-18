@@ -11,6 +11,7 @@ import AttributedString
 class LexarPrivacyViewController: LexarViewController {
     
     var acceptClosure: (() -> Void)?
+    var showTabbarClosure: (() -> Void)?
 
     private var terms = ""
     private var privacy = ""
@@ -25,13 +26,14 @@ class LexarPrivacyViewController: LexarViewController {
         privacy = NSLocalizedString("login_dialog_privacy_policy", comment: "")
         fullText = NSLocalizedString("login_dialog_pricacy", comment: "")
         
-        titleView.removeFromSuperview()
-//        titleView.rightBarType = .r_none
-//        titleView.leftBarType = .l_back
-//        titleView.title = ""
-//        view.addSubview(titleView)
-        
+        titleView.removeFromSuperview()        
         initAlertView()
+    }
+    
+    @objc private func showTabbar () {
+        if let showTabbarClosure = showTabbarClosure {
+            showTabbarClosure()
+        }
     }
     
     func initAlertView () {
@@ -39,6 +41,13 @@ class LexarPrivacyViewController: LexarViewController {
         view.addSubview(launchImg)
         launchImg.snp.makeConstraints { make in
             make.center.equalTo(view.snp.center)
+        }
+        
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
+        if accept == true {
+            perform(#selector(showTabbar), with: nil, afterDelay: 1.5, inModes: [RunLoop.Mode.common])
+            return
         }
         
         alertShadowView = UIView()

@@ -203,12 +203,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             return
         }
         
-        titleView.rightBarType = .r_exit
-        titleView.leftBarType = .l_back
+        titleView.rightBarType = .r_none
+        titleView.leftBarType = .l_back_title
         titleView.title = NSLocalizedString("app_filemanager_transferring", comment: "")
         view.addSubview(titleView)
-        titleView.dismissClosure = { [self] in
-            alertActions(ert: .error_cancel)
+        titleView.backClosure = { [self] in
+            alertActions(ert: .error_cancel, goBack: true)
         }
         
         let imgView = UIImageView(image: UIImage(named: "workflow_placeholder"))
@@ -258,7 +258,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         }
     }
     
-    func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
+    func transferFinish(finishStatus: Bool, error: overViewErrorType? , goBack: Bool = false) {
         runOnMainThread { [self] in
             guard !isTransferFinishControllerPresented else {
                 print("[transferFinish]已经弹出过一次，不再弹出(这里可能会触发多次弹框)")
@@ -323,8 +323,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             stopProgressMonitor()
 
             self.transferStatusView.stopAnimation()
-            // 弹出结果页
-            showTransferFinishController(with: tfModel)
+            if (goBack) {
+                self.dismiss(animated: true)
+            } else {
+                // 弹出结果页
+                showTransferFinishController(with: tfModel)
+            }
         }
     }
         
@@ -425,7 +429,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         alertActions(ert: .error_cancel)
     }
     
-    public func alertActions(ert: errorType) {
+    public func alertActions(ert: errorType, goBack: Bool = false) {
         let yes = NSLocalizedString("yes", comment: "Yes")
         let no = NSLocalizedString("no", comment: "No")
         switch ert {
@@ -436,7 +440,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                     self.transfer_cancel = true
                     // 取消备份任务，此时也要把所有Md5校验任务取消
                     cancelVerificationTasks()
-                    transferFinish(finishStatus: false, error: .error_cancel)
+                    transferFinish(finishStatus: false, error: .error_cancel, goBack: goBack)
                 }
             }
             break
