@@ -397,6 +397,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         currentFilterMediaType = mediaType
         
         // Group media items by both filters
+        // TODO:Comic 这里的数据过滤要放到异步线程队列处理，待实现
         self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
         
         // Update the filter view for the view type
@@ -555,7 +556,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             if let bottomBar = self.bottomBar {
                 self.updateSelectedCountInFilterView()
             } else {
-                print("Bottom bar does not exist, skipping updateSelectedCountInFilterView.")
+               // print("Bottom bar does not exist, skipping updateSelectedCountInFilterView.")
             }
         }
     }

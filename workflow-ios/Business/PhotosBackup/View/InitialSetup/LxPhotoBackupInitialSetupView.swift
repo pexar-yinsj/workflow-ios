@@ -21,6 +21,7 @@ enum PageSource {
 @objc protocol LxPhotoBackupInitialSetupViewDelegate: NSObjectProtocol {
     func setupDidFinishSuccessfully()
     @objc optional func didChangePage(to page: PageType)
+    @objc optional func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64)
 }
 
 class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelectPhotosViewDelegate {
@@ -334,6 +335,9 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                     } else {
                         print("Backup failed: \(String(describing: error?.localizedDescription))")
                     }
+                }, sizeCalculationCompletion:{ totalSize in
+                    print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
+                    self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)
                 }
             )
         }

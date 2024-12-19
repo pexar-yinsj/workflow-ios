@@ -59,7 +59,7 @@ class LXExternalSSDMediaAccess {
         
         // Dispatch the file loading to a background queue
 //        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }
             
             do {
@@ -294,7 +294,7 @@ class LXExternalSSDMediaAccess {
         let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
         
         // Perform all operations on a background thread to avoid main thread blocking
-        DispatchQueue.global(qos: .userInitiated).async {
+        PhotoBackupQueueManager.photobackTransferQueue.async {
             // Check if the thumbnail is already cached
             if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
                 DispatchQueue.main.async {
@@ -442,7 +442,7 @@ class LXExternalSSDMediaAccess {
         }
         
         // If not cached, calculate the file count
-        DispatchQueue.global(qos: .userInitiated).async {
+        PhotoBackupQueueManager.photobackTransferQueue.async {
             let fileCount = self.enumerateFiles(at: url)
             
             // Cache the result for future use

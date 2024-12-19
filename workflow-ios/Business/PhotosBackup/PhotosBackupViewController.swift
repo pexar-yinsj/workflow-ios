@@ -335,6 +335,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
     }
     
+    func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64) {
+        print("[updateTotalSizeOfBackingUpMediaItems]-- Asynchronously calculated total size: \(totalSize) bytes.")
+        // Update UI or other components with the accurate size and time information
+        self.statusView.updateTotalSize(totalSize)
+        self.backListVC?.statusView?.updateTotalSize(totalSize)
+    }
+    
     func didChangePage(to page: PageType) {
         switch page {
         case .selectDrive:
@@ -552,13 +559,12 @@ extension PhotosBackupViewController{
                 let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
                 let averageSpeed = userInfo["averageSpeed"] as? Double,
                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
-
-        print(message: "[PhotosBackupViewController--handleBackupProgress] backedUp:\(backedUp) remaining:\(remaining)")
-        
-          // Update the status view with progress
-          let totalItems = backedUp + remaining
-          statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
-          statusView.setBackingUpIcon(localIdentifier: identifier)
+        DispatchQueue.main.async {
+            // Update the status view with progress
+            let totalItems = backedUp + remaining
+            self.statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
+            self.statusView.setBackingUpIcon(localIdentifier: identifier)
+        }
       }
 
       // Handle backup completion notification
@@ -593,15 +599,16 @@ extension PhotosBackupViewController{
       }
 
       // Handle backup failure notification
-      @objc private func handleBackupFailure(_ notification: Notification) {
-          print(message: "[PhotosBackupViewController] handleBackupFailure")
-          
-          if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
-              statusView.configure(with: .failed(error: error))
-          } else {
-              statusView.configure(with: .failed(error: nil))
-          }
-      }
+    @objc private func handleBackupFailure(_ notification: Notification) {
+        DispatchQueue.main.async { [self] in
+            print(message: "[PhotosBackupViewController] handleBackupFailure")
+            if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
+                self.statusView.configure(with: .failed(error: error))
+            } else {
+                self.statusView.configure(with: .failed(error: nil))
+            }
+        }
+    }
     
     @objc private func handlePreBackupSSDMediaUpdate(_ notification: Notification) {
         if let batchBackupItems = notification.userInfo?["batchBackupItems"] as? [MediaItem] {
