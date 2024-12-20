@@ -252,7 +252,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
-                self.statusView.configure(with: .pending(remainBackup: 0))
+                DispatchQueue.main.async {
+                    self.statusView.configure(with: .pending(remainBackup: 0))
+                }
+                
                 return
             }
             
@@ -261,52 +264,58 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             
             if self.isSupportAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
-                
-                // Configure status view initially
-                self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0))
-                self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: 0,progress: 0, speed: 0))
+                DispatchQueue.main.async {
+                    // Configure status view initially
+                    self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0, remainingTime: ""))
+                    self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: 0,progress: 0, speed: 0, remainingTime: ""))
+                }
                 
                 // Start backup
                 LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                     unbackedAssets,
                     diskPath: self.desUrl,
                     inputProgressManager: progressManager,
-                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                         let totalItems = completedPhotos + remainingAssets
                         print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, averageSpeed: \(String(format: "%.2f", averageSpeed / 1_048_576)) MB/sec")
+                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, remainingTime: \(remainingTime)")
                         
-                        // Optionally, update the UI with real-time progress data
-                        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: averageSpeed))
-                        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: averageSpeed))
+                        DispatchQueue.main.async {
+                            // Optionally, update the UI with real-time progress data
+                            self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed,remainingTime: remainingTime))
+                            self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime:remainingTime))
+                        }
+                      
                     },
                     preBackupCompletion: { backedUpPhotos in
                         print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
                     },
                     completion: { success, error in
-                        if success {
-                            print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-                            self.statusView.configure(with: .completed)
-                        } else {
-                            print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                            // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
-                            self.statusView.configure(with: .failed(error: nil))
+                        DispatchQueue.main.async {
+                            if success {
+                                print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
+                                self.statusView.configure(with: .completed)
+                            } else {
+                                print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                                // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
+                                self.statusView.configure(with: .failed(error: nil))
+                            }
                         }
                     }
                 )
                 
             } else {
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
-                self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
-                self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
+                DispatchQueue.main.async {
+                    self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
+                    self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
+                }
             }
         }, sizeCompletion: { totalSize, estimatedTime in
-            // This will be called asynchronously once the actual size and estimated time are calculated
-            print("[checkAndScanForUnbackedAssets]-- Asynchronously calculated total size: \(totalSize) bytes.")
-            print("[checkAndScanForUnbackedAssets]-- Asynchronously estimated time to backup: \(estimatedTime) seconds.")
-            // Update UI or other components with the accurate size and time information
-            self.statusView.updateTotalSize(totalSize)
-            self.backListVC?.statusView?.updateTotalSize(totalSize)
+            DispatchQueue.main.async {
+                self.statusView.updateTotalSize(totalSize)
+                self.backListVC?.statusView?.updateTotalSize(totalSize)
+            }
         })
     }
     
@@ -340,6 +349,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // Update UI or other components with the accurate size and time information
         self.statusView.updateTotalSize(totalSize)
         self.backListVC?.statusView?.updateTotalSize(totalSize)
+    }
+    
+    func updateBackingUpProgressWith(completedPhotos: Int, totalItems: Int, progress: Double, speed: Double, remainingTime: String){
+        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime: remainingTime))
+        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime: remainingTime))
     }
     
     func didChangePage(to page: PageType) {
@@ -562,7 +576,7 @@ extension PhotosBackupViewController{
         DispatchQueue.main.async {
             // Update the status view with progress
             let totalItems = backedUp + remaining
-            self.statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
+//            self.statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
             self.statusView.setBackingUpIcon(localIdentifier: identifier)
         }
       }

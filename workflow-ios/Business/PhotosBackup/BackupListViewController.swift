@@ -168,7 +168,7 @@ extension BackupListViewController{
 
            DispatchQueue.main.async {
                let totalItems = backedUp + remaining
-               self.statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
+//               self.statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
                self.statusView?.setBackingUpIcon(localIdentifier: identifier)
                // Refresh view only on major progress updates
                if backedUp % 20 == 0 { // Throttle updates, e.g., every 10 items

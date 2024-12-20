@@ -8,7 +8,7 @@
 class BackupProgressManager {
     var totalAssets: Int
     private var completedAssets: Int = 0
-    private var currentAssetProgress: Double = 0.0
+    private var failedAssets: Int = 0
     private var totalBytesCopied: Int64 = 0
     private var totalSize: Int64 = 0 // New totalSize property
     private var startTime: Date?
@@ -22,24 +22,25 @@ class BackupProgressManager {
     }
     
     func updateTotalSize(_ size: Int64) {
-        progressQueue.async {
+        progressQueue.sync {
             self.totalSize = size
             print("[BackupProgressManager][updateTotalSize] Total size updated: \(size) bytes")
         }
     }
     
+    func getTotalSize() -> Int64 {
+        return self.totalSize
+    }
+    
     func updateCopiedBytes(bytesWritten: Int64) {
         progressQueue.async(flags: .barrier) {
             self.totalBytesCopied += bytesWritten
-            // print("[BackupProgressManager][updateCopiedBytes] Total bytes copied updated: \(self.totalBytesCopied)")
         }
     }
     
-    func assetExportCompleted(fileSize: Int64, copyDuration: TimeInterval) {
+    func assetExportCompleted() {
         progressQueue.async(flags: .barrier) {
             self.completedAssets += 1
-            self.currentAssetProgress = 0.0
-            print("[BackupProgressManager][assetExportCompleted] completedAssets updated: \(self.completedAssets)")
         }
     }
     
@@ -49,13 +50,25 @@ class BackupProgressManager {
         }
     }
     
+    func assetExportFailed() {
+        progressQueue.async(flags: .barrier) {
+            self.failedAssets += 1
+        }
+    }
+    
+    func getFailedAssets() -> Int {
+        return progressQueue.sync {
+            return self.failedAssets
+        }
+    }
+    
     // 同步方法
     func getOverallProgress() -> Double {
         progressQueue.sync { // 使用 sync 来同步读取值
             if totalSize > 0 {
                 return Double(totalBytesCopied) / Double(totalSize)
             } else {
-                let totalProgress = Double(completedAssets) + currentAssetProgress
+                let totalProgress = Double(completedAssets)
                 return totalProgress / Double(totalAssets)
             }
         }
@@ -65,21 +78,16 @@ class BackupProgressManager {
     func getRealTimeCopySpeed() -> Double {
         progressQueue.sync { // 使用 sync 来同步读取值
             guard let startTime = startTime else {
-//                print("[BackupProgressManager]--[getRealTimeCopySpeed] Error: startTime is nil.")
                 return 0.0
             }
             let elapsedTime = Date().timeIntervalSince(startTime)
             
             if elapsedTime <= 0 {
-//                print("[BackupProgressManager]--[getRealTimeCopySpeed] Warning: Elapsed time is zero or negative.")
                 return 0.0
             }
             
             let speed = totalBytesCopied > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
-            let totalBytesCopiedInGB = Double(totalBytesCopied) / (1024 * 1024 * 1024) // Convert bytes to GB
-            
-           // print("[BackupProgressManager]--[getRealTimeCopySpeed] Calculated speed: \(speed) bytes/second. Total bytes copied: \(totalBytesCopiedInGB) GB, Elapsed time: \(elapsedTime) seconds")
-            
+
             return speed
         }
     }
@@ -100,7 +108,7 @@ class BackupProgressManager {
             if self.totalSize > 0 {
                 progress = Double(self.totalBytesCopied) / Double(self.totalSize)
             } else {
-                let totalProgress = Double(self.completedAssets) + self.currentAssetProgress
+                let totalProgress = Double(self.completedAssets)
                 progress = totalProgress / Double(self.totalAssets)
             }
             completion(progress)

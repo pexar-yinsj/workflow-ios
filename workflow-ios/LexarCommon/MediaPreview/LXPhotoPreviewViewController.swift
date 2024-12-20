@@ -252,13 +252,13 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                 [mediaItem],
                 diskPath: diskPath!,
-                progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, averageSpeed in
+                progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                     // Calculate the total number of items
                     let totalItems = completedPhotos + remainingAssets
                     
                     // Log the progress
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                    print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, Average Speed: \(averageSpeed) bytes/sec")
+                    print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
                     
                     self.showLoadingToast(message: "Backing up")
                 },

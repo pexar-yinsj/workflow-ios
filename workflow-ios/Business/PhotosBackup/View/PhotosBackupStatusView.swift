@@ -16,7 +16,7 @@ enum BackupStatusSource {
 
 enum PhotosBackupViewStatus: Equatable {
     case idle
-    case backingUp(completed: Int, total: Int, progress: Double, speed: Double) // Modified to include progress as a Double
+    case backingUp(completed: Int, total: Int, progress: Double, speed: Double, remainingTime: String) // Added remainingTime
     case completed
     case completedWithError(failed: Int, total: Int)
     case noDetectedDrives
@@ -34,9 +34,9 @@ enum PhotosBackupViewStatus: Equatable {
              (.phoneAlbumPermissionDenied, .phoneAlbumPermissionDenied):
             return true
             
-        case let (.backingUp(lhsCompleted, lhsTotal, lhsProgress, lhsSpeed),
-                         .backingUp(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed)):
-                   return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsProgress == rhsProgress && lhsSpeed == rhsSpeed
+        case let (.backingUp(lhsCompleted, lhsTotal, lhsProgress, lhsSpeed, lhsRemainingTime),
+                         .backingUp(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed, rhsRemainingTime)):
+            return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsProgress == rhsProgress && lhsSpeed == rhsSpeed && lhsRemainingTime == rhsRemainingTime
             
         case let (.completedWithError(lhsFailed, lhsTotal), .completedWithError(rhsFailed, rhsTotal)):
             return lhsFailed == rhsFailed && lhsTotal == rhsTotal
@@ -303,9 +303,10 @@ class PhotosBackupStatusView: UIView {
                 updateTitleLabelCentering(true)
             }
            
-        case .backingUp(let completed, let total, let progress, let speed):
+        case .backingUp(let completed, let total, let progress, let speed, let remainingTime):
             let itemsLeft = total - completed
-            let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
+//            let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
+            let estimatedTime = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
             
             titleLabel.text = "Backing up, \(itemsLeft) items left"
             descriptionLabel.text = estimatedTime
@@ -386,35 +387,82 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
-    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {
-        guard totalSize > 0 else {
-            return "Calculating"
+//    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {
+//        guard totalSize > 0 else {
+//            return "Calculating"
+//        }
+//        
+//        guard speed > 0 else {
+//            return "Calculating"
+//        }
+//        
+//        let remainingSize = Double(totalSize) * (1.0 - progress)
+//        let remainingTime = remainingSize / speed
+//        
+//        let hours = Int(remainingTime) / 3600
+//        let minutes = (Int(remainingTime) % 3600) / 60
+//        let seconds = Int(remainingTime) % 60
+//        
+//        var timeComponents: [String] = []
+//        if hours > 0 {
+//            timeComponents.append("\(hours) hr")
+//        }
+//        if minutes > 0 || hours > 0 {
+//            timeComponents.append("\(minutes) min")
+//        }
+//        timeComponents.append("\(seconds) sec")
+//        
+//        let estimatedTimeString = timeComponents.joined(separator: " ")
+//        
+//        // Format the final result with speed in MB/s
+//        return String(format: "About %@ (%.0f MB/s)", estimatedTimeString, speed / (1024 * 1024))
+//    }
+    
+//    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double, remainingTime: String) -> String {
+//        var estimatedTimeString = "Calculating"
+//        var speedString = "Calculating"
+//        
+//        // 如果 speed > 0，计算速度相关的部分
+//        if speed > 0 {
+//            speedString = String(format: "%.0f MB/s", speed / (1024 * 1024))
+//        }
+//        
+//        // 如果 totalSize > 0，计算剩余时间
+//        if totalSize > 0 {
+//            let remainingSize = Double(totalSize) * (1.0 - progress)
+//            let remainingTime = remainingSize / speed
+//            
+//            let hours = Int(remainingTime) / 3600
+//            let minutes = (Int(remainingTime) % 3600) / 60
+//            let seconds = Int(remainingTime) % 60
+//            
+//            var timeComponents: [String] = []
+//            if hours > 0 {
+//                timeComponents.append("\(hours) hr")
+//            }
+//            if minutes > 0 || hours > 0 {
+//                timeComponents.append("\(minutes) min")
+//            }
+//            timeComponents.append("\(seconds) sec")
+//            
+//            estimatedTimeString = timeComponents.joined(separator: " ")
+//        }
+//        
+//        // 最终返回格式化后的字符串
+//        return String(format: "About %@ (%@)", estimatedTimeString, speedString)
+//    }
+    
+    private func calculateEstimatedTime(remainingTime: String, speed: Double) -> String {
+        var estimatedTimeString = remainingTime
+        var speedString = "Calculating"
+        
+        // 如果 speed > 0，计算速度相关的部分
+        if speed > 0 {
+            speedString = String(format: "%.0f MB/s", speed / (1024 * 1024))
         }
         
-        guard speed > 0 else {
-            return "Calculating"
-        }
-        
-        let remainingSize = Double(totalSize) * (1.0 - progress)
-        let remainingTime = remainingSize / speed
-        
-        let hours = Int(remainingTime) / 3600
-        let minutes = (Int(remainingTime) % 3600) / 60
-        let seconds = Int(remainingTime) % 60
-        
-        var timeComponents: [String] = []
-        if hours > 0 {
-            timeComponents.append("\(hours) hr")
-        }
-        if minutes > 0 || hours > 0 {
-            timeComponents.append("\(minutes) min")
-        }
-        timeComponents.append("\(seconds) sec")
-        
-        let estimatedTimeString = timeComponents.joined(separator: " ")
-        
-        // Format the final result with speed in MB/s
-        return String(format: "About %@ (%.0f MB/s)", estimatedTimeString, speed / (1024 * 1024))
+        // 最终返回格式化后的字符串
+        return String(format: "About %@ (%@)", estimatedTimeString, speedString)
     }
     
     // Helper method to center title when description is hidden
