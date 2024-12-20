@@ -51,28 +51,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func selectRootViewController() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-        let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
-        if accept == true {
+        let vc = LexarPrivacyViewController()
+        vc.acceptClosure = { [self] in
+            // 用户点了允许才能启动上报
+            // 初始化数据上报
+            showDataReportingConfirmationAlert(pendingRootViewController: LXTabbarProvider())
+        }
+        vc.showTabbarClosure = { [self] in
             window?.rootViewController = LXTabbarProvider()
-            
-            // Initialize data reporting only if network is available
             if isNetworkAvailable() {
                 print("Network is Available,  LXReportManager is starting")
                 LXReportManager.shared.initialize()
             }
-
-        } else {
-            let vc = LexarPrivacyViewController()
-            vc.acceptClosure = { [self] in
-//                window?.rootViewController = LexarTabbarProvider()
-                
-                // 用户点了允许才能启动上报
-                // 初始化数据上报
-                showDataReportingConfirmationAlert(pendingRootViewController: LXTabbarProvider())
-            }
-            window?.rootViewController = vc
         }
+        window?.rootViewController = vc
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
@@ -85,6 +77,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         // Called when the scene has moved from an inactive state to an active state.
         // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+        // 清除本地通知
+        LXLocalNotificationService.clearLocalNoitifications()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

@@ -30,9 +30,9 @@
 "app_filemanager_select_destination" = "Selecionar Destino";
 "app_filemanager_source_not_detected" = "Armazenamento de dados de origem não detectado";
 "app_filemanager_destination_not_detected" = "Armazenamento de destino não detectado";
-"app_filemanager_free_tip" = "%s livre";
-"app_filemanager_used_tip" = "%s usado";
-"file_manager_backup_destinational_already_exist" = "A pasta %s já existe. Você deseja continuar a transferência?";
+"app_filemanager_free_tip" = "%@ livre";
+"app_filemanager_used_tip" = "%@ usado";
+"file_manager_backup_destinational_already_exist" = "A pasta %@ já existe. Você deseja continuar a transferência?";
 "app_filemanager_destination_no_enough_space" = "A unidade de destino não tem espaço suficiente. Por favor, libere algum espaço e tente de novo.";
 "app_filemanager_ten_percent_more_space_tip" = "A unidade de destino tem apenas 10% mais espaço do que os dados de origem, o que pode resultar em falha na transferência. Você deseja continuar?";
 "app_filemanager_transferring" = "Transferindo";
@@ -67,7 +67,7 @@
 "app_mine_software_version" = "Versão do Aplicativo";
 "file_manager_no_increment_files_tip" = "Os arquivos foram transferidos.";
 "file_manager_name_by_date" = "Data";
-"app_filemanager_in_total_tip" = "%s no total";
+"app_filemanager_in_total_tip" = "%@ no total";
 "app_filemanager_no_increment_files_title" = "Cancelado";
 "app_filemanager_user_manual" = "Manual do Usuário";
 "app_filemanager_user_manual_title_1" = "Descarregamento Rápido";
@@ -111,3 +111,8 @@
 "calculating" = "Calculando...";
 "dont_show_again" = "Não mostrar isso novamente";
 "enough_power_tips" = "Certifique-se de que seu power bank Workflow Go tenha energia suficiente para concluir a transferência.\n\nRecomendamos que tenha pelo menos duas barras de carga. Se a bateria estiver com pouca carga, a transferência pode falhar.";
+"app_filemanager_job_background_tip" = "Tarefa em andamento. Mantenha o aplicativo aberto para evitar o fechamento do sistema.";
+"app_filemanager_offload_success_tip" = "Descarregamento concluído! Toque para mais detalhes.";
+"app_filemanager_offload_fail_tip" = "Falha no descarregamento. Toque para mais detalhes.";
+"app_album_backup_success_tip" = "Backup concluído! Toque para mais detalhes.";
+"app_album_backup_fail_tip" = "Falha no backup. Toque para mais detalhes.";

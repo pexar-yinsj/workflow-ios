@@ -22,6 +22,7 @@ class LexarQuickBackGuideController: LexarViewController {
         view.isPagingEnabled = true
         view.showsHorizontalScrollIndicator = false
         view.delegate = self
+        view.contentInsetAdjustmentBehavior = .never
         return view
     }()
     

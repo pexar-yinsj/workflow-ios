@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import IQKeyboardManager
 
 enum ActionSheetContentType {
     case setFolderName
@@ -88,10 +89,15 @@ class LexarActionSheetViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-//        view.backgroundColor = getLexarColor(type:.color_view_clear)
+        view.backgroundColor = getLexarColor(type: .color_view_clear)
+        
+        if (actionSheetType == .setFolderName) {
+            IQKeyboardManager.shared().keyboardDistanceFromTextField = 120.0
+        }
+        
         initView()
     }
-    
+        
     override func viewDidAppear(_ animated: Bool) {
         UIView.animate(withDuration: 0.3, delay: 0.0, options: [], animations: {
             self.view.backgroundColor = getLexarColor(type:.color_view_clear)
@@ -221,7 +227,7 @@ class LexarActionSheetViewController: UIViewController {
             
             let nameValid = self.checkName(name: name)
             if nameValid {
-                self.checkFolder(name: name)
+                self.checkNotificationAccess(name)
             } else {
                 LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_folder_name_rules", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
                     // 重置标志位，允许再次点击
@@ -229,16 +235,56 @@ class LexarActionSheetViewController: UIViewController {
                 }
             }
         }
-        
+                
         self.setNameView.y = self.view.height
         // 名称选择器
-        UIView.animate(withDuration: 0.5, delay: 0.0, options: [], animations: {
+        UIView.animate(withDuration: 0.1, delay: 0.0, options: [], animations: {
             self.setNameView.y = self.view.height - self.setNameView.height
         }, completion: { _ in
             print(message: "[setFolderName] show nameView animation complete")
         })
     
     }
+    
+    // 检查是否允许通知
+    @objc func checkNotificationAccess (_ name: String) {
+        DispatchQueue.main.async { [self] in
+            let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+            let accept = mmkv.bool(forKey: Module_private_keys.k_notificationPopupShowStatus)
+            if accept == true {
+                self.checkFolder(name: name)
+            } else {
+                self.showNotificationAccessAlert(name)
+            }
+        }
+    }
+    
+    // 展示通知权限的弹窗
+    private func showNotificationAccessAlert (_ name: String) {
+        DispatchQueue.main.async { [self] in
+            let alertView = LXAlertView()
+            let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
+            contentView.allowClosure = {
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
+                alertView.dismissCustomContentAlertView()
+                LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
+                    self.checkFolder(name: name)
+                }
+            }
+            contentView.cancleClosure = {[self] in
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
+                alertView.dismissCustomContentAlertView()
+                self.checkFolder(name: name)
+            }
+            
+            alertView.showCustomContentAlertView(contentView)
+        }
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
+    }
+    
     
     func checkFolder(name: String) {
         let des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
@@ -258,14 +304,16 @@ class LexarActionSheetViewController: UIViewController {
             fileManager.fileExists(atPath: safePath2) ||
             fileManager.fileExists(atPath: safePath3) {
             // 目录已存在
-            let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
-            LexarAlertController.alert("", message: msg,
-                                       buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
-                if idx == 1 {
-                    checkDiskSize(name: name)
-                } else {
-                    // 重置标志位，允许再次点击
-                    self.isCheckingName = false
+            DispatchQueue.main.async { [self] in
+                let msg = String(format: NSLocalizedString("file_manager_backup_destinational_already_exist", comment: ""), name)
+                LexarAlertController.alert("", message: msg,
+                                           buttons: [NSLocalizedString("no", comment: ""), NSLocalizedString("yes", comment: "Yes")]) { [self] action, idx in
+                    if idx == 1 {
+                        checkDiskSize(name: name)
+                    } else {
+                        // 重置标志位，允许再次点击
+                        self.isCheckingName = false
+                    }
                 }
             }
         } else {
@@ -297,12 +345,14 @@ class LexarActionSheetViewController: UIViewController {
                     if index == 1 {
 //                        let quickStatus = LexarQuickBackProgressController()
                         // TODO:Comic 替换新类
-                        let quickStatus = LXQuickBackProgressVC_V2()
-                        quickStatus.modalPresentationStyle = .fullScreen
-                        quickStatus.item_from = self.item_from
-                        quickStatus.item_to = self.item_to
-                        quickStatus.folderName = name
-                        self.present(quickStatus, animated: true)
+                        DispatchQueue.main.async { [self] in
+                            let quickStatus = LXQuickBackProgressVC_V2()
+                            quickStatus.modalPresentationStyle = .fullScreen
+                            quickStatus.item_from = self.item_from
+                            quickStatus.item_to = self.item_to
+                            quickStatus.folderName = name
+                            self.present(quickStatus, animated: true)
+                        }
                     } else {
                         // 重置标志位，允许再次点击
                         self.isCheckingName = false
@@ -311,12 +361,14 @@ class LexarActionSheetViewController: UIViewController {
             } else {
 //                let quickStatus = LexarQuickBackProgressController()
                 // TODO:Comic 替换新类
-                let quickStatus = LXQuickBackProgressVC_V2()
-                quickStatus.modalPresentationStyle = .fullScreen
-                quickStatus.item_from = self.item_from
-                quickStatus.item_to = self.item_to
-                quickStatus.folderName = name
-                self.present(quickStatus, animated: true)
+                DispatchQueue.main.async { [self] in
+                    let quickStatus = LXQuickBackProgressVC_V2()
+                    quickStatus.modalPresentationStyle = .fullScreen
+                    quickStatus.item_from = self.item_from
+                    quickStatus.item_to = self.item_to
+                    quickStatus.folderName = name
+                    self.present(quickStatus, animated: true)
+                }
             }
         }
     }

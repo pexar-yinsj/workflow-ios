@@ -119,3 +119,8 @@
 "calculating" = "正在计算...";
 "dont_show_again" = "不再提示";
 "enough_power_tips" = "请确保您的 Workflow Go 移动电源有足够的电量完成传输。\n\n我们建议至少保持两格电量。如果移动电源电量不足，传输可能会失败。";
+"app_filemanager_job_background_tip" = "任务进行中，请保持App打开以避免系统关闭。";
+"app_filemanager_offload_success_tip" = "拷贝完成！点按查看详细信息。";
+"app_filemanager_offload_fail_tip" = "拷贝失败，点按查看详细信息。";
+"app_album_backup_success_tip" = "照片备份完成！点按查看详细信息。";
+"app_album_backup_fail_tip" = "照片备份失败，点按查看详细信息。";

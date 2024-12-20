@@ -132,6 +132,7 @@ class LexarSetNameView: UIView {
     
     private func createSubViews() {
         self.layer.cornerRadius = 10
+        self.layer.maskedCorners = CACornerMask(rawValue: CACornerMask.layerMinXMinYCorner.rawValue | CACornerMask.layerMaxXMinYCorner.rawValue)
         self.backgroundColor = getLexarColor(type: .color_background0)
         
         addSubview(closeButton)

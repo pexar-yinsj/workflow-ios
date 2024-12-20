@@ -86,9 +86,24 @@
 		12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55982C80077F00C4529E /* BackupOptionCell.swift */; };
 		12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */; };
 		12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */; };
-		46F94EC61E98C9F5F92FE4A5 /* libPods-Lexar-International.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 914944D47757C26B57853C8C /* libPods-Lexar-International.a */; };
-		5ABEC243E9A785BECB5F625B /* libPods-Lexar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = CA07402EBD210BE9F4C056F9 /* libPods-Lexar.a */; };
-		E328651C8D12F2BA5DC8AC1C /* libPods-Lexar-Domestic.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6913C1C95FDAC1EE266BC0AB /* libPods-Lexar-Domestic.a */; };
+		3640B161091B5E960201E0C4 /* libPods-Lexar-International.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4432A3DAF1C05646E1D3570A /* libPods-Lexar-International.a */; };
+		5C252DF811D441E026805E0B /* libPods-Lexar-Domestic.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 618D24441A0F034C2D7FD583 /* libPods-Lexar-Domestic.a */; };
+		9862D162A7AADC95A5553005 /* libPods-Lexar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DC2949DC270B4FCC94C1DF1 /* libPods-Lexar.a */; };
+		D34996232D0ACC3000CEA435 /* LXAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996222D0ACC2400CEA435 /* LXAlertView.swift */; };
+		D34996242D0ACC3000CEA435 /* LXAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996222D0ACC2400CEA435 /* LXAlertView.swift */; };
+		D34996252D0ACC3000CEA435 /* LXAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996222D0ACC2400CEA435 /* LXAlertView.swift */; };
+		D349962C2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */; };
+		D349962D2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */; };
+		D349962E2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */; };
+		D34996382D0BDD4300CEA435 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996372D0BDD3600CEA435 /* BackupService.swift */; };
+		D34996392D0BDD4300CEA435 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996372D0BDD3600CEA435 /* BackupService.swift */; };
+		D349963A2D0BDD4300CEA435 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996372D0BDD3600CEA435 /* BackupService.swift */; };
+		D3A2508D2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */; };
+		D3A2508E2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */; };
+		D3A2508F2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */; };
+		D3A250912D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */; };
+		D3A250922D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */; };
+		D3A250932D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -578,6 +593,11 @@
 		B1FB04A396D325A7A26C702E /* Pods-Lexar-International.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.release.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.release.xcconfig"; sourceTree = "<group>"; };
 		CA07402EBD210BE9F4C056F9 /* libPods-Lexar.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Lexar.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEB3263E4BF98F2E0B843A39 /* Pods-Lexar.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar/Pods-Lexar.testflight.xcconfig"; sourceTree = "<group>"; };
+		D34996222D0ACC2400CEA435 /* LXAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAlertView.swift; sourceTree = "<group>"; };
+		D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNotificationAlertView.swift; sourceTree = "<group>"; };
+		D34996372D0BDD3600CEA435 /* BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupService.swift; sourceTree = "<group>"; };
+		D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalNotificationService.swift; sourceTree = "<group>"; };
+		D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalNotificationModel.swift; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -766,6 +786,7 @@
 		12D0EB542C2BB46100E6E84A /* QuickBack */ = {
 			isa = PBXGroup;
 			children = (
+				D349962A2D0AE27B00CEA435 /* Views */,
 				E981460B2CE33987009A9E91 /* V2 */,
 				12D0EB592C2BB58400E6E84A /* QuickBackViews */,
 				12D0EB572C2BB4F100E6E84A /* LexarQuickBackController.swift */,
@@ -890,6 +911,8 @@
 				E9C12DDF2CA076CD0009E939 /* SSDMediaPreview */,
 				E9C12DD02C9ED6D50009E939 /* MediaPreview */,
 				E9C12DC92C9C0FFB0009E939 /* PhotoManager */,
+				D349961D2D0AC76C00CEA435 /* LXAlertKit */,
+				D3A2508B2D0A7837002DF812 /* LXPushNotificationKit */,
 				E91B93EA2CF064F300A19629 /* URL */,
 				E95380612CEB1B0300263D38 /* DiskWriterTester */,
 				12E54C602C73420100B1CBF0 /* LexarNetworkAccessibility */,
@@ -959,6 +982,7 @@
 		12DC8DEE2C0DB6E700330F35 /* Business */ = {
 			isa = PBXGroup;
 			children = (
+				D34996352D0BDCD800CEA435 /* LXBackup */,
 				E98145F92CE20834009A9E91 /* Report */,
 				12E558782C7732F8002CFB83 /* PhotosBackup */,
 				1236148C2C5BB1DA001216B4 /* Privacy */,
@@ -1045,6 +1069,47 @@
 				F6403B0FA5FB3604F06EBDF3 /* Pods-Lexar-International.testflight.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		D349961D2D0AC76C00CEA435 /* LXAlertKit */ = {
+			isa = PBXGroup;
+			children = (
+				D34996222D0ACC2400CEA435 /* LXAlertView.swift */,
+			);
+			path = LXAlertKit;
+			sourceTree = "<group>";
+		};
+		D349962A2D0AE27B00CEA435 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D34996352D0BDCD800CEA435 /* LXBackup */ = {
+			isa = PBXGroup;
+			children = (
+				D34996362D0BDD0600CEA435 /* Services */,
+			);
+			path = LXBackup;
+			sourceTree = "<group>";
+		};
+		D34996362D0BDD0600CEA435 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				D34996372D0BDD3600CEA435 /* BackupService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		D3A2508B2D0A7837002DF812 /* LXPushNotificationKit */ = {
+			isa = PBXGroup;
+			children = (
+				D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */,
+				D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */,
+			);
+			path = LXPushNotificationKit;
 			sourceTree = "<group>";
 		};
 		E91B93EA2CF064F300A19629 /* URL */ = {
@@ -1572,6 +1637,7 @@
 				E9C12DCD2C9C25090009E939 /* LXPhoneMediaListView.swift in Sources */,
 				122B43972C3BB9D000D05423 /* Array+Extension.swift in Sources */,
 				E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */,
+				D34996232D0ACC3000CEA435 /* LXAlertView.swift in Sources */,
 				E98146302CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				12D0EB5F2C2BF33200E6E84A /* LexarDiskInfoCell.swift in Sources */,
 				12E54C622C73420A00B1CBF0 /* LexarNetworkAccessibility.swift in Sources */,
@@ -1586,6 +1652,7 @@
 				122B43992C3BB9F100D05423 /* UIImage+Extension.swift in Sources */,
 				E9E8DEED2CA5781F00EB71FA /* LXClickableLabel.swift in Sources */,
 				12DC8DDA2C0DACD800330F35 /* UIColor+LXUIKit.swift in Sources */,
+				D349962C2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */,
 				12D4AB2D2C22AFBD00D0A5CA /* LexarUserCenterViewController.swift in Sources */,
 				12FB55972C7F1D3600C4529E /* BackupRulesSelectView.swift in Sources */,
 				12FB558F2C7D5EBD00C4529E /* AlbumItem.swift in Sources */,
@@ -1596,12 +1663,17 @@
 				12FB55922C7D5EBD00C4529E /* LexarSelectPhotosView.swift in Sources */,
 				E99CD2692CC10A20002E3F53 /* LXTabbarProvider.swift in Sources */,
 				E98145FD2CE20A71009A9E91 /* LXReportManager.swift in Sources */,
+				12E54C752C75C30C00B1CBF0 /* LexarTabBarItem.swift in Sources */,
+				D3A250932D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */,
 				12C420242C4DF9A50014F72B /* LexarNavigationViewController.swift in Sources */,
 				12C4205F2C4F41170014F72B /* LexarModelButton.swift in Sources */,
 				125E1CC72C2AAC44008AEC09 /* LexarMMKVManager.swift in Sources */,
 				1283BD7A2C86B934001A6833 /* PhotosBackupStatusView.swift in Sources */,
 				12D0EB5D2C2BC2A100E6E84A /* LexarDiskInfoView.swift in Sources */,
 				E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */,
+				D349963A2D0BDD4300CEA435 /* BackupService.swift in Sources */,
+				D3A2508E2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */,
+				12D4AB2B2C22AFA200D0A5CA /* LexarHomeViewController.swift in Sources */,
 				125AA2F22C523BE5009B2351 /* LexarTableCell.swift in Sources */,
 				E9D4F3CA2CD75A7900235609 /* LXDevice.swift in Sources */,
 				E92A704E2CBE4A97006851BB /* LxPhotoBackupSettingVC.swift in Sources */,
@@ -1695,6 +1767,7 @@
 				E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */,
 				E97B0C112D01CE1A005DD78B /* LXAutoBackupSetupCell.swift in Sources */,
 				E97B0C2D2D01D05F005DD78B /* LXMediaListBaseView.swift in Sources */,
+				D34996242D0ACC3000CEA435 /* LXAlertView.swift in Sources */,
 				E981453C2CE1E5DC009A9E91 /* Array+Extension.swift in Sources */,
 				E981453D2CE1E5DC009A9E91 /* LexarDiskInfoCell.swift in Sources */,
 				E981453E2CE1E5DC009A9E91 /* LexarNetworkAccessibility.swift in Sources */,
@@ -1708,6 +1781,7 @@
 				E98145442CE1E5DC009A9E91 /* UIColor+LXUIKit.swift in Sources */,
 				E97B0C292D01D04F005DD78B /* LXPhoneMediaListView.swift in Sources */,
 				E97B0C492D01D175005DD78B /* LXVideoPlayController.swift in Sources */,
+				D349962D2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */,
 				E98145452CE1E5DC009A9E91 /* LexarUserCenterViewController.swift in Sources */,
 				E97B0C012D01CC25005DD78B /* LXPhotoBackupManager.swift in Sources */,
 				E98145462CE1E5DC009A9E91 /* BackupRulesSelectView.swift in Sources */,
@@ -1721,6 +1795,8 @@
 				E98145492CE1E5DC009A9E91 /* LexarSettingViewController.swift in Sources */,
 				E981454A2CE1E5DC009A9E91 /* LexarSelectPhotosView.swift in Sources */,
 				E98145FE2CE20A71009A9E91 /* LXReportManager.swift in Sources */,
+				E981454C2CE1E5DC009A9E91 /* LexarTabBarItem.swift in Sources */,
+				D3A250922D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */,
 				E981454D2CE1E5DC009A9E91 /* LexarNavigationViewController.swift in Sources */,
 				E97B0C372D01D0B1005DD78B /* LXPhotoPreviewView.swift in Sources */,
 				E97B0C192D01CE55005DD78B /* BackupProgressManager.swift in Sources */,
@@ -1731,6 +1807,9 @@
 				E97B0C342D01D086005DD78B /* LXPhotoPreviewBottomBar.swift in Sources */,
 				E97B0C092D01CC82005DD78B /* LXDriveInfoCell.swift in Sources */,
 				E98145502CE1E5DC009A9E91 /* LexarDiskInfoView.swift in Sources */,
+				D34996392D0BDD4300CEA435 /* BackupService.swift in Sources */,
+				D3A2508D2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */,
+				E98145512CE1E5DC009A9E91 /* LexarHomeViewController.swift in Sources */,
 				E98145522CE1E5DC009A9E91 /* LexarTableCell.swift in Sources */,
 				E98145532CE1E5DC009A9E91 /* UIView+Extensions.swift in Sources */,
 				E97B0BF52D01CBB0005DD78B /* LXTabbarProvider.swift in Sources */,
@@ -1816,6 +1895,7 @@
 				E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */,
 				E97B0C122D01CE1B005DD78B /* LXAutoBackupSetupCell.swift in Sources */,
 				E97B0C2E2D01D05F005DD78B /* LXMediaListBaseView.swift in Sources */,
+				D34996252D0ACC3000CEA435 /* LXAlertView.swift in Sources */,
 				E981459F2CE1E5F2009A9E91 /* Array+Extension.swift in Sources */,
 				E98145A02CE1E5F2009A9E91 /* LexarDiskInfoCell.swift in Sources */,
 				E98145A12CE1E5F2009A9E91 /* LexarNetworkAccessibility.swift in Sources */,
@@ -1829,6 +1909,7 @@
 				E98145A72CE1E5F2009A9E91 /* UIColor+LXUIKit.swift in Sources */,
 				E97B0C2A2D01D050005DD78B /* LXPhoneMediaListView.swift in Sources */,
 				E97B0C4A2D01D176005DD78B /* LXVideoPlayController.swift in Sources */,
+				D349962E2D0AE33800CEA435 /* LXNotificationAlertView.swift in Sources */,
 				E98145A82CE1E5F2009A9E91 /* LexarUserCenterViewController.swift in Sources */,
 				E97B0C022D01CC26005DD78B /* LXPhotoBackupManager.swift in Sources */,
 				E98145A92CE1E5F2009A9E91 /* BackupRulesSelectView.swift in Sources */,
@@ -1842,6 +1923,8 @@
 				E98145AC2CE1E5F2009A9E91 /* LexarSettingViewController.swift in Sources */,
 				E98145AD2CE1E5F2009A9E91 /* LexarSelectPhotosView.swift in Sources */,
 				E98145FF2CE20A71009A9E91 /* LXReportManager.swift in Sources */,
+				E98145AF2CE1E5F2009A9E91 /* LexarTabBarItem.swift in Sources */,
+				D3A250912D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */,
 				E98145B02CE1E5F2009A9E91 /* LexarNavigationViewController.swift in Sources */,
 				E97B0C382D01D0B2005DD78B /* LXPhotoPreviewView.swift in Sources */,
 				E97B0C1A2D01CE56005DD78B /* BackupProgressManager.swift in Sources */,
@@ -1852,6 +1935,9 @@
 				E97B0C332D01D085005DD78B /* LXPhotoPreviewBottomBar.swift in Sources */,
 				E97B0C0A2D01CC83005DD78B /* LXDriveInfoCell.swift in Sources */,
 				E98145B32CE1E5F2009A9E91 /* LexarDiskInfoView.swift in Sources */,
+				D34996382D0BDD4300CEA435 /* BackupService.swift in Sources */,
+				D3A2508F2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */,
+				E98145B42CE1E5F2009A9E91 /* LexarHomeViewController.swift in Sources */,
 				E98145B52CE1E5F2009A9E91 /* LexarTableCell.swift in Sources */,
 				E98145B62CE1E5F2009A9E91 /* UIView+Extensions.swift in Sources */,
 				E97B0BF62D01CBB0005DD78B /* LXTabbarProvider.swift in Sources */,
@@ -2213,7 +2299,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2265,7 +2351,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2316,7 +2402,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;

@@ -120,3 +120,8 @@
 "calculating" = "Calculando...";
 "dont_show_again" = "No volver a mostrar esto";
 "enough_power_tips" = "Asegúrate de que tu batería externa Workflow Go tenga suficiente energía para completar la transferencia.\n\nRecomendamos tener al menos dos barras de carga. Si la batería tiene poca energía, la transferencia podría fallar.";
+"app_filemanager_job_background_tip" = "Tarea en progreso. Mantén la aplicación abierta para evitar el cierre del sistema.";
+"app_filemanager_offload_success_tip" = "¡Descarga completada! Toca para más detalles.";
+"app_filemanager_offload_fail_tip" = "Descarga fallida. Toca para más detalles.";
+"app_album_backup_success_tip" = "¡Copia de seguridad completada! Toca para más detalles.";
+"app_album_backup_fail_tip" = "Copia de seguridad fallida. Toca para más detalles.";

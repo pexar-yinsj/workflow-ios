@@ -119,3 +119,8 @@
 "calculating" = "Calculating...";
 "dont_show_again" = "Don't show this again";
 "enough_power_tips" = "Make sure your Workflow Go power bank has enough power to complete the transfer.\n\nWe recommend you have at least two bars. If the power bank is low on power, the transfer may fail.";
+"app_filemanager_job_background_tip" = "Task in progress. Please keep the app open to avoid system closure.";
+"app_filemanager_offload_success_tip" = "Offload complete! Tap for more details.";
+"app_filemanager_offload_fail_tip" = "Offload failed. Tap for more details.";
+"app_album_backup_success_tip" = "Backup complete! Tap for more details.";
+"app_album_backup_fail_tip" = "Backup failed. Tap for more details.";

@@ -36,11 +36,12 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     override func viewDidLoad() {
         super.viewDidLoad()
         self.cancelEdge = true
+        BackupService.backupFinishWithModel(tfModel)
         initView()
     }
     
     func initView() {
-        titleView.rightBarType = .r_exit
+        titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back
         titleView.title = ""
         titleView.dismissClosure = { [weak self] in
@@ -56,17 +57,13 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
         finishView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(titleView.snp.bottom).offset(32)
+            make.top.equalTo(titleView.snp.bottom).offset(0)
         }
-        
+                
         if tfModel.finish_error_reason == .error_cancel ||
             tfModel.finish_error_reason == .error_nofile {
             finishView.img.image = UIImage(named: "backup_cancel")
             finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_no_increment_files_title", comment: "")
-        }
-        
-        if tfModel.finish_error_reason == .error_file_integrity {
-            finishView.finish_status_Label.text = NSLocalizedString("app_filemanager_file_integroty_fail", comment: "")
         }
         
         if tfModel.finishStatus == true && tfModel.finish_error_reason != .error_nofile {

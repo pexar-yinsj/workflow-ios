@@ -73,7 +73,21 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         self.cancelEdge = true
         initViews()
     }
-        
+    
+    @objc private func handleEnterBackground() {
+        pushBackupNotification()
+    }
+    
+    // 退到后台时发送通知消息
+    private func pushBackupNotification() {
+        let model = LXLocalNotificationModel()
+        model.notTitle = "Lexar"
+        model.notBody = NSLocalizedString("app_filemanager_job_background_tip", comment: "")
+        model.scheduleTimeInterval = 0.5
+        model.isRepeat = false
+        LXLocalNotificationService.scheduleLocalNotificationWithModel(model)
+    }
+    
     @objc private func handleEnterForeground() {
         // **路径解析**
         guard let rawSourcePath = item_from.path.safeURL()?.path,
@@ -119,6 +133,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         destinationPath = nil
         filesToTransfer.removeAll()
         NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     func initValues() {
@@ -142,6 +157,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         super.viewWillDisappear(animated)
         // 当视图消失时恢复默认设置
         UIApplication.shared.isIdleTimerDisabled = false
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     override func viewDidLoad() {
@@ -175,6 +191,8 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         scannFilesAndTransfer()
         // 注册前台通知
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
+        // App 退到后台通知
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
     func initViews() {
@@ -185,12 +203,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             return
         }
         
-        titleView.rightBarType = .r_exit
-        titleView.leftBarType = .l_back
+        titleView.rightBarType = .r_none
+        titleView.leftBarType = .l_back_title
         titleView.title = NSLocalizedString("app_filemanager_transferring", comment: "")
         view.addSubview(titleView)
-        titleView.dismissClosure = { [self] in
-            alertActions(ert: .error_cancel)
+        titleView.backClosure = { [self] in
+            alertActions(ert: .error_cancel, goBack: true)
         }
         
         let imgView = UIImageView(image: UIImage(named: "workflow_placeholder"))
@@ -240,7 +258,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         }
     }
     
-    func transferFinish(finishStatus: Bool, error: overViewErrorType?) {
+    func transferFinish(finishStatus: Bool, error: overViewErrorType? , goBack: Bool = false) {
         runOnMainThread { [self] in
             guard !isTransferFinishControllerPresented else {
                 print("[transferFinish]已经弹出过一次，不再弹出(这里可能会触发多次弹框)")
@@ -305,8 +323,12 @@ class LXQuickBackProgressVC_V2: LexarViewController {
             stopProgressMonitor()
 
             self.transferStatusView.stopAnimation()
-            // 弹出结果页
-            showTransferFinishController(with: tfModel)
+            if (goBack) {
+                self.dismiss(animated: true)
+            } else {
+                // 弹出结果页
+                showTransferFinishController(with: tfModel)
+            }
         }
     }
         
@@ -407,7 +429,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
         alertActions(ert: .error_cancel)
     }
     
-    public func alertActions(ert: errorType) {
+    public func alertActions(ert: errorType, goBack: Bool = false) {
         let yes = NSLocalizedString("yes", comment: "Yes")
         let no = NSLocalizedString("no", comment: "No")
         switch ert {
@@ -418,7 +440,7 @@ class LXQuickBackProgressVC_V2: LexarViewController {
                     self.transfer_cancel = true
                     // 取消备份任务，此时也要把所有Md5校验任务取消
                     cancelVerificationTasks()
-                    transferFinish(finishStatus: false, error: .error_cancel)
+                    transferFinish(finishStatus: false, error: .error_cancel, goBack: goBack)
                 }
             }
             break
