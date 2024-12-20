@@ -581,7 +581,7 @@ extension LXPhotoBackupManager
         }
     }
     
-    func backupPhotosToSSD_V2_Internal(
+    private func backupPhotosToSSD_V2_Internal(
         _ mediaItems: [MediaItem],
         diskPath: URL,
         progressManager: BackupProgressManager,
@@ -874,8 +874,8 @@ extension LXPhotoBackupManager
         }
         
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg")
-        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov")
+        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg.tmp")
+        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
         let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
         
         mediaItem.updateBackupStatus(.waitingForBackup)
@@ -923,20 +923,51 @@ extension LXPhotoBackupManager
         completion: @escaping (Bool) -> Void
     ) {
         if successImage && successVideo {
-            mediaItem.imgUrl = imageFileUrl
-            mediaItem.videoUrl = videoFileUrl
-            mediaItem.updateBackupStatus(.backupCompleted)
+            // 去掉 .tmp 后缀，得到最终文件路径
+            let finalImageFileUrl = imageFileUrl.deletingPathExtension() // 去掉 .tmp
+            let finalVideoFileUrl = videoFileUrl.deletingPathExtension() // 去掉 .tmp
             
+            var success = true
+            
+            // 重命名图片文件
             do {
-                try self.setFileCreationDate(filePath: imageFileUrl.path, creationDate: creationDate)
-                try self.setFileCreationDate(filePath: videoFileUrl.path, creationDate: creationDate)
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    completion(true)
-                }
+                try self.fileManager.moveItem(at: imageFileUrl, to: finalImageFileUrl)
+                mediaItem.imgUrl = finalImageFileUrl
             } catch {
-                print("[backupLivePhoto_V3] Failed to set creation date: \(error.localizedDescription)")
-                completion(true)
+                print("Failed to rename image file: \(error.localizedDescription)")
+                success = false
             }
+            
+            // 重命名视频文件
+            do {
+                try self.fileManager.moveItem(at: videoFileUrl, to: finalVideoFileUrl)
+                mediaItem.videoUrl = finalVideoFileUrl
+            } catch {
+                print("Failed to rename video file: \(error.localizedDescription)")
+                success = false
+            }
+            
+            // 如果文件移动成功，设置文件创建日期
+            if success {
+                do {
+                    try self.setFileCreationDate(filePath: finalImageFileUrl.path, creationDate: creationDate)
+                    try self.setFileCreationDate(filePath: finalVideoFileUrl.path, creationDate: creationDate)
+                    
+                    // 完成备份后回调
+                    mediaItem.updateBackupStatus(.backupCompleted)
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        completion(true)
+                    }
+                } catch {
+                    print("[backupLivePhoto_V3] Failed to set creation date: \(error.localizedDescription)")
+                    mediaItem.updateBackupStatus(.backupFailed)
+                    completion(false)
+                }
+            } else {
+                mediaItem.updateBackupStatus(.backupFailed)
+                completion(false)
+            }
+            
         } else {
             mediaItem.updateBackupStatus(.backupFailed)
             completion(false)
@@ -972,7 +1003,8 @@ extension LXPhotoBackupManager
         
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
         let fileExtension = getImageExtension(asset: asset)
-        let imageSaveUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension(fileExtension)
+//        let imageSaveUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension(fileExtension)
+        let temporaryFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("\(fileExtension).tmp") // 临时文件名加 .tmp 后缀
         
         // Use creationDate, fallback to modificationDate, then fallback to current date
         let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
@@ -1010,12 +1042,8 @@ extension LXPhotoBackupManager
             let fileSize = Int64(dataToWrite.count)
             let inputStream = InputStream(data: dataToWrite)
             inputStream.open()
-            
-            //            let fileSize = Int64(imageData.count)
-            //            let inputStream = InputStream(data: imageData)
-            //            inputStream.open()
-            
-            guard let outputStream = OutputStream(url: imageSaveUrl, append: false) else {
+    
+            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                     completion(false)
@@ -1074,14 +1102,25 @@ extension LXPhotoBackupManager
             
             // Save the image URL back to the MediaItem
             PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.imgUrl = imageSaveUrl
+                mediaItem.imgUrl = temporaryFileUrl
             }
            
+            // 备份完修改临时文件为原文后缀名
+            let finalFileUrl = temporaryFileUrl.deletingPathExtension()
+            do {
+                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
+                mediaItem.imgUrl = finalFileUrl
+            } catch {
+                print("Failed to rename file: \(error.localizedDescription)")
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                    completion(false)
+                }
+            }
+            
             // Set the creation date, falling back to modificationDate or current date if necessary
             do {
-                var attributes = try self.fileManager.attributesOfItem(atPath: imageSaveUrl.path)
-                attributes[FileAttributeKey.creationDate] = creationDate
-                try self.fileManager.setAttributes(attributes, ofItemAtPath: imageSaveUrl.path)
+                try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
                 print("Creation date set to: \(creationDate)")
             } catch {
                 print("Failed to set creation date: \(error.localizedDescription)")
@@ -1089,7 +1128,7 @@ extension LXPhotoBackupManager
                     completion(false)
                 }
             }
-            
+    
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                 completion(true)
@@ -1133,7 +1172,9 @@ extension LXPhotoBackupManager
                 return
             }
             
-            let videoSaveUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov")
+//            let videoSaveUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov")
+            // 临时文件名加 .tmp 后缀
+            let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
             
             guard let inputStream = InputStream(url: urlAsset.url), inputStream.streamStatus == .notOpen else {
                 PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -1145,7 +1186,7 @@ extension LXPhotoBackupManager
             
             inputStream.open()
             
-            guard let outputStream = OutputStream(url: videoSaveUrl, append: false) else {
+            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                     completion(false)
@@ -1215,14 +1256,25 @@ extension LXPhotoBackupManager
             
             // Save video URL back to the MediaItem
             PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.videoUrl = videoSaveUrl
+                mediaItem.videoUrl = temporaryFileUrl
             }
            
+            // 备份完修改临时文件为原文后缀名
+            let finalFileUrl = temporaryFileUrl.deletingPathExtension() // 直接移除 .tmp 后缀
+            do {
+                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
+                mediaItem.videoUrl = finalFileUrl
+            } catch {
+                print("Failed to rename or set creation date: \(error.localizedDescription)")
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                    completion(false)
+                }
+            }
+            
             // Set the creation date, falling back to modificationDate or current date if necessary
             do {
-                var attributes = try self.fileManager.attributesOfItem(atPath: videoSaveUrl.path)
-                attributes[FileAttributeKey.creationDate] = creationDate
-                try self.fileManager.setAttributes(attributes, ofItemAtPath: videoSaveUrl.path)
+                try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
                 print("Creation date set to: \(creationDate)")
             } catch {
                 print("Failed to set creation date: \(error.localizedDescription)")
@@ -1232,6 +1284,7 @@ extension LXPhotoBackupManager
                 }
                
             }
+            
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                 completion(true)
@@ -1397,84 +1450,7 @@ extension LXPhotoBackupManager
             )
         }
     }
-     
-    private func handleBackupCompletion_V3(
-        success: Bool,
-        identifier: String,
-        mediaItem: MediaItem,
-        totalItems: Int,
-        progressManager: BackupProgressManager,
-        startTime: Date,
-        overallCompletedItems: inout Int,
-        failedItems: inout Int,
-        batchBackupItems: inout [MediaItem],
-        preBackupCompletionCalled: inout Bool,
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,
-        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
-        singleItemCompleteHandler: @escaping (String, Int, Int, Double, Double) -> Void,
-        completion: @escaping (Bool, Error?) -> Void
-    ) {
-        if success {
-            overallCompletedItems += 1
-            batchBackupItems.append(mediaItem)
-            
-            // Check if preBackupCompletion should be called after 50 items
-            if !preBackupCompletionCalled && overallCompletedItems >= 50 {
-                preBackupCompletionCalled = true
-                preBackupCompletion(batchBackupItems) // Trigger the callback
-                
-                print(message: "[handleBackupCompletion_V3]--preBackupCompletion")
-                
-                // Post notification to update SSD list when preBackupCompletion is called
-                NotificationCenter.default.post(name: .preBackupCompletionUpdated, object: nil, userInfo: ["batchBackupItems": batchBackupItems])
-                
-                // Clear batch after sending to prevent duplicate items in future calls
-                batchBackupItems.removeAll()
-            }
-            
-            // Calculate speeds for this item
-            let endTime = Date()
-            let copyTime = endTime.timeIntervalSince(startTime)
-            let fileSize: Int64
-            
-            switch mediaItem.mediaItemType {
-            case .MediaItem_image:
-                fileSize = self.estimateImageSize(mediaItem.asset!)
-            case .MediaItem_video:
-                fileSize = self.estimateVideoSize(mediaItem.asset!)
-            case .MediaItem_livephoto:
-                fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
-            default:
-                fileSize = 0
-            }
-            
-            progressManager.assetExportCompleted()
-            
-            let overallProgress = progressManager.getOverallProgress()
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-            let averageSpeed = progressManager.getAverageCopySpeed()
-            
-            
-            // Invoke single item completion handler to pass these metrics up the chain
-            singleItemCompleteHandler(identifier, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
-            
-        } else {
-            // Track failed items
-            failedItems += 1
-            progressManager.assetExportFailed()
-        }
         
-        if overallCompletedItems + failedItems == totalItems {
-            // Call the completion handler once all items are processed
-            if failedItems == 0 {
-                completion(true, nil)
-            } else {
-                let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                completion(false, error)
-            }
-        }
-    }
-    
     func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval,BackupProgressManager) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }

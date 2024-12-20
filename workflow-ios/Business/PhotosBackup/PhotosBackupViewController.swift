@@ -114,6 +114,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         super.viewWillAppear(animated)
         // Log page visit for tracking
         AppStateManager.shared.visitPage(.photoAlbumBackup)
+        // 进入相册备份前台保持长亮
+        UIApplication.shared.isIdleTimerDisabled = true
         
         // TODO:Comic 移除LexarDestinationSetController
         // Check if the backup setup is finished
@@ -127,6 +129,12 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             checkExternalDriveDetectionStatus()
         }
         
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 退出相册备份详情页，关闭长亮
+        UIApplication.shared.isIdleTimerDisabled = false
     }
     
     override func viewDidAppear(_ animated: Bool) {
