@@ -8,24 +8,28 @@
 class LXAlertView: UIView {
     // 展示自定弹窗
     public func showCustomContentAlertView (_ customContentView: UIView) {
-        self.isUserInteractionEnabled = true
-        self.backgroundColor = .black.withAlphaComponent(0.7)
-        alertGetCurrentWindow()?.addSubview(self)
-        self.snp.makeConstraints{ make in
-            make.edges.equalToSuperview()
-        }
-        
-        self.addSubview(customContentView)
-        customContentView.snp.makeConstraints { make in
-            make.center.equalTo(self.snp.center)
+        runOnMainThread { [self] in
+            self.isUserInteractionEnabled = true
+            self.backgroundColor = .black.withAlphaComponent(0.7)
+            self.alertGetCurrentWindow()?.addSubview(self)
+            self.snp.makeConstraints{ make in
+                make.edges.equalToSuperview()
+            }
+            
+            self.addSubview(customContentView)
+            customContentView.snp.makeConstraints { make in
+                make.center.equalTo(self.snp.center)
+            }
         }
     }
     
     // 隐藏自定义弹窗
     public func dismissCustomContentAlertView () {
-        self.isUserInteractionEnabled = false
-        self.endEditing(true)
-        self.removeFromSuperview()
+        runOnMainThread { [self] in
+            self.isUserInteractionEnabled = false
+            self.endEditing(true)
+            self.removeFromSuperview()
+        }
     }
     
     override init(frame: CGRect) {
