@@ -41,21 +41,24 @@ class LXAutoBackupSetupCell: UITableViewCell {
             make.right.equalTo(-24)
             make.top.bottom.equalToSuperview()
         }
+        
+        sw.snp.makeConstraints { make in
+            make.centerY.equalToSuperview()
+            make.right.equalToSuperview()
+        }
+        
         autoTitle.snp.makeConstraints { make in
             make.top.equalTo(0)
             make.left.equalTo(0)
+            make.right.equalTo(sw.snp.left).offset(-12)
             make.height.equalTo(22)
         }
+        
         autoDes.snp.makeConstraints { make in
             make.left.equalTo(0)
             make.top.equalTo(autoTitle.snp.bottom).offset(8)
-            make.right.equalTo(-43)
+            make.right.equalTo(sw.snp.left).offset(-12)
 
-        }
-
-        sw.snp.makeConstraints { make in
-            make.top.equalTo(18)
-            make.right.equalTo(0)
         }
     }
     

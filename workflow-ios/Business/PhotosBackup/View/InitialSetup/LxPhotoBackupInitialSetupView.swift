@@ -83,6 +83,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         label.textColor = .gray
         label.textAlignment = .center
         label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
 
@@ -143,7 +145,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
             descriptionLabel.snp.makeConstraints { make in
                 make.top.equalTo(titleLabel.snp.bottom).offset(12)
                 make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(20)
+                make.height.equalTo(40)
             }
 
             tipLabel.snp.makeConstraints { make in
@@ -296,7 +298,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         } else {
             switch currentPage {
             case .selectDrive:
-                scrollToPage(.selectAlbums)
+                checkPhotoLibraryAccessAndLoadAlbums()
             case .selectAlbums:
                 albumsView.nextAction()
                 scrollToPage(.setupBackup)
@@ -346,6 +348,31 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         delegate?.setupDidFinishSuccessfully()
     }
     
+    
+    /// 检查相册权限，并加载手机相册
+    private func checkPhotoLibraryAccessAndLoadAlbums () {
+        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+            guard let self = self else { return }
+            if granted {
+                let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+                runOnMainThread {
+                    if !systemAlbums.isEmpty {
+                        // 有权限且有相册时跳转选择相册页面
+                        self.scrollToPage(.selectAlbums)
+                    } else {
+                        // 有权限无相册时直接跳转到备份设置页
+                        self.albumsView.nextAction()
+                        self.scrollToPage(.setupBackup)
+                    }
+                }
+            } else {
+                // 没有权限时跳转选择相册页面，会引导用户去开启权限
+                runOnMainThread {
+                    self.scrollToPage(.selectAlbums)
+                }
+            }
+        }
+    }
     
     // MARK:-- LexarSelectPhotosViewDelegate
     func didGrantPhotoLibraryAccess(){
