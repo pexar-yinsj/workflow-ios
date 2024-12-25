@@ -142,7 +142,7 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         cell.layer.masksToBounds = true
 
         cell.onOpenFilesClosure = { [weak self] in
-            self?.openDocumentPicker()
+            self?.showSelectDriveGuideAlertView()
         }
 
         return cell
@@ -155,9 +155,11 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
 
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        openDocumentPicker()
+        showSelectDriveGuideAlertView()
     }
 
+    
+    /// 打开文件选择的 PickerViewController
     private func openDocumentPicker() {
         guard !isDocumentPickerAlreadyPresented() else {
             print("[LexarSelectDriveView] -- Picker is already presented.")
@@ -183,6 +185,28 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             return topController.presentedViewController is UIDocumentPickerViewController
         }
         return false
+    }
+    
+    /// 展示选择硬盘引导弹窗
+    private func showSelectDriveGuideAlertView () {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let isShowed = mmkv.bool(forKey: Module_private_keys.k_selectDriveGuideALertShowed)
+        if isShowed {
+            openDocumentPicker()
+        } else {
+            let allowCallback = { [self] () -> Void in
+                let sharedMmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                sharedMmkv.set(true, forKey: Module_private_keys.k_selectDriveGuideALertShowed)
+                self.openDocumentPicker()
+            }
+            LXAlertView.showLXAlertView(topImageName: "select_drive_guide",
+                                        title: "app_filemanager_user_manual_title_6",
+                                        description: "app_filemanager_user_manual_desc_6",
+                                        allowBtnTitle: "app_filemanager_user_manual_desc_6",
+                                        cancleBtnTitle: "",
+                                        allowCallback: allowCallback,
+                                        cancleCallBack: nil)
+        }
     }
     
     // MARK: - UIDocumentPickerDelegate   TODO:COmic
