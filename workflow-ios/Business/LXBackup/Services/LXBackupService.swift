@@ -1,11 +1,11 @@
 //
-//  BackupService.swift
+//  LXBackupService.swift
 //  workflow-ios
 //
 //  Created by Nilson on 2024/12/13.
 //
 
-class BackupService {
+class LXBackupService {
     // 备份完成后调用（包括备份成功、备份失败）
     open class func backupFinishWithModel(_ backupModel: transferFinishModel) {
         pushLocalNotificationsWithBackupStatus(backupModel)

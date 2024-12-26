@@ -270,7 +270,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
             print("[checkAndScanForUnbackedAssets]-- Starting backup with preliminary size: \(initialTotalSize) bytes, estimated time: \(initialEstimatedTime) seconds.")
             
-            if self.isSupportAutoBackup() {
+            if self.isSupportAlbumAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                 DispatchQueue.main.async {
                     // Configure status view initially
@@ -327,8 +327,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         })
     }
     
-    private func isSupportAutoBackup() -> Bool {
-        return LXPhotoBackupManager.shared.isSupportAutoBackup()
+    private func isSupportAlbumAutoBackup() -> Bool {
+        return LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
     }
     
     // Delegate method called when setup is completed

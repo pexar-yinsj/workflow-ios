@@ -219,12 +219,7 @@ class LXPhotoBackupManager {
     func safeFileName(asset: PHAsset) -> String {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
-     
-    func isSupportAutoBackup()-> Bool{
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
-    }
-    
+         
     // Helper method to check if the photos backup setup is complete
     func isBackupSetupFinished() -> Bool {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
@@ -414,6 +409,35 @@ class LXPhotoBackupManager {
         print("[reset] Backup status has been reset to idle.")
     }
     
+}
+
+/// 相册文件备份规则管理扩展
+extension LXPhotoBackupManager {
+    /// 获取本地存储的相册备份文件类型（视频和照片/照片/视频）
+    func getAlbumBackupFileType () -> FilterRuleType {
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+        return FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video
+    }
+    
+    /// 设置本地存储的相册备份文件类型（视频和照片/照片/视频）
+    func setAlbumBackupFileType (_ fileType: FilterRuleType) {
+        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let backupFileType = FilterRuleType(rawValue: fileType.rawValue) ?? FilterRuleType.rule_photo_video
+        mmkv.set(backupFileType.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
+    }
+    
+    /// 获取本地存储的自动备份开关状态
+    func isSupportAlbumAutoBackup()-> Bool{
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
+    }
+    
+    /// 设置本地存储的自动备份开关状态
+    func setAlbumAutoBackupStatus (_ isAutoBackup: Bool) {
+        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        kv.set(isAutoBackup, forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup)
+    }
 }
 
 
@@ -1333,9 +1357,6 @@ extension LXPhotoBackupManager
             
             let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
             
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-            
             self.clearUnbackedAssets()
             
             // Create the shared dispatchGroup here
@@ -1344,7 +1365,7 @@ extension LXPhotoBackupManager
             // Fetch albums and backup media
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
-                backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video,
+                backupfilterType: self.getAlbumBackupFileType(),
                 pageCompletion: { [weak self] mediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1358,7 +1379,7 @@ extension LXPhotoBackupManager
                         return
                     }
                     
-                    if !self.isSupportAutoBackup() {
+                    if !self.isSupportAlbumAutoBackup() {
                         print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
                         
                         // Set the backup status to pending to reflect the state
@@ -1486,14 +1507,11 @@ extension LXPhotoBackupManager
             var totalUnbackedSize: Int64 = 0
             var estimatedCopyTime: TimeInterval = 0
             self.unbackedAssets = []  // Reset unbackedAssets at the beginning of the check
-            
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-            
+                        
             // Fetch albums with selected assets in a paginated manner
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
-                backupfilterType: FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video,
+                backupfilterType: self.getAlbumBackupFileType(),
                 pageCompletion: { [weak self] mediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1537,7 +1555,7 @@ extension LXPhotoBackupManager
                         let progressManager = BackupProgressManager(totalAssets: self.unbackedAssets.count)
                         
                         // If auto-backup is enabled, proceed directly with the calculated size and time
-                        if self.isSupportAutoBackup() {
+                        if self.isSupportAlbumAutoBackup() {
                             //                        self.currentBackupStatus = .scanning
                             self.currentBackupStatus = .idle
                             DispatchQueue.main.async {

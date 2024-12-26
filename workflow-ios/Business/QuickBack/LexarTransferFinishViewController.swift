@@ -36,7 +36,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     override func viewDidLoad() {
         super.viewDidLoad()
         self.cancelEdge = true
-        BackupService.backupFinishWithModel(tfModel)
+        LXBackupService.backupFinishWithModel(tfModel)
         initView()
     }
     

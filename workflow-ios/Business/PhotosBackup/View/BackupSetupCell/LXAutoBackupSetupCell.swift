@@ -29,7 +29,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
         autoDes = desLabel()
         
         sw = getLexarSwitch()
-        sw.addTarget(self, action: #selector(swichValueChange), for: .valueChanged)
+        sw.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
 
         contentView.addSubview(containView)
         containView.addSubview(autoTitle)
@@ -43,7 +43,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
         }
         
         sw.snp.makeConstraints { make in
-            make.centerY.equalToSuperview()
+            make.top.equalTo(0)
             make.right.equalToSuperview()
         }
         
@@ -65,9 +65,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
     public func configContainView(title: String, des: String) {
         autoTitle.text = title
         autoDes.text = des
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        let swIsOn = kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
-        sw.isOn = swIsOn
+        sw.isOn = LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
     }
     
     private func titleLabel() -> UILabel {
@@ -85,10 +83,8 @@ class LXAutoBackupSetupCell: UITableViewCell {
         return label
     }
     
-    @objc func swichValueChange() {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        kv.set(sw.isOn, forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup)
-        
+    @objc func switchValueChange() {
+        LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(sw.isOn)
         if let switchAutoBackup = switchAutoBackupClosure{
             switchAutoBackup()
         }

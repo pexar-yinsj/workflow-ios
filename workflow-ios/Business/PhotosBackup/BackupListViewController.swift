@@ -84,17 +84,16 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
             print(message: "BackupListViewController.didSelectItemClosure: \(indexPath)")
         }
         
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
+        let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
         
         // Determine mediaType based on the rule
         let mediaType: FilterRuleType
         switch rule {
-        case FilterRuleType.rule_photo_video.rawValue:
+        case FilterRuleType.rule_photo_video:
             mediaType = .filter_type_all
-        case FilterRuleType.rule_photo.rawValue:
+        case FilterRuleType.rule_photo:
             mediaType = .filter_type_photo
-        case FilterRuleType.rule_video.rawValue:
+        case FilterRuleType.rule_video:
             mediaType = .filter_type_video
         default:
             mediaType = .filter_type_all

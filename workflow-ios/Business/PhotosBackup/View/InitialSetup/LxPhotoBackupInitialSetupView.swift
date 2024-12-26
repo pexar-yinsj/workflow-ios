@@ -88,16 +88,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         return label
     }()
 
-    private let tipLabel: UILabel = {
-        let label = UILabel()
-        label.text = "*Currently unable to back up iCloud items"
-        label.font = UIFont.systemFont(ofSize: 12)
-        label.textColor = .red
-        label.textAlignment = .center
-        label.isHidden = true
-        return label
-    }()
-
     lazy var nextButton: UIButton = {
         let btnTitle = pageSource == .settingPage ? "Confirm" : "Next"
         let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
@@ -122,7 +112,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         if pageSource != .settingPage {
             addSubview(titleLabel)
             addSubview(descriptionLabel)
-            addSubview(tipLabel)
         }
 
         pageControl.numberOfPages = 3
@@ -146,12 +135,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                 make.top.equalTo(titleLabel.snp.bottom).offset(12)
                 make.left.right.equalToSuperview().inset(20)
                 make.height.equalTo(40)
-            }
-
-            tipLabel.snp.makeConstraints { make in
-                make.top.equalTo(descriptionLabel.snp.bottom).offset(0)
-                make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(14)
             }
 
             scrollView.snp.makeConstraints { make in
@@ -266,19 +249,16 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         if pageSource == .settingPage {
             titleLabel.text = "Backup Setup"
             descriptionLabel.text = "Set up the rules you want"
-            tipLabel.isHidden = true
             nextButton.setTitle("Confirm", for: .normal)
         } else {
             switch page {
             case .selectDrive:
                 titleLabel.text = "Select a Drive"
                 descriptionLabel.text = "Please plug-in and select the external drive for your photos backup"
-                tipLabel.isHidden = true
                 nextButton.setTitle("Next", for: .normal)
             case .selectAlbums:
                 titleLabel.text = "Select Albums"
                 descriptionLabel.text = "Select the albums you want to back up"
-                tipLabel.isHidden = false
                 nextButton.setTitle("Next", for: .normal)
                 
                 // Load albums only when this page becomes visible
@@ -286,7 +266,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
             case .setupBackup:
                 titleLabel.text = "Backup Setup"
                 descriptionLabel.text = "Set up the rules you want"
-                tipLabel.isHidden = true
                 nextButton.setTitle("Finish", for: .normal)
             }
         }

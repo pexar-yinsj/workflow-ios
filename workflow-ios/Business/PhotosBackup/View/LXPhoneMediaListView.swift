@@ -103,10 +103,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
             } else {
-                let mmkv = LexarMMKVManager().MMKV_Module_Files()
-                let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-                     
-                let filterType = FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video
+                let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(self.mediaItems, mediaType: filterType.toFilterType())
                 
 //                self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]

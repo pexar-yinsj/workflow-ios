@@ -75,7 +75,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
           line.snp.makeConstraints { make in
               make.left.equalTo(20)
               make.right.equalTo(-24)
-              make.top.equalTo(4)
+              make.top.equalTo(12)
               make.height.equalTo(1) // Line height of 1 pixel
           }
 
@@ -89,7 +89,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        let autoBackupSupport = isSupportAutoBackup() ? 1 : 0
+        let autoBackupSupport = isSupportAlbumAutoBackup() ? 1 : 0
         switch self.pageSource {
         case .settingPage:
             return 3 + autoBackupSupport
@@ -113,7 +113,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 case 2:
                     cellHeight = 78
                 case 3:
-                    cellHeight = 36
+                    cellHeight = 84 + 22
                 default:
                     break
                 }
@@ -122,7 +122,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 case 0:
                     cellHeight = 78
                 case 1:
-                    cellHeight = 36
+                    cellHeight = 84 + 22
                 default:
                     break
                 }
@@ -175,8 +175,20 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             case 3:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                let ruleDesc = getBackupPhotosBackupRule()
-                cell.configContainView(title: ruleDesc)
+                let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                cell.configContainView(backupRule)
+                cell.backupFileTypeSwitchChangeCallback = { [self] in
+                    // 准备同时关闭照片和视频备份选项时弹窗确认
+                    self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
+                        guard let self = self else { return }
+                        if (confirmed) {
+                            // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
+                            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+                            LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                        }
+                        self.tableView.reloadData()
+                    }
+                }
                 return cell
             default:
                 fatalError("Invalid row in Initial Setup")
@@ -194,8 +206,20 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                let ruleDesc = getBackupPhotosBackupRule()
-                cell.configContainView(title: "\(String(describing: ruleDesc))")
+                let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                cell.configContainView(backupRule)
+                cell.backupFileTypeSwitchChangeCallback = { [self] in
+                    // 准备同时关闭照片和视频备份选项时弹窗确认
+                    self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
+                        guard let self = self else { return }
+                        if (confirmed) {
+                            // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
+                            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+                            LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                        }
+                        self.tableView.reloadData()
+                    }
+                }
                 return cell
             default:
                 fatalError("Invalid row in Setting Page")
@@ -213,20 +237,12 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             case 1:
                 // Handle Backup Albums selection
                 print("Backup Albums selected")
-//                if let selectBackupAlbum = selectBackupAlbumClosure {
-//                    selectBackupAlbum()
-//                }
-                
                 presentSelectBackupAlbums()
             case 2:
                 // Handle Backup Albums selection
                 print("Backup Albums selected")
             case 3:
-                // Handle Backup Rules selection
-//                if let setRules = setRulesClosure {
-//                    setRules()
-//                }
-                presentRuleSelection()
+                print("Tap Backup rule cell")
             default:
                 break
             }
@@ -236,20 +252,15 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 // Handle Automatically Backup option
                 print("Automatically Backup option selected")
             case 1:
-                // Handle Backup Rules
-//                if let setRules = setRulesClosure {
-//                    setRules()
-//                }
-                
-                presentRuleSelection()
+                print("Tap Backup rule cell")
             default:
                 break
             }
         }
     }
 
-    func isSupportAutoBackup()-> Bool{
-        return LXPhotoBackupManager.shared.isSupportAutoBackup()
+    func isSupportAlbumAutoBackup()-> Bool{
+        return LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
     }
     
     func getBackupMainFolderName()-> String?{
@@ -257,23 +268,23 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
     }
     
-    func getBackupPhotosBackupRule() -> String{
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let ruleValue = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules,defaultValue: FilterRuleType.rule_photo_video.rawValue)
-        
-        // Safely convert the rule value to filterRuleType
-        if let rule = FilterRuleType(rawValue: ruleValue) {
-            let ruleDesc = titleFromRuleType(type: rule.rawValue)
-            return ruleDesc
+    /// 自动备份开关改变时调用
+    func switchSupportAutoBackup() {
+        if (LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()) {
+            // 打开自动备份
+            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_photo_video)
+            self.tableView.reloadData()
+            return
         } else {
-            // Handle the case where the rule value is not a valid filterRuleType
-            // TODO:Comic 异常处理
-            return "Unknown Backup Rule"
+            // 关闭自动备份时弹窗确认
+            showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
+                guard let self = self else { return }
+                if (!confirmed) {
+                    LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(true)
+                }
+                self.tableView.reloadData()
+            }
         }
-    }
-    
-    func switchSupportAutoBackup(){
-        self.tableView.reloadData()
     }
     
     func desFrom(type: FilterRuleType) -> String {
@@ -298,23 +309,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             finish()
         }
     }
-    
-    private func presentRuleSelection() {
-        let ruleSelect = LexarActionSheetViewController()
-        ruleSelect.actionSheetType = .backupRules
-        ruleSelect.ruleSelectedClosure = { [self] types in
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            if let firstType = types.first {
-                mmkv.set(Int32(firstType), forKey: Module_FilesManager_keys.k_photos_backup_rules)
-            }
-            self.tableView.reloadData()
-        }
-        ruleSelect.modalPresentationStyle = .overFullScreen
-        if let topController = getTopMostViewController() {
-            topController.present(ruleSelect, animated: false)
-        }
-    }
-    
+        
     private func presentSelectBackupAlbums() {
         let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
         selectPhotoVC.modalPresentationStyle = .fullScreen
@@ -326,6 +321,34 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             topController.present(selectPhotoVC, animated: true)
         }
     }
-
+    
+    /// 关闭自动备份开关时弹窗确认
+    /// - Parameter completion: 确认后的回调
+    private func showCloseAlbumAutoBackupConfirmationDialog(completion: @escaping (Bool) -> Void) {
+        let attributedMessage = NSMutableAttributedString(string: "Are you sure you want to turn off the", attributes: [
+            .font: UIFont.systemFont(ofSize: 13),
+            .foregroundColor: getLexarColor(type: .color_text0)
+        ])
+        attributedMessage.append(NSAttributedString(string: "\nAutomatically Backup?", attributes: [
+            .font: UIFont.boldSystemFont(ofSize: 13),
+            .foregroundColor: getLexarColor(type: .color_text0)
+        ]))
+        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .alert)
+        alert.setValue(attributedMessage, forKey: "attributedMessage")
+        
+        let noAction = UIAlertAction(title: "No", style: .cancel) { _ in
+            completion(false)
+        }
+        alert.addAction(noAction)
+        
+        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+            completion(true)
+        }
+        alert.addAction(yesAction)
+        
+        if let topController = getTopMostViewController() {
+            topController.present(alert, animated: true, completion: nil)
+        }
+    }
 }
 

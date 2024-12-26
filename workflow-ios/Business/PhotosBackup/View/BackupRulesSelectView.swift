@@ -173,9 +173,8 @@ class BackupRulesSelectView: UIView {
         
         // Configure selectedIndexPath based on the action type
         if acType == .backupRules {
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-            let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-            selectedIndexPath.append(Int(rule))
+            let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+            selectedIndexPath.append(Int(rule.rawValue))
             titleLabel.text = "Backup Rules"
         }
         
