@@ -296,6 +296,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         updateLabels(for: page)
     }
     
+    // 设置完备份规则后点击 Finish 进入备份页面
     private func handleFinishSetup() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)

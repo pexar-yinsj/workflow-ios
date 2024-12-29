@@ -20,94 +20,40 @@ protocol PhotosBackupViewControllerDelegate: AnyObject {
 
 class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate{
     
-    var initialSetupView: LxPhotoBackupInitialSetupView?
-    // 声明 delegate 属性，weak 以避免循环引用
-    weak var delegate: PhotosBackupViewControllerDelegate?
+    // MARK: - Properties
     
+    private var initialSetupView: LxPhotoBackupInitialSetupView?
+    private let connectView = UIView()
+    private let statusContainerView = UIView()
+    private let statusView = PhotosBackupStatusView(frame: .zero, source: .photosBackup)// Updated status view
+    private let backupPhotoListView = LXBackupPhotolistView() // Replacing PhotosListViewController
+    private var backListVC: BackupListViewController?
+    private var previousBackupStatus: PhotosBackupViewStatus = .idle
+    private let fileManager = FileManager.default
+    weak var delegate: PhotosBackupViewControllerDelegate?
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
-    
+    private var isFirstAppearance = true // Track whether this is the first appearance of the view controller
+    // 定时监测SSD 连接状态
+    private var ssdConnectionTimer: Timer?
+    // 记录上次的连接状态 默认先设置为true
+    private var isSSDConnected: Bool = true
     var desUrl: URL!
     var albums: [Album] = []
     
-    private var isFirstAppearance = true // Track whether this is the first appearance of the view controller
     
-    private let connectView = UIView()
-    
-    private let statusContainerView = UIView()
-    private let statusView = PhotosBackupStatusView(frame: .zero, source: .photosBackup)// Updated status view
-    
-    private let bottomContainerView = UIView()
-    
-    private let backupPhotoListView = LXBackupPhotolistView() // Replacing PhotosListViewController
-    
-    private let fileManager = FileManager.default
-    
-    private var backListVC: BackupListViewController?
-    
-    private var previousBackupStatus: PhotosBackupViewStatus = .idle
-    
-    // 定时监测SSD 连接状态
-    private var ssdConnectionTimer: Timer?
-    private var isSSDConnected: Bool = true  // 记录上次的连接状态 默认先设置为true
+    // MARK: - Life Cycle
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+        // 禁止滑动手势
         cancelEdge = true
-        
-        // Check if initial setup is done
+        // 检查是否设置过备份规则并进行初始化
         checkInitialSetup()
-        
-        // Assign the presentControllerClosure in backupPhotoListView
-        backupPhotoListView.presentControllerClosure = { [weak self] viewController in
-            guard let self = self else { return }
-            self.present(viewController, animated: true) {
-                UIView.animate(withDuration: 0.2) {
-                    viewController.view.alpha = 1.0
-                }
-            }
-        }
-        
-        backupPhotoListView.onTabSwitched = { [weak self] isBackupDriveSelected in
-            guard let self = self else { return }
-            if isBackupDriveSelected {
-                self.restoreBackupDriveStatus()
-            } else {
-                self.checkAndHandlePhotoLibraryAccess()
-            }
-        }
-        
+        // 创建 UI
         createSubViews()
-        
-        // Register notification observers for backup status
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
-        
-        // Register notifications for foreground and screenshot detection
-        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
-        
-        
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
-    }
-    
-    deinit {
-        print(message: "[PhotosBackupViewController] --deinit")
-
-        clearPhotobackupResources()
-        stopSSDConnectionMonitoring()
-        // Remove observers to avoid memory leaks
-        NotificationCenter.default.removeObserver(self)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -116,19 +62,15 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         AppStateManager.shared.visitPage(.photoAlbumBackup)
         // 进入相册备份前台保持长亮
         UIApplication.shared.isIdleTimerDisabled = true
-        
         // TODO:Comic 移除LexarDestinationSetController
         // Check if the backup setup is finished
         if !LXPhotoBackupManager.shared.isBackupSetupFinished() {
             // Initialize and add the setup view
             self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
-        }
-        else
-        {
+        } else {
             // 已经设置过的才需要检查drive的detection
             checkExternalDriveDetectionStatus()
         }
-        
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -152,7 +94,18 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         print("[PhotosBackupViewController]-- Dismiss triggered for \(self)")
         super.dismiss(animated: flag, completion: completion)
     }
-
+    
+    deinit {
+        print(message: "[PhotosBackupViewController] --deinit")
+        clearPhotobackupResources()
+        stopSSDConnectionMonitoring()
+        // Remove observers to avoid memory leaks
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+ 
+    // MARK: - UI Related
+    
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back
@@ -182,17 +135,17 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
         
         setupStatusView()
-        setupConnectView()
+        setupBottomView()
         connectStatusChange(isStale: isStale)
     }
     
-    /// Set up backup status view
+    /// 创建头部的相册备份状态 statusView
     private func setupStatusView() {
         connectView.addSubview(statusContainerView)
         statusContainerView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(24)
+            make.top.equalTo(16)
             make.height.equalTo(66)
         }
         
@@ -212,23 +165,130 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
-        
         statusView.configure(with: .checking)
     }
     
-    private func setupConnectView() {
-        connectView.addSubview(bottomContainerView)
-        bottomContainerView.snp.makeConstraints { make in
-            make.left.right.bottom.equalToSuperview()
-            make.top.equalTo(statusContainerView.snp.bottom)
+    /// 创建 statusView 下方的 view
+    private func setupBottomView() {
+        backupPhotoListView.presentControllerClosure = { [weak self] viewController in
+            guard let self = self else { return }
+            self.present(viewController, animated: true) {
+                UIView.animate(withDuration: 0.2) {
+                    viewController.view.alpha = 1.0
+                }
+            }
         }
-        
-        // Set up LXBackupPhotolistView
+        backupPhotoListView.onTabSwitched = { [weak self] isBackupDriveSelected in
+            guard let self = self else { return }
+            if isBackupDriveSelected {
+                self.restoreBackupDriveStatus()
+            } else {
+                self.checkAndHandlePhotoLibraryAccess()
+            }
+        }
         connectView.addSubview(backupPhotoListView)
         backupPhotoListView.snp.makeConstraints { make in
-            make.top.equalTo(statusContainerView.snp.bottom).offset(8)
+            make.top.equalTo(statusContainerView.snp.bottom).offset(16)
             make.left.right.bottom.equalToSuperview()
         }
+    }
+    
+    // 退出备份时展示确认弹窗
+    func showExitConfirmationAlert() {
+        if let topController = getTopMostViewController(), topController is UIAlertController {
+            topController.dismiss(animated: false, completion: nil)
+        }
+        let alertController = UIAlertController(
+            title: "Alert",
+            message: "Backup in progress. Are you sure you want to exit?",
+            preferredStyle: .alert
+        )
+        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
+        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+            self.clearPhotobackupResources()
+            self.delegate?.didRequestCleanupPhotosBackup()
+        }
+        alertController.addAction(noAction)
+        alertController.addAction(yesAction)
+        present(alertController, animated: true, completion: nil)
+    }
+    
+    // 第一次使用相册备份时展示备份设置的 View
+    private func showLxPhotoBackupInitialSetupView(pageSource: PageSource) {
+        // Check if the initialSetupView is already displayed
+        if initialSetupView != nil {
+            print("Initial setup view is already displayed, skipping.")
+            return
+        }
+        
+        initialSetupView = LxPhotoBackupInitialSetupView(pageSource: pageSource)
+        initialSetupView?.delegate = self  // Set the delegate to self
+        initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
+        
+        // Closure to handle removal
+        initialSetupView?.closeClosure = { [weak initialSetupView] in
+            initialSetupView?.removeFromSuperview()
+        }
+        
+        // Add setupView to the view hierarchy
+        guard let setupView = initialSetupView else { return }
+        self.view.addSubview(setupView)
+        
+        // Set up constraints to position it below titleView and fill the remaining space
+        NSLayoutConstraint.activate([
+            setupView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            setupView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            setupView.topAnchor.constraint(equalTo: self.titleView.bottomAnchor), // Position below the titleView
+            setupView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor) // Fill the remaining space
+        ])
+        
+        // If it's an initial setup, set up the behavior for back button based on the page
+        if pageSource == .initialSetup {
+            // 初始设置页，没有设置按钮
+            titleView.rightBarType = .r_exit
+            titleView.backClosure = { [weak self] in
+                guard let self = self, let page = self.initialSetupView?.currentPage else { return }
+                
+                switch page {
+                case .selectDrive:
+                    // 第一页无返回操作
+                    break
+                case .selectAlbums:
+                    // 从第二页返回第一页
+                    self.initialSetupView?.scrollToPage(.selectDrive)
+                case .setupBackup:
+                    // 从第三页返回第二页
+                    self.initialSetupView?.scrollToPage(.selectAlbums)
+                }
+            }
+        }
+    }
+    
+    // MARK: - Private Methods
+    
+    /// 添加 Notifications
+    private func addNotifications () {
+        // Register notification observers for backup status
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
+        // Register notifications for foreground and screenshot detection
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
+    }
+    
+    /// 清除备份资源
+    @objc private func clearPhotobackupResources() {
+        backupPhotoListView.removeFromSuperview()
+        backListVC = nil
+        
+        LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
+        LXPhotosAccess.shared.cancel()
+        LXPhotoBackupManager.shared.cancel()
     }
     
     private func connectStatusChange(isStale: Bool) {
@@ -246,9 +306,38 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
 //        }
     }
     
+    /// 定时器，监测SSD drive的连接状态
+    private func startSSDConnectionMonitoring() {
+        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
+            self?.getCurrentExternalSSDDetectedStatus()
+        }
+    }
+    
+    /// 停止监测 SSD 连接状态
+    private func stopSSDConnectionMonitoring() {
+        ssdConnectionTimer?.invalidate()
+        ssdConnectionTimer = nil
+    }
+    
+    // 检查当前 SSD 连接状态
+    @objc private func getCurrentExternalSSDDetectedStatus() {
+        let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+        let preStatus  = self.isSSDConnected
+        if currentStatus != isSSDConnected {
+            if currentStatus == true, preStatus == false{
+                // 从未连接到连接上，需要重新刷新一下列表和页面状态
+                refreshPageWithConnected()
+            }
+            
+            isSSDConnected = currentStatus
+            checkExternalDriveDetectionStatus()
+            backupPhotoListView.checkDriveConnectingStatus() // 状态变化时执行操作
+        }
+    }
+    
     // TODO:Comic 没有外接磁盘的时候，不要扫描
     /// Scan the external SSD and handle backup
-    @objc func scanExternalSSD() {
+    @objc private func scanExternalSSD() {
         // Only scan if there is no external disk issue
         if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             self.statusView.configure(with: .noDetectedDrives)
@@ -263,14 +352,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 DispatchQueue.main.async {
                     self.statusView.configure(with: .pending(remainBackup: 0))
                 }
-                
                 return
             }
             
             print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
             print("[checkAndScanForUnbackedAssets]-- Starting backup with preliminary size: \(initialTotalSize) bytes, estimated time: \(initialEstimatedTime) seconds.")
             
-            if self.isSupportAlbumAutoBackup() {
+            if LXPhotoBackupManager.shared.isSupportAlbumAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                 DispatchQueue.main.async {
                     // Configure status view initially
@@ -311,7 +399,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                         }
                     }
                 )
-                
             } else {
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
                 DispatchQueue.main.async {
@@ -327,9 +414,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         })
     }
     
-    private func isSupportAlbumAutoBackup() -> Bool {
-        return LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
-    }
+    // MARK: - LxPhotoBackupInitialSetupViewDelegate
     
     // Delegate method called when setup is completed
     func setupDidFinishSuccessfully() {
@@ -391,99 +476,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
     }
     
-    // Updated method to show LxPhotoBackupInitialSetupView below the titleView
-    func showLxPhotoBackupInitialSetupView(pageSource: PageSource) {
-        // Check if the initialSetupView is already displayed
-        if initialSetupView != nil {
-            print("Initial setup view is already displayed, skipping.")
-            return
-        }
-        
-        initialSetupView = LxPhotoBackupInitialSetupView(pageSource: pageSource)
-        initialSetupView?.delegate = self  // Set the delegate to self
-        initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
-        
-        // Closure to handle removal
-        initialSetupView?.closeClosure = { [weak initialSetupView] in
-            initialSetupView?.removeFromSuperview()
-        }
-        
-        // Add setupView to the view hierarchy
-        guard let setupView = initialSetupView else { return }
-        self.view.addSubview(setupView)
-        
-        // Set up constraints to position it below titleView and fill the remaining space
-        NSLayoutConstraint.activate([
-            setupView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-            setupView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            setupView.topAnchor.constraint(equalTo: self.titleView.bottomAnchor), // Position below the titleView
-            setupView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor) // Fill the remaining space
-        ])
-        
-        // If it's an initial setup, set up the behavior for back button based on the page
-        if pageSource == .initialSetup {
-            // 初始设置页，没有设置按钮
-            titleView.rightBarType = .r_exit
-            titleView.backClosure = { [weak self] in
-                guard let self = self, let page = self.initialSetupView?.currentPage else { return }
-                
-                switch page {
-                case .selectDrive:
-                    // 第一页无返回操作
-                    break
-                case .selectAlbums:
-                    // 从第二页返回第一页
-                    self.initialSetupView?.scrollToPage(.selectDrive)
-                case .setupBackup:
-                    // 从第三页返回第二页
-                    self.initialSetupView?.scrollToPage(.selectAlbums)
-                }
-            }
-        }
-    }
+    // MARK: - Blocks && Notifications
     
-    // Show exit confirmation alert if backup is in progress
-    func showExitConfirmationAlert() {
-        // Dismiss any currently presented alert
-        if let topController = getTopMostViewController(), topController is UIAlertController {
-            topController.dismiss(animated: false, completion: nil)
-        }
-        
-        let alertController = UIAlertController(
-            title: "Alert",
-            message: "Backup in progress. Are you sure you want to exit?",
-            preferredStyle: .alert
-        )
-
-        // "No" button, dismiss the alert and continue backup
-        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
-
-        // "Yes" button, stop backup and dismiss to initial view controller
-        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
-            // User confirmed exit, stop backup and dismiss
-            self.clearPhotobackupResources()
-            self.delegate?.didRequestCleanupPhotosBackup()
-        }
-
-        alertController.addAction(noAction)
-        alertController.addAction(yesAction)
-
-        // Present the alert
-        present(alertController, animated: true, completion: nil)
-    }
-    
-    @objc func clearPhotobackupResources() {
-        // TODO:Comic
-        
-        // Remove and release all views and resources that are no longer needed
-        backupPhotoListView.removeFromSuperview()
-        backListVC = nil
-        
-        LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
-        LXPhotosAccess.shared.cancel()
-        LXPhotoBackupManager.shared.cancel()
-    }
-    
+    /// 备份完成后的回调
     func cleanupAfterBackupCompletion() {
         // 先dismiss BackupListViewController
         if let backListVC = backListVC {
@@ -494,51 +489,23 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             })
         }
     }
-    
-    // MARK:-- 定时器，监测SSD drive的连接状态
-    func startSSDConnectionMonitoring() {
-        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
-            self?.getCurrentExternalSSDDetectedStatus()
-        }
-    }
-    
-    func stopSSDConnectionMonitoring() {
-        ssdConnectionTimer?.invalidate()
-        ssdConnectionTimer = nil
-    }
-    
-    // 检查当前 SSD 连接状态
-    @objc func getCurrentExternalSSDDetectedStatus() {
-        let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        let preStatus  = self.isSSDConnected
-        if currentStatus != isSSDConnected {
-            if currentStatus == true, preStatus == false{
-                // 从未连接到连接上，需要重新刷新一下列表和页面状态
-                refreshPageWithConnected()
-            }
-            
-            isSSDConnected = currentStatus
-            checkExternalDriveDetectionStatus()
-            backupPhotoListView.checkDriveConnectingStatus() // 状态变化时执行操作
-        }
-    }
-    
 }
 
 extension PhotosBackupViewController{
-    /// Check if initial setup is completed
+    /// 检查是否设置过备份规则
+    /// 如果已经设置过则根据之前本地方存储的相册和外接盘地址进行初始化
     private func checkInitialSetup() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         let finish = LXPhotoBackupManager.shared.isBackupSetupFinished()
         
         if finish {
-            // Proceed with backup process
+            // 读取之前本地存储的备份相册及外接盘地址
             let albums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
             guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
                 return
             }
             
-            // Check if the SSD is accessible
+            // 检查外接盘是否可用
             var isStale = true
             var isSSDAccessable = false
             var url = URL(string: "-")
@@ -564,12 +531,8 @@ extension PhotosBackupViewController{
             self.albums = albums ?? []
             self.isStale = isStale
             self.isBackupSSDAccessible = isSSDAccessable
-//            self.vc1?.desUrl = desUrl ?? URL(string: "-")!
-            // TODO:Comic switch to LXBackupPhotolistView
             self.backupPhotoListView.desUrl = desUrl ?? URL(string: "-")!
             self.backupPhotoListView.loadAllData()
-//            // Refresh the UI with the newly loaded data
-//            self.vc1?.loadData()
         }
     }
     
@@ -589,36 +552,36 @@ extension PhotosBackupViewController{
         }
       }
 
-      // Handle backup completion notification
-      @objc private func handleBackupCompletion(_ notification: Notification) {
-          print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
-          
-          if LXPhotoBackupManager.shared.isCancelled {
-              // 处理完最后一部分的问题，不再弹框
-              print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
-              return
-          }
-          
-          if let userInfo = notification.userInfo,
-             let failedItems = userInfo["failed"] as? Int,
-             let totalItems = userInfo["total"] as? Int {
-              if failedItems > 0 {
-                  statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-              }else{
-                  statusView.configure(with: .completed)
-              }
-              
-              // 备份完成，弹框提示
-              let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
-              LXCustomAlertView.showCustomAlert(
-                  icon: icon!,
-                  title: "Backup Completed",
-                  description: "\(totalItems) items backed up",
-                  buttonText: "OK"
-              )
-          }
-          self.backupPhotoListView.refreshDiskData()
-      }
+    // Handle backup completion notification
+    @objc private func handleBackupCompletion(_ notification: Notification) {
+        print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
+        
+        if LXPhotoBackupManager.shared.isCancelled {
+            // 处理完最后一部分的问题，不再弹框
+            print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
+            return
+        }
+        
+        if let userInfo = notification.userInfo,
+           let failedItems = userInfo["failed"] as? Int,
+           let totalItems = userInfo["total"] as? Int {
+            if failedItems > 0 {
+                statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+            }else{
+                statusView.configure(with: .completed)
+            }
+            
+            // 备份完成，弹框提示
+            let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
+            LXCustomAlertView.showCustomAlert(
+                icon: icon!,
+                title: "Backup Completed",
+                description: "\(totalItems) items backed up",
+                buttonText: "OK"
+            )
+        }
+        self.backupPhotoListView.refreshDiskData()
+    }
 
       // Handle backup failure notification
     @objc private func handleBackupFailure(_ notification: Notification) {

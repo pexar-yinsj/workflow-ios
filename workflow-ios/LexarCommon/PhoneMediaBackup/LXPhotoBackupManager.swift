@@ -1319,12 +1319,10 @@ extension LXPhotoBackupManager
     // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
     func isBackupedSSDAccessible() -> Bool {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        
         // Retrieve the bookmark data for the backup disk URL
         guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
             return false
         }
-        
         // Check if the external SSD is accessible
         return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
     }

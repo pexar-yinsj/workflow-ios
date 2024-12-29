@@ -20,7 +20,7 @@ class LXBackupPhotolistView: LXBaseView {
     var ssdMediaListView: LXSSDMediaListView?
     
     // Custom Tab Bar
-    private let customTabBar = LXBackupTabBar()
+    private let customTabBar = LXDestinationSwitchTabBar()
     
     var albums: [Album] = []
     
@@ -53,9 +53,9 @@ class LXBackupPhotolistView: LXBaseView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         registerForMediaUpdates()
-        setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
+        setupTabBar()
         setupGestureRecognizers()
         switchToBackupDrive() // Default to Backup Drive
     }
@@ -63,9 +63,9 @@ class LXBackupPhotolistView: LXBaseView {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         registerForMediaUpdates()
-        setupTabBar()
         setupMediaListViews()
         setupScrollViewAndMediaListView()
+        setupTabBar()
         setupGestureRecognizers()
         switchToBackupDrive()
     }
@@ -88,8 +88,6 @@ class LXBackupPhotolistView: LXBaseView {
     
     private func setupTabBar() {
         addSubview(customTabBar)
-
-        // Handle tab switch using the custom tab bar's closure
         customTabBar.onTabSelected = { [weak self] isBackupDriveSelected in
             guard let self = self else { return }
             if isBackupDriveSelected {
@@ -97,33 +95,34 @@ class LXBackupPhotolistView: LXBaseView {
             } else {
                 self.switchToPhone()
             }
-            // Notify the PhotosBackupViewController about the tab switch
             self.onTabSwitched?(isBackupDriveSelected)  // Notify the view controller about tab switch
         }
         
         customTabBar.snp.makeConstraints { make in
-            make.top.left.right.equalToSuperview()
-            make.height.equalTo(34)
+            make.left.equalTo(self.snp.left).offset(16)
+            make.right.equalTo(self.snp.right).offset(-16)
+            make.bottom.equalTo(self.snp.bottom).offset(-34)
+            make.height.equalTo(60)
         }
     }
-    
+
     private func setupMediaListViews() {
-        // Backup Drive (SSD) Media List View
+        // 外接盘的展示的 view
         ssdMediaListView = LXSSDMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!)
         if let ssdMediaListView = ssdMediaListView {
             addSubview(ssdMediaListView)
             ssdMediaListView.snp.makeConstraints { make in
-                make.top.equalTo(customTabBar.snp.bottom).offset(12)
+                make.top.equalTo(self.snp.top).offset(0)
                 make.left.right.bottom.equalToSuperview()
             }
         }
         
-        // Phone Media List View
+        // 手机相册展示的 View
         mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!, pageSource: .backupMainPhotoListView)
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.snp.makeConstraints { make in
-                make.top.equalTo(customTabBar.snp.bottom).offset(12)
+                make.top.equalTo(self.snp.top).offset(0)
                 make.left.right.bottom.equalToSuperview()
             }
         }
@@ -195,6 +194,12 @@ class LXBackupPhotolistView: LXBaseView {
                 showFilterActionSheet(for: ssdMediaListView)
             }
             
+            // 多选模式下选中了图片的回调（可能为 0 或非 0）
+            ssdMediaListView?.didChoosenSomeItems = { [weak self] selectedCount in
+                self?.customTabBar.isHidden = (selectedCount > 0)
+            }
+            
+            // 点击了某张图片或视频的回调
             ssdMediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.ssdMediaListView?.mediaSections else {
                     print("Failed to retrieve media sections.")
@@ -239,6 +244,12 @@ class LXBackupPhotolistView: LXBaseView {
                 showFilterActionSheet(for: mediaListView)
             }
         
+            // 多选模式下选中了图片的回调（可能为 0 或非 0）
+            mediaListView?.didChoosenSomeItems = { [weak self] selectedCount in
+                self?.customTabBar.isHidden = (selectedCount > 0)
+            }
+            
+            // 点击了某张图片或视频的回调
             mediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.mediaListView?.mediaSections else {
                     print("Failed to retrieve media sections.")

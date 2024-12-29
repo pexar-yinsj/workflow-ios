@@ -13,7 +13,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
-        
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
     }
     
@@ -22,7 +21,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     @objc private func refreshDataFromPhoneMedia() {
-        // Refresh the SSD media list view when phone media is updated
+        // 手机相册准备好后刷新外接盘页面
         self.loadMediaFromSSD()
     }
     
@@ -34,7 +33,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return // Cancel the current refresh if mediaItems already has data
         }
         // TODO:Comic 现在做了分页，可能会出现多次刷新，看看怎么优化
-        // Set the external media items to the class's mediaItems property
         self.mediaItems = externalMediaItems
         
         // Group the media items by the current view type (day, month, year, etc.)
@@ -58,9 +56,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("Failed to get backup SSD URL")
             return
         }
-        
         loadMediaFromSSD()
-        
         // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
@@ -97,7 +93,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 // Handle preloaded items (e.g., first 50 items)
                 self.mediaItems = preloadedMediaItems
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-                
                 // Update the collection view with preloaded data on the main thread
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
@@ -107,10 +102,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
             completion: { [weak self] loadedMediaItems in
                 guard let self = self else { return }
                 // Handle all loaded items once loading is complete
-                
                 self.mediaItems = loadedMediaItems
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-                
                 // Update the collection view with all the loaded data on the main thread
                 DispatchQueue.main.async {
                     print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
@@ -123,7 +116,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
             let selectedItems = self.getSelectedItems()
-            
             // Only allow a single file to be saved at a time
             guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
                 self.isProcessing = false
@@ -140,7 +132,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     
                     // Notify the phone media list view to update its data source
                     NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    
                     // TODO:Comic 移除悬浮条
                     self.removeBottomBar()
                 } else {
@@ -152,7 +143,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     override func handleDeleteAction() {
             let selectedItems = self.getSelectedItems()
-            
             // If no items are selected, simply return
             guard !selectedItems.isEmpty else {
                 print("No items selected for deletion.")
@@ -184,15 +174,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // MARK:-- No ConnectView
     // Method to show the no connection view
     func checkExternalSSDDetectedStatus() {
-        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        {
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             // 没有连接SSD
             showNoExternalSSDDetected()
             // 清空数据，重新刷新
             self.clearMediamItemsAndRefreshCollecitonView()
-        }
-        else
-        {
+        } else {
             notConnectView?.removeFromSuperviewAndCleanup()
             print(message: "[checkExternalSSDDetectedStatus]--notConnectView remove")
         }

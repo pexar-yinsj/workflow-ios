@@ -303,7 +303,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         return desString
     }
 
-    // 外部调用
+    /// 点击了 Finish Button
     func finishAction() {
         if let finish = finishClosure {
             finish()

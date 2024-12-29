@@ -77,7 +77,6 @@ class PhotosBackupStatusView: UIView {
     var pagesSource: BackupStatusSource?
     
     private var totalSize: Int64 = 0
-    
     public func updateTotalSize(_ size: Int64) {
         totalSize = size
     }
@@ -105,7 +104,6 @@ class PhotosBackupStatusView: UIView {
         self.backgroundColor = getLexarColor(type: .color_card0)
         self.layer.cornerRadius = 12
         self.clipsToBounds = true
-        
         
         titleLabel.font = getLexarFont(type: .font_body_semibold2)
         titleLabel.textColor = getLexarColor(type: .color_text0)
@@ -479,7 +477,6 @@ class PhotosBackupStatusView: UIView {
     // Method to update the progress bar width dynamically
     private func updateProgressBar(progress: Double) {
         guard progress >= 0 && progress <= 1 else { return }
-        
         // Update the stored width constraint with the new value
         progressBarWidthConstraint?.update(offset: progress * self.bounds.width)
     }

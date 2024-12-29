@@ -15,26 +15,17 @@ protocol LXPhotoFilterViewDelegate: AnyObject {
 
 class LXPhotoFilterView: UIView {
     weak var delegate: LXPhotoFilterViewDelegate? // Add a delegate property
-    
     var filterActionClosure: (() -> Void)?
-    //    var selectActionClosure: (() -> Void)?
     var clearSelectionClosure: (() -> Void)? // Closure to handle clearing the selected items
-    
     private let filterButton = UIButton()
-    private let selectButton = UIButton()
-    
-    // Default to phone, but will be set upon initialization
-    var listType: PhotosListType
+    var listType: PhotosListType // Default to phone, but will be set upon initialization
     
     private lazy var selectedCountButton: UIButton = {
         var buttonConfig = UIButton.Configuration.plain()
-        
         // 设置按钮的图片与标题之间的间距
         buttonConfig.imagePadding = 8 // 与 imageEdgeInsets.right 类似的效果
-        
         // 设置按钮内容的边距
         buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-        
         // 初始化按钮并应用配置
         let button = UIButton(configuration: buttonConfig, primaryAction: nil)
         
@@ -47,10 +38,7 @@ class LXPhotoFilterView: UIView {
        
         // 设置按钮的对齐方式，使图片在右边，文本在左边
         button.semanticContentAttribute = .forceRightToLeft
-        
-        // Add target to handle button tap
         button.addTarget(self, action: #selector(clearSelection), for: .touchUpInside)
-        
         return button
     }()
     
@@ -78,16 +66,6 @@ class LXPhotoFilterView: UIView {
         return label
     }()
     
-//    override init(frame: CGRect) {
-//        super.init(frame: frame)
-//        createSubViews()
-//    }
-//    
-//    required init?(coder: NSCoder) {
-//        super.init(coder: coder)
-//        createSubViews()
-//    }
-    
     init(listType: PhotosListType) {
         self.listType = listType
         super.init(frame: .zero)
@@ -100,7 +78,6 @@ class LXPhotoFilterView: UIView {
     
     private func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        // Configure filter button
         filterButton.setImage(UIImage(named: "photos_filter"), for: .normal)
         filterButton.addTarget(self, action: #selector(filterAction), for: .touchUpInside)
         
@@ -109,39 +86,27 @@ class LXPhotoFilterView: UIView {
         buttonConfig.titleAlignment = .trailing
         buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
         
-        // Right-align the title in the select button
-        selectButton.contentHorizontalAlignment = .right
-        selectButton.configuration = buttonConfig
-        //        selectButton.setTitle("Select", for: .normal)
-        selectButton.setImage(UIImage(named: "filter_select_btn"), for: .normal)
-        selectButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
-        selectButton.titleLabel?.font = getLexarFont(type: .font_body_semibold2)
-        selectButton.addTarget(self, action: #selector(selectAction), for: .touchUpInside)
+//        // Right-align the title in the select button
+//        selectButton.contentHorizontalAlignment = .right
+//        selectButton.configuration = buttonConfig
+//        selectButton.setImage(UIImage(named: "filter_select_btn"), for: .normal)
+//        selectButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
+//        selectButton.titleLabel?.font = getLexarFont(type: .font_body_semibold2)
+//        selectButton.addTarget(self, action: #selector(selectAction), for: .touchUpInside)
         
-        // Add subviews
         addSubview(filterButton)
-        addSubview(selectButton)
         addSubview(filterContentLabel)
         addSubview(selectedCountButton) // Add the selected count button
-        
-        // Initialize filter text using helper method
         updateFilterContentText(with: FilterRuleType.filter_type_all.rawValue)
     }
     
     // Use layoutSubviews to set frames based on view size
     override func layoutSubviews() {
         super.layoutSubviews()
-        
         let buttonHeight = bounds.height
         let padding: CGFloat = 8
-        let selectButtonWidth: CGFloat = 100
-        let filterButtonWidth: CGFloat = 24
-        
-        // Set frame for the filter button
-        filterButton.frame = CGRect(x: 24, y: 0, width: filterButtonWidth, height: buttonHeight)
-        
-        // Set frame for the select button
-        selectButton.frame = CGRect(x: bounds.width - selectButtonWidth - 24, y: 0, width: selectButtonWidth, height: buttonHeight)
+        let filterButtonWidth: CGFloat = 20
+        filterButton.frame = CGRect(x: bounds.width/2 - filterButtonWidth - 24, y: 0, width: filterButtonWidth, height: buttonHeight)
 
         // Dynamically calculate the width of filterContent
         var filterContentWidth: CGFloat = 0
@@ -149,13 +114,12 @@ class LXPhotoFilterView: UIView {
             filterContentWidth = filterContentLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 2 * padding
         }
         
-        // Center the filterContent label between the filterButton and selectButton
-        let filterContentX = filterButton.frame.maxX + 4
+        let filterContentX = filterButton.frame.origin.x - 4 - filterContentWidth
         filterContentLabel.frame = CGRect(x: filterContentX, y: 0, width: filterContentWidth, height: buttonHeight)
         
         // Set the frame for the selectedCountButton
         let selectedCountButtonWidth = selectedCountButton.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: buttonHeight)).width + 50 // Leave extra space for easy tapping
-        selectedCountButton.frame = CGRect(x: bounds.width - selectedCountButtonWidth - 24, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
+        selectedCountButton.frame = CGRect(x: bounds.width/2 - selectedCountButtonWidth - 24, y: 0, width: selectedCountButtonWidth, height: buttonHeight)
     }
     
     @objc private func filterAction() {
@@ -214,9 +178,7 @@ class LXPhotoFilterView: UIView {
     
     private func updateUIForSelectableMode() {
         let showSelectionCount = isSelectable
-        
         filterButton.isHidden = showSelectionCount
-        selectButton.isHidden = showSelectionCount
         filterContentLabel.isHidden = showSelectionCount
         selectedCountButton.isHidden = !showSelectionCount
         
@@ -249,11 +211,6 @@ class LXPhotoFilterView: UIView {
         default:
             return "All Photos & Videos"
         }
-    }
-    
-    func updateForFilterType(_ filterType: FilterRuleType) {
-        // Hide selectButton if the filter type is year
-        selectButton.isHidden = (filterType == .filter_view_year)
     }
 }
 

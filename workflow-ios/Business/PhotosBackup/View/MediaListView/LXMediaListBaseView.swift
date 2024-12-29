@@ -13,19 +13,19 @@ enum MediaViewType {
     case grouped
 }
 
+/// UICollection 的 Section 头部 View
 class MediaHeaderView: UICollectionReusableView {
     var titleLabel = UILabel()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
         self.backgroundColor = getLexarColor(type: .color_background0)
-        
         titleLabel.textColor = getLexarColor(type: .color_text1)
         titleLabel.font = getLexarFont(type: .font_body_regular2)
         addSubview(titleLabel)
         titleLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
-            make.top.equalTo(16)
+            make.top.equalTo(0)
             make.right.equalTo(-24)
         }
     }
@@ -40,23 +40,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Shared properties
     var mediaItems: [MediaItem] = []
     var oldItems: [MediaItem] = []
-    
     var mediaSections: [MediaSection] = []
-    
     var currentViewType: MediaViewType = .grouped
     var currentFilterType: FilterRuleType = .filter_view_day
     // Add this property to track the current filter by media type (photos, videos, or all)
     var currentFilterMediaType: FilterRuleType = .filter_type_all
-    
-    // Closure to handle item selection
+    // 点击了某个图片或视频的回调
     var didSelectItemClosure: ((IndexPath) -> Void)?
-    
+    // 进入多选模式后选中了一个或多个 item
+    var didChoosenSomeItems: ((Int) -> Void)?
     // Store the SSD URL
     var ssdUrl: URL
     var selectedAlbums: [Album] = []
     var isProcessing: Bool = false
    
-    // Add a flag to track whether selection mode is enabled
+    // 标记是否进入多选模式
     var isInSelectMode: Bool {
         get { return filterView.isSelectable }
         set {
@@ -71,17 +69,13 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     // Bottom bar for actions (hidden initially)
     private var bottomBar: LXPhotoPreviewBottomBar?
-    
     // TODO:Comic 这里先加载了SSD,第二页才是phone
     public var listType: PhotosListType = .drive
-    
     // 标志位，记录 filterView 是否已经吸顶
      var isFilterViewPinned = false
-    
     // UI elements for filtering and displaying information
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var filterView: LXPhotoFilterView
-    
     // Additional Views
     private var emptyView: LXListEmptyView?
     private var loadingView: LXLoadingView?
@@ -90,9 +84,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // CollectionView is shared between the two views
     private(set) lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 0, bottom: 0, right: 0)
-        layout.minimumInteritemSpacing = 1
-        layout.minimumLineSpacing = 1
+        layout.sectionInset = UIEdgeInsets(top: 16, left: 0, bottom: 0, right: 0)
+        layout.minimumInteritemSpacing = 3
+        layout.minimumLineSpacing = 3
         layout.sectionHeadersPinToVisibleBounds = true  // 吸顶 sectionHeader
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
@@ -109,7 +103,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
         longPressRecognizer.minimumPressDuration = 0.3
         collectionView.addGestureRecognizer(longPressRecognizer)
-        
         return collectionView
     }()
     
@@ -119,9 +112,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         self.listType = listType
         self.currentViewType = viewType
         self.filterView = LXPhotoFilterView(listType: listType) // Pass listType here
-        
         super.init(frame: frame)
-            
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
  
@@ -133,8 +124,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         filterView.delegate = self
         setupCollectionView()
         setupEmptyView() // Add empty view setup
-        filterView.updateForFilterType(self.currentFilterType)
-        
         setupNotificationObservers()
     }
     
@@ -153,16 +142,13 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-    
         // 确保 collectionView 填满整个视图
         collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
         updateHeaderViewLayout()
-        
         // 确保 loadingView 的 frame 随着视图变化更新
         if let loadingView = loadingView {
             loadingView.frame = bounds
         }
-        
         // 确保 loadingView 的 frame 随着视图变化更新
         emptyView?.frame = bounds
     }
@@ -171,18 +157,17 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     private func updateHeaderViewLayout() {
         if listType == .drive {
             storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
-            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 12, width: bounds.width, height: 24)
+            filterView.frame = CGRect(x: bounds.width/2, y: storageView.frame.maxY + 16, width: bounds.width, height: 20)
         } else {
-            filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
+            filterView.frame = CGRect(x: bounds.width/2, y: 0, width: bounds.width, height: 20)
         }
     }
-    
     
     // 设置 CollectionView 布局
     func configureLayout(for viewType: MediaViewType) {
         let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
         if viewType == .grouped {
-            layout.headerReferenceSize = CGSize(width: bounds.width, height: 36)
+            layout.headerReferenceSize = CGSize(width: bounds.width, height: 20)
         } else {
             layout.headerReferenceSize = CGSize.zero
         }
@@ -191,24 +176,21 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // 初始化 collectionView
     private func setupCollectionView() {
         collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        
         // 将 collectionView 添加到主视图
         addSubview(collectionView)
         addSubview(filterView) // filterView 独立于 collectionView
         if listType == .drive {
             addSubview(storageView) // storageView 仅在 .drive 模式下显示
         }
-        
         // 设置 storageView 和 filterView 布局
         if listType == .drive {
             storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
-            filterView.frame = CGRect(x: 0, y: storageView.frame.maxY + 12, width: bounds.width, height: 24)
+            filterView.frame = CGRect(x: bounds.width/2, y: storageView.frame.maxY + 16, width: bounds.width, height: 20)
         } else {
-            filterView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 24)
+            filterView.frame = CGRect(x: bounds.width/2, y: 0, width: bounds.width, height: 20)
         }
-        
         // 设置 collectionView 的 contentInset，确保其内容不会被 filterView 或 storageView 遮挡
-        let topInset = listType == .drive ? storageView.frame.height + filterView.frame.height + 8 : filterView.frame.height
+        let topInset = listType == .drive ? storageView.frame.height + 16 : 0
         collectionView.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
     }
     
@@ -219,7 +201,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     }
         
     // MARK:-- 选择模式数据源筛选
-    // Method to get selected media items
     func getSelectedItems() -> [MediaItem] {
         return self.mediaItems.filter { $0.isSelected }
     }
@@ -247,7 +228,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         loadingView?.stopLoading()
         loadingView?.removeFromSuperview()
         loadingView = nil
-        
         // Show emptyView if there are no items
         emptyView?.isHidden = !mediaItems.isEmpty
     }
@@ -257,8 +237,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         DispatchQueue.main.async {
             if self.mediaItems.count > 0{
                 self.stopLoading()
-            }
-            else{
+            } else {
                 self.emptyView?.isHidden = false
             }
             
@@ -278,7 +257,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
                 self.stopLoading()
                 self.emptyView?.isHidden = false
             }
-            
             print(message: "LXMediaListBase--updateCollectionView with isFinalRequest")
             self.configureLayout(for: self.currentViewType)
             self.collectionView.reloadData()
@@ -309,7 +287,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         cell.updateSelectionMode(isSelectable: isInSelectMode)
     }
     
-    
     // Long press handler
     @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
         guard gestureRecognizer.state == .began else { return }
@@ -332,7 +309,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
             mediaSections[indexPath.section].items[indexPath.item].isSelected = true
             updateSelectedCountInFilterView()
-            
             // Show the bottom bar when entering selection mode
             showBottomBar()
         }
@@ -353,6 +329,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         filterView.selectedCount = selectedCount
         
         if isInSelectMode {
+            didChoosenSomeItems?(selectedCount)
             if selectedCount > 0 {
                 showBottomBar()  // Show bottom bar if there are selected items
             } else {
@@ -399,10 +376,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         // Group media items by both filters
         // TODO:Comic 这里的数据过滤要放到异步线程队列处理，待实现
         self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
-        
-        // Update the filter view for the view type
-        filterView.updateForFilterType(newViewType)
-        
         // Refresh the collection view with new filters applied
         self.updateCollectionView(animated: false)
     }
@@ -439,13 +412,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             // Ignore action if an operation is already in progress
             return
         }
-        
         // Mark as processing
         isProcessing = true
-        
         // Perform the action
         action()
-        
         // Reset processing flag after a short delay (or after async completion)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             self?.isProcessing = false
@@ -455,13 +425,9 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // MARK: - bottom bar
     // Setup bottom bar and add it to the view
     private func showBottomBar() {
-        // If bottom bar already exists, don't create a new one
         guard bottomBar == nil else { return }
-        
-        // Initialize the bottom bar with the current listType
         bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
         bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
-        // Assign the action handlers to the buttons
         bottomBar?.saveAction = { [weak self] in
             self?.debouncedAction {
                 self?.handleSaveAction()
@@ -481,7 +447,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard let bottomBar = bottomBar else { return }
         addSubview(bottomBar)
         updateBottomBar()
-        
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             bottomBar.leadingAnchor.constraint(equalTo: self.leadingAnchor),
@@ -489,6 +454,11 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             bottomBar.bottomAnchor.constraint(equalTo: self.bottomAnchor),
             bottomBar.heightAnchor.constraint(equalToConstant: 98)
         ])
+        
+        bottomBar.transform = CGAffineTransform(translationX: 0, y: 98)
+        UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
+            bottomBar.transform = .identity
+        }, completion: nil)
     }
     
     // Remove the bottom bar
@@ -512,7 +482,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
                 canDelete = false
                 canBackup = false
             }
-            
         } else if listType == .drive {
             canSave = true
             canDelete = true
@@ -522,7 +491,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
                 canDelete = false
             }
         }
-        
         // Update bottom bar state with available actions
         bottomBar?.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
@@ -551,7 +519,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     @objc private func handleBackupStatusChange(notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            
             // Check if bottomBar exists before updating the filter view count
             if let bottomBar = self.bottomBar {
                 self.updateSelectedCountInFilterView()
@@ -606,12 +573,14 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         return UICollectionReusableView()
     }
     
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
+            // 设置每个 section 的边距
+            return UIEdgeInsets(top: 12, left: 0, bottom: 12, right: 0) // bottom = 与下一个 header 的间距
+        }
+    
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
         if currentFilterType == .filter_view_year {
-            // Update MMKV cache for filter view type            
-//            let mmkv = LexarMMKVManager().MMKV_Module_Files()
-//            mmkv.set(Int32(FilterRuleType.filter_view_month.rawValue), forKey: getFilterViewKey())
             self.currentFilterType = FilterRuleType.filter_view_month
             // If in year view, switch to month view and regroup items by month
             changeFilterType(to: .filter_view_month, mediaType: self.currentFilterMediaType)
@@ -653,41 +622,34 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     // MARK: - UIScrollViewDelegate
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let offsetY = scrollView.contentOffset.y
-        // 处理非 .drive 模式的 filterView 吸顶逻辑
+
         if listType == .phone {
-            // 如果向下滚动导致 contentOffset.y 小于 0，恢复 filterView 到顶部
-            if offsetY < 0 {
-                filterView.frame.origin.y = 0
-            } else {
-                // 确保 filterView 吸顶时，紧贴顶部
-                filterView.frame.origin.y = 0
-            }
-        } else {
-            // .drive 模式的处理逻辑（已存在的逻辑）
+            // 手机相册页面筛选的 filterView 吸顶
+            filterView.frame.origin.y = 0
+            return
+        }
+        
+        if listType == .drive {
+            // 外接盘页面处理逻辑
             let storageViewHeight = storageView.frame.height
-            let filterViewHeight = filterView.frame.height
+            let initialOffset = -(storageViewHeight + 16) // 初始的负偏移量
             
-            // 计算初始的负偏移量
-            let initialOffset = -(storageViewHeight + filterViewHeight + 8)
-            
-            // 当 offsetY 小于初始的负偏移量时，保持 storageView 和 filterView 的位置不动
             if offsetY < initialOffset {
+                // 当 offsetY 小于初始的负偏移量时，保持 storageView 和 filterView 的位置不动
                 storageView.frame.origin.y = 0
-                filterView.frame.origin.y = storageView.frame.maxY + 12
-                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 12, left: 0, bottom: 0, right: 0)
-            }
-            // 当 offsetY 在初始负偏移量和 0 之间时，storageView 和 filterView 一起滚动
-            else if offsetY < 0 {
+                filterView.frame.origin.y = storageView.frame.maxY + 16
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + 16, left: 0, bottom: 0, right: 0)
+            } else if offsetY < 0 {
+                // 当 offsetY 在初始负偏移量和 0 之间时，storageView 和 filterView 一起滚动
                 let relativeOffset = offsetY - initialOffset
                 storageView.frame.origin.y = -relativeOffset
-                filterView.frame.origin.y = storageView.frame.maxY + 12
-                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + filterViewHeight + 12 - relativeOffset, left: 0, bottom: 0, right: 0)
-            }
-            // 当 offsetY 大于 0 时，storageView 滚出视图，filterView 吸顶
-            else {
+                filterView.frame.origin.y = storageView.frame.maxY + 16
+                collectionView.contentInset = UIEdgeInsets(top: storageViewHeight + 16 - relativeOffset, left: 0, bottom: 0, right: 0)
+            } else {
+                // 当 offsetY 大于 0 时，storageView 滚出视图，filterView 吸顶
                 storageView.frame.origin.y = -storageViewHeight
                 filterView.frame.origin.y = 0
-                collectionView.contentInset = UIEdgeInsets(top: filterViewHeight, left: 0, bottom: 0, right: 0)
+                collectionView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
             }
         }
     }
