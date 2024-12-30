@@ -81,7 +81,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Call scanExternalSSD only on the first appearance
+        // 单次启动中首次展示备份页面时扫描外接盘
         if isFirstAppearance {
             isFirstAppearance = false
             if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
@@ -335,8 +335,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
     }
     
-    // TODO:Comic 没有外接磁盘的时候，不要扫描
-    /// Scan the external SSD and handle backup
+    /// 扫描外接盘同时处理备份操作
     @objc private func scanExternalSSD() {
         // Only scan if there is no external disk issue
         if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
@@ -426,8 +425,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
         
-        if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        {
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             // 移除弹出错误view
             backupPhotoListView.ssdMediaListView?.removeNoConnectionView()
         }
@@ -492,12 +490,12 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
 }
 
 extension PhotosBackupViewController{
+    
     /// 检查是否设置过备份规则
     /// 如果已经设置过则根据之前本地方存储的相册和外接盘地址进行初始化
     private func checkInitialSetup() {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         let finish = LXPhotoBackupManager.shared.isBackupSetupFinished()
-        
         if finish {
             // 读取之前本地存储的备份相册及外接盘地址
             let albums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
@@ -552,7 +550,7 @@ extension PhotosBackupViewController{
         }
       }
 
-    // Handle backup completion notification
+    // 备份完成的处理方法
     @objc private func handleBackupCompletion(_ notification: Notification) {
         print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")
         
@@ -583,7 +581,7 @@ extension PhotosBackupViewController{
         self.backupPhotoListView.refreshDiskData()
     }
 
-      // Handle backup failure notification
+      // 备份失败的处理方法
     @objc private func handleBackupFailure(_ notification: Notification) {
         DispatchQueue.main.async { [self] in
             print(message: "[PhotosBackupViewController] handleBackupFailure")
@@ -626,7 +624,6 @@ extension PhotosBackupViewController{
     private func refreshPageWithConnected() {
         // 重新检查磁盘，刷新一下页面
         checkInitialSetup()
-        
         if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             self.statusView.configure(with: .checking)
             scanExternalSSD()
@@ -650,8 +647,7 @@ extension PhotosBackupViewController{
     
     // 检查当前备份drive是否连接
     func checkExternalDriveDetectionStatus() {
-        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        {
+        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             self.isSSDConnected = false
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)

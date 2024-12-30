@@ -720,6 +720,7 @@ class LXPhotosAccess {
 //        }
 //    }
     
+    // 统计相册中文件的数量
     func fetchUniqueAssetCountAndAssets(
         localIdentifiers: [String],
         pageCompletion: @escaping ([PHAsset], Bool) -> Void,
@@ -925,10 +926,10 @@ class LXPhotosAccess {
         countCompletion: @escaping (Int) -> Void, // Total asset count callback
         sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
     ) {
-        // Check photo library authorization
+        // 确认开启了相册权限
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
-            // If unauthorized, directly call back with empty data
+            // 未开启权限时直接返回空
             pageCompletion([], true)
             completion([])
             countCompletion(0)

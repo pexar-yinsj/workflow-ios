@@ -8,6 +8,7 @@ import Photos
 import Foundation
 import SDWebImageWebPCoder
 
+// 照片文件类型
 enum PhotoFormat: String {
     case heif = "heif"
     case heic = "heic"
@@ -19,6 +20,7 @@ enum PhotoFormat: String {
     case livePhotos = "livephoto"
 }
 
+// 视频文件类型
 enum VideoFormat: String {
     case hevc = "hevc"
     case h264 = "h264"
@@ -26,6 +28,7 @@ enum VideoFormat: String {
     case mp4 = "mp4"
 }
 
+// 备份状态
 enum BackupStatus: Equatable {
     case idle
     case checking
@@ -46,18 +49,15 @@ struct PhotoBackupQueueManager {
     static let photobackTransferQueue: DispatchQueue = DispatchQueue.global(qos: .userInitiated)
 }
 
+// 相册备份管理类
 class LXPhotoBackupManager {
 
     // Singleton instance
     static let shared = LXPhotoBackupManager()
-    
     private let imageManager = PHCachingImageManager()
     private let fileManager = FileManager.default
-    
     private var backedUpIdentifiers = Set<String>()
-    
     private var unbackedAssets: [MediaItem] = []
-    
     // Change the protection level of currentBackupStatus from private to internal/private(set) so it can be read externally
     private var _currentBackupStatus: BackupStatus = .idle
     private var _isCancelled: Bool = false // 新增的取消标识
@@ -96,18 +96,18 @@ class LXPhotoBackupManager {
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
             
     private init() {}
-        
+    
+    /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
-        // Generate the backup folder name using LXPhotoBackupManager
+        // 存放备份文件的根目录文件夹名称
         let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
-        
-        // Append the generated backup folder name to the USB URL
+        // 外接盘下完整的备份文件夹路径
         let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
-        
-        // Make sure the security-scoped resource is properly accessed
+        // 请求问该 URL 的资源
         if usbURL.startAccessingSecurityScopedResource() {
             defer {
-                usbURL.stopAccessingSecurityScopedResource() // Always stop accessing when done
+                // 调用 stopAccessingSecurityScopedResource 释放资源
+                usbURL.stopAccessingSecurityScopedResource()
             }
             
             // Check if the folder exists, if not create it
@@ -126,6 +126,7 @@ class LXPhotoBackupManager {
             
             return backupFolderURL
         } else {
+            // 无法访问外接盘的目录
             print("Failed to access the security-scoped resource.")
             return URL(string: "-")! // Return an invalid URL on failure
         }
@@ -330,6 +331,7 @@ class LXPhotoBackupManager {
         }
     }
     
+    // 生成存放备份文件的文件夹名称
     func generateBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
         let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
@@ -411,7 +413,7 @@ class LXPhotoBackupManager {
     
 }
 
-/// 相册文件备份规则管理扩展
+// MARK: -  相册文件备份规则管理扩展
 extension LXPhotoBackupManager {
     /// 获取本地存储的相册备份文件类型（视频和照片/照片/视频）
     func getAlbumBackupFileType () -> FilterRuleType {
@@ -538,8 +540,7 @@ extension LXPhotoBackupManager {
     }
 }
 
-extension LXPhotoBackupManager
-{
+extension LXPhotoBackupManager {
     func backupPhotosToSSD_V2(
         _ mediaItems: [MediaItem],
         diskPath: URL,
@@ -1328,6 +1329,7 @@ extension LXPhotoBackupManager
     }
     
  
+    /// 将相册备份到外接盘
     func backupAlbumsToSSD_V3(
         selectedAlbumsWithAssets: [Album],
         usbURL: URL,
@@ -1345,18 +1347,13 @@ extension LXPhotoBackupManager
                 return
             }
             
-            // Set the backup status at the start of the process
-            self.currentBackupStatus = .backuping
-            
+            self.currentBackupStatus = .backuping // 开始备份时将备份状态更新为备份中
             let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-            var totalItems = 0 // Track the total number of items
-            var overallCompletedItems = 0 // Track the overall completion count
+            var totalItems = 0 // 统计所有的 items
+            var overallCompletedItems = 0 // 统计已完成备份的总的 items
             var failedItems = 0 // Track failed items
-            
             let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
-            
             self.clearUnbackedAssets()
-            
             // Create the shared dispatchGroup here
             let dispatchGroup = DispatchGroup() // 创建共享的 dispatchGroup
             
@@ -1470,6 +1467,7 @@ extension LXPhotoBackupManager
         }
     }
         
+    // 扫描未备份媒体资源
     func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval,BackupProgressManager) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }

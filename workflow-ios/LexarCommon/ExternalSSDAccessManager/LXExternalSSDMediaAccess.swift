@@ -399,7 +399,6 @@ class LXExternalSSDMediaAccess {
             
             // Check if the SSD's root directory exists and is accessible
             return FileManager.default.fileExists(atPath: ssdURL.path)
-            
         } catch {
             print("Failed to resolve bookmark data: \(error.localizedDescription)")
             return false
