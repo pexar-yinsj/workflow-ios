@@ -117,7 +117,7 @@ class LexarActionSheetViewController: UIViewController {
         case .backupRules:
             // 备份规则
             backupRulesSet()
-            let item = ContentItem(sectionTitle: "", itemTitles: ["Back up all photos and videos", "Back up photos only", "Back up videos only"], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
+            let item = ContentItem(sectionTitle: "", itemTitles: ["app_album_back_up_photos_and_videos".lx_localized(), "app_album_backup_photos".lx_localized(), "app_album_back_up_videos".lx_localized()], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
             backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType,selectedFilterData: [])
         case .filterTypes:
                   backupRulesSet()

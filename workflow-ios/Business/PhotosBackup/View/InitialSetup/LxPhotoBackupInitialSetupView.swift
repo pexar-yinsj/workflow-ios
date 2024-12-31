@@ -247,26 +247,26 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         delegate?.didChangePage?(to: page)
         
         if pageSource == .settingPage {
-            titleLabel.text = "Backup Setup"
-            descriptionLabel.text = "Set up the rules you want"
+            titleLabel.text = "app_album_backup_setup".lx_localized()
+            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
             nextButton.setTitle("Confirm", for: .normal)
         } else {
             switch page {
             case .selectDrive:
-                titleLabel.text = "Select a Drive"
-                descriptionLabel.text = "Please plug-in and select the external drive for your photos backup"
+                titleLabel.text = "app_album_select_a_driver".lx_localized()
+                descriptionLabel.text = "app_album_select_destination_tip".lx_localized()
                 nextButton.setTitle("Next", for: .normal)
             case .selectAlbums:
-                titleLabel.text = "Select Albums"
-                descriptionLabel.text = "Select the albums you want to back up"
+                titleLabel.text = "app_album_select_phone_albums".lx_localized()
+                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
                 nextButton.setTitle("Next", for: .normal)
                 
                 // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()
             case .setupBackup:
-                titleLabel.text = "Backup Setup"
-                descriptionLabel.text = "Set up the rules you want"
-                nextButton.setTitle("Finish", for: .normal)
+                titleLabel.text = "app_album_backup_setup".lx_localized()
+                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+                nextButton.setTitle("finish".lx_localized(), for: .normal)
             }
         }
     }

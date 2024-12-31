@@ -47,7 +47,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
     private func createSubViews() {
         titleView.leftBarType = .l_back_title
-        titleView.title = "Backup List"
+        titleView.title = "app_album_backup_list".lx_localized()
         titleView.rightBarType = .r_none
         titleView.backClosure = { [weak self] in
             guard let self = self else { return }

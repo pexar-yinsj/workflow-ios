@@ -58,7 +58,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     // Header view (no longer part of the collection view)
     private lazy var albumHeader: LXSelectAlbumHeader = {
         let header = LXSelectAlbumHeader()
-        header.config(title: "Albums", description: "Selected \(indexesOfSelectedAlbum.count) albums", buttonTitle: "Select All")
+        header.config(title: "app_album_albums".lx_localized(), description: String(format:  "app_album_selected_albums_tip".lx_localized(), (indexesOfSelectedAlbum.count)), buttonTitle: "app_album_select_all".lx_localized())
         header.selectAllClosure = { [weak self] selectAll in
             guard let self = self else { return }
             self.setIndexes(select: selectAll)
@@ -325,7 +325,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func updateAlbumHeaderDescription() {
-        albumHeader.updateDescriptionLabelText(with: "Selected \(indexesOfSelectedAlbum.count) albums")
+        albumHeader.updateDescriptionLabelText(with:  String(format:  "app_album_selected_albums_tip".lx_localized(), (indexesOfSelectedAlbum.count)))
     }
     
     func nextAction() {

@@ -19,7 +19,7 @@ class LXListEmptyView: UIView {
     
     private let messageLabel: UILabel = {
         let label = UILabel()
-        label.text = "There is no backup photos" // Customize this text as needed
+        label.text = "app_album_empty_tip".lx_localized() // Customize this text as needed
         label.font = UIFont.systemFont(ofSize: 15)
         label.textColor = getLexarColor(type:.color_text3)
         label.textAlignment = .center

@@ -267,7 +267,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func changeSize() -> CGSize {
         switch currentFilterType {
         case .filter_view_day:
-            let dayWidth = floor((kScreenWidth - 2 * 1) / 3)
+            let dayWidth = floor((kScreenWidth - 3 * 2) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         case .filter_view_month:
             let monthWidth = floor((kScreenWidth - 3 * 1) / 4)
@@ -276,7 +276,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             let yearWidth = floor((kScreenWidth - 8 * 1) / 9)
             return CGSize(width: yearWidth, height: yearWidth)
         default:
-            let dayWidth = floor((kScreenWidth - 2 * 1) / 3)
+            let dayWidth = floor((kScreenWidth - 3 * 2) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         }
     }
@@ -290,12 +290,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Long press handler
     @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
         guard gestureRecognizer.state == .began else { return }
-        
         // 年模式不能进入选择模式
         if currentFilterType == .filter_view_year{
             return
         }
-        
         // Ignore long press if already in selection mode
         if isInSelectMode {
             return
@@ -704,9 +702,9 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         
         // 判断日期并返回相应的文本
         if sectionDate == todayStart {
-            return "Today"
+            return "today".lx_localized()
         } else if sectionDate == yesterdayStart {
-            return "Yesterday"
+            return "yesterday".lx_localized()
         } else {
             return displayTitle
         }

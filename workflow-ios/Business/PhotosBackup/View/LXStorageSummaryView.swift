@@ -36,7 +36,7 @@ class LXStorageSummaryView: UIView {
         addSubview(containerView)
 
         // Configure subviews (labels, progress views)
-        storageLabel.text = "0 GB free of 0 GB"
+        storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),0, 0)
         storageLabel.font = getLexarFont(type: .font_body_semibold2)
         storageLabel.textColor = getLexarColor(type: .color_text0)
         containerView.addSubview(storageLabel)
@@ -51,7 +51,7 @@ class LXStorageSummaryView: UIView {
         usedLabel.textColor = getLexarColor(type: .color_text0)
         containerView.addSubview(usedLabel)
 
-        itemCountLabel.text = "0 items"
+        itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), 0)
         itemCountLabel.textAlignment = .right
         itemCountLabel.font = getLexarFont(type: .font_body_regular4)
         itemCountLabel.textColor = getLexarColor(type: .color_text0)
@@ -78,13 +78,13 @@ class LXStorageSummaryView: UIView {
             let usedGB = totalGB - availableGB
 
             // Update the labels and progress view with SSD info
-            storageLabel.text = "\(availableGB) GB free of \(totalGB) GB"
+            storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableGB, totalGB)
             usedLabel.text = "\(usedGB) GB used"
             progressView.progress = Float(usedGB) / Float(totalGB)
 
             // Fetch file count asynchronously
             LXExternalSSDMediaAccess.shared.getFileCount(from: ssdUrl) { [weak self] count in
-                self?.itemCountLabel.text = "\(count) items"
+                self?.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), count)
             }
         } else {
             print("Failed to retrieve SSD disk info.")

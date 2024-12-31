@@ -139,7 +139,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         let albumCount = selectedAlbums?.count ?? 0
         
         // Return the appropriate description based on the album count
-        return albumCount > 0 ? "Selected \(albumCount) albums" : "No albums selected"
+        return albumCount > 0 ? String(format: "app_album_selected_albums_tip".lx_localized(),albumCount) : "No albums selected"
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -150,10 +150,10 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 cell.selectionStyle = .none
                 
                 if let rootBackupFolerName = getBackupMainFolderName() {
-                    cell.configContainView(title: "Backup Drive", des: "Your photos and videos will back up to \(rootBackupFolerName)")
+                    cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: String(format:  "app_album_backup_destination_folder".lx_localized(), rootBackupFolerName))
                 } else {
                     // TODO:Comic
-                    cell.configContainView(title: "Backup Drive", des: "Your photos and videos will back up to Default Folder")
+                    cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: "Your photos and videos will back up to Default Folder")
                 }
 
                 return cell
@@ -162,12 +162,12 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 cell.selectionStyle = .none
                
                 let desc = generateBackupAlbumsDescription()
-                cell.configContainView(title: "Select Albums", des: desc)
+                cell.configContainView(title: "app_album_select_phone_albums".lx_localized(), des: desc)
                 return cell
             case 2:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
                 cell.selectionStyle = .none
-                cell.configContainView(title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
+                cell.configContainView(title: "app_album_automatically_backup".lx_localized(), des: "app_album_automatically_backup_tip".lx_localized())
                 cell.switchAutoBackupClosure = {
                     self.switchSupportAutoBackup()
                 }
@@ -198,7 +198,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             case 0:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupCell", for: indexPath) as! LXAutoBackupSetupCell
                 cell.selectionStyle = .none
-                cell.configContainView(title: "Automatically Backup", des: "Automatically back up items when connected your device and open the App immediately")
+                cell.configContainView(title: "app_album_automatically_backup".lx_localized(), des: "app_album_automatically_backup_tip".lx_localized())
                 cell.switchAutoBackupClosure = {
                     self.switchSupportAutoBackup()
                 }
@@ -291,10 +291,10 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         var desString = ""
         switch type {
             case .rule_photo:
-            desString = "Back up photos only"
+            desString = "app_album_backup_photos".lx_localized()
             break
             case .rule_video:
-            desString = "Back up videos only"
+            desString = "app_album_back_up_videos".lx_localized()
             break
             default:
             desString = "Back up all photos and videos "

@@ -264,7 +264,7 @@ class PhotosBackupStatusView: UIView {
             progressBar.isHidden = true // Hide progress bar
             
         case .noDetectedDrives:
-            titleLabel.text = "No backup drive detected"
+            titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
@@ -273,7 +273,7 @@ class PhotosBackupStatusView: UIView {
             progressBar.isHidden = true // Hide progress bar
             
         case .checking:
-            titleLabel.text = "New items checking"
+            titleLabel.text = "app_album_new_items_checking".lx_localized()
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -288,14 +288,14 @@ class PhotosBackupStatusView: UIView {
             progressBar.isHidden = true // Hide progress bar
             
             if remainBackup > 0 {
-                titleLabel.text = "\(remainBackup) items to back up"
+                titleLabel.text = String(format:  "app_album_items_to_backup".lx_localized(),remainBackup)
                 descriptionLabel.isHidden = false
-                descriptionLabel.text = "Tap the backup button for backup"
+                descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_pending")
                 arrowImageView.isHidden = false
                 updateTitleLabelCentering(false)
             } else {
-                titleLabel.text = "No new items to backup"
+                titleLabel.text = "app_album_no_new_items".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_completed")
                 arrowImageView.isHidden = true
                 updateTitleLabelCentering(true)
@@ -306,7 +306,7 @@ class PhotosBackupStatusView: UIView {
 //            let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
             let estimatedTime = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
             
-            titleLabel.text = "Backing up, \(itemsLeft) items left"
+            titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeft)
             descriptionLabel.text = estimatedTime
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
@@ -317,7 +317,7 @@ class PhotosBackupStatusView: UIView {
             updateProgressBar(progress: progress) // Update progress bar using the new method
             
         case .completed:
-            titleLabel.text = "No new items to backup"
+            titleLabel.text = "app_album_no_new_items".lx_localized()
             arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -460,7 +460,7 @@ class PhotosBackupStatusView: UIView {
         }
         
         // 最终返回格式化后的字符串
-        return String(format: "About %@ (%@)", estimatedTimeString, speedString)
+        return String(format:  "app_album_copy_speed_about".lx_localized(), estimatedTimeString, speedString)
     }
     
     // Helper method to center title when description is hidden

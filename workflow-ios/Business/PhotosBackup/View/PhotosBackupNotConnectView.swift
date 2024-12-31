@@ -47,10 +47,7 @@ class PhotosBackupNotConnectView: UIView {
     }()
     
     private lazy var reasonLabel: LXClickableLabel = {
-        let label = LXClickableLabel(frame: .zero, fullText: """
-            1.Connect your external drive, and tap “Refresh”.
-            2.Tap Change Drive if you want to select a different drive for backing up your photos.
-            """, clickableText: "Change Drive")
+        let label = LXClickableLabel(frame: .zero, fullText: "app_album_connect_error_tip_2".lx_localized(), clickableText: "app_album_connect_error_tip_2_highlight".lx_localized())
         label.textColor = getLexarColor(type: .color_guide_title)
         label.font = getLexarFont(type: .font_body_regular2)
         label.numberOfLines = 0

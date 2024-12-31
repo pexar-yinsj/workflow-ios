@@ -229,8 +229,6 @@ class LXBackupPhotolistView: LXBaseView {
                         photoPreviewView.alpha = 1
                     })
                 }
- 
-                
             }
             
             // TODO:Comic
@@ -294,8 +292,8 @@ class LXBackupPhotolistView: LXBaseView {
     // Helper method to show the filter action sheet
     private func showFilterActionSheet(for listView: LXMediaListBaseView?) {
         let filterTypes: [FilterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
-        let views = ContentItem(sectionTitle: "View", itemTitles: ["Day", "Month", "Year"], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
-        let types = ContentItem(sectionTitle: "Type", itemTitles: ["All Photos & Videos", "Photos Only", "Videos Only"], itemTypes: filterTypes)
+        let views = ContentItem(sectionTitle: "group_type".lx_localized(), itemTitles: ["day".lx_localized(), "month".lx_localized(), "year".lx_localized()], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
+        let types = ContentItem(sectionTitle: "type".lx_localized(), itemTitles: ["app_album_photos_and_videos".lx_localized(), "app_album_photos".lx_localized(), "app_album_videos".lx_localized()], itemTypes: filterTypes)
         
         // Pass current filter view and type to initialize the selected state
         let selectedView = listView?.currentFilterType ?? .filter_view_day

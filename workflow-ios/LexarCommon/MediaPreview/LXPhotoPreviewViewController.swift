@@ -182,7 +182,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isSaveProcessing = false // Reset after async action completes
                 
-                self.showLoadingToast(message: "Saving")
+                self.showLoadingToast(message: "saving".lx_localized())
                 
                 if success {
                     print("Media saved successfully to the system album.")
@@ -212,11 +212,11 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
             if let asset = mediaItem.asset {
                 LXPhotosAccess.shared.deletePhotos(assets: [asset]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
-                    self.showLoadingToast(message: "Deleting")
+                    self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully.")
                         self.handleMediaDeletion()
-                        self.showSucceedToast(message: "Deleted")
+                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Deleted Failed")
@@ -226,11 +226,11 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
         } else {
             LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                 self.isDeleteProcessing = false // Reset after async action completes
-                self.showLoadingToast(message: "Deleting")
+                self.showLoadingToast(message: "deleting".lx_localized())
                 if success {
                     print("Media deleted successfully from SSD.")
                     self.handleMediaDeletion()
-                    self.showSucceedToast(message: "Delete")
+                    self.showSucceedToast(message: "delete".lx_localized())
                 } else {
                     print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
                     self.showSucceedToast(message: "Deleted Failed")
@@ -260,7 +260,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
                     
-                    self.showLoadingToast(message: "Backing up")
+                    self.showLoadingToast(message: "backing_up".lx_localized())
                 },
                 preBackupCompletion: { backedUpItems in
                     print("Pre-backup completed for 50 items.")
@@ -271,7 +271,7 @@ class LXPhotoPreviewViewController: LexarViewController, UICollectionViewDelegat
                     
                     if success {
                         print("Backup completed successfully!")
-                        self.showSucceedToast(message: "Backed up")
+                        self.showSucceedToast(message: "backed_up".lx_localized())
                     } else {
                         // Handle backup failure
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")

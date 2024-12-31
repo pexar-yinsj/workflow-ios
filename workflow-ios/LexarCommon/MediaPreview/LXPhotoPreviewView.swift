@@ -19,22 +19,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     // 添加变量来跟踪滑动方向
     private var isHorizontalSwipe = false
     private var isVerticalSwipe = false
-  
-    
     private let bottomBar = LXPhotoPreviewBottomBar()
     private var titleView: LexarMiniTitleView!
-    
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
     var mediaSections: [MediaSection] = []
-    
     private var currentPlayingCell: LXMediaPreviewCell?
     private var currentPlayingMediaItem: MediaItem?
-    
     private var topMaskView: UIView!
-    
     var desUrl: URL!
-    
     // Separate flags for each button
     private var isSaveProcessing: Bool = false
     private var isDeleteProcessing: Bool = false
@@ -71,9 +64,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        
         setupTitleView()
-
         setupUI()
         setupBottomBar()
         
@@ -99,9 +90,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         topMaskView = UIView()
         topMaskView.backgroundColor = .white
         addSubview(topMaskView)
-        
         // TODO:Comic 待换用新api
-        titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: UIApplication.shared.statusBarFrame.height, width: UIScreen.main.bounds.width, height: 40))
+        titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: UIApplication.shared.statusBarFrame.height, width: UIScreen.main.bounds.width, height: 70))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
@@ -109,7 +99,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             self?.removeFromSuperview()
         }
         addSubview(titleView)
-        
         topMaskView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: titleView.frame.maxY)
     }
     
@@ -194,7 +183,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isSaveProcessing = false // Reset after async action completes
                 
-                self.showLoadingToast(message: "Saving")
+                self.showLoadingToast(message: "saving".lx_localized())
                 
                 if success {
                     print("Media saved successfully to the system album.")
@@ -222,11 +211,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             if let asset = mediaItem.asset {
                 LXPhotosAccess.shared.deletePhotos(assets: [asset]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
-                    self.showLoadingToast(message: "Deleting")
+                    self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully.")
                         self.handleMediaDeletion()
-                        self.showSucceedToast(message: "Deleted")
+                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Deleted Failed")
@@ -253,11 +242,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 // Proceed with deletion after confirmation
                 LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
-                    self.showLoadingToast(message: "Deleting")
+                    self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully from SSD.")
                         self.handleMediaDeletion()
-                        self.showSucceedToast(message: "Delete")
+                        self.showSucceedToast(message: "delete".lx_localized())
                     } else {
                         print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Deleted Failed")
@@ -288,7 +277,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
                     
-                    self.showLoadingToast(message: "Backing up")
+                    self.showLoadingToast(message: "backing_up".lx_localized())
                 },
                 preBackupCompletion: { backedUpItems in
                     print("Pre-backup completed for 50 items.")
@@ -299,7 +288,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     
                     if success {
                         print("Backup completed successfully!")
-                        self.showSucceedToast(message: "Backed up")
+                        self.showSucceedToast(message: "backed_up".lx_localized())
                     } else {
                         // Handle backup failure
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
@@ -362,21 +351,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     // Method to show the confirmation dialog
     private func showDeleteConfirmationDialog(completion: @escaping (Bool) -> Void) {
-        let alert = UIAlertController(title: nil, message: "Are you sure you want to delete?", preferredStyle: .alert)
-        
-        // No button
+        let alert = UIAlertController(title: nil, message: "app_album_delete_dialog_tip".lx_localized(), preferredStyle: .alert)
         let noAction = UIAlertAction(title: "No", style: .cancel) { _ in
             completion(false)
         }
         alert.addAction(noAction)
-        
-        // Yes button
         let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
             completion(true)
         }
         alert.addAction(yesAction)
-        
-        // Present the alert
         if let topController = getTopMostViewController() {
             topController.present(alert, animated: true, completion: nil)
         }
@@ -563,7 +546,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         UIView.animate(withDuration: 0.2, animations: {
             // 将cell缩放并移动到屏幕外右下角
             cell.transform = CGAffineTransform(translationX: self.frame.width, y: self.frame.height).scaledBy(x: 0.1, y: 0.1)
-
             // 逐渐隐藏titleView, topMaskView, bottomBar
             self.titleView.alpha = 0
             self.topMaskView.alpha = 0

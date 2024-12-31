@@ -29,7 +29,7 @@ class LXClickableLabel: UILabel {
     
     required init?(coder: NSCoder) {
         self.fullText = "You can now switch between drives. Change Drive"
-        self.clickableText = "Change Drive"
+        self.clickableText = "app_album_connect_error_tip_2_highlight".lx_localized()
         super.init(coder: coder)
         setupLabel()
     }

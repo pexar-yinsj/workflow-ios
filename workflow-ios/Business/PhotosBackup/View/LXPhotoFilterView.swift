@@ -191,25 +191,25 @@ class LXPhotoFilterView: UIView {
     private func getFiltertTitleFromRuleType(type: FilterRuleType.RawValue) -> String {
         switch type {
         case FilterRuleType.rule_photo_video.rawValue:
-            return "Back up all photos and videos" // 当为 "Back up all photos and videos" 时，返回空字符串
+            return "app_album_back_up_photos_and_videos".lx_localized() // 当为 "Back up all photos and videos" 时，返回空字符串
         case FilterRuleType.rule_photo.rawValue:
-            return "Back up photos only"
+            return "app_album_backup_photos".lx_localized()
         case FilterRuleType.rule_video.rawValue:
-            return "Back up videos only"
+            return "app_album_back_up_videos".lx_localized()
         case FilterRuleType.filter_view_day.rawValue:
-            return "Day"
+            return "day".lx_localized()
         case FilterRuleType.filter_view_month.rawValue:
-            return "Month"
+            return "month".lx_localized()
         case FilterRuleType.filter_view_year.rawValue:
-            return "Year"
+            return "year".lx_localized()
         case FilterRuleType.filter_type_all.rawValue:
             return ""
         case FilterRuleType.filter_type_photo.rawValue:
-            return "Photos Only"
+            return "app_album_photos".lx_localized()
         case FilterRuleType.filter_type_video.rawValue:
-            return "Videos Only"
+            return "app_album_videos".lx_localized()
         default:
-            return "All Photos & Videos"
+            return "app_album_photos_and_videos".lx_localized()
         }
     }
 }

@@ -25,25 +25,25 @@ enum FilterRuleType: Int32 {
     func title() -> String {
         switch self {
         case .rule_photo_video:
-            return "Back up all photos and videos"
+            return "app_album_back_up_photos_and_videos".lx_localized()
         case .rule_photo:
-            return "Back up photos only"
+            return "app_album_backup_photos".lx_localized()
         case .rule_video:
-            return "Back up videos only"
+            return "app_album_back_up_videos".lx_localized()
             
         case .filter_view_day:
-            return "Day"
+            return "day".lx_localized()
         case .filter_view_month:
-            return "Month"
+            return "month".lx_localized()
         case .filter_view_year:
-            return "Year"
+            return "year".lx_localized()
             
         case .filter_type_all:
-            return "All Photos & Videos"
+            return "app_album_photos_and_videos".lx_localized()
         case .filter_type_photo:
-            return "Photos Only"
+            return "app_album_photos".lx_localized()
         case .filter_type_video:
-            return "Videos Only"
+            return "app_album_videos".lx_localized()
         case .unknown:
             return ""
         }
@@ -112,7 +112,7 @@ class BackupRulesSelectView: UIView {
         label.numberOfLines = 2
         label.font = getLexarFont(type: .font_body_semibold1)
         label.textColor = getLexarColor(type: .color_text0)
-        label.text = "Backup Rules"
+        label.text = "app_album_backup_rules".lx_localized()
         return label
     }()
     
@@ -175,13 +175,13 @@ class BackupRulesSelectView: UIView {
         if acType == .backupRules {
             let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
             selectedIndexPath.append(Int(rule.rawValue))
-            titleLabel.text = "Backup Rules"
+            titleLabel.text = "app_album_backup_rules".lx_localized()
         }
         
         if acType == .filterTypes {
             selectedIndexPath.append(Int(selectedView.rawValue))
             selectedIndexPath.append(Int(selectedType.rawValue))
-            titleLabel.text = "Filter"
+            titleLabel.text = "filter".lx_localized()
         }
         
         tableView.snp.updateConstraints { make in

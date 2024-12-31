@@ -109,7 +109,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     private func createSubViews() {
         titleView.rightBarType = .r_exit_setting
         titleView.leftBarType = .l_back
-        titleView.title = "Photos Backup"
+        titleView.title = "app_album_photo_backup_title".lx_localized()
         view.addSubview(titleView)
         
         titleView.dismissClosure = { [weak self] in
@@ -200,7 +200,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
         let alertController = UIAlertController(
             title: "Alert",
-            message: "Backup in progress. Are you sure you want to exit?",
+            message: "app_filemanager_exit_while_backup_tip".lx_localized(),
             preferredStyle: .alert
         )
         let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
@@ -419,7 +419,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     func setupDidFinishSuccessfully() {
         titleView.backClosure = nil
         titleView.leftBarType = .l_back
-        titleView.title = "Photos Backup"
+        titleView.title = "app_album_photo_backup_title".lx_localized()
         titleView.rightBarType = .r_exit_setting
         
         initialSetupView?.removeFromSuperview()
@@ -451,10 +451,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         switch page {
         case .selectDrive:
             titleView.leftBarType = .l_back // Do not show back button
-            titleView.title = "Photos Backup"
+            titleView.title = "app_album_photo_backup_title".lx_localized()
         case .selectAlbums, .setupBackup:
             titleView.leftBarType = .l_back_title // Show back button
-            titleView.title = "Photos Backup"
+            titleView.title = "app_album_photo_backup_title".lx_localized()
         }
         
         // Update backClosure to handle back action for each page
@@ -573,8 +573,8 @@ extension PhotosBackupViewController{
             let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
             LXCustomAlertView.showCustomAlert(
                 icon: icon!,
-                title: "Backup Completed",
-                description: "\(totalItems) items backed up",
+                title: "app_album_backup_completed_dialog_title".lx_localized(),
+                description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems),
                 buttonText: "OK"
             )
         }

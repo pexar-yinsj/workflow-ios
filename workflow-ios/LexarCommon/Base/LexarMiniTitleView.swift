@@ -194,14 +194,9 @@ class LexarMiniTitleView: UIView {
 
     // Method for setting a two-line title
     func setTwoLineTitle(mainTitle: String, subtitle: String) {
-        // Hide or remove the single-line title
         titleLabel.removeFromSuperview()
-
-        // Set text for the two-line labels
         mainTitleLabel.text = mainTitle
         subtitleLabel.text = subtitle
-        
-        // Add dismissButton if it isn't already in the view
         if dismissButton.superview == nil {
             addSubview(dismissButton)
             dismissButton.snp.makeConstraints { make in
@@ -210,9 +205,16 @@ class LexarMiniTitleView: UIView {
                 make.top.bottom.equalTo(0)
             }
         }
+        
+        if backButton.superview == nil {
+            addSubview(backButton)
+            backButton.snp.makeConstraints { make in
+                make.top.equalToSuperview().offset(23 + 3)
+                make.left.equalToSuperview().offset(20)
+                make.width.height.equalTo(28)
+            }
+        }
 
-
-        // Add two-line labels
         if mainTitleLabel.superview == nil {
             addSubview(mainTitleLabel)
         }
@@ -220,23 +222,17 @@ class LexarMiniTitleView: UIView {
             addSubview(subtitleLabel)
         }
 
-        // Constraints for the mainTitleLabel and subtitleLabel
         mainTitleLabel.snp.remakeConstraints { make in
-            if leftBarType == .l_back_title {
-                make.left.equalTo(backButton.snp.right).offset(8)
-            } else {
-                make.left.equalTo(24)
-            }
-            make.top.equalToSuperview().offset(2)  // Top padding
-            make.right.equalTo(dismissButton.snp.left).offset(-8)
-            make.height.equalTo(20) // Explicitly set the height to 20 for mainTitle
+            make.left.equalTo(backButton.snp.right).offset(5)
+            make.top.equalToSuperview().offset(23)
+            make.height.equalTo(20)
         }
 
         subtitleLabel.snp.remakeConstraints { make in
             make.left.equalTo(mainTitleLabel.snp.left)
-            make.top.equalTo(mainTitleLabel.snp.bottom).offset(2)
+            make.top.equalTo(mainTitleLabel.snp.bottom).offset(0)
             make.right.equalTo(mainTitleLabel.snp.right)
-            make.height.equalTo(15) // Explicitly set the height to 15 for subtitle
+            make.height.equalTo(15)
         }
     }
 

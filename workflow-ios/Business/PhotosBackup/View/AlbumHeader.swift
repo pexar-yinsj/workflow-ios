@@ -32,7 +32,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     // Select All Button
     private lazy var selectButton: UIButton = {
         var config = UIButton.Configuration.plain()
-        config.title = "Select All"
+        config.title = "app_album_select_all".lx_localized()
         config.image = UIImage(named: "album_unselect_all") // Default unselected image
         config.imagePlacement = .trailing
         config.imagePadding = 8

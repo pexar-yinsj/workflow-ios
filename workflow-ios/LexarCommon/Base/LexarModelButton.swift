@@ -164,7 +164,7 @@ class SelectButton: UIButton {
     // 配置按钮的两种状态的图标
     var checkedImage = UIImage(named: "album_select_all") // 选中状态的图标
     var uncheckedImage = UIImage(named: "album_unselect_all") // 未选中状态的图标
-    var buttonTitle: String = "Select All" {
+    var buttonTitle: String = "app_album_select_all".lx_localized() {
         didSet {
             self.setTitle(buttonTitle, for: .normal)
         }

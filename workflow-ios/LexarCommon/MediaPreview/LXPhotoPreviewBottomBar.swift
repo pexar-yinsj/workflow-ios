@@ -188,13 +188,13 @@ class LXPhotoPreviewBottomBar: UIView {
     private func setupButtons() {
         self.backgroundColor = .white
 
-        saveButton.configuration = createButtonConfiguration(title: "Save", normalImageName: "preview_save", disabledImageName: "preview_save_disable")
+        saveButton.configuration = createButtonConfiguration(title: "save".lx_localized(), normalImageName: "preview_save", disabledImageName: "preview_save_disable")
         saveButton.addTarget(self, action: #selector(didTapSave), for: .touchUpInside)
 
-        deleteButton.configuration = createButtonConfiguration(title: "Delete", normalImageName: "preview_delete", disabledImageName: "preview_delete_disable")
+        deleteButton.configuration = createButtonConfiguration(title: "delete".lx_localized(), normalImageName: "preview_delete", disabledImageName: "preview_delete_disable")
         deleteButton.addTarget(self, action: #selector(didTapDelete), for: .touchUpInside)
 
-        backupButton.configuration = createButtonConfiguration(title: "Backup", normalImageName: "preview_backup", disabledImageName: "preview_backup_disable")
+        backupButton.configuration = createButtonConfiguration(title: "backup".lx_localized(), normalImageName: "preview_backup", disabledImageName: "preview_backup_disable")
         backupButton.addTarget(self, action: #selector(didTapBackup), for: .touchUpInside)
 
         addButtonsToView()

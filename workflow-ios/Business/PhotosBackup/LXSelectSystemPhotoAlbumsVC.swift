@@ -14,7 +14,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
     // 描述文案
     private let descriptionLabel: UILabel = {
         let label = UILabel()
-        label.text = "Select the albums you want to back up"
+        label.text = "app_album_select_albums_tip".lx_localized()
         label.font = UIFont.systemFont(ofSize: 14)
         label.textColor = .gray
         label.textAlignment = .left
@@ -52,7 +52,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
     
     private func createSubViews() {
         titleView.leftBarType = .l_back_title
-        titleView.title = "Select Albums"
+        titleView.title = "app_album_select_phone_albums".lx_localized()
         titleView.rightBarType = .r_none
         titleView.backgroundColor = getLexarColor(type: .color_background0)
         titleView.backClosure = { [self] in

@@ -99,7 +99,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         }
         
         if indexPath.row == 0 {
-            cell.configure(with: UIImage(named: "photo_backup"), title: "Photo Backup", description: "Securely back up all phone photos and videos to the external disk")
+            cell.configure(with: UIImage(named: "photo_backup"), title: "app_album_photo_backup_title".lx_localized(), description: "app_main_album_backup_desc".lx_localized())
         } else if indexPath.row == 1 {
             cell.configure(with: UIImage(named: "quick_offload"), title: "Quick Offload", description: "Secure data offloads for reliable and efficient backups")
         }

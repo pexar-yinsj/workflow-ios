@@ -14,7 +14,7 @@ class LxPhotoBackupSettingVC: LexarViewController ,LxPhotoBackupInitialSetupView
         super.viewDidLoad()
         
         titleView.leftBarType = .l_back_title
-        titleView.title = "Backup Setup"
+        titleView.title = "app_album_backup_setup".lx_localized()
         titleView.rightBarType = .r_none
     
         // Back button action in title view

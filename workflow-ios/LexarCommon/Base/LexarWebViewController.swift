@@ -87,7 +87,7 @@ class LexarWebViewController: LexarViewController {
         let img = UIImageView(image: UIImage(named: "net_error"))
         
         let netErrLabel = UILabel()
-        netErrLabel.text = NSLocalizedString("connection_error_title", comment: "Connection Error")
+        netErrLabel.text = NSLocalizedString("connection_error_title", comment: "app_album_connection_error_title".lx_localized())
         netErrLabel.textColor = getLexarColor(type: .color_text0)
         netErrLabel.textAlignment = .center
         netErrLabel.font = getLexarFont(type: .font_heading4)

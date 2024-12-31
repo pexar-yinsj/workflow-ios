@@ -37,7 +37,7 @@ class LXAccessRestrictedView: UIView {
 
         // Title Label (Black Text)
         let titleLabel = UILabel()
-        titleLabel.text = "Unable to access your device's photos. \n Please grant access to all photos."
+        titleLabel.text = "app_album_no_permission_tip".lx_localized()
         titleLabel.textColor = .black
         titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         titleLabel.textAlignment = .center
@@ -52,7 +52,7 @@ class LXAccessRestrictedView: UIView {
 
         // Description Label
         let descriptionLabel = UILabel()
-        descriptionLabel.text = "Lexar needs access to your photos to back up all your photos to the external drives. Please go to Settings to grant permission."
+        descriptionLabel.text = "app_album_no_permission_desc".lx_localized()
         descriptionLabel.textColor = .gray
         descriptionLabel.font = UIFont.systemFont(ofSize: 14)
         descriptionLabel.textAlignment = .center
@@ -66,7 +66,7 @@ class LXAccessRestrictedView: UIView {
         }
 
         // Button
-        let button = getLexarPriaryButton(title: "Go to Settings", sizeType: .s_large)
+        let button = getLexarPriaryButton(title: "app_album_go_to_settings".lx_localized(), sizeType: .s_large)
         button.addTarget(self, action: #selector(openSettingsTapped), for: .touchUpInside)
         self.addSubview(button)
         button.snp.makeConstraints { make in
