@@ -787,6 +787,10 @@ extension LXPhotoBackupManager {
                 "identifier": identifier
             ])
             
+//            LXFileDAO.shared.insertRecord(with: mediaItem) {
+//                // 先打印日志，放到insert队列
+//            }
+            
 //            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
         } else {
             // Track failed items
@@ -979,15 +983,18 @@ extension LXPhotoBackupManager {
                     try self.setFileCreationDate(filePath: finalVideoFileUrl.path, creationDate: creationDate)
                     
                     // 完成备份后回调
-                    mediaItem.updateBackupStatus(.backupCompleted)
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        completion(true)
-                    }
+//                    PhotoBackupQueueManager.photobackTransferQueue.async {
+//                        mediaItem.updateBackupStatus(.backupCompleted)
+//                        completion(true)
+//                    }
                 } catch {
                     print("[backupLivePhoto_V3] Failed to set creation date: \(error.localizedDescription)")
-                    mediaItem.updateBackupStatus(.backupFailed)
-                    completion(false)
+//                    mediaItem.updateBackupStatus(.backupCompleted)
+//                    completion(true)
                 }
+                
+                mediaItem.updateBackupStatus(.backupCompleted)
+                completion(true)
             } else {
                 mediaItem.updateBackupStatus(.backupFailed)
                 completion(false)
@@ -1141,6 +1148,7 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                     completion(false)
                 }
+                return
             }
             
             // Set the creation date, falling back to modificationDate or current date if necessary
@@ -1149,9 +1157,6 @@ extension LXPhotoBackupManager {
                 print("Creation date set to: \(creationDate)")
             } catch {
                 print("Failed to set creation date: \(error.localizedDescription)")
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    completion(false)
-                }
             }
     
             PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -1295,6 +1300,7 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                     completion(false)
                 }
+                return
             }
             
             // Set the creation date, falling back to modificationDate or current date if necessary
@@ -1303,11 +1309,6 @@ extension LXPhotoBackupManager {
                 print("Creation date set to: \(creationDate)")
             } catch {
                 print("Failed to set creation date: \(error.localizedDescription)")
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    // TODO:Comic 这里要不要设置错误状态
-                    completion(false)
-                }
-               
             }
             
             PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -1433,18 +1434,18 @@ extension LXPhotoBackupManager {
                             failedItems = progressManager.getFailedAssets()
                             totalItems = progressManager.totalAssets
                             
-                            print(message: "[backupAlbumsToSSD_V3-progressHandler]--totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                            print(message: "[backupAlbumsToSSD_V3-progressHandler--after]--totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems)")
                             
                             if overallCompletedItems + failedItems == progressManager.totalAssets {
                                 // Call the completion handler once all items are processed
                                 if failedItems == 0 {
+                                    NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
                                     completion(true, nil)
                                 } else {
                                     let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
                                     NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
                                     completion(false, error)
                                 }
-                                NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
                             }
                         }
                     )
