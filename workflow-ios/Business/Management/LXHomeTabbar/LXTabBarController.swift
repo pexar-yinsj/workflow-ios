@@ -41,13 +41,13 @@ class LXTabBarController: UITabBarController {
 
     private func configureTabBarItems() {
         let homeButton = createTabBarItem(
-            title: NSLocalizedString("Home", comment: ""),
+            title: NSLocalizedString("main_nav_home", comment: ""),
             normalImageName: "tabbar_home_nor",
             selectedImageName: "tabbar_home_sel",
             tag: 0
         )
         let moreButton = createTabBarItem(
-            title: NSLocalizedString("More", comment: ""),
+            title: NSLocalizedString("main_nav_more", comment: ""),
             normalImageName: "tabbar_more_nor",
             selectedImageName: "tabbar_more_sel",
             tag: 1

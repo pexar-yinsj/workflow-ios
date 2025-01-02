@@ -101,7 +101,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         if indexPath.row == 0 {
             cell.configure(with: UIImage(named: "photo_backup"), title: "app_album_photo_backup_title".lx_localized(), description: "app_main_album_backup_desc".lx_localized())
         } else if indexPath.row == 1 {
-            cell.configure(with: UIImage(named: "quick_offload"), title: "Quick Offload", description: "Secure data offloads for reliable and efficient backups")
+            cell.configure(with: UIImage(named: "quick_offload"), title: "app_filemanager_quick_offload".lx_localized(), description: "app_main_function_tip".lx_localized())
         }
         
         return cell

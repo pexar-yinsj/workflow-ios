@@ -201,8 +201,8 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
             }
             LXAlertView.showLXAlertView(topImageName: "select_drive_guide",
                                         title: "app_filemanager_user_manual_title_6",
-                                        description: "app_filemanager_user_manual_desc_6",
-                                        allowBtnTitle: "app_filemanager_user_manual_desc_6",
+                                        description: "app_album_select_drives_guide",
+                                        allowBtnTitle: "ok",
                                         cancleBtnTitle: "",
                                         allowCallback: allowCallback,
                                         cancleCallBack: nil)

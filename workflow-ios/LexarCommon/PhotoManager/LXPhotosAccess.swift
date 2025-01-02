@@ -260,7 +260,7 @@ class LXPhotosAccess {
     // 获取所有相册
     private func fetchAllAlbums() -> [PHAssetCollection] {
         var albums: [PHAssetCollection] = []
-        let smartAlbums = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .albumRegular, options: nil)
+        let smartAlbums = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
         smartAlbums.enumerateObjects { collection, _, _ in
             albums.append(collection)
         }

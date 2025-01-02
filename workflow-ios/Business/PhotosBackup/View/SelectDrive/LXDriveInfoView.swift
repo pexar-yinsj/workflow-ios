@@ -233,7 +233,7 @@ class LXDriveInfoView: UIView {
         } else {
             selectDiskImg.image = UIImage(named: "add_disk")
             noticeMsgLabel.text = info.isSourceUrl ?
-            NSLocalizedString("Tap to select an external disk", comment: "") :
+            NSLocalizedString("app_album_tap_to_select_drive", comment: "") :
             NSLocalizedString("file_manager_choose_destination_data_tip", comment: "")
             bringSubviewToFront(diskSelectBackView)
         }
