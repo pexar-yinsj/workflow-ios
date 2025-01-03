@@ -30,6 +30,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -40,9 +41,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     deinit {
         print(message: "[BackupListViewController] -- deinit")
         // Remove observers to avoid memory leaks
-        NotificationCenter.default.removeObserver(self, name: .backupProgressUpdated, object: nil)
-        NotificationCenter.default.removeObserver(self, name: .backupCompleted, object: nil)
-        NotificationCenter.default.removeObserver(self, name: .backupFailed, object: nil)
+        NotificationCenter.default.removeObserver(self)
     }
     
     private func createSubViews() {
@@ -167,14 +166,19 @@ extension BackupListViewController{
 
            DispatchQueue.main.async {
                let totalItems = backedUp + remaining
-//               self.statusView?.configure(with: .backingUp(completed: backedUp, total: totalItems, progress: overallProgress, speed: realTimeSpeed))
-               self.statusView?.setBackingUpIcon(localIdentifier: identifier)
-               // Refresh view only on major progress updates
                if backedUp % 20 == 0 { // Throttle updates, e.g., every 10 items
                    self.refreshMediaListView(animated: true)
                }
            }
        }
+    
+    @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let identifier = userInfo["identifier"] as? String else { return } // Added identifier
+        DispatchQueue.main.async {
+            self.statusView?.setBackingUpIcon(localIdentifier: identifier)
+        }
+    }
 
        // Handle backup completion notification
     @objc private func handleBackupCompletion(_ notification: Notification) {

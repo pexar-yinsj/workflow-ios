@@ -281,6 +281,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
     }
     
     /// 清除备份资源
@@ -544,14 +545,21 @@ extension PhotosBackupViewController{
                 let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
                 let averageSpeed = userInfo["averageSpeed"] as? Double,
                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
+//        DispatchQueue.main.async {
+//            // Update the status view with progress
+//            let totalItems = backedUp + remaining
+//            self.statusView.setBackingUpIcon(localIdentifier: identifier)
+//        }
+      }
+    
+    @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let identifier = userInfo["identifier"] as? String else { return } // Added identifier
         DispatchQueue.main.async {
-            // Update the status view with progress
-            let totalItems = backedUp + remaining
-//            self.statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
             self.statusView.setBackingUpIcon(localIdentifier: identifier)
         }
-      }
-
+    }
+    
     // 备份完成的处理方法
     @objc private func handleBackupCompletion(_ notification: Notification) {
         print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")

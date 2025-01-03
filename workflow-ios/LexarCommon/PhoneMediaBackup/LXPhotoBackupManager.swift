@@ -696,8 +696,15 @@ extension LXPhotoBackupManager {
                 continue // 如果已备份，则跳过
             }
             
+            // 开始进入并发任务
             dispatchGroup.enter()
             
+            // 发送通知，标记开始备份此 `asset`
+            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                "identifier": identifier
+            ])
+            
+            // 打印耗时开始
             let startTime = Date()
             
             // 处理不同类型的媒体项
@@ -858,8 +865,6 @@ extension LXPhotoBackupManager {
             LXFileDAO.shared.insertRecord(with: mediaItem) {
                 // 先打印日志，放到insert队列
             }
-            
-//            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
         } else {
             // Track failed items
             failedItems += 1
