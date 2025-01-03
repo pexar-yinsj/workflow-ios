@@ -929,7 +929,6 @@
 			children = (
 				E9C50C1A2D22985A0097F1DA /* Database */,
 				DE3F16462D1960A0001FA3C0 /* LXFoundation */,
-				DE3F16452D19608A001FA3C0 /* LXUIKit */,
 				E9D4F3C22CD6605F00235609 /* ActivityIndicator */,
 				E9D4F3B92CD21FE400235609 /* Toast */,
 				E9E8DEEA2CA577EE00EB71FA /* CommonUI */,
@@ -1136,13 +1135,6 @@
 				D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */,
 			);
 			path = LXPushNotificationKit;
-			sourceTree = "<group>";
-		};
-		DE3F16452D19608A001FA3C0 /* LXUIKit */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = LXUIKit;
 			sourceTree = "<group>";
 		};
 		DE3F16462D1960A0001FA3C0 /* LXFoundation */ = {

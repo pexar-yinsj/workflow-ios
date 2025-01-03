@@ -22,7 +22,7 @@ final class LXFileDAO {
     // 用来批量插入
     private var pendingRecords = [FileRecord]()
     private let batchSize = 50
-    private let pendingQueue = DispatchQueue(label: "com.lxfiledao.pendingQueue")
+    private let pendingQueue = DispatchQueue(label: "com.lxfiledao.pendingQueue", qos: .utility)
     
     /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
     func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
