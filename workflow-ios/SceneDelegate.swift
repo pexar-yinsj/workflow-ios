@@ -36,6 +36,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
+        // 初始化数据库
+        initializeDatabase()
+
+        
         MMKV.initialize()
 
         window = UIWindow(windowScene: windowScene)
@@ -145,6 +149,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         return flags.contains(.reachable) && !flags.contains(.connectionRequired)
     }
+    
+    /// 初始化数据库的方法
+    private func initializeDatabase() {
+        do {
+            try LXDatabaseManager.shared.setupDatabase()
+            print("Database initialized successfully.")
+        } catch {
+            print("Failed to set up database: \(error)")
+        }
+    }
 
 }
 
@@ -169,4 +183,5 @@ class Bundle: Foundation.Bundle {
         }
         return nil
     }
+
 }

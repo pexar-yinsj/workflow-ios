@@ -132,6 +132,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         
         imageRequestID = mediaItem.asset?.localIdentifier
         
+        self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail image
         if let asset = mediaItem.asset {
             LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { [weak self] image in
@@ -186,6 +187,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         imageRequestID = mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString
         
+        self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail for external media
         LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
             guard let self = self, self.imageRequestID == (mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString) else {

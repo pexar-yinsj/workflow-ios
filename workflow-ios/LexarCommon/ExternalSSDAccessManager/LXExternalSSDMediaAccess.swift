@@ -39,6 +39,19 @@ class LXExternalSSDMediaAccess {
     var fileSystemSource: DispatchSourceFileSystemObject?
     
     let maxPerLoadMediaItemsCount = 50
+    
+    func getCurrentDiskId() -> String? {
+        // 获取 SSD URL
+        guard let resolvedSSDURL = getBackupSSDUrl() else {
+            print("[getCurrentDiskId]--Failed to get resolved SSD URL.")
+            return nil
+        }
+        
+        // 获取最后一段路径作为磁盘标识
+        let diskId = resolvedSSDURL.lastPathComponent
+        print("[getCurrentDiskId]--Current Disk ID: \(diskId)")
+        return diskId
+    }
             
     func loadMediaFromDisk(
         url: URL,
@@ -134,38 +147,121 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-    // Load all media files from SSD and return their file names
-    func loadMediaFileNamesFromDisk(url: URL, completion: @escaping ([String]) -> Void) {
-        var fileNames: Set<String> = []
-        
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-            print("The path specified is not a directory.")
-            completion([])
-            return
+    // 加载所有记录的 ID
+    func loadMediaFromDisk_V2(
+        completion: @escaping ([FileRecord], Int64?) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let diskId = self.getCurrentDiskId()
+                
+                // 使用 fetchAllRecords 方法获取数据
+                let (maxID, allFileRecords) = try LXFileDAO.shared.fetchAllRecords(diskId: diskId ?? "")
+                print("[loadMediaFromDisk_V2] allFileRecords: \(allFileRecords.count), maxID: \(maxID ?? 0)")
+                
+                DispatchQueue.main.async {
+                    completion(allFileRecords, maxID) // 返回记录和最大 ID
+                }
+            } catch {
+                print("[loadMediaFromDisk] Error fetching IDs: \(error)")
+                DispatchQueue.main.async {
+                    completion([], nil) // 返回空数组和 nil
+                }
+            }
         }
-        
-        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
-            print("Error enumerating files at \(url): \(error)")
-            return true
-        })
-        
-        while let fileURL = fileEnumerator?.nextObject() as? URL {
-            var isDir: ObjCBool = false
-            FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
-            
-            // Skip directories, we only want files
-            if isDir.boolValue { continue }
-            
-            // Add file name (without extension) to set
-            let fileName = fileURL.deletingPathExtension().lastPathComponent
-            fileNames.insert(fileName)
-        }
-        
-        // Save the file names for future comparison
-        self.allFileNames = fileNames
-        completion(Array(fileNames))
     }
+    
+    func loadMore(
+        after maxId: Int64?,
+        completion: @escaping ([FileRecord], Int64?) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let diskId = self.getCurrentDiskId()
+                
+                // 使用 fetchRecords(after:) 方法获取更多数据
+                let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "")
+                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
+                
+                DispatchQueue.main.async {
+                    completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
+                }
+            } catch {
+                print("[loadMore] Error fetching more records: \(error)")
+                DispatchQueue.main.async {
+                    completion([], nil) // 返回空数组和 nil
+                }
+            }
+        }
+    }
+    
+    func convertFileRecordToMediaItem(fileRecord: FileRecord) -> MediaItem? {
+        guard !fileRecord.isDeleted else {
+            return nil // 忽略已删除的文件
+        }
+        
+        let fileCreationDate = Date(timeIntervalSince1970: TimeInterval(fileRecord.fileCreationTime))
+        let baseURL = URL(fileURLWithPath: fileRecord.filePath)
+        let fileName = fileRecord.fileName
+        let mediaType = MediaItemType(intValue: fileRecord.mediaItemType) ?? .MediaItem_unknow
+        
+        var imgUrl: URL? = nil
+        var videoUrl: URL? = nil
+        
+        switch mediaType {
+        case .MediaItem_image:
+            imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+        case .MediaItem_livephoto:
+            imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+            videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+        case .MediaItem_video:
+            videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+        default:
+            break // 其他类型忽略
+        }
+        
+        return MediaItem(
+            asset: nil,
+            imgUrl: imgUrl,
+            creationDate: fileCreationDate, // 确保是正确的 Date 类型
+            videoUrl: videoUrl,
+            mediaItemType: mediaType
+        )
+    }
+    
+    
+    // Load all media files from SSD and return their file names
+//    func loadMediaFileNamesFromDisk(url: URL, completion: @escaping ([String]) -> Void) {
+//        var fileNames: Set<String> = []
+//        
+//        var isDir: ObjCBool = false
+//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+//            print("The path specified is not a directory.")
+//            completion([])
+//            return
+//        }
+//        
+//        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+//            print("Error enumerating files at \(url): \(error)")
+//            return true
+//        })
+//        
+//        while let fileURL = fileEnumerator?.nextObject() as? URL {
+//            var isDir: ObjCBool = false
+//            FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
+//            
+//            // Skip directories, we only want files
+//            if isDir.boolValue { continue }
+//            
+//            // Add file name (without extension) to set
+//            let fileName = fileURL.deletingPathExtension().lastPathComponent
+//            fileNames.insert(fileName)
+//        }
+//        
+//        // Save the file names for future comparison
+//        self.allFileNames = fileNames
+//        completion(Array(fileNames))
+//    }
     
 //    // Compare current files with already backed-up files
 //    func filterBackedUpMedia(backedUpFileNames: Set<String>) -> [MediaItem] {
@@ -409,20 +505,30 @@ class LXExternalSSDMediaAccess {
     func getBackupSSDUrl() -> URL? {
         var ssdURL = URL(string: "-")
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        
         guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+            print("[getBackupSSDUrl]--No bookmark data found.")
             return ssdURL
         }
         
         // Check if the SSD is accessible
         var isStale = true
         
-        
         do {
             ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
             
-            
+            if let resolvedSSDURL = ssdURL {
+                print("[getBackupSSDUrl]--Resolved SSD URL: \(resolvedSSDURL.absoluteString)")
+                
+                // Get the last path component
+                let lastPathComponent = resolvedSSDURL.lastPathComponent
+                print("[getBackupSSDUrl]--Last Path Component: \(lastPathComponent)")
+                
+                // Use the lastPathComponent as a unique identifier
+                print("[getBackupSSDUrl]--Can this be used as a unique identifier? Check: \(lastPathComponent)")
+            }
         } catch {
-            print("Failed to resolve bookmark data: \(error.localizedDescription)")
+            print("[getBackupSSDUrl]--Failed to resolve bookmark data: \(error.localizedDescription)")
         }
         return ssdURL
     }
@@ -510,7 +616,7 @@ class LXExternalSSDMediaAccess {
                 isSourceUrl: false
             )
             
-            print("Disk info: Total: \(totalSize), Available: \(availableSize)")
+            print("Disk info: Total: \(totalSize), Available: \(availableSize) diskId:\(diskInfo.diskId)")
             return diskInfo
             
         } catch {
@@ -676,4 +782,70 @@ class LXExternalSSDMediaAccess {
     {
        
     }
+    
+//    // MARK: -- Database ,扫描数据库，清理脏数据
+//    func scanDatabaseAndReset(completion: @escaping () -> Void) {
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            let startTime = Date() // 记录开始时间
+//            
+//            do {
+//                // 获取当前磁盘 ID
+//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
+//                    print("[scanDatabaseAndReset] No disk ID available.")
+//                    DispatchQueue.main.async {
+//                        completion()
+//                    }
+//                    return
+//                }
+//                
+//                // Step 1: 获取所有未删除的记录
+//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
+//                
+//                // Step 2: 检查文件是否存在
+//                var toUpdate: [Int64] = []
+//                for record in records {
+//                    let baseURL = URL(fileURLWithPath: record.filePath)
+//                    let fileName = record.fileName
+//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
+//                    
+//                    // 根据类型构建 fileURL
+//                    var fileURL: URL
+//                    switch mediaType {
+//                    case .MediaItem_image:
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                    case .MediaItem_livephoto:
+//                        // 只检查 livephoto 的 imgFileURL
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                    case .MediaItem_video:
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+//                    default:
+//                        fileURL = baseURL.appendingPathComponent(fileName)
+//                    }
+//                    
+//                    // 检查文件是否存在
+//                    if !FileManager.default.fileExists(atPath: fileURL.path) {
+//                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+//                    }
+//                }
+//                
+//                // Step 3: 更新数据库状态
+//                if !toUpdate.isEmpty {
+//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
+//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
+//                }
+//            } catch {
+//                print("[scanDatabaseAndReset] Error: \(error)")
+//            }
+//            
+//            // 记录结束时间并计算耗时
+//            let endTime = Date()
+//            let elapsedTime = endTime.timeIntervalSince(startTime)
+//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
+//            
+//            // 确保无论是否更新，均调用完成回调
+//            DispatchQueue.main.async {
+//                completion()
+//            }
+//        }
+//    }
 }

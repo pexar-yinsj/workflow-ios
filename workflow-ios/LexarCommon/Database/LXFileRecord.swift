@@ -1,0 +1,52 @@
+//
+//  LXFileRecord.swift
+//  Lexar
+//
+//  Created by Comic Zhang on 2024/12/30.
+//
+
+import GRDB
+import Foundation
+
+/// 数据模型，对应 files 表的一行
+struct FileRecord {
+    var id: Int64?       // autoIncrement
+    var diskId: String
+    var filePath: String
+    var fileName: String
+    var fileSize: Int64
+    var fileCreationTime: Int64 // 原来的 creationTime 改为 fileCreationTime
+    var mediaItemType: Int
+    var isDeleted: Bool
+}
+
+// MARK: - 数据库映射
+extension FileRecord: FetchableRecord, PersistableRecord {
+    static let databaseTableName = "files"
+    
+    enum Columns: String, ColumnExpression {
+        case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted
+    }
+    
+    init(row: Row) {
+        id = row[Columns.id]
+        diskId = row[Columns.disk_id]
+        filePath = row[Columns.file_path]
+        fileName = row[Columns.file_name]
+        fileSize = row[Columns.file_size]
+        fileCreationTime = row[Columns.file_creation_time] // 从数据库中映射字段
+        mediaItemType = row[Columns.media_item_type]
+        isDeleted = row[Columns.is_deleted]
+    }
+    
+    func encode(to container: inout PersistenceContainer) {
+        container[Columns.id] = id
+        container[Columns.disk_id] = diskId
+        container[Columns.file_path] = filePath
+        container[Columns.file_name] = fileName
+        container[Columns.file_size] = fileSize
+        container[Columns.file_creation_time] = fileCreationTime // 写入数据库字段
+        container[Columns.media_item_type] = mediaItemType
+        container[Columns.is_deleted] = isDeleted
+    }
+}

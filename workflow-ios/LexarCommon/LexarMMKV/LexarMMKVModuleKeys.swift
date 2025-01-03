@@ -18,6 +18,8 @@ public struct Module_FilesManager_keys {
     static let k_photos_backup_disk_url = "photos_backup_disk_url"  // 记录备份磁盘的根目录，只包含到磁盘名，用于检测磁盘是否插上或者拔出
     static let k_photos_backup_root_url = "photos_backup_root_url"  // 记录备份磁的根目录，包含备份到目录 如
     static let k_photos_backup_disk_name = "photos_backup_disk_name"
+    static let k_photos_backup_disk_id = "photos_backup_disk_id" //当前磁盘Id
+    
     static let k_photos_backup_main_folder_name = "photos backup main folder name"
     
     static let k_photos_backup_albums = "photos_backup_albums"

@@ -1,0 +1,318 @@
+//
+//  LXFileDAO.swift
+//  Lexar
+//
+//  Created by Comic Zhang on 2024/12/30.
+//
+
+import GRDB
+import Foundation
+
+/// 对 FileRecord 进行常规增删改查
+final class LXFileDAO {
+    
+    static let shared = LXFileDAO()
+    private init() {}
+    
+    /// 获取 DatabasePool
+    private var dbPool: DatabasePool {
+        return LXDatabaseManager.shared.dbPool
+    }
+    
+    // 用来批量插入
+    private var pendingRecords = [FileRecord]()
+    private let batchSize = 50
+    private let pendingQueue = DispatchQueue(label: "com.lxfiledao.pendingQueue")
+    
+    /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
+    func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
+        pendingQueue.async {
+            self.pendingRecords.append(record)
+            if self.pendingRecords.count >= self.batchSize {
+                self.flushPendingRecords(completion: completion)
+            }
+        }
+    }
+    
+    // 强制flush(有时想在离开页面前，手动写库)
+    func flushNow(completion: (() -> Void)? = nil) {
+        pendingQueue.async {
+            self.flushPendingRecords(completion: completion)
+        }
+    }
+    
+    private func flushPendingRecords(completion: (() -> Void)?) {
+        pendingQueue.async {
+            let toInsert = self.pendingRecords
+            self.pendingRecords.removeAll()
+            
+            guard !toInsert.isEmpty else {
+                print("[flushPendingRecords] No records to process.")
+                completion?()
+                return
+            }
+            
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try self.dbPool.write { db in
+                        // Step 1: 批量查询现有记录
+                        let fileNames = toInsert.map { $0.fileName }
+                        let existingRecords = try FileRecord
+                            .filter(fileNames.contains(Column("file_name")))
+                            .filter(Column("disk_id") == toInsert.first?.diskId)
+                            .fetchAll(db)
+                        
+                        // 转换为字典（key: fileName, value: FileRecord）
+                        let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
+                        
+                        // Step 2: 分组操作
+                        var recordsToUpdate: [Int64] = []
+                        var recordsToInsert: [FileRecord] = []
+                        
+                        for record in toInsert {
+                            if let existing = existingRecordsDict[record.fileName] {
+                                if existing.isDeleted {
+                                    // 如果已存在且被删除，则需要更新
+                                    recordsToUpdate.append(existing.id ?? 0)
+                                } else {
+                                    // 已存在且未删除，无需操作
+                                    continue
+                                }
+                            } else {
+                                // 不存在，需要插入
+                                recordsToInsert.append(record)
+                            }
+                        }
+                        
+                        // Step 3: 批量更新
+                        if !recordsToUpdate.isEmpty {
+                            try FileRecord
+                                .filter(recordsToUpdate.contains(Column("id")))
+                                .updateAll(db, Column("is_deleted").set(to: false))
+                            print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
+                        }
+                        
+                        // Step 4: 批量插入
+                        if !recordsToInsert.isEmpty {
+                            for var record in recordsToInsert {
+                                try record.insert(db)
+                            }
+                            print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
+                        }
+                    }
+                    
+                    // 写库完成后，在主线程回调，通知UI刷新
+                    DispatchQueue.main.async {
+                        print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
+                        completion?()
+                    }
+                } catch {
+                    print("[flushPendingRecords] Batch processing error: \(error)")
+                }
+            }
+        }
+    }
+    
+    
+    // MARK: - CREATE
+    func insert(records: [FileRecord]) throws {
+        try dbPool.write { db in
+            for var record in records {
+                try record.insert(db)
+            }
+        }
+    }
+    
+    // MARK: - READ
+    /// 分页获取未删除记录
+    func fetchPage(diskId: String, offset: Int, limit: Int, ascending: Bool = false) throws -> [FileRecord] {
+        try dbPool.read { db in
+            let order = ascending ? Column("file_creation_time").asc : Column("file_creation_time").desc
+            return try FileRecord
+                .order(order)
+                .filter(Column("disk_id") == diskId && Column("is_deleted") == false)
+                .limit(limit, offset: offset)
+                .fetchAll(db)
+        }
+    }
+    
+    /// 获取指定磁盘下所有未删除记录的 ID
+    func fetchAllIDs(diskId: String) throws -> [Int64] {
+        try dbPool.read { db in
+            // 查询所有符合条件的记录的 ID 列表
+            try FileRecord
+                .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.is_deleted == false)
+                .select(FileRecord.Columns.id)
+                .asRequest(of: Int64.self)
+                .fetchAll(db)
+            
+        }
+    }
+    
+//    func fetchAllRecords(diskId: String) throws -> [FileRecord] {
+//        try dbPool.read { db in
+//            // 查询所有符合条件的记录
+//            try FileRecord
+//                .filter(FileRecord.Columns.disk_id == diskId)
+//                .filter(FileRecord.Columns.is_deleted == false)
+//                .fetchAll(db)
+//        }
+//    }
+    
+    func fetchAllRecords(diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
+        try dbPool.read { db in
+            // 查询所有符合条件的记录
+            let records = try FileRecord
+                .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.is_deleted == false)
+                .order(FileRecord.Columns.file_creation_time.desc) // 按 fileCreationTime 倒序
+                .fetchAll(db)
+            
+            // 获取最大 ID
+            let maxID = records.max(by: { $0.id ?? 0 < $1.id ?? 0 })?.id
+            
+            return (maxID: maxID, records: records)
+        }
+    }
+    
+    func fetchRecords(after maxId: Int64?, diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
+        if let maxId = maxId {
+            // 查询比指定 maxId 更大的记录
+            return try dbPool.read { db in
+                let query = FileRecord
+                    .filter(FileRecord.Columns.disk_id == diskId) // 确保是同一个磁盘
+                    .filter(FileRecord.Columns.is_deleted == false) // 排除已删除的记录
+                    .filter(FileRecord.Columns.id > maxId) // 比 maxId 更大的记录
+                    .order(FileRecord.Columns.file_creation_time.desc) // 按创建时间倒序排列
+                
+                let records = try query.fetchAll(db)
+                let maxID = records.max(by: { $0.id ?? 0 < $1.id ?? 0 })?.id // 计算最大 ID
+                
+                return (maxID: maxID, records: records)
+            }
+        } else {
+            // 如果 maxId 为 nil，直接返回所有记录
+            return try fetchAllRecords(diskId: diskId)
+        }
+    }
+    
+    /// 根据主键 id 获取
+    func fetchByID(_ id: Int64) throws -> FileRecord? {
+        try dbPool.read { db in
+            try FileRecord.fetchOne(db, key: id)
+        }
+    }
+    
+    // MARK: - UPDATE
+    func update(record: FileRecord) throws {
+        try dbPool.write { db in
+            try record.update(db)
+        }
+    }
+    
+    /// 软删除单条或多条记录
+    func softDelete(recordIDs: [Int64]) throws {
+        guard !recordIDs.isEmpty else { return } // 空数组直接返回
+        try dbPool.write { db in
+            // 根据传入的 ID 数量处理单条或批量更新
+            if recordIDs.count == 1 {
+                // 单条记录更新
+                try FileRecord
+                    .filter(Column("id") == recordIDs.first!)
+                    .updateAll(db, Column("is_deleted").set(to: true))
+            } else {
+                // 批量记录更新
+                try FileRecord
+                    .filter(recordIDs.contains(Column("id")))
+                    .updateAll(db, Column("is_deleted").set(to: true))
+            }
+        }
+    }
+    
+    // 删除文件的同时，称除数据库记录，软删除
+    func softDeleteByFilename(filenames: [String], diskId: String) throws {
+        guard !filenames.isEmpty else { return }
+        
+        try dbPool.write { db in
+            try FileRecord
+                .filter(filenames.contains(Column("file_name")) && Column("disk_id") == diskId)
+                .updateAll(db, Column("is_deleted").set(to: true))
+        }
+    }
+    
+    // MARK: - DELETE
+    /// 真正物理删除
+    func deleteByID(_ id: Int64) throws {
+        try dbPool.write { db in
+            try FileRecord.deleteOne(db, key: id)
+        }
+    }
+    
+    /// 删除指定磁盘下所有文件(物理删除)
+    func deleteAll(diskId: String) throws {
+        try dbPool.write { db in
+            try FileRecord
+                .filter(Column("disk_id") == diskId)
+                .deleteAll(db)
+        }
+    }
+}
+
+
+extension LXFileDAO {
+    /// 插入一个 MediaItem 到数据库（内部会转换成 FileRecord 并批量插入）
+    func insertRecord(
+        with mediaItem: MediaItem,
+        completion: (() -> Void)? = nil
+    ) {
+        // 1. 先把 MediaItem 转成 FileRecord
+        let fileRecord = convertMediaItemToFileRecord(mediaItem)
+        
+        // 2. 调用现有的 insertRecord(FileRecord) 批量插入逻辑
+        insertRecord(fileRecord, completion: completion)
+    }
+    
+    /// 将 MediaItem 转为 FileRecord
+    func convertMediaItemToFileRecord(_ mediaItem: MediaItem) -> FileRecord {
+        let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "unknown"
+
+        // 根据媒体类型计算完整路径
+        let fullPath: String?
+        switch mediaItem.mediaItemType {
+        case .MediaItem_image:
+            fullPath = mediaItem.imgUrl?.path
+        case .MediaItem_video:
+            fullPath = mediaItem.videoUrl?.path
+        case .MediaItem_livephoto:
+            fullPath = mediaItem.imgUrl?.path
+        default:
+            fullPath = nil
+        }
+
+        // 计算 filePath 和 fileName
+        let filePath = fullPath.flatMap { URL(fileURLWithPath: $0).deletingLastPathComponent().path } ?? ""
+        let fileName: String
+        if let asset = mediaItem.asset {
+            fileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
+        } else if let path = fullPath {
+            fileName = URL(fileURLWithPath: path).lastPathComponent
+        } else {
+            fileName = "default_filename" // 默认文件名
+        }
+
+        // 创建 FileRecord
+        let record = FileRecord(
+            id: nil, // autoIncrement
+            diskId: diskId,
+            filePath: filePath,
+            fileName: fileName,
+            fileSize: Int64(0), // 如果需要，添加获取实际文件大小的逻辑
+            fileCreationTime: Int64(mediaItem.creationDate.timeIntervalSince1970), // 确保单位是秒
+            mediaItemType: mediaItem.mediaItemType?.intValue ?? 0,
+            isDeleted: false
+        )
+        
+        return record
+    }
+}

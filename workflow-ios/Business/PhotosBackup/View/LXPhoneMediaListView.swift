@@ -20,8 +20,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // 定义一个页面来源属性
     private var pageSource: PhoneMediaListPageSource
-
-    private var isAnimating = false
     
     // Access Restricted View
     private lazy var accessRestrictedView: LXAccessRestrictedView = {

@@ -245,6 +245,9 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully from SSD.")
+                        // 发送通知，传递选中的对象列表
+                        NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": [mediaItem]])
+                                   
                         self.handleMediaDeletion()
                         self.showSucceedToast(message: "delete".lx_localized())
                     } else {
@@ -288,6 +291,13 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     
                     if success {
                         print("Backup completed successfully!")
+                        // 批量插入操作需要50条才会自动提交一次，这里单个或少量备份，需要手动flash一下
+                        LXFileDAO.shared.flushNow {
+                            print("[FlushNow]强制写入数据库成功，通知页面刷新数据")
+                            // 发送通知
+                            NotificationCenter.default.post(name: .didBackupMediaToExternalDrive, object: nil)
+                        }
+                        
                         self.showSucceedToast(message: "backed_up".lx_localized())
                     } else {
                         // Handle backup failure

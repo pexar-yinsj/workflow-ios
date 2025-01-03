@@ -10,10 +10,24 @@ import ProgressHUD
 class LXSSDMediaListView: LXMediaListBaseView {
     
     private var notConnectView: PhotosBackupNotConnectView?
+    
+    private var allFileRecords: [FileRecord] = []
+    // 用于存储当前页的最大 FileRecord ID
+    private var lastFetchedFileRecordMaxId: Int64? = nil
+    
+    // 定时器
+    private var loadMoreTimer: Timer?
+    
+    // 定时器间隔
+    private let loadMoreInterval: TimeInterval = 2.0 // 每隔1秒调用一次
         
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleAppStateChange), name: UIApplication.willEnterForegroundNotification, object: nil)
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupNotification), name: .didBackupMediaToExternalDrive, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteNotification(_:)), name: .didDeleteMediaItemsFromExternalDrive, object: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -25,28 +39,79 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.loadMediaFromSSD()
     }
     
-    // New method to accept external media items and process them
-    func updateWithExternalMediaItems(_ externalMediaItems: [MediaItem]) {
-        // Check if the current data source already has items
-        guard mediaItems.isEmpty else {
-            print("Data source already has items, canceling the current refresh.")
-            return // Cancel the current refresh if mediaItems already has data
-        }
-        // TODO:Comic 现在做了分页，可能会出现多次刷新，看看怎么优化
-        self.mediaItems = externalMediaItems
-        
-        // Group the media items by the current view type (day, month, year, etc.)
-        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(externalMediaItems, viewType: self.currentFilterType, mediaType:self.currentFilterMediaType)
-        
-        // Update the collection view with the new media items on the main thread
-        DispatchQueue.main.async {
-            print(message: "[updateWithExternalMediaItems] -- externalMediaItems: \(externalMediaItems.count)")
-            self.updateCollectionView(animated: false)
+    
+    @objc private func handleAppStateChange(notification: Notification) {
+        self.triggerDatabaseScanIfNeeded(context: "handleAppStateChange")
+    }
+    
+    private func triggerDatabaseScanIfNeeded(context: String) {
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if ![.backuping, .checking, .scanning].contains(currentStatus) {
+            LXPhotoBackupManager.shared.scanDatabaseAndReset { needRefreshData in
+                if needRefreshData {
+                    print("Database scan completed. Refreshing data...")
+                    // 刷新页面的逻辑
+                    self.loadMediaFromSSD_V2()
+                } else {
+                    print("Database scan completed. No refresh needed.")
+                }
+            }
+        } else {
+            print("[\(context)] scanDatabaseAndReset skipped. Current status: \(currentStatus)")
         }
     }
     
+    // 处理单个备份，非自动备份情况下
+    @objc private func handleBackupNotification() {
+        print("[handleBackupNotification] Backup completed. Loading more media.")
+        self.loadMoreMediaFromSSD()
+    }
+
+    @objc private func handleDeleteNotification(_ notification: Notification) {
+        if let deletedItems = notification.userInfo?["deletedItems"] as? [MediaItem] {
+            // 将 MediaItem 转换为 FileRecord
+            let deletedRecords = deletedItems.map { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
+            
+            // 提取 filename 和 diskId
+            let filenames = deletedRecords.map { $0.fileName }
+            let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "unknown"
+            
+            print("[handleDeleteNotification] Filenames to delete: \(filenames)")
+            
+            // 调用软删除方法
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try LXFileDAO.shared.softDeleteByFilename(filenames: filenames, diskId: diskId)
+                    print("[handleDeleteNotification] Successfully marked files as deleted in the database.")
+                    
+                    // 更新 UI 数据
+                    DispatchQueue.main.async {
+                        // 从当前数据中移除被删除的项
+                        self.allFileRecords.removeAll { fileRecord in
+                            filenames.contains(fileRecord.fileName)
+                        }
+                        self.mediaItems.removeAll { mediaItem in
+                            filenames.contains(mediaItem.imgUrl?.lastPathComponent ?? "")
+                        }
+                        
+                        // 刷新 UI
+                        self.updateCollectionView(animated: true)
+                    }
+                } catch {
+                    print("[handleDeleteNotification] Failed to mark files as deleted: \(error)")
+                }
+            }
+        }
+    }
+    
+    // New method to accept external media items and process them
+    func updateWithExternalMediaItems(_ externalMediaItems: [MediaItem]) {
+        // TODO:[RefactorDb-Delete]
+    }
+    
     deinit {
-        NotificationCenter.default.removeObserver(self, name: .LXPhoneMediaUpdated, object: nil)
+        NotificationCenter.default.removeObserver(self)
+        stopLoadMoreTimer()
     }
 
     // Logic to load media from the external SSD
@@ -57,6 +122,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         loadMediaFromSSD()
+        
+     
         // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
@@ -85,34 +152,112 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
         }
         
-        // Load media from SSD with preloadCompletion and final completion
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(
-            url: ssdUrl,
-            preloadCompletion: { [weak self] preloadedMediaItems in
+        loadMediaFromSSD_V2()
+        
+        
+//        // Load media from SSD with preloadCompletion and final completion
+//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(
+//            url: ssdUrl,
+//            preloadCompletion: { [weak self] preloadedMediaItems in
+//                guard let self = self else { return }
+//                // Handle preloaded items (e.g., first 50 items)
+//                self.mediaItems = preloadedMediaItems
+//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+//                // Update the collection view with preloaded data on the main thread
+//                DispatchQueue.main.async {
+//                    print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
+//                    self.updateCollectionView(animated: false)
+//                }
+//            },
+//            completion: { [weak self] loadedMediaItems in
+//                guard let self = self else { return }
+//                // Handle all loaded items once loading is complete
+//                self.mediaItems = loadedMediaItems
+//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+//                // Update the collection view with all the loaded data on the main thread
+//                DispatchQueue.main.async {
+//                    print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
+//                    self.updateCollectionView(animated: false,isFinalRequest: true)
+//                }
+//            }
+//        )
+    }
+    
+    
+    private func loadMediaFromSSD_V2() {
+        if self.allFileRecords.isEmpty {
+            DispatchQueue.main.async {
+                self.startLoading() // 显示加载动画
+            }
+        }
+        
+        // 调用 LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V2
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V2(
+            completion: { [weak self] allFileRecords, maxID in
                 guard let self = self else { return }
-                // Handle preloaded items (e.g., first 50 items)
-                self.mediaItems = preloadedMediaItems
+                
+                self.allFileRecords = allFileRecords
+                self.lastFetchedFileRecordMaxId = maxID
+                print(message: "[loadMediaFromSSD_V2]--allFileRecords count: \(allFileRecords.count) maxID: \(self.lastFetchedFileRecordMaxId)")
+                
+                // 将 FileRecord 转换为 MediaItem
+                let mediaItems = allFileRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
+                
+                self.mediaItems = mediaItems
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-                // Update the collection view with preloaded data on the main thread
+                // TODO:Comic
                 DispatchQueue.main.async {
-                    print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
+                    self.stopLoading() // 显示加载动画
                     self.updateCollectionView(animated: false)
-                }
-            },
-            completion: { [weak self] loadedMediaItems in
-                guard let self = self else { return }
-                // Handle all loaded items once loading is complete
-                self.mediaItems = loadedMediaItems
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-                // Update the collection view with all the loaded data on the main thread
-                DispatchQueue.main.async {
-                    print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
-                    self.updateCollectionView(animated: false,isFinalRequest: true)
+                    self.startLoadMoreTimer()
+                    // 调用封装的方法
+                    self.triggerDatabaseScanIfNeeded(context: "loadMediaFromSSD_V2")
                 }
             }
         )
     }
-
+    
+    private func loadMoreMediaFromSSD() {
+        guard let lastMaxID = self.lastFetchedFileRecordMaxId else {
+            print("[loadMoreMediaFromSSD] No previous max ID. Loading all data.")
+            return
+        }
+        
+        // 调用 LXExternalSSDMediaAccess.shared.loadMore
+        LXExternalSSDMediaAccess.shared.loadMore(
+            after: lastMaxID,
+            completion: { [weak self] additionalFileRecords, newMaxID in
+                guard let self = self else { return }
+                
+                if additionalFileRecords.isEmpty {
+                    print("[loadMoreMediaFromSSD] No more records to load.")
+                    return
+                }
+                
+                // 更新数据
+                self.allFileRecords.append(contentsOf: additionalFileRecords)
+                self.lastFetchedFileRecordMaxId = newMaxID
+                print(message: "[loadMoreMediaFromSSD] Loaded \(additionalFileRecords.count) records. New maxID: \(self.lastFetchedFileRecordMaxId ?? 0)")
+                
+                // 将新增的 FileRecord 转换为 MediaItem
+                let newMediaItems = additionalFileRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
+                // 合并并根据 creationDate 排序
+                let combinedMediaItems = (self.mediaItems + newMediaItems).sorted {
+                    $0.creationDate > $1.creationDate // 按 creationDate 倒序
+                }
+                self.mediaItems = combinedMediaItems
+                
+                // 更新分组
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                
+                DispatchQueue.main.async {
+                    // 刷新 UI
+                    self.updateCollectionView(animated: true)
+                }
+            }
+        )
+    }
+    
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
             let selectedItems = self.getSelectedItems()
@@ -160,6 +305,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.loadMediaFromSSD()
                     
                     ProgressHUD.succeed("[TODO] Selected media items deleted successfully")
+                    
+                    // 发送通知，传递选中的对象列表
+                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
+                               
                     
                     // TODO:Comic 移除悬浮条
                     self.removeBottomBar()
@@ -227,5 +376,45 @@ class LXSSDMediaListView: LXMediaListBaseView {
     func removeNoConnectionView() {
         notConnectView?.removeFromSuperviewAndCleanup()
         self.notConnectView = nil
+    }
+    
+    
+    // 更新 CollectionView，并处理动画逻辑
+    override func updateCollectionView(animated: Bool) {
+        guard !self.isAnimating else {
+            print("Animation in progress, skipping updates.")
+            return // Prevent overlapping animations
+        }
+        
+        if self.mediaItems.count > 0{
+            DispatchQueue.main.async {
+                self.stopLoading()
+                // Continue with other UI code if needed
+            }
+        }
+        
+        UIView.transition(with: self.collectionView,
+                          duration: 0.3,  // The duration of the animation
+                          options: .transitionCrossDissolve,  // Type of transition animation
+                          animations: {
+            self.configureLayout(for: self.currentViewType)
+            self.collectionView.reloadData()  // This is where the reload happens with animation
+        }) { finished in
+            self.isAnimating = false
+        }
+    }
+    
+    // 启动定时器
+    private func startLoadMoreTimer() {
+        self.stopLoadMoreTimer() // 确保之前的定时器已停止
+        self.loadMoreTimer = Timer.scheduledTimer(withTimeInterval: loadMoreInterval, repeats: true) { [weak self] _ in
+            self?.loadMoreMediaFromSSD()
+        }
+    }
+    
+    // 停止定时器
+    private func stopLoadMoreTimer() {
+        self.loadMoreTimer?.invalidate()
+        self.loadMoreTimer = nil
     }
 }

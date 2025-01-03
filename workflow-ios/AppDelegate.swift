@@ -16,7 +16,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Override point for customization after application launch.
         // 启动App，beginning
         logAppStart()
-        
+       
 #if DOMESTIC
         print("Running Domestic Version with Umeng SDK")
 #elseif INTERNATIONAL

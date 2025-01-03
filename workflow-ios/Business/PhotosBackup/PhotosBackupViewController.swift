@@ -54,6 +54,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         createSubViews()
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
+        
+        addNotifications()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -342,7 +344,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             self.statusView.configure(with: .noDetectedDrives)
             return
         }
- 
+         
         // 扫描未备份媒体资源
         LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
             // Initial completion handler is triggered immediately for starting the backup process

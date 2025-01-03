@@ -29,6 +29,30 @@ enum MediaItemType {
     case MediaItem_audio
 }
 
+
+extension MediaItemType {
+    // 从整数值初始化
+    init(intValue: Int) {
+        switch intValue {
+        case 1: self = .MediaItem_image
+        case 2: self = .MediaItem_livephoto
+        case 3: self = .MediaItem_video
+        case 4: self = .MediaItem_audio
+        default: self = .MediaItem_unknow
+        }
+    }
+    
+    var intValue: Int {
+        switch self {
+        case .MediaItem_unknow: return 0
+        case .MediaItem_image: return 1
+        case .MediaItem_livephoto: return 2
+        case .MediaItem_video: return 3
+        case .MediaItem_audio: return 4
+        }
+    }
+}
+
 enum MediaItemBackupStatus {
     case unknown // 未知状态
     case waitingForBackup // 等待备份（自动备份开启）
@@ -106,13 +130,13 @@ class LXPhotosAccess {
         return albumsWithAssets
     }
     
-    /// 获取collection的 assets
     func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
         var assets: [PHAsset] = []
         
         let options = PHFetchOptions()
         // 只获取本地的资源（不包括 iCloud 和共享相册）
         options.includeAssetSourceTypes = [.typeUserLibrary]
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)] // 按时间倒序
         
         let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
         fetchResult.enumerateObjects { asset, _, _ in
@@ -187,43 +211,73 @@ class LXPhotosAccess {
         
         // 如果缓存无效或需要更新，则从头加载媒体项
         PhotoBackupQueueManager.photobackTransferQueue.async {
-            var mediaItems: [MediaItem] = []
-            var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
+//            var mediaItems: [MediaItem] = []
+//            var processedAssets = Set<String>() // Set to track processed assets to avoid duplicates
+//            
+//            for album in albums {
+//                guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
+//                let assets = self.fetchAssets(in: assetCollection)
+//                
+//                for item in assets {
+//                    // Check if the asset has already been processed
+//                    if !processedAssets.contains(item.localIdentifier) {
+//                        // Check if the asset is locally available (i.e., not stored in iCloud)
+//                        let resources = PHAssetResource.assetResources(for: item)
+//                        if !resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
+//                            // The asset is available locally, proceed to create a MediaItem
+//                            let mediaItem = MediaItem(
+//                                asset: item,
+//                                imgUrl: URL(string: "-"),
+//                                creationDate: item.creationDate ?? Date(),
+//                                mediaItemType: LXPhotosAccess.getAssetType(asset: item)
+//                            )
+//                            
+//                            mediaItems.append(mediaItem)
+//                            processedAssets.insert(item.localIdentifier)
+//                        } else {
+//                            print("Asset--[locallyAvailable] \(item.localIdentifier) is only available on iCloud and cannot be backed up.")
+//                        }
+//                        
+//                    }
+//                }
+//                
+//            }
+//            
+//            // 更新缓存：仅缓存完整的、未过滤的原始媒体项
+//            self.cachedMediaItems = mediaItems
+//            self.needToUpdateCache = false
+//            
+//            // 异步处理过滤操作
+//            let filteredItems: [MediaItem]
+//            if let statuses = backupStatuses, !statuses.isEmpty {
+//                // 只有当 backupStatuses 存在且非空时才进行过滤
+//                filteredItems = mediaItems.filter { statuses.contains($0.backupStatus) }
+//            } else {
+//                // 如果 backupStatuses 为 nil 或为空，返回所有的媒体项
+//                filteredItems = mediaItems
+//            }
             
-            for album in albums {
-                guard let assetCollection = self.fetchAlbum(with: album.localIdentifier) else { continue }
-                let assets = self.fetchAssets(in: assetCollection)
-                
-                for item in assets {
-                    // Check if the asset has already been processed
-                    if !processedAssets.contains(item.localIdentifier) {
-                        // Check if the asset is locally available (i.e., not stored in iCloud)
-                        let resources = PHAssetResource.assetResources(for: item)
-                        if !resources.contains(where: { $0.value(forKey: "locallyAvailable") as? Bool == false }) {
-                            // The asset is available locally, proceed to create a MediaItem
-                            let mediaItem = MediaItem(
-                                asset: item,
-                                imgUrl: URL(string: "-"),
-                                creationDate: item.creationDate ?? Date(),
-                                mediaItemType: LXPhotosAccess.getAssetType(asset: item)
-                            )
-                            
-                            mediaItems.append(mediaItem)
-                            processedAssets.insert(item.localIdentifier)
-                        } else {
-                            print("Asset--[locallyAvailable] \(item.localIdentifier) is only available on iCloud and cannot be backed up.")
-                        }
-                        
-                    }
-                }
-                
+            let assetCollections = self.fetchAlbum_v2(with: albums.map { $0.localIdentifier })
+            let allAssets = assetCollections.map { self.fetchAssets(in: $0) } // 获取所有有序 assets
+            
+            // 合并排序并去重
+            let uniqueAssets = self.mergeAndDeduplicateAssets(allAssets)
+            
+            // 转换为 MediaItem
+            let mediaItems = uniqueAssets.map { asset in
+                MediaItem(
+                    asset: asset,
+                    imgUrl: URL(string: "-"),
+                    creationDate: asset.creationDate ?? Date(),
+                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                )
             }
             
-            // 更新缓存：仅缓存完整的、未过滤的原始媒体项
+            // 缓存数据
             self.cachedMediaItems = mediaItems
             self.needToUpdateCache = false
             
-            // 异步处理过滤操作
+            // 根据状态过滤
             let filteredItems: [MediaItem]
             if let statuses = backupStatuses, !statuses.isEmpty {
                 // 只有当 backupStatuses 存在且非空时才进行过滤
@@ -232,12 +286,34 @@ class LXPhotosAccess {
                 // 如果 backupStatuses 为 nil 或为空，返回所有的媒体项
                 filteredItems = mediaItems
             }
-            
+
             // 过滤完成后，在主线程中调用 completion 返回数据
             DispatchQueue.main.async {
                 completion(filteredItems)
             }
         }
+    }
+    
+    
+    /// 合并多个有序数组并去重
+    func mergeAndDeduplicateAssets(_ arrays: [[PHAsset]]) -> [PHAsset] {
+        var mergedAssets: [PHAsset] = []
+        var seenIdentifiers = Set<String>() // 用于去重
+        
+        // 合并所有数组
+        for array in arrays {
+            for asset in array {
+                if !seenIdentifiers.contains(asset.localIdentifier) {
+                    seenIdentifiers.insert(asset.localIdentifier)
+                    mergedAssets.append(asset)
+                }
+            }
+        }
+        
+        // 保持最终数组按 creationDate 排序（如果单个数组已排序，只需一次全局排序）
+        mergedAssets.sort { ($0.creationDate ?? Date()) > ($1.creationDate ?? Date()) }
+        
+        return mergedAssets
     }
     
     // 强制更新缓存
