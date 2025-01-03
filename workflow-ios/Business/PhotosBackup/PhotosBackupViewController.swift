@@ -55,8 +55,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         createSubViews()
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
-        
-        addNotifications()
     }
     
     override func viewWillAppear(_ animated: Bool) {
