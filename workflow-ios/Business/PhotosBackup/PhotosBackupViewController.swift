@@ -55,6 +55,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         createSubViews()
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
+        
+        addNotifications()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -270,7 +272,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     /// 添加 Notifications
     private func addNotifications () {
         // Register notification observers for backup status
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
@@ -280,6 +281,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
     }
     
     /// 清除备份资源
@@ -343,7 +345,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             self.statusView.configure(with: .noDetectedDrives)
             return
         }
- 
+         
         // 扫描未备份媒体资源
         LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
             // Initial completion handler is triggered immediately for starting the backup process
@@ -535,22 +537,14 @@ extension PhotosBackupViewController{
         }
     }
     
-    @objc private func handleBackupProgress(_ notification: Notification) {
-          guard let userInfo = notification.userInfo,
-                let overallProgress = userInfo["overallProgress"] as? Double,
-                let backedUp = userInfo["backedUp"] as? Int,
-                let remaining = userInfo["remaining"] as? Int,
-                let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
-                let averageSpeed = userInfo["averageSpeed"] as? Double,
-                let identifier = userInfo["identifier"] as? String else { return } // Added identifier
+    @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let identifier = userInfo["identifier"] as? String else { return } // Added identifier
         DispatchQueue.main.async {
-            // Update the status view with progress
-            let totalItems = backedUp + remaining
-//            self.statusView.configure(with: .backingUp(completed: backedUp, total: totalItems,progress:overallProgress, speed: averageSpeed))
             self.statusView.setBackingUpIcon(localIdentifier: identifier)
         }
-      }
-
+    }
+    
     // 备份完成的处理方法
     @objc private func handleBackupCompletion(_ notification: Notification) {
         print(message: "[PhotosBackupViewController] handleBackupCompletion isCancelled:\(LXPhotoBackupManager.shared.isCancelled)")

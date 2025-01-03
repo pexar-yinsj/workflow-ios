@@ -18,6 +18,13 @@ extension Notification.Name {
     static let didReconnectedDrive = Notification.Name("didReconnectedDrive")
     static let backupStatusDidChange = Notification.Name("backupStatusDidChange")
     static let autoBackupNotEnabled = Notification.Name("autoBackupNotEnabled")
+    
+    static let didFlushFileRecords = Notification.Name("didFlushFileRecords")
+    
+    static let didBackupMediaToExternalDrive = Notification.Name("didBackupMediaToExternalDrive")
+       static let didDeleteMediaItemsFromExternalDrive = Notification.Name("didDeleteMediaItemsFromExternalDrive")
+    static let singleAssetBackupStarted = Notification.Name("singleAssetBackupStarted")
+
 }
 
 class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, PhotosBackupViewControllerDelegate, LexarQuickBackControllerDelegate {

@@ -99,6 +99,8 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
         total = try container.decode(Int64.self, forKey: .total)
         available = try container.decode(Int64.self, forKey: .available)
         isSourceUrl = try container.decode(Bool.self, forKey: .isSourceUrl)
+        
+        print(message: "[diskIdString] \(diskIdString)")
     }
     
     required convenience init?(coder: NSCoder) {

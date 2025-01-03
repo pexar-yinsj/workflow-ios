@@ -411,6 +411,73 @@ class LXPhotoBackupManager {
         print("[reset] Backup status has been reset to idle.")
     }
     
+    // MARK: --
+    // MARK: -- Database ,扫描数据库，清理脏数据
+    func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let startTime = Date() // 记录开始时间
+            var needRefreshData = false // 默认不需要刷新
+            
+            do {
+                // 获取当前磁盘 ID
+                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
+                    print("[scanDatabaseAndReset] No disk ID available.")
+                    DispatchQueue.main.async {
+                        completion(false) // 无磁盘 ID，不需要刷新
+                    }
+                    return
+                }
+                
+                // Step 1: 获取所有未删除的记录
+                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
+                
+                // Step 2: 检查文件是否存在
+                var toUpdate: [Int64] = []
+                for record in records {
+                    let baseURL = URL(fileURLWithPath: record.filePath)
+                    let fileName = record.fileName
+                    let mediaType = MediaItemType(intValue: record.mediaItemType)
+                    
+                    // 根据类型构建 fileURL
+                    var fileURL: URL
+                    switch mediaType {
+                    case .MediaItem_image:
+                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+                    case .MediaItem_livephoto:
+                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+                    case .MediaItem_video:
+                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+                    default:
+                        fileURL = baseURL.appendingPathComponent(fileName)
+                    }
+                    
+                    // 检查文件是否存在
+                    if !FileManager.default.fileExists(atPath: fileURL.path) {
+                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+                    }
+                }
+                
+                // Step 3: 更新数据库状态
+                if !toUpdate.isEmpty {
+                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
+                    needRefreshData = true // 如果有更新，标记需要刷新
+                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
+                }
+            } catch {
+                print("[scanDatabaseAndReset] Error: \(error)")
+            }
+            
+            // 记录结束时间并计算耗时
+            let endTime = Date()
+            let elapsedTime = endTime.timeIntervalSince(startTime)
+            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
+            
+            // 调用完成回调，返回是否需要刷新数据
+            DispatchQueue.main.async {
+                completion(needRefreshData)
+            }
+        }
+    }
 }
 
 // MARK: -  相册文件备份规则管理扩展
@@ -493,12 +560,13 @@ extension LXPhotoBackupManager {
             }
         }
         
+        //[TODO:性能优化] 从系统相册和数据库中取出来的数据已经进行排序，性能更好，这里不用再排序，待验证完，删除这段逻辑
         // Step 2: Sort filtered items in descending order of creationDate
-        let sortedMediaItems = filteredItems.sorted { $0.creationDate > $1.creationDate }
+//        let sortedMediaItems = filteredItems.sorted { $0.creationDate > $1.creationDate }
         
         // Step 3: Group sorted items by the formatted date key (day, month, or year)
         var groupedItems = [String: [MediaItem]]()
-        for item in sortedMediaItems {
+        for item in filteredItems {
             let titleDate = titleFormatter.string(from: item.creationDate)
             groupedItems[titleDate, default: []].append(item)
         }
@@ -628,8 +696,15 @@ extension LXPhotoBackupManager {
                 continue // 如果已备份，则跳过
             }
             
+            // 开始进入并发任务
             dispatchGroup.enter()
             
+            // 发送通知，标记开始备份此 `asset`
+            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                "identifier": identifier
+            ])
+            
+            // 打印耗时开始
             let startTime = Date()
             
             // 处理不同类型的媒体项
@@ -777,21 +852,11 @@ extension LXPhotoBackupManager {
             // 并发任务的时候同步一下
             let totalItems = progressManager.totalAssets
             let overallCompletedItems = progressManager.getCompletedAssets()
+
             
-            NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
-                "overallProgress": overallProgress,
-                "backedUp": overallCompletedItems,
-                "remaining": totalItems - overallCompletedItems,
-                "realTimeSpeed": realTimeSpeed,
-                "averageSpeed": averageSpeed,
-                "identifier": identifier
-            ])
-            
-//            LXFileDAO.shared.insertRecord(with: mediaItem) {
-//                // 先打印日志，放到insert队列
-//            }
-            
-//            progressHandler(identifier, overallProgress, overallCompletedItems, totalItems - overallCompletedItems, realTimeSpeed, averageSpeed)
+            LXFileDAO.shared.insertRecord(with: mediaItem) {
+                // 先打印日志，放到insert队列
+            }
         } else {
             // Track failed items
             failedItems += 1
