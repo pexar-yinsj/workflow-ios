@@ -8,6 +8,7 @@
 import Photos
 import UIKit
 import MMKV
+import SDWebImageWebPCoder
 
 struct Album: Codable {
     let title: String
@@ -371,15 +372,55 @@ class LXPhotosAccess {
 
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        let scaleFactor = UIScreen.main.scale
-        let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
-        
-        requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill, completion: completion)
+        DispatchQueue.global(qos: .userInitiated).async {
+            // 生成缓存键
+            let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+            
+            // 优先从缓存中获取
+            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+                DispatchQueue.main.async {
+                    completion(cachedImage)
+                }
+                return
+            }
+            
+            // 未命中缓存，发起请求
+            let scaleFactor = UIScreen.main.scale
+            let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
+            
+            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill) { image in
+                if let image = image {
+                    // 缓存图片
+                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                }
+                DispatchQueue.main.async {
+                    completion(image)
+                }
+            }
+        }
     }
 
-    // 获取高分辨率原始图片，使用 PHImageManagerMaximumSize 获取原图
+    // 获取高分辨率原始图片，适用于大图或全屏查看
     func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
-        requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit, completion: completion)
+        // 生成缓存键
+        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-original"
+        
+        // 优先从缓存中获取
+        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+            DispatchQueue.main.async {
+                completion(cachedImage)
+            }
+            return
+        }
+        
+        // 未命中缓存，发起请求
+        requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { image in
+            if let image = image {
+                // 缓存图片
+                SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+            }
+            completion(image)
+        }
     }
     
     // 获取

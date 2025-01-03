@@ -229,110 +229,51 @@ class LXExternalSSDMediaAccess {
         )
     }
     
-    
-    // Load all media files from SSD and return their file names
-//    func loadMediaFileNamesFromDisk(url: URL, completion: @escaping ([String]) -> Void) {
-//        var fileNames: Set<String> = []
-//        
-//        var isDir: ObjCBool = false
-//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-//            print("The path specified is not a directory.")
-//            completion([])
-//            return
-//        }
-//        
-//        let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
-//            print("Error enumerating files at \(url): \(error)")
-//            return true
-//        })
-//        
-//        while let fileURL = fileEnumerator?.nextObject() as? URL {
-//            var isDir: ObjCBool = false
-//            FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
-//            
-//            // Skip directories, we only want files
-//            if isDir.boolValue { continue }
-//            
-//            // Add file name (without extension) to set
-//            let fileName = fileURL.deletingPathExtension().lastPathComponent
-//            fileNames.insert(fileName)
-//        }
-//        
-//        // Save the file names for future comparison
-//        self.allFileNames = fileNames
-//        completion(Array(fileNames))
-//    }
-    
-//    // Compare current files with already backed-up files
-//    func filterBackedUpMedia(backedUpFileNames: Set<String>) -> [MediaItem] {
-//        let unbackedUpItems = mediaItems.filter { mediaItem in
-//            guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-//                return false
-//            }
-//            return !backedUpFileNames.contains(fileName)
-//        }
-//        
-//        return unbackedUpItems
-//    }
-    
-    // Example of how to use the filter method
-//    func loadAndFilterMediaFromDisk(url: URL, backedUpFileNames: Set<String>, completion: @escaping ([MediaItem]) -> Void) {
-//        loadMediaFromDisk(url: url) { [weak self] loadedItems in
-//            guard let self = self else { return }
-//            let unbackedUpItems = self.filterBackedUpMedia(backedUpFileNames: backedUpFileNames)
-//            completion(unbackedUpItems)
-//        }
-//    }
-//    func loadAndFilterMediaFromDisk(
-//        url: URL,
-//        backedUpFileNames: Set<String>,
-//        preloadCompletion: @escaping ([MediaItem]) -> Void,
-//        completion: @escaping ([MediaItem]) -> Void
-//    ) {
-//        // Call loadMediaFromDisk with both preloadCompletion and completion
-//        loadMediaFromDisk(
-//            url: url,
-//            preloadCompletion: { [weak self] preloadedItems in
-//                guard let self = self else { return }
-//                // Filter preloaded items for backed-up files and pass to the preloadCompletion
-//                let unbackedUpPreloadedItems = preloadedItems.filter { mediaItem in
-//                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-//                        return false
-//                    }
-//                    return !backedUpFileNames.contains(fileName)
-//                }
-//                preloadCompletion(unbackedUpPreloadedItems)
-//            },
-//            completion: { [weak self] loadedItems in
-//                guard let self = self else { return }
-//                // Filter all loaded items for backed-up files and pass to the completion
-//                let unbackedUpItems = loadedItems.filter { mediaItem in
-//                    guard let fileName = mediaItem.imgUrl?.deletingPathExtension().lastPathComponent else {
-//                        return false
-//                    }
-//                    return !backedUpFileNames.contains(fileName)
-//                }
-//                completion(unbackedUpItems)
-//            }
-//        )
-//    }
-    
-    // Load thumbnail for media items (video or live photo)
     func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-            // Load image thumbnail for photo or live photo
-            loadImageThumbnail(from: imageUrl, targetSize: targetSize, completion: completion)
-            
-        } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
-            // Load thumbnail for video
-            loadVideoThumbnail(from: videoUrl, targetSize: targetSize, completion: completion)
+        let cacheKey: String
+        let filePath: String?
+        
+        // 根据媒体类型确定路径
+        switch mediaItem.mediaItemType {
+        case .MediaItem_image, .MediaItem_livephoto:
+            filePath = mediaItem.imgUrl?.path
+        case .MediaItem_video:
+            filePath = mediaItem.videoUrl?.path
+        default:
+            filePath = nil
+        }
+        
+        // 计算缓存键
+        if let filePath = filePath {
+            cacheKey = "\(URL(fileURLWithPath: filePath).deletingPathExtension().lastPathComponent)-thumbnail"
         } else {
             DispatchQueue.main.async { completion(nil) }
+            return
+        }
+        
+        // 异步加载缩略图
+        DispatchQueue.global(qos: .userInitiated).async {
+            // 优先从缓存获取
+            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+                DispatchQueue.main.async {
+                    completion(cachedImage)
+                }
+                return
+            }
+            
+            // 加载图片或视频缩略图
+            if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
+                self.loadImageThumbnail(from: imageUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+            } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
+                self.loadVideoThumbnail(from: videoUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+            } else {
+                DispatchQueue.main.async { completion(nil) }
+            }
         }
     }
     
-    // Load image thumbnail
-    private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+    // 加载图片缩略图
+    private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
         let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority]
         let context: [SDWebImageContextOption: Any] = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
         
@@ -342,90 +283,46 @@ class LXExternalSSDMediaAccess {
             context: context,
             progress: nil
         ) { image, _, _, _, _, _ in
+            if let image = image {
+                // 缓存图像
+                SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+            }
             DispatchQueue.main.async {
                 completion(image)
             }
         }
     }
     
-    // Load video thumbnail
-//    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
-//        
-//        // Check cache first
-//        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-//            completion(cachedImage)
-//            return
-//        }
-//        
-//        // Generate video thumbnail from first frame
-//        let asset = AVAsset(url: videoUrl)
-//        let imageGenerator = AVAssetImageGenerator(asset: asset)
-//        imageGenerator.appliesPreferredTrackTransform = true
-//        imageGenerator.maximumSize = targetSize
-//        
-//        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-//        
-//        DispatchQueue.global().async {
-//            do {
-//                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-//                let thumbnail = UIImage(cgImage: cgImage)
-//                
-//                // Cache the thumbnail
-//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
-//                
-//                DispatchQueue.main.async {
-//                    completion(thumbnail)
-//                }
-//            } catch {
-//                print("Failed to generate video thumbnail: \(error)")
-//                DispatchQueue.main.async {
-//                    completion(nil)
-//                }
-//            }
-//        }
-//    }
-    
-    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        let cacheKey = "video-thumbnail-\(videoUrl.absoluteString)"
+    // 加载视频缩略图
+    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
+        // 异步生成视频缩略图
+        let asset = AVAsset(url: videoUrl)
+        let imageGenerator = AVAssetImageGenerator(asset: asset)
+        imageGenerator.appliesPreferredTrackTransform = true
+        imageGenerator.maximumSize = targetSize
         
-        // Perform all operations on a background thread to avoid main thread blocking
-        PhotoBackupQueueManager.photobackTransferQueue.async {
-            // Check if the thumbnail is already cached
-            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-                DispatchQueue.main.async {
-                    completion(cachedImage)
-                }
-                return
+        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+        
+        do {
+            let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+            let thumbnail = UIImage(cgImage: cgImage)
+            
+            // 缓存缩略图
+            SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+            
+            // 回到主线程更新 UI
+            DispatchQueue.main.async {
+                completion(thumbnail)
             }
-            
-            // Generate video thumbnail if not cached
-            let asset = AVAsset(url: videoUrl)
-            let imageGenerator = AVAssetImageGenerator(asset: asset)
-            imageGenerator.appliesPreferredTrackTransform = true
-            imageGenerator.maximumSize = targetSize
-            
-            let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-            
-            do {
-                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-                let thumbnail = UIImage(cgImage: cgImage)
-                
-                // Cache the thumbnail
-                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
-                
-                // Pass the generated image back to the main thread for UI update
-                DispatchQueue.main.async {
-                    completion(thumbnail)
-                }
-            } catch {
-                print("Failed to generate video thumbnail: \(error)")
-                DispatchQueue.main.async {
-                    completion(nil)
-                }
+        } catch {
+            print("Failed to generate video thumbnail: \(error)")
+            DispatchQueue.main.async {
+                completion(nil)
             }
         }
     }
+    
+    
     
     // Generate preview image for media loading
     func generatePreviewImage(for mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
@@ -517,16 +414,16 @@ class LXExternalSSDMediaAccess {
         do {
             ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
             
-            if let resolvedSSDURL = ssdURL {
-                print("[getBackupSSDUrl]--Resolved SSD URL: \(resolvedSSDURL.absoluteString)")
-                
-                // Get the last path component
-                let lastPathComponent = resolvedSSDURL.lastPathComponent
-                print("[getBackupSSDUrl]--Last Path Component: \(lastPathComponent)")
-                
-                // Use the lastPathComponent as a unique identifier
-                print("[getBackupSSDUrl]--Can this be used as a unique identifier? Check: \(lastPathComponent)")
-            }
+//            if let resolvedSSDURL = ssdURL {
+//                print("[getBackupSSDUrl]--Resolved SSD URL: \(resolvedSSDURL.absoluteString)")
+//                
+//                // Get the last path component
+//                let lastPathComponent = resolvedSSDURL.lastPathComponent
+//                print("[getBackupSSDUrl]--Last Path Component: \(lastPathComponent)")
+//                
+//                // Use the lastPathComponent as a unique identifier
+//                print("[getBackupSSDUrl]--Can this be used as a unique identifier? Check: \(lastPathComponent)")
+//            }
         } catch {
             print("[getBackupSSDUrl]--Failed to resolve bookmark data: \(error.localizedDescription)")
         }
@@ -672,84 +569,7 @@ class LXExternalSSDMediaAccess {
         }
         
     }
-    
-//    func isRootDirectory(url: URL) -> Bool {
-//        // Set a maximum depth to prevent infinite traversal in case of unexpected issues
-//        let maxDepth = 50
-//        var currentURL = url
-//        var depth = 0
-//        
-//        while depth < maxDepth {
-//            do {
-//                // Retrieve the relevant resource values for the URL
-//                let resourceValues = try currentURL.resourceValues(forKeys: [
-//                    .volumeNameKey,
-//                    .localizedNameKey,
-//                    .isVolumeKey,
-//                    .volumeIsRemovableKey
-//                ])
-//                
-//                // Check if the URL points to a removable, root-level volume
-//                if let volumeName = resourceValues.volumeName,
-//                   let localizedName = resourceValues.localizedName,
-//                   (resourceValues.isVolume == true || resourceValues.volumeIsRemovable == true),
-//                   volumeName == localizedName {
-//                    print("Confirmed as root directory: \(url)")
-//                    return true
-//                }
-//            } catch {
-//                print("Error retrieving resource values for \(currentURL): \(error)")
-//                return false  // If there's an error accessing resource values, assume not root
-//            }
-//            
-//            // If reached the top of the file system hierarchy, break out
-//            if currentURL.pathComponents.count <= 1 {
-//                break
-//            }
-//            
-//            // Move up one directory level and increase depth
-//            currentURL = currentURL.deletingLastPathComponent()
-//            depth += 1
-//        }
-//        
-//        print("Not a root directory: \(url)")
-//        return false
-//    }
-//    
-//    
-//    func isRootDirectory_V2(url: URL) -> Bool {
-//        var currentURL = url
-//
-//        while true {
-//            do {
-//                let resourceValues = try currentURL.resourceValues(forKeys: [.volumeIsRemovableKey, .volumeNameKey])
-//
-//                // 检查是否为可移除卷
-//                guard let isRemovable = resourceValues.volumeIsRemovable, isRemovable else {
-//                    return false
-//                }
-//                
-//                // 如果当前目录名称与卷名相同，则认为是根目录
-//                if let volumeName = resourceValues.volumeName, currentURL.lastPathComponent == volumeName {
-//                    return true
-//                }
-//
-//            } catch {
-//                print("Error retrieving resource values:", error)
-//                return false
-//            }
-//
-//            // 检查是否已到最顶层目录
-//            let parentURL = currentURL.deletingLastPathComponent()
-//            if parentURL == currentURL { // 如果没有父级，说明已到顶层
-//                break
-//            }
-//            currentURL = parentURL
-//        }
-//
-//        return false
-//    }
-    
+ 
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
         // Generate the subfolder path using asset's creation date or a fallback
         let subFolderURL = LXPhotoBackupManager.shared.generateSubFolderURL(asset, ssdUrl)
@@ -782,70 +602,4 @@ class LXExternalSSDMediaAccess {
     {
        
     }
-    
-//    // MARK: -- Database ,扫描数据库，清理脏数据
-//    func scanDatabaseAndReset(completion: @escaping () -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            let startTime = Date() // 记录开始时间
-//            
-//            do {
-//                // 获取当前磁盘 ID
-//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
-//                    print("[scanDatabaseAndReset] No disk ID available.")
-//                    DispatchQueue.main.async {
-//                        completion()
-//                    }
-//                    return
-//                }
-//                
-//                // Step 1: 获取所有未删除的记录
-//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
-//                
-//                // Step 2: 检查文件是否存在
-//                var toUpdate: [Int64] = []
-//                for record in records {
-//                    let baseURL = URL(fileURLWithPath: record.filePath)
-//                    let fileName = record.fileName
-//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
-//                    
-//                    // 根据类型构建 fileURL
-//                    var fileURL: URL
-//                    switch mediaType {
-//                    case .MediaItem_image:
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-//                    case .MediaItem_livephoto:
-//                        // 只检查 livephoto 的 imgFileURL
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-//                    case .MediaItem_video:
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
-//                    default:
-//                        fileURL = baseURL.appendingPathComponent(fileName)
-//                    }
-//                    
-//                    // 检查文件是否存在
-//                    if !FileManager.default.fileExists(atPath: fileURL.path) {
-//                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-//                    }
-//                }
-//                
-//                // Step 3: 更新数据库状态
-//                if !toUpdate.isEmpty {
-//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
-//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
-//                }
-//            } catch {
-//                print("[scanDatabaseAndReset] Error: \(error)")
-//            }
-//            
-//            // 记录结束时间并计算耗时
-//            let endTime = Date()
-//            let elapsedTime = endTime.timeIntervalSince(startTime)
-//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
-//            
-//            // 确保无论是否更新，均调用完成回调
-//            DispatchQueue.main.async {
-//                completion()
-//            }
-//        }
-//    }
 }
