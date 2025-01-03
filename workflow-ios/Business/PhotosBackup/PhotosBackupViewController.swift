@@ -48,6 +48,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         super.viewDidLoad()
         // 禁止滑动手势
         cancelEdge = true
+        addNotifications()
         // 检查是否设置过备份规则并进行初始化
         checkInitialSetup()
         // 创建 UI
