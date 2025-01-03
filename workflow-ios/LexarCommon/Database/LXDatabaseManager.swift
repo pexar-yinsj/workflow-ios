@@ -20,6 +20,10 @@ final class LXDatabaseManager {
     /// - Parameter dbPath: 数据库文件路径
     func setupDatabase(dbPath: String? = nil) throws {
         var config = Configuration()
+        config.prepareDatabase { db in
+            // 启用 SQL TRACE，打印 SQL 语句
+            db.trace { print("[SQL TRACE] \($0)") }
+        }
         
         // 可选：在调试时可以启用 SQL 打印
         // config.trace = { print($0) }
