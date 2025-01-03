@@ -22,15 +22,19 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     var statusView: PhotosBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
     
+    private var refreshTimer: Timer?
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         createSubViews()
         
         // Register notification observers
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
+        
+        // 启动定时器
+        startRefreshTimer()
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -42,6 +46,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         print(message: "[BackupListViewController] -- deinit")
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
+        stopRefreshTimer()
     }
     
     private func createSubViews() {
@@ -139,12 +144,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         statusView?.configure(with: newStatus)
     }
     
-    /// Method to refresh the media list view with optional animation.
-//    private func refreshMediaListView(animated: Bool = true) {
-//        // 跳过动画堆积问题，如果动画正在进行，则直接跳过
-//        // 直接调用 loadPhoneMedias 更新数据源
-//        mediaListView?.loadPhoneMedias(animated: animated)
-//    }
     private func refreshMediaListView(animated: Bool = true) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.mediaListView?.loadUnbackedupAssets(animated: animated)
@@ -153,25 +152,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
 }
 
-extension BackupListViewController{
-    // Handle backup progress notification
-       @objc private func handleBackupProgress(_ notification: Notification) {
-           guard let userInfo = notification.userInfo,
-                 let overallProgress = userInfo["overallProgress"] as? Double,
-                 let backedUp = userInfo["backedUp"] as? Int,
-                 let remaining = userInfo["remaining"] as? Int,
-                 let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
-                 let averageSpeed = userInfo["averageSpeed"] as? Double,
-                 let identifier = userInfo["identifier"] as? String else { return } // Added identifier
-
-           DispatchQueue.main.async {
-               let totalItems = backedUp + remaining
-               if backedUp % 20 == 0 { // Throttle updates, e.g., every 10 items
-                   self.refreshMediaListView(animated: true)
-               }
-           }
-       }
-    
+extension BackupListViewController{    
     @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
               let identifier = userInfo["identifier"] as? String else { return } // Added identifier
@@ -195,6 +176,7 @@ extension BackupListViewController{
             }
             // Optionally refresh media list
             self.refreshMediaListView(animated: false)
+            self.stopRefreshTimer() // 停止定时器，避免多余的刷新
             
             // 这里通知 PhotosBackupViewController 来进行 dismiss 和清理操作
             if let parentVC = self.presentingViewController as? PhotosBackupViewController {
@@ -210,7 +192,24 @@ extension BackupListViewController{
         
         DispatchQueue.main.async {
             self.statusView?.configure(with: .failed(error: error))
+            self.stopRefreshTimer() // 停止定时器，避免多余的刷新
         }
     }
         
+    
+    
+    // MARK: -- 定时器
+    // 定时器启动
+    private func startRefreshTimer() {
+        stopRefreshTimer() // 确保之前的定时器已停止
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            self?.refreshMediaListView(animated: false)
+        }
+    }
+
+    // 停止定时器
+    private func stopRefreshTimer() {
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+    }
 }

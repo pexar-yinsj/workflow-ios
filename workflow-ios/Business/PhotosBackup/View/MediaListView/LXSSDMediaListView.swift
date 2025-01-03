@@ -218,14 +218,14 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     private func loadMoreMediaFromSSD() {
-        guard let lastMaxID = self.lastFetchedFileRecordMaxId else {
-            print("[loadMoreMediaFromSSD] No previous max ID. Loading all data.")
-            return
+        // 当 lastFetchedFileRecordMaxId 为 0 时，尝试加载所有数据
+        if lastFetchedFileRecordMaxId == 0 {
+            print("[loadMoreMediaFromSSD] No previous max ID. Attempting to load all data.")
         }
         
         // 调用 LXExternalSSDMediaAccess.shared.loadMore
         LXExternalSSDMediaAccess.shared.loadMore(
-            after: lastMaxID,
+            after: lastFetchedFileRecordMaxId,
             completion: { [weak self] additionalFileRecords, newMaxID in
                 guard let self = self else { return }
                 

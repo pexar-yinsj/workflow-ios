@@ -271,7 +271,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     /// 添加 Notifications
     private func addNotifications () {
         // Register notification observers for backup status
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupProgress(_:)), name: .backupProgressUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
@@ -536,21 +535,6 @@ extension PhotosBackupViewController{
             self.backupPhotoListView.loadAllData()
         }
     }
-    
-    @objc private func handleBackupProgress(_ notification: Notification) {
-          guard let userInfo = notification.userInfo,
-                let overallProgress = userInfo["overallProgress"] as? Double,
-                let backedUp = userInfo["backedUp"] as? Int,
-                let remaining = userInfo["remaining"] as? Int,
-                let realTimeSpeed = userInfo["realTimeSpeed"] as? Double,
-                let averageSpeed = userInfo["averageSpeed"] as? Double,
-                let identifier = userInfo["identifier"] as? String else { return } // Added identifier
-//        DispatchQueue.main.async {
-//            // Update the status view with progress
-//            let totalItems = backedUp + remaining
-//            self.statusView.setBackingUpIcon(localIdentifier: identifier)
-//        }
-      }
     
     @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
         guard let userInfo = notification.userInfo,

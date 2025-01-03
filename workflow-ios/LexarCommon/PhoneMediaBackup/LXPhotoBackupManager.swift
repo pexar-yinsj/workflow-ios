@@ -852,15 +852,7 @@ extension LXPhotoBackupManager {
             // 并发任务的时候同步一下
             let totalItems = progressManager.totalAssets
             let overallCompletedItems = progressManager.getCompletedAssets()
-            
-            NotificationCenter.default.post(name: .backupProgressUpdated, object: nil, userInfo: [
-                "overallProgress": overallProgress,
-                "backedUp": overallCompletedItems,
-                "remaining": totalItems - overallCompletedItems,
-                "realTimeSpeed": realTimeSpeed,
-                "averageSpeed": averageSpeed,
-                "identifier": identifier
-            ])
+
             
             LXFileDAO.shared.insertRecord(with: mediaItem) {
                 // 先打印日志，放到insert队列
