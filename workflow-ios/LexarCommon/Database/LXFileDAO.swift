@@ -25,6 +25,8 @@ final class LXFileDAO {
     private let maxBatchSize = 50 // 最大批量大小
     private let pendingQueue = DispatchQueue(label: "com.lxfiledao.pendingQueue", qos: .utility)
     
+    private var bulkInsertQueue = DispatchQueue(label: "com.lxfiledao.bulkInsertQueue", qos: .background)
+    
     /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
     /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
        func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
@@ -54,66 +56,142 @@ final class LXFileDAO {
             return
         }
         
+//        DispatchQueue.global(qos: .utility).async {
+//            do {
+//                try self.dbPool.write { db in
+//                    // Step 1: 批量查询现有记录
+//                    let fileNames = toInsert.map { $0.fileName }
+//                    let existingRecords = try FileRecord
+//                        .filter(fileNames.contains(Column("file_name")))
+//                        .filter(Column("disk_id") == toInsert.first?.diskId)
+//                        .fetchAll(db)
+//                    
+//                    // 转换为字典（key: fileName, value: FileRecord）
+//                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
+//                    
+//                    // Step 2: 分组操作
+//                    var recordsToUpdate: [Int64] = []
+//                    var recordsToInsert: [FileRecord] = []
+//                    
+//                    for record in toInsert {
+//                        if let existing = existingRecordsDict[record.fileName] {
+//                            if existing.isDeleted {
+//                                // 如果已存在且被删除，则需要更新
+//                                recordsToUpdate.append(existing.id ?? 0)
+//                            } else {
+//                                // 已存在且未删除，无需操作
+//                                continue
+//                            }
+//                        } else {
+//                            // 不存在，需要插入
+//                            recordsToInsert.append(record)
+//                        }
+//                    }
+//                    
+//                    // Step 3: 批量更新
+//                    if !recordsToUpdate.isEmpty {
+//                        try FileRecord
+//                            .filter(recordsToUpdate.contains(Column("id")))
+//                            .updateAll(db, Column("is_deleted").set(to: false))
+//                        print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
+//                    }
+//                    
+//                    // Step 4: 批量插入
+//                    if !recordsToInsert.isEmpty {
+//                        for var record in recordsToInsert {
+//                            try record.insert(db)
+//                        }
+//                        print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
+//                    }
+//                }
+//                
+//                // 写库完成后，在主线程回调，通知UI刷新
+//                DispatchQueue.main.async {
+//                    print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
+//                    completion?()
+//                }
+//            } catch {
+//                print("[flushPendingRecords] Batch processing error: \(error)")
+//            }
+//        }
+        self.processRecords(toInsert: toInsert, completion: completion)
+    }
+    
+    private func processRecords(toInsert: [FileRecord], completion: (() -> Void)?) {
         DispatchQueue.global(qos: .utility).async {
             do {
                 try self.dbPool.write { db in
-                    // Step 1: 批量查询现有记录
                     let fileNames = toInsert.map { $0.fileName }
                     let existingRecords = try FileRecord
                         .filter(fileNames.contains(Column("file_name")))
                         .filter(Column("disk_id") == toInsert.first?.diskId)
                         .fetchAll(db)
                     
-                    // 转换为字典（key: fileName, value: FileRecord）
                     let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
                     
-                    // Step 2: 分组操作
                     var recordsToUpdate: [Int64] = []
                     var recordsToInsert: [FileRecord] = []
                     
                     for record in toInsert {
                         if let existing = existingRecordsDict[record.fileName] {
                             if existing.isDeleted {
-                                // 如果已存在且被删除，则需要更新
                                 recordsToUpdate.append(existing.id ?? 0)
-                            } else {
-                                // 已存在且未删除，无需操作
-                                continue
                             }
                         } else {
-                            // 不存在，需要插入
                             recordsToInsert.append(record)
                         }
                     }
                     
-                    // Step 3: 批量更新
                     if !recordsToUpdate.isEmpty {
                         try FileRecord
                             .filter(recordsToUpdate.contains(Column("id")))
                             .updateAll(db, Column("is_deleted").set(to: false))
-                        print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
+                        print("[processRecords] Updated \(recordsToUpdate.count) records.")
                     }
                     
-                    // Step 4: 批量插入
                     if !recordsToInsert.isEmpty {
                         for var record in recordsToInsert {
                             try record.insert(db)
                         }
-                        print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
+                        print("[processRecords] Inserted \(recordsToInsert.count) new records.")
                     }
                 }
                 
-                // 写库完成后，在主线程回调，通知UI刷新
                 DispatchQueue.main.async {
-                    print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
+                    print("[processRecords] Batch processing completed.")
                     completion?()
                 }
             } catch {
-                print("[flushPendingRecords] Batch processing error: \(error)")
+                print("[processRecords] Batch processing error: \(error)")
             }
         }
     }
     
+    /// 批量插入记录，并在后台低优先级执行
+    /// - Parameters:
+    ///   - records: 待插入的 FileRecord 数组
+    ///   - completion: 插入完成后的回调
+    func bulkInsertRecords(_ records: [FileRecord], completion: (() -> Void)? = nil) {
+//        guard !isBulkInsertRunning else {
+//            print("[bulkInsertRecords] Another bulk insert is already running. Skipping this task.")
+//            return
+//        }
+//
+//        isBulkInsertRunning = true // 标记任务进行中
+
+        bulkInsertQueue.async {
+            guard !records.isEmpty else {
+                print("[bulkInsertRecords] No records to process.")
+                DispatchQueue.main.async { completion?() }
+                return
+            }
+
+            self.processRecords(toInsert: records) {
+                print("[bulkInsertRecords] Bulk insert completed. Total: \(records.count)")
+                completion?()
+            }
+        }
+    }
     
     // MARK: - CREATE
     func insert(records: [FileRecord]) throws {

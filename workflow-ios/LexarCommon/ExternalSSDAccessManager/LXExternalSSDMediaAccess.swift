@@ -52,100 +52,170 @@ class LXExternalSSDMediaAccess {
         print("[getCurrentDiskId]--Current Disk ID: \(diskId)")
         return diskId
     }
+    
+    /// 扫描磁盘并同步用户手动添加的文件到数据库
+    /// - Parameters:
+    ///   - ssdURL: SSD的根路径
+    ///   - completion: 同步完成后的回调
+    func scanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.global(qos: .background).async { [weak self] in
+            guard let self = self else {
+                completion(false)
+                return
+            }
             
-    func loadMediaFromDisk(
-        url: URL,
-        preloadCompletion: @escaping ([MediaItem]) -> Void,
-        completion: @escaping ([MediaItem]) -> Void
-    ) {
-        var loadedMediaItems: [MediaItem] = []
-        var processedFileNames = Set<String>()  // Set to track processed base file names
-        var preloadedTriggered = false // Flag to check if preloadCompletion has been triggered
-        
-        // Ensure the URL is a directory
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-            print("[loadMediaFromDisk] The path specified is not a directory: \(url)")
-            completion([])
-            return
-        }
-        
-        // Dispatch the file loading to a background queue
-//        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
-        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
-            guard let self = self else { return }
+            var newFileRecords: [FileRecord] = []
             
             do {
-                // Create an enumerator to go through all files in the directory and its subdirectories
-                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+                // 创建文件枚举器，遍历 SSD 文件夹中的所有文件
+                let fileEnumerator = FileManager.default.enumerator(at: ssdURL, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
                     print("Error enumerating files at \(url): \(error)")
                     return true
                 })
                 
+                let diskId = self.getCurrentDiskId() ?? "unknown"
+                
                 while let fileURL = fileEnumerator?.nextObject() as? URL {
                     var isDir: ObjCBool = false
-                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
-                    
-                    // Skip directories, we only want files
-                    if isDir.boolValue { continue }
+                    if FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir), isDir.boolValue {
+                        continue // 跳过目录
+                    }
                     
                     let mediaType = self.determineMediaType(fileURL)
-                    
-                    // Get base file name
-                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
-                    
-                    // De-duplication logic for Live Photos using the Set
-                    if processedFileNames.contains(baseFileName) {
-                        // Skip duplicate Live Photo items (based on base file name)
-                        print("[loadedMediaItems] Skip duplicate-- \(baseFileName)")
-                        continue
-                    } else {
-                        processedFileNames.insert(baseFileName)  // Mark as processed
+                    if mediaType == .MediaItem_unknow {
+                        continue // 跳过未知类型
                     }
                     
-                    if mediaType != .MediaItem_unknow {
-                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
-                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
-                        
-                        // Handle Live Photo pairing
-                        if mediaType == .MediaItem_livephoto {
-                            if let pairedURL = self.findPairedFile(for: fileURL) {
-                                mediaItem.videoUrl = pairedURL
-                            }
-                        }
-                        
-                        // Handle video duration for video items
-                        if mediaType == .MediaItem_video {
-                            let asset = AVAsset(url: fileURL)
-                            mediaItem.videoUrl = fileURL
-                        }
-                        
-                        // Add mediaItem to loadedMediaItems
-                        loadedMediaItems.append(mediaItem)
-                        
-                        // Trigger preloadCompletion when 50 items are loaded
-                        if loadedMediaItems.count == maxPerLoadMediaItemsCount && !preloadedTriggered {
-                            preloadedTriggered = true
-                            DispatchQueue.main.async {
-                                preloadCompletion(loadedMediaItems)
-                            }
-                        }
-                    }
+                    let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
+                    let fileName = fileURL.lastPathComponent
+                    let filePath = fileURL.deletingLastPathComponent().path
+                    
+                    // 构建 FileRecord
+                    let fileRecord = FileRecord(
+                        id: nil, // 自增
+                        diskId: diskId,
+                        filePath: filePath,
+                        fileName: fileName,
+                        fileSize: 0, //TODO
+                        fileCreationTime: Int64(creationDate.timeIntervalSince1970),
+                        mediaItemType: mediaType.intValue,
+                        isDeleted: false
+                    )
+                    
+                    newFileRecords.append(fileRecord)
                 }
                 
-                // After finishing all loading, return the complete list of media items
-                DispatchQueue.main.async {
-                    completion(loadedMediaItems)
+                // 批量插入到数据库
+                LXFileDAO.shared.bulkInsertRecords(newFileRecords) {
+                    print("[scanAndSyncMediaFiles] Inserted \(newFileRecords.count) new records.")
+                    DispatchQueue.main.async {
+                        completion(true)
+                    }
                 }
                 
             } catch {
-                print("Error reading directory contents: \(error)")
+                print("[scanAndSyncMediaFiles] Error scanning disk: \(error)")
                 DispatchQueue.main.async {
-                    completion([])
+                    completion(false)
                 }
             }
         }
     }
+    
+            
+//    func loadMediaFromDisk(
+//        url: URL,
+//        preloadCompletion: @escaping ([MediaItem]) -> Void,
+//        completion: @escaping ([MediaItem]) -> Void
+//    ) {
+//        var loadedMediaItems: [MediaItem] = []
+//        var processedFileNames = Set<String>()  // Set to track processed base file names
+//        var preloadedTriggered = false // Flag to check if preloadCompletion has been triggered
+//        
+//        // Ensure the URL is a directory
+//        var isDir: ObjCBool = false
+//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+//            print("[loadMediaFromDisk] The path specified is not a directory: \(url)")
+//            completion([])
+//            return
+//        }
+//        
+//        // Dispatch the file loading to a background queue
+////        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
+//        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            do {
+//                // Create an enumerator to go through all files in the directory and its subdirectories
+//                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
+//                    print("Error enumerating files at \(url): \(error)")
+//                    return true
+//                })
+//                
+//                while let fileURL = fileEnumerator?.nextObject() as? URL {
+//                    var isDir: ObjCBool = false
+//                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
+//                    
+//                    // Skip directories, we only want files
+//                    if isDir.boolValue { continue }
+//                    
+//                    let mediaType = self.determineMediaType(fileURL)
+//                    
+//                    // Get base file name
+//                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
+//                    
+//                    // De-duplication logic for Live Photos using the Set
+//                    if processedFileNames.contains(baseFileName) {
+//                        // Skip duplicate Live Photo items (based on base file name)
+//                        print("[loadedMediaItems] Skip duplicate-- \(baseFileName)")
+//                        continue
+//                    } else {
+//                        processedFileNames.insert(baseFileName)  // Mark as processed
+//                    }
+//                    
+//                    if mediaType != .MediaItem_unknow {
+//                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
+//                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
+//                        
+//                        // Handle Live Photo pairing
+//                        if mediaType == .MediaItem_livephoto {
+//                            if let pairedURL = self.findPairedFile(for: fileURL) {
+//                                mediaItem.videoUrl = pairedURL
+//                            }
+//                        }
+//                        
+//                        // Handle video duration for video items
+//                        if mediaType == .MediaItem_video {
+//                            let asset = AVAsset(url: fileURL)
+//                            mediaItem.videoUrl = fileURL
+//                        }
+//                        
+//                        // Add mediaItem to loadedMediaItems
+//                        loadedMediaItems.append(mediaItem)
+//                        
+//                        // Trigger preloadCompletion when 50 items are loaded
+//                        if loadedMediaItems.count == maxPerLoadMediaItemsCount && !preloadedTriggered {
+//                            preloadedTriggered = true
+//                            DispatchQueue.main.async {
+//                                preloadCompletion(loadedMediaItems)
+//                            }
+//                        }
+//                    }
+//                }
+//                
+//                // After finishing all loading, return the complete list of media items
+//                DispatchQueue.main.async {
+//                    completion(loadedMediaItems)
+//                }
+//                
+//            } catch {
+//                print("Error reading directory contents: \(error)")
+//                DispatchQueue.main.async {
+//                    completion([])
+//                }
+//            }
+//        }
+//    }
     
     // 加载所有记录的 ID
     func loadMediaFromDisk_V2(
