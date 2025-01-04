@@ -21,18 +21,21 @@ final class LXFileDAO {
     
     // 用来批量插入
     private var pendingRecords = [FileRecord]()
-    private let batchSize = 50
+    private var currentBatchSize = 5 // 初始批量大小
+    private let maxBatchSize = 50 // 最大批量大小
     private let pendingQueue = DispatchQueue(label: "com.lxfiledao.pendingQueue", qos: .utility)
     
     /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
-    func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
-        pendingQueue.async {
-            self.pendingRecords.append(record)
-            if self.pendingRecords.count >= self.batchSize {
-                self.flushPendingRecords(completion: completion)
-            }
-        }
-    }
+    /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
+       func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
+           pendingQueue.async {
+               self.pendingRecords.append(record)
+               if self.pendingRecords.count >= self.currentBatchSize {
+                   self.flushPendingRecords(completion: completion)
+                   self.adjustBatchSize() // 动态调整批量大小
+               }
+           }
+       }
     
     // 强制flush(有时想在离开页面前，手动写库)
     func flushNow(completion: (() -> Void)? = nil) {
@@ -42,73 +45,71 @@ final class LXFileDAO {
     }
     
     private func flushPendingRecords(completion: (() -> Void)?) {
-        pendingQueue.async {
-            let toInsert = self.pendingRecords
-            self.pendingRecords.removeAll()
-            
-            guard !toInsert.isEmpty else {
-                print("[flushPendingRecords] No records to process.")
-                completion?()
-                return
-            }
-            
-            DispatchQueue.global(qos: .utility).async {
-                do {
-                    try self.dbPool.write { db in
-                        // Step 1: 批量查询现有记录
-                        let fileNames = toInsert.map { $0.fileName }
-                        let existingRecords = try FileRecord
-                            .filter(fileNames.contains(Column("file_name")))
-                            .filter(Column("disk_id") == toInsert.first?.diskId)
-                            .fetchAll(db)
-                        
-                        // 转换为字典（key: fileName, value: FileRecord）
-                        let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
-                        
-                        // Step 2: 分组操作
-                        var recordsToUpdate: [Int64] = []
-                        var recordsToInsert: [FileRecord] = []
-                        
-                        for record in toInsert {
-                            if let existing = existingRecordsDict[record.fileName] {
-                                if existing.isDeleted {
-                                    // 如果已存在且被删除，则需要更新
-                                    recordsToUpdate.append(existing.id ?? 0)
-                                } else {
-                                    // 已存在且未删除，无需操作
-                                    continue
-                                }
+        let toInsert = self.pendingRecords
+        self.pendingRecords.removeAll()
+        
+        guard !toInsert.isEmpty else {
+            print("[flushPendingRecords] No records to process.")
+            completion?()
+            return
+        }
+        
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                try self.dbPool.write { db in
+                    // Step 1: 批量查询现有记录
+                    let fileNames = toInsert.map { $0.fileName }
+                    let existingRecords = try FileRecord
+                        .filter(fileNames.contains(Column("file_name")))
+                        .filter(Column("disk_id") == toInsert.first?.diskId)
+                        .fetchAll(db)
+                    
+                    // 转换为字典（key: fileName, value: FileRecord）
+                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
+                    
+                    // Step 2: 分组操作
+                    var recordsToUpdate: [Int64] = []
+                    var recordsToInsert: [FileRecord] = []
+                    
+                    for record in toInsert {
+                        if let existing = existingRecordsDict[record.fileName] {
+                            if existing.isDeleted {
+                                // 如果已存在且被删除，则需要更新
+                                recordsToUpdate.append(existing.id ?? 0)
                             } else {
-                                // 不存在，需要插入
-                                recordsToInsert.append(record)
+                                // 已存在且未删除，无需操作
+                                continue
                             }
-                        }
-                        
-                        // Step 3: 批量更新
-                        if !recordsToUpdate.isEmpty {
-                            try FileRecord
-                                .filter(recordsToUpdate.contains(Column("id")))
-                                .updateAll(db, Column("is_deleted").set(to: false))
-                            print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
-                        }
-                        
-                        // Step 4: 批量插入
-                        if !recordsToInsert.isEmpty {
-                            for var record in recordsToInsert {
-                                try record.insert(db)
-                            }
-                            print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
+                        } else {
+                            // 不存在，需要插入
+                            recordsToInsert.append(record)
                         }
                     }
                     
-                    // 写库完成后，在主线程回调，通知UI刷新
-                    DispatchQueue.main.async {
-                        print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
-                        completion?()
+                    // Step 3: 批量更新
+                    if !recordsToUpdate.isEmpty {
+                        try FileRecord
+                            .filter(recordsToUpdate.contains(Column("id")))
+                            .updateAll(db, Column("is_deleted").set(to: false))
+                        print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
                     }
-                } catch {
-                    print("[flushPendingRecords] Batch processing error: \(error)")
+                    
+                    // Step 4: 批量插入
+                    if !recordsToInsert.isEmpty {
+                        for var record in recordsToInsert {
+                            try record.insert(db)
+                        }
+                        print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
+                    }
                 }
+                
+                // 写库完成后，在主线程回调，通知UI刷新
+                DispatchQueue.main.async {
+                    print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
+                    completion?()
+                }
+            } catch {
+                print("[flushPendingRecords] Batch processing error: \(error)")
             }
         }
     }
@@ -149,16 +150,6 @@ final class LXFileDAO {
             
         }
     }
-    
-//    func fetchAllRecords(diskId: String) throws -> [FileRecord] {
-//        try dbPool.read { db in
-//            // 查询所有符合条件的记录
-//            try FileRecord
-//                .filter(FileRecord.Columns.disk_id == diskId)
-//                .filter(FileRecord.Columns.is_deleted == false)
-//                .fetchAll(db)
-//        }
-//    }
     
     func fetchAllRecords(diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
         try dbPool.read { db in
@@ -257,7 +248,25 @@ final class LXFileDAO {
                 .deleteAll(db)
         }
     }
-}
+    
+    
+    // 动态调整批量大小
+    private func adjustBatchSize() {
+        if currentBatchSize < maxBatchSize {
+            if currentBatchSize < 10 {
+                // 第一次调整增加 5
+                currentBatchSize += 5
+            } else {
+                // 之后每次增加 10
+                currentBatchSize += 10
+            }
+            
+            // 确保不超过最大批量
+            if currentBatchSize > maxBatchSize {
+                currentBatchSize = maxBatchSize
+            }
+        }
+    }}
 
 
 extension LXFileDAO {

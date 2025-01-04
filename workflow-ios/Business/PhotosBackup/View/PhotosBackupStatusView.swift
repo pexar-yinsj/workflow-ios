@@ -190,48 +190,41 @@ class PhotosBackupStatusView: UIView {
             return
         }
         
-        // Prevent refresh if the same identifier is being processed
+        // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-        // Fetch the PHAsset using the localIdentifier
-        let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
-        guard let asset = fetchResult.firstObject else { return }
-        
-        // Use LXPhotosAccess to get the thumbnail image and set it to the icon
-        LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
-            guard let self = self else { return }
-           
-            // Again, only update if still backing up (prevents the callback from updating the icon post-backup)
-            guard case .backingUp = self.currentBackupStatus else {
-                print("setBackingUpIcon: Status changed, skipping icon update.")
-                return
-            }
-                  
-            // Animate the image change with a fade effect
-            UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
-                self.iconImageView.image = image
-            }, completion: nil)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
+            guard let asset = fetchResult.firstObject else { return }
             
-            // Update the tracking for last updated identifier and time
-            self.lastUpdatedIdentifier = localIdentifier
-            self.lastUpdateTime = Date()
+            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
+                guard let self = self else { return }
+                
+                DispatchQueue.main.async {
+                    self.updateIconImageView(image: image, localIdentifier: localIdentifier)
+                }
+            }
         }
+    }
+    
+    private func updateIconImageView(image: UIImage?, localIdentifier: String) {
+        guard case .backingUp = currentBackupStatus else {
+            print("Status changed, skipping icon update.")
+            return
+        }
+        
+        UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
+            self.iconImageView.image = image
+        }, completion: nil)
+        
+        self.lastUpdatedIdentifier = localIdentifier
+        self.lastUpdateTime = Date()
     }
     
     // Helper method to determine if the update should proceed based on the identifier and time interval
     private func shouldUpdate(for localIdentifier: String?) -> Bool {
-        // Ensure the identifier is not nil or an empty string
-        guard let localIdentifier = localIdentifier, !localIdentifier.isEmpty else {
-            return false
-        }
-        
-        // If the identifier is different, allow the update
-        if localIdentifier != lastUpdatedIdentifier {
-            return true
-        }
-        
-        // If the last update was more than the interval ago, allow the update
-        return Date().timeIntervalSince(lastUpdateTime) > updateInterval
+        guard let localIdentifier = localIdentifier, !localIdentifier.isEmpty else { return false }
+        return localIdentifier != lastUpdatedIdentifier || Date().timeIntervalSince(lastUpdateTime) > updateInterval
     }
     
     func isTappable() -> Bool {

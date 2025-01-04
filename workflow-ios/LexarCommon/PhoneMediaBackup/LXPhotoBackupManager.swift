@@ -1499,6 +1499,8 @@ extension LXPhotoBackupManager {
             var totalUnbackedSize: Int64 = 0
             var estimatedCopyTime: TimeInterval = 0
             self.unbackedAssets = []  // Reset unbackedAssets at the beginning of the check
+            // Initialize progress manager early
+            let progressManager = BackupProgressManager(totalAssets: 0)
                         
             // Fetch albums with selected assets in a paginated manner
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
@@ -1544,7 +1546,8 @@ extension LXPhotoBackupManager {
                         
                         
                         // Create the `ProgressManager` after determining the total number of assets
-                        let progressManager = BackupProgressManager(totalAssets: self.unbackedAssets.count)
+//                        let progressManager = BackupProgressManager(totalAssets: self.unbackedAssets.count)
+                        progressManager.totalAssets = self.unbackedAssets.count
                         
                         // If auto-backup is enabled, proceed directly with the calculated size and time
                         if self.isSupportAlbumAutoBackup() {
@@ -1554,7 +1557,7 @@ extension LXPhotoBackupManager {
                                 completion(self.unbackedAssets, totalUnbackedSize, estimatedCopyTime,progressManager)
                             }
                             
-                            self.calculateSizeAndTimeForUnbackedAssets(self.unbackedAssets,progressManager:progressManager, sizeCompletion: sizeCompletion)
+//                            self.calculateSizeAndTimeForUnbackedAssets(self.unbackedAssets,progressManager:progressManager, sizeCompletion: sizeCompletion)
                         } else {
                             // Set status to pending if auto-backup is not enabled
                             self.currentBackupStatus = .pending
@@ -1568,9 +1571,14 @@ extension LXPhotoBackupManager {
                     print(message: "[checkAndScanForUnbackedAssets_V2]--[FinalCompletion] Completed checking. Unbacked assets count: \(self.unbackedAssets.count)")
                 },countCompletion: { totalCount in
                     print(message: "[checkAndScanForUnbackedAssets_V2]--[countCompletion] Total asset count from countCompletion: \(totalCount)")
+                    progressManager.totalAssets = totalCount
                 },sizeCalculationCompletion: { totalSize in
                     print(message: "[sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
-                    sizeCompletion(totalSize,0.0)
+                    progressManager.updateTotalSize(totalSize)
+                    // 调度到主线程，确保安全地更新 UI
+                    DispatchQueue.main.async {
+                        sizeCompletion(totalSize, 0.0)
+                    }
                 })
         }
     }

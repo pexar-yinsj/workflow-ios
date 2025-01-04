@@ -148,34 +148,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         
         loadMediaFromSSD_V2()
-        
-        
-//        // Load media from SSD with preloadCompletion and final completion
-//        LXExternalSSDMediaAccess.shared.loadMediaFromDisk(
-//            url: ssdUrl,
-//            preloadCompletion: { [weak self] preloadedMediaItems in
-//                guard let self = self else { return }
-//                // Handle preloaded items (e.g., first 50 items)
-//                self.mediaItems = preloadedMediaItems
-//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-//                // Update the collection view with preloaded data on the main thread
-//                DispatchQueue.main.async {
-//                    print(message: "[loadMediaFromSSD] -- preloadedMediaItems: \(preloadedMediaItems.count)")
-//                    self.updateCollectionView(animated: false)
-//                }
-//            },
-//            completion: { [weak self] loadedMediaItems in
-//                guard let self = self else { return }
-//                // Handle all loaded items once loading is complete
-//                self.mediaItems = loadedMediaItems
-//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(loadedMediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-//                // Update the collection view with all the loaded data on the main thread
-//                DispatchQueue.main.async {
-//                    print(message: "[loadMediaFromSSD] -- loadedMediaItems: \(loadedMediaItems.count)")
-//                    self.updateCollectionView(animated: false,isFinalRequest: true)
-//                }
-//            }
-//        )
     }
     
     
@@ -193,7 +165,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 self.allFileRecords = allFileRecords
                 self.lastFetchedFileRecordMaxId = maxID
-                print(message: "[loadMediaFromSSD_V2]--allFileRecords count: \(allFileRecords.count) maxID: \(self.lastFetchedFileRecordMaxId)")
+                print(message: "[loadMediaFromSSD_V2]--allFileRecords count: \(allFileRecords.count) maxID: \(String(describing: self.lastFetchedFileRecordMaxId))")
                 
                 // 将 FileRecord 转换为 MediaItem
                 let mediaItems = allFileRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
