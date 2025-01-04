@@ -312,9 +312,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                         self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
                     }
                 },
-                preBackupCompletion: { backedUpItems in
-                    print("Pre-backup completed for 50 items: \(backedUpItems.count) items")
-                },
                 completion: { success, error in
                     if success {
                         print("All albums backed up successfully!")

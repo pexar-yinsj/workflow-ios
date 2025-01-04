@@ -282,9 +282,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     
                     self.showLoadingToast(message: "backing_up".lx_localized())
                 },
-                preBackupCompletion: { backedUpItems in
-                    print("Pre-backup completed for 50 items.")
-                },
                 completion: { success, error in
                     // Reset the processing flag after backup completion
                     self.isBackupProcessing = false

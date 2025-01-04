@@ -272,7 +272,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // Register notification observers for backup status
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handlePreBackupSSDMediaUpdate(_:)), name: .preBackupCompletionUpdated, object: nil)
         // Register notifications for foreground and screenshot detection
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
@@ -382,9 +381,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                             self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime:remainingTime))
                         }
                       
-                    },
-                    preBackupCompletion: { backedUpPhotos in
-                        print("[checkAndScanForUnbackedAssets]-- Pre-backup completion reached: \(backedUpPhotos.count) assets backed up")
                     },
                     completion: { success, error in
                         DispatchQueue.main.async {
@@ -585,14 +581,7 @@ extension PhotosBackupViewController{
             }
         }
     }
-    
-    @objc private func handlePreBackupSSDMediaUpdate(_ notification: Notification) {
-        if let batchBackupItems = notification.userInfo?["batchBackupItems"] as? [MediaItem] {
-            // Refresh the SSD media list with the updated batchBackupItems
-            backupPhotoListView.updateSSDMediaListWithExternalPrebackupedMediaItems(batchBackupItems)
-        }
-    }
-    
+        
     @objc private func handleEnterForegroundNotification() {
         print("[handleEnterForegroundNotification] -- ReChecking.")
         checkExternalDriveDetectionStatus()

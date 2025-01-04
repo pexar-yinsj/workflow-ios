@@ -52,7 +52,7 @@ final class LXFileDAO {
                 return
             }
             
-            DispatchQueue.global(qos: .userInitiated).async {
+            DispatchQueue.global(qos: .utility).async {
                 do {
                     try self.dbPool.write { db in
                         // Step 1: 批量查询现有记录

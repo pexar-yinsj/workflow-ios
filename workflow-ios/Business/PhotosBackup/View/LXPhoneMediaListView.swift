@@ -270,9 +270,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                 print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
             },
-            preBackupCompletion: { backedUpItems in
-                print("Pre-backup completed for 50 items.")
-            },
             completion: { success, error in
                 // Reset the processing flag after backup completion
                 self.isProcessing = false

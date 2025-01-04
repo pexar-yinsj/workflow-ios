@@ -151,22 +151,17 @@ class LXExternalSSDMediaAccess {
     func loadMediaFromDisk_V2(
         completion: @escaping ([FileRecord], Int64?) -> Void
     ) {
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .utility).async {
             do {
                 let diskId = self.getCurrentDiskId()
                 
                 // 使用 fetchAllRecords 方法获取数据
                 let (maxID, allFileRecords) = try LXFileDAO.shared.fetchAllRecords(diskId: diskId ?? "")
                 print("[loadMediaFromDisk_V2] allFileRecords: \(allFileRecords.count), maxID: \(maxID ?? 0)")
-                
-                DispatchQueue.main.async {
-                    completion(allFileRecords, maxID) // 返回记录和最大 ID
-                }
+                completion(allFileRecords, maxID) // 返回记录和最大 ID
             } catch {
                 print("[loadMediaFromDisk] Error fetching IDs: \(error)")
-                DispatchQueue.main.async {
-                    completion([], nil) // 返回空数组和 nil
-                }
+                completion([], nil) // 返回空数组和 nil
             }
         }
     }
@@ -175,22 +170,17 @@ class LXExternalSSDMediaAccess {
         after maxId: Int64?,
         completion: @escaping ([FileRecord], Int64?) -> Void
     ) {
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .utility).async {
             do {
                 let diskId = self.getCurrentDiskId()
                 
                 // 使用 fetchRecords(after:) 方法获取更多数据
                 let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "")
                 print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
-                
-                DispatchQueue.main.async {
-                    completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
-                }
+                completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
             } catch {
                 print("[loadMore] Error fetching more records: \(error)")
-                DispatchQueue.main.async {
-                    completion([], nil) // 返回空数组和 nil
-                }
+                completion([], nil) // 返回空数组和 nil
             }
         }
     }

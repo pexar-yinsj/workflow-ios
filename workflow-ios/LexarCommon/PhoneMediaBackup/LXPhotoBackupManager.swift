@@ -62,7 +62,7 @@ class LXPhotoBackupManager {
     private var _currentBackupStatus: BackupStatus = .idle
     private var _isCancelled: Bool = false // 新增的取消标识
     
-    let photobackupTransferQueue: DispatchQueue = DispatchQueue(label: "com.lexar.photobackupTransferQueue", qos: .userInitiated, attributes: .concurrent)
+    private let writeBufferSize = 256 * 1024 // 256 KB
     
     var isCancelled: Bool {
          get {
@@ -614,7 +614,6 @@ extension LXPhotoBackupManager {
         diskPath: URL,
         inputProgressManager: BackupProgressManager? = nil,
         progressHandler: @escaping (String, Double, Int, Int, Double, String) -> Void,
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,
         completion: @escaping (Bool, Error?) -> Void
     ) {
         PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -647,7 +646,6 @@ extension LXPhotoBackupManager {
                     )
                     progressHandler(identifier, overallProgress, completedItems, remainingItems, realTimeSpeed, remainingTime)
                 },
-                preBackupCompletion: preBackupCompletion,
                 completion: { success, error in
                     // Set status to backupDone once the internal process is complete
                     self.currentBackupStatus = .backupDone // 设置状态为已完成
@@ -680,14 +678,11 @@ extension LXPhotoBackupManager {
         progressManager: BackupProgressManager,
         dispatchGroup: DispatchGroup,
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,
         completion: @escaping (Bool, Error?) -> Void
     ) {
         var overallCompletedItems = 0
         var failedItems = 0
-        var batchBackupItems: [MediaItem] = [] // 用于追踪已经备份的项
         var backedUpIdentifiers = Set<String>()
-        var preBackupCompletionCalled = false
         
         for mediaItem in mediaItems {
             let identifier = mediaItem.asset?.localIdentifier ?? ""
@@ -724,9 +719,6 @@ extension LXPhotoBackupManager {
                         startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
-                        batchBackupItems: &batchBackupItems,
-                        preBackupCompletionCalled: &preBackupCompletionCalled,
-                        preBackupCompletion: preBackupCompletion,
                         progressHandler: progressHandler
                     )
                     dispatchGroup.leave()
@@ -747,9 +739,6 @@ extension LXPhotoBackupManager {
                         startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
-                        batchBackupItems: &batchBackupItems,
-                        preBackupCompletionCalled: &preBackupCompletionCalled,
-                        preBackupCompletion: preBackupCompletion,
                         progressHandler: progressHandler
                     )
                     dispatchGroup.leave()
@@ -770,9 +759,6 @@ extension LXPhotoBackupManager {
                         startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
-                        batchBackupItems: &batchBackupItems,
-                        preBackupCompletionCalled: &preBackupCompletionCalled,
-                        preBackupCompletion: preBackupCompletion,
                         progressHandler: progressHandler
                     )
                     dispatchGroup.leave()
@@ -809,51 +795,13 @@ extension LXPhotoBackupManager {
         startTime: Date,
         overallCompletedItems: inout Int,
         failedItems: inout Int,
-        batchBackupItems: inout [MediaItem], // Track backed-up items
-        preBackupCompletionCalled: inout Bool, // New flag to check if callback was already called
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void
     ) {
-        if success {
-            let endTime = Date()
-            let copyTime = endTime.timeIntervalSince(startTime)
-            let fileSize: Int64
-            
-            switch mediaItem.mediaItemType {
-            case .MediaItem_image:
-                fileSize = self.estimateImageSize(mediaItem.asset!)
-            case .MediaItem_video:
-                fileSize = self.estimateVideoSize(mediaItem.asset!)
-            case .MediaItem_livephoto:
-                fileSize = self.estimateLivePhotoSize(mediaItem.asset!)
-            default:
-                fileSize = 0
-            }
-            
+        if success {            
             progressManager.assetExportCompleted()
             overallCompletedItems += 1
             
-            // Add item to the batch for preBackupCompletion
-            batchBackupItems.append(mediaItem)
-            
-            // Check if the preBackupCompletion should be called (only once after 50 items)
-            if !preBackupCompletionCalled && overallCompletedItems >= 50 {
-                preBackupCompletionCalled = true
-                preBackupCompletion(batchBackupItems) // Trigger the callback
-                // Post notification to update SSD list when preBackupCompletion is called
-                NotificationCenter.default.post(name: .preBackupCompletionUpdated, object: nil, userInfo: ["batchBackupItems": batchBackupItems])
-            }
-            
-//            let overallProgress = Double(overallCompletedItems) / Double(totalItems)
-            let overallProgress = progressManager.getOverallProgress()
-            let realTimeSpeed = progressManager.getRealTimeCopySpeed()
-            let averageSpeed = progressManager.getRealTimeCopySpeed()
-            
-            // 并发任务的时候同步一下
-            let totalItems = progressManager.totalAssets
-            let overallCompletedItems = progressManager.getCompletedAssets()
-
-            
+            // 备份完资源，写入到数据库中
             LXFileDAO.shared.insertRecord(with: mediaItem) {
                 // 先打印日志，放到insert队列
             }
@@ -882,7 +830,7 @@ extension LXPhotoBackupManager {
         outputStream.open()
         self.addActiveStreams(inputStream: nil, outputStream: outputStream)
         
-        let bufferSize = 64 * 1024 // 64 KB buffer size
+        let bufferSize = self.writeBufferSize
         let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
         defer { buffer.deallocate() }
         
@@ -1151,7 +1099,7 @@ extension LXPhotoBackupManager {
             outputStream.open()
             self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
             
-            let bufferSize = 64 * 1024 // 64 KB buffer size
+            let bufferSize = self.writeBufferSize // 256 KB buffer size
             let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
             defer { buffer.deallocate() }
             
@@ -1293,7 +1241,7 @@ extension LXPhotoBackupManager {
             
             self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
             
-            let bufferSize = 64 * 1024 // 64 KB buffer size
+            let bufferSize = self.writeBufferSize
             let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
             defer { buffer.deallocate() }
             
@@ -1400,7 +1348,6 @@ extension LXPhotoBackupManager {
         selectedAlbumsWithAssets: [Album],
         usbURL: URL,
         progressHandler: @escaping (String, Double, Int, Int, Double, String) -> Void,
-        preBackupCompletion: @escaping ([MediaItem]) -> Void,
         completion: @escaping (Bool, Error?) -> Void,
         sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
     ) {
@@ -1488,7 +1435,6 @@ extension LXPhotoBackupManager {
                                 remainingTime
                             )
                         },
-                        preBackupCompletion: preBackupCompletion,
                         completion: { success, error in
                             if !success {
                                 print(message: "Page backup failed: \(error?.localizedDescription ?? "Unknown error")")

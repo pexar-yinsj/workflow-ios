@@ -411,12 +411,6 @@ class LXBackupPhotolistView: LXBaseView {
         mediaListView?.loadMedia()
     }
     
-
-    func updateSSDMediaListWithExternalPrebackupedMediaItems(_ externalMediaItems: [MediaItem])
-    {
-        ssdMediaListView?.updateWithExternalMediaItems(externalMediaItems)
-    }
-    
     // MARK: - Notification
     // Register for notifications related to data updates
     func registerForMediaUpdates() {

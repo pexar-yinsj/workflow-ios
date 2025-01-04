@@ -103,12 +103,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
         }
     }
-    
-    // New method to accept external media items and process them
-    func updateWithExternalMediaItems(_ externalMediaItems: [MediaItem]) {
-        // TODO:[RefactorDb-Delete]
-    }
-    
+        
     deinit {
         NotificationCenter.default.removeObserver(self)
         stopLoadMoreTimer()
