@@ -714,9 +714,7 @@ extension LXPhotoBackupManager {
                         success: success,
                         identifier: identifier,
                         mediaItem: mediaItem,
-                        totalItems: mediaItems.count,
                         progressManager: progressManager,
-                        startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
                         progressHandler: progressHandler
@@ -734,9 +732,7 @@ extension LXPhotoBackupManager {
                         success: success,
                         identifier: identifier,
                         mediaItem: mediaItem,
-                        totalItems: mediaItems.count,
                         progressManager: progressManager,
-                        startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
                         progressHandler: progressHandler
@@ -754,9 +750,7 @@ extension LXPhotoBackupManager {
                         success: success,
                         identifier: identifier,
                         mediaItem: mediaItem,
-                        totalItems: mediaItems.count,
                         progressManager: progressManager,
-                        startTime: startTime,
                         overallCompletedItems: &overallCompletedItems,
                         failedItems: &failedItems,
                         progressHandler: progressHandler
@@ -790,9 +784,7 @@ extension LXPhotoBackupManager {
         success: Bool,
         identifier: String,
         mediaItem: MediaItem,
-        totalItems: Int,
         progressManager: BackupProgressManager,
-        startTime: Date,
         overallCompletedItems: inout Int,
         failedItems: inout Int,
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void
@@ -994,16 +986,8 @@ extension LXPhotoBackupManager {
                 do {
                     try self.setFileCreationDate(filePath: finalImageFileUrl.path, creationDate: creationDate)
                     try self.setFileCreationDate(filePath: finalVideoFileUrl.path, creationDate: creationDate)
-                    
-                    // 完成备份后回调
-//                    PhotoBackupQueueManager.photobackTransferQueue.async {
-//                        mediaItem.updateBackupStatus(.backupCompleted)
-//                        completion(true)
-//                    }
                 } catch {
-                    print("[backupLivePhoto_V3] Failed to set creation date: \(error.localizedDescription)")
-//                    mediaItem.updateBackupStatus(.backupCompleted)
-//                    completion(true)
+                    print(message: "[backupLivePhoto_V3] Failed to set creation date: \(error.localizedDescription)")
                 }
                 
                 mediaItem.updateBackupStatus(.backupCompleted)

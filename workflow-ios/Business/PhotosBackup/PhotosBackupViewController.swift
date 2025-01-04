@@ -355,7 +355,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             }
             
             print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
-            print("[checkAndScanForUnbackedAssets]-- Starting backup with preliminary size: \(initialTotalSize) bytes, estimated time: \(initialEstimatedTime) seconds.")
             
             if LXPhotoBackupManager.shared.isSupportAlbumAutoBackup() {
                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
@@ -372,8 +371,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     inputProgressManager: progressManager,
                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                         let totalItems = completedPhotos + remainingAssets
-                        print("[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                        print("[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, remainingTime: \(remainingTime)")
+                        print(message: "[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                        print(message: "[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, remainingTime: \(remainingTime)")
                         
                         DispatchQueue.main.async {
                             // Optionally, update the UI with real-time progress data
