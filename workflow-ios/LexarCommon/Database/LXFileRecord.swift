@@ -18,6 +18,7 @@ struct FileRecord {
     var fileCreationTime: Int64 // 原来的 creationTime 改为 fileCreationTime
     var mediaItemType: Int
     var isDeleted: Bool
+    var fromResource: Int // 0: 来自app备份 1: 来自外部磁盘扫描
 }
 
 // MARK: - 数据库映射
@@ -25,7 +26,7 @@ extension FileRecord: FetchableRecord, PersistableRecord {
     static let databaseTableName = "files"
     
     enum Columns: String, ColumnExpression {
-        case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted
+        case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted, from_resource
     }
     
     init(row: Row) {
@@ -37,6 +38,7 @@ extension FileRecord: FetchableRecord, PersistableRecord {
         fileCreationTime = row[Columns.file_creation_time] // 从数据库中映射字段
         mediaItemType = row[Columns.media_item_type]
         isDeleted = row[Columns.is_deleted]
+        fromResource = row[Columns.from_resource]
     }
     
     func encode(to container: inout PersistenceContainer) {
@@ -48,5 +50,6 @@ extension FileRecord: FetchableRecord, PersistableRecord {
         container[Columns.file_creation_time] = fileCreationTime // 写入数据库字段
         container[Columns.media_item_type] = mediaItemType
         container[Columns.is_deleted] = isDeleted
+        container[Columns.from_resource] = fromResource
     }
 }

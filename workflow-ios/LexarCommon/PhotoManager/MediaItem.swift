@@ -16,6 +16,9 @@ class MediaItem: Hashable {
     var videoDuration: Double
     var mediaItemType: MediaItemType?
     
+    // 新增字段，用于标识来源
+    var fromResource: Int // 0: 来自 App 备份，1: 来自外部磁盘
+    
     // 新增变量，用于存储媒体项的备份状态
     var backupStatus: MediaItemBackupStatus
     
@@ -27,6 +30,7 @@ class MediaItem: Hashable {
          videoUrl: URL? = nil,
          videoDuration: Double = 0.0,
          mediaItemType: MediaItemType? = nil,
+         fromResource: Int = 0, // 默认来自 App 备份
          backupStatus: MediaItemBackupStatus = .unknown) {
         self.asset = asset
         self.imgUrl = imgUrl
@@ -35,6 +39,7 @@ class MediaItem: Hashable {
         self.videoUrl = videoUrl
         self.videoDuration = videoDuration
         self.mediaItemType = mediaItemType
+        self.fromResource = fromResource
         self.backupStatus = backupStatus
     }
     

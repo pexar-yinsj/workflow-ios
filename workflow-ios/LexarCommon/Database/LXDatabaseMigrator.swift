@@ -23,13 +23,16 @@ struct LXDatabaseMigrator {
                 t.column("file_creation_time", .integer).notNull()
                 t.column("media_item_type", .integer).notNull().defaults(to: 0)
                 t.column("is_deleted", .boolean).notNull().defaults(to: false)
-                
-                // 其他字段...
+                t.column("from_resource", .integer).notNull().defaults(to: 0) // 新增字段
             }
         }
         
-        // 如果将来要添加新字段或新表，可再加 registerMigration("v2_...")
-        // ...
+//        // 如果将来要添加新字段或新表，可再加 registerMigration("v2_...")
+//        migrator.registerMigration("v2_add_from_resource_to_files") { db in
+//            try db.alter(table: "files") { t in
+//                t.add(column: "from_resource", .integer).notNull().defaults(to: 0)
+//            }
+//        }
         
         try migrator.migrate(dbPool)
     }

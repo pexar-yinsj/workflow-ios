@@ -40,6 +40,8 @@ class LXExternalSSDMediaAccess {
     
     let maxPerLoadMediaItemsCount = 50
     
+    private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
+    
     func getCurrentDiskId() -> String? {
         // 获取 SSD URL
         guard let resolvedSSDURL = getBackupSSDUrl() else {
@@ -53,64 +55,107 @@ class LXExternalSSDMediaAccess {
         return diskId
     }
     
+    /// 启动扫描任务
+    func startScanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
+        // 检查当前备份状态
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping].contains(currentStatus) {
+            print("[startScanAndSyncMediaFiles] Cannot start scan. Current status: \(currentStatus)")
+            completion(false) // 提前返回
+            return
+        }
+        
+        // 重置取消标志位
+        isScanAndSyncCancelled = false
+        
+        print("[startScanAndSyncMediaFiles] Scan operation is starting.")
+        
+        // 调用实际扫描方法
+        scanAndSyncMediaFiles(from: ssdURL, completion: completion)
+    }
+    
+    /// 停止扫描任务
+    func stopScanAndSyncMediaFiles() {
+        isScanAndSyncCancelled = true
+        print("[cancelScan] Scan operation has been cancelled.")
+    }
+
     /// 扫描磁盘并同步用户手动添加的文件到数据库
     /// - Parameters:
     ///   - ssdURL: SSD的根路径
     ///   - completion: 同步完成后的回调
-    func scanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
-        DispatchQueue.global(qos: .background).async { [weak self] in
+    private func scanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self = self else {
                 completion(false)
                 return
             }
-            
+
+            let batchSize = 500 // 每批次的大小
             var newFileRecords: [FileRecord] = []
+            let startTime = Date() // 记录开始时间
             
             do {
-                // 创建文件枚举器，遍历 SSD 文件夹中的所有文件
-                let fileEnumerator = FileManager.default.enumerator(at: ssdURL, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
-                    print("Error enumerating files at \(url): \(error)")
-                    return true
-                })
+                let fileEnumeratorStart = Date()
+                let fileEnumerator = FileManager.default.enumerator(
+                    at: ssdURL,
+                    includingPropertiesForKeys: [.creationDateKey],
+                    options: [.skipsHiddenFiles],
+                    errorHandler: { (url, error) -> Bool in
+                        print("Error enumerating files at \(url): \(error)")
+                        return true
+                    })
+                let fileEnumeratorEnd = Date()
+                print("File enumeration took: \(fileEnumeratorEnd.timeIntervalSince(fileEnumeratorStart)) seconds")
                 
                 let diskId = self.getCurrentDiskId() ?? "unknown"
                 
                 while let fileURL = fileEnumerator?.nextObject() as? URL {
                     var isDir: ObjCBool = false
                     if FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir), isDir.boolValue {
-                        continue // 跳过目录
+                        continue
                     }
                     
-                    let mediaType = self.determineMediaType(fileURL)
+                    let mediaType = self.self.determineMediaTypeByExtension(fileURL)
                     if mediaType == .MediaItem_unknow {
-                        continue // 跳过未知类型
+                        continue
                     }
                     
                     let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
                     let fileName = fileURL.lastPathComponent
                     let filePath = fileURL.deletingLastPathComponent().path
                     
-                    // 构建 FileRecord
                     let fileRecord = FileRecord(
-                        id: nil, // 自增
+                        id: nil,
                         diskId: diskId,
                         filePath: filePath,
                         fileName: fileName,
-                        fileSize: 0, //TODO
+                        fileSize: 0,
                         fileCreationTime: Int64(creationDate.timeIntervalSince1970),
                         mediaItemType: mediaType.intValue,
-                        isDeleted: false
+                        isDeleted: false,
+                        fromResource: 1 // 0: 来自app备份 1: 来自外部磁盘扫描
                     )
                     
                     newFileRecords.append(fileRecord)
+                    
+                    // 每达到一个批次大小就插入数据库
+                    if newFileRecords.count >= batchSize {
+                        let batchToInsert = newFileRecords
+                        newFileRecords.removeAll() // 清空以备下一个批次
+                        self.insertBatch(batchToInsert)
+                    }
                 }
                 
-                // 批量插入到数据库
-                LXFileDAO.shared.bulkInsertRecords(newFileRecords) {
-                    print("[scanAndSyncMediaFiles] Inserted \(newFileRecords.count) new records.")
-                    DispatchQueue.main.async {
-                        completion(true)
-                    }
+                // 处理剩余的记录
+                if !newFileRecords.isEmpty {
+                    self.insertBatch(newFileRecords)
+                }
+                
+                let endTime = Date()
+                print("Total scanAndSyncMediaFiles took: \(endTime.timeIntervalSince(startTime)) seconds")
+                DispatchQueue.main.async {
+                    completion(true)
                 }
                 
             } catch {
@@ -119,6 +164,14 @@ class LXExternalSSDMediaAccess {
                     completion(false)
                 }
             }
+        }
+    }
+
+    private func insertBatch(_ batch: [FileRecord]) {
+        let dbInsertStart = Date()
+        LXFileDAO.shared.bulkInsertRecords(batch) {
+            let dbInsertEnd = Date()
+            print("[insertBatch] Inserted \(batch.count) records. Took: \(dbInsertEnd.timeIntervalSince(dbInsertStart)) seconds")
         }
     }
     
@@ -268,16 +321,30 @@ class LXExternalSSDMediaAccess {
         var imgUrl: URL? = nil
         var videoUrl: URL? = nil
         
-        switch mediaType {
-        case .MediaItem_image:
-            imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-        case .MediaItem_livephoto:
-            imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-            videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
-        case .MediaItem_video:
-            videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
-        default:
-            break // 其他类型忽略
+        if fileRecord.fromResource == 0 {
+            // 来自 App 备份，拼接后缀名
+            switch mediaType {
+            case .MediaItem_image:
+                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+            case .MediaItem_livephoto:
+                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+            case .MediaItem_video:
+                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+            default:
+                break // 其他类型忽略
+            }
+        } else if fileRecord.fromResource == 1 {
+            // 来自外部磁盘，文件名已包含后缀名
+            switch mediaType {
+            case .MediaItem_image, .MediaItem_livephoto:
+                // 将 .MediaItem_livephoto 当作普通图片处理
+                imgUrl = baseURL.appendingPathComponent(fileName)
+            case .MediaItem_video:
+                videoUrl = baseURL.appendingPathComponent(fileName)
+            default:
+                break // 其他类型忽略
+            }
         }
         
         return MediaItem(
@@ -285,7 +352,8 @@ class LXExternalSSDMediaAccess {
             imgUrl: imgUrl,
             creationDate: fileCreationDate, // 确保是正确的 Date 类型
             videoUrl: videoUrl,
-            mediaItemType: mediaType
+            mediaItemType: mediaType,
+            fromResource: fileRecord.fromResource
         )
     }
     
@@ -382,7 +450,21 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-    
+    // 通过文件后缀名判断 mediaType
+    private func determineMediaTypeByExtension(_ fileURL: URL) -> MediaItemType {
+        let fileExtension = fileURL.pathExtension.lowercased()
+        
+        switch fileExtension {
+        case "jpg", "jpeg", "png", "gif", "heic", "bmp", "tiff":
+            return .MediaItem_image
+        case "mov", "mp4", "m4v", "avi", "wmv", "mkv":
+            return .MediaItem_video
+        case "heif", "livephoto":
+            return .MediaItem_livephoto
+        default:
+            return .MediaItem_unknow
+        }
+    }
     
     // Generate preview image for media loading
     func generatePreviewImage(for mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {

@@ -55,65 +55,7 @@ final class LXFileDAO {
             completion?()
             return
         }
-        
-//        DispatchQueue.global(qos: .utility).async {
-//            do {
-//                try self.dbPool.write { db in
-//                    // Step 1: 批量查询现有记录
-//                    let fileNames = toInsert.map { $0.fileName }
-//                    let existingRecords = try FileRecord
-//                        .filter(fileNames.contains(Column("file_name")))
-//                        .filter(Column("disk_id") == toInsert.first?.diskId)
-//                        .fetchAll(db)
-//                    
-//                    // 转换为字典（key: fileName, value: FileRecord）
-//                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
-//                    
-//                    // Step 2: 分组操作
-//                    var recordsToUpdate: [Int64] = []
-//                    var recordsToInsert: [FileRecord] = []
-//                    
-//                    for record in toInsert {
-//                        if let existing = existingRecordsDict[record.fileName] {
-//                            if existing.isDeleted {
-//                                // 如果已存在且被删除，则需要更新
-//                                recordsToUpdate.append(existing.id ?? 0)
-//                            } else {
-//                                // 已存在且未删除，无需操作
-//                                continue
-//                            }
-//                        } else {
-//                            // 不存在，需要插入
-//                            recordsToInsert.append(record)
-//                        }
-//                    }
-//                    
-//                    // Step 3: 批量更新
-//                    if !recordsToUpdate.isEmpty {
-//                        try FileRecord
-//                            .filter(recordsToUpdate.contains(Column("id")))
-//                            .updateAll(db, Column("is_deleted").set(to: false))
-//                        print("[flushPendingRecords] Updated \(recordsToUpdate.count) records (is_deleted -> false).")
-//                    }
-//                    
-//                    // Step 4: 批量插入
-//                    if !recordsToInsert.isEmpty {
-//                        for var record in recordsToInsert {
-//                            try record.insert(db)
-//                        }
-//                        print("[flushPendingRecords] Inserted \(recordsToInsert.count) new records.")
-//                    }
-//                }
-//                
-//                // 写库完成后，在主线程回调，通知UI刷新
-//                DispatchQueue.main.async {
-//                    print("[flushPendingRecords] Batch processing completed. Total: \(toInsert.count)")
-//                    completion?()
-//                }
-//            } catch {
-//                print("[flushPendingRecords] Batch processing error: \(error)")
-//            }
-//        }
+
         self.processRecords(toInsert: toInsert, completion: completion)
     }
     
@@ -167,18 +109,81 @@ final class LXFileDAO {
         }
     }
     
+    // 外部磁盘的扫描，统计和同步未在数据库中记录的文件
+    private func processRecords_ExternalScan(toInsert: [FileRecord], completion: (() -> Void)?) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                try self.dbPool.write { db in
+                    var recordsToInsert: [FileRecord] = []
+                    var recordsToUpdate: [Int64] = []
+
+                    for record in toInsert {
+                        let baseFileName = record.fileName.deletingPathExtension
+
+                        // Step 1: 查找是否有来自 app 备份的记录
+                        let appBackupExists = try FileRecord
+                            .filter(Column("file_name") == baseFileName)
+                            .filter(Column("disk_id") == record.diskId)
+                            .filter(Column("from_resource") == 0)
+                            .fetchOne(db) != nil
+
+                        if appBackupExists {
+                            // 如果有来自 App 备份的记录，则跳过此记录
+                            continue
+                        }
+
+                        // Step 2: 检查是否已有同名（带后缀名）的外部磁盘记录
+                        let externalRecordExists = try FileRecord
+                            .filter(Column("file_name") == record.fileName)
+                            .filter(Column("disk_id") == record.diskId)
+                            .filter(Column("from_resource") == 1)
+                            .fetchOne(db)
+
+                        if let existingRecord = externalRecordExists {
+                            // 如果存在记录并且是已删除，则更新 is_deleted
+                            if existingRecord.isDeleted {
+                                recordsToUpdate.append(existingRecord.id ?? 0)
+                            }
+                            // 如果记录未删除，无需再插入
+                            continue
+                        } else {
+                            // 不存在记录，添加到插入列表
+                            recordsToInsert.append(record)
+                        }
+                    }
+
+                    // Step 3: 批量更新已删除的记录
+                    if !recordsToUpdate.isEmpty {
+                        try FileRecord
+                            .filter(recordsToUpdate.contains(Column("id")))
+                            .updateAll(db, Column("is_deleted").set(to: false))
+                        print("[processRecords_V2] Updated \(recordsToUpdate.count) records.")
+                    }
+
+                    // Step 4: 批量插入新的记录
+                    if !recordsToInsert.isEmpty {
+                        for var record in recordsToInsert {
+                            try record.insert(db)
+                        }
+                        print("[processRecords_V2] Inserted \(recordsToInsert.count) new records.")
+                    }
+                }
+
+                DispatchQueue.main.async {
+                    print("[processRecords_V2] Batch processing completed.")
+                    completion?()
+                }
+            } catch {
+                print("[processRecords_V2] Batch processing error: \(error)")
+            }
+        }
+    }
+    
     /// 批量插入记录，并在后台低优先级执行
     /// - Parameters:
     ///   - records: 待插入的 FileRecord 数组
     ///   - completion: 插入完成后的回调
     func bulkInsertRecords(_ records: [FileRecord], completion: (() -> Void)? = nil) {
-//        guard !isBulkInsertRunning else {
-//            print("[bulkInsertRecords] Another bulk insert is already running. Skipping this task.")
-//            return
-//        }
-//
-//        isBulkInsertRunning = true // 标记任务进行中
-
         bulkInsertQueue.async {
             guard !records.isEmpty else {
                 print("[bulkInsertRecords] No records to process.")
@@ -186,7 +191,7 @@ final class LXFileDAO {
                 return
             }
 
-            self.processRecords(toInsert: records) {
+            self.processRecords_ExternalScan(toInsert: records) {
                 print("[bulkInsertRecords] Bulk insert completed. Total: \(records.count)")
                 completion?()
             }
@@ -397,7 +402,8 @@ extension LXFileDAO {
             fileSize: Int64(0), // 如果需要，添加获取实际文件大小的逻辑
             fileCreationTime: Int64(mediaItem.creationDate.timeIntervalSince1970), // 确保单位是秒
             mediaItemType: mediaItem.mediaItemType?.intValue ?? 0,
-            isDeleted: false
+            isDeleted: false,
+            fromResource: 0 // 0: 来自app备份 1: 来自外部磁盘扫描
         )
         
         return record

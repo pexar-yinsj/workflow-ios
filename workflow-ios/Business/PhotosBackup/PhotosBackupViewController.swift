@@ -348,6 +348,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // Initial completion handler is triggered immediately for starting the backup process
             if unbackedAssets.isEmpty {
                 print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
+                
                 DispatchQueue.main.async {
                     self.statusView.configure(with: .pending(remainBackup: 0))
                 }
@@ -396,6 +397,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 )
             } else {
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
+
                 DispatchQueue.main.async {
                     self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
                     self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
