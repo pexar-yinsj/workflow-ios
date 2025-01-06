@@ -652,6 +652,10 @@ extension LXPhotoBackupManager {
                     
                     print(message: "totalAssets: \(progressManager.totalAssets) getCompletedAssets: \(progressManager.getCompletedAssets()) mediaItems :\(mediaItems.count) ")
                     
+                    // 强制提交最后一批记录
+                    LXFileDAO.shared.flushNow {
+                        print("[backupPhotosToSSD_V2-flushNow] 备份完成，强制提交最后一批PendingRecords")
+                    }
                     if success {
                         if progressManager.totalAssets == progressManager.getCompletedAssets() {
                             // 所有任务成功完成
@@ -1432,6 +1436,10 @@ extension LXPhotoBackupManager {
                             print(message: "[backupAlbumsToSSD_V3-progressHandler--after]--totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems)")
                             
                             if overallCompletedItems + failedItems == progressManager.totalAssets {
+                                LXFileDAO.shared.flushNow {
+                                    print("[backupAlbumsToSSD_V3-flushNow] 备份完成，强制提交最后一批PendingRecords")
+                                }
+                                
                                 // Call the completion handler once all items are processed
                                 if failedItems == 0 {
                                     NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
