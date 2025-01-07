@@ -404,68 +404,7 @@ class LXPhotosAccess {
             }
         }
     }
-    
-    func fetchAndStoreAllAssets(completion: @escaping ([PHAsset]) -> Void) {
-        var allAssets: [PHAsset] = []
-        
-        // A set to keep track of already processed asset localIdentifiers
-        var processedAssets = Set<String>()
-        
-        // Get all albums
-        let allAlbums = fetchAllAlbums()
-        
-        // Iterate through each album
-        for album in allAlbums {
-            let assets = fetchAssets(in: album)
-            
-            // Iterate through each asset in the album
-            for asset in assets {
-                // Check if the asset's localIdentifier has already been processed
-                if !processedAssets.contains(asset.localIdentifier) {
-                    // Add the asset to the allAssets array
-                    allAssets.append(asset)
-                    
-                    // Mark the asset as processed by adding its localIdentifier to the set
-                    processedAssets.insert(asset.localIdentifier)
-                }
-            }
-        }
-        
-        // Store all unique PHAssets' localIdentifiers
-        storeAllSystemAssets(allAssets)
-        
-        // Completion callback with unique assets
-        completion(allAssets)
-    }
-    
-    // 存储所有 PHAsset 的 localIdentifier 用于后续比对
-    private func storeAllSystemAssets(_ assets: [PHAsset]) {
-        let assetIdentifiers = assets.map { $0.localIdentifier }
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        
-        // Encode the array into JSON before storing
-        if let jsonData = try? JSONEncoder().encode(assetIdentifiers),
-           let jsonString = String(data: jsonData, encoding: .utf8) {
-            mmkv.set(jsonString, forKey: Module_FilesManager_keys.k_photos_all_system_assets)
-        }
-    }
-    
-    // 读取存储的 PHAsset localIdentifier 用于对比
-    private func getAllSystemStoredAssets() -> [String]? {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        
-        // Retrieve the JSON string
-        if let jsonString = mmkv.string(forKey: Module_FilesManager_keys.k_photos_all_system_assets),
-           let jsonData = jsonString.data(using: .utf8) {
-            // Decode the JSON string into an array of Strings
-            if let assetIdentifiers = try? JSONDecoder().decode([String].self, from: jsonData) {
-                return assetIdentifiers
-            }
-        }
-        return nil
-    }
-    
-    
+
     // MARK: -- 操作系统相册方法
     // 删除系统相册中多个资源
     func deletePhotos(assets: [PHAsset], completion: @escaping (Bool, Error?) -> Void) {
@@ -662,7 +601,7 @@ class LXPhotosAccess {
         }
     }
     
-    // 统计相册中文件的数量
+    // 统计相册中资源文件并去重，以及数量和所有文件大小totalSize
     func fetchUniqueAssetCountAndAssets(
         localIdentifiers: [String],
         pageCompletion: @escaping ([PHAsset], Bool) -> Void,

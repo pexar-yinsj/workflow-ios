@@ -887,7 +887,7 @@ extension LXPhotoBackupManager {
         }
     }
     
-    
+    // livephoto备份，有两个资源文件
     private func backupLivePhoto_V3(
         _ mediaItem: MediaItem,
         to ssdUrl: URL,

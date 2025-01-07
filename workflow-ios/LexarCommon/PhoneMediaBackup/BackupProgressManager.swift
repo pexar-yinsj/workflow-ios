@@ -7,9 +7,13 @@
 
 class BackupProgressManager {
     var totalAssets: Int
+    // 已经完成文件数
     private var completedAssets: Int = 0
+    // 失败文件数
     private var failedAssets: Int = 0
+    // 当前已经拷贝的文件大小，用于计算剩余时间和速度
     private var totalBytesCopied: Int64 = 0
+    // 待备份文件总大小
     private var totalSize: Int64 = 0 // New totalSize property
     private var startTime: Date?
     

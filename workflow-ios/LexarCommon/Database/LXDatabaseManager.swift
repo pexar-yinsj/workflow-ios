@@ -48,12 +48,26 @@ final class LXDatabaseManager {
     /// 获取默认的数据库文件路径
     private func getDatabasePath() throws -> String {
         let fileManager = FileManager.default
-        let documentsURL = try fileManager.url(
-            for: .documentDirectory,
+        
+        // 获取 Library 目录路径
+        let libraryURL = try fileManager.url(
+            for: .libraryDirectory,
             in: .userDomainMask,
             appropriateFor: nil,
             create: true
         )
-        return documentsURL.appendingPathComponent("LexarDatabase.sqlite").path
+        
+        // 构建 Lexar 子目录路径
+        let lexarDirectoryURL = libraryURL.appendingPathComponent("Lexar")
+        
+        // 确保 Lexar 子目录存在
+        if !fileManager.fileExists(atPath: lexarDirectoryURL.path) {
+            try fileManager.createDirectory(at: lexarDirectoryURL, withIntermediateDirectories: true, attributes: nil)
+        }
+        
+        // 返回数据库文件路径
+        let databasePath = lexarDirectoryURL.appendingPathComponent("LexarDatabase.sqlite").path
+        print("Database path: \(databasePath)") // 打印数据库路径，便于调试
+        return databasePath
     }
 }

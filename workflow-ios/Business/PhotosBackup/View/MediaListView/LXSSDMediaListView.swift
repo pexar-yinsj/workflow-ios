@@ -15,6 +15,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // 用于存储当前页的最大 FileRecord ID
     private var lastFetchedFileRecordMaxId: Int64? = nil
     
+    private var lastLoadPreviousTime: Date = .distantPast // 初始化为遥远过去，确保第一次加载不会受限制
+    private var currentPageMaxId: Int64? // 当前分页拉取的最大 ID
+    
     // 定时器
     private var loadMoreTimer: Timer?
     
@@ -149,41 +152,54 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         loadMediaFromSSD_V2()
     }
-    
-    
+        
     private func loadMediaFromSSD_V2() {
         if self.allFileRecords.isEmpty {
             DispatchQueue.main.async {
                 self.startLoading() // 显示加载动画
             }
         }
+
+        let pageSize = 100 //首页数据，看性能和加载时间可以修改
+        let nextPageSize = 500 // 后续每页数据，看性能和加载时间可以修改
         
-        // 调用 LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V2
-        LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V2(
-            completion: { [weak self] allFileRecords, maxID in
+        // 初始加载第一页
+        LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V3(
+            pageSize: pageSize,
+            initialCompletion: { [weak self] initialRecords, maxID, beginId in
                 guard let self = self else { return }
                 
-                self.allFileRecords = allFileRecords
                 self.lastFetchedFileRecordMaxId = maxID
-                print(message: "[loadMediaFromSSD_V2]--allFileRecords count: \(allFileRecords.count) maxID: \(String(describing: self.lastFetchedFileRecordMaxId))")
+                self.currentPageMaxId = beginId // 设置为返回的 beginId
                 
-                // 将 FileRecord 转换为 MediaItem
-                let mediaItems = allFileRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
-                
-                self.mediaItems = mediaItems
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
-                // TODO:Comic
-                DispatchQueue.main.async {
-                    self.stopLoading() // 显示加载动画
-                    self.updateCollectionView(animated: false)
-                    self.startLoadMoreTimer()
-                    // 调用封装的方法
-                    self.triggerDatabaseScanIfNeeded(context: "loadMediaFromSSD_V2")
+                // 转换初始记录为 MediaItem
+                let initialMediaItems = initialRecords.compactMap {
+                    LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0)
                 }
+                
+                // 更新媒体项和分组
+                self.mediaItems = initialMediaItems.sorted {
+                    $0.creationDate > $1.creationDate
+                }
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+                    self.mediaItems,
+                    viewType: self.currentFilterType,
+                    mediaType: self.currentFilterMediaType
+                )
+                
+                DispatchQueue.main.async {
+                    self.startLoadMoreTimer()
+                    self.stopLoading()
+                    self.updateCollectionView(animated: true)
+                }
+                
+                // 自动加载后续分页数据
+                self.loadPreviousMedias(pageMaxId: self.currentPageMaxId, pageSize: nextPageSize, autoLoad: true)
             }
         )
     }
     
+    // 加载更多新数据，从当前 lastFetchedFileRecordMaxId 向后拉，即拉取最新插入的数据，主要用于备份过程中，实时刷新列表
     private func loadMoreMediaFromSSD() {
         // 当 lastFetchedFileRecordMaxId 为 0 时，尝试加载所有数据
         if lastFetchedFileRecordMaxId == 0 {
@@ -223,6 +239,58 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 }
             }
         )
+    }
+    
+    // 加载更多旧数据，从当前 pageMaxId 向前拉，即拉取分页未拉取完的老数据，主要用于备份用户浏览存量照片(向上拉)
+    private func loadPreviousMedias(pageMaxId: Int64?, pageSize: Int, autoLoad: Bool = false) {
+        // 避免短时间内多次调用导致主线程卡顿
+        let minimumInterval: TimeInterval = 2.0
+        guard Date().timeIntervalSince(self.lastLoadPreviousTime) >= minimumInterval else {
+            print("[loadPreviousMedias] Skipping due to minimum interval.")
+            return
+        }
+        
+        // 记录最近一次拉取时间，做频控
+        self.lastLoadPreviousTime = Date() // 更新上次加载时间
+        
+        LXExternalSSDMediaAccess.shared.loadPrevious(
+            before: pageMaxId ?? Int64.max,
+            pageSize: pageSize
+        ) { [weak self] previousRecords, newBeginId in
+            guard let self = self else { return }
+            
+            if previousRecords.isEmpty {
+                print("[loadPreviousMedias] No more previous records to load.")
+                return
+            }
+            
+            // 将新记录转换为 MediaItem
+            let newMediaItems = previousRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
+            
+            // 合并并根据 creationDate 排序
+            self.mediaItems = (self.mediaItems + newMediaItems).sorted {
+                $0.creationDate > $1.creationDate
+            }
+            
+            // 更新分组
+            self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+            
+            // 更新当前分页的最大 ID
+            self.currentPageMaxId = newBeginId
+            
+            print("[loadPreviousMedias] total MediaItems count:\(mediaItems.count)")
+            DispatchQueue.main.async {
+                // 刷新 UI
+                self.updateCollectionView(animated: true)
+            }
+            
+            // 自动加载下一页
+            if autoLoad {
+                DispatchQueue.global().asyncAfter(deadline: .now() + minimumInterval) {
+                    self.loadPreviousMedias(pageMaxId: newBeginId, pageSize: pageSize, autoLoad: false)
+                }
+            }
+        }
     }
     
     // MARK:-- Actions for the bottom bar : Override 父类方法
@@ -383,5 +451,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private func stopLoadMoreTimer() {
         self.loadMoreTimer?.invalidate()
         self.loadMoreTimer = nil
+    }
+    
+    override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        super.scrollViewDidScroll(scrollView)
+        
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let height = scrollView.frame.size.height
+        
+        // 如果滚动到内容的尾部 20%，触发分页加载
+        if offsetY > contentHeight - height * 1.2 {
+            // TODO:Comic 先这样试一下效果
+            self.loadPreviousMedias(pageMaxId: self.currentPageMaxId, pageSize: 500, autoLoad: false)
+        }
     }
 }
