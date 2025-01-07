@@ -271,6 +271,89 @@ final class LXFileDAO {
         }
     }
     
+    // Mark: -- 分页
+    func fetchInitialPage(diskId: String, pageSize: Int) throws -> (maxID: Int64?, beginId: Int64?, records: [FileRecord]) {
+        try dbPool.read { db in
+            // 第一步：查询全局最大 ID
+            let globalMaxID = try Int64.fetchOne(
+                db,
+                sql: """
+                SELECT MAX(id)
+                FROM files
+                WHERE disk_id = ? AND is_deleted = ?
+                """,
+                arguments: [diskId, false]
+            )
+            
+            guard let maxID = globalMaxID else {
+                return (nil, nil, [])
+            }
+            
+            // 第二步：按 id 倒序查询一页数据
+            let initialRecords = try FileRecord
+                .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.is_deleted == false)
+                .filter(FileRecord.Columns.id <= maxID)
+                .order(FileRecord.Columns.id.desc)
+                .limit(pageSize)
+                .fetchAll(db)
+            
+            // 获取分页标识
+            let beginId = initialRecords.last?.id
+            
+            // 第三步：按 file_creation_time DESC 对查询结果排序
+            let sortedRecords = try FileRecord
+                .filter(initialRecords.map { $0.id! }.contains(Column("id")))
+                .order(FileRecord.Columns.file_creation_time.desc)
+                .fetchAll(db)
+            
+            return (maxID, beginId, sortedRecords)
+        }
+    }
+    
+    func loadPreviousPage(diskId: String, beginId: Int64, pageSize: Int) throws -> (newBeginId: Int64?, records: [FileRecord]) {
+        try dbPool.read { db in
+            // 第一步：按 id 倒序查询一页数据，获取 maxID 和 beginId
+            let initialRecords = try FileRecord
+                .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.is_deleted == false)
+                .filter(FileRecord.Columns.id < beginId)
+                .order(FileRecord.Columns.id.desc)
+                .limit(pageSize)
+                .fetchAll(db)
+            
+            // 获取分页标识
+            let beginId = initialRecords.last?.id
+            
+            // 第二步：按 file_creation_time DESC 对查询结果排序
+            let sortedRecords = try FileRecord
+                .filter(initialRecords.map { $0.id! }.contains(Column("id")))
+                .order(FileRecord.Columns.file_creation_time.desc)
+                .fetchAll(db)
+            
+            return (beginId, sortedRecords)
+        }
+    }
+
+    func fetchPagedRecords(diskId: String, maxId: Int64?, pageSize: Int) throws -> (maxID: Int64?, beginId: Int64?, records: [FileRecord]) {
+        try dbPool.read { db in
+            var query = FileRecord
+                .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.is_deleted == false)
+                .order(FileRecord.Columns.file_creation_time.desc)
+                .limit(pageSize)
+            
+            if let maxId = maxId {
+                query = query.filter(FileRecord.Columns.id <= maxId)
+            }
+            
+            let records = try query.fetchAll(db)
+            let beginId = records.last?.id
+            return (maxID: maxId, beginId: beginId, records: records)
+        }
+    }
+    
+    
     /// 根据主键 id 获取
     func fetchByID(_ id: Int64) throws -> FileRecord? {
         try dbPool.read { db in

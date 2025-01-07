@@ -174,117 +174,34 @@ class LXExternalSSDMediaAccess {
             print("[insertBatch] Inserted \(batch.count) records. Took: \(dbInsertEnd.timeIntervalSince(dbInsertStart)) seconds")
         }
     }
-    
-            
-//    func loadMediaFromDisk(
-//        url: URL,
-//        preloadCompletion: @escaping ([MediaItem]) -> Void,
-//        completion: @escaping ([MediaItem]) -> Void
-//    ) {
-//        var loadedMediaItems: [MediaItem] = []
-//        var processedFileNames = Set<String>()  // Set to track processed base file names
-//        var preloadedTriggered = false // Flag to check if preloadCompletion has been triggered
-//        
-//        // Ensure the URL is a directory
-//        var isDir: ObjCBool = false
-//        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-//            print("[loadMediaFromDisk] The path specified is not a directory: \(url)")
-//            completion([])
-//            return
-//        }
-//        
-//        // Dispatch the file loading to a background queue
-////        let loadingQueue = DispatchQueue(label: "mediaLoadingQueue", attributes: .concurrent)
-//        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
-//            guard let self = self else { return }
-//            
-//            do {
-//                // Create an enumerator to go through all files in the directory and its subdirectories
-//                let fileEnumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles], errorHandler: { (url, error) -> Bool in
-//                    print("Error enumerating files at \(url): \(error)")
-//                    return true
-//                })
-//                
-//                while let fileURL = fileEnumerator?.nextObject() as? URL {
-//                    var isDir: ObjCBool = false
-//                    FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir)
-//                    
-//                    // Skip directories, we only want files
-//                    if isDir.boolValue { continue }
-//                    
-//                    let mediaType = self.determineMediaType(fileURL)
-//                    
-//                    // Get base file name
-//                    let baseFileName = fileURL.deletingPathExtension().lastPathComponent
-//                    
-//                    // De-duplication logic for Live Photos using the Set
-//                    if processedFileNames.contains(baseFileName) {
-//                        // Skip duplicate Live Photo items (based on base file name)
-//                        print("[loadedMediaItems] Skip duplicate-- \(baseFileName)")
-//                        continue
-//                    } else {
-//                        processedFileNames.insert(baseFileName)  // Mark as processed
-//                    }
-//                    
-//                    if mediaType != .MediaItem_unknow {
-//                        let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
-//                        var mediaItem = MediaItem(asset: nil, imgUrl: fileURL, creationDate: creationDate, isSelected: false, videoUrl: nil, mediaItemType: mediaType)
-//                        
-//                        // Handle Live Photo pairing
-//                        if mediaType == .MediaItem_livephoto {
-//                            if let pairedURL = self.findPairedFile(for: fileURL) {
-//                                mediaItem.videoUrl = pairedURL
-//                            }
-//                        }
-//                        
-//                        // Handle video duration for video items
-//                        if mediaType == .MediaItem_video {
-//                            let asset = AVAsset(url: fileURL)
-//                            mediaItem.videoUrl = fileURL
-//                        }
-//                        
-//                        // Add mediaItem to loadedMediaItems
-//                        loadedMediaItems.append(mediaItem)
-//                        
-//                        // Trigger preloadCompletion when 50 items are loaded
-//                        if loadedMediaItems.count == maxPerLoadMediaItemsCount && !preloadedTriggered {
-//                            preloadedTriggered = true
-//                            DispatchQueue.main.async {
-//                                preloadCompletion(loadedMediaItems)
-//                            }
-//                        }
-//                    }
-//                }
-//                
-//                // After finishing all loading, return the complete list of media items
-//                DispatchQueue.main.async {
-//                    completion(loadedMediaItems)
-//                }
-//                
-//            } catch {
-//                print("Error reading directory contents: \(error)")
-//                DispatchQueue.main.async {
-//                    completion([])
-//                }
-//            }
-//        }
-//    }
-    
-    // 加载所有记录的 ID
-    func loadMediaFromDisk_V2(
-        completion: @escaping ([FileRecord], Int64?) -> Void
+        
+    // 分页拉取
+    func loadMediaFromDisk_V3(
+        pageSize: Int,
+        initialCompletion: @escaping ([FileRecord], Int64?, Int64?) -> Void
     ) {
         DispatchQueue.global(qos: .utility).async {
             do {
-                let diskId = self.getCurrentDiskId()
+                guard let diskId = self.getCurrentDiskId() else {
+                    print("[loadMediaFromDisk_V3] Failed to get disk ID.")
+                    DispatchQueue.main.async {
+                        initialCompletion([], nil, nil)
+                    }
+                    return
+                }
                 
-                // 使用 fetchAllRecords 方法获取数据
-                let (maxID, allFileRecords) = try LXFileDAO.shared.fetchAllRecords(diskId: diskId ?? "")
-                print("[loadMediaFromDisk_V2] allFileRecords: \(allFileRecords.count), maxID: \(maxID ?? 0)")
-                completion(allFileRecords, maxID) // 返回记录和最大 ID
+                // 第一次查询：拉取第一页
+                let (globalMaxID, beginId, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
+                
+                // 主线程回调，快速展示第一页数据及最大ID
+                DispatchQueue.main.async {
+                    initialCompletion(initialRecords, globalMaxID, beginId)
+                }
             } catch {
-                print("[loadMediaFromDisk] Error fetching IDs: \(error)")
-                completion([], nil) // 返回空数组和 nil
+                print("[loadMediaFromDisk_V3] Error fetching records: \(error)")
+                DispatchQueue.main.async {
+                    initialCompletion([], nil, nil) // 出错时返回空数据和 nil
+                }
             }
         }
     }
@@ -304,6 +221,48 @@ class LXExternalSSDMediaAccess {
             } catch {
                 print("[loadMore] Error fetching more records: \(error)")
                 completion([], nil) // 返回空数组和 nil
+            }
+        }
+    }
+    
+    // 【LoadPrevious】拉取之前的
+    func loadPrevious(
+        before beginId: Int64,
+        pageSize: Int,
+        completion: @escaping ([FileRecord], Int64?) -> Void
+    ) {
+        // 检查 beginId 是否有效
+        guard beginId > 0 else {
+            print("[loadPrevious] Invalid beginId: \(beginId)")
+            DispatchQueue.main.async {
+                completion([], nil)
+            }
+            return
+        }
+        
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                guard let diskId = self.getCurrentDiskId() else {
+                    print("[loadPrevious] Failed to get disk ID.")
+                    DispatchQueue.main.async {
+                        completion([], nil)
+                    }
+                    return
+                }
+                
+                // 使用 loadPreviousPage 方法拉取数据
+                let (newBeginId, previousRecords) = try LXFileDAO.shared.loadPreviousPage(diskId: diskId, beginId: beginId, pageSize: pageSize)
+                
+                print("[loadPrevious] previousRecords: \(previousRecords.count), newBeginId: \(newBeginId ?? 0)")
+                
+                DispatchQueue.main.async {
+                    completion(previousRecords, newBeginId) // 返回记录和新的 beginId
+                }
+            } catch {
+                print("[loadPrevious] Error fetching previous records: \(error)")
+                DispatchQueue.main.async {
+                    completion([], nil) // 返回空数组和 nil
+                }
             }
         }
     }
