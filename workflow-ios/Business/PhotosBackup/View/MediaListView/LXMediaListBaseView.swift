@@ -291,6 +291,13 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Long press handler
     @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
         guard gestureRecognizer.state == .began else { return }
+        
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+            if [.backuping, .checking, .scanning].contains(currentStatus){
+            // 备份中、检测中、扫描中时不能进入多选模式
+            return
+        }
+        
         // 年模式不能进入选择模式
         if currentFilterType == .filter_view_year{
             return
