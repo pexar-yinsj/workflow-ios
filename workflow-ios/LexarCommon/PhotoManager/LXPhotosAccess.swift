@@ -601,7 +601,7 @@ class LXPhotosAccess {
         }
     }
     
-    // 统计相册中文件的数量
+    // 统计相册中资源文件并去重，以及数量和所有文件大小totalSize
     func fetchUniqueAssetCountAndAssets(
         localIdentifiers: [String],
         pageCompletion: @escaping ([PHAsset], Bool) -> Void,

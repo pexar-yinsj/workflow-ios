@@ -28,7 +28,6 @@ final class LXFileDAO {
     private var bulkInsertQueue = DispatchQueue(label: "com.lxfiledao.bulkInsertQueue", qos: .background)
     
     /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
-    /// 外部插入单个记录 -> 放入pendingRecords -> 达到threshold就flush
        func insertRecord(_ record: FileRecord, completion: (() -> Void)? = nil) {
            pendingQueue.async {
                self.pendingRecords.append(record)
@@ -311,6 +310,7 @@ final class LXFileDAO {
         }
     }
     
+    // 分页拉取，向前拉并排序
     func loadPreviousPage(diskId: String, beginId: Int64, pageSize: Int) throws -> (newBeginId: Int64?, records: [FileRecord]) {
         try dbPool.read { db in
             // 第一步：按 id 倒序查询一页数据，获取 maxID 和 beginId

@@ -188,6 +188,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 )
                 
                 DispatchQueue.main.async {
+                    self.startLoadMoreTimer()
                     self.stopLoading()
                     self.updateCollectionView(animated: true)
                 }
