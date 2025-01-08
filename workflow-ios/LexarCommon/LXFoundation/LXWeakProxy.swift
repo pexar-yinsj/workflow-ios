@@ -2,24 +2,27 @@
 //  LXWeakProxy.swift
 //  workflow-ios
 //
-//  Created by Lexar on 2025/1/3.
+//  Created by Lecar on 2025/1/7.
 //
 
-
-import Foundation
+import UIKit
 
 class LXWeakProxy: NSObject {
-    weak var target: AnyObject?
-
-    init(target: AnyObject) {
+    private weak var target: NSObjectProtocol?
+    
+    init(target: NSObjectProtocol) {
         self.target = target
         super.init()
     }
-
+    
+    class func proxy(target: NSObjectProtocol) -> LXWeakProxy {
+        return LXWeakProxy(target: target)
+    }
+    
     override func forwardingTarget(for aSelector: Selector!) -> Any? {
         return target
     }
-
+    
     override func responds(to aSelector: Selector!) -> Bool {
         return target?.responds(to: aSelector) ?? false
     }
