@@ -1584,7 +1584,7 @@ extension LXPhotoBackupManager {
                             // Set status to pending if auto-backup is not enabled
                             self.currentBackupStatus = .pending
                             DispatchQueue.main.async {
-                                completion([], 0, 0, progressManager)
+                                completion(self.unbackedAssets, 0, 0, progressManager)
                             }
                         }
                     }

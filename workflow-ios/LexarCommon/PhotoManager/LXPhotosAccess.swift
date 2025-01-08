@@ -718,6 +718,7 @@ class LXPhotosAccess {
                         let resources = PHAssetResource.assetResources(for: asset)
                         
                         // Ensure all resources are locally available
+                        // iClound 的图片会在系统最近添加的相册里展示，但是备份的时候找不到原图，所以这里要剔除。最终展示在扫描后的结果中的图片可能比相册中展示的个数要少
                         guard resources.allSatisfy({ $0.value(forKey: "locallyAvailable") as? Bool != false }) else {
                             return nil
                         }

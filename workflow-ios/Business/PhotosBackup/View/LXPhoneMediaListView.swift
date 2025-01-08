@@ -86,7 +86,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         var withBackupStatuses: [MediaItemBackupStatus] = []
         
         if self.pageSource == .backupListStatusView{
-            withBackupStatuses  = [.unknown,.pending, .waitingForBackup, .backupFailed]
+            withBackupStatuses  = [.unknown, .pending, .waitingForBackup, .backupFailed]
         }
         
         // Logic to load media from the phone
