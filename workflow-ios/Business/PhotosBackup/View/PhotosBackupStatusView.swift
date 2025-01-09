@@ -182,10 +182,7 @@ class PhotosBackupStatusView: UIView {
         // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-        DispatchQueue.global(qos: .utility).async {
-            // 再次检查频控，确保异步任务不会频繁触发
-            guard self.shouldUpdate(for: localIdentifier) else { return }
-            
+        DispatchQueue.global(qos: .utility).async {            
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
             

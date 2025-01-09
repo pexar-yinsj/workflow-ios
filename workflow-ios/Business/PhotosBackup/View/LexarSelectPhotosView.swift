@@ -106,7 +106,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func initializeSelection() {
-        indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
+//        indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
+        // 默认全选所有相册
+        for index in 0..<albumsWithAssets.count {
+            indexesOfSelectedAlbum.insert(index)
+        }
     }
         
     private func updateVisibleCellsSelection() {
