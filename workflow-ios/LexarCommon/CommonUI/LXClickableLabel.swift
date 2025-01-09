@@ -46,7 +46,7 @@ class LXClickableLabel: UILabel {
         
         // Make the clickable text blue and clickable
         // TODO:Comic 文字颜色蓝色，不生效
-        attributedString.addAttribute(.foregroundColor, value: UIColor.blue, range: clickableRange)
+        attributedString.addAttribute(.foregroundColor, value:  UIColor.colorWith(hexString: "#076EF1"), range: clickableRange)
 //        attributedString.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: clickableRange)
         
         // Set the attributed string to the label
