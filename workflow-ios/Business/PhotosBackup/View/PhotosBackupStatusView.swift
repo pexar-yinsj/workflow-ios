@@ -68,7 +68,7 @@ class PhotosBackupStatusView: UIView {
     
     private var lastUpdatedIdentifier: String?
     private var lastUpdateTime: Date = .distantPast
-    private let updateInterval: TimeInterval = 0.3
+    private let updateInterval: TimeInterval = 1.0
     
     // Store constraints to be able to activate/deactivate them dynamically
     private var titleTopConstraint: Constraint?
@@ -193,7 +193,10 @@ class PhotosBackupStatusView: UIView {
         // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .utility).async {
+            // 再次检查频控，确保异步任务不会频繁触发
+            guard self.shouldUpdate(for: localIdentifier) else { return }
+            
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
             
@@ -216,15 +219,21 @@ class PhotosBackupStatusView: UIView {
         UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
             self.iconImageView.image = image
         }, completion: nil)
-        
-        self.lastUpdatedIdentifier = localIdentifier
-        self.lastUpdateTime = Date()
     }
     
     // Helper method to determine if the update should proceed based on the identifier and time interval
     private func shouldUpdate(for localIdentifier: String?) -> Bool {
         guard let localIdentifier = localIdentifier, !localIdentifier.isEmpty else { return false }
-        return localIdentifier != lastUpdatedIdentifier || Date().timeIntervalSince(lastUpdateTime) > updateInterval
+        
+        let currentTime = Date()
+        if localIdentifier != lastUpdatedIdentifier || currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
+            // 在 shouldUpdate 中立即更新状态
+            lastUpdatedIdentifier = localIdentifier
+            lastUpdateTime = currentTime
+            return true
+        }
+        
+        return false
     }
     
     func isTappable() -> Bool {
@@ -338,6 +347,7 @@ class PhotosBackupStatusView: UIView {
             descriptionLabel.text = error?.localizedDescription ?? "An error occurred"
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
+            arrowImageView.isHidden = true
             stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_pending")
             progressBar.isHidden = true // Hide progress bar on failure

@@ -211,6 +211,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
             self.clearPhotobackupResources()
             self.delegate?.didRequestCleanupPhotosBackup()
+           
+            // 用户强制退出，提交最后一批PendingRecords
+            LXFileDAO.shared.flushNow {
+                print("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
+            }
         }
         alertController.addAction(noAction)
         alertController.addAction(yesAction)

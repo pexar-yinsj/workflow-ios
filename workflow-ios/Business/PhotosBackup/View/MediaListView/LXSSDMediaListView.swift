@@ -409,6 +409,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
         if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             // 没有连接SSD
             showNoExternalSSDDetected()
+            // 可能掉盘强制提交最后一批PendingRecords
+            LXFileDAO.shared.flushNow {
+                print("[checkExternalSSDDetectedStatus] 可能掉盘强制提交最后一批PendingRecords")
+            }
             // 清空数据，重新刷新
             self.clearMediamItemsAndRefreshCollecitonView()
         } else {
