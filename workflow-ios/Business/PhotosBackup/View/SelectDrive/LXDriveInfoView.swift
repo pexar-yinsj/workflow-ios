@@ -62,7 +62,7 @@ class LXDriveInfoView: UIView {
 
     private lazy var arrowIcon: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(systemName: "chevron.right")
+        imageView.image = UIImage(named: "chevron_right")
         imageView.contentMode = .scaleAspectFit
         imageView.tintColor = .black
         return imageView
