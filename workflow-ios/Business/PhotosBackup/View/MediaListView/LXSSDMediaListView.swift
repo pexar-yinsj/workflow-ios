@@ -17,12 +17,24 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     private var lastLoadPreviousTime: Date = .distantPast // 初始化为遥远过去，确保第一次加载不会受限制
     private var currentPageMaxId: Int64? // 当前分页拉取的最大 ID
+    private var lastPageCreationTime: Int64? // 当前分页拉取的时间戳
     
     // 定时器
     private var loadMoreTimer: Timer?
     
     // 定时器间隔
     private let loadMoreInterval: TimeInterval = 2.0 // 每隔1秒调用一次
+    
+    // 测试代码待删除
+    private var totalCountLabel: UILabel = {
+        let label = UILabel()
+        label.textAlignment = .center
+        label.backgroundColor = UIColor.black.withAlphaComponent(0.3)
+        label.textColor = .white
+        label.font = UIFont.boldSystemFont(ofSize: 12)
+        label.isHidden = true // 默认隐藏
+        return label
+    }()
         
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
@@ -31,6 +43,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupNotification), name: .didBackupMediaToExternalDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteNotification(_:)), name: .didDeleteMediaItemsFromExternalDrive, object: nil)
+        
+        setupTotalCountLabel()
     }
     
     required init?(coder: NSCoder) {
@@ -42,7 +56,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.loadMediaFromSSD()
     }
     
-    
     @objc private func handleAppStateChange(notification: Notification) {
         self.triggerDatabaseScanIfNeeded(context: "handleAppStateChange")
     }
@@ -50,7 +63,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private func triggerDatabaseScanIfNeeded(context: String) {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if ![.backuping, .checking, .scanning].contains(currentStatus) {
-            LXPhotoBackupManager.shared.scanDatabaseAndReset { needRefreshData in
+            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
+                guard let self = self else { return }
                 if needRefreshData {
                     print("Database scan completed. Refreshing data...")
                     // 刷新页面的逻辑
@@ -106,6 +120,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
         }
     }
+    
+    private func setupTotalCountLabel() {
+        // 将 totalCountLabel 添加到 collectionView 上
+        collectionView.addSubview(totalCountLabel)
+        totalCountLabel.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            totalCountLabel.centerXAnchor.constraint(equalTo: collectionView.centerXAnchor),
+            totalCountLabel.topAnchor.constraint(equalTo: collectionView.contentLayoutGuide.topAnchor, constant: -70), // Y 为负数，初始隐藏在视图外
+            totalCountLabel.widthAnchor.constraint(equalToConstant: 200),
+            totalCountLabel.heightAnchor.constraint(equalToConstant: 30)
+        ])
+    }
         
     deinit {
         NotificationCenter.default.removeObserver(self)
@@ -121,7 +148,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         loadMediaFromSSD()
         
-     
         // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
         self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
     }
@@ -161,16 +187,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
 
         let pageSize = 100 //首页数据，看性能和加载时间可以修改
-        let nextPageSize = 500 // 后续每页数据，看性能和加载时间可以修改
+        let nextPageSize = 1000 // 后续每页数据，看性能和加载时间可以修改
         
         // 初始加载第一页
         LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V3(
             pageSize: pageSize,
-            initialCompletion: { [weak self] initialRecords, maxID, beginId in
+            initialCompletion: { [weak self] initialRecords, maxID, lastCreationTime, beginId in
                 guard let self = self else { return }
                 
                 self.lastFetchedFileRecordMaxId = maxID
                 self.currentPageMaxId = beginId // 设置为返回的 beginId
+                self.lastPageCreationTime = lastCreationTime
+                
+                print(message: "[loadMediaFromSSD_V2]--Fetch Initial Page Results: lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastPageCreationTime: \(self.lastPageCreationTime ?? 0)")
                 
                 // 转换初始记录为 MediaItem
                 let initialMediaItems = initialRecords.compactMap {
@@ -193,8 +222,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.updateCollectionView(animated: true)
                 }
                 
+                print(message: "[loadMediaFromSSD_V2--loadPreviousMedias]- lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastCreationTime: \(lastCreationTime) self.lastPageCreationTime:\(self.lastPageCreationTime)")
                 // 自动加载后续分页数据
-                self.loadPreviousMedias(pageMaxId: self.currentPageMaxId, pageSize: nextPageSize, autoLoad: true)
+                self.loadPreviousMedias(pageMaxId: self.currentPageMaxId,lastCreationTime: lastCreationTime, pageSize: nextPageSize, autoLoad: true)
             }
         )
     }
@@ -217,18 +247,26 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     return
                 }
                 
-                // 更新数据
-                self.allFileRecords.append(contentsOf: additionalFileRecords)
-                self.lastFetchedFileRecordMaxId = newMaxID
-                print(message: "[loadMoreMediaFromSSD] Loaded \(additionalFileRecords.count) records. New maxID: \(self.lastFetchedFileRecordMaxId ?? 0)")
+                // 如果 newMaxID 为 0 或 nil，保持 lastFetchedFileRecordMaxId 不变
+                self.lastFetchedFileRecordMaxId = newMaxID ?? self.lastFetchedFileRecordMaxId
                 
-                // 将新增的 FileRecord 转换为 MediaItem
-                let newMediaItems = additionalFileRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
-                // 合并并根据 creationDate 排序
-                let combinedMediaItems = (self.mediaItems + newMediaItems).sorted {
-                    $0.creationDate > $1.creationDate // 按 creationDate 倒序
+                // 去重：只保留未在 allFileRecords 中的记录
+                let uniqueRecords = additionalFileRecords.filter { newRecord in
+                    !self.allFileRecords.contains(where: { $0.id == newRecord.id })
                 }
-                self.mediaItems = combinedMediaItems
+                
+                // 更新 allFileRecords
+                self.allFileRecords.append(contentsOf: uniqueRecords)
+                
+                // 将去重后的记录转换为 MediaItem
+                let newMediaItems = uniqueRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
+                
+                print(message: "[loadMoreMediaFromSSD] Loaded \(additionalFileRecords.count) records. uniqueRecords: \(uniqueRecords.count) records. New maxID: \(self.lastFetchedFileRecordMaxId ?? 0)")
+                
+                // 合并并根据 creationDate 排序
+                self.mediaItems = (self.mediaItems + newMediaItems).sorted {
+                    $0.creationDate > $1.creationDate
+                }
                 
                 // 更新分组
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
@@ -242,7 +280,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     // 加载更多旧数据，从当前 pageMaxId 向前拉，即拉取分页未拉取完的老数据，主要用于备份用户浏览存量照片(向上拉)
-    private func loadPreviousMedias(pageMaxId: Int64?, pageSize: Int, autoLoad: Bool = false) {
+    private func loadPreviousMedias(pageMaxId: Int64?, lastCreationTime: Int64?, pageSize: Int, autoLoad: Bool = false) {
         // 避免短时间内多次调用导致主线程卡顿
         let minimumInterval: TimeInterval = 2.0
         guard Date().timeIntervalSince(self.lastLoadPreviousTime) >= minimumInterval else {
@@ -255,8 +293,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         LXExternalSSDMediaAccess.shared.loadPrevious(
             before: pageMaxId ?? Int64.max,
+            lastCreationTime: lastCreationTime ?? 0,
             pageSize: pageSize
-        ) { [weak self] previousRecords, newBeginId in
+        ) { [weak self] previousRecords, newBeginId,lastCreationTime in
             guard let self = self else { return }
             
             if previousRecords.isEmpty {
@@ -264,8 +303,16 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 return
             }
             
+            // 去重：只保留未在 allFileRecords 中的记录
+            let uniqueRecords = previousRecords.filter { newRecord in
+                !self.allFileRecords.contains(where: { $0.id == newRecord.id })
+            }
+            
+            // 更新 allFileRecords
+            self.allFileRecords.append(contentsOf: uniqueRecords)
+            
             // 将新记录转换为 MediaItem
-            let newMediaItems = previousRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
+            let newMediaItems = uniqueRecords.compactMap { LXExternalSSDMediaAccess.shared.convertFileRecordToMediaItem(fileRecord: $0) }
             
             // 合并并根据 creationDate 排序
             self.mediaItems = (self.mediaItems + newMediaItems).sorted {
@@ -277,8 +324,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
             
             // 更新当前分页的最大 ID
             self.currentPageMaxId = newBeginId
+            self.lastPageCreationTime = lastCreationTime
             
-            print("[loadPreviousMedias] total MediaItems count:\(mediaItems.count)")
+            print("[loadPreviousMedias] total MediaItems count:\(mediaItems.count) currentPageMaxId:\(String(describing: currentPageMaxId)) lastPageCreationTime:\(String(describing: lastCreationTime))")
             DispatchQueue.main.async {
                 // 刷新 UI
                 self.updateCollectionView(animated: true)
@@ -287,7 +335,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             // 自动加载下一页
             if autoLoad {
                 DispatchQueue.global().asyncAfter(deadline: .now() + minimumInterval) {
-                    self.loadPreviousMedias(pageMaxId: newBeginId, pageSize: pageSize, autoLoad: false)
+                    self.loadPreviousMedias(pageMaxId: newBeginId, lastCreationTime: lastCreationTime, pageSize: pageSize, autoLoad: false)
                 }
             }
         }
@@ -386,7 +434,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
             // Handle disk connected logic here
         }
         
-        notConnectView?.refreshClosure = {
+        notConnectView?.refreshClosure = { [weak self] in
+            guard let self = self else { return }
             // Handle refresh logic here
             print("Refreshing external disk detection...")
             if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
@@ -401,7 +450,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
         }
         
-        notConnectView?.changeDriveClosure = {
+        notConnectView?.changeDriveClosure = {  [weak self] in
             // Handle change drive logic here
             NotificationCenter.default.post(name: .changebackupDrive, object: nil)
         }
@@ -462,8 +511,25 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 如果滚动到内容的尾部 20%，触发分页加载
         if offsetY > contentHeight - height * 1.2 {
-            // TODO:Comic 先这样试一下效果
-            self.loadPreviousMedias(pageMaxId: self.currentPageMaxId, pageSize: 500, autoLoad: false)
+            if let lastFetchedId = self.lastFetchedFileRecordMaxId,
+               let lastCreationTime = self.lastPageCreationTime,
+               let currentPageId = self.currentPageMaxId,
+               lastFetchedId > 0, lastCreationTime > 0, currentPageId > 0 {
+                   
+                self.loadPreviousMedias(pageMaxId: currentPageId, lastCreationTime: lastCreationTime, pageSize: 1000, autoLoad: false)
+            } else {
+                print("Skipping pagination due to invalid data.")
+            }
         }
+        
+        //TODO:Comic debug代码，用于测试阶段，待删除
+        // 显示 totalCountLabel，当 offsetY 小于 -50 时
+        if offsetY < -50 {
+            totalCountLabel.isHidden = false
+            totalCountLabel.text = "Total Count: \(self.mediaItems.count)" // 动态更新显示内容
+        } else {
+            totalCountLabel.isHidden = true
+        }
+  
     }
 }

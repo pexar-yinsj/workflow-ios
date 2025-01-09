@@ -117,6 +117,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             guard let self = self else { return }
             // TODO:Comic 先加到这里，待优化
             let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+            // 打印当前备份状态
+            print("[dismissClosure] Current Backup Status: \(currentStatus)")
+            
             if [.backuping, .checking, .scanning].contains(currentStatus) {
                 // Show confirmation alert if a backup, checking, or scanning process is in progress
                 self.showExitConfirmationAlert()

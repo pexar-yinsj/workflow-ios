@@ -418,7 +418,15 @@ class LXPhotoBackupManager {
     // MARK: --
     // MARK: -- Database ,扫描数据库，清理脏数据
     func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            // 提前检查取消状态
+            guard !self.isCancelled else {
+                print("[scanDatabaseAndReset] Operation cancelled before start.")
+                completion(false)
+                return
+            }
+            
             let startTime = Date() // 记录开始时间
             var needRefreshData = false // 默认不需要刷新
             
@@ -438,6 +446,13 @@ class LXPhotoBackupManager {
                 // Step 2: 检查文件是否存在
                 var toUpdate: [Int64] = []
                 for record in records {
+                    // 在循环中检查取消状态
+                    guard !self.isCancelled else {
+                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
+                        completion(false)
+                        return
+                    }
+                    
                     let baseURL = URL(fileURLWithPath: record.filePath)
                     let fileName = record.fileName
                     let mediaType = MediaItemType(intValue: record.mediaItemType)
@@ -1444,6 +1459,8 @@ extension LXPhotoBackupManager {
                                     print("[backupAlbumsToSSD_V3-flushNow] 备份完成，强制提交最后一批PendingRecords")
                                 }
                                 
+                                // 备份完成,设置状态
+                                self.currentBackupStatus = .backupDone
                                 // Call the completion handler once all items are processed
                                 if failedItems == 0 {
                                     NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
@@ -1568,7 +1585,6 @@ extension LXPhotoBackupManager {
                         
                         
                         // Create the `ProgressManager` after determining the total number of assets
-//                        let progressManager = BackupProgressManager(totalAssets: self.unbackedAssets.count)
                         progressManager.totalAssets = self.unbackedAssets.count
                         
                         // If auto-backup is enabled, proceed directly with the calculated size and time
@@ -1578,8 +1594,6 @@ extension LXPhotoBackupManager {
                             DispatchQueue.main.async {
                                 completion(self.unbackedAssets, totalUnbackedSize, estimatedCopyTime,progressManager)
                             }
-                            
-//                            self.calculateSizeAndTimeForUnbackedAssets(self.unbackedAssets,progressManager:progressManager, sizeCompletion: sizeCompletion)
                         } else {
                             // Set status to pending if auto-backup is not enabled
                             self.currentBackupStatus = .pending

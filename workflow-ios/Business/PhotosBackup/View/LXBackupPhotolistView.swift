@@ -420,8 +420,7 @@ class LXBackupPhotolistView: LXBaseView {
     
     // Unregister from notifications
     func unregisterForMediaUpdates() {
-        NotificationCenter.default.removeObserver(self, name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum), object: nil)
-        NotificationCenter.default.removeObserver(self, name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .externalSSD), object: nil)
+        NotificationCenter.default.removeObserver(self)
     }
     
     // Handle data updates from notifications without reloading media

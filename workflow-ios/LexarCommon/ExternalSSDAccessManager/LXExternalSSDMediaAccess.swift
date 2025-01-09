@@ -178,29 +178,29 @@ class LXExternalSSDMediaAccess {
     // 分页拉取
     func loadMediaFromDisk_V3(
         pageSize: Int,
-        initialCompletion: @escaping ([FileRecord], Int64?, Int64?) -> Void
+        initialCompletion: @escaping ([FileRecord], Int64?, Int64?, Int64?) -> Void
     ) {
         DispatchQueue.global(qos: .utility).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
                     print("[loadMediaFromDisk_V3] Failed to get disk ID.")
                     DispatchQueue.main.async {
-                        initialCompletion([], nil, nil)
+                        initialCompletion([], nil, nil,nil)
                     }
                     return
                 }
                 
                 // 第一次查询：拉取第一页
-                let (globalMaxID, beginId, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
+                let (globalMaxID, lastCreationTime,beginId, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
                 
                 // 主线程回调，快速展示第一页数据及最大ID
                 DispatchQueue.main.async {
-                    initialCompletion(initialRecords, globalMaxID, beginId)
+                    initialCompletion(initialRecords, globalMaxID, lastCreationTime, beginId)
                 }
             } catch {
                 print("[loadMediaFromDisk_V3] Error fetching records: \(error)")
                 DispatchQueue.main.async {
-                    initialCompletion([], nil, nil) // 出错时返回空数据和 nil
+                    initialCompletion([], nil, nil, nil) // 出错时返回空数据和 nil
                 }
             }
         }
@@ -228,40 +228,46 @@ class LXExternalSSDMediaAccess {
     // 【LoadPrevious】拉取之前的
     func loadPrevious(
         before beginId: Int64,
+        lastCreationTime: Int64,
         pageSize: Int,
-        completion: @escaping ([FileRecord], Int64?) -> Void
+        completion: @escaping ([FileRecord], Int64?, Int64?) -> Void
     ) {
-        // 检查 beginId 是否有效
+        // 检查 beginId 和 lastCreationTime 是否有效
         guard beginId > 0 else {
             print("[loadPrevious] Invalid beginId: \(beginId)")
             DispatchQueue.main.async {
-                completion([], nil)
+                completion([], nil, nil)
             }
             return
         }
+        
+        print(message: " [loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
         
         DispatchQueue.global(qos: .utility).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
                     print("[loadPrevious] Failed to get disk ID.")
                     DispatchQueue.main.async {
-                        completion([], nil)
+                        completion([], nil, nil)
                     }
                     return
                 }
                 
                 // 使用 loadPreviousPage 方法拉取数据
-                let (newBeginId, previousRecords) = try LXFileDAO.shared.loadPreviousPage(diskId: diskId, beginId: beginId, pageSize: pageSize)
-                
-                print("[loadPrevious] previousRecords: \(previousRecords.count), newBeginId: \(newBeginId ?? 0)")
+                let (newLastCreationTime, newBeginId, previousRecords) = try LXFileDAO.shared.loadPreviousPage(
+                    diskId: diskId,
+                    lastCreationTime: lastCreationTime,
+                    lastId: beginId,
+                    pageSize: pageSize
+                )
                 
                 DispatchQueue.main.async {
-                    completion(previousRecords, newBeginId) // 返回记录和新的 beginId
+                    completion(previousRecords, newBeginId, newLastCreationTime) // 返回记录和新的分页标识
                 }
             } catch {
                 print("[loadPrevious] Error fetching previous records: \(error)")
                 DispatchQueue.main.async {
-                    completion([], nil) // 返回空数组和 nil
+                    completion([], nil, nil) // 返回空数组和 nil
                 }
             }
         }

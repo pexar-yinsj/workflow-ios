@@ -34,6 +34,11 @@ struct LXDatabaseMigrator {
 //            }
 //        }
         
+        // 创建复合索引 ["file_creation_time", "id"]
+        migrator.registerMigration("v1_add_composite_index") { db in
+            try db.create(index: "index_file_creation_time_id", on: "files", columns: ["file_creation_time", "id"])
+        }
+        
         try migrator.migrate(dbPool)
     }
 }
