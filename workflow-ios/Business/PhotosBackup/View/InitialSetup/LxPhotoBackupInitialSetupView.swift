@@ -239,7 +239,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let pageIndex = round(scrollView.contentOffset.x / frame.width)
         pageControl.currentPage = Int(pageIndex)
-        updateLabels(for: PageType(rawValue: pageControl.currentPage) ?? .selectDrive)
+//        updateLabels(for: PageType(rawValue: pageControl.currentPage) ?? .selectDrive)
     }
 
     private func updateLabels(for page: PageType) {
