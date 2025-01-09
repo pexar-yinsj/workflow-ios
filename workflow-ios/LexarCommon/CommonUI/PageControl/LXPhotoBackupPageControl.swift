@@ -24,8 +24,8 @@ class LXPhotoBackupPageControl: UIView {
     var customIndicatorWidth: CGFloat = 36
     var customIndicatorHeight: CGFloat = 3
     var customIndicatorSpacing: CGFloat = 4
-    var activeTintColor: UIColor = .red
-    var inactiveTintColor: UIColor = .lightGray
+    var activeTintColor: UIColor = getLexarColor(type:.color_primary_default)
+    var inactiveTintColor: UIColor = getLexarColor(type:.color_boarder0)
     
     private var dotViews: [UIView] = []
     

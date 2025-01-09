@@ -80,7 +80,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15)
-        label.textColor = .gray
+        label.textColor = getLexarColor(type: .color_text1)
         label.textAlignment = .center
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
@@ -239,7 +239,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let pageIndex = round(scrollView.contentOffset.x / frame.width)
         pageControl.currentPage = Int(pageIndex)
-        updateLabels(for: PageType(rawValue: pageControl.currentPage) ?? .selectDrive)
+//        updateLabels(for: PageType(rawValue: pageControl.currentPage) ?? .selectDrive)
     }
 
     private func updateLabels(for page: PageType) {

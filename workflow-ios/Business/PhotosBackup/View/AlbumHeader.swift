@@ -14,7 +14,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     // Title Label
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .black
+        label.textColor = getLexarColor(type: .color_text0)
         label.font = UIFont.systemFont(ofSize: 17, weight: .bold)
         label.textAlignment = .left
         return label
@@ -23,7 +23,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     // Description Label
     private lazy var descriptionLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .gray
+        label.textColor = getLexarColor(type: .color_text2)
         label.font = UIFont.systemFont(ofSize: 15)
         label.textAlignment = .left
         return label
@@ -112,7 +112,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
     }
     
     // Provide a method to update description label text
-    public func updateDescriptionLabelText(with text: String) {
-        descriptionLabel.text = text
+    public func updateDescriptionLabelText(with text: NSMutableAttributedString) {
+        descriptionLabel.attributedText = text
     }
 }

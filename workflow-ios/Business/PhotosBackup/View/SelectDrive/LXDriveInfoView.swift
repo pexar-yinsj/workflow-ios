@@ -21,7 +21,7 @@ class LXDriveInfoView: UIView {
     private lazy var diskNameLabel: UILabel = {
         let contentLabel = UILabel()
         contentLabel.font = UIFont.boldSystemFont(ofSize: 15)
-        contentLabel.textColor = .black
+        contentLabel.textColor = getLexarColor(type: .color_text0)
         contentLabel.numberOfLines = 2
         return contentLabel
     }()
@@ -29,7 +29,7 @@ class LXDriveInfoView: UIView {
     private lazy var totalCapacityLabel: UILabel = {
         let contentLabel = UILabel()
         contentLabel.font = UIFont.boldSystemFont(ofSize: 11)
-        contentLabel.textColor = .black
+        contentLabel.textColor = getLexarColor(type: .color_text0)
         contentLabel.textAlignment = .right
         return contentLabel
     }()
@@ -37,21 +37,21 @@ class LXDriveInfoView: UIView {
     private lazy var usedSpaceLabel: UILabel = {
         let contentLabel = UILabel()
         contentLabel.font = UIFont.systemFont(ofSize: 11)
-        contentLabel.textColor = .lightGray
+        contentLabel.textColor = getLexarColor(type: .color_text2)
         return contentLabel
     }()
 
     private lazy var freeSpaceLabel: UILabel = {
         let contentLabel = UILabel()
         contentLabel.font = UIFont.systemFont(ofSize: 11)
-        contentLabel.textColor = .lightGray
+        contentLabel.textColor = getLexarColor(type: .color_text2)
         contentLabel.textAlignment = .right
         return contentLabel
     }()
 
     private lazy var progressBar: UIProgressView = {
         let progressView = UIProgressView(progressViewStyle: .default)
-        progressView.tintColor = .black
+        progressView.tintColor = getLexarColor(type: .color_text0)
         progressView.trackTintColor = getLexarColor(type: .color_background1)
         progressView.layer.cornerRadius = 4 // 设置圆角
         progressView.clipsToBounds = true // 确保圆角生效
@@ -62,7 +62,7 @@ class LXDriveInfoView: UIView {
 
     private lazy var arrowIcon: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(systemName: "chevron.right")
+        imageView.image = UIImage(named: "chevron_right")
         imageView.contentMode = .scaleAspectFit
         imageView.tintColor = .black
         return imageView
@@ -92,7 +92,7 @@ class LXDriveInfoView: UIView {
         contentLabel.font = UIFont.systemFont(ofSize: 15)
         contentLabel.numberOfLines = 0
         contentLabel.textAlignment = .center
-        contentLabel.textColor = .black
+        contentLabel.textColor = getLexarColor(type: .color_text0)
         return contentLabel
     }()
 

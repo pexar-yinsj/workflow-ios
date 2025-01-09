@@ -325,7 +325,19 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func updateAlbumHeaderDescription() {
-        albumHeader.updateDescriptionLabelText(with:  String(format:  "app_album_selected_albums_tip".lx_localized(), (indexesOfSelectedAlbum.count)))
+        // 给个数字符加粗
+        let fullStr = String(format:  "app_album_selected_albums_tip".lx_localized(), (indexesOfSelectedAlbum.count))
+        let boldStr = String(format:  "%d", (indexesOfSelectedAlbum.count))
+        
+        let fullText = NSMutableAttributedString(string: fullStr)
+        let regularFont = UIFont.systemFont(ofSize: 15)
+        let boldFont = UIFont.boldSystemFont(ofSize: 15)
+        fullText.addAttribute(.font, value: regularFont, range: NSRange(location: 0, length: fullStr.count))
+        if let range = fullStr.range(of: boldStr) {
+            let nsRange = NSRange(range, in: fullStr)
+            fullText.addAttribute(.font, value: boldFont, range: nsRange)
+            albumHeader.updateDescriptionLabelText(with: fullText)
+        }
     }
     
     func nextAction() {

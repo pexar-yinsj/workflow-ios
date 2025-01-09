@@ -8,7 +8,6 @@
 import UIKit
 
 protocol LXPhotoFilterViewDelegate: AnyObject {
-    func didToggleSelectionMode(isSelectable: Bool)
     func clearAllSelectedItems()
     func getCurrentFilterType() -> FilterRuleType.RawValue
 }
@@ -85,15 +84,7 @@ class LXPhotoFilterView: UIView {
         var buttonConfig = UIButton.Configuration.plain()
         buttonConfig.titleAlignment = .trailing
         buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-        
-//        // Right-align the title in the select button
-//        selectButton.contentHorizontalAlignment = .right
-//        selectButton.configuration = buttonConfig
-//        selectButton.setImage(UIImage(named: "filter_select_btn"), for: .normal)
-//        selectButton.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
-//        selectButton.titleLabel?.font = getLexarFont(type: .font_body_semibold2)
-//        selectButton.addTarget(self, action: #selector(selectAction), for: .touchUpInside)
-        
+                
         addSubview(filterButton)
         addSubview(filterContentLabel)
         addSubview(selectedCountButton) // Add the selected count button
@@ -127,13 +118,7 @@ class LXPhotoFilterView: UIView {
             filter()
         }
     }
-    
-    @objc private func selectAction() {
-        // Notify LXMediaListBaseView about the selection mode toggle
-        isSelectable.toggle()
-        delegate?.didToggleSelectionMode(isSelectable: isSelectable)
-    }
-    
+        
     // New method: Clear selection when selectedCountButton is clicked
     @objc private func clearSelection() {        
         selectedCount = 0

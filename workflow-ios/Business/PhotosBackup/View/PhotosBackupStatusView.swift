@@ -60,7 +60,7 @@ class PhotosBackupStatusView: UIView {
     private var progressBarWidthConstraint: Constraint?
     
     private let iconImageView = UIImageView()
-    private let customIndicator = LXCrescentActivityIndicator() // Add custom indicator
+    private var customIndicator: UIImageView? // Add custom indicator
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
     private let arrowImageView = UIImageView()
@@ -116,11 +116,7 @@ class PhotosBackupStatusView: UIView {
         iconImageView.contentMode = .scaleAspectFill // Make sure the content fits inside the image view
         iconImageView.clipsToBounds = true // Ensure the image doesn't overflow the bounds
         iconImageView.layer.cornerRadius = 6 // Adding corner radius
-        
-        // Setup custom indicator
-        customIndicator.configure(size: 42, color: .black)
-        customIndicator.isHidden = true // Hidden initially
-        
+                
         arrowImageView.contentMode = .center
         arrowImageView.image = UIImage(named: "backup_status_arrow_right")
         
@@ -130,7 +126,6 @@ class PhotosBackupStatusView: UIView {
         progressBar.isHidden = true // Initially hidden
         
         addSubview(iconImageView)
-        addSubview(customIndicator) // Add custom indicator
         addSubview(titleLabel)
         addSubview(descriptionLabel)
         addSubview(arrowImageView)
@@ -142,13 +137,7 @@ class PhotosBackupStatusView: UIView {
             make.centerY.equalTo(self.snp.centerY)
             make.width.height.equalTo(42)
         }
-        
-        customIndicator.snp.makeConstraints { make in
-            make.left.equalTo(16)
-            make.centerY.equalTo(self.snp.centerY)
-            make.width.height.equalTo(42) // Match size with iconImageView
-        }
-        
+                
         arrowImageView.snp.makeConstraints { make in
             make.right.equalTo(-16)
             make.centerY.equalTo(self.snp.centerY)
@@ -370,22 +359,42 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
+    // 启动未备份扫描的动画
     func startIndicatorPlaying() {
-        if customIndicator.isHidden {
-            print("[PhotosBackupViewStatus]--startIndicatorPlaying")
-            customIndicator.isHidden = false
-            customIndicator.startAnimating()
-            iconImageView.isHidden = true
+        iconImageView.isHidden = true
+        if let _ = customIndicator {
+            print("[loading动画] startLoadingAnimation --已经执行动画")
+        } else {
+            var images = [UIImage]()
+            for i in 1...30 {
+                let imageName = "animation_loading_\(i)"
+                if let img = UIImage(named: imageName) {
+                    images.append(img)
+                }
+            }
+            
+            customIndicator = UIImageView()
+            customIndicator?.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(customIndicator!)
+            customIndicator?.animationImages = images
+            customIndicator?.animationDuration = 1.0
+            customIndicator?.animationRepeatCount = 0
+            
+            customIndicator?.snp.makeConstraints { make in
+                make.left.equalTo(16)
+                make.centerY.equalTo(self.snp.centerY)
+                make.width.height.equalTo(42) // Match size with iconImageView
+            }
+            customIndicator?.startAnimating()
         }
     }
     
+    // 停止未备份扫描的动画
     func stopIndicatorPlaying() {
-        if !customIndicator.isHidden {
-            print("[PhotosBackupViewStatus]--stopIndicatorPlaying")
-            customIndicator.stopAnimating()
-            customIndicator.isHidden = true
-            iconImageView.isHidden = false
-        }
+        iconImageView.isHidden = false
+        customIndicator?.stopAnimating()
+        customIndicator?.removeFromSuperview()
+        customIndicator = nil
     }
     
 //    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {
