@@ -11,7 +11,6 @@ class LexarMiniTitleView: UIView {
 
     var rightBarType: rightBarItemsType? {
         didSet {
-            // Ensure previous constraints are cleared before setting up new ones
             settingButton.removeFromSuperview()
             dismissButton.removeFromSuperview()
             
@@ -60,37 +59,13 @@ class LexarMiniTitleView: UIView {
             if leftBarType == .l_back_title {
                 addSubview(backButton)
                 backButton.snp.makeConstraints { make in
-                    make.left.equalTo(20)
-                    make.width.equalTo(24)
+                    make.left.equalTo(24)
+                    make.width.equalTo(28)
                     make.top.bottom.equalTo(0)
                 }
             }
         }
     }
-    
-//    var leftBarType: leftBarItemsType? {
-//        didSet {
-//            backButton.removeFromSuperview()
-//            addSubview(backButton)
-//            
-//            backButton.snp.remakeConstraints { make in
-//                make.left.equalTo(24)
-//                make.width.equalTo(24)
-//                make.top.bottom.equalTo(0)
-//            }
-//            
-//            // Update title label constraints based on the leftBarType
-//            titleLabel.snp.remakeConstraints { make in
-//                if leftBarType == .l_back_title {
-//                    make.left.equalTo(backButton.snp.right).offset(8)
-//                } else {
-//                    make.left.equalTo(24)
-//                }
-//                make.top.bottom.equalToSuperview()
-//                make.right.equalTo(dismissButton.snp.left).offset(-8)
-//            }
-//        }
-//    }
 
     var dismissClosure: (() -> Void)?
     var settingClosure: (() -> Void)?
@@ -135,28 +110,14 @@ class LexarMiniTitleView: UIView {
         return button
     }()
 
-//    private lazy var backButton: UIButton = {
-//        let button = UIButton()
-//        button.setImage(UIImage(named: "chevron_left"), for: .normal)
-//        button.addTarget(self, action: #selector(back), for: .touchUpInside)
-//        return button
-//    }()
     private lazy var backButton: UIButton = {
         var buttonConfig = UIButton.Configuration.plain()
-        
         // 扩大按钮的点击区域，通过设置 contentInsets 来增加左右/上下的边距
         buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10)
-        
-        // 初始化按钮并应用配置
         let button = UIButton(configuration: buttonConfig, primaryAction: nil)
-        button.setImage(UIImage(named: "chevron_left"), for: .normal)
-        
-        // 设置图片居中显示
+        button.setImage(UIImage(named: "lx_back"), for: .normal)
         button.imageView?.contentMode = .center
-        
-        // 设置点击事件
         button.addTarget(self, action: #selector(back), for: .touchUpInside)
-        
         return button
     }()
 
@@ -181,7 +142,7 @@ class LexarMiniTitleView: UIView {
             addSubview(titleLabel)
             titleLabel.snp.remakeConstraints { make in
                 if leftBarType == .l_back_title {
-                    make.left.equalTo(backButton.snp.right).offset(8)
+                    make.left.equalTo(backButton.snp.right).offset(0)
                 } else {
                     make.left.equalTo(24)
                 }
@@ -210,7 +171,7 @@ class LexarMiniTitleView: UIView {
             addSubview(backButton)
             backButton.snp.makeConstraints { make in
                 make.top.equalToSuperview().offset(23 + 3)
-                make.left.equalToSuperview().offset(20)
+                make.left.equalToSuperview().offset(24)
                 make.width.height.equalTo(28)
             }
         }
@@ -223,7 +184,7 @@ class LexarMiniTitleView: UIView {
         }
 
         mainTitleLabel.snp.remakeConstraints { make in
-            make.left.equalTo(backButton.snp.right).offset(5)
+            make.left.equalTo(backButton.snp.right).offset(0)
             make.top.equalToSuperview().offset(23)
             make.height.equalTo(20)
         }
