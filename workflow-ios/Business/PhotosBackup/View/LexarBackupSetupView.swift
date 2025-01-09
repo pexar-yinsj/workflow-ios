@@ -336,15 +336,21 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         let alert = UIAlertController(title: nil, message: nil, preferredStyle: .alert)
         alert.setValue(attributedMessage, forKey: "attributedMessage")
         
-        let noAction = UIAlertAction(title: "No", style: .cancel) { _ in
+        let noAction = UIAlertAction(title: "No", style: .default) { _ in
             completion(false)
         }
         alert.addAction(noAction)
         
-        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+        let yesAction = UIAlertAction(title: "Yes", style: .default) { _ in
             completion(true)
         }
         alert.addAction(yesAction)
+        
+        // 设置两个按钮的字体颜色为相同的颜色
+        // 设置字体颜色相同
+        let actionColor = UIColor.black
+        noAction.setValue(actionColor, forKey: "titleTextColor")
+        yesAction.setValue(actionColor, forKey: "titleTextColor")
         
         if let topController = getTopMostViewController() {
             topController.present(alert, animated: true, completion: nil)

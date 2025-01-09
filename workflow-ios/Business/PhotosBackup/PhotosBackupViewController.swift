@@ -207,8 +207,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             message: "app_filemanager_exit_while_backup_tip".lx_localized(),
             preferredStyle: .alert
         )
-        let noAction = UIAlertAction(title: "No", style: .cancel, handler: nil)
-        let yesAction = UIAlertAction(title: "Yes", style: .destructive) { _ in
+        let noAction = UIAlertAction(title: "No", style: .default, handler: nil)
+        let yesAction = UIAlertAction(title: "Yes", style: .default) { _ in
             self.clearPhotobackupResources()
             self.delegate?.didRequestCleanupPhotosBackup()
            
@@ -217,6 +217,13 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 print("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
             }
         }
+        
+        // 设置两个按钮的字体颜色为相同的颜色
+        // 设置字体颜色相同
+        let actionColor = UIColor.black
+        noAction.setValue(actionColor, forKey: "titleTextColor")
+        yesAction.setValue(actionColor, forKey: "titleTextColor")
+        
         alertController.addAction(noAction)
         alertController.addAction(yesAction)
         present(alertController, animated: true, completion: nil)

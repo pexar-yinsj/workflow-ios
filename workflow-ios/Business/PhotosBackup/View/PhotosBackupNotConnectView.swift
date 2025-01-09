@@ -54,13 +54,6 @@ class PhotosBackupNotConnectView: UIView {
         return label
     }()
     
-    private lazy var refreshButton: UIButton = {
-        let btn = getLexarPriaryButton(title: "Retry", sizeType: .s_large)
-        btn.isEnabled = true
-        btn.addTarget(self, action: #selector(refreshAction), for: .touchUpInside)
-        return btn
-    }()
-    
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
@@ -93,7 +86,6 @@ class PhotosBackupNotConnectView: UIView {
         addSubview(videoView)
         addSubview(titleLabel)
         addSubview(reasonLabel)
-        addSubview(refreshButton)
         
         reasonLabel.onTextTapped = {
             print("Clickable text was tapped")
@@ -121,13 +113,7 @@ class PhotosBackupNotConnectView: UIView {
             make.right.equalTo(-36)
             make.top.equalTo(titleLabel.snp.bottom).offset(16)
         }
-        
-        refreshButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
-        }
+
     }
     
     // MARK: - 获取备份主文件夹名称
