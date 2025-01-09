@@ -113,7 +113,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
     
     // 滑动选择手势
-    private lazy var panGes: UIPanGestureRecognizer = {
+    private lazy var slideSelectPanGes: UIPanGestureRecognizer = {
         let pan = UIPanGestureRecognizer(target: self, action: #selector(slideSelectAction(_:)))
         return pan
     }()
@@ -140,9 +140,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
         longPressRecognizer.minimumPressDuration = 0.3
         collectionView.addGestureRecognizer(longPressRecognizer)
-        
-        self.addGestureRecognizer(panGes)
-        
         return collectionView
     }()
     
@@ -503,14 +500,14 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     
     /// 滑动选择时自动滚动
     @objc private func autoScrollAction() {
-        guard autoScrollInfo.direction != .none, panGes.state != .possible else {
+        guard autoScrollInfo.direction != .none, slideSelectPanGes.state != .possible else {
             stopAutoScroll()
             return
         }
         let duration = CGFloat(autoScrollTimer?.duration ?? 1 / 60)
         if CACurrentMediaTime() - lastPanUpdateTime > 0.2 {
             // 进入滑动选择状态时手指可能未滑动
-            slideSelectAction(panGes)
+            slideSelectAction(slideSelectPanGes)
         }
         runOnMainThread { [self] in
             let distance = autoScrollInfo.speed * duration
@@ -527,9 +524,20 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // Toggle selection mode
     func toggleSelectionMode() {
         isInSelectMode.toggle()
+        toggleSlideSelectPanGes()
         collectionView.reloadData()
         if !isInSelectMode {
             removeBottomBar()  // Remove the bottom bar when exiting selection mode
+        }
+    }
+    
+    /// 处理滑动选择图片的手势
+    /// 多选模式下添加，非多选模式下移除，否则会跟左右滑动切换 tab 的手势冲突
+    func toggleSlideSelectPanGes () {
+        if !isInSelectMode {
+            self.removeGestureRecognizer(slideSelectPanGes)
+        } else {
+            self.addGestureRecognizer(slideSelectPanGes)
         }
     }
     
@@ -601,13 +609,10 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         updateCollectionView(animated: false)
     }
     
-    // MARK: - LXPhotoFilterViewDelegate methods
-    func didToggleSelectionMode(isSelectable: Bool) {
-        self.isInSelectMode = isSelectable
-    }
-    
+    // MARK: - LXPhotoFilterViewDelegate methods    
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
+        toggleSlideSelectPanGes()
         removeBottomBar()
     }
     
