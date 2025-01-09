@@ -84,6 +84,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
             make.top.equalTo(descriptionLabel.snp.bottom).offset(32)
             make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
+            make.bottom.equalTo(confirmButton.snp.top).offset(-24) // 确保间距为24
 //            make.bottom.equalTo(confirmButton.snp.top).offset(-24)
         }
         
