@@ -218,7 +218,7 @@
 "app_album_backup_contents" = "Параметры резервного копирования";
 "app_album_photos" = "Фотографии";
 "app_album_videos" = "Видео";
-"app_album_turn_off_auto_backup_tip" = "Вы уверены, что хотите отключить автоматическое резервное копирование?";
+"app_album_turn_off_auto_backup_tip" = "Вы уверены, что хотите отключить Автоматическое резервное копирование?";
 "app_album_turn_off_auto_backup_tip_highlight" = "Автоматическое резервное копирование";
 "file_not_exist" = "Файл(ы) отсутствует(ют)";
 "app_album_auto_backup_config_change_tip" = "Изменения вступят в силу после завершения текущего резервного копирования.";

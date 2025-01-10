@@ -218,7 +218,7 @@
 "app_album_backup_contents" = "Options de sauvegarde";
 "app_album_photos" = "Photos";
 "app_album_videos" = "Vidéos";
-"app_album_turn_off_auto_backup_tip" = "Êtes-vous sûr de vouloir désactiver la sauvegarde automatique ?";
+"app_album_turn_off_auto_backup_tip" = "Êtes-vous sûr de vouloir désactiver la Sauvegarde automatique ?";
 "app_album_turn_off_auto_backup_tip_highlight" = "Sauvegarde automatique";
 "file_not_exist" = "Fichier(s) inexistant(s)";
 "app_album_auto_backup_config_change_tip" = "Les modifications prendront effet une fois la sauvegarde actuelle terminée.";

@@ -216,7 +216,7 @@
 "app_album_backup_contents" = "Backup Options";
 "app_album_photos" = "Photos";
 "app_album_videos" = "Videos";
-"app_album_turn_off_auto_backup_tip" = "Are you sure you want to turn off automatic backup?";
+"app_album_turn_off_auto_backup_tip" = "Are you sure you want to turn off Automatic Backup?";
 "app_album_turn_off_auto_backup_tip_highlight" = "Automatic Backup";
 "file_not_exist" = "File(s) not exists";
 "app_album_auto_backup_config_change_tip" = "The changes will take effect after the current backup is complete.";
