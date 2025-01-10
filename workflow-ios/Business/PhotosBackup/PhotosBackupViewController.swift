@@ -705,6 +705,9 @@ extension PhotosBackupViewController{
         
         // TODO 准备弹出错误弹框，待调整文案
         DispatchQueue.main.async {
+            // 强制更新一下statuView的状态
+            self.statusView.configure(with: .failed(error: nil))
+            
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
             // 定义 title 和 description

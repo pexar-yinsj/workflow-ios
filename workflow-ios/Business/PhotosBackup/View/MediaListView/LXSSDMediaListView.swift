@@ -53,7 +53,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     @objc private func refreshDataFromPhoneMedia() {
         // 手机相册准备好后刷新外接盘页面
-        self.loadMediaFromSSD()
+//        self.loadMediaFromSSD()
     }
     
     @objc private func handleAppStateChange(notification: Notification) {
@@ -68,7 +68,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 if needRefreshData {
                     print("Database scan completed. Refreshing data...")
                     // 刷新页面的逻辑
-                    self.loadMediaFromSSD_V2()
+                    // 扫描完数据库，清除完脏数据，强制刷新一下
+                     self.loadMediaFromSSD()
                 } else {
                     print("Database scan completed. No refresh needed.")
                 }
@@ -170,13 +171,18 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
         
     private func loadMediaFromSSD() {
+        // 重置分页相关变量，确保没有旧数据干扰分页逻辑
+        self.lastLoadPreviousTime = .distantPast
+        self.currentPageMaxId = nil
+        self.lastPageCreationTime = nil
+        
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
                 // Place UI-related code here
                 self.startLoading() // example call
             }
         }
-        
+
         loadMediaFromSSD_V2()
     }
         
