@@ -56,7 +56,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // 创建 UI
         createSubViews()
         // 启动定时器监测 SSD 连接状态
-//        startSSDConnectionMonitoring()
+        startSSDConnectionMonitoring()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -310,6 +310,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
+        
+        // 添加观察者
+        NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
     }
     
     /// 清除备份资源
@@ -339,7 +342,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     /// 定时器，监测SSD drive的连接状态
     private func startSSDConnectionMonitoring() {
-        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
+        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             self?.getCurrentExternalSSDDetectedStatus()
         }
     }
@@ -679,6 +682,59 @@ extension PhotosBackupViewController{
     @objc private func handleChangebackupDrive() {
         print("[handleChangebackupDrive]")
         self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
+    }
+    
+    @objc private func handleStreamErrorNotification(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let errorCode = userInfo["errorCode"] as? Int,
+              let errorDescription = userInfo["errorDescription"] as? String else {
+            return
+        }
+        
+        // TODO 准备弹出错误弹框，待调整文案
+        DispatchQueue.main.async {
+            print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
+
+            // 定义 title 和 description
+            var title: String = "备份失败"
+            var description: String = "发生未知错误。请稍后重试。"
+            
+            // 根据错误码设置 title 和 description
+            switch errorCode {
+            case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
+                title = "连接丢失"
+                description = "文件或设备已移除，请检查连接并重试。"
+                
+            case NSFileWriteOutOfSpaceError:
+                title = "存储空间不足"
+                description = "目标磁盘空间不足，请释放一些空间后重试。"
+                
+            case NSFileWriteVolumeReadOnlyError:
+                title = "只读磁盘"
+                description = "目标磁盘为只读，请检查权限设置。"
+                
+            case NSFileWriteNoPermissionError:
+                title = "写入权限不足"
+                description = "没有写入目标磁盘的权限，请检查权限设置。"
+                
+            case NSFileReadCorruptFileError:
+                title = "文件损坏"
+                description = "文件已损坏，无法读取。"
+                
+            default:
+                title = "未知错误"
+                description = "发生未知错误，错误码：\(errorCode)。"
+            }
+            
+            // 显示自定义弹框
+            let icon = UIImage(named: "backup_alert_error") // 使用自定义的错误图标
+            LXCustomAlertView.showCustomAlert(
+                icon: icon!,
+                title: "\(title) (\(errorCode))",
+                description: description,
+                buttonText: "OK"
+            )
+        }
     }
     
     // 连接上重新设置一下页面

@@ -23,6 +23,8 @@ extension Notification.Name {
     static let didBackupMediaToExternalDrive = Notification.Name("didBackupMediaToExternalDrive")
        static let didDeleteMediaItemsFromExternalDrive = Notification.Name("didDeleteMediaItemsFromExternalDrive")
     static let singleAssetBackupStarted = Notification.Name("singleAssetBackupStarted")
+    
+    static let handleBackingupWriteOrReadStreamError = Notification.Name("handleBackingupWriteOrReadStreamError")
 
 }
 

@@ -872,6 +872,14 @@ extension LXPhotoBackupManager {
                     let writeCount = outputStream.write(bytePointer.advanced(by: bytesWritten), maxLength: bytesToWrite - bytesWritten)
                     if writeCount < 0 {
                         print("[writeResourceToDisk] Error writing to output stream, status: \(outputStream.streamStatus), error: \(String(describing: outputStream.streamError))")
+                        
+                        // 写入失败处理
+                        if let error = outputStream.streamError as NSError? {
+                            PhotoBackupQueueManager.photobackTransferQueue.async {
+                                self.handleErrorDuringTransfer(error: error)
+                            }
+                        }
+                        
                         self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
                         outputStream.close()
                         PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -898,6 +906,10 @@ extension LXPhotoBackupManager {
             outputStream.close()
             if let error = error {
                 print("[writeResourceToDisk] Error writing resource: \(error.localizedDescription)")
+                // 写入失败处理
+                if let error = outputStream.streamError as NSError? {
+                    self.handleErrorDuringTransfer(error: error)
+                }
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     completion(false)
@@ -1137,7 +1149,13 @@ extension LXPhotoBackupManager {
                         }
                        
                     } else {
-                        print("Error writing image chunk to disk")
+                        // 写入失败处理
+                        if let error = outputStream.streamError as NSError? {
+                            PhotoBackupQueueManager.photobackTransferQueue.async {
+                                self.handleErrorDuringTransfer(error: error)
+                            }
+                        }
+                        
                         PhotoBackupQueueManager.photobackTransferQueue.async {
                             mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                             completion(false)
@@ -1146,6 +1164,10 @@ extension LXPhotoBackupManager {
                     }
                 } else if bytesRead < 0 {
                     print("Error reading image chunk from source")
+                    if let error = inputStream.streamError as NSError? {
+                        self.handleErrorDuringTransfer(error: error)
+                    }
+                    
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                         completion(false)
@@ -1288,6 +1310,13 @@ extension LXPhotoBackupManager {
                        
                     } else {
                         print("Error writing video chunk to disk")
+                        // 写入失败处理
+                        if let error = outputStream.streamError as NSError? {
+                            PhotoBackupQueueManager.photobackTransferQueue.async {
+                                self.handleErrorDuringTransfer(error: error)
+                            }
+                        }
+                        
                         PhotoBackupQueueManager.photobackTransferQueue.async {
                             mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                             completion(false)
@@ -1296,6 +1325,10 @@ extension LXPhotoBackupManager {
                     }
                 } else if bytesRead < 0 {
                     print("Error reading video chunk from source")
+                    if let error = inputStream.streamError as NSError? {
+                        self.handleErrorDuringTransfer(error: error)
+                    }
+                                       
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                         completion(false)
@@ -1343,6 +1376,50 @@ extension LXPhotoBackupManager {
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                 completion(true)
+            }
+        }
+    }
+    
+    //处理写入异常
+    // 处理写入异常
+    private func handleErrorDuringTransfer(error: NSError) {
+        DispatchQueue.main.async {
+            print("[Photobackup--handleErrorDuringTransfer] Error Code: \(error.code), Description: \(error.localizedDescription)")
+            
+            // 发送错误通知
+            NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
+                "errorCode": error.code,
+                "errorDescription": error.localizedDescription
+            ])
+            
+            switch error.code {
+            case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
+                print("[Photobackup--handleErrorDuringTransfer] File or device was removed. Please check the connection and try again.")
+                // Optional: Show an alert to the user for missing file or device
+                
+            case NSFileWriteOutOfSpaceError:
+                print("[Photobackup--handleErrorDuringTransfer] No space left on device. Free up some space and try again.")
+                // Optional: Show an alert to the user for insufficient storage
+                
+            case NSFileWriteVolumeReadOnlyError:
+                print("[Photobackup--handleErrorDuringTransfer] Volume is read-only. Please check the drive permissions.")
+                // Optional: Show an alert to the user for read-only volume
+                
+            case NSFileWriteNoPermissionError:
+                print("[Photobackup--handleErrorDuringTransfer] No permission to write to the destination. Please check permissions.")
+                // Optional: Show an alert to the user for permission issues
+                
+            case NSFileWriteUnknownError:
+                print("[Photobackup--handleErrorDuringTransfer] Unknown write error occurred. Please try again.")
+                // Optional: Log additional details or show an alert
+                
+            case NSFileReadCorruptFileError:
+                print("[Photobackup--handleErrorDuringTransfer] The file is corrupted and cannot be read.")
+                // Optional: Show an alert for file corruption
+                
+            default:
+                print("[Photobackup--handleErrorDuringTransfer] Unhandled error occurred. Code: \(error.code), Description: \(error.localizedDescription)")
+                // Optional: Log additional information or take appropriate actions
             }
         }
     }
