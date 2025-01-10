@@ -129,7 +129,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         }
         
         // Initially configure the status view to show new items checking
-        statusView?.configure(with: .checking)
+        statusView?.configure(with: backupStatus)
     }
     
     @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {

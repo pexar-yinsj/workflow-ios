@@ -187,7 +187,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 
                 if success {
                     print("Media saved successfully to the system album.")
-                    self.showSucceedToast(message: "Media saved successfully")
+                    self.showSucceedToast(message: "saved".lx_localized())
                 } else {
                     print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
                     self.showSucceedToast(message: "Failed to save media")

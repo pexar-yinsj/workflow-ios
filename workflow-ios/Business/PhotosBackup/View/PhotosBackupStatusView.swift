@@ -56,6 +56,7 @@ enum PhotosBackupViewStatus: Equatable {
 class PhotosBackupStatusView: UIView {
     
     var statusViewActionClosure: ((PhotosBackupViewStatus) -> Void)?
+    var iconActionClosure: (() -> Void)?
     // Declare a variable to store the width constraint
     private var progressBarWidthConstraint: Constraint?
     
@@ -73,10 +74,15 @@ class PhotosBackupStatusView: UIView {
     // Store constraints to be able to activate/deactivate them dynamically
     private var titleTopConstraint: Constraint?
     private var titleCenterYConstraint: Constraint?
+    private var isBreathingAnimationActive = false
     
     var pagesSource: BackupStatusSource?
     
     private var totalSize: Int64 = 0
+    // 添加 getTotalSize 方法
+    public func getTotalSize() -> Int64 {
+        return totalSize
+    }
     public func updateTotalSize(_ size: Int64) {
         totalSize = size
     }
@@ -168,6 +174,11 @@ class PhotosBackupStatusView: UIView {
             self.progressBarWidthConstraint = make.width.equalToSuperview().multipliedBy(0.01).constraint
         }
         
+        // 添加手势识别器到 iconImageView
+        let iconTapGesture = UITapGestureRecognizer(target: self, action: #selector(handleIconTap))
+        iconImageView.isUserInteractionEnabled = true // 允许用户交互
+        iconImageView.addGestureRecognizer(iconTapGesture)
+        
         // Add tap gesture recognizer to iconImageView
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleStatusViewTap))
         self.addGestureRecognizer(tapGesture)
@@ -182,7 +193,7 @@ class PhotosBackupStatusView: UIView {
         // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-        DispatchQueue.global(qos: .utility).async {            
+        DispatchQueue.global(qos: .utility).async {
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
             
@@ -242,6 +253,13 @@ class PhotosBackupStatusView: UIView {
     }
     
     private func updateUI() {
+        // 状态切换时停止呼吸灯动画，防止非 .pending 状态下仍有动画
+        if case .pending = currentBackupStatus {
+            // 如果是 .pending 状态，不停止动画
+        } else {
+            stopBreathingAnimation()
+        }
+        
         switch currentBackupStatus {
         case .idle:
             titleLabel.text = "Ready to back up"
@@ -281,17 +299,18 @@ class PhotosBackupStatusView: UIView {
                 descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_pending")
                 arrowImageView.isHidden = false
+                startBreathingAnimation()
                 updateTitleLabelCentering(false)
             } else {
                 titleLabel.text = "app_album_no_new_items".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_completed")
                 arrowImageView.isHidden = true
+                stopBreathingAnimation()
                 updateTitleLabelCentering(true)
             }
            
         case .backingUp(let completed, let total, let progress, let speed, let remainingTime):
             let itemsLeft = total - completed
-//            let estimatedTime = calculateEstimatedTime(totalSize: totalSize, progress: progress, speed: speed)
             let estimatedTime = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
             
             titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeft)
@@ -300,7 +319,10 @@ class PhotosBackupStatusView: UIView {
             updateTitleLabelCentering(false)
             stopIndicatorPlaying()
             iconImageView.isHidden = false
-            arrowImageView.isHidden = false
+            
+            // 根据 self.pagesSource判断，备份详情页不展示
+            arrowImageView.isHidden = (self.pagesSource == .backupList)
+           
             progressBar.isHidden = false // Show progress bar
             updateProgressBar(progress: progress) // Update progress bar using the new method
             
@@ -356,6 +378,16 @@ class PhotosBackupStatusView: UIView {
         }
     }
     
+    @objc private func handleIconTap() {
+        guard case .pending(let remainBackup) = currentBackupStatus, remainBackup > 0 else {
+            print("[PhotosBackupStatusView] Icon tap ignored. Not in pending state or no items to back up.")
+            return
+        }
+        
+        print("[PhotosBackupStatusView] Icon tapped in pending state.")
+        iconActionClosure?() // 调用 iconActionClosure
+    }
+    
     // 启动未备份扫描的动画
     func startIndicatorPlaying() {
         iconImageView.isHidden = true
@@ -394,71 +426,6 @@ class PhotosBackupStatusView: UIView {
         customIndicator = nil
     }
     
-//    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double) -> String {
-//        guard totalSize > 0 else {
-//            return "Calculating"
-//        }
-//        
-//        guard speed > 0 else {
-//            return "Calculating"
-//        }
-//        
-//        let remainingSize = Double(totalSize) * (1.0 - progress)
-//        let remainingTime = remainingSize / speed
-//        
-//        let hours = Int(remainingTime) / 3600
-//        let minutes = (Int(remainingTime) % 3600) / 60
-//        let seconds = Int(remainingTime) % 60
-//        
-//        var timeComponents: [String] = []
-//        if hours > 0 {
-//            timeComponents.append("\(hours) hr")
-//        }
-//        if minutes > 0 || hours > 0 {
-//            timeComponents.append("\(minutes) min")
-//        }
-//        timeComponents.append("\(seconds) sec")
-//        
-//        let estimatedTimeString = timeComponents.joined(separator: " ")
-//        
-//        // Format the final result with speed in MB/s
-//        return String(format: "About %@ (%.0f MB/s)", estimatedTimeString, speed / (1024 * 1024))
-//    }
-    
-//    private func calculateEstimatedTime(totalSize: Int64, progress: Double, speed: Double, remainingTime: String) -> String {
-//        var estimatedTimeString = "Calculating"
-//        var speedString = "Calculating"
-//        
-//        // 如果 speed > 0，计算速度相关的部分
-//        if speed > 0 {
-//            speedString = String(format: "%.0f MB/s", speed / (1024 * 1024))
-//        }
-//        
-//        // 如果 totalSize > 0，计算剩余时间
-//        if totalSize > 0 {
-//            let remainingSize = Double(totalSize) * (1.0 - progress)
-//            let remainingTime = remainingSize / speed
-//            
-//            let hours = Int(remainingTime) / 3600
-//            let minutes = (Int(remainingTime) % 3600) / 60
-//            let seconds = Int(remainingTime) % 60
-//            
-//            var timeComponents: [String] = []
-//            if hours > 0 {
-//                timeComponents.append("\(hours) hr")
-//            }
-//            if minutes > 0 || hours > 0 {
-//                timeComponents.append("\(minutes) min")
-//            }
-//            timeComponents.append("\(seconds) sec")
-//            
-//            estimatedTimeString = timeComponents.joined(separator: " ")
-//        }
-//        
-//        // 最终返回格式化后的字符串
-//        return String(format: "About %@ (%@)", estimatedTimeString, speedString)
-//    }
-    
     private func calculateEstimatedTime(remainingTime: String, speed: Double) -> String {
         var estimatedTimeString = remainingTime
         var speedString = "Calculating"
@@ -488,5 +455,31 @@ class PhotosBackupStatusView: UIView {
         guard progress >= 0 && progress <= 1 else { return }
         // Update the stored width constraint with the new value
         progressBarWidthConstraint?.update(offset: progress * self.bounds.width)
+    }
+    
+    // MARK: --呼吸灯动画
+    private func startBreathingAnimation() {
+        // 如果动画已经在运行，直接返回
+        guard !isBreathingAnimationActive else { return }
+        isBreathingAnimationActive = true
+        
+        // 停止任何现有动画
+        iconImageView.layer.removeAllAnimations()
+        
+        // 创建透明度动画
+        UIView.animate(withDuration: 1.2,
+                       delay: 0,
+                       options: [.repeat, .autoreverse],
+                       animations: {
+                           self.iconImageView.alpha = 0.2 // 最小透明度
+                       },
+                       completion: nil)
+    }
+
+    private func stopBreathingAnimation() {
+        // 停止动画并恢复透明度
+        isBreathingAnimationActive = false
+        iconImageView.layer.removeAllAnimations()
+        iconImageView.alpha = 1.0
     }
 }

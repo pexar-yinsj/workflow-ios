@@ -41,6 +41,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     var desUrl: URL!
     var albums: [Album] = []
     
+    // 没开自动备份的进度管理器，需要等接收size计算的更新
+    var pendingProgressManager : BackupProgressManager?
     
     // MARK: - Life Cycle
     
@@ -54,7 +56,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // 创建 UI
         createSubViews()
         // 启动定时器监测 SSD 连接状态
-        startSSDConnectionMonitoring()
+//        startSSDConnectionMonitoring()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -78,6 +80,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         super.viewWillAppear(animated)
         // 退出相册备份详情页，关闭长亮
         UIApplication.shared.isIdleTimerDisabled = false
+//        LXPhotosAccess.shared.cancel()
+//        LXPhotoBackupManager.shared.cancel()
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -155,17 +159,29 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { [weak self] status in
+            guard let self = self else { return }
             print(message: "[PhotosBackupViewController] Status view tapped, current status: \(status)")
-            if self?.backListVC == nil {
-                self?.backListVC = BackupListViewController()
-                self?.backListVC?.modalPresentationStyle = .fullScreen
+            // 备份过程中始终允许点击
+            // 打开备份列表视图控制器
+            if self.backListVC == nil {
+                self.backListVC = BackupListViewController()
+                self.backListVC?.modalPresentationStyle = .fullScreen
             }
-            if let backListVC = self?.backListVC {
-                self?.present(backListVC, animated: true) {
-                    backListVC.updateBackupStatus(self?.statusView.currentBackupStatus ?? .idle)
+            if let backListVC = self.backListVC {
+                backListVC.updateBackupStatus(self.statusView.currentBackupStatus)
+                self.present(backListVC, animated: true) {
+//                    backListVC.updateBackupStatus(self?.statusView.currentBackupStatus ?? .idle)
                 }
             }
+
         }
+        
+        statusView.iconActionClosure = { [weak self] in
+            guard let self = self else { return }
+            print("[PhotosBackupStatusView] Icon tapped in pending state. Starting backup...")
+            self.startBackupDirectly()
+        }
+        
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
@@ -414,16 +430,62 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
 
                 DispatchQueue.main.async {
+                    self.resetPendingProgressManager(totalAssets: unbackedAssets.count)
                     self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
                     self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
                 }
             }
         }, sizeCompletion: { totalSize, estimatedTime in
+            print("[checkAndScanForUnbackedAssets]-- totalSize :\(totalSize)")
             DispatchQueue.main.async {
+                self.pendingProgressManager?.updateTotalSize(totalSize)
                 self.statusView.updateTotalSize(totalSize)
                 self.backListVC?.statusView?.updateTotalSize(totalSize)
             }
         })
+    }
+    
+    // 没开自动备份，点击按钮时候的操作
+    private func startBackupDirectly() {
+        LXPhotoBackupManager.shared.getUnbackedAssets { [weak self] unbackedAssets in
+            guard let self = self, !unbackedAssets.isEmpty else {
+                print("[startBackupDirectly] No unbacked assets available for backup.")
+                return
+            }
+            
+            // 从已扫描的结果中获取 totalSize
+            pendingProgressManager?.totalAssets = unbackedAssets.count
+
+            print("[startBackupDirectly] Starting backup with \(unbackedAssets.count) unbacked assets and total size \(pendingProgressManager?.getTotalSize()) bytes.")
+            
+            // 启动备份
+            LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+                unbackedAssets,
+                diskPath: self.desUrl,
+                inputProgressManager: pendingProgressManager,
+                progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+                    let totalItems = completedPhotos + remainingAssets
+                    print(message: "[startBackupDirectly] Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                    print(message: "[startBackupDirectly] Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, Remaining Time: \(remainingTime)")
+                    
+                    DispatchQueue.main.async {
+                        self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
+                        self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
+                    }
+                },
+                completion: { success, error in
+                    DispatchQueue.main.async {
+                        if success {
+                            print("[startBackupDirectly] Backup completed successfully!")
+                            self.statusView.configure(with: .completed)
+                        } else {
+                            print("[startBackupDirectly] Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                            self.statusView.configure(with: .failed(error: nil))
+                        }
+                    }
+                }
+            )
+        }
     }
     
     // MARK: - LxPhotoBackupInitialSetupViewDelegate
@@ -453,6 +515,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // Update UI or other components with the accurate size and time information
         self.statusView.updateTotalSize(totalSize)
         self.backListVC?.statusView?.updateTotalSize(totalSize)
+        self.pendingProgressManager?.updateTotalSize(totalSize)
     }
     
     func updateBackingUpProgressWith(completedPhotos: Int, totalItems: Int, progress: Double, speed: Double, remainingTime: String){
@@ -640,7 +703,21 @@ extension PhotosBackupViewController{
            let message = userInfo["message"] as? String {
             print("[handleAutoBackupNotEnabled]--Auto backup status: \(status), Total items: \(totalItems), Message: \(message)")
             self.statusView.configure(with: .pending(remainBackup: totalItems))
+            
+            // 重置并创建新的 progressManager
+            resetPendingProgressManager(totalAssets: totalItems)
         }
+    }
+    
+    private func resetPendingProgressManager(totalAssets: Int) {
+        if pendingProgressManager != nil {
+            print("[resetPendingProgressManager] Clearing old pendingProgressManager.")
+            pendingProgressManager = nil
+        }
+        
+        // 创建新的 progressManager
+        pendingProgressManager = BackupProgressManager(totalAssets: totalAssets)
+        print("[resetPendingProgressManager] Created new pendingProgressManager with totalAssets: \(totalAssets).")
     }
     
     // 检查当前备份drive是否连接

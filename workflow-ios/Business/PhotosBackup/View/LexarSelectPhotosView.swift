@@ -106,10 +106,17 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func initializeSelection() {
-//        indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
-        // 默认全选所有相册
-        for index in 0..<albumsWithAssets.count {
-            indexesOfSelectedAlbum.insert(index)
+        if self.pageSource == .initialSetup
+        {
+            //首次 默认全选所有相册
+            for index in 0..<albumsWithAssets.count {
+                indexesOfSelectedAlbum.insert(index)
+            }
+        }
+        else
+        {
+            //非首次 只插入最近一个
+            indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
         }
     }
         
@@ -181,9 +188,14 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     private func markSavedAlbumsAsSelected(allAlbums: [Album], savedAlbums: [Album]) -> [Album] {
         var updatedAlbums = allAlbums
-        for savedAlbum in savedAlbums {
-            if let index = updatedAlbums.firstIndex(where: { $0.localIdentifier == savedAlbum.localIdentifier }) {
-                updatedAlbums[index].select = true // Mark this album as selected
+        
+        for (index, album) in updatedAlbums.enumerated() {
+            if savedAlbums.contains(where: { $0.localIdentifier == album.localIdentifier }) {
+                // 如果在 savedAlbums 中，设置 select 为 true
+                updatedAlbums[index].select = true
+            } else {
+                // 如果不在 savedAlbums 中，设置 select 为 false
+                updatedAlbums[index].select = false
             }
         }
         return updatedAlbums

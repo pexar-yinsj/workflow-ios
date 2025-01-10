@@ -76,6 +76,9 @@ class LXPhotosAccess {
     private var cachedMediaItems: [MediaItem] = []
     private var needToUpdateCache: Bool = false
     
+    // 新增 isCancelled 属性
+    private var isCancelled: Bool = false
+    
     // 请求照片库访问权限
     static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
         let status = PHPhotoLibrary.authorizationStatus()
@@ -285,7 +288,13 @@ class LXPhotosAccess {
     
     // 关闭访问并取消
     func cancel() {
-
+        isCancelled = true
+        print("[LXPhotosAccess] Cancel operation initiated.")
+    }
+    
+    func resetCancel() {
+        isCancelled = false
+        print("[LXPhotosAccess] Cancel operation reset.")
     }
     
     // 获取所有相册
@@ -621,6 +630,14 @@ class LXPhotosAccess {
         // Fetch album collections and gather unique asset identifiers
         let assetCollections = self.fetchAlbum_v2(with: localIdentifiers)
         for assetCollection in assetCollections {
+            guard !self.isCancelled else {
+                print("[fetchUniqueAssetCountAndAssets] Cancelled during album collection fetch.")
+                pageCompletion([], true)
+                countCompletion(0)
+                sizeCalculationCompletion(0)
+                return
+            }
+            
             let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: nil)
             assetsFetchResult.enumerateObjects { asset, _, _ in
                 uniqueAssetIdentifiers.insert(asset.localIdentifier)
@@ -636,6 +653,12 @@ class LXPhotosAccess {
         DispatchQueue.global(qos: .userInitiated).async {
             var totalSize: Int64 = 0
             for identifier in uniqueIdentifiersArray {
+                guard !self.isCancelled else {
+                    print("[fetchUniqueAssetCountAndAssets] Cancelled while estimating asset size.")
+                    sizeCalculationCompletion(0)
+                    return
+                }
+                
                 let assets = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
                 assets.enumerateObjects { asset, _, _ in
                     totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
@@ -652,6 +675,12 @@ class LXPhotosAccess {
         var totalSize: Int64 = 0
         let batchSize = self.DEFAULT_BATCH_SIZE
         for batchStart in stride(from: 0, to: uniqueIdentifiersArray.count, by: batchSize) {
+            guard !self.isCancelled else {
+                print("[fetchUniqueAssetCountAndAssets] Cancelled during pagination.")
+                pageCompletion([], true)
+                return
+            }
+            
             let batchIdentifiers = Array(uniqueIdentifiersArray[batchStart..<min(batchStart + batchSize, uniqueIdentifiersArray.count)])
             let batchAssets = PHAsset.fetchAssets(withLocalIdentifiers: batchIdentifiers, options: nil)
             
@@ -688,10 +717,18 @@ class LXPhotosAccess {
             return
         }
         
+        resetCancel() // 每次调用前重置取消状态
+        
         var cachedMediaItems: [MediaItem] = []
         var processedAssets = Set<String>()
         
         func handleBatchCompletion(mediaItems: [MediaItem], isLastBatch: Bool) {
+            if isCancelled {
+                print("[fetchAlbumsWithSelectedAlbums_V2] Cancelled during batch processing.")
+                completion([]) // 返回空结果，终止任务
+                return
+            }
+
             cachedMediaItems.append(contentsOf: mediaItems)
             
             // Call pageCompletion to return each batch of data
@@ -709,7 +746,18 @@ class LXPhotosAccess {
             // Fetch total count of assets and notify with countCompletion
             self.fetchUniqueAssetCountAndAssets(
                 localIdentifiers: localIdentifiers,
-                pageCompletion: { assets, isLastBatch in
+                pageCompletion: {[weak self] assets, isLastBatch in
+                    guard let self = self else { return }
+                    
+                    // 检查取消状态
+                    if self.isCancelled {
+                        print("[fetchUniqueAssetCountAndAssets] Cancelled during page fetch.")
+                        
+                        // 终止分页并通知调用方任务已取消
+                        completion([])
+                        return
+                    }
+                    
                     let mediaItems = assets.compactMap { asset -> MediaItem? in
                         if processedAssets.contains(asset.localIdentifier) {
                             return nil

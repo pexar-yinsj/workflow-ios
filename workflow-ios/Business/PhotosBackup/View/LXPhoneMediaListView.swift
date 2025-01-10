@@ -126,13 +126,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
          LXPhotoBackupManager.shared.getUnbackedAssets { [weak self] unbackedAssets in
              guard let self = self else { return }
              // Stop loading UI and update collection view
+             // TODO:Comic 数据源的更新放到主线程，保持同步，待验证线程问题
+             // Set mediaItems to unbacked assets only
+             self.mediaItems = unbackedAssets
+             // Group media items by view type if necessary
+             self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
+            
              DispatchQueue.main.async {
-                 // TODO:Comic 数据源的更新放到主线程，保持同步，待验证线程问题
-                 // Set mediaItems to unbacked assets only
-                 self.mediaItems = unbackedAssets
-                 
-                 // Group media items by view type if necessary
-                 self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
                  self.stopLoading()
                  self.updateCollectionView(animated: animated)
              }

@@ -70,7 +70,10 @@ class LXBackupPhotolistView: LXBaseView {
         switchToBackupDrive()
     }
     
-    deinit{
+    deinit {
+        print("[LXBackupPhotolistView] deinit called")
+        mediaListView = nil
+        ssdMediaListView = nil
         unregisterForMediaUpdates()
     }
     
@@ -127,22 +130,7 @@ class LXBackupPhotolistView: LXBaseView {
             }
         }
     }
-    
-//    // Switch to Backup Drive
-//    private func switchToBackupDrive() {
-//        mediaListView?.isHidden = true
-//        ssdMediaListView?.isHidden = false
-//        setupScrollViewAndMediaListView() // Setup the top view and list
-//        checkDriveConnectingStatus()
-//    }
-//    
-//    // Switch to Phone
-//    private func switchToPhone() {
-//        mediaListView?.isHidden = false
-//        ssdMediaListView?.isHidden = true
-//        setupScrollViewAndMediaListView() // Setup the top view and list
-//    }
-    
+        
     private func switchToBackupDrive() {
         guard let mediaListView = mediaListView, let ssdMediaListView = ssdMediaListView else { return }
         
@@ -190,8 +178,9 @@ class LXBackupPhotolistView: LXBaseView {
     // This method sets up the views for filtering and lists based on whether Backup Drive or Phone is selected
     private func setupScrollViewAndMediaListView() {
         if ssdMediaListView?.isHidden == false {
-            ssdMediaListView?.filterView.filterActionClosure = { [self] in
-                showFilterActionSheet(for: ssdMediaListView)
+            ssdMediaListView?.filterView.filterActionClosure = {  [weak self] in
+                guard let self = self else { return }
+                self.showFilterActionSheet(for: self.ssdMediaListView)
             }
             
             // 多选模式下选中了图片的回调（可能为 0 或非 0）
@@ -305,11 +294,8 @@ class LXBackupPhotolistView: LXBaseView {
         filter.selectedFilterData = [selectedView,selectedType]
         filter.actionSheetType = .filterTypes
         
-        filter.ruleSelectedClosure = { [self] selectedTypes in
-//            if selectedTypes.count > 0 {
-//                viewTypeChanged(viewType: Int32(selectedTypes[0]))
-//            }
-            
+        filter.ruleSelectedClosure = { [weak self] selectedTypes in
+            guard let self = self else { return }
             // Ensure safe conversion from Int to FilterRuleType
             if let viewType = FilterRuleType(rawValue: Int32(selectedTypes[0])),
                let mediaType = FilterRuleType(rawValue: Int32(selectedTypes[1])) {
@@ -321,43 +307,13 @@ class LXBackupPhotolistView: LXBaseView {
             } else {
                 print("Invalid filter type selected")
             }
-            
-//            if selectedTypes.count > 1 {
-//                listView?.filterView.updateFilterContentText(with: FilterRuleType.RawValue(selectedTypes[1]))
-//            }
-//           
-//            listView?.changeFilterType(to: selectedTypes[0], mediaType: selectedTypes[1])
         }
         
         filter.modalPresentationStyle = .overFullScreen
         filter.view.alpha = 0.0
         presentControllerClosure?(filter) // Trigger the closure for presentation
     }
-          
-    // TODO:Comic 重复调了这个changeFilterType
-    // Switch view type (e.g., Day, Month, Year)
-//    private func viewTypeChanged(viewType: Int32) {
-//        switch viewType {
-//        case 10:
-//            currentViewType = .filter_view_day
-//        case 11:
-//            currentViewType = .filter_view_month
-//        case 12:
-//            currentViewType = .filter_view_year
-//        default:
-//            break
-//        }
-//        
-//        // Update filter type based on the selected media view (Drive or Phone)
-//        if ssdMediaListView?.isHidden == false {
-//            ssdMediaListView?.changeFilterType(to: currentViewType,mediaType: getFilterTypeByUser(for: ssdMediaListView))  // For backup drive (SSD)
-//            ssdMediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
-//        } else if mediaListView?.isHidden == false {
-//            mediaListView?.changeFilterType(to: currentViewType, mediaType: getFilterTypeByUser(for: mediaListView))     // For phone media
-//            mediaListView?.filterView.updateFilterContentText(with: currentViewType.rawValue)
-//        }
-//    }
-    
+              
     // Toggle selection mode in both views
     private func toggleSelectionMode() {
         if ssdMediaListView?.isHidden == false {

@@ -135,6 +135,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
         
     deinit {
+        print("[LXMediaListBaseView]--deinit")
         NotificationCenter.default.removeObserver(self)
         stopLoadMoreTimer()
     }
@@ -500,10 +501,13 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
     }
     
-    // 停止定时器
+    // 停止并释放定时器的方法
     private func stopLoadMoreTimer() {
-        self.loadMoreTimer?.invalidate()
-        self.loadMoreTimer = nil
+        if let timer = loadMoreTimer {
+            timer.invalidate()
+            loadMoreTimer = nil
+            print("[LXSSDMediaListView] Timer invalidated")
+        }
     }
     
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {

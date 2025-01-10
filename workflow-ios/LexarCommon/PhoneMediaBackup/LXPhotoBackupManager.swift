@@ -312,7 +312,9 @@ class LXPhotoBackupManager {
     // Method to clear unbacked assets asynchronously
     private func clearUnbackedAssets() {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
-            self?.unbackedAssets.removeAll()
+            guard let self = self else { return }
+            print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
+            self.unbackedAssets.removeAll()
         }
     }
     
@@ -708,6 +710,13 @@ extension LXPhotoBackupManager {
         var backedUpIdentifiers = Set<String>()
         
         for mediaItem in mediaItems {
+            // 检查是否取消任务
+            guard !self.isCancelled else {
+                print("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
+                completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
+                return
+            }
+            
             let identifier = mediaItem.asset?.localIdentifier ?? ""
             
             if backedUpIdentifiers.contains(identifier) {
@@ -937,7 +946,7 @@ extension LXPhotoBackupManager {
         
         mediaItem.updateBackupStatus(.waitingForBackup)
         
-        // 使用计数器来跟踪任务完成状态
+        // 使用计数器来跟踪任务完成状态backupPhotosToSSD_V2_Internal
         var completedTasks = 0
         var successImage = false
         var successVideo = false
@@ -1597,6 +1606,8 @@ extension LXPhotoBackupManager {
                         } else {
                             // Set status to pending if auto-backup is not enabled
                             self.currentBackupStatus = .pending
+                            print(message: "[checkAndScanForUnbackedAssets_V2]--unbackedAssets:\(self.unbackedAssets.count)")
+                           
                             DispatchQueue.main.async {
                                 completion(self.unbackedAssets, 0, 0, progressManager)
                             }
