@@ -690,6 +690,18 @@ extension PhotosBackupViewController{
               let errorDescription = userInfo["errorDescription"] as? String else {
             return
         }
+
+        // 参考错误处理
+//        switch error.code {
+//        case 2, 5, 6, 260:
+//            transferFinish(finishStatus: false, error: .error_connection)
+//        case 28:
+//            transferFinish(finishStatus: false, error: .error_no_space)
+//        case 512, 513, 514, 642:
+//            transferFinish(finishStatus: false, error: .error_write)
+//        default:
+//            transferFinish(finishStatus: false, error: .error_write)
+//        }
         
         // TODO 准备弹出错误弹框，待调整文案
         DispatchQueue.main.async {
