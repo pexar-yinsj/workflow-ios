@@ -159,8 +159,8 @@
 "app_album_backup_photos" = "사진만 백업";
 "app_album_back_up_videos" = "동영상만 백업";
 "app_album_photos_and_videos" = "모든 사진과 동영상";
-"app_album_photos" = "사진 전용";
-"app_album_videos" = "동영상 전용";
+"app_album_photos_only" = "사진 전용";
+"app_album_videos_only" = "동영상 전용";
 "app_album_photo_backup_title" = "사진 백업";
 "app_album_used_space_space" = "%d GB, %d GB 무관하게 제공";
 "app_album_backup_driver" = "백업 드라이브";

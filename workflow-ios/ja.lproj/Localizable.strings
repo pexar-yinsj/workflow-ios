@@ -160,8 +160,8 @@
 "app_album_backup_photos" = "写真のみバックアップ";
 "app_album_back_up_videos" = "ビデオのみバックアップ";
 "app_album_photos_and_videos" = "すべての写真とビデオ";
-"app_album_photos" = "写真のみ";
-"app_album_videos" = "ビデオのみ";
+"app_album_photos_only" = "写真のみ";
+"app_album_videos_only" = "ビデオのみ";
 "app_album_photo_backup_title" = "写真のバックアップ";
 "app_album_used_space_space" = "%d GB に %d GB がないです";
 "app_album_backup_driver" = "バックアップドライブ";

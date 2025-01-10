@@ -190,9 +190,9 @@ class LXPhotoFilterView: UIView {
         case FilterRuleType.filter_type_all.rawValue:
             return ""
         case FilterRuleType.filter_type_photo.rawValue:
-            return "app_album_photos".lx_localized()
+            return "app_album_photos_only".lx_localized()
         case FilterRuleType.filter_type_video.rawValue:
-            return "app_album_videos".lx_localized()
+            return "app_album_videos_only".lx_localized()
         default:
             return "app_album_photos_and_videos".lx_localized()
         }

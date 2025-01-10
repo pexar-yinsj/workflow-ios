@@ -39,6 +39,24 @@ class AlbumItem: UICollectionViewCell {
         return item
     }()
     
+    private let topMaskView: UIView = {
+        let topMaskView = UIView()
+        topMaskView.backgroundColor = .clear
+        return topMaskView
+    }()
+    
+    private let gradientLayer: CAGradientLayer = {
+        let gradientLayer = CAGradientLayer()
+        gradientLayer.colors = [
+            UIColor.colorWith(hexString: "#000000", alpha: 0.3375).cgColor, // 底部透明度 0.3375
+            UIColor.colorWith(hexString: "#000000", alpha: 0.0).cgColor      // 顶部透明
+        ]
+        // 设置渐变方向（从上到下）
+        gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.0) // 顶部中心
+        gradientLayer.endPoint = CGPoint(x: 0.5, y: 1.0)   // 底部中心
+        return gradientLayer
+    }()
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupViews()
@@ -52,6 +70,7 @@ class AlbumItem: UICollectionViewCell {
     private func setupViews() {
         
         contentView.addSubview(imageView)
+        contentView.addSubview(topMaskView)
         contentView.addSubview(titleLabel)
         contentView.addSubview(subtitleLabel)
         contentView.addSubview(ItemSelection)
@@ -60,6 +79,14 @@ class AlbumItem: UICollectionViewCell {
             make.left.top.right.equalTo(0)
             make.height.equalTo(contentView.snp.width)
         }
+        
+        topMaskView.snp.makeConstraints { make in
+            make.left.right.top.equalTo(0)
+            make.height.equalTo(contentView.snp.height).multipliedBy(1.0 / 3.0) // 高度为父视图的 1/3
+        }
+        // 给 topMaskView 添加蒙层
+        topMaskView.layer.insertSublayer(gradientLayer, at: 0)
+        gradientLayer.frame = topMaskView.bounds
         
         titleLabel.snp.makeConstraints { make in
             make.top.equalTo(imageView.snp.bottom).offset(8)
@@ -79,6 +106,15 @@ class AlbumItem: UICollectionViewCell {
             make.right.equalTo(-4)
             make.size.equalTo(CGSizeMake(22, 22))
         }
+        // 完成布局刷新
+        contentView.layoutIfNeeded()
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = topMaskView.bounds
+        gradientLayer.cornerRadius = 12
+        gradientLayer.maskedCorners = CACornerMask(rawValue: CACornerMask.layerMinXMinYCorner.rawValue | CACornerMask.layerMaxXMinYCorner.rawValue)
     }
     
     // 配置单元格数据的方法

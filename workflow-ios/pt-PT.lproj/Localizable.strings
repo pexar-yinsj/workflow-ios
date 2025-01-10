@@ -150,8 +150,8 @@
 "app_album_backup_photos" = "Fazer Backup Somente de Fotos";
 "app_album_back_up_videos" = "Fazer Backup Somente de Vídeos";
 "app_album_photos_and_videos" = "Todas as fotos e vídeos";
-"app_album_photos" = "Somente fotos";
-"app_album_videos" = "Somente vídeos";
+"app_album_photos_only" = "Somente fotos";
+"app_album_videos_only" = "Somente vídeos";
 "app_album_photo_backup_title" = "Backup de Fotos";
 "app_album_used_space_space" = "%d GB livre de %d GB";
 "app_album_backup_driver" = "Unidade de Backup";
