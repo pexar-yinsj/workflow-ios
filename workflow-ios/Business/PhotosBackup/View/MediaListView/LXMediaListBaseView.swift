@@ -329,8 +329,19 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-            if [.backuping, .checking, .scanning].contains(currentStatus){
+        if [.backuping].contains(currentStatus){
             // 备份中、检测中、扫描中时不能进入多选模式
+            DispatchQueue.main.async {
+                // Show loading toast with interaction blocked
+                LXCustomToast.shared.show(
+                    message: "app_album_task_in_progress_tip".lx_localized(),
+                    icon: nil,            // No icon for loading
+                    isLoading: false,      // Show loading indicator
+                    duration: 3.0,        // Duration for the toast to remain visible
+                    interaction: false,   // Blocks user interaction
+                    bottomOffset: kScreenHeight/2 + 48     // Distance from the bottom bar
+                )
+            }
             return
         }
         

@@ -140,17 +140,30 @@ public class LXCustomToast: UIView {
         messageLabel.text = message
 
         // Set icon or show loading indicator
-        if isLoading {
+        // Set icon or show loading indicator
+        if icon == nil {
             iconImageView.isHidden = true
-            customIndicatorView?.isHidden = false
-            customIndicatorView?.startAnimating()
         } else {
             iconImageView.image = icon
             iconImageView.isHidden = false
+        }
+        
+        if isLoading {
+            customIndicatorView?.isHidden = false
+            customIndicatorView?.startAnimating()
+        } else {
             customIndicatorView?.isHidden = true
             customIndicatorView?.stopAnimating()
         }
 
+        if icon == nil && !isLoading {
+            NSLayoutConstraint.activate([
+                messageLabel.leadingAnchor.constraint(equalTo: backgroundView.leadingAnchor, constant: 8),
+                messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8),
+                messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
+            ])
+        }
+        
         // Block interactions if needed
         if !interaction {
             setupInteractionBlocker(in: window)

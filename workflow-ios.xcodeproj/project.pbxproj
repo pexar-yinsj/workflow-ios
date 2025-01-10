@@ -110,6 +110,9 @@
 		DE275C892D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */; };
 		DE275C8A2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */; };
 		DE275C8B2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */; };
+		DE275C8D2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */; };
+		DE275C8E2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */; };
+		DE275C8F2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */; };
 		DE3F16482D196134001FA3C0 /* String+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */; };
 		DE3F16492D196134001FA3C0 /* String+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */; };
 		DE3F164A2D196134001FA3C0 /* String+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */; };
@@ -622,6 +625,7 @@
 		D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalNotificationModel.swift; sourceTree = "<group>"; };
 		DE275C832D2CC897005819F8 /* LXWeakProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXWeakProxy.swift; sourceTree = "<group>"; };
 		DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+LXExtension.swift"; sourceTree = "<group>"; };
+		DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXLocalized.swift"; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
@@ -1146,6 +1150,7 @@
 			isa = PBXGroup;
 			children = (
 				DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */,
+				DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */,
 			);
 			path = LXUIKit;
 			sourceTree = "<group>";
@@ -1788,6 +1793,7 @@
 				12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */,
 				12FB559D2C81D73B00C4529E /* PhotosBackupNotConnectView.swift in Sources */,
 				E95380652CEB1C0900263D38 /* LXExternalDriveWriteTester.swift in Sources */,
+				DE275C8F2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				125E1CC22C2A60BF008AEC09 /* LexarCodeVeryfyView.swift in Sources */,
 				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
 				E92A70482CBA6A1F006851BB /* LXCustomAlertView.swift in Sources */,
@@ -1833,6 +1839,7 @@
 				E98145402CE1E5DC009A9E91 /* LexarQuickBackGuideController.swift in Sources */,
 				E98145412CE1E5DC009A9E91 /* LexarAccessibilityAlertController.swift in Sources */,
 				E98145422CE1E5DC009A9E91 /* LexarMiniTitleView.swift in Sources */,
+				DE275C8E2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				E97B0C312D01D076005DD78B /* LXStorageSummaryView.swift in Sources */,
 				E98145432CE1E5DC009A9E91 /* UIImage+Extension.swift in Sources */,
 				E98145442CE1E5DC009A9E91 /* UIColor+LXUIKit.swift in Sources */,
@@ -1967,6 +1974,7 @@
 				E98145A32CE1E5F2009A9E91 /* LexarQuickBackGuideController.swift in Sources */,
 				E98145A42CE1E5F2009A9E91 /* LexarAccessibilityAlertController.swift in Sources */,
 				E98145A52CE1E5F2009A9E91 /* LexarMiniTitleView.swift in Sources */,
+				DE275C8D2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				E97B0C322D01D077005DD78B /* LXStorageSummaryView.swift in Sources */,
 				E98145A62CE1E5F2009A9E91 /* UIImage+Extension.swift in Sources */,
 				E98145A72CE1E5F2009A9E91 /* UIColor+LXUIKit.swift in Sources */,
@@ -2365,7 +2373,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 12;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2389,7 +2397,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.8;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2417,7 +2425,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 12;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2441,7 +2449,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.8;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2468,7 +2476,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 12;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -2492,7 +2500,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.8;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
