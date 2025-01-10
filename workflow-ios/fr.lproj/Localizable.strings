@@ -159,8 +159,8 @@
 "app_album_backup_photos" = "Sauvegardez les photos uniquement";
 "app_album_back_up_videos" = "Sauvegardez uniquement les vidéos";
 "app_album_photos_and_videos" = "Toutes les photos et vidéos";
-"app_album_photos" = "Photos uniquement";
-"app_album_videos" = "Vidéos uniquement";
+"app_album_photos_only" = "Photos uniquement";
+"app_album_videos_only" = "Vidéos uniquement";
 "app_album_photo_backup_title" = "Sauvegarde des photos";
 "app_album_used_space_space" = "%d GB libre sur %d GB";
 "app_album_backup_driver" = "Disque de sauvegarde";

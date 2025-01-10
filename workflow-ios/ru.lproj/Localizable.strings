@@ -159,8 +159,8 @@
 "app_album_backup_photos" = "Резервное копирование только фото";
 "app_album_back_up_videos" = "Резервное копирование только видео";
 "app_album_photos_and_videos" = "Все фото и видео";
-"app_album_photos" = "Только фото";
-"app_album_videos" = "Только видео";
+"app_album_photos_only" = "Только фото";
+"app_album_videos_only" = "Только видео";
 "app_album_photo_backup_title" = "Резервное копирование фото";
 "app_album_used_space_space" = "%d GB свободно из %d GB";
 "app_album_backup_driver" = "Резервное копирование диска";

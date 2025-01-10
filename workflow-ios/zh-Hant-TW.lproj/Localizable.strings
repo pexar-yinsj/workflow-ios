@@ -159,8 +159,8 @@
 "app_album_backup_photos" = "僅備份照片";
 "app_album_back_up_videos" = "僅備份視頻";
 "app_album_photos_and_videos" = "所有照片和視頻";
-"app_album_photos" = "僅照片";
-"app_album_videos" = "僅視頻";
+"app_album_photos_only" = "僅照片";
+"app_album_videos_only" = "僅視頻";
 "app_album_photo_backup_title" = "相冊備份";
 "app_album_used_space_space" = "剩餘%d GB，總容量%d GB";
 "app_album_backup_driver" = "備份碟";

@@ -158,8 +158,8 @@
 "app_album_backup_photos" = "Back Up Photos only";
 "app_album_back_up_videos" = "Back Up Videos only";
 "app_album_photos_and_videos" = "All Photos and Videos";
-"app_album_photos" = "Photos only";
-"app_album_videos" = "Videos only";
+"app_album_photos_only" = "Photos only";
+"app_album_videos_only" = "Videos only";
 "app_album_photo_backup_title" = "Photo Backup";
 "app_album_used_space_space" = "%d GB free of %d GB";
 "app_album_backup_driver" = "Backup Drive";

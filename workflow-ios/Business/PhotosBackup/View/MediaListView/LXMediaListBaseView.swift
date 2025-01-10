@@ -122,8 +122,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     private(set) lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.sectionInset = UIEdgeInsets(top: 16, left: 0, bottom: 0, right: 0)
-        layout.minimumInteritemSpacing = 3
-        layout.minimumLineSpacing = 3
+        layout.minimumInteritemSpacing = 1
+        layout.minimumLineSpacing = 1
         layout.sectionHeadersPinToVisibleBounds = true  // 吸顶 sectionHeader
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
@@ -304,7 +304,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     func changeSize() -> CGSize {
         switch currentFilterType {
         case .filter_view_day:
-            let dayWidth = floor((kScreenWidth - 3 * 2) / 3)
+            let dayWidth = floor((kScreenWidth - 1 * 2) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         case .filter_view_month:
             let monthWidth = floor((kScreenWidth - 3 * 1) / 4)
@@ -313,7 +313,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             let yearWidth = floor((kScreenWidth - 8 * 1) / 9)
             return CGSize(width: yearWidth, height: yearWidth)
         default:
-            let dayWidth = floor((kScreenWidth - 3 * 2) / 3)
+            let dayWidth = floor((kScreenWidth - 1 * 2) / 3)
             return CGSize(width: dayWidth, height: dayWidth)
         }
     }
