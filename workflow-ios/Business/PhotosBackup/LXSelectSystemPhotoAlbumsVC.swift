@@ -21,6 +21,16 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
         label.numberOfLines = 0
         return label
     }()
+    
+    // 提示文案
+    private let tipLabel: UILabel = {
+        let label = UILabel()
+        label.text = "*Currently unable to back up iCloud items"
+        label.font = UIFont.systemFont(ofSize: 12)
+        label.textColor = .red
+        label.textAlignment = .left
+        return label
+    }()
         
     // 照片选择视图
     private lazy var selectPhotos: LexarSelectPhotosView = {
@@ -69,6 +79,15 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
             make.height.equalTo(18)
         }
         
+        // 添加提示文案
+        view.addSubview(tipLabel)
+        tipLabel.snp.makeConstraints { make in
+            make.top.equalTo(descriptionLabel.snp.bottom).offset(4)
+            make.left.equalTo(descriptionLabel)
+            make.right.equalTo(descriptionLabel)
+            make.height.equalTo(16)
+        }
+        
         // 配置确认按钮
         view.addSubview(confirmButton)
         confirmButton.snp.makeConstraints { make in
@@ -81,7 +100,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
         // 配置照片选择视图
         view.addSubview(selectPhotos)
         selectPhotos.snp.makeConstraints { make in
-            make.top.equalTo(descriptionLabel.snp.bottom).offset(32)
+            make.top.equalTo(tipLabel.snp.bottom).offset(32)
             make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
             make.bottom.equalTo(confirmButton.snp.top).offset(-24) // 确保间距为24

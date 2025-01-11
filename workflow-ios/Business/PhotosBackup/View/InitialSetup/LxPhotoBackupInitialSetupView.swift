@@ -87,7 +87,17 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-
+    
+    private let tipLabel: UILabel = {
+        let label = UILabel()
+        label.text = "*Currently unable to back up iCloud items"
+        label.font = UIFont.systemFont(ofSize: 12)
+        label.textColor = .red
+        label.textAlignment = .center
+        label.isHidden = true
+        return label
+    }()
+    
     lazy var nextButton: UIButton = {
         let btnTitle = pageSource == .settingPage ? "confirm".lx_localized() : "next".lx_localized()
         let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
@@ -112,6 +122,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         if pageSource != .settingPage {
             addSubview(titleLabel)
             addSubview(descriptionLabel)
+            addSubview(tipLabel)
         }
 
         pageControl.numberOfPages = 3
@@ -135,6 +146,12 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                 make.top.equalTo(titleLabel.snp.bottom).offset(12)
                 make.left.right.equalToSuperview().inset(20)
                 make.height.equalTo(40)
+            }
+            
+            tipLabel.snp.makeConstraints { make in
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(0)
+                make.left.right.equalToSuperview().inset(20)
+                make.height.equalTo(14)
             }
 
             scrollView.snp.makeConstraints { make in
@@ -251,17 +268,20 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         if pageSource == .settingPage {
             titleLabel.text = "app_album_backup_setup".lx_localized()
             descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+            tipLabel.isHidden = true
             nextButton.setTitle("confirm".lx_localized(), for: .normal)
         } else {
             switch page {
             case .selectDrive:
                 titleLabel.text = "app_album_select_a_driver".lx_localized()
                 descriptionLabel.text = "app_album_select_destination_tip".lx_localized()
+                tipLabel.isHidden = true
                 nextButton.setTitle("next".lx_localized(), for: .normal)
             case .selectAlbums:
                 titleLabel.text = "app_album_select_phone_albums".lx_localized()
                 descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
                 nextButton.setTitle("next".lx_localized(), for: .normal)
+                tipLabel.isHidden = false
                 
                 // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()
@@ -269,6 +289,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                 titleLabel.text = "app_album_backup_setup".lx_localized()
                 descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
+                tipLabel.isHidden = true
             }
         }
     }

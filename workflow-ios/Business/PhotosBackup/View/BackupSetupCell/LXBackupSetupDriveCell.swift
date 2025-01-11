@@ -67,7 +67,7 @@ class LXBackupSetupDriveCell: UITableViewCell {
     private func titleLabel() -> UILabel {
         let label = UILabel()
         label.textColor = getLexarColor(type:.color_text0)
-        label.font = getLexarFont(type:.font_heading5)
+        label.font = UIFont.boldSystemFont(ofSize: 17.0)
         return label
     }
     
@@ -75,7 +75,7 @@ class LXBackupSetupDriveCell: UITableViewCell {
         let label = UILabel()
         label.textColor = getLexarColor(type:.color_text3)
         label.numberOfLines = 0
-        label.font = getLexarFont(type:.font_body_regular3)
+        label.font = UIFont.systemFont(ofSize: 13.0)
         return label
     }
     

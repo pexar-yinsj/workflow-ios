@@ -40,20 +40,16 @@ class LXBackupSetupAlbumsCell: UITableViewCell {
         containView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-//            make.centerY.equalTo(contentView.snp.centerY)
             make.top.bottom.equalToSuperview()
         }
         autoTitle.snp.makeConstraints { make in
             make.top.equalTo(24)
             make.left.equalTo(0)
-//            make.right.equalTo(containView.snp.left).offset(-12)
         }
         autoDes.snp.makeConstraints { make in
             make.left.equalTo(0)
-//            make.bottom.equalTo(-12)
             make.top.equalTo(autoTitle.snp.bottom).offset(8)
             make.right.equalTo(-10)
-//            make.right.equalTo(containView.snp.left).offset(-12)
         }
         line.snp.makeConstraints { make in
             make.left.equalTo(0)
@@ -65,7 +61,6 @@ class LXBackupSetupAlbumsCell: UITableViewCell {
         img.snp.makeConstraints { make in
             make.size.equalTo(CGSizeMake(20, 20))
             make.top.equalTo(24)
-//            make.centerY.equalTo(containView.snp.centerY)
             make.right.equalTo(0)
         }
     }
@@ -78,7 +73,7 @@ class LXBackupSetupAlbumsCell: UITableViewCell {
     private func titleLabel() -> UILabel {
         let label = UILabel()
         label.textColor = getLexarColor(type:.color_text0)
-        label.font = getLexarFont(type:.font_heading5)
+        label.font = UIFont.boldSystemFont(ofSize: 17.0)
         return label
     }
     
@@ -86,7 +81,7 @@ class LXBackupSetupAlbumsCell: UITableViewCell {
         let label = UILabel()
         label.textColor = getLexarColor(type:.color_text3)
         label.numberOfLines = 0
-        label.font = getLexarFont(type:.font_body_regular3)
+        label.font = UIFont.systemFont(ofSize: 13.0)
         return label
     }
         
