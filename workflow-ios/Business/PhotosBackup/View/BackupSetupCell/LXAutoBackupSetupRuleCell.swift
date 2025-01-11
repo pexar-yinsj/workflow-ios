@@ -110,10 +110,11 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         }
         
         if (!photosSwitch.isOn && !videosSwitch.isOn) {
-            // 准备同时关闭照片和视频备份选项时需要回调
-            if let switchChanged = backupFileTypeSwitchChangeCallback{
-                switchChanged()
-            }
+            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+        }
+        
+        if let switchChanged = backupFileTypeSwitchChangeCallback{
+            switchChanged()
         }
     }
     

@@ -21,7 +21,7 @@ class MediaHeaderView: UICollectionReusableView {
         super.init(frame: frame)
         self.backgroundColor = getLexarColor(type: .color_background0)
         titleLabel.textColor = getLexarColor(type: .color_text1)
-        titleLabel.font = getLexarFont(type: .font_body_regular2)
+        titleLabel.font = UIFont.boldSystemFont(ofSize: 15)
         addSubview(titleLabel)
         titleLabel.snp.makeConstraints { make in
             make.left.equalTo(24)

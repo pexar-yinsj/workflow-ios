@@ -39,7 +39,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     private let selectionIndicator: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(named: "cell_choose_normal")
+        imageView.image = UIImage(named: "select_album_cell_unselected")
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
@@ -306,9 +306,9 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     func updateSelection(isSelected: Bool) {
         if isSelected {
-            selectionIndicator.image = UIImage(named: "cell_choose_selected")
+            selectionIndicator.image = UIImage(named: "select_album_cell_selected")
         } else {
-            selectionIndicator.image = UIImage(named: "cell_choose_normal")
+            selectionIndicator.image = UIImage(named: "select_album_cell_unselected")
         }
     }
     

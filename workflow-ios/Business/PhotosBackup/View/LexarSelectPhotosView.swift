@@ -15,10 +15,9 @@ protocol LexarSelectPhotosViewDelegate: AnyObject {
 }
 
 class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
+    // 选择完相册的回调
     var selectPhotosNextClosure: (([Album]) -> Void)?
-    
     weak var delegate: LexarSelectPhotosViewDelegate?
-    
     private var pageSource: PageSource = .initialSetup
     // 全选
     private var actionSelectAll: Bool = false
@@ -26,12 +25,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private var indexesOfSelectedAlbum: Set = [0]
     // 相册数据源
     private var albumsWithAssets: [Album] = []
-    
     private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
-    
     // Track if selection mode is active
     private var isSelectionModeActive: Bool = false
-    
     var hasRequestedAlbums = false  // Flag to prevent multiple requests
     
     // Access Restricted View
@@ -50,7 +46,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         let numberOfRows: CGFloat = 2
         let headerHeight: CGFloat = 50 // albumHeader 高度
         let headerOffset: CGFloat = 16 // header 下方的偏移量
-        
         // 总高度包括 header、高度偏移量以及两行 collection view item 的高度
         return headerHeight + headerOffset + (numberOfRows * itemHeight)
     }
@@ -358,7 +353,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     func nextAction() {
         var arr: [Album] = []
-        
         // Ensure albumsWithAssets is not empty before proceeding
         guard !albumsWithAssets.isEmpty else {
             print("No albums available.")
@@ -384,13 +378,11 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             print("No valid albums selected.")
             return
         }
-        
         processSelectedAlbums(assets: arr)
     }
     
     private func processSelectedAlbums(assets: [Album]) {
         LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
-        
         if let selectPhotosNext = selectPhotosNextClosure {
             selectPhotosNext(assets)
         }
@@ -412,12 +404,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func showEmptyViewIfNoAlbumsSelected() {
         // Load system albums and check if either albumsWithAssets or systemAlbums is empty
         let systemAlbums = LXPhotosAccess.shared.loadAlbums()
-        
         // Show emptyView if both are empty
         emptyView.isHidden = !systemAlbums.isEmpty
-        
         self.albumHeader.isHidden = !emptyView.isHidden
-        
         self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count)
     }
 }

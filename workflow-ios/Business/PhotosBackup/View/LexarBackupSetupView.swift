@@ -177,15 +177,21 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
                 cell.backupFileTypeSwitchChangeCallback = { [self] in
-                    // 准备同时关闭照片和视频备份选项时弹窗确认
-                    self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
-                        guard let self = self else { return }
-                        if (confirmed) {
-                            // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
-                            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
-                            LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                    let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                    if rule == FilterRuleType.unknown {
+                        // 准备同时关闭照片和视频备份选项时先弹窗确认
+                        self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
+                            guard let self = self else { return }
+                            if (confirmed) {
+                                // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
+                                LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+                                LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                            }
+                            self.tableView.reloadData()
+                            self.showBackupRuleChangeConfirmAlert()
                         }
-                        self.tableView.reloadData()
+                    } else {
+                        self.showBackupRuleChangeConfirmAlert()
                     }
                 }
                 return cell
@@ -208,15 +214,18 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                 let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
                 cell.backupFileTypeSwitchChangeCallback = { [self] in
-                    // 准备同时关闭照片和视频备份选项时弹窗确认
-                    self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
-                        guard let self = self else { return }
-                        if (confirmed) {
-                            // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
-                            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
-                            LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                    let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                    if rule == FilterRuleType.unknown {
+                        // 准备同时关闭照片和视频备份选项时弹窗确认
+                        self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
+                            guard let self = self else { return }
+                            if (confirmed) {
+                                // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
+                                LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+                                LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                            }
+                            self.tableView.reloadData()
                         }
-                        self.tableView.reloadData()
                     }
                 }
                 return cell
@@ -321,6 +330,29 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         }
     }
     
+    /// 当正在备份中时改变备份规则需要弹窗确认
+    private func showBackupRuleChangeConfirmAlert () {
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if ![.backuping].contains(currentStatus){
+            // 未正在备份中时不处理
+            return
+        }
+        let fullStr = "app_album_auto_backup_config_change_tip".lx_localized()
+        let fullText = NSMutableAttributedString(string: fullStr, attributes: [
+            .font: UIFont.systemFont(ofSize: 13),
+            .foregroundColor: getLexarColor(type: .color_text0)
+        ])
+        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .alert)
+        alert.setValue(fullText, forKey: "attributedMessage")
+        let yesAction = UIAlertAction(title: "ok".lx_localized(), style: .default) {_ in }
+        alert.addAction(yesAction)
+        let actionColor = getLexarColor(type: .color_text0)
+        yesAction.setValue(actionColor, forKey: "titleTextColor")
+        if let topController = getTopMostViewController() {
+            topController.present(alert, animated: true, completion: nil)
+        }
+    }
+    
     /// 关闭自动备份开关时弹窗确认
     /// - Parameter completion: 确认后的回调
     private func showCloseAlbumAutoBackupConfirmationDialog(completion: @escaping (Bool) -> Void) {
@@ -355,7 +387,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         
         // 设置两个按钮的字体颜色为相同的颜色
         // 设置字体颜色相同
-        let actionColor = UIColor.black
+        let actionColor = getLexarColor(type: .color_text0)
         noAction.setValue(actionColor, forKey: "titleTextColor")
         yesAction.setValue(actionColor, forKey: "titleTextColor")
         
