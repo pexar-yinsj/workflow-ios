@@ -218,7 +218,7 @@
 "app_album_backup_contents" = "Backup-Optionen";
 "app_album_photos" = "Fotos";
 "app_album_videos" = "Videos";
-"app_album_turn_off_auto_backup_tip" = "Sind Sie sicher, dass Sie das automatische Backup deaktivieren möchten?";
+"app_album_turn_off_auto_backup_tip" = "Sind Sie sicher, dass Sie das Automatisches Backup deaktivieren möchten?";
 "app_album_turn_off_auto_backup_tip_highlight" = "Automatisches Backup";
 "file_not_exist" = "Datei(en) nicht vorhanden";
 "app_album_auto_backup_config_change_tip" = "Die Änderungen werden wirksam, nachdem das aktuelle Backup abgeschlossen ist.";

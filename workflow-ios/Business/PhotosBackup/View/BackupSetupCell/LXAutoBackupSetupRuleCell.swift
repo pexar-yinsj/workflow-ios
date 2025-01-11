@@ -33,7 +33,7 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         
         let contentsLabel = UILabel()
         contentsLabel.textColor = getLexarColor(type:.color_text0)
-        contentsLabel.font = UIFont.systemFont(ofSize: 15)
+        contentsLabel.font = UIFont.boldSystemFont(ofSize: 15)
         contentsLabel.text = "app_album_backup_contents".lx_localized()
         containView.addSubview(contentsLabel)
         contentsLabel.snp.makeConstraints { make in

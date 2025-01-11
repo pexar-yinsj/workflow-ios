@@ -193,7 +193,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         backupPhotoListView.presentControllerClosure = { [weak self] viewController in
             guard let self = self else { return }
             self.present(viewController, animated: true) {
-                UIView.animate(withDuration: 0.2) {
+                UIView.animate(withDuration: 0.1) {
                     viewController.view.alpha = 1.0
                 }
             }
