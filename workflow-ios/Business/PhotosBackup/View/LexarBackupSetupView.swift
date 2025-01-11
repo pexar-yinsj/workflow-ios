@@ -27,7 +27,6 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         tableView.dataSource = self
         tableView.separatorStyle = .none
         tableView.isScrollEnabled = false
-//        tableView.estimatedRowHeight = 78
         tableView.separatorInset = .zero
         return tableView
     }()
@@ -325,7 +324,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     /// 关闭自动备份开关时弹窗确认
     /// - Parameter completion: 确认后的回调
     private func showCloseAlbumAutoBackupConfirmationDialog(completion: @escaping (Bool) -> Void) {
-        // 给个数字符加粗
+        // 给部分字体加粗
         let fullStr = "app_album_turn_off_auto_backup_tip".lx_localized()
         let boldStr = "app_album_turn_off_auto_backup_tip_highlight".lx_localized()
         
@@ -341,15 +340,6 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             fullText.addAttribute(.font, value: boldFont, range: nsRange)
         }
         
-        
-//        let attributedMessage = NSMutableAttributedString(string: "Are you sure you want to turn off the", attributes: [
-//            .font: UIFont.systemFont(ofSize: 13),
-//            .foregroundColor: getLexarColor(type: .color_text0)
-//        ])
-//        attributedMessage.append(NSAttributedString(string: "\nAutomatically Backup?", attributes: [
-//            .font: UIFont.boldSystemFont(ofSize: 13),
-//            .foregroundColor: getLexarColor(type: .color_text0)
-//        ]))
         let alert = UIAlertController(title: nil, message: nil, preferredStyle: .alert)
         alert.setValue(fullText, forKey: "attributedMessage")
         

@@ -26,6 +26,7 @@ class MediaHeaderView: UICollectionReusableView {
         titleLabel.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.top.equalTo(0)
+            make.height.equalTo(20)
             make.right.equalTo(-24)
         }
     }
@@ -121,7 +122,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     // CollectionView is shared between the two views
     private(set) lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        layout.sectionInset = UIEdgeInsets(top: 16, left: 0, bottom: 0, right: 0)
+        layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 12, right: 0) // 设置每个 section 底部至下一个 section 的 header 的间距为 12
         layout.minimumInteritemSpacing = 1
         layout.minimumLineSpacing = 1
         layout.sectionHeadersPinToVisibleBounds = true  // 吸顶 sectionHeader
@@ -220,13 +221,8 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
             addSubview(storageView) // storageView 仅在 .drive 模式下显示
         }
         // 设置 storageView 和 filterView 布局
-        if listType == .drive {
-            storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
-            filterView.frame = CGRect(x: bounds.width/2, y: storageView.frame.maxY + 16, width: bounds.width, height: 20)
-        } else {
-            filterView.frame = CGRect(x: bounds.width/2, y: 0, width: bounds.width, height: 20)
-        }
-        // 设置 collectionView 的 contentInset，确保其内容不会被 filterView 或 storageView 遮挡
+        updateHeaderViewLayout()
+        // 设置 collectionView 的初始 contentInset，确保其内容不会被 storageView 遮挡
         let topInset = listType == .drive ? storageView.frame.height + 16 : 0
         collectionView.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
     }
@@ -799,12 +795,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         }
         return UICollectionReusableView()
     }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-            // 设置每个 section 的边距
-            return UIEdgeInsets(top: 12, left: 0, bottom: 12, right: 0) // bottom = 与下一个 header 的间距
-        }
-    
+        
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
         if currentFilterType == .filter_view_year {
@@ -879,6 +870,10 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
                 collectionView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
             }
         }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
+        return CGSize(width: collectionView.bounds.width, height: 32) // 设置 section Header 的宽高
     }
     
     // MARK: - 使用 targetContentOffsetForProposedContentOffset 微调滚动停止后的偏移量
