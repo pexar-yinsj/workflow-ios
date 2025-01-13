@@ -915,6 +915,11 @@ extension LXPhotoBackupManager {
         progressHandler: @escaping (Double, Double) -> Void,
         completion: @escaping (Bool) -> Void
     ) {
+        // 构建假magicNumber
+        let magicNumberLength = 16
+        let fakeMagicNumber = Data(repeating: 0xFF, count: magicNumberLength) // 假的 Magic Number
+        var originalMagicNumber = Data()
+        
         guard let outputStream = OutputStream(url: fileUrl, append: false) else {
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 completion(false)
@@ -928,11 +933,20 @@ extension LXPhotoBackupManager {
         let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
         defer { buffer.deallocate() }
         
+        // 记录总写入字节数
         var totalBytesCopied: Int64 = 0
         let startTime = Date()
         
         PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
-            data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+            var dataToWrite = data
+            // Step 1: 保存原始 Magic Number 并替换为假数据
+            if originalMagicNumber.isEmpty {
+                originalMagicNumber = dataToWrite.prefix(magicNumberLength)
+                dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
+            }
+                 
+            // Step 2: 写入数据
+            dataToWrite.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
                 guard let baseAddress = bytes.baseAddress else { return }
                 let bytePointer = baseAddress.assumingMemoryBound(to: UInt8.self)
                 let bytesToWrite = bytes.count
@@ -986,8 +1000,23 @@ extension LXPhotoBackupManager {
                 }
                 
             } else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    completion(true)
+                // 恢复原始 Magic Number
+                do {
+                    if let fileHandle = try? FileHandle(forUpdating: fileUrl) {
+                        fileHandle.seek(toFileOffset: 0)
+                        fileHandle.write(originalMagicNumber)
+                        fileHandle.closeFile()
+                    } else {
+                        throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to restore original Magic Number"])
+                    }
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        completion(true)
+                    }
+                } catch {
+                    print("Failed to restore Magic Number: \(error.localizedDescription)")
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        completion(false)
+                    }
                 }
             }
         }
@@ -1332,6 +1361,7 @@ extension LXPhotoBackupManager {
         
         // Use creationDate, fallback to modificationDate, then fallback to current date
         let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+        let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
         
         mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
         
@@ -1344,111 +1374,127 @@ extension LXPhotoBackupManager {
                 return
             }
             
-//            let videoSaveUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov")
-            // 临时文件名加 .tmp 后缀
-            let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
-            
-            guard let inputStream = InputStream(url: urlAsset.url), inputStream.streamStatus == .notOpen else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+            do{
+                let fakeMagicNumber = Data(repeating: 0xFF, count: 16) // 假的 Magic Number
+                var originalMagicNumber = Data(count: 16)
+                
+                guard let inputStream = InputStream(url: urlAsset.url), let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
+                    mediaItem.updateBackupStatus(.backupFailed)
                     completion(false)
+                    return
                 }
-                return
-            }
-            
-            inputStream.open()
-            
-            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
+                
+                inputStream.open()
+                outputStream.open()
+                
+                // Step 1: 写入 fakeMagicNumber
+                fakeMagicNumber.withUnsafeBytes { buffer in
+                    _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: 16)
                 }
-                return
-            }
-            
-            outputStream.open()
-            
-            self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
-            
-            let bufferSize = self.writeBufferSize
-            let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
-            defer { buffer.deallocate() }
-            
-            var totalBytesCopied: Int64 = 0
-            let startTime = Date()
-            var lastUpdateTime = Date() // [新增] 上次更新的时间
-            var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
-            
-            while inputStream.hasBytesAvailable {
-                let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
-                if bytesRead > 0 {
-                    let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                    if bytesWritten > 0 {
-                        totalBytesCopied += Int64(bytesWritten)
-                        
-                        let progress = Double(totalBytesCopied) / Double(fileSize)
-      
-//                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
-                        let currentTime = Date() // [新增] 当前时间
-                        let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
-                        
-                        let elapsedTime = Date().timeIntervalSince(startTime)
-                        let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
-                        PhotoBackupQueueManager.photobackTransferQueue.async {
-                            progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
-                            progressHandler(progress, speedInBytesPerSecond)
-                        }
-                       
-                    } else {
-                        print("Error writing video chunk to disk")
-                        // 写入失败处理
-                        if let error = outputStream.streamError as NSError? {
+                
+                // Step 2: 读取并保存 originalMagicNumber
+                let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
+                defer { skipBuffer.deallocate() }
+                
+                let bytesRead = inputStream.read(skipBuffer, maxLength: 16)
+                if bytesRead == 16 {
+                    originalMagicNumber = Data(bytes: skipBuffer, count: 16)
+                } else {
+                    throw NSError(domain: "InputStreamError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to read original Magic Number"])
+                }
+                
+                // Step 3: 正常写入数据
+                self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                
+                let bufferSize = self.writeBufferSize
+                let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+                defer { buffer.deallocate() }
+                
+                var totalBytesCopied: Int64 = 0
+                let startTime = Date()
+                var lastUpdateTime = Date() // [新增] 上次更新的时间
+                var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
+                
+                while inputStream.hasBytesAvailable {
+                    let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
+                    if bytesRead > 0 {
+                        let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                        if bytesWritten > 0 {
+                            totalBytesCopied += Int64(bytesWritten)
+                            
+                            let progress = Double(totalBytesCopied) / Double(fileSize)
+          
+    //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
+                            let currentTime = Date() // [新增] 当前时间
+                            let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
+                            
+                            let elapsedTime = Date().timeIntervalSince(startTime)
+                            let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
                             PhotoBackupQueueManager.photobackTransferQueue.async {
-                                self.handleErrorDuringTransfer(error: error)
+                                progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
+                                progressHandler(progress, speedInBytesPerSecond)
                             }
+                           
+                        } else {
+                            print("Error writing video chunk to disk")
+                            // 写入失败处理
+                            if let error = outputStream.streamError as NSError? {
+                                PhotoBackupQueueManager.photobackTransferQueue.async {
+                                    self.handleErrorDuringTransfer(error: error)
+                                }
+                            }
+                            
+                            PhotoBackupQueueManager.photobackTransferQueue.async {
+                                mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                                completion(false)
+                            }
+                            return
                         }
-                        
+                    } else if bytesRead < 0 {
+                        print("Error reading video chunk from source")
+                        if let error = inputStream.streamError as NSError? {
+                            self.handleErrorDuringTransfer(error: error)
+                        }
+                                           
                         PhotoBackupQueueManager.photobackTransferQueue.async {
                             mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                             completion(false)
                         }
                         return
+                    } else {
+                        break
                     }
-                } else if bytesRead < 0 {
-                    print("Error reading video chunk from source")
-                    if let error = inputStream.streamError as NSError? {
-                        self.handleErrorDuringTransfer(error: error)
-                    }
-                                       
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                        completion(false)
-                    }
-                    return
-                } else {
-                    break
                 }
-            }
-            
-            inputStream.close()
-            outputStream.close()
-            // Removing streams
-            self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-            
-            let elapsedTime = Date().timeIntervalSince(startTime)
-            
-            // Save video URL back to the MediaItem
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.videoUrl = temporaryFileUrl
-            }
-           
-            // 备份完修改临时文件为原文后缀名
-            let finalFileUrl = temporaryFileUrl.deletingPathExtension() // 直接移除 .tmp 后缀
-            do {
-                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
+                
+                inputStream.close()
+                outputStream.close()
+                // Removing streams
+                self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                
+                let elapsedTime = Date().timeIntervalSince(startTime)
+                
+                // Save video URL back to the MediaItem
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    mediaItem.videoUrl = temporaryFileUrl
+                }
+               
+        
+                // 恢复 Magic Number
+                try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
+                
+                // 重命名文件
+                let finalFileUrl = temporaryFileUrl.deletingPathExtension()
+                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
                 mediaItem.videoUrl = finalFileUrl
-            } catch {
-                print("Failed to rename or set creation date: \(error.localizedDescription)")
+                
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
+                    completion(true)
+                }
+    
+            }
+            catch{
+                print("Backup failed with error: \(error.localizedDescription)")
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                     completion(false)
@@ -1456,19 +1502,35 @@ extension LXPhotoBackupManager {
                 return
             }
             
-            // Set the creation date, falling back to modificationDate or current date if necessary
-            do {
-                try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
-                print("Creation date set to: \(creationDate)")
-            } catch {
-                print("Failed to set creation date: \(error.localizedDescription)")
-            }
+//            guard let inputStream = InputStream(url: urlAsset.url), inputStream.streamStatus == .notOpen else {
+//                PhotoBackupQueueManager.photobackTransferQueue.async {
+//                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+//                    completion(false)
+//                }
+//                return
+//            }
+//            
+//            inputStream.open()
+//            
+//            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
+//                PhotoBackupQueueManager.photobackTransferQueue.async {
+//                    fdmediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+//                    completion(false)
+//                }
+//                return
+//            }
+//            
+//            outputStream.open()
             
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
-                completion(true)
-            }
+          
         }
+    }
+    
+    // 视频文件恢复MagicNumber
+    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) throws {
+        var fileData = try Data(contentsOf: fileUrl)
+        fileData.replaceSubrange(0..<16, with: originalMagicNumber)
+        try fileData.write(to: fileUrl, options: .atomic)
     }
     
     //处理写入异常
