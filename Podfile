@@ -14,6 +14,7 @@ def common_pods
   pod 'IQKeyboardManager', '6.5.19'
   pod 'SnapKit', '5.7.1'
   pod 'MMKV', '1.3.5'
+  pod 'MMKVCore', '1.3.5'
   pod 'AttributedString', '3.4.1'
   pod 'ProgressHUD', '14.1.1'
   
