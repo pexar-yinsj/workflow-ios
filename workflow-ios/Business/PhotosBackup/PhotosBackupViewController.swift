@@ -689,66 +689,90 @@ extension PhotosBackupViewController{
               let errorCode = userInfo["errorCode"] as? Int,
               let errorDescription = userInfo["errorDescription"] as? String else {
             return
-        }
-
-        // 参考错误处理
-//        switch error.code {
-//        case 2, 5, 6, 260:
-//            transferFinish(finishStatus: false, error: .error_connection)
-//        case 28:
-//            transferFinish(finishStatus: false, error: .error_no_space)
-//        case 512, 513, 514, 642:
-//            transferFinish(finishStatus: false, error: .error_write)
-//        default:
-//            transferFinish(finishStatus: false, error: .error_write)
-//        }
-        
+        }        
         // TODO 准备弹出错误弹框，待调整文案
         DispatchQueue.main.async {
             // 强制更新一下statuView的状态
             self.statusView.configure(with: .failed(error: nil))
-            
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
-            // 定义 title 和 description
-            var title: String = "备份失败"
-            var description: String = "发生未知错误。请稍后重试。"
+            var topImageName: String = ""
+            var title: String = ""
+            var description: String = ""
+            var allowBtnTitle: String = "ok"
+            var cancleBtnTitle: String = ""
+            var allowCallBack: LXAlertAllowCallBack = {}
+            var cancleCallBack: LXAlertCancleCallBack = {}
             
             // 根据错误码设置 title 和 description
             switch errorCode {
             case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
-                title = "连接丢失"
-                description = "文件或设备已移除，请检查连接并重试。"
+                // 连接错误
+                topImageName = "connection_error"
+                title = "app_album_connection_error_title"
+                description = "app_album_connection_error_dialog_tip"
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
                 
             case NSFileWriteOutOfSpaceError:
-                title = "存储空间不足"
-                description = "目标磁盘空间不足，请释放一些空间后重试。"
+                // 磁盘空间不足
+                topImageName = "common_error"
+                title = "app_album_insufficient_drive_space_dialog_tip"
+                description = ""
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
                 
             case NSFileWriteVolumeReadOnlyError:
-                title = "只读磁盘"
-                description = "目标磁盘为只读，请检查权限设置。"
+                // 目标盘读取权限不足
+                topImageName = ""
+                title = ""
+                description = "file_manager_backup_fail_other_error"
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
                 
             case NSFileWriteNoPermissionError:
-                title = "写入权限不足"
-                description = "没有写入目标磁盘的权限，请检查权限设置。"
+                // 目标盘写入权限不足
+                topImageName = ""
+                title = ""
+                description = "file_manager_backup_fail_other_error"
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
                 
             case NSFileReadCorruptFileError:
+                // 文件已损坏，无法读取。
+                topImageName = ""
                 title = "文件损坏"
                 description = "文件已损坏，无法读取。"
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
                 
             default:
+                topImageName = "common_error"
                 title = "未知错误"
-                description = "发生未知错误，错误码：\(errorCode)。"
+                description = "发生未知错误"
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = {}
+                cancleCallBack = {}
             }
-            
             // 显示自定义弹框
-            let icon = UIImage(named: "backup_alert_error") // 使用自定义的错误图标
-            LXCustomAlertView.showCustomAlert(
-                icon: icon!,
-                title: "\(title) (\(errorCode))",
-                description: description,
-                buttonText: "OK"
-            )
+            LXAlertView.showLXAlertView(topImageName: topImageName,
+                                        title: title,
+                                        description: description,
+                                        allowBtnTitle: allowBtnTitle,
+                                        cancleBtnTitle: cancleBtnTitle,
+                                        allowCallback: allowCallBack,
+                                        cancleCallBack: cancleCallBack)
         }
     }
     
