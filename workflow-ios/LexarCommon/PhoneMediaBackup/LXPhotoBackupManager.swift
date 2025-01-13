@@ -911,6 +911,7 @@ extension LXPhotoBackupManager {
         resource: PHAssetResource,
         to fileUrl: URL,
         estimatedSize: Int64,
+        mediaItem: MediaItem, // 新增的参数
         progressManager: BackupProgressManager, // 新增参数
         progressHandler: @escaping (Double, Double) -> Void,
         completion: @escaping (Bool) -> Void
@@ -936,6 +937,7 @@ extension LXPhotoBackupManager {
         // 记录总写入字节数
         var totalBytesCopied: Int64 = 0
         let startTime = Date()
+        var writeError: NSError?
         
         PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
             var dataToWrite = data
@@ -957,19 +959,22 @@ extension LXPhotoBackupManager {
                     if writeCount < 0 {
                         print("[writeResourceToDisk] Error writing to output stream, status: \(outputStream.streamStatus), error: \(String(describing: outputStream.streamError))")
                         
-                        // 写入失败处理
-                        if let error = outputStream.streamError as NSError? {
-                            PhotoBackupQueueManager.photobackTransferQueue.async {
-                                self.handleErrorDuringTransfer(error: error)
-                            }
-                        }
+//                        // 写入失败处理
+//                        if let error = outputStream.streamError as NSError? {
+//                            PhotoBackupQueueManager.photobackTransferQueue.async {
+//                                self.handleErrorDuringTransfer(error: error)
+//                            }
+//                        }
+//                        
+//                        self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
+//                        outputStream.close()
+//                        PhotoBackupQueueManager.photobackTransferQueue.async {
+//                            completion(false)
+//                        }
+//                        return
                         
-                        self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
-                        outputStream.close()
-                        PhotoBackupQueueManager.photobackTransferQueue.async {
-                            completion(false)
-                        }
-                        return
+                        writeError = outputStream.streamError as NSError?
+                                           break
                     }
                     bytesWritten += writeCount
                     totalBytesCopied += Int64(writeCount)
@@ -985,38 +990,55 @@ extension LXPhotoBackupManager {
                     }
                 }
             }
+            
+            if let error = writeError {
+                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                return
+            }
         }) { error in
+            //            self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
+            //            outputStream.close()
+            //            if let error = error {
+            //                print("[writeResourceToDisk] Error writing resource: \(error.localizedDescription)")
+            //                // 写入失败处理
+            //                if let error = outputStream.streamError as NSError? {
+            //                    self.handleErrorDuringTransfer(error: error)
+            //                }
+            //
+            //                PhotoBackupQueueManager.photobackTransferQueue.async {
+            //                    completion(false)
+            //                }
+            //
+            //            }
+            
+            if let error = error {
+                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                return
+            }
+            
             self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
             outputStream.close()
-            if let error = error {
-                print("[writeResourceToDisk] Error writing resource: \(error.localizedDescription)")
-                // 写入失败处理
-                if let error = outputStream.streamError as NSError? {
-                    self.handleErrorDuringTransfer(error: error)
-                }
+            
+            
+            
+            // 恢复原始 Magic Number
+            do {
+//                if let fileHandle = try? FileHandle(forUpdating: fileUrl) {
+//                    fileHandle.seek(toFileOffset: 0)
+//                    fileHandle.write(originalMagicNumber)
+//                    fileHandle.closeFile()
+//                } else {
+//                    throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to restore original Magic Number"])
+//                }
+                try self.restoreMagicNumber(for: fileUrl, originalMagicNumber: originalMagicNumber)
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async {
-                    completion(false)
+                    completion(true)
                 }
-                
-            } else {
-                // 恢复原始 Magic Number
-                do {
-                    if let fileHandle = try? FileHandle(forUpdating: fileUrl) {
-                        fileHandle.seek(toFileOffset: 0)
-                        fileHandle.write(originalMagicNumber)
-                        fileHandle.closeFile()
-                    } else {
-                        throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to restore original Magic Number"])
-                    }
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        completion(true)
-                    }
-                } catch {
-                    print("Failed to restore Magic Number: \(error.localizedDescription)")
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        completion(false)
-                    }
+            } catch {
+                print("Failed to restore Magic Number: \(error.localizedDescription)")
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    completion(false)
                 }
             }
         }
@@ -1063,7 +1085,7 @@ extension LXPhotoBackupManager {
         var successVideo = false
         
         // 写入图片
-        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset),progressManager: progressManager) { progress, speed in
+        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 progressHandler(progress / 2, speed) // 图片进度贡献 50%
             }
@@ -1076,7 +1098,7 @@ extension LXPhotoBackupManager {
         }
         
         // 写入视频
-        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset),progressManager: progressManager) { progress, speed in
+        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 progressHandler(0.5 + progress / 2, speed) // 视频进度贡献 50%
             }
@@ -1259,28 +1281,12 @@ extension LXPhotoBackupManager {
                        
                     } else {
                         // 写入失败处理
-                        if let error = outputStream.streamError as NSError? {
-                            PhotoBackupQueueManager.photobackTransferQueue.async {
-                                self.handleErrorDuringTransfer(error: error)
-                            }
-                        }
-                        
-                        PhotoBackupQueueManager.photobackTransferQueue.async {
-                            mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                            completion(false)
-                        }
+                        self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                         return
                     }
                 } else if bytesRead < 0 {
                     print("Error reading image chunk from source")
-                    if let error = inputStream.streamError as NSError? {
-                        self.handleErrorDuringTransfer(error: error)
-                    }
-                    
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                        completion(false)
-                    }
+                    self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                     return
                 } else {
                     break
@@ -1386,6 +1392,11 @@ extension LXPhotoBackupManager {
                 
                 inputStream.open()
                 outputStream.open()
+                defer {
+                    inputStream.close()
+                    outputStream.close()
+                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                }
                 
                 // Step 1: 写入 fakeMagicNumber
                 fakeMagicNumber.withUnsafeBytes { buffer in
@@ -1438,28 +1449,12 @@ extension LXPhotoBackupManager {
                         } else {
                             print("Error writing video chunk to disk")
                             // 写入失败处理
-                            if let error = outputStream.streamError as NSError? {
-                                PhotoBackupQueueManager.photobackTransferQueue.async {
-                                    self.handleErrorDuringTransfer(error: error)
-                                }
-                            }
-                            
-                            PhotoBackupQueueManager.photobackTransferQueue.async {
-                                mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                                completion(false)
-                            }
+                            self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                             return
                         }
                     } else if bytesRead < 0 {
                         print("Error reading video chunk from source")
-                        if let error = inputStream.streamError as NSError? {
-                            self.handleErrorDuringTransfer(error: error)
-                        }
-                                           
-                        PhotoBackupQueueManager.photobackTransferQueue.async {
-                            mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                            completion(false)
-                        }
+                        self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                         return
                     } else {
                         break
@@ -1495,46 +1490,64 @@ extension LXPhotoBackupManager {
             }
             catch{
                 print("Backup failed with error: \(error.localizedDescription)")
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
-                }
+                self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                 return
             }
-            
-//            guard let inputStream = InputStream(url: urlAsset.url), inputStream.streamStatus == .notOpen else {
-//                PhotoBackupQueueManager.photobackTransferQueue.async {
-//                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-//                    completion(false)
-//                }
-//                return
-//            }
-//            
-//            inputStream.open()
-//            
-//            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
-//                PhotoBackupQueueManager.photobackTransferQueue.async {
-//                    fdmediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-//                    completion(false)
-//                }
-//                return
-//            }
-//            
-//            outputStream.open()
-            
-          
         }
     }
     
     // 视频文件恢复MagicNumber
-    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) throws {
+    private func restoreMagicNumber_old(for fileUrl: URL, originalMagicNumber: Data) throws {
         var fileData = try Data(contentsOf: fileUrl)
         fileData.replaceSubrange(0..<16, with: originalMagicNumber)
         try fileData.write(to: fileUrl, options: .atomic)
     }
     
-    //处理写入异常
-    // 处理写入异常
+    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) throws {
+        // 检查文件是否存在
+        guard FileManager.default.fileExists(atPath: fileUrl.path) else {
+            throw NSError(domain: "FileHandleError", code: NSFileNoSuchFileError, userInfo: [NSLocalizedDescriptionKey: "File not found at \(fileUrl.path)"])
+        }
+        
+        // 确保文件大小足够
+        let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileUrl.path)
+        guard let fileSize = fileAttributes[.size] as? Int, fileSize >= originalMagicNumber.count else {
+            throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "File size is less than \(originalMagicNumber.count) bytes"])
+        }
+        
+        // 使用 OutputStream 写入 Magic Number
+        guard let outputStream = OutputStream(url: fileUrl, append: false) else {
+            throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open OutputStream"])
+        }
+        
+        outputStream.open()
+        defer { outputStream.close() }
+        
+        let buffer = [UInt8](originalMagicNumber)
+        let bytesWritten = outputStream.write(buffer, maxLength: buffer.count)
+        
+        if bytesWritten != buffer.count {
+            throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to restore Magic Number, only \(bytesWritten) bytes written"])
+        }
+    }
+    
+    // 处理流写入异常
+    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
+        inputStream?.close()
+        outputStream?.close()
+        self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+        if let error = outputStream?.streamError as NSError? {
+            self.handleErrorDuringTransfer(error: error)
+        } else if let error = inputStream?.streamError as NSError? {
+            self.handleErrorDuringTransfer(error: error)
+        }
+        PhotoBackupQueueManager.photobackTransferQueue.async {
+            mediaItem.updateBackupStatus(.backupFailed)
+            completion(false)
+        }
+    }
+    
+    // 处理备份异常
     private func handleErrorDuringTransfer(error: NSError) {
         DispatchQueue.main.async {
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(error.code), Description: \(error.localizedDescription)")

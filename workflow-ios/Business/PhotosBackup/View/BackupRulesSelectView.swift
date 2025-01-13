@@ -96,8 +96,7 @@ class BackupRulesSelectView: UIView {
         tableView.delegate = self
         tableView.isScrollEnabled = false
         tableView.separatorInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
-        tableView.separatorStyle = .singleLine
-        tableView.separatorColor = getLexarColor(type: .color_divider0)
+        tableView.separatorStyle = .none
         
         // Disable automatic dimension
         tableView.rowHeight = 36
