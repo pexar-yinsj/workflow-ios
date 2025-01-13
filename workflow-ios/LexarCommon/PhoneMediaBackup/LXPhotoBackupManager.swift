@@ -409,8 +409,8 @@ class LXPhotoBackupManager {
     
     // 生成存放备份文件的文件夹名称
     func generateBackupFolderName() -> String {
-        let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
-        let backupFolderName = "Lexar Photos Backup" + "/" + deviceModel
+        let deviceModel = UIDevice.current.modelName // 获取设备型号
+        let backupFolderName = "TempFiles.noindex/Lexar Photos Backup/" + deviceModel
         return backupFolderName
     }
         
