@@ -85,16 +85,14 @@ class LXPhotoBackupManager {
             }
         }
         set {
-            PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
+            PhotoBackupQueueManager.photobackTransferQueue.sync {
                 if newValue == .backuping {
-                    // 在设置为 .backuping 时中断 scanAndSyncMediaFiles
                     LXExternalSSDMediaAccess.shared.stopScanAndSyncMediaFiles()
                 }
                 self._currentBackupStatus = newValue
             }
         }
     }
-    
     private var activeInputStreams: [InputStream] = []
     private var activeOutputStreams: [OutputStream] = []
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
@@ -102,37 +100,104 @@ class LXPhotoBackupManager {
     private init() {}
     
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
+//    func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
+//        // 存放备份文件的根目录文件夹名称
+//        let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
+//        // 外接盘下完整的备份文件夹路径
+//        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
+//        // 请求问该 URL 的资源
+//        if usbURL.startAccessingSecurityScopedResource() {
+//            defer {
+//                // 调用 stopAccessingSecurityScopedResource 释放资源
+//                usbURL.stopAccessingSecurityScopedResource()
+//            }
+//            
+//            // Check if the folder exists, if not create it
+//            if !fileManager.fileExists(atPath: backupFolderURL.path) {
+//                do {
+//                    // Attempt to create the folder
+//                    try fileManager.createDirectory(at: backupFolderURL, withIntermediateDirectories: true, attributes: nil)
+//                    print("[createOrRetrieveBackupFolderInSSD] Backup folder created at \(backupFolderURL)")
+//                } catch {
+//                    print("[createOrRetrieveBackupFolderInSSD] Failed to create backup folder: \(error.localizedDescription)")
+//                    return URL(string: "-")! // Return an invalid URL on failure
+//                }
+//            } else {
+//                print("[createOrRetrieveBackupFolderInSSD] Backup folder already exists at \(backupFolderURL)")
+//            }
+//            
+//            return backupFolderURL
+//        } else {
+//            // 无法访问外接盘的目录
+//            print("Failed to access the security-scoped resource.")
+//            return URL(string: "-")! // Return an invalid URL on failure
+//        }
+//    }
+    
+    
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 存放备份文件的根目录文件夹名称
         let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
-        // 外接盘下完整的备份文件夹路径
         let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
-        // 请求问该 URL 的资源
+        let rootBackupFolderURL = usbURL.appendingPathComponent("Lexar Photos Backup")
+        
+        // 请求访问安全作用域资源
         if usbURL.startAccessingSecurityScopedResource() {
             defer {
-                // 调用 stopAccessingSecurityScopedResource 释放资源
-                usbURL.stopAccessingSecurityScopedResource()
+                usbURL.stopAccessingSecurityScopedResource() // 释放资源
             }
             
-            // Check if the folder exists, if not create it
-            if !fileManager.fileExists(atPath: backupFolderURL.path) {
-                do {
-                    // Attempt to create the folder
+            do {
+                // 检查主备份文件夹是否存在
+                if !fileManager.fileExists(atPath: rootBackupFolderURL.path) {
+                    try fileManager.createDirectory(at: rootBackupFolderURL, withIntermediateDirectories: true, attributes: nil)
+                    print("[createOrRetrieveBackupFolderInSSD] Root backup folder created at \(rootBackupFolderURL)")
+                }
+                
+                // 为主备份文件夹创建 .metadata_never_index 文件
+                try configureBackupFolder(backupFolderURL: rootBackupFolderURL)
+                
+                // 检查子备份文件夹是否存在
+                if !fileManager.fileExists(atPath: backupFolderURL.path) {
                     try fileManager.createDirectory(at: backupFolderURL, withIntermediateDirectories: true, attributes: nil)
                     print("[createOrRetrieveBackupFolderInSSD] Backup folder created at \(backupFolderURL)")
-                } catch {
-                    print("[createOrRetrieveBackupFolderInSSD] Failed to create backup folder: \(error.localizedDescription)")
-                    return URL(string: "-")! // Return an invalid URL on failure
+                } else {
+                    print("[createOrRetrieveBackupFolderInSSD] Backup folder already exists at \(backupFolderURL)")
                 }
-            } else {
-                print("[createOrRetrieveBackupFolderInSSD] Backup folder already exists at \(backupFolderURL)")
+                
+                // 为子备份文件夹创建 .metadata_never_index 文件
+                try configureBackupFolder(backupFolderURL: backupFolderURL)
+                
+                return backupFolderURL
+            } catch {
+                print("[createOrRetrieveBackupFolderInSSD] Error: \(error.localizedDescription)")
+                return URL(string: "-")! // 返回无效 URL 以指示失败
             }
-            
-            return backupFolderURL
         } else {
-            // 无法访问外接盘的目录
             print("Failed to access the security-scoped resource.")
-            return URL(string: "-")! // Return an invalid URL on failure
+            return URL(string: "-")! // 返回无效 URL 以指示失败
+        }
+    }
+    
+    func configureBackupFolder(backupFolderURL: URL) throws {
+        // 1. 添加 .metadata_never_index 文件
+        let metadataFileURL = backupFolderURL.appendingPathComponent(".metadata_never_index")
+        if !fileManager.fileExists(atPath: metadataFileURL.path) {
+            fileManager.createFile(atPath: metadataFileURL.path, contents: nil, attributes: nil)
+            print("[configureBackupFolder] .metadata_never_index file created at \(metadataFileURL.path)")
+        } else {
+            print("[configureBackupFolder] .metadata_never_index file already exists.")
+        }
+        
+        // 2. 设置 NSURLIsExcludedFromBackupKey 属性
+        var mutableBackupFolderURL = backupFolderURL // 创建可变副本
+        var resourceValues = try mutableBackupFolderURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        if resourceValues.isExcludedFromBackup != true {
+            resourceValues.isExcludedFromBackup = true
+            try mutableBackupFolderURL.setResourceValues(resourceValues) // 修改可变副本的属性
+            print("[configureBackupFolder] Backup folder excluded from Spotlight indexing.")
+        } else {
+            print("[configureBackupFolder] Backup folder already excluded from Spotlight indexing.")
         }
     }
         
@@ -163,6 +228,11 @@ class LXPhotoBackupManager {
                     try fileManager.createDirectory(at: dayFolderURL, withIntermediateDirectories: true, attributes: nil)
                     // Year, month, and day folder created
                    //  print("Year, month, and day folder created: \(dayFolderURL.path)")
+                    // Configure year, month, and day folders
+                    try configureBackupFolder(backupFolderURL: yearFolderURL)
+                    try configureBackupFolder(backupFolderURL: monthFolderURL)
+                    try configureBackupFolder(backupFolderURL: dayFolderURL)
+                    
                 } catch {
                     print(message: "Failed to create folder: \(error.localizedDescription)")
                     return nil
@@ -1102,7 +1172,7 @@ extension LXPhotoBackupManager {
             }
             
             // 如果是 WebP 格式，使用 SDWebImageWebPCoder 解码
-            var dataToWrite = imageData
+//            var dataToWrite = imageData
             //            if isWebP, let webpImage = SDImageWebPCoder.shared.decodedImage(with: imageData, options: nil),
             //               let jpegData = webpImage.jpegData(compressionQuality: 1.0) {
             //                dataToWrite = jpegData
@@ -1110,6 +1180,16 @@ extension LXPhotoBackupManager {
             if isWebP{
                 print(message: "[backupImage_V2_Webp]--isWebP")
             }
+            
+            
+            let magicNumberLength = 16
+            let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength) // 临时无效的 Magic Number
+            
+            // 修改 Magic Number
+            var dataToWrite = imageData
+            let originalMagicNumber = dataToWrite.prefix(magicNumberLength)
+            dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
+            
             
             // 打开输入和输出流进行数据写入
             let fileSize = Int64(dataToWrite.count)
@@ -1191,6 +1271,17 @@ extension LXPhotoBackupManager {
             // 备份完修改临时文件为原文后缀名
             let finalFileUrl = temporaryFileUrl.deletingPathExtension()
             do {
+                // 使用 FileHandle 打开临时文件
+                if let fileHandle = try? FileHandle(forUpdating: temporaryFileUrl) {
+                    // 写入原始 Magic Number 到文件头
+                    fileHandle.seek(toFileOffset: 0) // 移动到文件头
+                    fileHandle.write(originalMagicNumber)
+                    fileHandle.closeFile()
+                } else {
+                    throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open file for updating"])
+                }
+                
+    
                 try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
                 mediaItem.imgUrl = finalFileUrl
             } catch {

@@ -53,7 +53,7 @@ enum PhotosBackupViewStatus: Equatable {
     }
 }
 
-class PhotosBackupStatusView: UIView {
+class PhotosBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     var statusViewActionClosure: ((PhotosBackupViewStatus) -> Void)?
     var iconActionClosure: (() -> Void)?
@@ -131,12 +131,12 @@ class PhotosBackupStatusView: UIView {
         progressBar.layer.cornerRadius = 1.5 // For rounded corners
         progressBar.isHidden = true // Initially hidden
         
-        addSubview(iconImageView)
         addSubview(titleLabel)
         addSubview(descriptionLabel)
         addSubview(arrowImageView)
         addSubview(progressBar) // 
-        
+        addSubview(iconImageView)
+                
         // Update iconImageView size to 42x42
         iconImageView.snp.makeConstraints { make in
             make.left.equalTo(16)
@@ -177,11 +177,17 @@ class PhotosBackupStatusView: UIView {
         // 添加手势识别器到 iconImageView
         let iconTapGesture = UITapGestureRecognizer(target: self, action: #selector(handleIconTap))
         iconImageView.isUserInteractionEnabled = true // 允许用户交互
+        iconTapGesture.delegate = self
         iconImageView.addGestureRecognizer(iconTapGesture)
         
         // Add tap gesture recognizer to iconImageView
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleStatusViewTap))
+        tapGesture.delegate = self // 确保 iconTapGesture 优先
         self.addGestureRecognizer(tapGesture)
+    }
+    
+    @objc private func handleTestIconTap() {
+        print("[handleTestIconTap]--Test icon tapped")
     }
     
     public func setBackingUpIcon(localIdentifier: String) {
@@ -298,7 +304,7 @@ class PhotosBackupStatusView: UIView {
                 descriptionLabel.isHidden = false
                 descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_pending")
-                arrowImageView.isHidden = false
+                arrowImageView.isHidden = (self.pagesSource == .backupList)
                 startBreathingAnimation()
                 updateTitleLabelCentering(false)
             } else {
@@ -373,12 +379,14 @@ class PhotosBackupStatusView: UIView {
     
     // Handle icon tap event
     @objc private func handleStatusViewTap() {
+        print("[handleStatusViewTap]--icon tapped")
         if isTappable() {
             statusViewActionClosure?(currentBackupStatus)
         }
     }
     
     @objc private func handleIconTap() {
+        print("[handleIconTap]--icon tapped")
         guard case .pending(let remainBackup) = currentBackupStatus, remainBackup > 0 else {
             print("[PhotosBackupStatusView] Icon tap ignored. Not in pending state or no items to back up.")
             return
@@ -463,23 +471,30 @@ class PhotosBackupStatusView: UIView {
         guard !isBreathingAnimationActive else { return }
         isBreathingAnimationActive = true
         
-        // 停止任何现有动画
-        iconImageView.layer.removeAllAnimations()
+        // 停止任何现有动画，防止重复
+        iconImageView.layer.removeAnimation(forKey: "breathingAnimation")
         
         // 创建透明度动画
-        UIView.animate(withDuration: 1.2,
-                       delay: 0,
-                       options: [.repeat, .autoreverse],
-                       animations: {
-                           self.iconImageView.alpha = 0.2 // 最小透明度
-                       },
-                       completion: nil)
+        let animation = CABasicAnimation(keyPath: "opacity")
+        animation.fromValue = 1.0 // 初始透明度
+        animation.toValue = 0.2   // 最小透明度
+        animation.duration = 1.2  // 动画时长
+        animation.autoreverses = true // 自动反向
+        animation.repeatCount = .infinity // 无限循环
+        
+        // 将动画添加到图层
+        iconImageView.layer.add(animation, forKey: "breathingAnimation")
     }
-
+    
     private func stopBreathingAnimation() {
         // 停止动画并恢复透明度
         isBreathingAnimationActive = false
-        iconImageView.layer.removeAllAnimations()
-        iconImageView.alpha = 1.0
+        iconImageView.layer.removeAnimation(forKey: "breathingAnimation")
+        iconImageView.layer.opacity = 1.0 // 恢复为不透明
     }
+    
+    // 允许两个手势同时识别
+      func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+          return false
+      }
 }

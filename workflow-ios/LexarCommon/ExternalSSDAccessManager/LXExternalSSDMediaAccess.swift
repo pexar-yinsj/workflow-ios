@@ -178,29 +178,29 @@ class LXExternalSSDMediaAccess {
     // 分页拉取
     func loadMediaFromDisk_V3(
         pageSize: Int,
-        initialCompletion: @escaping ([FileRecord], Int64?, Int64?, Int64?) -> Void
+        initialCompletion: @escaping ([FileRecord], Int64?, Int64?, Int64?, Bool) -> Void
     ) {
         DispatchQueue.global(qos: .utility).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
                     print("[loadMediaFromDisk_V3] Failed to get disk ID.")
                     DispatchQueue.main.async {
-                        initialCompletion([], nil, nil,nil)
+                        initialCompletion([], nil, nil,nil,false)
                     }
                     return
                 }
                 
                 // 第一次查询：拉取第一页
-                let (globalMaxID, lastCreationTime,beginId, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
+                let (globalMaxID, lastCreationTime,beginId,hasPrevious, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
                 
                 // 主线程回调，快速展示第一页数据及最大ID
                 DispatchQueue.main.async {
-                    initialCompletion(initialRecords, globalMaxID, lastCreationTime, beginId)
+                    initialCompletion(initialRecords, globalMaxID, lastCreationTime, beginId, hasPrevious)
                 }
             } catch {
                 print("[loadMediaFromDisk_V3] Error fetching records: \(error)")
                 DispatchQueue.main.async {
-                    initialCompletion([], nil, nil, nil) // 出错时返回空数据和 nil
+                    initialCompletion([], nil, nil, nil,false) // 出错时返回空数据和 nil
                 }
             }
         }

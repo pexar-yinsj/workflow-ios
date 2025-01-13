@@ -272,22 +272,23 @@ final class LXFileDAO {
     }
     
     // Mark: -- 分页
-    func fetchInitialPage(diskId: String, pageSize: Int) throws -> (maxID: Int64?, lastCreationTime: Int64?, beginId: Int64?, records: [FileRecord]) {
+    func fetchInitialPage(diskId: String, pageSize: Int) throws -> (maxID: Int64?, lastCreationTime: Int64?, beginId: Int64?, hasPrevious: Bool, records: [FileRecord]) {
         try dbPool.read { db in
-            // 查询全局最大 ID（用于 loadMore 逻辑）
-            let globalMaxID = try Int64.fetchOne(
+            // 查询全局最大 ID 和记录总数
+            let globalMaxIDAndCount = try Row.fetchOne(
                 db,
                 sql: """
-                SELECT MAX(id)
+                SELECT MAX(id) AS maxId, COUNT(*) AS totalCount
                 FROM files
                 WHERE disk_id = ? AND is_deleted = ?
                 """,
                 arguments: [diskId, false]
             )
             
-            // 如果没有记录，直接返回空结果
-            guard let maxID = globalMaxID else {
-                return (nil, nil, nil, [])
+            // 提取 maxID 和 totalCount
+            guard let maxID = globalMaxIDAndCount?["maxId"] as? Int64,
+                  let totalCount = globalMaxIDAndCount?["totalCount"] as? Int else {
+                return (nil, nil, nil, false, [])
             }
             
             // 按 file_creation_time DESC, id DESC 拉取第一页
@@ -300,9 +301,12 @@ final class LXFileDAO {
             
             // 获取分页标识
             let beginId = initialRecords.last?.id
-            let lastCreationTime = initialRecords.last?.fileCreationTime // 应该是第一条记录的 fileCreationTime
+            let lastCreationTime = initialRecords.last?.fileCreationTime
             
-            return (maxID, lastCreationTime, beginId, initialRecords)
+            // 判断是否还有向前分页的数据
+            let hasPrevious = totalCount > pageSize
+            
+            return (maxID, lastCreationTime, beginId, hasPrevious, initialRecords)
         }
     }
     

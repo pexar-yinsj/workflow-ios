@@ -14,10 +14,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private var allFileRecords: [FileRecord] = []
     // 用于存储当前页的最大 FileRecord ID
     private var lastFetchedFileRecordMaxId: Int64? = nil
+
     
     private var lastLoadPreviousTime: Date = .distantPast // 初始化为遥远过去，确保第一次加载不会受限制
     private var currentPageMaxId: Int64? // 当前分页拉取的最大 ID
     private var lastPageCreationTime: Int64? // 当前分页拉取的时间戳
+    private var hasPreviousRecords: Bool = false // 首页拉取完后，返回是否还有旧数据
     
     // 定时器
     private var loadMoreTimer: Timer?
@@ -175,6 +177,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.lastLoadPreviousTime = .distantPast
         self.currentPageMaxId = nil
         self.lastPageCreationTime = nil
+        self.hasPreviousRecords = false
         
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
@@ -199,14 +202,15 @@ class LXSSDMediaListView: LXMediaListBaseView {
         // 初始加载第一页
         LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V3(
             pageSize: pageSize,
-            initialCompletion: { [weak self] initialRecords, maxID, lastCreationTime, beginId in
+            initialCompletion: { [weak self] initialRecords, maxID, lastCreationTime, beginId, hasPrevious in
                 guard let self = self else { return }
                 
                 self.lastFetchedFileRecordMaxId = maxID
                 self.currentPageMaxId = beginId // 设置为返回的 beginId
                 self.lastPageCreationTime = lastCreationTime
+                self.hasPreviousRecords = hasPrevious
                 
-                print(message: "[loadMediaFromSSD_V2]--Fetch Initial Page Results: lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastPageCreationTime: \(self.lastPageCreationTime ?? 0)")
+                print(message: "[loadMediaFromSSD_V2]--Fetch Initial Page Results: lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastPageCreationTime: \(self.lastPageCreationTime ?? 0) hasPrevious:\(hasPrevious)")
                 
                 // 转换初始记录为 MediaItem
                 let initialMediaItems = initialRecords.compactMap {
@@ -288,6 +292,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 加载更多旧数据，从当前 pageMaxId 向前拉，即拉取分页未拉取完的老数据，主要用于备份用户浏览存量照片(向上拉)
     private func loadPreviousMedias(pageMaxId: Int64?, lastCreationTime: Int64?, pageSize: Int, autoLoad: Bool = false) {
+        // 判断是否有旧数据
+        guard hasPreviousRecords else {
+            print("[loadPreviousMedias] No more previous records to load.")
+            return
+        }
+        
         // 避免短时间内多次调用导致主线程卡顿
         let minimumInterval: TimeInterval = 2.0
         guard Date().timeIntervalSince(self.lastLoadPreviousTime) >= minimumInterval else {

@@ -356,7 +356,8 @@ class LXBackupPhotolistView: LXBaseView {
     
     // TODO:Comic 刷新Disk文件
     func refreshDiskData() {
-        ssdMediaListView?.loadMedia()
+        // TODO:Comic 备份完，不需要再调用全量刷新了，
+        // sdMediaListView?.loadMedia()
         // TODO:Comic 如果拔除磁盘，也需要刷新清空页面
     }
     
