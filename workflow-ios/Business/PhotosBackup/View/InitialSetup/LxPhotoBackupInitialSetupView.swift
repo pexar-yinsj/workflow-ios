@@ -194,7 +194,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
             if page == albumsView {
                 page.snp.makeConstraints { make in
                     make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
-                   // make.height.equalTo(albumsView.dynamicHeight) // 适应两行高度
                     make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
                     make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
@@ -217,7 +216,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
             page.snp.remakeConstraints { make in
                 if page == albumsView {
                     make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
-//                    make.height.equalTo(albumsView.dynamicHeight) // 适应两行高度
                     make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
                     make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56

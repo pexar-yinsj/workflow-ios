@@ -117,6 +117,7 @@ class LXPhotosAccess {
         let albums = fetchAllAlbums()
         for album in albums {
             let assets = fetchAssets(in: album)
+            // localIdentifier 是用来唯一标识照片库对象的字符串
             var albumData = Album(title: album.localizedTitle ?? "-", localIdentifier: album.localIdentifier, select: false)
             if assets.count > 0 {
                 if isRecentsAlbum(album) {
@@ -134,12 +135,13 @@ class LXPhotosAccess {
         return albumsWithAssets
     }
     
+    // 获取单个相册中所有的图片视频资源（不包括 iCloud）
     func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
         var assets: [PHAsset] = []
         
         let options = PHFetchOptions()
-        // 只获取本地的资源（不包括 iCloud 和共享相册）
-        options.includeAssetSourceTypes = [.typeUserLibrary]
+        // 只获取本地的资源（不包括 iCloud）
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)] // 按时间倒序
         
         let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
@@ -150,7 +152,7 @@ class LXPhotosAccess {
         return assets
     }
     
-    /// 根据 localIdentifier 获取 PHAssetCollection
+    /// 根据 localIdentifier 获取相册
     func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
         return fetchResult.firstObject

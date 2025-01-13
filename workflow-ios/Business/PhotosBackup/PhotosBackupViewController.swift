@@ -639,7 +639,7 @@ extension PhotosBackupViewController{
             }else{
                 statusView.configure(with: .completed)
             }
-            
+        
             // 备份完成，弹框提示
             let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
             LXCustomAlertView.showCustomAlert(
@@ -689,11 +689,16 @@ extension PhotosBackupViewController{
               let errorCode = userInfo["errorCode"] as? Int,
               let errorDescription = userInfo["errorDescription"] as? String else {
             return
-        }        
+        }
         // TODO 准备弹出错误弹框，待调整文案
         DispatchQueue.main.async {
             // 强制更新一下statuView的状态
             self.statusView.configure(with: .failed(error: nil))
+            // TODO:Comic
+            // 再判断一下当前磁盘的连接情况
+            if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                self.statusView.configure(with: .noDetectedDrives)
+            }
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
             var topImageName: String = ""

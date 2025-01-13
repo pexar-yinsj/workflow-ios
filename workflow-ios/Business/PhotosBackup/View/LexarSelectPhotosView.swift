@@ -19,38 +19,26 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     var selectPhotosNextClosure: (([Album]) -> Void)?
     weak var delegate: LexarSelectPhotosViewDelegate?
     private var pageSource: PageSource = .initialSetup
-    // 全选
-    private var actionSelectAll: Bool = false
-    // 选中的相册index
+    // 存储所有选中的相册对应的 index
     private var indexesOfSelectedAlbum: Set = [0]
-    // 相册数据源
+    // 存储相册数据源
     private var albumsWithAssets: [Album] = []
     private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
-    // Track if selection mode is active
-    private var isSelectionModeActive: Bool = false
-    var hasRequestedAlbums = false  // Flag to prevent multiple requests
+    private var hasRequestedAlbums = false  // Flag to prevent multiple requests
     
-    // Access Restricted View
+    // 权限不足的 view
     private lazy var accessRestrictedView: LXAccessRestrictedView = {
         return LXAccessRestrictedView()
     }()
     
+    // 图片数量为 0 的 view
     private lazy var emptyView: LXListEmptyView = {
         let emptyView = LXListEmptyView()
         emptyView.isHidden = true
         return emptyView
     }()
     
-    var dynamicHeight: CGFloat {
-        let itemHeight = itemSize + 54 // 每个单元格的高度
-        let numberOfRows: CGFloat = 2
-        let headerHeight: CGFloat = 50 // albumHeader 高度
-        let headerOffset: CGFloat = 16 // header 下方的偏移量
-        // 总高度包括 header、高度偏移量以及两行 collection view item 的高度
-        return headerHeight + headerOffset + (numberOfRows * itemHeight)
-    }
-    
-    // Header view (no longer part of the collection view)
+    // 头部 view （全选及选中的相册数量）
     private lazy var albumHeader: LXSelectAlbumHeader = {
         let header = LXSelectAlbumHeader()
         header.config(title: "app_album_albums".lx_localized(), description: String(format:  "app_album_selected_albums_tip".lx_localized(), (indexesOfSelectedAlbum.count)), buttonTitle: "app_album_select_all".lx_localized())
@@ -63,6 +51,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return header
     }()
     
+    // 展示相册的 CollectionView
     private lazy var collection: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.itemSize = CGSize(width: itemSize, height: itemSize + 52)
@@ -82,14 +71,12 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return collectionView
     }()
     
-    // Custom initializer that accepts pageSource
     init(frame: CGRect, pageSource: PageSource) {
         self.pageSource = pageSource
         super.init(frame: frame)
         createSubViews()
     }
     
-    // Default init for when pageSource is not explicitly passed
     override init(frame: CGRect) {
         super.init(frame: frame)
         createSubViews()
@@ -100,6 +87,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         createSubViews()
     }
     
+    // 初始化选中的相册的下标
     private func initializeSelection() {
         if self.pageSource == .initialSetup
         {
@@ -114,7 +102,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
         }
     }
-        
+    
+    // 更新选中的 cell 区域
     private func updateVisibleCellsSelection() {
         let visibleIndexPaths = collection.indexPathsForVisibleItems
         for indexPath in visibleIndexPaths {
@@ -124,13 +113,15 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             }
         }
     }
-    
+
+    // 默认选中所有相册
     func loadAlbumsIfNeeded() {
         if albumsWithAssets.isEmpty {  // Ensure it only loads once
             requestAlbums()
         }
     }
     
+    // 请求相册数据
     private func requestAlbums() {
         // Check if albums have already been requested
         guard !hasRequestedAlbums else {
@@ -169,6 +160,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
+    // 加载存储在本地的选中的相册数据
     private func loadSavedAlbums() -> [Album] {
         if let savedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
             let allAlbums = LXPhotosAccess.shared.loadAlbums()
@@ -181,9 +173,9 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return self.albumsWithAssets
     }
     
+    // 读取到本地存储的选中的相册之后设置其选中状态标记
     private func markSavedAlbumsAsSelected(allAlbums: [Album], savedAlbums: [Album]) -> [Album] {
         var updatedAlbums = allAlbums
-        
         for (index, album) in updatedAlbums.enumerated() {
             if savedAlbums.contains(where: { $0.localIdentifier == album.localIdentifier }) {
                 // 如果在 savedAlbums 中，设置 select 为 true
@@ -196,6 +188,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         return updatedAlbums
     }
     
+    // 读取到本地存储的选中的相册将其加入选中相册数组中
     private func setIndexesForSavedAlbums(savedAlbums: [Album]) {
         indexesOfSelectedAlbum.removeAll()
         for (index, album) in albumsWithAssets.enumerated() {
@@ -205,7 +198,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
     }
     
-    /// 初始化 下标set
+    // 初始化下标set
     private func setIndexes(select: Bool) {
         if select {
             for idx in 0..<albumsWithAssets.count {
@@ -359,17 +352,13 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
             return
         }
         
-        if actionSelectAll {
-            arr = albumsWithAssets
-        } else {
-            let indexArr = indexesOfSelectedAlbum.sorted()
-            for item in indexArr {
-                // Ensure the index is within bounds to prevent crashes
-                if item >= 0 && item < albumsWithAssets.count {
-                    arr.append(albumsWithAssets[item])
-                } else {
-                    print("Index \(item) is out of bounds for albumsWithAssets.")
-                }
+        let indexArr = indexesOfSelectedAlbum.sorted()
+        for item in indexArr {
+            // Ensure the index is within bounds to prevent crashes
+            if item >= 0 && item < albumsWithAssets.count {
+                arr.append(albumsWithAssets[item])
+            } else {
+                print("Index \(item) is out of bounds for albumsWithAssets.")
             }
         }
         
@@ -402,9 +391,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     private func showEmptyViewIfNoAlbumsSelected() {
-        // Load system albums and check if either albumsWithAssets or systemAlbums is empty
         let systemAlbums = LXPhotosAccess.shared.loadAlbums()
-        // Show emptyView if both are empty
         emptyView.isHidden = !systemAlbums.isEmpty
         self.albumHeader.isHidden = !emptyView.isHidden
         self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count)
