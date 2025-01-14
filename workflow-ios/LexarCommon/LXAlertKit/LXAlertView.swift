@@ -98,7 +98,7 @@ class LXAlertView: UIView {
                                 cancleBtnTitle: String?,
                                 allowCallback: LXAlertAllowCallBack?,
                                 cancleCallBack: LXAlertCancleCallBack?) {
-        guard !isAlertVisible, let window = LXAlertView.alertGetCurrentWindow() else {
+        guard !isAlertVisible, let window = UIWindow.getTopMostWindow() else {
             return
         }
         
@@ -224,13 +224,13 @@ class LXAlertView: UIView {
     
     // 展示自定弹窗
     public func showCustomContentAlertView (_ customContentView: UIView) {
-        guard !LXAlertView.isAlertVisible, let window = LXAlertView.alertGetCurrentWindow() else {
+        guard !LXAlertView.isAlertVisible, let window = UIWindow.getTopMostWindow() else {
             return
         }
         runOnMainThread { [self] in
             self.isUserInteractionEnabled = true
             self.backgroundColor = .black.withAlphaComponent(0.7)
-            LXAlertView.alertGetCurrentWindow()?.addSubview(self)
+            UIWindow.getTopMostWindow()?.addSubview(self)
             self.snp.makeConstraints{ make in
                 make.edges.equalToSuperview()
             }
@@ -261,19 +261,5 @@ class LXAlertView: UIView {
             cancleCallBack()
         }
         self.dismissAlertView()
-    }
-    
-    // MARK: - Others
-    private static func alertGetCurrentWindow() -> UIWindow? {
-        if Thread.isMainThread {
-            let connectedScenes = UIApplication.shared.connectedScenes
-                .filter({ $0.activationState == .foregroundActive })
-                .compactMap({$0 as? UIWindowScene})
-            let window = connectedScenes.first?
-                .windows
-                .first { $0.isKeyWindow }
-            return window
-        }
-        return nil
     }
 }

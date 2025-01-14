@@ -212,82 +212,118 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleDeleteAction() {
-            let assetsToDelete = self.getSelectedAssets()
-            guard !assetsToDelete.isEmpty else {
-                print("No items selected to delete")
-                return
-            }
-            
-            // Request authorization to delete assets
-            LXPhotosAccess.requestPhotoLibraryAccess { granted in
-                if granted {
-                    LXPhotosAccess.shared.deletePhotos(assets: assetsToDelete) { success, error in
-                        self.isProcessing = false // Reset the processing flag after completion
-                        if success {
-                            print("Successfully deleted selected items.")
-                            self.clearSelectedItems()
-                            
-                            ProgressHUD.succeed("[TODO] Successfully deleted selected items")
-                            
-                            // TODO:Comic 移除悬浮条
-                            self.removeBottomBar()
-                            
-                        } else if let error = error {
-                            print("Error deleting photos: \(error.localizedDescription)")
-                            
-                            ProgressHUD.error("[TODO] Error deleting photos")
-                        }
+        let assetsToDelete = self.getSelectedAssets()
+        guard !assetsToDelete.isEmpty else {
+            print("No items selected to delete")
+            return
+        }
+        // Request authorization to delete assets
+        LXPhotosAccess.requestPhotoLibraryAccess { granted in
+            if granted {
+                LXPhotosAccess.shared.deletePhotos(assets: assetsToDelete) { success, error in
+                    LXCustomToast.shared.show(
+                        message: "deleting".lx_localized(),
+                        icon: nil,
+                        isLoading: true,
+                        duration: 30.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
+                    self.isProcessing = false // Reset the processing flag after completion
+                    if success {
+                        print("Successfully deleted selected items.")
+                        self.clearSelectedItems()
+                        LXCustomToast.shared.show(
+                            message: "deleted".lx_localized(),
+                            icon: UIImage(named: "preview_operation_done"),
+                            isLoading: false,
+                            duration: 3.0,
+                            interaction: false,
+                            bottomOffset: 152
+                        )
+                        self.removeBottomBar()
+                        
+                    } else if let error = error {
+                        print("Error deleting photos: \(error.localizedDescription)")
+                        LXCustomToast.shared.show(
+                            message: "Error deleting photos: \(error.localizedDescription)",
+                            icon: nil,
+                            isLoading: false,
+                            duration: 1.0,
+                            interaction: false,
+                            bottomOffset: 152
+                        )
                     }
-                } else {
-                    self.isProcessing = false
-                    print("No permission to delete from the photo library.")
-                    
-                    ProgressHUD.error("[TODO] No permission to delete from the photo library")
                 }
+            } else {
+                self.isProcessing = false
+                print("No permission to delete from the photo library.")
+                LXCustomToast.shared.show(
+                    message: "No permission to delete from the photo library",
+                    icon: nil,
+                    isLoading: false,
+                    duration: 1.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
             }
+        }
     }
     
     override func handleBackupAction() {
-            let selectedMediaItems = self.getSelectedItems()
-            guard selectedMediaItems.count == 1 else {
-                print("Only one item can be backed up at a time.")
-                self.isProcessing = false
-                return
-            }
-            
-            let mediaItemToBackup = selectedMediaItems.first!
-            let diskPath = self.ssdUrl
-            
-            // Perform the backup process
+        let selectedMediaItems = self.getSelectedItems()
+        guard !selectedMediaItems.isEmpty else {
+            print("Only one item can be backed up at a time.")
+            self.isProcessing = false
+            return
+        }
+        
+        LXCustomToast.shared.show(
+            message: "backing_up".lx_localized(),
+            icon: nil,
+            isLoading: true,
+            duration: 30.0,
+            interaction: false,
+            bottomOffset: 152
+        )
+        
+        let diskPath = self.ssdUrl
         LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-            [mediaItemToBackup],
+            selectedMediaItems,
             diskPath: diskPath,
             progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                 // Calculate the total number of items
                 let totalItems = completedPhotos + remainingAssets
-                
-                // Log the progress
                 print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                 print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
             },
             completion: { success, error in
                 // Reset the processing flag after backup completion
                 self.isProcessing = false
-                
                 if success {
                     print("Backup completed successfully!")
-                    ProgressHUD.succeed("Backup completed successfully!")
+                    LXCustomToast.shared.show(
+                        message: "backed_up".lx_localized(),
+                        icon: UIImage(named: "preview_operation_done"),
+                        isLoading: false,
+                        duration: 3.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
                     self.clearSelectedItems() // Clear selected items after backup
-                    
-                    // Notify the SSD media list view to update its data source
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
-                    
-                    // Remove any floating UI elements or bars related to backup
                     self.removeBottomBar()
                 } else {
                     // Handle backup failure
                     print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("Backup failed")
+                    LXCustomToast.shared.show(
+                        message: "Backup failed",
+                        icon: nil,
+                        isLoading: false,
+                        duration: 1.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
                 }
             }
         )

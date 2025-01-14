@@ -382,27 +382,38 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
-            let selectedItems = self.getSelectedItems()
-            // Only allow a single file to be saved at a time
-            guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
-                self.isProcessing = false
-                print("Please select a single item to save.")
-                return
-            }
-            
-            // Call saveMediaItemToAlbum for the selected item
+        let selectedItems = self.getSelectedItems()
+        // Only allow a single file to be saved at a time
+        guard !selectedItems.isEmpty else {
+            self.isProcessing = false
+            print("Please select a single item to save.")
+            return
+        }
+        
+        LXCustomToast.shared.show(
+            message: "saving".lx_localized(),
+            icon: nil,
+            isLoading: true,
+            duration: 30.0,
+            interaction: false,
+            bottomOffset: 152
+        )
+        
+        // 将选中的照片或视频备份到外接盘
+        selectedItems.enumerated().forEach { index, mediaItem in
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isProcessing = false
-                
-                self.showLoadingToast(message: "saving".lx_localized())
-                
-                if success {
-                    print("Media saved to Lexar album successfully!")
-                    self.showSucceedToast(message: "saved".lx_localized())
-                    
-                    // Notify the phone media list view to update its data source
+                // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示
+                if success && index == selectedItems.count - 1 {
+                    LXCustomToast.shared.show(
+                        message: "saved".lx_localized(),
+                        icon: UIImage(named: "preview_operation_done"),
+                        isLoading: false,
+                        duration: 3.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
                     NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    // TODO:Comic 移除悬浮条
                     self.removeBottomBar()
                     
                 } else {
@@ -410,6 +421,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.showSucceedToast(message: "Failed".lx_localized())
                 }
             }
+        }
     }
     
     override func handleDeleteAction() {
@@ -420,33 +432,42 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.isProcessing = false
             return
         }
-        
         // 增加弹框确认
         showDeleteConfirmationDialog { [weak self] confirmed in
             guard let self = self, confirmed else { return }
-            
-            // 开始删除
-            self.showLoadingToast(message: "deleting".lx_localized())
-            
             // Call deleteMediaItems with selected items
             LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
+                LXCustomToast.shared.show(
+                    message: "deleting".lx_localized(),
+                    icon: nil,
+                    isLoading: true,
+                    duration: 30.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
                 self.isProcessing = false
                 if success {
-                    print("Selected media items deleted successfully.")
-                    // Update the UI after deletion
-                    // TODO:Comic
-                    //                    self.loadMediaFromSSD()
-                    self.showSucceedToast(message: "delete".lx_localized())
+                    self.loadMediaFromSSD()
+                    LXCustomToast.shared.show(
+                        message: "deleted".lx_localized(),
+                        icon: UIImage(named: "preview_operation_done"),
+                        isLoading: false,
+                        duration: 3.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
                     // 发送通知，传递选中的对象列表
-                    //                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
-                    
-                    self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
-                    
-                    // TODO:Comic 移除悬浮条
+                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
                     self.removeBottomBar()
                 } else {
-                    print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
-                    self.showSucceedToast(message: "Failed")
+                    LXCustomToast.shared.show(
+                        message: "Error saving media: \(error?.localizedDescription ?? "Unknown error")",
+                        icon: nil,
+                        isLoading: false,
+                        duration: 1.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
                 }
             }
         }

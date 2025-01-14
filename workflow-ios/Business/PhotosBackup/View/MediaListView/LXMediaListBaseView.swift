@@ -53,6 +53,8 @@ extension LXMediaListBaseView {
 }
 
 class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
+    // 展示和隐藏底部备份/删除的 bar 回调
+    var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
     var mediaItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
@@ -62,8 +64,6 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     var currentFilterMediaType: FilterRuleType = .filter_type_all
     // 点击了某个图片或视频的回调
     var didSelectItemClosure: ((IndexPath) -> Void)?
-    // 进入多选模式后选中了一个或多个 item
-    var didChoosenSomeItems: ((Int) -> Void)?
     // Store the SSD URL
     var ssdUrl: URL
     var selectedAlbums: [Album] = []
@@ -324,7 +324,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping].contains(currentStatus){
+        if [.backuping, .checking, .scanning].contains(currentStatus){
             // 备份中、检测中、扫描中时不能进入多选模式
             DispatchQueue.main.async {
                 // Show loading toast with interaction blocked
@@ -553,7 +553,6 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         filterView.selectedCount = selectedCount
         
         if isInSelectMode {
-            didChoosenSomeItems?(selectedCount)
             if selectedCount > 0 {
                 showBottomBar()  // Show bottom bar if there are selected items
             } else {
@@ -571,7 +570,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
                     } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
                     }
                 }
             } else {
@@ -579,8 +578,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                 let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
                 if [.backuping, .checking, .scanning].contains(currentStatus){
                     bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                }
-                else{
+                } else {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
                     } else if listType == .phone {
@@ -680,11 +678,13 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
             bottomBar.transform = .identity
         }, completion: nil)
+        previewBottomBarStatusChangeClosure?(true)
     }
     
     // Remove the bottom bar
     func removeBottomBar() {
         bottomBar?.removeFromSuperview()
+        previewBottomBarStatusChangeClosure?(false)
         bottomBar = nil
     }
     
