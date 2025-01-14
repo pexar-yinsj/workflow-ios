@@ -345,7 +345,7 @@ class LXExternalSSDMediaAccess {
         }
         
         // 异步加载缩略图
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .utility).async {
             // 优先从缓存获取
             if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
                 DispatchQueue.main.async {

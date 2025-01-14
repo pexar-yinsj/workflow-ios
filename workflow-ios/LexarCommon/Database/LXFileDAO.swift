@@ -396,7 +396,7 @@ final class LXFileDAO {
         }
     }
     
-    // 删除文件的同时，称除数据库记录，软删除    
+    // 删除文件的同时，称除数据库记录，软删除
     func softDeleteByFileRecords(fileRecords: [FileRecord]) throws {
         guard !fileRecords.isEmpty else {
             print("[softDeleteByFileRecords] No file records provided. Nothing to delete.")
