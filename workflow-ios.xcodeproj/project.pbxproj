@@ -119,6 +119,9 @@
 		DE3F164C2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */; };
 		DE3F164D2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */; };
 		DE3F164E2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */; };
+		DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
+		DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
+		DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -628,6 +631,7 @@
 		DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXLocalized.swift"; sourceTree = "<group>"; };
+		DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIWindow+LXExtension.swift"; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -1151,6 +1155,7 @@
 			children = (
 				DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */,
 				DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */,
+				DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */,
 			);
 			path = LXUIKit;
 			sourceTree = "<group>";
@@ -1769,6 +1774,7 @@
 				12D0EB502C2AC6E300E6E84A /* LexarDiskListViewItem.swift in Sources */,
 				12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */,
 				12FB55902C7D5EBD00C4529E /* LexarProgressControl.swift in Sources */,
+				DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */,
 				12E5587A2C77336D002CFB83 /* PhotosBackupViewController.swift in Sources */,
 				E9C12DCF2C9D92590009E939 /* LXPhotoFilterView.swift in Sources */,
 				E9D4F3C82CD759EE00235609 /* BackupProgressManager.swift in Sources */,
@@ -1813,6 +1819,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E97B0C392D01D0C3005DD78B /* LXMediaPreviewCell.swift in Sources */,
+				DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */,
 				E98146312CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				E98145362CE1E5DC009A9E91 /* LexarDiskListView.swift in Sources */,
 				E97B0C2B2D01D056005DD78B /* LXSSDMediaListView.swift in Sources */,
@@ -1948,6 +1955,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E97B0C3A2D01D0C3005DD78B /* LXMediaPreviewCell.swift in Sources */,
+				DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */,
 				E98146322CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
 				E98145992CE1E5F2009A9E91 /* LexarDiskListView.swift in Sources */,
 				E97B0C2C2D01D056005DD78B /* LXSSDMediaListView.swift in Sources */,
@@ -2425,7 +2433,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2476,7 +2484,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 23;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
