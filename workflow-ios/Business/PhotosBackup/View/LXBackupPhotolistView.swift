@@ -114,6 +114,10 @@ class LXBackupPhotolistView: LXBaseView {
         ssdMediaListView = LXSSDMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!)
         if let ssdMediaListView = ssdMediaListView {
             addSubview(ssdMediaListView)
+            ssdMediaListView.previewBottomBarStatusChangeClosure = { [weak self] isShow in
+                // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
+                self?.customTabBar.isHidden = isShow
+            }
             ssdMediaListView.snp.makeConstraints { make in
                 make.top.equalTo(self.snp.top).offset(0)
                 make.left.right.bottom.equalToSuperview()
@@ -124,6 +128,10 @@ class LXBackupPhotolistView: LXBaseView {
         mediaListView = LXPhoneMediaListView(frame: .zero, viewType: .grouped, ssdUrl: desUrl ?? URL(string: "-")!, pageSource: .backupMainPhotoListView)
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
+            mediaListView.previewBottomBarStatusChangeClosure = { [weak self] isShow in
+                // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
+                self?.customTabBar.isHidden = isShow
+            }
             mediaListView.snp.makeConstraints { make in
                 make.top.equalTo(self.snp.top).offset(0)
                 make.left.right.bottom.equalToSuperview()
@@ -182,12 +190,6 @@ class LXBackupPhotolistView: LXBaseView {
                 guard let self = self else { return }
                 self.showFilterActionSheet(for: self.ssdMediaListView)
             }
-            
-            // 多选模式下选中了图片的回调（可能为 0 或非 0）
-            ssdMediaListView?.didChoosenSomeItems = { [weak self] selectedCount in
-                self?.customTabBar.isHidden = (selectedCount > 0)
-            }
-            
             // 点击了某张图片或视频的回调
             ssdMediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.ssdMediaListView?.mediaSections else {
@@ -229,13 +231,7 @@ class LXBackupPhotolistView: LXBaseView {
         } else if mediaListView?.isHidden == false {
             mediaListView?.filterView.filterActionClosure = { [self] in
                 showFilterActionSheet(for: mediaListView)
-            }
-        
-            // 多选模式下选中了图片的回调（可能为 0 或非 0）
-            mediaListView?.didChoosenSomeItems = { [weak self] selectedCount in
-                self?.customTabBar.isHidden = (selectedCount > 0)
-            }
-            
+            }            
             // 点击了某张图片或视频的回调
             mediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.mediaListView?.mediaSections else {

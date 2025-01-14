@@ -53,6 +53,8 @@ extension LXMediaListBaseView {
 }
 
 class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
+    // 展示和隐藏底部备份/删除的 bar 回调
+    var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
     var mediaItems: [MediaItem] = []
     var oldItems: [MediaItem] = []
@@ -63,8 +65,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
     var currentFilterMediaType: FilterRuleType = .filter_type_all
     // 点击了某个图片或视频的回调
     var didSelectItemClosure: ((IndexPath) -> Void)?
-    // 进入多选模式后选中了一个或多个 item
-    var didChoosenSomeItems: ((Int) -> Void)?
     // Store the SSD URL
     var ssdUrl: URL
     var selectedAlbums: [Album] = []
@@ -554,7 +554,6 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         filterView.selectedCount = selectedCount
         
         if isInSelectMode {
-            didChoosenSomeItems?(selectedCount)
             if selectedCount > 0 {
                 showBottomBar()  // Show bottom bar if there are selected items
             } else {
@@ -681,11 +680,13 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
             bottomBar.transform = .identity
         }, completion: nil)
+        previewBottomBarStatusChangeClosure?(true)
     }
     
     // Remove the bottom bar
     func removeBottomBar() {
         bottomBar?.removeFromSuperview()
+        previewBottomBarStatusChangeClosure?(false)
         bottomBar = nil
     }
     
