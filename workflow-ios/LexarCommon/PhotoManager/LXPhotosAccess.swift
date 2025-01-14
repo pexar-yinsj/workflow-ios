@@ -654,16 +654,18 @@ class LXPhotosAccess {
         // **Start size calculation as early as possible**
         DispatchQueue.global(qos: .userInitiated).async {
             var totalSize: Int64 = 0
-            for identifier in uniqueIdentifiersArray {
-                guard !self.isCancelled else {
-                    print("[fetchUniqueAssetCountAndAssets] Cancelled while estimating asset size.")
-                    sizeCalculationCompletion(0)
-                    return
-                }
-                
-                let assets = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
-                assets.enumerateObjects { asset, _, _ in
-                    totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
+            autoreleasepool {
+                for identifier in uniqueIdentifiersArray {
+                    guard !self.isCancelled else {
+                        print("[fetchUniqueAssetCountAndAssets] Cancelled while estimating asset size.")
+                        sizeCalculationCompletion(0)
+                        return
+                    }
+                    
+                    let assets = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
+                    assets.enumerateObjects { asset, _, _ in
+                        totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
+                    }
                 }
             }
             
@@ -689,8 +691,8 @@ class LXPhotosAccess {
             var assetsArray: [PHAsset] = []
             batchAssets.enumerateObjects { asset, _, _ in
                 assetsArray.append(asset)
-                // Estimate size for each asset
-                totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
+//                // Estimate size for each asset
+//                totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
             }
             
             print(message: "[fetchUniqueAssetCountAndAssets] -- assetsArray:\(assetsArray.count) totalSize:\(totalSize)")

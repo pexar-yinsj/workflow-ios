@@ -89,39 +89,61 @@ class LXSSDMediaListView: LXMediaListBaseView {
 
     @objc private func handleDeleteNotification(_ notification: Notification) {
         if let deletedItems = notification.userInfo?["deletedItems"] as? [MediaItem] {
-            // 将 MediaItem 转换为 FileRecord
-            let deletedRecords = deletedItems.map { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
-            
-            // 提取 filename 和 diskId
-            let filenames = deletedRecords.map { $0.fileName }
-            let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "unknown"
-            
-            print("[handleDeleteNotification] Filenames to delete: \(filenames)")
-            
-            // 调用软删除方法
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    try LXFileDAO.shared.softDeleteByFilename(filenames: filenames, diskId: diskId)
-                    print("[handleDeleteNotification] Successfully marked files as deleted in the database.")
-                    
-                    // 更新 UI 数据
-                    DispatchQueue.main.async {
-                        // 从当前数据中移除被删除的项
-                        self.allFileRecords.removeAll { fileRecord in
-                            filenames.contains(fileRecord.fileName)
-                        }
-                        self.mediaItems.removeAll { mediaItem in
-                            filenames.contains(mediaItem.imgUrl?.lastPathComponent ?? "")
-                        }
-                        
-                        // 刷新 UI
-                        self.updateCollectionView(animated: true)
-                    }
-                } catch {
-                    print("[handleDeleteNotification] Failed to mark files as deleted: \(error)")
-                }
-            }
+            // 调用抽取的更新方法
+            self.updateLocalDataSourceAfterDeletion(deletedItems: deletedItems)
         }
+    }
+    
+    // 更新本地数据源并刷新
+    private func updateLocalDataSourceAfterDeletion(deletedItems: [MediaItem]) {
+        let startTime = Date()
+        print("[updateLocalDataSourceAfterDeletion] Starting update...")
+        print("[updateLocalDataSourceAfterDeletion] Deleted items count: \(deletedItems.count), allFileRecords: \(self.allFileRecords.count)")
+        
+        // 更新 allFileRecords
+        let initialFileRecordsCount = self.allFileRecords.count
+        self.allFileRecords.removeAll { fileRecord in
+            let shouldRemove = deletedItems.contains { mediaItem in
+                fileRecord.fileName == mediaItem.getFileName() &&
+                fileRecord.fromResource == mediaItem.fromResource
+            }
+            if shouldRemove {
+                print("[updateLocalDataSourceAfterDeletion] Removing FileRecord: \(fileRecord.fileName), fromResource: \(fileRecord.fromResource)")
+            }
+            return shouldRemove
+        }
+        print("[updateLocalDataSourceAfterDeletion] FileRecords removed: \(initialFileRecordsCount - self.allFileRecords.count)")
+        
+        // 更新 mediaItems
+        let initialMediaItemsCount = self.mediaItems.count
+        self.mediaItems.removeAll { mediaItem in
+            let shouldRemove = deletedItems.contains { deletedItem in
+                mediaItem.getFileName() == deletedItem.getFileName()
+            }
+            if shouldRemove {
+                print("[updateLocalDataSourceAfterDeletion] Removing MediaItem: \(mediaItem.getFileName())")
+            }
+            return shouldRemove
+        }
+        print("[updateLocalDataSourceAfterDeletion] MediaItems removed: \(initialMediaItemsCount - self.mediaItems.count)")
+        
+        // 更新分组
+        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+            self.mediaItems,
+            viewType: self.currentFilterType,
+            mediaType: self.currentFilterMediaType
+        )
+        
+        // 刷新 UI
+        DispatchQueue.main.async {
+            self.isInSelectMode = false
+            self.updateCollectionView(animated: true)
+        }
+        
+        // 计算耗时
+        let endTime = Date()
+        let timeElapsed = endTime.timeIntervalSince(startTime)
+        print("[updateLocalDataSourceAfterDeletion] Time elapsed: \(timeElapsed) seconds")
     }
     
     private func setupTotalCountLabel() {
@@ -371,29 +393,40 @@ class LXSSDMediaListView: LXMediaListBaseView {
             // Call saveMediaItemToAlbum for the selected item
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isProcessing = false
+                
+                self.showLoadingToast(message: "saving".lx_localized())
+                
                 if success {
                     print("Media saved to Lexar album successfully!")
-                    ProgressHUD.succeed("Media saved to Lexar album successfully")
+                    self.showSucceedToast(message: "saved".lx_localized())
                     
                     // Notify the phone media list view to update its data source
                     NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
                     // TODO:Comic 移除悬浮条
                     self.removeBottomBar()
+                    
                 } else {
                     print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Error saving media")
+                    self.showSucceedToast(message: "Failed".lx_localized())
                 }
             }
     }
     
     override func handleDeleteAction() {
-            let selectedItems = self.getSelectedItems()
-            // If no items are selected, simply return
-            guard !selectedItems.isEmpty else {
-                print("No items selected for deletion.")
-                self.isProcessing = false
-                return
-            }
+        let selectedItems = self.getSelectedItems()
+        // If no items are selected, simply return
+        guard !selectedItems.isEmpty else {
+            print("No items selected for deletion.")
+            self.isProcessing = false
+            return
+        }
+        
+        // 增加弹框确认
+        showDeleteConfirmationDialog { [weak self] confirmed in
+            guard let self = self, confirmed else { return }
+            
+            // 开始删除
+            self.showLoadingToast(message: "deleting".lx_localized())
             
             // Call deleteMediaItems with selected items
             LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
@@ -402,22 +435,21 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     print("Selected media items deleted successfully.")
                     // Update the UI after deletion
                     // TODO:Comic
-                    self.loadMediaFromSSD()
-                    
-                    ProgressHUD.succeed("[TODO] Selected media items deleted successfully")
-                    
+                    //                    self.loadMediaFromSSD()
+                    self.showSucceedToast(message: "delete".lx_localized())
                     // 发送通知，传递选中的对象列表
-                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
-                               
+                    //                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
+                    
+                    self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
                     
                     // TODO:Comic 移除悬浮条
                     self.removeBottomBar()
                 } else {
                     print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
-                    
-                    ProgressHUD.error("[TODO] Error deleting media items")
+                    self.showSucceedToast(message: "Failed")
                 }
             }
+        }
     }
     
     // MARK:-- No ConnectView

@@ -239,10 +239,10 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             showDeleteConfirmationDialog { [weak self] confirmed in
                 guard let self = self, confirmed else { return }
                 
+                self.showLoadingToast(message: "deleting".lx_localized())
                 // Proceed with deletion after confirmation
                 LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
-                    self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully from SSD.")
                         // 发送通知，传递选中的对象列表
@@ -355,29 +355,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             "deletedItem": deletedItem
         ])
     }
-    
-    // Method to show the confirmation dialog
-    private func showDeleteConfirmationDialog(completion: @escaping (Bool) -> Void) {
-        let alert = UIAlertController(title: nil, message: "app_album_delete_dialog_tip".lx_localized(), preferredStyle: .alert)
-        let noAction = UIAlertAction(title: "No", style: .default) { _ in
-            completion(false)
-        }
-        alert.addAction(noAction)
-        let yesAction = UIAlertAction(title: "Yes", style: .default) { _ in
-            completion(true)
-        }
-        alert.addAction(yesAction)
-        if let topController = getTopMostViewController() {
-            topController.present(alert, animated: true, completion: nil)
-        }
-        
-        // 设置两个按钮的字体颜色为相同的颜色
-        // 设置字体颜色相同
-        let actionColor = UIColor.black
-        noAction.setValue(actionColor, forKey: "titleTextColor")
-        yesAction.setValue(actionColor, forKey: "titleTextColor")
-    }
-    
     
     // Toggle UI elements visibility
     @objc private func toggleUIElements() {
@@ -672,36 +649,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         // Allow videoPlayController and collectionView gestures to work together
         return true
-    }
-    
-    // MARK: -- Toast
-    // TODO:Comic 这里晚点处理取消逻辑和异常信息
-    func showSucceedToast(message: String) {
-        DispatchQueue.main.async {
-            // Show success toast with interaction allowed
-            LXCustomToast.shared.show(
-                message: message,
-                icon: UIImage(named: "preview_operation_done"), // Success icon
-                isLoading: false,    // No loading indicator
-                duration: 1.0,       // Duration for the toast to remain visible
-                interaction: true,   // Allows user interaction
-                bottomOffset: 110    // Distance from the bottom bar
-            )
-        }
-    }
-    
-    func showLoadingToast(message: String) {
-        DispatchQueue.main.async {
-            // Show loading toast with interaction blocked
-            LXCustomToast.shared.show(
-                message: message,
-                icon: nil,            // No icon for loading
-                isLoading: true,      // Show loading indicator
-                duration: 2.0,        // Duration for the toast to remain visible
-                interaction: false,   // Blocks user interaction
-                bottomOffset: 100     // Distance from the bottom bar
-            )
-        }
     }
     
     // TODO:Comic 自定义dismiss方法，模仿系统相册

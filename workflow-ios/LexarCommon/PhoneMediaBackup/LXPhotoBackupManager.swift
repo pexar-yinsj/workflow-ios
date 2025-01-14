@@ -62,7 +62,7 @@ class LXPhotoBackupManager {
     private var _currentBackupStatus: BackupStatus = .idle
     private var _isCancelled: Bool = false // 新增的取消标识
     
-    private let writeBufferSize = 256 * 1024 // 256 KB
+    private let writeBufferSize = 1024 * 1024 // 256 KB
     
     var isCancelled: Bool {
          get {
@@ -1008,17 +1008,8 @@ extension LXPhotoBackupManager {
             self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
             outputStream.close()
             
-            
-            
             // 恢复原始 Magic Number
             do {
-//                if let fileHandle = try? FileHandle(forUpdating: fileUrl) {
-//                    fileHandle.seek(toFileOffset: 0)
-//                    fileHandle.write(originalMagicNumber)
-//                    fileHandle.closeFile()
-//                } else {
-//                    throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to restore original Magic Number"])
-//                }
                 try self.restoreMagicNumber(for: fileUrl, originalMagicNumber: originalMagicNumber)
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -1180,8 +1171,8 @@ extension LXPhotoBackupManager {
         let asset = mediaItem.asset ?? PHAsset()
         
         let options = PHImageRequestOptions()
-        options.deliveryMode = .highQualityFormat
-        options.isSynchronous = true
+        options.deliveryMode = .fastFormat
+        options.isSynchronous = false
         options.isNetworkAccessAllowed = false
         
         let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
@@ -1210,17 +1201,6 @@ extension LXPhotoBackupManager {
                 print("[backupImage_V2] Photo is in iCloud. Downloading it locally...")
                 // You can handle iCloud download here
             }
-            
-            // 如果是 WebP 格式，使用 SDWebImageWebPCoder 解码
-//            var dataToWrite = imageData
-            //            if isWebP, let webpImage = SDImageWebPCoder.shared.decodedImage(with: imageData, options: nil),
-            //               let jpegData = webpImage.jpegData(compressionQuality: 1.0) {
-            //                dataToWrite = jpegData
-            //            }
-            if isWebP{
-                print(message: "[backupImage_V2_Webp]--isWebP")
-            }
-            
             
             let magicNumberLength = 16
             let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength) // 临时无效的 Magic Number
@@ -1295,16 +1275,7 @@ extension LXPhotoBackupManager {
             // 备份完修改临时文件为原文后缀名
             let finalFileUrl = temporaryFileUrl.deletingPathExtension()
             do {
-                // 使用 FileHandle 打开临时文件
-                if let fileHandle = try? FileHandle(forUpdating: temporaryFileUrl) {
-                    // 写入原始 Magic Number 到文件头
-                    fileHandle.seek(toFileOffset: 0) // 移动到文件头
-                    fileHandle.write(originalMagicNumber)
-                    fileHandle.closeFile()
-                } else {
-                    throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open file for updating"])
-                }
-                
+                try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
     
                 try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
                 mediaItem.imgUrl = finalFileUrl
@@ -1346,7 +1317,7 @@ extension LXPhotoBackupManager {
         let asset = mediaItem.asset ?? PHAsset()
         
         let options = PHVideoRequestOptions()
-        options.deliveryMode = .highQualityFormat
+        options.deliveryMode = .fastFormat
         options.isNetworkAccessAllowed = false
         options.version = .original
         
@@ -1381,6 +1352,7 @@ extension LXPhotoBackupManager {
                 
                 inputStream.open()
                 outputStream.open()
+                // TODO:Comic 这里想想
 //                defer {
 //                    inputStream.close()
 //                    outputStream.close()
@@ -1485,27 +1457,40 @@ extension LXPhotoBackupManager {
         }
     }
     
-    // 视频文件恢复MagicNumber
-    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) {
+    /// 恢复文件的 Magic Number（通常用于视频或图片文件头的修复操作）
+    /// - Parameters:
+    ///   - fileUrl: 要操作的文件的 URL
+    ///   - originalMagicNumber: 原始 Magic Number 数据
+    /// - Throws: 文件操作异常，例如文件不存在或无法写入
+    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) throws {
         do {
-            // 检查文件是否存在
+            // 1. 检查文件是否存在
             guard FileManager.default.fileExists(atPath: fileUrl.path) else {
                 throw NSError(domain: "FileHandleError", code: NSFileNoSuchFileError, userInfo: [NSLocalizedDescriptionKey: "File not found at \(fileUrl.path)"])
             }
-
-            // 打开文件句柄
+            
+            // 2. 打开文件句柄进行更新操作
             guard let fileHandle = try? FileHandle(forUpdating: fileUrl) else {
                 throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open file for updating"])
             }
-            defer { fileHandle.closeFile() }
-
-            // 写入原始 Magic Number 到文件开头
+            defer { fileHandle.closeFile() } // 确保文件句柄在操作完成后关闭
+            
+            // 3. 验证文件句柄有效性
+            do {
+                _ = try fileHandle.offset() // 检查文件句柄是否可用
+            } catch {
+                throw NSError(domain: "FileHandleError", code: -2, userInfo: [NSLocalizedDescriptionKey: "File handle is invalid or inaccessible: \(error.localizedDescription)"])
+            }
+            
+            // 4. 写入原始 Magic Number 到文件开头
             fileHandle.seek(toFileOffset: 0)
             fileHandle.write(originalMagicNumber)
-
+            print("Successfully restored Magic Number for file: \(fileUrl.path)")
+            
         } catch {
             // 捕获异常并打印日志
             print("Failed to restore Magic Number: \(error.localizedDescription)")
+            throw error // 继续抛出异常以便上层处理
         }
     }
     

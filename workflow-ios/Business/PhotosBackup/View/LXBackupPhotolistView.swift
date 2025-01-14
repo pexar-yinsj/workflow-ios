@@ -222,8 +222,8 @@ class LXBackupPhotolistView: LXBaseView {
             
             // TODO:Comic
             ssdMediaListView?.filterView.clearSelectionClosure = { [weak self] in
-//                guard let self = self else { return }
-//                self.clearSelectionInView(ssdMediaListView)
+                guard let self = self else { return }
+//                self.customTabBar.isHidden = false
             }
             
         } else if mediaListView?.isHidden == false {

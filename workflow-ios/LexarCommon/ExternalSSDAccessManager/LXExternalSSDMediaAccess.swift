@@ -368,7 +368,10 @@ class LXExternalSSDMediaAccess {
     // 加载图片缩略图
     private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
         let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority]
-        let context: [SDWebImageContextOption: Any] = [SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize)]
+        let context: [SDWebImageContextOption: Any] = [
+            SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize),
+            SDWebImageContextOption.imageScaleFactor: UIScreen.main.scale // 设置缩放比例
+        ]
         
         SDWebImageManager.shared.loadImage(
             with: imageUrl,
@@ -631,50 +634,28 @@ class LXExternalSSDMediaAccess {
     
     // Method to delete media items from SSD
     func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
-        FileAccessQueueManager.shared.fileAccessQueue.async {
-            var allDeletionsSuccessful = true
-            var lastError: Error?
+        DispatchQueue.global(qos: .userInitiated).async {
+            // 将 MediaItem 转换为 FileRecord
+            let deletedRecords = medias.compactMap { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
             
-            for media in medias {
-                do {
-                    // Delete based on media type
-                    if media.mediaItemType == .MediaItem_image {
-                        // Delete image
-                        if let imgUrl = media.imgUrl {
-                            try FileManager.default.removeItem(at: imgUrl)
-                            print("Deleted image at \(imgUrl.path)")
-                        }
-                    } else if media.mediaItemType == .MediaItem_video {
-                        // Delete video
-                        if let videoUrl = media.videoUrl {
-                            try FileManager.default.removeItem(at: videoUrl)
-                            print("Deleted video at \(videoUrl.path)")
-                        }
-                    } else if media.mediaItemType == .MediaItem_livephoto {
-                        // Delete both image and video for Live Photo
-                        if let imgUrl = media.imgUrl {
-                            try FileManager.default.removeItem(at: imgUrl)
-                            print("Deleted Live Photo image at \(imgUrl.path)")
-                        }
-                        if let videoUrl = media.videoUrl {
-                            try FileManager.default.removeItem(at: videoUrl)
-                            print("Deleted Live Photo video at \(videoUrl.path)")
-                        }
-                    } else {
-                        print("Unsupported media type for deletion.")
-                    }
-                } catch let error {
-                    allDeletionsSuccessful = false
-                    lastError = error
-                    print("Error deleting media item: \(error.localizedDescription)")
+            do {
+                // 调用软删除方法
+                try LXFileDAO.shared.softDeleteByFileRecords(fileRecords: deletedRecords)
+                print("[deleteMediaItems] Successfully marked files as deleted in the database.")
+                
+                DispatchQueue.main.async {
+                    // 删除成功后，调用完成回调
+                    completion(true, nil)
+                }
+            } catch {
+                print("[deleteMediaItems] Soft delete failed: \(error)")
+                
+                DispatchQueue.main.async {
+                    // 删除失败，返回错误
+                    completion(false, error)
                 }
             }
-            
-            DispatchQueue.main.async {
-                completion(allDeletionsSuccessful, lastError)
-            }
         }
-        
     }
  
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {

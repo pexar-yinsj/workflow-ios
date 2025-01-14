@@ -396,6 +396,33 @@ final class LXFileDAO {
         }
     }
     
+    // 删除文件的同时，称除数据库记录，软删除    
+    func softDeleteByFileRecords(fileRecords: [FileRecord]) throws {
+        guard !fileRecords.isEmpty else {
+            print("[softDeleteByFileRecords] No file records provided. Nothing to delete.")
+            return
+        }
+        
+        try dbPool.write { db in
+            for fileRecord in fileRecords {
+                do {
+                    try db.execute(
+                        sql: """
+                        UPDATE files
+                        SET is_deleted = 1
+                        WHERE file_name = ? AND disk_id = ? AND from_resource = ?
+                        """,
+                        arguments: [fileRecord.fileName, fileRecord.diskId, fileRecord.fromResource]
+                    )
+                    print("[softDeleteByFileRecords] Successfully updated record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource)")
+                } catch {
+                    print("[softDeleteByFileRecords] Failed to update record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource). Error: \(error)")
+                    throw error
+                }
+            }
+        }
+    }
+    
     // MARK: - DELETE
     /// 真正物理删除
     func deleteByID(_ id: Int64) throws {
@@ -465,14 +492,7 @@ extension LXFileDAO {
 
         // 计算 filePath 和 fileName
         let filePath = fullPath.flatMap { URL(fileURLWithPath: $0).deletingLastPathComponent().path } ?? ""
-        let fileName: String
-        if let asset = mediaItem.asset {
-            fileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
-        } else if let path = fullPath {
-            fileName = URL(fileURLWithPath: path).lastPathComponent
-        } else {
-            fileName = "default_filename" // 默认文件名
-        }
+        let fileName = mediaItem.getFileName()
 
         // 创建 FileRecord
         let record = FileRecord(
@@ -484,7 +504,7 @@ extension LXFileDAO {
             fileCreationTime: Int64(mediaItem.creationDate.timeIntervalSince1970), // 确保单位是秒
             mediaItemType: mediaItem.mediaItemType?.intValue ?? 0,
             isDeleted: false,
-            fromResource: 0 // 0: 来自app备份 1: 来自外部磁盘扫描
+            fromResource: mediaItem.fromResource // 0: 来自app备份 1: 来自外部磁盘扫描
         )
         
         return record

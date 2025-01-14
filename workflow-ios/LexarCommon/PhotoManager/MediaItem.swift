@@ -78,4 +78,33 @@ class MediaItem: Hashable {
         
         return imgUrlEqual && videoUrlEqual
     }
+    
+    /// 获取文件名，根据 `fromResource` 判断是否需要文件扩展名
+    func getFileName() -> String {
+        // 确定文件路径
+        let filePath: String?
+        switch mediaItemType {
+        case .MediaItem_image, .MediaItem_livephoto:
+            filePath = imgUrl?.path
+        case .MediaItem_video:
+            filePath = videoUrl?.path
+        default:
+            filePath = nil
+        }
+        
+        guard let path = filePath else {
+            return "default_filename" // 如果路径不存在，返回默认文件名
+        }
+        
+        if fromResource == 0 {
+            // 来自 App 备份，不需要扩展名
+            return URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
+        } else if fromResource == 1 {
+            // 来自外部磁盘，保留扩展名
+            return URL(fileURLWithPath: path).lastPathComponent
+        } else {
+            // 其他情况，返回完整文件名
+            return URL(fileURLWithPath: path).lastPathComponent
+        }
+    }
 }

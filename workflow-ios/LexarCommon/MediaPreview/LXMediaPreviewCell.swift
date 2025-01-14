@@ -41,6 +41,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     private var player: AVPlayer?
     private var timeObserverToken: Any?
     
+    private var videoRequestID: PHImageRequestID?
+    
     // Add Video Play Controller
     var videoPlayController: LXVideoPlayController?
     private var isVideoReadyToPlay = false
@@ -118,6 +120,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     override func prepareForReuse() {
         super.prepareForReuse()
+        if let videoRequestID = videoRequestID {
+            PHImageManager.default().cancelImageRequest(videoRequestID)
+            self.videoRequestID = nil
+        }
+        
         scrollView.setZoomScale(1.0, animated: false)
         removePlayer()
         livePhotoView.isHidden = true
@@ -187,7 +194,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     // Configure video with PHAsset
     private func configureVideo(with asset: PHAsset) {
         let options = PHVideoRequestOptions()
-        options.deliveryMode = .automatic
+        options.deliveryMode = .highQualityFormat
+        
+        // Cancel any ongoing request before making a new one
+        if let videoRequestID = videoRequestID {
+            PHImageManager.default().cancelImageRequest(videoRequestID)
+        }
         
         LXPhotosAccess.shared.getVideo(from: asset) { [weak self] avAsset, _, _ in
             guard let avAsset = avAsset else { return }

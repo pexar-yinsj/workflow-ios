@@ -52,10 +52,9 @@ extension LXMediaListBaseView {
     }
 }
 
-class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
+class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     // Shared properties
     var mediaItems: [MediaItem] = []
-    var oldItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
     var currentViewType: MediaViewType = .grouped
     var currentFilterType: FilterRuleType = .filter_view_day
