@@ -71,7 +71,7 @@ class LXBackupPhotolistView: LXBaseView {
     }
     
     deinit {
-        print("[LXBackupPhotolistView] deinit called")
+        print("[LXBackupPhotolistView]--deinit")
         mediaListView = nil
         ssdMediaListView = nil
         unregisterForMediaUpdates()
@@ -115,8 +115,9 @@ class LXBackupPhotolistView: LXBaseView {
         if let ssdMediaListView = ssdMediaListView {
             addSubview(ssdMediaListView)
             ssdMediaListView.previewBottomBarStatusChangeClosure = { [weak self] isShow in
+                guard let self = self else { return }
                 // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
-                self?.customTabBar.isHidden = isShow
+                self.customTabBar.isHidden = isShow
             }
             ssdMediaListView.snp.makeConstraints { make in
                 make.top.equalTo(self.snp.top).offset(0)
@@ -129,8 +130,9 @@ class LXBackupPhotolistView: LXBaseView {
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.previewBottomBarStatusChangeClosure = { [weak self] isShow in
+                guard let self = self else { return }
                 // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
-                self?.customTabBar.isHidden = isShow
+                self.customTabBar.isHidden = isShow
             }
             mediaListView.snp.makeConstraints { make in
                 make.top.equalTo(self.snp.top).offset(0)
@@ -229,7 +231,8 @@ class LXBackupPhotolistView: LXBaseView {
             }
             
         } else if mediaListView?.isHidden == false {
-            mediaListView?.filterView.filterActionClosure = { [self] in
+            mediaListView?.filterView.filterActionClosure = { [weak self] in
+                guard let self = self else { return }
                 showFilterActionSheet(for: mediaListView)
             }            
             // 点击了某张图片或视频的回调

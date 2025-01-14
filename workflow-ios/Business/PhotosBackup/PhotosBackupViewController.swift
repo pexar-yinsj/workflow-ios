@@ -101,7 +101,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     deinit {
-        print(message: "[PhotosBackupViewController] --deinit")
+        print("[PhotosBackupViewController] --deinit")
         clearPhotobackupResources()
         stopSSDConnectionMonitoring()
         // Remove observers to avoid memory leaks

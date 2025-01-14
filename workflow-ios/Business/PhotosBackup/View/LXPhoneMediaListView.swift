@@ -26,9 +26,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         return LXAccessRestrictedView()
     }()
     
-    // 动画状态回调，用于通知 `BackupListViewController`
-    var onAnimationStateChanged: ((Bool) -> Void)?
-    
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL, pageSource: PhoneMediaListPageSource) {
         self.pageSource = pageSource
         // Pass listType to the parent class
@@ -47,8 +44,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     deinit {
-        NotificationCenter.default.removeObserver(self, name: .LXSSDMediaUpdated, object: nil)
-        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        print("[LXPhoneMediaListView]--deinit")
+        NotificationCenter.default.removeObserver(self)
     }
     
     required init?(coder: NSCoder) {
@@ -103,8 +100,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             } else {
                 let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(self.mediaItems, mediaType: filterType.toFilterType())
-                
-//                self.mediaSections = [MediaSection(title: "Normal",displayTitle: "Grouped by day", items: self.mediaItems)]
             }
             
             DispatchQueue.main.async {
@@ -126,7 +121,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
          LXPhotoBackupManager.shared.getUnbackedAssets { [weak self] unbackedAssets in
              guard let self = self else { return }
              // Stop loading UI and update collection view
-             // TODO:Comic 数据源的更新放到主线程，保持同步，待验证线程问题
              // Set mediaItems to unbacked assets only
              self.mediaItems = unbackedAssets
              // Group media items by view type if necessary
@@ -218,7 +212,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             return
         }
         // Request authorization to delete assets
-        LXPhotosAccess.requestPhotoLibraryAccess { granted in
+        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+            guard let self = self else { return }
+            
             if granted {
                 LXPhotosAccess.shared.deletePhotos(assets: assetsToDelete) { success, error in
                     LXCustomToast.shared.show(
@@ -291,13 +287,17 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
             selectedMediaItems,
             diskPath: diskPath,
-            progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+            progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+                guard let self = self else { return }
+                
                 // Calculate the total number of items
                 let totalItems = completedPhotos + remainingAssets
                 print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                 print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
             },
-            completion: { success, error in
+            completion: {[weak self] success, error in
+                guard let self = self else { return }
+                
                 // Reset the processing flag after backup completion
                 self.isProcessing = false
                 if success {
@@ -346,10 +346,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation
                           options: .transitionCrossDissolve,  // Type of transition animation
-                          animations: {
-            self.collectionView.reloadData()  // This is where the reload happens with animation
-        }) { finished in
-            self.isAnimating = false
+                          animations: { [weak self] in
+            self?.collectionView.reloadData()  // This is where the reload happens with animation
+        }) { [weak self] finished in
+            self?.isAnimating = false
         }
     }
 }

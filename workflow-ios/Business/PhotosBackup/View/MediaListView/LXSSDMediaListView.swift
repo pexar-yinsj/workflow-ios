@@ -160,7 +160,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
         
     deinit {
-        print("[LXMediaListBaseView]--deinit")
+        print("[LXSSDMediaListView]--deinit")
         NotificationCenter.default.removeObserver(self)
         stopLoadMoreTimer()
     }
