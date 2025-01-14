@@ -325,7 +325,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping].contains(currentStatus){
+        if [.backuping, .checking, .scanning].contains(currentStatus){
             // 备份中、检测中、扫描中时不能进入多选模式
             DispatchQueue.main.async {
                 // Show loading toast with interaction blocked
@@ -571,7 +571,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
                     } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
                     }
                 }
             } else {
@@ -579,8 +579,7 @@ class LXMediaListBaseView: UIView, LXPhotoFilterViewDelegate {
                 let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
                 if [.backuping, .checking, .scanning].contains(currentStatus){
                     bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                }
-                else{
+                } else {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
                     } else if listType == .phone {

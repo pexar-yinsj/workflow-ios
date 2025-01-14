@@ -362,7 +362,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     override func handleSaveAction() {
         let selectedItems = self.getSelectedItems()
         // Only allow a single file to be saved at a time
-        guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
+        guard !selectedItems.isEmpty else {
             self.isProcessing = false
             print("Please select a single item to save.")
             return
@@ -377,29 +377,25 @@ class LXSSDMediaListView: LXMediaListBaseView {
             bottomOffset: 152
         )
         
-        // Call saveMediaItemToAlbum for the selected item
-        LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
-            self.isProcessing = false
-            if success {
-                LXCustomToast.shared.show(
-                    message: "saved".lx_localized(),
-                    icon: UIImage(named: "preview_operation_done"),
-                    isLoading: false,
-                    duration: 3.0,
-                    interaction: false,
-                    bottomOffset: 152
-                )
-                NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                self.removeBottomBar()
-            } else {
-                LXCustomToast.shared.show(
-                    message: "Error saving media: \(error?.localizedDescription ?? "Unknown error")",
-                    icon: nil,
-                    isLoading: false,
-                    duration: 1.0,
-                    interaction: false,
-                    bottomOffset: 152
-                )
+        // 将选中的照片或视频备份到外接盘
+        selectedItems.enumerated().forEach { index, mediaItem in
+            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                self.isProcessing = false
+                // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示
+                if success && index == selectedItems.count - 1 {
+                    LXCustomToast.shared.show(
+                        message: "saved".lx_localized(),
+                        icon: UIImage(named: "preview_operation_done"),
+                        isLoading: false,
+                        duration: 3.0,
+                        interaction: false,
+                        bottomOffset: 152
+                    )
+                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                    self.removeBottomBar()
+                } else {
+                    print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                }
             }
         }
     }

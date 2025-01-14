@@ -272,7 +272,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     override func handleBackupAction() {
         let selectedMediaItems = self.getSelectedItems()
-        guard selectedMediaItems.count == 1 else {
+        guard !selectedMediaItems.isEmpty else {
             print("Only one item can be backed up at a time.")
             self.isProcessing = false
             return
@@ -287,10 +287,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             bottomOffset: 152
         )
         
-        let mediaItemToBackup = selectedMediaItems.first!
         let diskPath = self.ssdUrl
         LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-            [mediaItemToBackup],
+            selectedMediaItems,
             diskPath: diskPath,
             progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                 // Calculate the total number of items
@@ -323,7 +322,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                         isLoading: false,
                         duration: 1.0,
                         interaction: false,
-                        bottomOffset: 152                    )
+                        bottomOffset: 152
+                    )
                 }
             }
         )
