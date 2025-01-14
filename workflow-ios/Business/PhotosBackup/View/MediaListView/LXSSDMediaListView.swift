@@ -360,64 +360,93 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
-            let selectedItems = self.getSelectedItems()
-            // Only allow a single file to be saved at a time
-            guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
-                self.isProcessing = false
-                print("Please select a single item to save.")
-                return
+        let selectedItems = self.getSelectedItems()
+        // Only allow a single file to be saved at a time
+        guard selectedItems.count == 1, let mediaItem = selectedItems.first else {
+            self.isProcessing = false
+            print("Please select a single item to save.")
+            return
+        }
+        
+        LXCustomToast.shared.show(
+            message: "saving".lx_localized(),
+            icon: nil,
+            isLoading: true,
+            duration: 30.0,
+            interaction: false,
+            bottomOffset: 152
+        )
+        
+        // Call saveMediaItemToAlbum for the selected item
+        LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+            self.isProcessing = false
+            if success {
+                LXCustomToast.shared.show(
+                    message: "saved".lx_localized(),
+                    icon: UIImage(named: "preview_operation_done"),
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
+                NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                self.removeBottomBar()
+            } else {
+                LXCustomToast.shared.show(
+                    message: "Error saving media: \(error?.localizedDescription ?? "Unknown error")",
+                    icon: nil,
+                    isLoading: false,
+                    duration: 1.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
             }
-            
-            // Call saveMediaItemToAlbum for the selected item
-            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
-                self.isProcessing = false
-                if success {
-                    print("Media saved to Lexar album successfully!")
-                    ProgressHUD.succeed("Media saved to Lexar album successfully")
-                    
-                    // Notify the phone media list view to update its data source
-                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    // TODO:Comic 移除悬浮条
-                    self.removeBottomBar()
-                } else {
-                    print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
-                    ProgressHUD.error("[TODO] Error saving media")
-                }
-            }
+        }
     }
     
     override func handleDeleteAction() {
-            let selectedItems = self.getSelectedItems()
-            // If no items are selected, simply return
-            guard !selectedItems.isEmpty else {
-                print("No items selected for deletion.")
-                self.isProcessing = false
-                return
+        let selectedItems = self.getSelectedItems()
+        // If no items are selected, simply return
+        guard !selectedItems.isEmpty else {
+            print("No items selected for deletion.")
+            self.isProcessing = false
+            return
+        }
+        // Call deleteMediaItems with selected items
+        LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
+            LXCustomToast.shared.show(
+                message: "deleting".lx_localized(),
+                icon: nil,
+                isLoading: true,
+                duration: 30.0,
+                interaction: false,
+                bottomOffset: 152
+            )
+            self.isProcessing = false
+            if success {
+                self.loadMediaFromSSD()
+                LXCustomToast.shared.show(
+                    message: "deleted".lx_localized(),
+                    icon: UIImage(named: "preview_operation_done"),
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
+                // 发送通知，传递选中的对象列表
+                NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
+                self.removeBottomBar()
+            } else {
+                LXCustomToast.shared.show(
+                    message: "Error saving media: \(error?.localizedDescription ?? "Unknown error")",
+                    icon: nil,
+                    isLoading: false,
+                    duration: 1.0,
+                    interaction: false,
+                    bottomOffset: 152
+                )
             }
-            
-            // Call deleteMediaItems with selected items
-            LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
-                self.isProcessing = false
-                if success {
-                    print("Selected media items deleted successfully.")
-                    // Update the UI after deletion
-                    // TODO:Comic
-                    self.loadMediaFromSSD()
-                    
-                    ProgressHUD.succeed("[TODO] Selected media items deleted successfully")
-                    
-                    // 发送通知，传递选中的对象列表
-                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
-                               
-                    
-                    // TODO:Comic 移除悬浮条
-                    self.removeBottomBar()
-                } else {
-                    print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
-                    
-                    ProgressHUD.error("[TODO] Error deleting media items")
-                }
-            }
+        }
     }
     
     // MARK:-- No ConnectView

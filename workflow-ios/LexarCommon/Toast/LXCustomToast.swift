@@ -100,7 +100,9 @@ public class LXCustomToast: UIView {
         interaction: Bool = true,
         bottomOffset: CGFloat? = nil  // Optional parameter; nil means centered
     ) {
-        guard let window = getActiveWindow() else { return }
+        guard let window = UIWindow.getTopMostWindow() else {
+            return
+        }
 
         // Dismiss any current toast if showing
         if isShowing {
@@ -134,7 +136,7 @@ public class LXCustomToast: UIView {
         interaction: Bool,
         bottomOffset: CGFloat?
     ) {
-        guard let window = getActiveWindow() else { return }
+        guard let window = UIWindow.getTopMostWindow() else { return }
 
         // Set up message
         messageLabel.text = message
@@ -220,69 +222,4 @@ public class LXCustomToast: UIView {
             completion?()
         }
     }
-
-    private func getActiveWindow() -> UIWindow? {
-        if #available(iOS 13.0, *) {
-            return UIApplication.shared.connectedScenes
-                .filter { $0.activationState == .foregroundActive }
-                .compactMap { $0 as? UIWindowScene }
-                .first?.windows
-                .first { $0.isKeyWindow }
-        } else {
-            return UIApplication.shared.keyWindow
-        }
-    }
 }
-
-//// Custom crescent-shaped loading indicator
-//class CrescentActivityIndicator: UIView {
-//
-//    private let shapeLayer = CAShapeLayer()
-//
-//    override init(frame: CGRect) {
-//        super.init(frame: frame)
-//        setupIndicator()
-//    }
-//
-//    required init?(coder: NSCoder) {
-//        super.init(coder: coder)
-//        setupIndicator()
-//    }
-//
-//    private func setupIndicator() {
-//        let radius: CGFloat = 12 // Radius to match 32x32 size with padding
-//        let arcCenter = CGPoint(x: 16, y: 16) // Center of the 32x32 view
-//        let startAngle: CGFloat = .pi * 1.25
-//        let endAngle: CGFloat = .pi * 1.75
-//
-//        let path = UIBezierPath(arcCenter: arcCenter, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: true)
-//
-//        shapeLayer.path = path.cgPath
-//        shapeLayer.strokeColor = UIColor.white.cgColor
-//        shapeLayer.fillColor = UIColor.clear.cgColor
-//        shapeLayer.lineWidth = 3
-//        shapeLayer.lineCap = .round
-//
-//        layer.addSublayer(shapeLayer)
-//        animate()
-//    }
-//
-//    private func animate() {
-//        let rotationAnimation = CABasicAnimation(keyPath: "transform.rotation")
-//        rotationAnimation.toValue = 2 * Double.pi
-//        rotationAnimation.duration = 0.5
-//        rotationAnimation.repeatCount = .infinity
-//
-//        layer.add(rotationAnimation, forKey: "rotationAnimation")
-//    }
-//    
-//    func startAnimating() {
-//        isHidden = false
-//        animate()
-//    }
-//    
-//    func stopAnimating() {
-//        isHidden = true
-//        layer.removeAnimation(forKey: "rotationAnimation")
-//    }
-//}
