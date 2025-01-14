@@ -398,6 +398,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             interaction: false,
             bottomOffset: 152
         )
+//        self.showLoadingToast(message: "saving".lx_localized())
         
         // 将选中的照片或视频备份到外接盘
         selectedItems.enumerated().forEach { index, mediaItem in
@@ -432,42 +433,26 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.isProcessing = false
             return
         }
+        
+        // 开始删除
+        self.showLoadingToast(message: "deleting".lx_localized())
+        
         // 增加弹框确认
         showDeleteConfirmationDialog { [weak self] confirmed in
             guard let self = self, confirmed else { return }
             // Call deleteMediaItems with selected items
             LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
-                LXCustomToast.shared.show(
-                    message: "deleting".lx_localized(),
-                    icon: nil,
-                    isLoading: true,
-                    duration: 30.0,
-                    interaction: false,
-                    bottomOffset: 152
-                )
+                // 开始删除
                 self.isProcessing = false
                 if success {
-                    self.loadMediaFromSSD()
-                    LXCustomToast.shared.show(
-                        message: "deleted".lx_localized(),
-                        icon: UIImage(named: "preview_operation_done"),
-                        isLoading: false,
-                        duration: 3.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
+                    self.showSucceedToast(message: "deleted".lx_localized())
                     // 发送通知，传递选中的对象列表
-                    NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": selectedItems])
+                    self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
+                    
                     self.removeBottomBar()
                 } else {
-                    LXCustomToast.shared.show(
-                        message: "Error saving media: \(error?.localizedDescription ?? "Unknown error")",
-                        icon: nil,
-                        isLoading: false,
-                        duration: 1.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
+                    print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
+                    self.showSucceedToast(message: "Failed".lx_localized())
                 }
             }
         }

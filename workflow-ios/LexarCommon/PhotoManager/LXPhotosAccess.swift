@@ -152,6 +152,27 @@ class LXPhotosAccess {
         return assets
     }
     
+    // 分页拉取
+//    func fetchAssets_limit(in collection: PHAssetCollection, fetchLimit: Int = 100) -> [PHAsset] {
+//        var assets: [PHAsset] = []
+//        let options = PHFetchOptions()
+//        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
+//        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+//        options.fetchLimit = fetchLimit // 每次最多加载 fetchLimit 个资源
+//
+//        var startIndex = 0
+//        repeat {
+//            options.fetchOffset = startIndex
+//            let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
+//            fetchResult.enumerateObjects { asset, _, _ in
+//                assets.append(asset)
+//            }
+//            startIndex += fetchLimit
+//        } while startIndex < fetchResult.count // 判断是否还有剩余资源未加载
+//
+//        return assets
+//    }
+    
     /// 根据 localIdentifier 获取相册
     func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [localIdentifier], options: nil)
@@ -353,10 +374,13 @@ class LXPhotosAccess {
             let scaleFactor = UIScreen.main.scale
             let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
             
-            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill) { image in
+            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
                 if let image = image {
                     // 缓存图片
-                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                    DispatchQueue.global(qos: .background).async {
+                        SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false)
+                    }
+//                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
                 }
                 DispatchQueue.main.async {
                     completion(image)

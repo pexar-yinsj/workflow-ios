@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SDWebImageWebPCoder
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -16,6 +17,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Override point for customization after application launch.
         // 启动App，beginning
         logAppStart()
+        
+        // SDWebImageCache缓存设置
+        configureSDWebImageCacheSettings()
        
 #if DOMESTIC
         print("Running Domestic Version with Umeng SDK")
@@ -45,6 +49,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
+    
+    func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        SDImageCache.shared.clearMemory()
+        print("Memory cache cleared")
+    }
 
     // 启动日志打印方法，待完善
     func logAppStart() {
@@ -57,6 +66,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #else
                 print("[Lexar-WorkFlow] App started in unknown mode")
         #endif
+    }
+    
+    func configureSDWebImageCacheSettings() {
+        // 配置 SDImageCache
+        let cacheConfig = SDImageCache.shared.config
+
+        cacheConfig.maxMemoryCost = 300 * 1024 * 1024  // 300MB 内存缓存
+        cacheConfig.maxDiskSize = 1 * 1024 * 1024 * 1024  // 1GB 磁盘缓存
+        cacheConfig.maxMemoryCount = 500  // 最多缓存500张图片
+
+        // 缓存到磁盘的策略
+        cacheConfig.shouldCacheImagesInMemory = true  // 内存缓存
+        cacheConfig.diskCacheExpireType = .accessDate  // 根据最近访问时间过期
+        cacheConfig.maxDiskAge = 60 * 60 * 24 * 7  // 磁盘缓存 7 天
+        
+        // 启用自动压缩，降低磁盘缓存占用
+        cacheConfig.shouldUseWeakMemoryCache = true
     }
     
     static func getSafeAreaInsets() -> UIEdgeInsets? {
