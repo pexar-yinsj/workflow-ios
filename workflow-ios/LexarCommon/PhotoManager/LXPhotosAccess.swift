@@ -392,7 +392,7 @@ class LXPhotosAccess {
 
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        LXThumbnailQueueManager.shared.async {
+        DispatchQueue.global(qos: .utility).async {
             // 生成缓存键
             let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
             
@@ -888,8 +888,8 @@ class LXThumbnailQueueManager {
     private let semaphore: DispatchSemaphore
     
     private init() {
-        queue = DispatchQueue(label: "com.lexar.thumbnailQueue", qos: .utility, attributes: .concurrent)
-        semaphore = DispatchSemaphore(value: 6) // 根据硬件性能动态调整
+        queue = DispatchQueue(label: "com.lexar.thumbnailQueue", qos: .userInitiated, attributes: .concurrent)
+        semaphore = DispatchSemaphore(value: 20) // 根据硬件性能动态调整
     }
     
     func async(_ task: @escaping () -> Void) {

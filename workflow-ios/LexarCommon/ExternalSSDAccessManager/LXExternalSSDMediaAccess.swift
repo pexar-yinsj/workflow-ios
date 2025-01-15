@@ -328,9 +328,9 @@ class LXExternalSSDMediaAccess {
         // 计算缓存键
         let fileName = mediaItem.getFileName()
         cacheKey = "\(fileName)-thumbnail"
-        
+
         // 异步加载缩略图
-        LXThumbnailQueueManager.shared.async {            
+        DispatchQueue.global(qos: .utility).async {
             // 优先从缓存获取
             if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
                 DispatchQueue.main.async {
