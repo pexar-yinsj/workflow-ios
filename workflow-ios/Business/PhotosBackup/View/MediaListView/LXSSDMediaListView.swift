@@ -95,6 +95,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     // 更新本地数据源并刷新
+    /// <#Description#>
+    /// - Parameter deletedItems: <#deletedItems description#>
     private func updateLocalDataSourceAfterDeletion(deletedItems: [MediaItem]) {
         let startTime = Date()
         print("[updateLocalDataSourceAfterDeletion] Starting update...")
@@ -434,12 +436,13 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         
-        // 开始删除
-        self.showLoadingToast(message: "deleting".lx_localized())
-        
         // 增加弹框确认
         showDeleteConfirmationDialog { [weak self] confirmed in
             guard let self = self, confirmed else { return }
+            
+            // 开始删除
+            self.showLoadingToast(message: "deleting".lx_localized())
+            
             // Call deleteMediaItems with selected items
             LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
                 // 开始删除

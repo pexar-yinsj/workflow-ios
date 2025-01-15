@@ -403,6 +403,8 @@ final class LXFileDAO {
             return
         }
         
+        let startTime = CFAbsoluteTimeGetCurrent() // 记录开始时间
+        
         try dbPool.write { db in
             for fileRecord in fileRecords {
                 do {
@@ -421,6 +423,10 @@ final class LXFileDAO {
                 }
             }
         }
+        
+        let endTime = CFAbsoluteTimeGetCurrent() // 记录结束时间
+        let duration = endTime - startTime // 计算耗时
+        print("[softDeleteByFileRecords] Time taken: \(duration) seconds")
     }
     
     // MARK: - DELETE
