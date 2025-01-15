@@ -118,8 +118,11 @@ class AlbumItem: UICollectionViewCell {
     }
     
     // 配置单元格数据的方法
-    func configure(with image: UIImage, title: String, subtitle: String, selected: Bool) {
-        imageView.image = image
+    func configure(with image: UIImage?, title: String, subtitle: String, selected: Bool) {
+        // 如果传入的 image 为 nil，则使用占位图
+        let placeholderImage = UIImage(named: "listview_thumbImage_placeholder")
+        imageView.image = image ?? placeholderImage
+        
         titleLabel.text = title
         subtitleLabel.text = subtitle
         ItemSelection.isSelected = selected

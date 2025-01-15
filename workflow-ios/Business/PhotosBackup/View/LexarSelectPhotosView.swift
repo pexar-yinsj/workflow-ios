@@ -304,18 +304,18 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
         let album = albumsWithAssets[indexPath.row]
-        if let collection = LXPhotosAccess.shared.fetchAlbum(with: album.localIdentifier) {
-            let assets = LXPhotosAccess.shared.fetchAssets(in: collection)
-            if let lastAsset = assets.first {
-                LXPhotosAccess.shared.getThumbnailImage(from: lastAsset, targetSize: CGSizeMake(itemSize, itemSize)) { image in
-                    DispatchQueue.main.async {
-                        if let img = image {
-                            let isSelected = self.indexesOfSelectedAlbum.contains(indexPath.item)
-                            cell.configure(with: img, title: album.title, subtitle: String(assets.count), selected: isSelected)
-                        }
-                    }
+        
+        if let coverAsset = album.coverAsset {
+            LXPhotosAccess.shared.getThumbnailImage(from: coverAsset, targetSize: CGSize(width: itemSize, height: itemSize)) { image in
+                DispatchQueue.main.async {
+                    let isSelected = self.indexesOfSelectedAlbum.contains(indexPath.item)
+                    cell.configure(with: image, title: album.title, subtitle: "\(album.photoCount)", selected: isSelected)
                 }
             }
+        } else {
+            // 如果没有封面，使用占位图
+            let isSelected = indexesOfSelectedAlbum.contains(indexPath.item)
+            cell.configure(with: UIImage(named: "listview_thumbImage_placeholder"), title: album.title, subtitle: "0", selected: isSelected)
         }
         return cell
     }

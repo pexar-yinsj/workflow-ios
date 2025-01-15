@@ -324,28 +324,13 @@ class LXExternalSSDMediaAccess {
     
     func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         let cacheKey: String
-        let filePath: String?
-        
-        // 根据媒体类型确定路径
-        switch mediaItem.mediaItemType {
-        case .MediaItem_image, .MediaItem_livephoto:
-            filePath = mediaItem.imgUrl?.path
-        case .MediaItem_video:
-            filePath = mediaItem.videoUrl?.path
-        default:
-            filePath = nil
-        }
         
         // 计算缓存键
-        if let filePath = filePath {
-            cacheKey = "\(URL(fileURLWithPath: filePath).deletingPathExtension().lastPathComponent)-thumbnail"
-        } else {
-            DispatchQueue.main.async { completion(nil) }
-            return
-        }
+        let fileName = mediaItem.getFileName()
+        cacheKey = "\(fileName)-thumbnail"
         
         // 异步加载缩略图
-        DispatchQueue.global(qos: .utility).async {
+        LXThumbnailQueueManager.shared.async {            
             // 优先从缓存获取
             if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
                 DispatchQueue.main.async {

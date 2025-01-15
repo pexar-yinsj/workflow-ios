@@ -72,7 +72,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 配置 SDImageCache
         let cacheConfig = SDImageCache.shared.config
 
-        cacheConfig.maxMemoryCost = 300 * 1024 * 1024  // 300MB 内存缓存
+        cacheConfig.maxMemoryCost = 300 * 1024 * 1024  // 500MB 内存缓存
         cacheConfig.maxDiskSize = 1 * 1024 * 1024 * 1024  // 1GB 磁盘缓存
         cacheConfig.maxMemoryCount = 500  // 最多缓存500张图片
 

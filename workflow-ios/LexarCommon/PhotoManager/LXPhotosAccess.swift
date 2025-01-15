@@ -14,6 +14,15 @@ struct Album: Codable {
     let title: String
     let localIdentifier: String
     var select: Bool
+    var coverAssetIdentifier: String? // 用于存储封面资源的 localIdentifier
+    var photoCount: Int
+
+    // 自定义计算属性，动态获取 `PHAsset`
+    var coverAsset: PHAsset? {
+        guard let identifier = coverAssetIdentifier else { return nil }
+        let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
+        return fetchResult.firstObject
+    }
 }
 
 struct MediaSection {
@@ -79,6 +88,8 @@ class LXPhotosAccess {
     // 新增 isCancelled 属性
     private var isCancelled: Bool = false
     
+    private let scaleFactor = UIScreen.main.scale
+    
     // 请求照片库访问权限
     static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
         let status = PHPhotoLibrary.authorizationStatus()
@@ -115,24 +126,47 @@ class LXPhotosAccess {
     func loadAlbums() -> [Album] {
         var albumsWithAssets: [Album] = []
         let albums = fetchAllAlbums()
+        
         for album in albums {
-            let assets = fetchAssets(in: album)
-            // localIdentifier 是用来唯一标识照片库对象的字符串
-            var albumData = Album(title: album.localizedTitle ?? "-", localIdentifier: album.localIdentifier, select: false)
-            if assets.count > 0 {
-                if isRecentsAlbum(album) {
-                    albumData.select = true
-                    if albumsWithAssets.count > 0 {
-                        albumsWithAssets.insert(albumData, at: 0)
-                    } else {
-                        albumsWithAssets.append(albumData)
-                    }
+            if let coverAsset = fetchCoverAsset(in: album) { // 获取封面资源
+                let photoCount = fetchPhotoCount(in: album) // 获取相册照片数量
+                let albumData = Album(
+                    title: album.localizedTitle ?? "-",
+                    localIdentifier: album.localIdentifier,
+                    select: isRecentsAlbum(album), // 最近相册默认选中
+                    coverAssetIdentifier: coverAsset.localIdentifier,
+                    photoCount: photoCount
+                )
+                if albumData.select {
+                    albumsWithAssets.insert(albumData, at: 0) // 最近项目放在首位
                 } else {
                     albumsWithAssets.append(albumData)
                 }
             }
         }
+        
         return albumsWithAssets
+    }
+    
+    // 获取相册的第一张图（封面）：
+    func fetchCoverAsset(in collection: PHAssetCollection) -> PHAsset? {
+        let options = PHFetchOptions()
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.fetchLimit = 1 // 只取一张作为封面
+        
+        let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
+        return fetchResult.firstObject
+    }
+    
+    // 高效获取每个相册的照片数量
+    func fetchPhotoCount(in collection: PHAssetCollection) -> Int {
+        let options = PHFetchOptions()
+        // 只获取本地资源（不包括 iCloud）
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
+        
+        // 使用 PHAsset 的 fetchCount 属性获取照片数量
+        return PHAsset.fetchAssets(in: collection, options: options).count
     }
     
     // 获取单个相册中所有的图片视频资源（不包括 iCloud）
@@ -358,7 +392,7 @@ class LXPhotosAccess {
 
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        DispatchQueue.global(qos: .utility).async {
+        LXThumbnailQueueManager.shared.async {
             // 生成缓存键
             let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
             
@@ -371,20 +405,28 @@ class LXPhotosAccess {
             }
             
             // 未命中缓存，发起请求
-            let scaleFactor = UIScreen.main.scale
-            let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
+            let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
             
             self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
                 if let image = image {
                     // 缓存图片
                     DispatchQueue.global(qos: .background).async {
-                        SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false)
+                        SDImageCache.shared.store(image, forKey: cacheKey, toDisk: true)
                     }
-//                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                    
+                    // 更新页面
+                    DispatchQueue.main.async {
+                        completion(image)
+                    }
                 }
-                DispatchQueue.main.async {
-                    completion(image)
+                else {
+                    // 当前没有生成缩略图
+                    DispatchQueue.main.async {
+                        completion(UIImage(named: "listview_thumbImage_placeholder")) // 返回占位图
+
+                    }
                 }
+                
             }
         }
     }
@@ -418,7 +460,6 @@ class LXPhotosAccess {
         options.isNetworkAccessAllowed = false
         options.deliveryMode = .highQualityFormat
         
-        let scaleFactor = UIScreen.main.scale
         let scaledTargetSize = CGSize(width: targetSize.width * scaleFactor, height: targetSize.height * scaleFactor)
         
         imageManager.requestLivePhoto(for: asset, targetSize: scaledTargetSize, contentMode: .aspectFit, options: options) { livePhoto, info in
@@ -834,6 +875,28 @@ class LXPhotosAccess {
                     sizeCalculationCompletion(totalSize)
                 }
             )
+        }
+    }
+}
+
+
+// ThumbnailQueueManager.swift
+class LXThumbnailQueueManager {
+    static let shared = LXThumbnailQueueManager()
+    
+    private let queue: DispatchQueue
+    private let semaphore: DispatchSemaphore
+    
+    private init() {
+        queue = DispatchQueue(label: "com.lexar.thumbnailQueue", qos: .utility, attributes: .concurrent)
+        semaphore = DispatchSemaphore(value: 6) // 根据硬件性能动态调整
+    }
+    
+    func async(_ task: @escaping () -> Void) {
+        queue.async {
+            self.semaphore.wait()
+            defer { self.semaphore.signal() }
+            task()
         }
     }
 }

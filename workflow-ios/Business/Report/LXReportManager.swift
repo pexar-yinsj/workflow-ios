@@ -50,7 +50,7 @@ class LXReportManager {
                 UMConfigure.initWithAppkey(ReportConfig.umengAppKey, channel: ReportConfig.appChannel)
         #if DEBUG
                 // 设置调试日志输出
-                UMConfigure.setLogEnabled(true)  // 设置为 true 可输出日志，便于调试
+                UMConfigure.setLogEnabled(false)  // 设置为 true 可输出日志，便于调试
         #endif
         #elseif INTERNATIONAL
                 FirebaseApp.configure()
