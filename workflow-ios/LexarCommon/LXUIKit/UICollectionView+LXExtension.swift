@@ -51,7 +51,19 @@ extension UICollectionView {
         }
         return isAscending ? indexPaths : indexPaths.reversed()
     }
-    
+
+    /// 获取 UICollectionView 所有 cell 的 IndexPath
+    func allIndexPaths(collectionView: UICollectionView) -> [IndexPath] {
+        var indexPaths: [IndexPath] = []
+        let numberOfSections = collectionView.numberOfSections
+        for section in 0..<numberOfSections {
+            let numberOfItems = collectionView.numberOfItems(inSection: section)
+            for item in 0..<numberOfItems {
+                indexPaths.append(IndexPath(item: item, section: section))
+            }
+        }
+        return indexPaths
+    }
     
     /// 判断传入的 indexPath 是否在 CollectionView 的最后一行
     func isLastRow(in collectionView: UICollectionView, for indexPath: IndexPath) -> Bool {

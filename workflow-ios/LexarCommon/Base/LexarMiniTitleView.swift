@@ -98,6 +98,7 @@ class LexarMiniTitleView: UIView {
 
     private lazy var dismissButton: UIButton = {
         let button = UIButton()
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         button.setImage(UIImage(named: "Close_dot"), for: .normal)
         button.addTarget(self, action: #selector(dismiss), for: .touchUpInside)
         return button
@@ -105,16 +106,15 @@ class LexarMiniTitleView: UIView {
 
     private lazy var settingButton: UIButton = {
         let button = UIButton()
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         button.setImage(UIImage(named: "setting"), for: .normal)
         button.addTarget(self, action: #selector(settings), for: .touchUpInside)
         return button
     }()
 
     private lazy var backButton: UIButton = {
-        var buttonConfig = UIButton.Configuration.plain()
-        // 扩大按钮的点击区域，通过设置 contentInsets 来增加左右/上下的边距
-        buttonConfig.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10)
-        let button = UIButton(configuration: buttonConfig, primaryAction: nil)
+        let button = UIButton()
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         button.setImage(UIImage(named: "lx_back"), for: .normal)
         button.imageView?.contentMode = .center
         button.addTarget(self, action: #selector(back), for: .touchUpInside)
