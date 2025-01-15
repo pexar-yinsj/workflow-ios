@@ -75,7 +75,7 @@
 		12E558752C76DDC9002CFB83 /* LXLogRecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558742C76DDC9002CFB83 /* LXLogRecoder.swift */; };
 		12E5587A2C77336D002CFB83 /* PhotosBackupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */; };
 		12E558802C7762C7002CFB83 /* PhotoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */; };
-		12FB558E2C7D5EBD00C4529E /* AlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */; };
+		12FB558E2C7D5EBD00C4529E /* LXSelectAlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */; };
 		12FB558F2C7D5EBD00C4529E /* AlbumItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55882C7D5EBD00C4529E /* AlbumItem.swift */; };
 		12FB55902C7D5EBD00C4529E /* LexarProgressControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */; };
 		12FB55912C7D5EBD00C4529E /* LexarSelectDriveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */; };
@@ -278,7 +278,7 @@
 		E981456E2CE1E5DC009A9E91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */; };
 		E981456F2CE1E5DC009A9E91 /* UIResponder+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439A2C3BBA1100D05423 /* UIResponder+Extensions.swift */; };
 		E98145712CE1E5DC009A9E91 /* LexarDiskInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D4AB792C22C5EF00D0A5CA /* LexarDiskInfo.swift */; };
-		E98145722CE1E5DC009A9E91 /* AlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */; };
+		E98145722CE1E5DC009A9E91 /* LXSelectAlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */; };
 		E98145732CE1E5DC009A9E91 /* LexarTransferOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614872C5A631A001216B4 /* LexarTransferOverView.swift */; };
 		E98145762CE1E5DC009A9E91 /* MacroDefines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DDB2C0DADBA00330F35 /* MacroDefines.swift */; };
 		E98145782CE1E5DC009A9E91 /* BackupOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55982C80077F00C4529E /* BackupOptionCell.swift */; };
@@ -351,7 +351,7 @@
 		E98145D12CE1E5F2009A9E91 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */; };
 		E98145D22CE1E5F2009A9E91 /* UIResponder+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439A2C3BBA1100D05423 /* UIResponder+Extensions.swift */; };
 		E98145D42CE1E5F2009A9E91 /* LexarDiskInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D4AB792C22C5EF00D0A5CA /* LexarDiskInfo.swift */; };
-		E98145D52CE1E5F2009A9E91 /* AlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */; };
+		E98145D52CE1E5F2009A9E91 /* LXSelectAlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */; };
 		E98145D62CE1E5F2009A9E91 /* LexarTransferOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614872C5A631A001216B4 /* LexarTransferOverView.swift */; };
 		E98145D92CE1E5F2009A9E91 /* MacroDefines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DDB2C0DADBA00330F35 /* MacroDefines.swift */; };
 		E98145DB2CE1E5F2009A9E91 /* BackupOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55982C80077F00C4529E /* BackupOptionCell.swift */; };
@@ -600,7 +600,7 @@
 		12E558742C76DDC9002CFB83 /* LXLogRecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLogRecoder.swift; sourceTree = "<group>"; };
 		12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBackupViewController.swift; sourceTree = "<group>"; };
 		12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewController.swift; sourceTree = "<group>"; };
-		12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumHeader.swift; sourceTree = "<group>"; };
+		12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LXSelectAlbumHeader.swift; sourceTree = "<group>"; };
 		12FB55882C7D5EBD00C4529E /* AlbumItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumItem.swift; sourceTree = "<group>"; };
 		12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarProgressControl.swift; sourceTree = "<group>"; };
 		12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarSelectDriveView.swift; sourceTree = "<group>"; };
@@ -1072,7 +1072,7 @@
 				E92A704A2CBD3945006851BB /* InitialSetup */,
 				E92A70372CA95B94006851BB /* MediaListView */,
 				E9C12DE82CA417290009E939 /* BackupSetupCell */,
-				12FB55872C7D5EBD00C4529E /* AlbumHeader.swift */,
+				12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */,
 				12FB55882C7D5EBD00C4529E /* AlbumItem.swift */,
 				12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */,
 				12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */,
@@ -1787,7 +1787,7 @@
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,
 				E92A704C2CBD3971006851BB /* LxPhotoBackupInitialSetupView.swift in Sources */,
 				12D4AB7A2C22C5EF00D0A5CA /* LexarDiskInfo.swift in Sources */,
-				12FB558E2C7D5EBD00C4529E /* AlbumHeader.swift in Sources */,
+				12FB558E2C7D5EBD00C4529E /* LXSelectAlbumHeader.swift in Sources */,
 				E92A703F2CAD2E27006851BB /* LXBackupPhotolistView.swift in Sources */,
 				E9C12DE42CA0FF170009E939 /* LXExternalSSDMediaAccess.swift in Sources */,
 				123614882C5A631A001216B4 /* LexarTransferOverView.swift in Sources */,
@@ -1930,7 +1930,7 @@
 				E97B0C1D2D01CE63005DD78B /* LXSelectSystemPhotoAlbumsVC.swift in Sources */,
 				E981456F2CE1E5DC009A9E91 /* UIResponder+Extensions.swift in Sources */,
 				E98145712CE1E5DC009A9E91 /* LexarDiskInfo.swift in Sources */,
-				E98145722CE1E5DC009A9E91 /* AlbumHeader.swift in Sources */,
+				E98145722CE1E5DC009A9E91 /* LXSelectAlbumHeader.swift in Sources */,
 				E9C50C2B2D22C09B0097F1DA /* LXFileRecord.swift in Sources */,
 				E97B0C232D01CE89005DD78B /* LXExternalSSDMediaAccess.swift in Sources */,
 				E98145732CE1E5DC009A9E91 /* LexarTransferOverView.swift in Sources */,
@@ -2066,7 +2066,7 @@
 				E97B0C1E2D01CE64005DD78B /* LXSelectSystemPhotoAlbumsVC.swift in Sources */,
 				E98145D22CE1E5F2009A9E91 /* UIResponder+Extensions.swift in Sources */,
 				E98145D42CE1E5F2009A9E91 /* LexarDiskInfo.swift in Sources */,
-				E98145D52CE1E5F2009A9E91 /* AlbumHeader.swift in Sources */,
+				E98145D52CE1E5F2009A9E91 /* LXSelectAlbumHeader.swift in Sources */,
 				E9C50C2C2D22C09C0097F1DA /* LXFileRecord.swift in Sources */,
 				E97B0C242D01CE89005DD78B /* LXExternalSSDMediaAccess.swift in Sources */,
 				E98145D62CE1E5F2009A9E91 /* LexarTransferOverView.swift in Sources */,
@@ -2433,7 +2433,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2484,7 +2484,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
