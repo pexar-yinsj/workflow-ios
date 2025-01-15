@@ -14,6 +14,7 @@ class BackupOptionCell: UITableViewCell {
         button.setImage(UIImage(named: "backup_rules_icon_unselected"), for: .normal)
         button.setImage(UIImage(named: "backup_rules_icon_selected"), for: .selected)
         button.isUserInteractionEnabled = false
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         return button
     }()
     

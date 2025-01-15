@@ -105,7 +105,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     
     // 更新选中的 cell 区域
     private func updateVisibleCellsSelection() {
-        let visibleIndexPaths = collection.indexPathsForVisibleItems
+        let visibleIndexPaths = collection.allIndexPaths(collectionView: collection)
         for indexPath in visibleIndexPaths {
             if let cell = collection.cellForItem(at: indexPath) as? AlbumItem {
                 let isSelected = indexesOfSelectedAlbum.contains(indexPath.item)
@@ -125,11 +125,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func requestAlbums() {
         // Check if albums have already been requested
         guard !hasRequestedAlbums else {
-            // If albums were already requested, check if either emptyView or accessRestrictedView is visible
-            // TODO:Comic 这里晚点再想想如何设置
-//            if !emptyView.isHidden || !accessRestrictedView.isHidden {
-//                self.delegate?.didDenyPhotoLibraryAccess()
-//            }
             return
         }
             
