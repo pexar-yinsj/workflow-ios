@@ -144,8 +144,17 @@ class LXPhotoPreviewBottomBar: UIView {
     }
 
     private func updateButtonImages() {
-        saveButton.configuration?.image = saveButton.isEnabled ? cachedImages["preview_save"] : cachedImages["preview_save_disable"]
-        deleteButton.configuration?.image = deleteButton.isEnabled ? cachedImages["preview_delete"] : cachedImages["preview_delete_disable"]
-        backupButton.configuration?.image = backupButton.isEnabled ? cachedImages["preview_backup"] : cachedImages["preview_backup_disable"]
+        var saveButtonConfig =  saveButton.configuration
+        var deleteButtonConfig =  deleteButton.configuration
+        var backupButtonConfig =  backupButton.configuration
+        
+        saveButtonConfig?.image = saveButton.isEnabled ? cachedImages["preview_save"] : cachedImages["preview_save_disable"]
+        deleteButtonConfig?.image = deleteButton.isEnabled ? cachedImages["preview_delete"] : cachedImages["preview_delete_disable"]
+        backupButtonConfig?.image = backupButton.isEnabled ? cachedImages["preview_backup"] : cachedImages["preview_backup_disable"]
+        
+        // 如果 button 已经加载到界面后动态修改 configuration，需要手动调用更新，否则可能不生效
+        saveButton.configuration = saveButtonConfig
+        deleteButton.configuration = deleteButtonConfig
+        backupButton.configuration = backupButtonConfig
     }
 }

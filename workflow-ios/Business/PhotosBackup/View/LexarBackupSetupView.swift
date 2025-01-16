@@ -291,6 +291,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
                     LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(true)
                 }
                 self.tableView.reloadData()
+                self.showBackupRuleChangeConfirmAlert()
             }
         }
     }
