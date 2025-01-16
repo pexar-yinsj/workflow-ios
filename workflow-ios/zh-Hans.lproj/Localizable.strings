@@ -222,3 +222,5 @@
 "file_not_exist" = "文件不存在";
 "app_album_auto_backup_config_change_tip" = "设置将在当前备份完成后生效";
 "app_album_select_drives_guide" = "1. 点击浏览标签以定位要用于照片备份的驱动器。\n2. 点击右侧的打开以确认选择。";
+"app_album_loading_try_later" = "内容加载中，请稍后再试。";
+"done" = "完成";

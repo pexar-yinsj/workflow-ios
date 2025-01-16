@@ -223,3 +223,5 @@
 "file_not_exist" = "File inesistente/i";
 "app_album_auto_backup_config_change_tip" = "Le modifiche avranno effetto al termine del backup corrente.";
 "app_album_select_drives_guide" = "1. Tocca la scheda Sfoglia per individuare l'unità che desideri utilizzare per il backup delle foto.\n2. Tocca Apri a destra per confermare la selezione.";
+"app_album_loading_try_later" = "I contenuti sono in fase di caricamento, riprova più tardi.";
+"done" = "Completato";

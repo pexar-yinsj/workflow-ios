@@ -223,3 +223,5 @@
 "file_not_exist" = "Datei(en) nicht vorhanden";
 "app_album_auto_backup_config_change_tip" = "Die Änderungen werden wirksam, nachdem das aktuelle Backup abgeschlossen ist.";
 "app_album_select_drives_guide" = "1. Tippen Sie auf den Durchsuchen-Tab, um das Laufwerk auszuwählen, das Sie für die Foto-Backup verwenden möchten.\n2. Tippen Sie rechts auf Öffnen, um Ihre Auswahl zu bestätigen.";
+"app_album_loading_try_later" = "Inhalte werden geladen, bitte versuchen Sie es später noch einmal.";
+"done" = "Abgeschlossen";

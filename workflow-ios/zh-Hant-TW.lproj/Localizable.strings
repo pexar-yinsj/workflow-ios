@@ -223,3 +223,5 @@
 "file_not_exist" = "檔案不存在";
 "app_album_auto_backup_config_change_tip" = "設置將在目前的備份完成後生效。";
 "app_album_select_drives_guide" = "1. 點擊瀏覽標籤以定位要用於照片備份的磁碟。\n2. 點擊右側的開啟以確認選擇。";
+"app_album_loading_try_later" = "內容加載中，請稍後再試。";
+"done" = "完成";

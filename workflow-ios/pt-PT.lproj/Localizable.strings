@@ -214,3 +214,5 @@
 "file_not_exist" = "Arquivo(s) não existe(m)";
 "app_album_auto_backup_config_change_tip" = "As alterações entrarão em vigor após a conclusão do backup atual.";
 "app_album_select_drives_guide" = "1. Toque na aba Procurar para localizar a unidade que deseja usar para o backup de fotos.\n2. Toque em Abrir à direita para confirmar sua seleção.";
+"app_album_loading_try_later" = "Os conteúdos estão sendo carregados, por favor tente novamente mais tarde.";
+"done" = "Concluído";

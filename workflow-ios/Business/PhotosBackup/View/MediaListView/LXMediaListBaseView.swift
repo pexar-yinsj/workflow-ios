@@ -325,11 +325,12 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if [.backuping, .checking, .scanning].contains(currentStatus){
-            // 备份中、检测中、扫描中时不能进入多选模式
+            // 备份中、扫描中时不能进入多选模式
+            let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip" : "app_album_loading_try_later"
             DispatchQueue.main.async {
                 // Show loading toast with interaction blocked
                 LXCustomToast.shared.show(
-                    message: "app_album_task_in_progress_tip".lx_localized(),
+                    message: msg.lx_localized(),
                     icon: nil,            // No icon for loading
                     isLoading: false,      // Show loading indicator
                     duration: 3.0,        // Duration for the toast to remain visible

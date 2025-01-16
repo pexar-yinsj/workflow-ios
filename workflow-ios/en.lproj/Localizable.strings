@@ -221,3 +221,5 @@
 "file_not_exist" = "File(s) not exists";
 "app_album_auto_backup_config_change_tip" = "The changes will take effect after the current backup is complete.";
 "app_album_select_drives_guide" = "1. Tap the Browse tab to locate the drive you want to use for photo backup.\n2. Tap Open on the right to confirm your selection.";
+"app_album_loading_try_later" = "Contents are loading, please try again later.";
+"done" = "Done";
