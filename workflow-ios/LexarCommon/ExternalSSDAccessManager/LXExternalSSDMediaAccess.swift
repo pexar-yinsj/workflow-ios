@@ -28,18 +28,7 @@ class LXExternalSSDMediaAccess {
     
     // Cache for file counts based on URL (as String)
     private var fileCountCache: [String: Int] = [:]
-    
-    // This is where you would store the media items loaded from SSD
-    var mediaItems: [MediaItem] = []
-    
-    // Store all file names from SSD for comparison with already backed-up data
-    var allFileNames: Set<String> = []
-    
-    // 创建全局变量来保存监听器
-    var fileSystemSource: DispatchSourceFileSystemObject?
-    
-    let maxPerLoadMediaItemsCount = 50
-    
+            
     private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
     
     func getCurrentDiskId() -> String? {
@@ -180,7 +169,7 @@ class LXExternalSSDMediaAccess {
         pageSize: Int,
         initialCompletion: @escaping ([FileRecord], Int64?, Int64?, Int64?, Bool) -> Void
     ) {
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
                     print("[loadMediaFromDisk_V3] Failed to get disk ID.")
@@ -210,7 +199,7 @@ class LXExternalSSDMediaAccess {
         after maxId: Int64?,
         completion: @escaping ([FileRecord], Int64?) -> Void
     ) {
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let diskId = self.getCurrentDiskId()
                 
@@ -243,7 +232,7 @@ class LXExternalSSDMediaAccess {
         
         print(message: " [loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
         
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: .userInitiated).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
                     print("[loadPrevious] Failed to get disk ID.")
@@ -673,6 +662,6 @@ class LXExternalSSDMediaAccess {
     
     func clearSSDMediaAccess()
     {
-       
+        isScanAndSyncCancelled = false
     }
 }

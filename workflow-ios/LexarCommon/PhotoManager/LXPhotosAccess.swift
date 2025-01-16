@@ -20,7 +20,13 @@ struct Album: Codable {
     // 自定义计算属性，动态获取 `PHAsset`
     var coverAsset: PHAsset? {
         guard let identifier = coverAssetIdentifier else { return nil }
-        let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
+        
+        let options = PHFetchOptions()
+        options.includeAllBurstAssets = true // 确保包括连拍的所有照片
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced] // 包括本地和同步的照片
+        options.fetchLimit = 1 // 限制只取一个结果，优化性能
+        
+        let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: options)
         return fetchResult.firstObject
     }
 }
@@ -219,7 +225,6 @@ class LXPhotosAccess {
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
             return [] // 没有权限，直接返回空
         }
-
         
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: localIdentifiers, options: nil)
         
@@ -346,6 +351,7 @@ class LXPhotosAccess {
     // 关闭访问并取消
     func cancel() {
         isCancelled = true
+        clearCache()
         print("[LXPhotosAccess] Cancel operation initiated.")
     }
     
@@ -357,17 +363,29 @@ class LXPhotosAccess {
     // 获取所有相册
     private func fetchAllAlbums() -> [PHAssetCollection] {
         var albums: [PHAssetCollection] = []
+
+        // 获取所有智能相册
         let smartAlbums = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .any, options: nil)
         smartAlbums.enumerateObjects { collection, _, _ in
-            albums.append(collection)
+            if !self.isBurstAlbum(collection) { // 调用过滤方法
+                albums.append(collection)
+            }
         }
-        
+
+        // 获取所有用户相册
         let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
         userAlbums.enumerateObjects { collection, _, _ in
-            albums.append(collection)
+            if !self.isBurstAlbum(collection) { // 调用过滤方法
+                albums.append(collection)
+            }
         }
-        
+
         return albums
+    }
+
+    // 检查是否是 Bursts 相册
+    private func isBurstAlbum(_ collection: PHAssetCollection) -> Bool {
+        return collection.assetCollectionSubtype == .smartAlbumBursts
     }
     
     // 判断是否是"最近添加"相册
@@ -382,6 +400,7 @@ class LXPhotosAccess {
         let options = PHImageRequestOptions()
         options.isSynchronous = false
         options.deliveryMode = deliveryMode
+        options.resizeMode = .exact // 确保缩略图尺寸精确匹配
         
         imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: options) { image, _ in
             DispatchQueue.main.async {
@@ -406,6 +425,7 @@ class LXPhotosAccess {
             
             // 未命中缓存，发起请求
             let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
+            let isVideo = asset.mediaType == .video
             
             self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
                 if let image = image {
@@ -692,6 +712,9 @@ class LXPhotosAccess {
             return
         }
         
+        let options = PHFetchOptions()
+        options.includeAllBurstAssets = false // 排除连拍照片
+        
         var uniqueAssetIdentifiers = Set<String>() // Store unique asset identifiers
         
         // Fetch album collections and gather unique asset identifiers
@@ -705,7 +728,7 @@ class LXPhotosAccess {
                 return
             }
             
-            let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: nil)
+            let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: options)
             assetsFetchResult.enumerateObjects { asset, _, _ in
                 uniqueAssetIdentifiers.insert(asset.localIdentifier)
             }
@@ -715,6 +738,8 @@ class LXPhotosAccess {
         let uniqueIdentifiersArray = Array(uniqueAssetIdentifiers)
         let totalAssetCount = uniqueIdentifiersArray.count
         countCompletion(totalAssetCount) // Trigger count completion with the unique count
+        print("[fetchUniqueAssetCountAndAssets] countCompletion-\(totalAssetCount)")
+        
         
         // **Start size calculation as early as possible**
         DispatchQueue.global(qos: .userInitiated).async {
@@ -743,6 +768,7 @@ class LXPhotosAccess {
         // Fetch assets by unique identifiers in pages
         var totalSize: Int64 = 0
         let batchSize = self.DEFAULT_BATCH_SIZE
+        print("[fetchUniqueAssetCountAndAssets--batchStart] countCompletion-\(uniqueIdentifiersArray.count)")
         for batchStart in stride(from: 0, to: uniqueIdentifiersArray.count, by: batchSize) {
             guard !self.isCancelled else {
                 print("[fetchUniqueAssetCountAndAssets] Cancelled during pagination.")
@@ -751,7 +777,13 @@ class LXPhotosAccess {
             }
             
             let batchIdentifiers = Array(uniqueIdentifiersArray[batchStart..<min(batchStart + batchSize, uniqueIdentifiersArray.count)])
-            let batchAssets = PHAsset.fetchAssets(withLocalIdentifiers: batchIdentifiers, options: nil)
+            
+            let options = PHFetchOptions()
+            options.includeAllBurstAssets = true // 确保包括连拍的所有照片
+            options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced] // 包括本地和同步的照片
+            let batchAssets = PHAsset.fetchAssets(withLocalIdentifiers: batchIdentifiers, options: options)
+            
+            print("[fetchUniqueAssetCountAndAssets] -- batchIdentifiers.count: \(batchIdentifiers.count), batchAssets.count: \(batchAssets.count)")
             
             var assetsArray: [PHAsset] = []
             batchAssets.enumerateObjects { asset, _, _ in
@@ -805,6 +837,7 @@ class LXPhotosAccess {
             
             // If this is the last batch, call final completion
             if isLastBatch {
+                print("[fetchAlbumsWithSelectedAlbums_V2] cachedMediaItems.count:\(cachedMediaItems.count).")
                 completion(cachedMediaItems)
             }
         }
@@ -829,6 +862,7 @@ class LXPhotosAccess {
                     
                     let mediaItems = assets.compactMap { asset -> MediaItem? in
                         if processedAssets.contains(asset.localIdentifier) {
+                            print("[fetchUniqueAssetCountAndAssets]--相同localIdentifier :\(asset.localIdentifier)")
                             return nil
                         }
                         
@@ -837,6 +871,7 @@ class LXPhotosAccess {
                         // Ensure all resources are locally available
                         // iClound 的图片会在系统最近添加的相册里展示，但是备份的时候找不到原图，所以这里要剔除。最终展示在扫描后的结果中的图片可能比相册中展示的个数要少
                         guard resources.allSatisfy({ $0.value(forKey: "locallyAvailable") as? Bool != false }) else {
+                            print("[fetchUniqueAssetCountAndAssets]--locallyAvailable.")
                             return nil
                         }
                         
@@ -865,7 +900,6 @@ class LXPhotosAccess {
                         return mediaItem
                     }
                     
-                    print(message: "[handleBatchCompletion] -- assetsArray:\(mediaItems.count)")
                     // Process each batch of media items
                     handleBatchCompletion(mediaItems: mediaItems, isLastBatch: isLastBatch)
                 },

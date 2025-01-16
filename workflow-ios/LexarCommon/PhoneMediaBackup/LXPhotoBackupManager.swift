@@ -46,7 +46,7 @@ struct PhotoBackupQueueManager {
 //    DispatchQueue.global(qos: .userInitiated).async
 //    static let photobackTransferQueue: DispatchQueue = DispatchQueue(label: "com.lexar.photoback_transferQueue", qos: .userInitiated, attributes: .concurrent)
 //    static let photobackTransferQueue: DispatchQueue = DispatchQueue.global(qos: .userInitiated)
-    static let photobackTransferQueue: DispatchQueue = DispatchQueue.global(qos: .userInitiated)
+    static let photobackTransferQueue: DispatchQueue = DispatchQueue.global(qos: .utility)
 }
 
 // 相册备份管理类
@@ -370,11 +370,8 @@ class LXPhotoBackupManager {
     
     // Method to clear unbacked assets asynchronously
     private func clearUnbackedAssets() {
-        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
-            guard let self = self else { return }
-            print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
-            self.unbackedAssets.removeAll()
-        }
+        print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
+        self.unbackedAssets.removeAll()
     }
     
     // Asynchronous method to retrieve saved unbacked assets
@@ -391,8 +388,9 @@ class LXPhotoBackupManager {
     
     // Method to clear cache safely (clearing unbackedAssets)
     func clearCache() {
-        PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
+        PhotoBackupQueueManager.photobackTransferQueue.sync {
             self.clearUnbackedAssets()
+            self.backedUpIdentifiers.removeAll()
         }
     }
     
@@ -766,7 +764,6 @@ extension LXPhotoBackupManager {
     ) {
         var overallCompletedItems = 0
         var failedItems = 0
-        var backedUpIdentifiers = Set<String>()
         
         for mediaItem in mediaItems {
             // 检查是否取消任务
@@ -779,6 +776,7 @@ extension LXPhotoBackupManager {
             let identifier = mediaItem.asset?.localIdentifier ?? ""
             
             if backedUpIdentifiers.contains(identifier) {
+                print("[backupPhotosToSSD_V2_Internal] 如果已备份，则跳过: identifier:\(identifier).")
                 continue // 如果已备份，则跳过
             }
             
@@ -1462,35 +1460,32 @@ extension LXPhotoBackupManager {
     ///   - fileUrl: 要操作的文件的 URL
     ///   - originalMagicNumber: 原始 Magic Number 数据
     /// - Throws: 文件操作异常，例如文件不存在或无法写入
-    private func restoreMagicNumber(for fileUrl: URL, originalMagicNumber: Data) throws {
+    func restoreMagicNumber(for fileURL: URL, originalMagicNumber: Data) throws {
+        // 1. 检查文件是否存在
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            throw NSError(domain: "FileHandleError", code: NSFileNoSuchFileError, userInfo: [NSLocalizedDescriptionKey: "File not found at \(fileURL.path)"])
+        }
+
+        // 2. 打开文件句柄
+        guard let fileHandle = try? FileHandle(forUpdating: fileURL) else {
+            throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open file for updating"])
+        }
+
+        defer {
+            try? fileHandle.close() // 确保文件句柄关闭
+        }
+
         do {
-            // 1. 检查文件是否存在
-            guard FileManager.default.fileExists(atPath: fileUrl.path) else {
-                throw NSError(domain: "FileHandleError", code: NSFileNoSuchFileError, userInfo: [NSLocalizedDescriptionKey: "File not found at \(fileUrl.path)"])
-            }
-            
-            // 2. 打开文件句柄进行更新操作
-            guard let fileHandle = try? FileHandle(forUpdating: fileUrl) else {
-                throw NSError(domain: "FileHandleError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to open file for updating"])
-            }
-            defer { fileHandle.closeFile() } // 确保文件句柄在操作完成后关闭
-            
             // 3. 验证文件句柄有效性
-            do {
-                _ = try fileHandle.offset() // 检查文件句柄是否可用
-            } catch {
-                throw NSError(domain: "FileHandleError", code: -2, userInfo: [NSLocalizedDescriptionKey: "File handle is invalid or inaccessible: \(error.localizedDescription)"])
-            }
-            
-            // 4. 写入原始 Magic Number 到文件开头
-            fileHandle.seek(toFileOffset: 0)
-            fileHandle.write(originalMagicNumber)
-            print("Successfully restored Magic Number for file: \(fileUrl.path)")
-            
+            _ = try fileHandle.offset()
+
+            // 4. 将文件指针移动到文件头
+            try fileHandle.seek(toOffset: 0)
+
+            // 5. 写入 Magic Number
+            try fileHandle.write(contentsOf: originalMagicNumber)
         } catch {
-            // 捕获异常并打印日志
-            print("Failed to restore Magic Number: \(error.localizedDescription)")
-            throw error // 继续抛出异常以便上层处理
+            throw error // 将错误抛出供上层处理
         }
     }
     
@@ -1628,7 +1623,7 @@ extension LXPhotoBackupManager {
                     guard let self = self else { return }
                     
                     self.unbackedAssets.append(contentsOf: mediaItems)
-                    print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count)")
+                    print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count) unbackedAssets :\( self.unbackedAssets.count)")
                     
                     // Cancel the task if needed
                     if self.isCancelled {

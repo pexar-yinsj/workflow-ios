@@ -328,7 +328,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                 selectedAlbumsWithAssets: selectedAlbumsWithAssets,
                 usbURL: rootURL,
                 progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
-                    print(message:"[handleFinishSetup]--Backing up asset backedUp:\(backedUp), remaining: \(remaining) , speed: \(speed) remainingTime:  \(remainingTime)")
+//                    print(message:"[handleFinishSetup]--Backing up asset backedUp:\(backedUp), remaining: \(remaining) , speed: \(speed) remainingTime:  \(remainingTime)")
                     runOnMainThread {
                         self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
                     }

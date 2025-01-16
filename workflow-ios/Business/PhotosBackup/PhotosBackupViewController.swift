@@ -354,18 +354,38 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     // 检查当前 SSD 连接状态
+//    @objc private func getCurrentExternalSSDDetectedStatus() {
+//        let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+//        let preStatus  = self.isSSDConnected
+//        if currentStatus != isSSDConnected {
+//            if currentStatus == true, preStatus == false{
+//                // 从未连接到连接上，需要重新刷新一下列表和页面状态
+//                refreshPageWithConnected()
+//            }
+//            
+//            isSSDConnected = currentStatus
+//            checkExternalDriveDetectionStatus()
+//            backupPhotoListView.checkDriveConnectingStatus() // 状态变化时执行操作
+//        }
+//    }
+    // 检查当前 SSD 连接状态 改成异步
     @objc private func getCurrentExternalSSDDetectedStatus() {
-        let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        let preStatus  = self.isSSDConnected
-        if currentStatus != isSSDConnected {
-            if currentStatus == true, preStatus == false{
-                // 从未连接到连接上，需要重新刷新一下列表和页面状态
-                refreshPageWithConnected()
-            }
+        DispatchQueue.global(qos: .background).async { [weak self] in
+            guard let self = self else { return }
+            let currentStatus = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             
-            isSSDConnected = currentStatus
-            checkExternalDriveDetectionStatus()
-            backupPhotoListView.checkDriveConnectingStatus() // 状态变化时执行操作
+            DispatchQueue.main.async {
+                let preStatus = self.isSSDConnected
+                if currentStatus != self.isSSDConnected {
+                    if currentStatus, !preStatus {
+                        self.refreshPageWithConnected()
+                    }
+                    
+                    self.isSSDConnected = currentStatus
+                    self.checkExternalDriveDetectionStatus()
+                    self.backupPhotoListView.checkDriveConnectingStatus()
+                }
+            }
         }
     }
     
