@@ -80,8 +80,6 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         super.viewWillAppear(animated)
         // 退出相册备份详情页，关闭长亮
         UIApplication.shared.isIdleTimerDisabled = false
-//        LXPhotosAccess.shared.cancel()
-//        LXPhotoBackupManager.shared.cancel()
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -313,6 +311,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         
         // 添加观察者
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
+        
+        // 添加观察者
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
+        
+        
     }
     
     /// 清除备份资源
@@ -397,6 +400,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             return
         }
          
+        print("[currentBackupStatus--scanExternalSSD] currentBackupStatus:\(LXPhotoBackupManager.shared.currentBackupStatus)")
+                
         // 扫描未备份媒体资源
         LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
             // Initial completion handler is triggered immediately for starting the backup process
@@ -408,7 +413,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 }
                 return
             }
-            
+        
             print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
             
             if LXPhotoBackupManager.shared.isSupportAlbumAutoBackup() {
@@ -798,6 +803,28 @@ extension PhotosBackupViewController{
                                         cancleBtnTitle: cancleBtnTitle,
                                         allowCallback: allowCallBack,
                                         cancleCallBack: cancleCallBack)
+        }
+    }
+    
+    // 处理状态变化
+    @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let newStatus = userInfo["newStatus"] as? BackupStatus else {
+            print("[handleCurrentBackupStatusChanged] No valid status found in notification.")
+            return
+        }
+        print("[handleCurrentBackupStatusChanged] New backup status received: \(newStatus)")
+        
+        // 根据不同状态处理逻辑
+        switch newStatus {
+        case .checking:
+            print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
+            self.statusView.configure(with: .checking)
+//        case .checkDone:
+//            print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
+//            self.statusView.configure(with: .completed)
+        default:
+            print("[handleCurrentBackupStatusChanged] Status is now idle. Perform cleanup.")
         }
     }
     

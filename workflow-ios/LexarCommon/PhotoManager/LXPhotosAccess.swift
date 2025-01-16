@@ -427,7 +427,7 @@ class LXPhotosAccess {
             let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
             let isVideo = asset.mediaType == .video
             
-            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
+            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill) { image in
                 if let image = image {
                     // 缓存图片
                     DispatchQueue.global(qos: .background).async {

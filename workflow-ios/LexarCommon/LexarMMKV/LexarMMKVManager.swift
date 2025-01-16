@@ -88,7 +88,7 @@ extension MMKV {
     }()
 
     static let rootDir = MMKV.path.appending("/MMKV")
-    private static let didInitialize = false
+    private static var didInitialize = false
 
     public static func custom(mmkvID: String? = "default", cryptKey: Data?, mode: MMKVMode = .singleProcess) -> MMKV {
         initializeMMKV()
@@ -101,10 +101,24 @@ extension MMKV {
 
     private static func initializeMMKV() {
         guard !didInitialize else {
+            // 屏蔽重复调用的日志
+//            print("[MMKV] Initialization already completed. Skipping.")
             return
         }
-
-        try? FileManager.default.createDirectory(atPath: rootDir, withIntermediateDirectories: true)
+        
+        // 创建根目录（仅当不存在时）
+        do {
+            let manager = FileManager.default
+            if !manager.fileExists(atPath: rootDir) {
+                try manager.createDirectory(atPath: rootDir, withIntermediateDirectories: true)
+            }
+        } catch {
+            print("[MMKV] Failed to create root directory: \(error)")
+        }
+        
+        // 初始化 MMKV
         MMKV.initialize(rootDir: rootDir)
+        didInitialize = true // 更新标志位
+        print("[MMKV] Successfully initialized.")
     }
 }

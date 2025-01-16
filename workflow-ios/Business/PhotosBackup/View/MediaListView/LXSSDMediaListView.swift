@@ -279,7 +279,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 guard let self = self else { return }
                 
                 if additionalFileRecords.isEmpty {
-                    print("[loadMoreMediaFromSSD] No more records to load.")
+//                    print("[loadMoreMediaFromSSD] No more records to load.")
                     return
                 }
                 

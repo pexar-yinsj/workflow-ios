@@ -40,12 +40,15 @@ class LXExternalSSDMediaAccess {
         
         // 获取最后一段路径作为磁盘标识
         let diskId = resolvedSSDURL.lastPathComponent
-        print("[getCurrentDiskId]--Current Disk ID: \(diskId)")
+//        print("[getCurrentDiskId]--Current Disk ID: \(diskId)")
         return diskId
     }
     
     /// 启动扫描任务
     func startScanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
+        // TODO:Comic 先扫描数据库，这里数据插入的不对
+        return
+        
         // 检查当前备份状态
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if [.backuping].contains(currentStatus) {

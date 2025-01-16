@@ -65,34 +65,46 @@ class LXPhotoBackupManager {
     private let writeBufferSize = 1024 * 1024 // 256 KB
     
     var isCancelled: Bool {
-         get {
-             return PhotoBackupQueueManager.photobackTransferQueue.sync {
-                 return _isCancelled
-             }
-         }
-         set {
-             PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
-                 self._isCancelled = newValue
-             }
-         }
-     }
-    
-    // 使用DispatchQueue.global来保护 currentBackupStatus 的读写操作
-    var currentBackupStatus: BackupStatus {
         get {
             return PhotoBackupQueueManager.photobackTransferQueue.sync {
-                return _currentBackupStatus
+                return _isCancelled
             }
         }
         set {
             PhotoBackupQueueManager.photobackTransferQueue.sync {
-                if newValue == .backuping {
-                    LXExternalSSDMediaAccess.shared.stopScanAndSyncMediaFiles()
-                }
-                self._currentBackupStatus = newValue
+                self._isCancelled = newValue
+                print("[isCancelled--SET] Changed to \(newValue)")
             }
         }
     }
+    
+    // 使用DispatchQueue.global来保护 currentBackupStatus 的读写操作
+    var currentBackupStatus: BackupStatus {
+        get {
+            let status = PhotoBackupQueueManager.photobackTransferQueue.sync {
+                return _currentBackupStatus
+            }
+            print("[currentBackupStatus--GET] Current Status: \(status)")
+            return status
+        }
+        set {
+            PhotoBackupQueueManager.photobackTransferQueue.sync {
+                print("[currentBackupStatus--SET] Changing from \(self._currentBackupStatus) to \(newValue)")
+                if newValue == .backuping {
+                    print("[currentBackupStatus--SET] Backup in progress, stopping Scan and Sync.")
+                    LXExternalSSDMediaAccess.shared.stopScanAndSyncMediaFiles()
+                }
+                self._currentBackupStatus = newValue
+                
+                // 发送通知，确保切换到主线程
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .currentBackupStatusChanged, object: self, userInfo: ["newStatus": newValue])
+                    print("[currentBackupStatus--NOTIFICATION] Notification posted for status: \(newValue)")
+                }
+            }
+        }
+    }
+    
     private var activeInputStreams: [InputStream] = []
     private var activeOutputStreams: [OutputStream] = []
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
@@ -430,20 +442,50 @@ class LXPhotoBackupManager {
     
     // MARK: -- 清理操作
     // Helper method to cancel file operations
+//    private func cancelFileOperations() {
+//        streamAccessQueue.async {
+//            self.activeInputStreams.forEach { inputStream in
+//                inputStream.close()
+//            }
+//            self.activeInputStreams.removeAll()
+//            print("[cancelBackup] All InputStreams closed and cleaned up")
+//            
+//            self.activeOutputStreams.forEach { outputStream in
+//                outputStream.close()
+//            }
+//            self.activeOutputStreams.removeAll()
+//            print("[cancelBackup] All OutputStreams closed and cleaned up")
+//        }
+//    }
+    
+    // 同步清除
     private func cancelFileOperations() {
-        streamAccessQueue.async {
-            self.activeInputStreams.forEach { inputStream in
-                inputStream.close()
+        print("[cancelFileOperations] Starting to cancel all streams.")
+        
+        // 确保所有操作在线程安全的环境中执行
+        streamAccessQueue.sync {
+            // 关闭所有输入流
+            for inputStream in activeInputStreams {
+                if inputStream.streamStatus == .open || inputStream.streamStatus == .reading {
+                    inputStream.close()
+                    print("[cancelFileOperations] InputStream \(inputStream) closed.")
+                }
             }
-            self.activeInputStreams.removeAll()
-            print("[cancelBackup] All InputStreams closed and cleaned up")
+            activeInputStreams.removeAll()
+            print("[cancelFileOperations] All InputStreams closed and cleared.")
             
-            self.activeOutputStreams.forEach { outputStream in
-                outputStream.close()
+            // 关闭所有输出流
+            for outputStream in activeOutputStreams {
+                if outputStream.streamStatus == .open || outputStream.streamStatus == .writing {
+                    outputStream.close()
+                    print("[cancelFileOperations] OutputStream \(outputStream) closed.")
+                }
             }
-            self.activeOutputStreams.removeAll()
-            print("[cancelBackup] All OutputStreams closed and cleaned up")
+            activeOutputStreams.removeAll()
+            print("[cancelFileOperations] All OutputStreams closed and cleared.")
         }
+        
+        print("[cancelFileOperations] Stream cleanup completed.")
     }
     
     // 取消备份并退出
@@ -455,14 +497,8 @@ class LXPhotoBackupManager {
         // Call the method to leave and clear all dispatch groups
         cancelFileOperations()
         
+        // 清理缓存
         clearCache()
-        
-        // 延迟1到2秒后重置 `isCancelled` TODO:Comic
-        PhotoBackupQueueManager.photobackTransferQueue.asyncAfter(deadline: .now() + 2.0) {
-            self.isCancelled = false // 重置取消标识
-            self.currentBackupStatus = .idle
-            print("[LXPhotoBackupManager] isCancelled flag reset after delay.")
-        }
     }
 
     
@@ -471,6 +507,7 @@ class LXPhotoBackupManager {
         // TODO:Comic 这里如果快速进退可能会出现问题
         self.isCancelled = false
         self.currentBackupStatus = .idle
+        print("[currentBackupStatus--idle] reset: .idle")
         print("[reset] Backup status has been reset to idle.")
     }
     
@@ -1750,6 +1787,8 @@ extension LXPhotoBackupManager {
             self.currentBackupStatus = .checking
             self.clearUnbackedAssets()
             
+            print("[currentBackupStatus--checking] checkAndScanForUnbackedAssets_V2 .checking")
+            
             // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
             // 启动扫描任务
             LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: ssdURL) { success in
@@ -1769,12 +1808,11 @@ extension LXPhotoBackupManager {
             // Verify there are albums available and that user-selected albums are retrieved
             guard allAlbums.count > 0, let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
                 print("[checkAndScanForUnbackedAssets_V2] No selected albums or no available albums.")
+                self.currentBackupStatus = .checkDone
                 completion([], 0, 0, BackupProgressManager(totalAssets: 0))
                 return
             }
             
-            var totalUnbackedSize: Int64 = 0
-            var estimatedCopyTime: TimeInterval = 0
             self.unbackedAssets = []  // Reset unbackedAssets at the beginning of the check
             // Initialize progress manager early
             let progressManager = BackupProgressManager(totalAssets: 0)
@@ -1819,7 +1857,7 @@ extension LXPhotoBackupManager {
                         // Calculate the elapsed time and log it
                         let endTime = Date()
                         let elapsedTime = endTime.timeIntervalSince(startTime)
-                        print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(self.unbackedAssets.count) /Users/comiczhang/Documents/workspace/workflow/feature2/workflow-ios/LexarCommon/CommonUItotalUnbackedSize:\(totalUnbackedSize)")
+                        print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(self.unbackedAssets.count)")
                         
                         
                         // Create the `ProgressManager` after determining the total number of assets
@@ -1829,8 +1867,10 @@ extension LXPhotoBackupManager {
                         if self.isSupportAlbumAutoBackup() {
                             //                        self.currentBackupStatus = .scanning
                             self.currentBackupStatus = .idle
+                            print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
+                            
                             DispatchQueue.main.async {
-                                completion(self.unbackedAssets, totalUnbackedSize, estimatedCopyTime,progressManager)
+                                completion(self.unbackedAssets, 0, 0,progressManager)
                             }
                         } else {
                             // Set status to pending if auto-backup is not enabled

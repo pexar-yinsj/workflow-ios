@@ -8,7 +8,7 @@
 import UIKit
 
 extension Notification.Name {
-    static let backupProgressUpdated = Notification.Name("backupProgressUpdated")
+    static let currentBackupStatusChanged = Notification.Name("currentBackupStatusChanged")
     static let backupCompleted = Notification.Name("backupCompleted")
     static let backupFailed = Notification.Name("backupFailed")
     static let LXSSDMediaUpdated = Notification.Name("LXSSDMediaUpdated")
