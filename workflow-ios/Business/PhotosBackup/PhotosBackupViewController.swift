@@ -345,7 +345,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     /// 定时器，监测SSD drive的连接状态
     private func startSSDConnectionMonitoring() {
-        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+        ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.getCurrentExternalSSDDetectedStatus()
         }
     }
@@ -674,7 +674,6 @@ extension PhotosBackupViewController{
                 buttonText: "OK"
             )
         }
-        self.backupPhotoListView.refreshDiskData()
     }
 
       // 备份失败的处理方法
@@ -833,6 +832,7 @@ extension PhotosBackupViewController{
         // 重新检查磁盘，刷新一下页面
         checkInitialSetup()
         if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            self.backupPhotoListView.refreshDiskData()
             self.statusView.configure(with: .checking)
             scanExternalSSD()
         }

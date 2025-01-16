@@ -196,13 +196,31 @@ class LXSSDMediaListView: LXMediaListBaseView {
         let targetSize = changeSize() // Calculate the size
         cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl,isYearView: isYearView)
     }
-        
-    private func loadMediaFromSSD() {
-        // 重置分页相关变量，确保没有旧数据干扰分页逻辑
+    
+    // [重置数据]全量刷新前清理全部变量，并刷新页面
+    private func resetMediaData() {
+        // 清空分页相关变量
         self.lastLoadPreviousTime = .distantPast
         self.currentPageMaxId = nil
         self.lastPageCreationTime = nil
         self.hasPreviousRecords = false
+
+        // 清空当前数据
+        self.allFileRecords.removeAll()
+        self.mediaItems.removeAll()
+        self.mediaSections.removeAll()
+        self.selectedAlbums.removeAll()
+        self.isProcessing = false
+
+        // 刷新 CollectionView
+        DispatchQueue.main.async {
+            self.updateCollectionView(animated: true)
+        }
+    }
+        
+    private func loadMediaFromSSD() {
+        // 重置数据
+        self.resetMediaData()
         
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
@@ -210,10 +228,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.startLoading() // example call
             }
         }
-
+        
         loadMediaFromSSD_V2()
     }
-        
+    
     private func loadMediaFromSSD_V2() {
         if self.allFileRecords.isEmpty {
             DispatchQueue.main.async {
