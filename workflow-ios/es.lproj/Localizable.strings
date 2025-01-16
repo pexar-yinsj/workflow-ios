@@ -223,3 +223,5 @@
 "file_not_exist" = "Archivo(s) no existe(n)";
 "app_album_auto_backup_config_change_tip" = "Los cambios se aplicarán después de que se complete la copia de seguridad actual.";
 "app_album_select_drives_guide" = "1. Toca la pestaña Explorar para localizar la unidad que deseas usar para la copia de seguridad de fotos.\n2. Toca Abrir a la derecha para confirmar tu selección.";
+"app_album_loading_try_later" = "Los contenidos se están cargando, por favor intente nuevamente más tarde.";
+"done" = "Completado";

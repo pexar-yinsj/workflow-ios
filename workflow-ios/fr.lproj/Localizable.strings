@@ -223,3 +223,5 @@
 "file_not_exist" = "Fichier(s) inexistant(s)";
 "app_album_auto_backup_config_change_tip" = "Les modifications prendront effet une fois la sauvegarde actuelle terminée.";
 "app_album_select_drives_guide" = "1. Appuyez sur l’onglet Parcourir pour localiser le lecteur que vous souhaitez utiliser pour la sauvegarde des photos.\n2. Appuyez sur Ouvrir à droite pour confirmer votre sélection.";
+"app_album_loading_try_later" = "Les contenus sont en cours de chargement, veuillez réessayer plus tard.";
+"done" = "Terminé";

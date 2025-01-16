@@ -224,3 +224,5 @@
 "file_not_exist" = "ファイルが存在しません";
 "app_album_auto_backup_config_change_tip" = "現在のバックアップが完了した後、変更が有効になります。";
 "app_album_select_drives_guide" = "1. 参照タブをタップして、写真バックアップに使用するドライブを見つけてください。\n2. 右側の開くをタップして選択を確認してください。";
+"app_album_loading_try_later" = "コンテンツを読み込んでいます。後でもう一度お試しください。";
+"done" = "完了";
