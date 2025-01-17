@@ -138,11 +138,7 @@ public class LXCustomToast: UIView {
     ) {
         guard let window = UIWindow.getTopMostWindow() else { return }
 
-        // Set up message
         messageLabel.text = message
-
-        // Set icon or show loading indicator
-        // Set icon or show loading indicator
         if icon == nil {
             iconImageView.isHidden = true
         } else {
@@ -160,18 +156,16 @@ public class LXCustomToast: UIView {
 
         if icon == nil && !isLoading {
             NSLayoutConstraint.activate([
-                messageLabel.leadingAnchor.constraint(equalTo: backgroundView.leadingAnchor, constant: 8),
+                messageLabel.leadingAnchor.constraint(equalTo: iconImageView.leadingAnchor, constant: 8),
                 messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8),
                 messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
             ])
         }
         
-        // Block interactions if needed
         if !interaction {
             setupInteractionBlocker(in: window)
         }
 
-        // Add to window
         if !isShowing {
             window.addSubview(self)
             translatesAutoresizingMaskIntoConstraints = false
@@ -184,19 +178,16 @@ public class LXCustomToast: UIView {
             isShowing = true
         }
 
-        // Update the background view position
         if let offset = bottomOffset {
             backgroundView.centerYAnchor.constraint(equalTo: window.bottomAnchor, constant: -offset).isActive = true
         } else {
             backgroundView.centerYAnchor.constraint(equalTo: window.centerYAnchor).isActive = true
         }
 
-        // Show toast with animation
         self.alpha = 0
         UIView.animate(withDuration: 0.3, animations: {
             self.alpha = 1
         }) { _ in
-            // Dismiss after duration
             DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
                 self.dismissToast()
             }
