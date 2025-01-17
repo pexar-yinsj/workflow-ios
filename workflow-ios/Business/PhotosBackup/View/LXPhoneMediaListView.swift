@@ -58,51 +58,73 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // Method to load media from the phone's photo library
     func loadPhoneMedias(animated: Bool = false) {
-        // TODO:Comic
-        if self.mediaItems.count == 0 {
+        if self.mediaItems.isEmpty {
             DispatchQueue.main.async {
-                // Place UI-related code here
-                self.startLoading() // example call
+                self.startLoading()
             }
         }
         
         // 获取用户选择的相册
         selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
         let systemAlbums = LXPhotosAccess.shared.loadAlbums()
-        if selectedAlbums.isEmpty || systemAlbums.isEmpty {
-            // 如果用户没有选择相册或者系统相册设置有限制的权限，导致取得的systemAlbums为空，也要处理成空白页
+        
+        // 如果用户没有选择相册或者系统相册为空，停止加载并更新 UI
+        guard !selectedAlbums.isEmpty, !systemAlbums.isEmpty else {
             DispatchQueue.main.async {
                 self.stopLoading()
                 self.updateCollectionView(animated: animated)
             }
-            // 如果用户没有选择备份相册，则展示为空，不然会一直loading
             return
         }
         
+        loadMediaItems(animated: animated)
+    }
+    
+    // 重新刷新 ，适用于局部刷新的场景
+    func reloadPhoneMedias(animated: Bool = false) {
+        // 清空现有数据
+        self.mediaItems.removeAll()
         
+        loadMediaItems(animated: animated)
+    }
+    
+    // 通用的加载逻辑
+    private func loadMediaItems(animated: Bool) {
+        // 当前选择的备份状态
         var withBackupStatuses: [MediaItemBackupStatus] = []
-        
-        if self.pageSource == .backupListStatusView{
-            withBackupStatuses  = [.unknown, .pending, .waitingForBackup, .backupFailed]
+
+        if self.pageSource == .backupListStatusView {
+            withBackupStatuses = [.unknown, .pending, .waitingForBackup, .backupFailed]
         }
-        
-        // Logic to load media from the phone
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: selectedAlbums, withBackupStatuses: withBackupStatuses) { [weak self] mediaItems in
+
+        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
+            albums: selectedAlbums,
+            withBackupStatuses: withBackupStatuses
+        ) { [weak self] mediaItems in
             guard let self = self else { return }
-        
-            self.mediaItems = mediaItems   // 更新为新数据
-            
-            print(message: "[fetchMediaItems] mediaItems.count:\(mediaItems.count)")
-            
-            // Filter and group the media items by view type if necessary
+
+            self.mediaItems = mediaItems
+
+            print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
+
+            // 根据当前视图类型对数据进行分组或过滤
             if self.currentViewType == .grouped {
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+                    self.mediaItems,
+                    viewType: self.currentFilterType,
+                    mediaType: self.currentFilterMediaType
+                )
             } else {
                 let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(self.mediaItems, mediaType: filterType.toFilterType())
+                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(
+                    self.mediaItems,
+                    mediaType: filterType.toFilterType()
+                )
             }
-            
+
             DispatchQueue.main.async {
+                // 移除多选模式
+                self.isInSelectMode = false
                 self.updateCollectionView(animated: animated)
             }
         }
@@ -204,19 +226,26 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         return selectedAssets
     }
     
+    // 获取选中的 MediaItem 列表
+    private func getSelectedMediaItems() -> [MediaItem] {
+        // 遍历所有的 mediaSections 并筛选出被选中的 mediaItems
+        return mediaSections.flatMap { $0.items.filter { $0.isSelected } }
+    }
+    
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleDeleteAction() {
-        let assetsToDelete = self.getSelectedAssets()
-        guard !assetsToDelete.isEmpty else {
+        let mediaItemsToDelete = self.getSelectedMediaItems()
+        guard !mediaItemsToDelete.isEmpty else {
             print("No items selected to delete")
             return
         }
+        
         // Request authorization to delete assets
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             
             if granted {
-                LXPhotosAccess.shared.deletePhotos(assets: assetsToDelete) { success, error in
+                LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
                     LXCustomToast.shared.show(
                         message: "deleting".lx_localized(),
                         icon: nil,
@@ -238,6 +267,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                             bottomOffset: 152
                         )
                         self.removeBottomBar()
+                        // TODO:Comic 这里需要重新刷新列表，缓存cache已经列新
+                        self.loadMediaItems(animated: false)
                         
                     } else if let error = error {
                         print("Error deleting photos: \(error.localizedDescription)")

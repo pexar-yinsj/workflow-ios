@@ -209,7 +209,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             if let asset = mediaItem.asset {
-                LXPhotosAccess.shared.deletePhotos(assets: [asset]) { success, error in
+                LXPhotosAccess.shared.deletePhotos(mediaItems: [mediaItem]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
                     self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
@@ -223,18 +223,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 }
             }
         } else {
-//            LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
-//                self.isDeleteProcessing = false // Reset after async action completes
-//                self.showLoadingToast(message: "Deleting")
-//                if success {
-//                    print("Media deleted successfully from SSD.")
-//                    self.handleMediaDeletion()
-//                    self.showSucceedToast(message: "Delete")
-//                } else {
-//                    print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
-//                    self.showSucceedToast(message: "Deleted Failed")
-//                }
-//            }
             // Show confirmation dialog before deleting
             showDeleteConfirmationDialog { [weak self] confirmed in
                 guard let self = self, confirmed else { return }
@@ -348,11 +336,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         // Notify LXBackupPhotolistView with the updated media sections
         let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: mediaSourceType)
-        
         NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
-            "mediaSourceType": mediaSourceType,
-            "updatedMediaSections": mediaSections,
-            "deletedItem": deletedItem
+            "mediaSourceType": mediaSourceType
         ])
     }
     

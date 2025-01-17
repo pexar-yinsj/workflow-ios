@@ -398,6 +398,23 @@ class LXPhotoBackupManager {
         }
     }
     
+    // Method to add pending tasks to unbackedAssets
+    func addPendingTasksToUnbackedAssets(_ tasks: [MediaItem]) {
+        // Ensure thread-safety by using the same queue
+        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+            guard let self = self else { return }
+            
+            // Add tasks to unbackedAssets only if they are not already present
+            for task in tasks {
+                if !self.unbackedAssets.contains(where: { $0.asset?.localIdentifier == task.asset?.localIdentifier }) {
+                    self.unbackedAssets.append(task)
+                }
+            }
+            
+            print("[addPendingTasksToUnbackedAssets] Total unbacked assets: \(self.unbackedAssets.count)")
+        }
+    }
+    
     // Method to clear cache safely (clearing unbackedAssets)
     func clearCache() {
         PhotoBackupQueueManager.photobackTransferQueue.sync {
@@ -699,7 +716,7 @@ extension LXPhotoBackupManager {
             }
             return false
         }
-        
+
         return sections
     }
     

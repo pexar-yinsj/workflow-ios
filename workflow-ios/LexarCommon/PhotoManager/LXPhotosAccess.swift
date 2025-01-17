@@ -96,6 +96,8 @@ class LXPhotosAccess {
     
     private let scaleFactor = UIScreen.main.scale
     
+    var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
+    
     // 请求照片库访问权限
     static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
         let status = PHPhotoLibrary.authorizationStatus()
@@ -176,20 +178,11 @@ class LXPhotosAccess {
     }
     
     // 获取单个相册中所有的图片视频资源（不包括 iCloud）
-    func fetchAssets(in collection: PHAssetCollection) -> [PHAsset] {
-        var assets: [PHAsset] = []
-        
+    func fetchAssetsResult(from collection: PHAssetCollection) -> PHFetchResult<PHAsset> {
         let options = PHFetchOptions()
-        // 只获取本地的资源（不包括 iCloud）
         options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
-        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)] // 按时间倒序
-        
-        let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
-        fetchResult.enumerateObjects { asset, _, _ in
-            assets.append(asset)
-        }
-        
-        return assets
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        return PHAsset.fetchAssets(in: collection, options: options)
     }
     
     // 分页拉取
@@ -278,10 +271,14 @@ class LXPhotosAccess {
         // 如果缓存无效或需要更新，则从头加载媒体项
         PhotoBackupQueueManager.photobackTransferQueue.async {
             let assetCollections = self.fetchAlbum_v2(with: albums.map { $0.localIdentifier })
-            let allAssets = assetCollections.map { self.fetchAssets(in: $0) } // 获取所有有序 assets
+            let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) } // [PHFetchResult<PHAsset>]
+            // 保存到全局的 assetsFetchResults 中
+            self.assetsFetchResults = fetchResults
             
-            // 合并排序并去重
-            let uniqueAssets = self.mergeAndDeduplicateAssets(allAssets)
+            // TODO:Comic 这里全量更新后，不需要全部重新创建MediaItem，只需要新增就行，性能优化，加快展示速度，还要处理删除的情况， 所以要想想，如果要保留原来的mediaItems，不用重复创建，然后新增的创建，删除的就不需要了
+            
+            // 合并并去重
+            let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
             
             // 转换为 MediaItem
             let mediaItems = uniqueAssets.map { asset in
@@ -296,6 +293,8 @@ class LXPhotosAccess {
             // 缓存数据
             self.cachedMediaItems = mediaItems
             self.needToUpdateCache = false
+            
+            print("[didSaveMediaItemsAndRefreshSystemAlbum--fetchMediaItems] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
             
             // 根据状态过滤
             let filteredItems: [MediaItem]
@@ -314,25 +313,24 @@ class LXPhotosAccess {
         }
     }
     
-    
     /// 合并多个有序数组并去重
-    func mergeAndDeduplicateAssets(_ arrays: [[PHAsset]]) -> [PHAsset] {
+    func mergeAndDeduplicateAssets(_ fetchResults: [PHFetchResult<PHAsset>]) -> [PHAsset] {
         var mergedAssets: [PHAsset] = []
         var seenIdentifiers = Set<String>() // 用于去重
-        
-        // 合并所有数组
-        for array in arrays {
-            for asset in array {
+
+        // 合并所有 fetchResults
+        for fetchResult in fetchResults {
+            fetchResult.enumerateObjects { asset, _, _ in
                 if !seenIdentifiers.contains(asset.localIdentifier) {
                     seenIdentifiers.insert(asset.localIdentifier)
                     mergedAssets.append(asset)
                 }
             }
         }
-        
-        // 保持最终数组按 creationDate 排序（如果单个数组已排序，只需一次全局排序）
+
+        // 保持最终数组按 creationDate 排序
         mergedAssets.sort { ($0.creationDate ?? Date()) > ($1.creationDate ?? Date()) }
-        
+
         return mergedAssets
     }
     
@@ -343,6 +341,7 @@ class LXPhotosAccess {
     
     // 清除缓存的方法
     func clearCache() {
+        assetsFetchResults.removeAll()
         cachedMediaItems.removeAll()
         needToUpdateCache = false
     }
@@ -503,10 +502,26 @@ class LXPhotosAccess {
 
     // MARK: -- 操作系统相册方法
     // 删除系统相册中多个资源
-    func deletePhotos(assets: [PHAsset], completion: @escaping (Bool, Error?) -> Void) {
+    func deletePhotos(mediaItems: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
+        // 根据传入的 mediaItems 和 cachedMediaItems 找到需要删除的对象
+        let assetsToDelete = mediaItems.compactMap { mediaItem in
+            cachedMediaItems.first(where: { $0.asset?.localIdentifier == mediaItem.asset?.localIdentifier })?.asset
+        }
+        
+        guard !assetsToDelete.isEmpty else {
+            print("No valid assets to delete. Items may have already been removed from cache.")
+            completion(false, nil)
+            return
+        }
+        
+        // 移除缓存中的 MediaItem
+        cachedMediaItems.removeAll { item in
+            mediaItems.contains(where: { $0.asset?.localIdentifier == item.asset?.localIdentifier })
+        }
+        
         PHPhotoLibrary.shared().performChanges({
             // 尝试删除多个照片
-            PHAssetChangeRequest.deleteAssets(assets as NSArray)
+            PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
         }) { success, error in
             DispatchQueue.main.async {
                 if success {
@@ -668,7 +683,34 @@ class LXPhotosAccess {
         }
     }
     
-
+    // 监听收到通知，将新增Item加到当前数据源
+    func didSaveMediaItemsAndRefreshSystemAlbum(
+        mediaItems: [MediaItem],
+        completion: @escaping ([Bool]) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            print("[didSaveMediaItemsAndRefreshSystemAlbum--before] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            let results = mediaItems.map { mediaItem -> Bool in
+                if self.cachedMediaItems.contains(where: { $0.asset?.localIdentifier == mediaItem.asset?.localIdentifier }) {
+                    return false // 已存在
+                } else {
+                    self.cachedMediaItems.append(mediaItem) // 添加到缓存
+                    return true // 新添加
+                }
+            }
+            
+            // 打印日志
+            print("[didSaveMediaItemsAndRefreshSystemAlbum--after] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            
+            // 在主线程中返回结果
+            DispatchQueue.main.async {
+                completion(results)
+            }
+        }
+    }
+    
     // Method to create an album if it doesn't exist
     private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection?) -> Void) {
         // Fetch the album if it already exists
@@ -729,6 +771,7 @@ class LXPhotosAccess {
             }
             
             let assetsFetchResult = PHAsset.fetchAssets(in: assetCollection, options: options)
+            
             assetsFetchResult.enumerateObjects { asset, _, _ in
                 uniqueAssetIdentifiers.insert(asset.localIdentifier)
             }

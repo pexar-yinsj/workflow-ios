@@ -381,9 +381,7 @@ class LXBackupPhotolistView: LXBaseView {
     
     // Handle data updates from notifications without reloading media
     @objc private func handleBackupListUpdate(notification: Notification) {
-        guard let mediaSourceType = notification.userInfo?["mediaSourceType"] as? MediaSourceType,
-              let updatedMediaSections = notification.userInfo?["updatedMediaSections"] as? [MediaSection],
-              let deletedItem = notification.userInfo?["deletedItem"] as? MediaItem else {
+        guard let mediaSourceType = notification.userInfo?["mediaSourceType"] as? MediaSourceType else {
             print("Invalid data in notification.")
             return
         }
@@ -391,35 +389,30 @@ class LXBackupPhotolistView: LXBaseView {
         switch mediaSourceType {
         case .systemAlbum:
             print("System Album: Data updated.")
-            // Update media data source for system album
-            updateDataSourceForSystemAlbum(with: updatedMediaSections, deletedItem: deletedItem)
+            // 更新系统相册的数据源
+            updateDataSourceForSystemAlbum()
             
         case .externalSSD:
             print("External SSD: Data updated.")
-            // Update media data source for SSD
-            updateDataSourceForSSD(with: updatedMediaSections, deletedItem: deletedItem)
+            // 更新外接SSD的数据源
+            updateDataSourceForSSD()
         }
 
-        // Reload the respective collection view to reflect changes
+        // 根据视图状态刷新相应的列表视图
         if ssdMediaListView?.isHidden == false {
-//            ssdMediaListView?.collectionView.reloadData()
-            ssdMediaListView?.updateCollectionView(animated: false)
+//            ssdMediaListView?.updateCollectionView(animated: false)
         } else if mediaListView?.isHidden == false {
-//            mediaListView?.collectionView.reloadData()
             mediaListView?.updateCollectionView(animated: false)
         }
     }
     
-    private func updateDataSourceForSystemAlbum(with updatedMediaSections: [MediaSection], deletedItem: MediaItem) {
-        mediaListView?.mediaSections = updatedMediaSections
-        // Optionally, update any other UI components related to the deleted item
-        // TODO:Comic
+    private func updateDataSourceForSystemAlbum() {
+        mediaListView?.reloadPhoneMedias()
     }
 
-    private func updateDataSourceForSSD(with updatedMediaSections: [MediaSection], deletedItem: MediaItem) {
-        ssdMediaListView?.mediaSections = updatedMediaSections
-        // Optionally, update any other UI components related to the deleted item
-        // TODO:Comic
+    private func updateDataSourceForSSD() {
+    // 这里不用了，SSD有自动刷新逻辑
+//        ssdMediaListView?.mediaSections = updatedMediaSections
     }
     
     //MARK:-- Check Detecting status of the drive
