@@ -16,6 +16,7 @@ public class LXCustomToast: UIView {
     private var backgroundView: UIView!
     private var interactionBlockedView: UIView?
     private var customIndicatorView: LXCrescentActivityIndicator?
+    private var shouldPassThroughTouches = false // 标记 toast 下方的控件是否可以交互
 
     private var isShowing = false
 
@@ -91,6 +92,15 @@ public class LXCustomToast: UIView {
             messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
         ])
     }
+    
+    /// 重写 hitTest 方法确保部分场景手势可以穿透
+    public override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if shouldPassThroughTouches {
+            return nil // 返回 nil 表示触摸事件传递到下层视图
+        } else {
+            return super.hitTest(point, with: event)
+        }
+    }
 
     public func show(
         message: String,
@@ -164,6 +174,10 @@ public class LXCustomToast: UIView {
         
         if !interaction {
             setupInteractionBlocker(in: window)
+            shouldPassThroughTouches = false
+        } else {
+            interactionBlockedView?.removeFromSuperview()
+            shouldPassThroughTouches = true
         }
 
         if !isShowing {

@@ -10,6 +10,7 @@ import UIKit
 enum rightBarItemsType {
     case r_none
     case r_exit
+    case r_close
     case r_exit_setting
 }
 
@@ -50,13 +51,13 @@ class LexarNavigationViewController: UINavigationController {
         }
         
         if rightItemsType == .r_exit {
-            if let icon = UIImage(named: "Close_dot") {
+            if let icon = UIImage(named: "Dismiss_dot") {
                 self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "", image: icon, target: self, action: #selector(closeToRoot))
             }
         }
         if rightItemsType == .r_exit_setting {
             var b_close = UIBarButtonItem()
-            if let icon = UIImage(named: "Close_dot") {
+            if let icon = UIImage(named: "Dismiss_dot") {
                 b_close = UIBarButtonItem(title: "", image: icon, target: self, action: #selector(closeToRoot))
             }
             

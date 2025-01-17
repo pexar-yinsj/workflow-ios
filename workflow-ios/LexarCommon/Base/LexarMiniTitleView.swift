@@ -13,6 +13,7 @@ class LexarMiniTitleView: UIView {
         didSet {
             settingButton.removeFromSuperview()
             dismissButton.removeFromSuperview()
+            closeButton.removeFromSuperview()
             
             switch rightBarType {
             case .r_exit_setting:
@@ -36,6 +37,15 @@ class LexarMiniTitleView: UIView {
                 addSubview(dismissButton)
                 
                 dismissButton.snp.makeConstraints { make in
+                    make.right.equalToSuperview().offset(-15)
+                    make.width.equalTo(28)
+                    make.top.bottom.equalTo(0)
+                }
+                
+            case .r_close:
+                dismissButton.isHidden = true
+                addSubview(closeButton)
+                closeButton.snp.makeConstraints { make in
                     make.right.equalToSuperview().offset(-15)
                     make.width.equalTo(28)
                     make.top.bottom.equalTo(0)
@@ -69,6 +79,7 @@ class LexarMiniTitleView: UIView {
 
     var dismissClosure: (() -> Void)?
     var settingClosure: (() -> Void)?
+    var closeClosure: (() -> Void)?
     var backClosure: (() -> Void)?
 
     // One-line title label
@@ -99,8 +110,16 @@ class LexarMiniTitleView: UIView {
     private lazy var dismissButton: UIButton = {
         let button = UIButton()
         button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        button.setImage(UIImage(named: "Close_dot"), for: .normal)
+        button.setImage(UIImage(named: "Dismiss_dot"), for: .normal)
         button.addTarget(self, action: #selector(dismiss), for: .touchUpInside)
+        return button
+    }()
+    
+    private lazy var closeButton: UIButton = {
+        let button = UIButton()
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        button.setImage(UIImage(named: "Close_dot"), for: .normal)
+        button.addTarget(self, action: #selector(closeAction), for: .touchUpInside)
         return button
     }()
 
@@ -223,6 +242,10 @@ class LexarMiniTitleView: UIView {
         dismissClosure?()
     }
 
+    @objc func closeAction() {
+        closeClosure?()
+    }
+    
     @objc func back() {
         backClosure?()
     }
