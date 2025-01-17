@@ -18,7 +18,7 @@ protocol PhotosBackupViewControllerDelegate: AnyObject {
     func didRequestCleanupPhotosBackup()
 }
 
-class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate{
+class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate,PHPhotoLibraryChangeObserver{
     
     // MARK: - Properties
     
@@ -57,6 +57,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         createSubViews()
         // 启动定时器监测 SSD 连接状态
         startSSDConnectionMonitoring()
+        
+        // Register for photo library changes
+        PHPhotoLibrary.shared().register(self)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -102,6 +105,10 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         print("[PhotosBackupViewController] --deinit")
 //        clearPhotobackupResources()
         stopSSDConnectionMonitoring()
+        
+        // Unregister for photo library changes
+        PHPhotoLibrary.shared().unregisterChangeObserver(self)
+        
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
     }
@@ -590,6 +597,38 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 print("BackupListViewController 已经被释放")
             })
         }
+    }
+    
+    // MARK: - PHPhotoLibraryChangeObserver
+    func photoLibraryDidChange(_ changeInstance: PHChange) {
+//        var fetchResult: PHFetchResult<PHAsset>?
+//        // 检查 FetchResult 是否发生变化
+//        if let changes = changeInstance.changeDetails(for: fetchResult) {
+//            // 更新 fetchResult
+//            fetchResult = changes.fetchResultAfterChanges
+//            
+//            if changes.hasIncrementalChanges {
+//                // 获取新增的资源
+//                if let insertedIndexes = changes.insertedIndexes, !insertedIndexes.isEmpty {
+//                    let insertedAssets = insertedIndexes.map { changes.fetchResultAfterChanges.object(at: $0) }
+//                    print("Inserted Assets: \(insertedAssets)")
+//                }
+//                
+//                // 获取删除的资源
+//                if let removedIndexes = changes.removedIndexes, !removedIndexes.isEmpty {
+//                    let removedAssets = removedIndexes.map { changes.fetchResultBeforeChanges.object(at: $0) }
+//                    print("Removed Assets: \(removedAssets)")
+//                }
+//                
+//                // 获取更新的资源
+//                if let changedIndexes = changes.changedIndexes, !changedIndexes.isEmpty {
+//                    let changedAssets = changedIndexes.map { changes.fetchResultAfterChanges.object(at: $0) }
+//                    print("Changed Assets: \(changedAssets)")
+//                }
+//            } else {
+//                print("Non-incremental changes occurred, refetch all assets if needed.")
+//            }
+//        }
     }
 }
 
