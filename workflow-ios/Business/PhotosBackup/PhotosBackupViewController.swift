@@ -251,7 +251,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     }
     
     // 第一次使用相册备份时展示备份设置的 View
-    private func showLxPhotoBackupInitialSetupView(pageSource: PageSource) {
+    private func showLxPhotoBackupInitialSetupView(pageSource: PageSource, isChangeDrive: Bool = false) {
         // Check if the initialSetupView is already displayed
         if initialSetupView != nil {
             print("Initial setup view is already displayed, skipping.")
@@ -282,10 +282,9 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         // If it's an initial setup, set up the behavior for back button based on the page
         if pageSource == .initialSetup {
             // 初始设置页，没有设置按钮
-            titleView.rightBarType = .r_exit
-            titleView.backClosure = { [weak self] in
+            titleView.rightBarType = isChangeDrive ? .r_close : .r_exit
+            let closure = { [weak self] in
                 guard let self = self, let page = self.initialSetupView?.currentPage else { return }
-                
                 switch page {
                 case .selectDrive:
                     // 第一页无返回操作
@@ -298,6 +297,8 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     self.initialSetupView?.scrollToPage(.selectAlbums)
                 }
             }
+            titleView.backClosure = closure
+            titleView.closeClosure = closure
         }
     }
     
@@ -744,7 +745,7 @@ extension PhotosBackupViewController{
     
     @objc private func handleChangebackupDrive() {
         print("[handleChangebackupDrive]")
-        self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup)
+        self.showLxPhotoBackupInitialSetupView(pageSource: .initialSetup, isChangeDrive: true)
     }
     
     @objc private func handleStreamErrorNotification(_ notification: Notification) {

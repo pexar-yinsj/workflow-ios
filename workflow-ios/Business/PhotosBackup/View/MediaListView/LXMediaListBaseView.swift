@@ -334,7 +334,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                     icon: nil,            // No icon for loading
                     isLoading: false,      // Show loading indicator
                     duration: 3.0,        // Duration for the toast to remain visible
-                    interaction: false,   // Blocks user interaction
+                    interaction: true,   // Blocks user interaction
                     bottomOffset: kScreenHeight/2 + 48     // Distance from the bottom bar
                 )
             }
