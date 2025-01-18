@@ -679,13 +679,17 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
             bottomBar.transform = .identity
         }, completion: nil)
+        // 隐藏底部左右切换的 tabBar
         previewBottomBarStatusChangeClosure?(true)
     }
     
     // Remove the bottom bar
     func removeBottomBar() {
         bottomBar?.removeFromSuperview()
-        previewBottomBarStatusChangeClosure?(false)
+        if !isInSelectMode {
+            // 展示底部左右切换的 tabBar
+            previewBottomBarStatusChangeClosure?(false)
+        }
         bottomBar = nil
     }
     
