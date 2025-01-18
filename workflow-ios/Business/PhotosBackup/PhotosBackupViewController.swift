@@ -411,9 +411,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             self.statusView.configure(with: .noDetectedDrives)
             return
         }
-         
-        print("[currentBackupStatus--scanExternalSSD] currentBackupStatus:\(LXPhotoBackupManager.shared.currentBackupStatus)")
-                
+
         // 扫描未备份媒体资源
         LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
             // Initial completion handler is triggered immediately for starting the backup process
@@ -795,7 +793,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
             currentTasks,
             diskPath: self.desUrl,
-            inputProgressManager: progressManager,
+//            inputProgressManager: progressManager,
             progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                 let totalItems = completedPhotos + remainingAssets
                 print(message: "[executeBackupTask] Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, Remaining Time: \(remainingTime)")

@@ -30,7 +30,7 @@ class LXExternalSSDMediaAccess {
     private var fileCountCache: [String: Int] = [:]
             
     private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
-    
+ 
     func getCurrentDiskId() -> String? {
         // 获取 SSD URL
         guard let resolvedSSDURL = getBackupSSDUrl() else {
@@ -46,9 +46,6 @@ class LXExternalSSDMediaAccess {
     
     /// 启动扫描任务
     func startScanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
-        // TODO:Comic 先扫描数据库，这里数据插入的不对
-        return
-        
         // 检查当前备份状态
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if [.backuping].contains(currentStatus) {
@@ -66,11 +63,41 @@ class LXExternalSSDMediaAccess {
         scanAndSyncMediaFiles(from: ssdURL, completion: completion)
     }
     
-    /// 停止扫描任务
-    func stopScanAndSyncMediaFiles() {
-        isScanAndSyncCancelled = true
-        print("[cancelScan] Scan operation has been cancelled.")
+    /// 在主线程检查是否取消任务
+    private func isScanAndSyncCancelledOnMainThread() -> Bool {
+        var cancelled = false
+        DispatchQueue.main.sync {
+            cancelled = self.isScanAndSyncCancelled
+        }
+        return cancelled
     }
+    
+    // 检查取消状态的方法
+    private func checkCancellation() -> Bool {
+        // 检查主动取消标志
+        if isScanAndSyncCancelled {
+            print("[checkCancellation] Scan cancelled by user.")
+            return true
+        }
+
+        // 检查备份状态
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping, .checking, .scanning].contains(currentStatus) {
+            print("[checkCancellation] Scan cancelled due to current backup status: \(currentStatus).")
+            isScanAndSyncCancelled = true // 强制设置取消标志
+            return true
+        }
+
+        return false
+    }
+    
+    /// 停止扫描任务
+     func stopScanAndSyncMediaFiles() {
+         DispatchQueue.main.async {
+             self.isScanAndSyncCancelled = true
+             print("[stopScanAndSyncMediaFiles] Scan operation has been cancelled.")
+         }
+     }
 
     /// 扫描磁盘并同步用户手动添加的文件到数据库
     /// - Parameters:
@@ -83,12 +110,19 @@ class LXExternalSSDMediaAccess {
                 return
             }
 
-            let batchSize = 500 // 每批次的大小
+            let batchSize = 1000 // 每批插入记录数
+            let validExtensions: Set<String> = [
+                "heif", "heic", "jpeg", "jpg", "png", "raw", "gif", // 图片格式
+                "hevc", "h264", "mov", "mp4" // 视频格式
+            ]
+
             var newFileRecords: [FileRecord] = []
-            let startTime = Date() // 记录开始时间
-            
+            let totalStartTime = Date() // 总开始时间
+
             do {
-                let fileEnumeratorStart = Date()
+                let enumerationStartTime = Date() // 枚举开始时间
+
+                // 枚举文件夹中的文件
                 let fileEnumerator = FileManager.default.enumerator(
                     at: ssdURL,
                     includingPropertiesForKeys: [.creationDateKey],
@@ -97,59 +131,77 @@ class LXExternalSSDMediaAccess {
                         print("Error enumerating files at \(url): \(error)")
                         return true
                     })
-                let fileEnumeratorEnd = Date()
-                print("File enumeration took: \(fileEnumeratorEnd.timeIntervalSince(fileEnumeratorStart)) seconds")
-                
+
+                let enumerationEndTime = Date() // 枚举结束时间
+                print("File enumeration took: \(enumerationEndTime.timeIntervalSince(enumerationStartTime)) seconds")
+
                 let diskId = self.getCurrentDiskId() ?? "unknown"
-                
+
+                let processingStartTime = Date() // 处理开始时间
+
                 while let fileURL = fileEnumerator?.nextObject() as? URL {
-                    var isDir: ObjCBool = false
-                    if FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir), isDir.boolValue {
-                        continue
+                    // 检查是否需要取消操作
+                    if self.checkCancellation() {
+                        print("[scanAndSyncMediaFiles] Task cancelled during execution.")
+                        completion(false)
+                        return
                     }
                     
-                    let mediaType = self.self.determineMediaTypeByExtension(fileURL)
-                    if mediaType == .MediaItem_unknow {
+                    // 文件扩展名过滤
+                    guard validExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
+
+                    // 过滤掉目录
+                    if try fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory ?? false {
                         continue
                     }
-                    
+
+                    // 获取文件创建日期
                     let creationDate = try fileURL.resourceValues(forKeys: [.creationDateKey]).creationDate ?? Date()
                     let fileName = fileURL.lastPathComponent
                     let filePath = fileURL.deletingLastPathComponent().path
-                    
+
+                    // 构造 FileRecord
                     let fileRecord = FileRecord(
                         id: nil,
                         diskId: diskId,
                         filePath: filePath,
                         fileName: fileName,
-                        fileSize: 0,
+                        fileSize: 0, // 不读取文件大小
                         fileCreationTime: Int64(creationDate.timeIntervalSince1970),
-                        mediaItemType: mediaType.intValue,
+                        mediaItemType: self.determineMediaTypeByExtension(fileURL).intValue,
                         isDeleted: false,
-                        fromResource: 1 // 0: 来自app备份 1: 来自外部磁盘扫描
+                        fromResource: 1
                     )
-                    
+
                     newFileRecords.append(fileRecord)
-                    
-                    // 每达到一个批次大小就插入数据库
+                    // 每批次插入数据库
                     if newFileRecords.count >= batchSize {
                         let batchToInsert = newFileRecords
-                        newFileRecords.removeAll() // 清空以备下一个批次
+                        newFileRecords.removeAll()
+                        let batchInsertStart = Date()
                         self.insertBatch(batchToInsert)
+                        let batchInsertEnd = Date()
+                        print("Batch insert of \(batchToInsert.count) records took: \(batchInsertEnd.timeIntervalSince(batchInsertStart)) seconds")
                     }
                 }
-                
-                // 处理剩余的记录
+
+                let processingEndTime = Date()
+                print("Processing all files took: \(processingEndTime.timeIntervalSince(processingStartTime)) seconds")
+
+                // 插入剩余的记录
                 if !newFileRecords.isEmpty {
+                    let remainingInsertStart = Date()
                     self.insertBatch(newFileRecords)
+                    let remainingInsertEnd = Date()
+                    print("Final batch insert of \(newFileRecords.count) records took: \(remainingInsertEnd.timeIntervalSince(remainingInsertStart)) seconds")
                 }
-                
-                let endTime = Date()
-                print("Total scanAndSyncMediaFiles took: \(endTime.timeIntervalSince(startTime)) seconds")
+
+                let totalEndTime = Date()
+                print("Total scanAndSyncMediaFiles took: \(totalEndTime.timeIntervalSince(totalStartTime)) seconds")
                 DispatchQueue.main.async {
                     completion(true)
                 }
-                
+
             } catch {
                 print("[scanAndSyncMediaFiles] Error scanning disk: \(error)")
                 DispatchQueue.main.async {
@@ -158,7 +210,7 @@ class LXExternalSSDMediaAccess {
             }
         }
     }
-
+  
     private func insertBatch(_ batch: [FileRecord]) {
         let dbInsertStart = Date()
         LXFileDAO.shared.bulkInsertRecords(batch) {
@@ -208,7 +260,7 @@ class LXExternalSSDMediaAccess {
                 
                 // 使用 fetchRecords(after:) 方法获取更多数据
                 let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "")
-                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
+//                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
                 completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
             } catch {
                 print("[loadMore] Error fetching more records: \(error)")

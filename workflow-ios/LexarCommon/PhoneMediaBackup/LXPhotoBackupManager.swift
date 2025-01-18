@@ -1807,7 +1807,6 @@ extension LXPhotoBackupManager {
             print("[currentBackupStatus--checking] checkAndScanForUnbackedAssets_V2 .checking")
             
             // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
-            // 启动扫描任务
             LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: ssdURL) { success in
                 if success {
                     print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
@@ -1886,6 +1885,15 @@ extension LXPhotoBackupManager {
                             self.currentBackupStatus = .idle
                             print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
                             
+                            // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
+                            LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: ssdURL) { success in
+                                if success {
+                                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
+                                } else {
+                                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
+                                }
+                            }
+
                             DispatchQueue.main.async {
                                 completion(self.unbackedAssets, 0, 0,progressManager)
                             }

@@ -328,7 +328,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                 selectedAlbumsWithAssets: selectedAlbumsWithAssets,
                 usbURL: rootURL,
                 progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
-//                    print(message:"[handleFinishSetup]--Backing up asset backedUp:\(backedUp), remaining: \(remaining) , speed: \(speed) remainingTime:  \(remainingTime)")
                     runOnMainThread {
                         self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
                     }
@@ -339,6 +338,17 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
                     } else {
                         print("Backup failed: \(String(describing: error?.localizedDescription))")
                     }
+                    
+                    let backupFolderURL = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: rootURL)
+                    // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
+                    LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: backupFolderURL) { success in
+                        if success {
+                            print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
+                        } else {
+                            print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
+                        }
+                    }
+                    
                 }, sizeCalculationCompletion:{ totalSize in
                     print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
                     self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)

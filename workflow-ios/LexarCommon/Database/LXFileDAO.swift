@@ -118,26 +118,27 @@ final class LXFileDAO {
 
                     for record in toInsert {
                         let baseFileName = record.fileName.deletingPathExtension
-
+                        
                         // Step 1: 查找是否有来自 app 备份的记录
                         let appBackupExists = try FileRecord
                             .filter(Column("file_name") == baseFileName)
                             .filter(Column("disk_id") == record.diskId)
                             .filter(Column("from_resource") == 0)
                             .fetchOne(db) != nil
-
+                        
                         if appBackupExists {
                             // 如果有来自 App 备份的记录，则跳过此记录
                             continue
                         }
-
-                        // Step 2: 检查是否已有同名（带后缀名）的外部磁盘记录
+                        
+                        // Step 2: 检查是否已有同名（带后缀名）且同路径的外部磁盘记录
                         let externalRecordExists = try FileRecord
                             .filter(Column("file_name") == record.fileName)
+                            .filter(Column("file_path") == record.filePath) // 增加路径检查
                             .filter(Column("disk_id") == record.diskId)
                             .filter(Column("from_resource") == 1)
                             .fetchOne(db)
-
+                        
                         if let existingRecord = externalRecordExists {
                             // 如果存在记录并且是已删除，则更新 is_deleted
                             if existingRecord.isDeleted {
@@ -152,12 +153,12 @@ final class LXFileDAO {
                     }
 
                     // Step 3: 批量更新已删除的记录
-                    if !recordsToUpdate.isEmpty {
-                        try FileRecord
-                            .filter(recordsToUpdate.contains(Column("id")))
-                            .updateAll(db, Column("is_deleted").set(to: false))
-                        print("[processRecords_V2] Updated \(recordsToUpdate.count) records.")
-                    }
+//                    if !recordsToUpdate.isEmpty {
+//                        try FileRecord
+//                            .filter(recordsToUpdate.contains(Column("id")))
+//                            .updateAll(db, Column("is_deleted").set(to: false))
+//                        print("[processRecords_V2] Updated \(recordsToUpdate.count) records.")
+//                    }
 
                     // Step 4: 批量插入新的记录
                     if !recordsToInsert.isEmpty {
