@@ -57,6 +57,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
     var mediaItems: [MediaItem] = []
+    var backupStatusBtnClickedItems: [MediaItem] = []
     var mediaSections: [MediaSection] = []
     var currentViewType: MediaViewType = .grouped
     var currentFilterType: FilterRuleType = .filter_view_day
@@ -234,7 +235,8 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         
     // MARK:-- 选择模式数据源筛选
     func getSelectedItems() -> [MediaItem] {
-        return self.mediaItems.filter { $0.isSelected }
+        let selectedItems = self.mediaItems.filter { $0.isSelected }
+        return selectedItems.isEmpty ? self.backupStatusBtnClickedItems : selectedItems
     }
     
     // Placeholder for subclasses to override
@@ -679,13 +681,17 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
             bottomBar.transform = .identity
         }, completion: nil)
+        // 隐藏底部左右切换的 tabBar
         previewBottomBarStatusChangeClosure?(true)
     }
     
     // Remove the bottom bar
     func removeBottomBar() {
         bottomBar?.removeFromSuperview()
-        previewBottomBarStatusChangeClosure?(false)
+        if !isInSelectMode {
+            // 展示底部左右切换的 tabBar
+            previewBottomBarStatusChangeClosure?(false)
+        }
         bottomBar = nil
     }
     
@@ -777,6 +783,14 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
         if isInSelectMode{
             cell.updateSelection(isSelected: mediaItem.isSelected)
+        }
+        // cell 上的备份状态 button 点击后的回调
+        cell.backupStatusBtnClickedClosure = { [weak self] clickedMediaItem in
+            self?.backupStatusBtnClickedItems = [clickedMediaItem]
+            // 开始备份
+            self?.debouncedAction {
+                self?.handleBackupAction()
+            }
         }
         configureCell(cell, with: mediaItem, at: indexPath)
         return cell
