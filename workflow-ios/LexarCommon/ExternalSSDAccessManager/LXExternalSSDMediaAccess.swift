@@ -672,6 +672,31 @@ class LXExternalSSDMediaAccess {
                 try LXFileDAO.shared.softDeleteByFileRecords(fileRecords: deletedRecords)
                 print("[deleteMediaItems] Successfully marked files as deleted in the database.")
                 
+                // 删除文件逻辑
+                for media in medias {
+                    if let imgUrl = media.imgUrl {
+                        do {
+                            if FileManager.default.fileExists(atPath: imgUrl.path) {
+                                try FileManager.default.removeItem(at: imgUrl)
+                                print("[deleteMediaItems] Deleted file at imgUrl: \(imgUrl)")
+                            }
+                        } catch {
+                            print("[deleteMediaItems] Failed to delete imgUrl: \(imgUrl). Error: \(error)")
+                        }
+                    }
+                    
+                    if let videoUrl = media.videoUrl {
+                        do {
+                            if FileManager.default.fileExists(atPath: videoUrl.path) {
+                                try FileManager.default.removeItem(at: videoUrl)
+                                print("[deleteMediaItems] Deleted file at videoUrl: \(videoUrl)")
+                            }
+                        } catch {
+                            print("[deleteMediaItems] Failed to delete videoUrl: \(videoUrl). Error: \(error)")
+                        }
+                    }
+                }
+                
                 DispatchQueue.main.async {
                     // 删除成功后，调用完成回调
                     completion(true, nil)
@@ -710,7 +735,7 @@ class LXExternalSSDMediaAccess {
             // Unsupported media type
             return false
         }
-
+       
         // Check if the file exists in SSD storage
         return FileManager.default.fileExists(atPath: fileURL.path)
     }
