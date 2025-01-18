@@ -10,31 +10,33 @@ import UIKit
 import AVFoundation
 
 class LXPhotoCollectionViewCell: UICollectionViewCell {
-    
+    var backupStatusBtnClickedClosure: ((MediaItem) -> Void)?
     private var imageRequestID: String?
+    private var mediaItem: MediaItem?
     
     var isYearView: Bool = false {
         didSet {
             // Show only the image in year view by hiding other UI elements
-            backupStatus.isHidden = isYearView
+            backupStatusBtn.isHidden = isYearView
             durationLabel.isHidden = isYearView
             durationBg.isHidden = isYearView
             livephoto.isHidden = isYearView
         }
     }
     
-    var backuplist: Bool = false
     var isSelectable: Bool = false {
-           didSet {
-               selectionIndicator.isHidden = !isSelectable
-           }
-       }
+        didSet {
+            selectionIndicator.isHidden = !isSelectable
+        }
+    }
     
-    private let backupStatus: UIImageView = {
-        let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
-        imageView.isHidden = true
-        return imageView
+    private let backupStatusBtn: UIButton = {
+        let button = UIButton()
+        button.contentMode = .scaleAspectFit
+        button.setImage(UIImage(named: "backup_status"), for: .normal)
+        button.isHidden = true
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 0, left: 20, bottom: 20, right: 0)
+        return button
     }()
     
     private let selectionIndicator: UIImageView = {
@@ -113,7 +115,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         contentView.addSubview(imageView)
         contentView.addSubview(topMaskView)
         contentView.addSubview(livephoto)
-        contentView.addSubview(backupStatus)
+        contentView.addSubview(backupStatusBtn)
         contentView.addSubview(durationBg)
         durationBg.addSubview(durationLabel)
         contentView.addSubview(selectionIndicator)
@@ -147,11 +149,12 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             make.right.bottom.equalTo(-4)
         }
         
-        backupStatus.snp.makeConstraints { make in
+        backupStatusBtn.snp.makeConstraints { make in
             make.top.equalTo(4)
             make.right.equalTo(-4)
-            make.size.equalTo(CGSize(width: 19, height: 19))
+            make.size.equalTo(CGSize(width: 22, height: 22))
         }
+        backupStatusBtn.addTarget(self, action: #selector(clickBackupBtn), for: .touchUpInside)
         // 完成布局刷新
         contentView.layoutIfNeeded()
     }
@@ -160,10 +163,20 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         super.layoutSubviews()
         gradientLayer.frame = topMaskView.bounds
     }
+    
+    // 点击了备份的 button 开始备份
+    @objc private func clickBackupBtn () {
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.mediaItem == nil) {
+            // 备份中、扫描中时不能点击
+            return
+        }
+        // 开始备份
+        backupStatusBtnClickedClosure?(self.mediaItem!)
+    }
         
     func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         self.isYearView = isYearView  // Set year view mode
-        
         imageRequestID = mediaItem.asset?.localIdentifier
         
         self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
@@ -179,23 +192,32 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         
         // If it's in year view, hide all additional UI elements and return
         if isYearView {
-            backupStatus.isHidden = true
+            backupStatusBtn.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
             return
         }
         
-        // Set default hidden states for additional UI elements
-        backupStatus.isHidden = true
+        // 设置子控件的默认显示状态
+        backupStatusBtn.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
         
+        // 设置备份状态的 button
+        let backupStatus = mediaItem.backupStatus
+        let canBackup = (backupStatus == MediaItemBackupStatus.unknown) ||
+        (backupStatus == MediaItemBackupStatus.waitingForBackup) ||
+        (backupStatus == MediaItemBackupStatus.pending)
+        if !isYearView && canBackup {
+            backupStatusBtn.isHidden = false
+            self.mediaItem = mediaItem
+        }
+        
         // If not in year view, configure the additional UI elements based on the media type
         if let asset = mediaItem.asset {
             let type = LXPhotosAccess.getAssetType(asset: asset)
-            
             switch type {
             case .MediaItem_livephoto:
                 livephoto.isHidden = false
@@ -207,20 +229,11 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
                 break
             }
         }
-        
-        
-        if backuplist {
-            backupStatus.isHidden = false
-            durationLabel.isHidden = true
-            durationBg.isHidden = true
-            livephoto.isHidden = true
-        }
     }
     
     // External SSD展示
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         imageRequestID = mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString
-        
         self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail for external media
         LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
@@ -232,19 +245,29 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         
         // If it's in year view, hide all additional UI elements
         if isYearView {
-            backupStatus.isHidden = true
+            backupStatusBtn.isHidden = true
             durationLabel.isHidden = true
             durationBg.isHidden = true
             livephoto.isHidden = true
             return
         }
         
-        // 重置所有图标，防止cell复用，UI没有刷新
-        backupStatus.isHidden = true
+        // 设置子控件的默认显示状态
+        backupStatusBtn.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
 
+        // 设置备份状态的 button
+        let backupStatus = mediaItem.backupStatus
+        let canBackup = (backupStatus == MediaItemBackupStatus.unknown) ||
+        (backupStatus == MediaItemBackupStatus.waitingForBackup) ||
+        (backupStatus == MediaItemBackupStatus.pending)
+        if !isYearView && canBackup {
+            backupStatusBtn.isHidden = false
+            self.mediaItem = mediaItem
+        }
+        
         // Handle different media types
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow: 
@@ -289,14 +312,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         default:
             break
         }
-
-        // If backuplist is active, adjust the visibility of certain elements
-        if backuplist {
-            backupStatus.isHidden = false
-            durationLabel.isHidden = true
-            durationBg.isHidden = true
-            livephoto.isHidden = true
-        }
     }
     
     // Update the selection mode and update selection image
@@ -310,6 +325,10 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         } else {
             selectionIndicator.image = UIImage(named: "select_album_cell_unselected")
         }
+    }
+    
+    func updateBackupStatus(isBackedUp: Bool) {
+        backupStatusBtn.isHidden = isBackedUp
     }
     
     override var isSelected: Bool {

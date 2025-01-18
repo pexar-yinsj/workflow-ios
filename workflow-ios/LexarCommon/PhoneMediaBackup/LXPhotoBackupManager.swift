@@ -31,10 +31,10 @@ enum VideoFormat: String {
 // 备份状态
 enum BackupStatus: Equatable {
     case idle
-    case checking
+    case checking // 正在扫描中
     case checkDone // New status to indicate checking is done and system is ready to scan
     case scanning // 仅自动备启用scan
-    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件
+    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件，已完成扫描
     case backuping
     case backupDone
     case backupedWithError

@@ -72,7 +72,7 @@ extension MediaItemType {
 enum MediaItemBackupStatus {
     case unknown // 未知状态
     case waitingForBackup // 等待备份（自动备份开启）
-    case pending // 未开自动备份
+    case pending // 未开自动备份(已经计算完成了)
     case backupCompleted // 备份完成
     case backupFailed // 备份失败
 }
