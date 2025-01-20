@@ -194,7 +194,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         let isYearView = (currentFilterType == .filter_view_year)
         let targetSize = changeSize() // Calculate the size
-        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl,isYearView: isYearView)
+        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl, isYearView: isYearView)
     }
     
     // [重置数据]全量刷新前清理全部变量，并刷新页面
