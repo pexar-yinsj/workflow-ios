@@ -328,10 +328,8 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         }
     }
     
-    // Update `configureCell` to handle selection mode
     func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
-        // Pass the selection mode state to the cell
-        cell.updateSelectionMode(isSelectable: isInSelectMode)
+        cell.updateCellAfterMultiSelectModeChanged(isInSelectMode: isInSelectMode)
     }
     
     // Long press handler

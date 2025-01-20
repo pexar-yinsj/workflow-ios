@@ -12,7 +12,7 @@ import AVFoundation
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     var backupStatusBtnClickedClosure: ((MediaItem) -> Void)?
     private var imageRequestID: String?
-    private var mediaItem: MediaItem?
+    private var backupStatusBtnClickedItem: MediaItem?
     
     var isYearView: Bool = false {
         didSet {
@@ -167,12 +167,12 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     // 点击了备份的 button 开始备份
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.mediaItem == nil) {
+        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.backupStatusBtnClickedItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }
         // 开始备份
-        backupStatusBtnClickedClosure?(self.mediaItem!)
+        backupStatusBtnClickedClosure?(self.backupStatusBtnClickedItem!)
     }
         
     func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
@@ -212,7 +212,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         (backupStatus == MediaItemBackupStatus.pending)
         if !isYearView && canBackup {
             backupStatusBtn.isHidden = false
-            self.mediaItem = mediaItem
+            self.backupStatusBtnClickedItem = mediaItem
         }
         
         // If not in year view, configure the additional UI elements based on the media type
@@ -265,7 +265,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         (backupStatus == MediaItemBackupStatus.pending)
         if !isYearView && canBackup {
             backupStatusBtn.isHidden = false
-            self.mediaItem = mediaItem
+            self.backupStatusBtnClickedItem = mediaItem
         }
         
         // Handle different media types
@@ -314,9 +314,10 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         }
     }
     
-    // Update the selection mode and update selection image
-    func updateSelectionMode(isSelectable: Bool) {
-        self.isSelectable = isSelectable
+    // 多选模式更新后更新 cell
+    func updateCellAfterMultiSelectModeChanged (isInSelectMode: Bool) {
+        self.isSelectable = isInSelectMode // 多选状态下才能被选择
+        backupStatusBtn.isHidden = !isInSelectMode // 多选模式下需要隐藏 backupStatusBtn
     }
     
     func updateSelection(isSelected: Bool) {
@@ -325,10 +326,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         } else {
             selectionIndicator.image = UIImage(named: "select_album_cell_unselected")
         }
-    }
-    
-    func updateBackupStatus(isBackedUp: Bool) {
-        backupStatusBtn.isHidden = isBackedUp
     }
     
     override var isSelected: Bool {
