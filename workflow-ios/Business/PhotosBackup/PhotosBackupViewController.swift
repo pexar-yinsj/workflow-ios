@@ -18,10 +18,9 @@ protocol PhotosBackupViewControllerDelegate: AnyObject {
     func didRequestCleanupPhotosBackup()
 }
 
-class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate,PHPhotoLibraryChangeObserver{
+class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetupViewDelegate,PHPhotoLibraryChangeObserver,BackupListViewControllerDelegate{
     
     // MARK: - Properties
-    
     private var initialSetupView: LxPhotoBackupInitialSetupView?
     private let connectView = UIView()
     private let statusContainerView = UIView()
@@ -172,6 +171,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
             // 打开备份列表视图控制器
             if self.backListVC == nil {
                 self.backListVC = BackupListViewController()
+                self.backListVC?.delegate = self
                 self.backListVC?.modalPresentationStyle = .fullScreen
             }
             if let backListVC = self.backListVC {
@@ -331,6 +331,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {
         backupPhotoListView.removeFromSuperview()
+        backListVC?.delegate = nil
         backListVC = nil
         
         globalInsertedAssets.removeAll()
@@ -806,6 +807,12 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 }
             }
         )
+    }
+    
+    // MARK: --
+    func didTapBackupIcon(from controller: BackupListViewController) {
+        print("[PhotosBackupViewController] Backup icon tapped from \(controller)")
+        startBackupDirectly()
     }
     
 }

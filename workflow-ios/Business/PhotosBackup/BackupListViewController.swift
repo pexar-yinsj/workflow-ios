@@ -13,7 +13,13 @@ extension Array {
     }
 }
 
+protocol BackupListViewControllerDelegate: AnyObject {
+    func didTapBackupIcon(from controller: BackupListViewController)
+}
+
 class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate {
+    
+    weak var delegate: BackupListViewControllerDelegate?  // 添加代理属性
 
     var desUrl: URL = URL(string: "-")!
     
@@ -126,6 +132,12 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         statusView?.statusViewActionClosure = { [weak self] status in
             guard let self = self else { return }
             print(message: "Status view clicked, current status: \(status)")
+        }
+        
+        statusView?.iconActionClosure = { [weak self] in
+            guard let self = self else { return }
+            print("[PhotosBackupStatusView] Icon tapped in pending state. Starting backup...")
+            self.delegate?.didTapBackupIcon(from: self)
         }
         
         // Initially configure the status view to show new items checking
