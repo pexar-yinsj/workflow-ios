@@ -17,6 +17,7 @@ private struct LXDriveInfoCellID {
 class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelegate, UITableViewDataSource ,UIAdaptivePresentationControllerDelegate{
 
     var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
+    private var diskCheckTimer: Timer?
 
     private var tableView: UITableView?
     private var diskInfo: LexarDiskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
@@ -43,6 +44,10 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         createSubviews()
         setupVideoPlayer()
         addVideoEndObserver()
+    }
+    
+    deinit{
+        stopDiskMonitoring()
     }
 
     // 初始化子视图
@@ -250,9 +255,8 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
                     mmkv.set(rootBackupFolderName, forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
                     
                     // 更新硬盘信息视图
-                    //                    self.diskInfoView.setDiskInfo(info: diskInfo)
                     self.updateSelectDriveButton(title: diskInfo.diskName, enabled: true)
-                    
+                    self.startDiskMonitoring()
                 }
             } catch {
                 print("Error loading disk info: \(error)")
@@ -289,6 +293,34 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     public func configNextButtonStatus(enable: Bool) {
         if let next = selectDriveNextClosure {
             next(enable, diskInfo)
+        }
+    }
+    
+    // MARK: --
+    // 开启定时检测磁盘
+     private func startDiskMonitoring() {
+         diskCheckTimer = Timer.scheduledTimer(timeInterval: 0.5, target: self, selector: #selector(checkDiskStatus), userInfo: nil, repeats: true)
+     }
+
+     // 停止定时检测磁盘
+     private func stopDiskMonitoring() {
+         diskCheckTimer?.invalidate()
+         diskCheckTimer = nil
+     }
+
+    @objc private func checkDiskStatus() {
+        // 检查是否已选择磁盘
+        let defaultURL = URL(string: "-")!
+        if diskInfo.path == defaultURL || diskInfo.path.absoluteString.isEmpty {
+            print("[LexarSelectDriveView] 未选择磁盘，跳过检测")
+            return  // 未选择磁盘，跳过检测
+        }
+
+        // 检查磁盘是否可访问
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            print("[LexarSelectDriveView] 磁盘已拔出，发送通知")
+            stopDiskMonitoring()
+            clearDiskInfo()
         }
     }
 }

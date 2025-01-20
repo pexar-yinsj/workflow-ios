@@ -147,7 +147,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
              self.mediaItems = unbackedAssets
              // Group media items by view type if necessary
              self.mediaSections = [MediaSection(title: "Normal",displayTitle: "", items: self.mediaItems)]
-            
+        
              DispatchQueue.main.async {
                  self.stopLoading()
                  self.updateCollectionView(animated: animated)

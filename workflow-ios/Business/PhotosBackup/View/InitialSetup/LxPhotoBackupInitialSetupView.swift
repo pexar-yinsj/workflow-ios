@@ -53,8 +53,9 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         view.selectPhotosNextClosure = { [weak self] albums in
             self?.selectedAlbumsWithAssets = albums
             LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(albums)
-            self?.nextButton.isEnabled = true
-            self?.nextButton.backgroundColor = .black
+            let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+            self?.nextButton.isEnabled = isDiskAccessible
+            self?.nextButton.backgroundColor = isDiskAccessible ? .black : getLexarColor(type: .color_disabled0)
         }
         return view
     }()
@@ -62,9 +63,16 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
     private lazy var setupView: LexarBackupSetupView = {
         let view = LexarBackupSetupView(frame: .zero, source: pageSource)
         view.finishClosure = { [weak self] in
-            self?.handleFinishSetup()
-            self?.nextButton.isEnabled = true
-            self?.nextButton.backgroundColor = .black
+            let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+            if isDiskAccessible {
+                self?.nextButton.isEnabled = true
+                self?.nextButton.backgroundColor = .black
+                self?.handleFinishSetup()
+            } else {
+                self?.nextButton.isEnabled = false
+                self?.nextButton.backgroundColor = getLexarColor(type: .color_disabled0)
+                print("[LexarSelectDriveView] 磁盘不可访问，禁用 nextButton")
+            }
         }
         return view
     }()
