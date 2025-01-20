@@ -11,17 +11,14 @@ import ProgressHUD
 
 // 页面来源的枚举类型
 enum PhoneMediaListPageSource {
-    case backupListStatusView
-    case backupMainPhotoListView
+    case backupListStatusView // 展示待备份的 list view
+    case backupMainPhotoListView // 展示 phone 的 view
 }
 
-
 class LXPhoneMediaListView: LXMediaListBaseView {
-    
-    // 定义一个页面来源属性
+    // 标记是 Phone list view 还是待备份的 list view
     private var pageSource: PhoneMediaListPageSource
-    
-    // Access Restricted View
+    // 无相册权限的 View
     private lazy var accessRestrictedView: LXAccessRestrictedView = {
         return LXAccessRestrictedView()
     }()
@@ -84,7 +81,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     func reloadPhoneMedias(animated: Bool = false) {
         // 清空现有数据
         self.mediaItems.removeAll()
-        
         loadMediaItems(animated: animated)
     }
     
@@ -102,11 +98,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             withBackupStatuses: withBackupStatuses
         ) { [weak self] mediaItems in
             guard let self = self else { return }
-
             self.mediaItems = mediaItems
-
             print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
-
             // 根据当前视图类型对数据进行分组或过滤
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
@@ -121,7 +114,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                     mediaType: filterType.toFilterType()
                 )
             }
-
             DispatchQueue.main.async {
                 // 移除多选模式
                 self.isInSelectMode = false
@@ -147,7 +139,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
              self.mediaItems = unbackedAssets
              // Group media items by view type if necessary
              self.mediaSections = [MediaSection(title: "Normal",displayTitle: "", items: self.mediaItems)]
-            
              DispatchQueue.main.async {
                  self.stopLoading()
                  self.updateCollectionView(animated: animated)
@@ -199,15 +190,33 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         accessRestrictedView.removeFromSuperview()  // Remove from parent view
     }
     
-    // Configures the cell with the correct media item
+    // 更新 Cell
     override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
-        // First call the parent class's implementation
         super.configureCell(cell, with: mediaItem, at: indexPath)
-        
-        let targetSize = changeSize() // Calculate the appropriate size
-        // Determine if the current filter type is `filter_view_year`
+        let targetSize = changeSize()
         let isYearView = (currentFilterType == .filter_view_year)
-        cell.configureMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl,isYearView: isYearView)
+        
+        
+        let currentItemBackupStatus = mediaItem.backupStatus // 当前选中的 item 对应的照片的备份状态
+        // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式
+        let showBackupStatusBtn = (((currentItemBackupStatus == MediaItemBackupStatus.unknown) ||
+                                   (currentItemBackupStatus == MediaItemBackupStatus.waitingForBackup) ||
+                                   (currentItemBackupStatus == MediaItemBackupStatus.pending)) &&
+                                    !isInSelectMode &&
+                                    !isYearView)
+        let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
+        // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
+        let showBackupAnimation = (self.pageSource == .backupListStatusView &&
+                                   (indexPath.section == 0 && indexPath.item == 0) &&
+                                   showBackupStatusBtn &&
+                                   [.backuping].contains(currentBackupStatus))
+        cell.configureMedia(mediaItem: mediaItem,
+                            targetSize: targetSize,
+                            desUrl: ssdUrl,
+                            isYearView: isYearView,
+                            showBackupStatusBtn: showBackupStatusBtn,
+                            showBackupAnimation: showBackupAnimation
+        )
     }
     
     // MARK:-- 选择模式数据源筛选
@@ -370,7 +379,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         if self.mediaItems.count > 0{
             DispatchQueue.main.async {
                 self.stopLoading()
-                // Continue with other UI code if needed
             }
         }
         

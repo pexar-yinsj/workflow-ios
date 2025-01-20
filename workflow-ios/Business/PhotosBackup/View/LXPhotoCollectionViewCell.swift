@@ -12,7 +12,7 @@ import AVFoundation
 class LXPhotoCollectionViewCell: UICollectionViewCell {
     var backupStatusBtnClickedClosure: ((MediaItem) -> Void)?
     private var imageRequestID: String?
-    private var backupStatusBtnClickedItem: MediaItem?
+    private var mediaItem: MediaItem?
     
     var isYearView: Bool = false {
         didSet {
@@ -39,6 +39,19 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         return button
     }()
     
+    // 添加正在备份的动画的背景 View
+    private let backupLoadingBgView: UIView = {
+        let loadingBgView = UIView()
+        return loadingBgView
+    }()
+    
+    // 添加正在备份的动画
+    private let loadingView: LXCrescentActivityIndicator = {
+        let loadingView = LXCrescentActivityIndicator()
+        loadingView.configure(size: 16.0, color: getLexarColor(type: .color_card0), lineWidth: 1.5)
+        return loadingView
+    }()
+        
     private let selectionIndicator: UIImageView = {
         let imageView = UIImageView()
         imageView.image = UIImage(named: "select_album_cell_unselected")
@@ -155,6 +168,13 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
             make.size.equalTo(CGSize(width: 22, height: 22))
         }
         backupStatusBtn.addTarget(self, action: #selector(clickBackupBtn), for: .touchUpInside)
+        
+        backupStatusBtn.addSubview(backupLoadingBgView)
+        backupLoadingBgView.snp.makeConstraints { make in
+            make.width.height.equalTo(16.0)
+            make.center.equalToSuperview()
+        }
+        
         // 完成布局刷新
         contentView.layoutIfNeeded()
     }
@@ -167,15 +187,16 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     // 点击了备份的 button 开始备份
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.backupStatusBtnClickedItem == nil) {
+        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }
         // 开始备份
-        backupStatusBtnClickedClosure?(self.backupStatusBtnClickedItem!)
+        backupStatusBtnClickedClosure?(self.mediaItem!)
     }
         
-    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
+    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool, showBackupStatusBtn: Bool = false, showBackupAnimation: Bool = false) {
+        self.mediaItem = mediaItem
         self.isYearView = isYearView  // Set year view mode
         imageRequestID = mediaItem.asset?.localIdentifier
         
@@ -201,18 +222,30 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         
         // 设置子控件的默认显示状态
         backupStatusBtn.isHidden = true
+        backupLoadingBgView.isHidden = true
+        loadingView.isHidden = true
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
         
         // 设置备份状态的 button
-        let backupStatus = mediaItem.backupStatus
-        let canBackup = (backupStatus == MediaItemBackupStatus.unknown) ||
-        (backupStatus == MediaItemBackupStatus.waitingForBackup) ||
-        (backupStatus == MediaItemBackupStatus.pending)
-        if !isYearView && canBackup {
+        if showBackupStatusBtn {
             backupStatusBtn.isHidden = false
-            self.backupStatusBtnClickedItem = mediaItem
+        }
+        
+        if showBackupAnimation {
+            backupStatusBtn.setImage(UIImage(named: "backup_status_start"), for: .normal)
+            // 添加正在备份的动画
+            loadingView.isHidden = false
+            backupLoadingBgView.isHidden = false
+            loadingView.startAnimating()
+            backupLoadingBgView.addSubview(loadingView)
+        } else {
+            loadingView.stopAnimating()
+            loadingView.removeFromSuperview()
+            loadingView.isHidden = true
+            backupLoadingBgView.isHidden = true
+            backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
         }
         
         // If not in year view, configure the additional UI elements based on the media type
@@ -233,6 +266,7 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     
     // External SSD展示
     func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
+        self.mediaItem = mediaItem
         imageRequestID = mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString
         self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail for external media
@@ -253,20 +287,10 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
         }
         
         // 设置子控件的默认显示状态
-        backupStatusBtn.isHidden = true
+        backupStatusBtn.isHidden = true // 外接盘页面统一不显示备份状态的 button
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
-
-        // 设置备份状态的 button
-        let backupStatus = mediaItem.backupStatus
-        let canBackup = (backupStatus == MediaItemBackupStatus.unknown) ||
-        (backupStatus == MediaItemBackupStatus.waitingForBackup) ||
-        (backupStatus == MediaItemBackupStatus.pending)
-        if !isYearView && canBackup {
-            backupStatusBtn.isHidden = false
-            self.backupStatusBtnClickedItem = mediaItem
-        }
         
         // Handle different media types
         switch mediaItem.mediaItemType {
@@ -317,7 +341,6 @@ class LXPhotoCollectionViewCell: UICollectionViewCell {
     // 多选模式更新后更新 cell
     func updateCellAfterMultiSelectModeChanged (isInSelectMode: Bool) {
         self.isSelectable = isInSelectMode // 多选状态下才能被选择
-        backupStatusBtn.isHidden = !isInSelectMode // 多选模式下需要隐藏 backupStatusBtn
     }
     
     func updateSelection(isSelected: Bool) {

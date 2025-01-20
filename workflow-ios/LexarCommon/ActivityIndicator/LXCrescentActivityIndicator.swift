@@ -9,12 +9,20 @@ class LXCrescentActivityIndicator: UIView {
 
     private let shapeLayer = CAShapeLayer()
 
-    // New properties for customization
+    // 大小
     var indicatorSize: CGFloat = 32 {
         didSet {
             setupIndicator()
         }
     }
+    
+    // 圈线的宽度
+    var lineWidth: CGFloat = 3.0 {
+        didSet {
+            setupIndicator()
+        }
+    }
+    
     var indicatorColor: UIColor = .white {
         didSet {
             shapeLayer.strokeColor = indicatorColor.cgColor
@@ -45,7 +53,7 @@ class LXCrescentActivityIndicator: UIView {
         shapeLayer.path = path.cgPath
         shapeLayer.strokeColor = indicatorColor.cgColor
         shapeLayer.fillColor = UIColor.clear.cgColor
-        shapeLayer.lineWidth = 3
+        shapeLayer.lineWidth = lineWidth
         shapeLayer.lineCap = .round
 
         layer.sublayers?.forEach { $0.removeFromSuperlayer() } // Remove existing layers before adding the new one
@@ -58,7 +66,6 @@ class LXCrescentActivityIndicator: UIView {
         rotationAnimation.toValue = 2 * Double.pi
         rotationAnimation.duration = 0.5
         rotationAnimation.repeatCount = .infinity
-
         layer.add(rotationAnimation, forKey: "rotationAnimation")
     }
     
@@ -78,9 +85,10 @@ class LXCrescentActivityIndicator: UIView {
     }
     
     // Method to configure size and color
-    func configure(size: CGFloat, color: UIColor) {
+    func configure(size: CGFloat, color: UIColor, lineWidth: CGFloat = 3.0) {
         self.indicatorSize = size
         self.indicatorColor = color
+        self.lineWidth = lineWidth
         setupIndicator()
     }
 }
