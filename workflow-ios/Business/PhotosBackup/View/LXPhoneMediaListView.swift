@@ -298,7 +298,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     override func handleBackupAction() {
-        let selectedMediaItems = self.getSelectedItems()
+        let selectedMediaItems = self.getToBackupItems()
         guard !selectedMediaItems.isEmpty else {
             print("Only one item can be backed up at a time.")
             self.isProcessing = false

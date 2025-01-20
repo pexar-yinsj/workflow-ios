@@ -57,7 +57,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
     var mediaItems: [MediaItem] = []
-    var backupStatusBtnClickedItems: [MediaItem] = []
+    private var backupStatusBtnClickedItem: MediaItem?
     var mediaSections: [MediaSection] = []
     var currentViewType: MediaViewType = .grouped
     var currentFilterType: FilterRuleType = .filter_view_day
@@ -235,8 +235,21 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         
     // MARK:-- 选择模式数据源筛选
     func getSelectedItems() -> [MediaItem] {
-        let selectedItems = self.mediaItems.filter { $0.isSelected }
-        return selectedItems.isEmpty ? self.backupStatusBtnClickedItems : selectedItems
+        return self.mediaItems.filter { $0.isSelected }
+    }
+    
+    // 获取需要备份的 items 数据
+    func getToBackupItems() -> [MediaItem] {
+        var selectedItems: [MediaItem] = []
+        if let mediaItem = self.backupStatusBtnClickedItem {
+            // 有单独点击某个 item 右上角的备份 button
+            selectedItems.append(mediaItem)
+            self.backupStatusBtnClickedItem = nil // 需要置空
+        } else {
+            // 直接取选择的 items
+            selectedItems = getSelectedItems()
+        }
+        return selectedItems
     }
     
     // Placeholder for subclasses to override
@@ -786,7 +799,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         }
         // cell 上的备份状态 button 点击后的回调
         cell.backupStatusBtnClickedClosure = { [weak self] clickedMediaItem in
-            self?.backupStatusBtnClickedItems = [clickedMediaItem]
+            self?.backupStatusBtnClickedItem = clickedMediaItem
             // 开始备份
             self?.debouncedAction {
                 self?.handleBackupAction()
