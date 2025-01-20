@@ -511,7 +511,8 @@ extension LXFileDAO {
             fileCreationTime: Int64(mediaItem.creationDate.timeIntervalSince1970), // 确保单位是秒
             mediaItemType: mediaItem.mediaItemType?.intValue ?? 0,
             isDeleted: false,
-            fromResource: mediaItem.fromResource // 0: 来自app备份 1: 来自外部磁盘扫描
+            fromResource: mediaItem.fromResource ,// 0: 来自app备份 1: 来自外部磁盘扫描
+            duration: mediaItem.videoDuration
         )
         
         return record

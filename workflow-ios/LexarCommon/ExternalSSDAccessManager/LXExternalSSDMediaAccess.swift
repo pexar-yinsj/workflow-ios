@@ -170,7 +170,8 @@ class LXExternalSSDMediaAccess {
                         fileCreationTime: Int64(creationDate.timeIntervalSince1970),
                         mediaItemType: self.determineMediaTypeByExtension(fileURL).intValue,
                         isDeleted: false,
-                        fromResource: 1
+                        fromResource: 1,
+                        duration: 0
                     )
 
                     newFileRecords.append(fileRecord)
@@ -361,6 +362,7 @@ class LXExternalSSDMediaAccess {
             imgUrl: imgUrl,
             creationDate: fileCreationDate, // 确保是正确的 Date 类型
             videoUrl: videoUrl,
+            videoDuration: fileRecord.duration, // 从 FileRecord 转换为 MediaItem 的 duration
             mediaItemType: mediaType,
             fromResource: fileRecord.fromResource
         )

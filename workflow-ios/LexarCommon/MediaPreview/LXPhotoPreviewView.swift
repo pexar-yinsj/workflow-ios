@@ -157,10 +157,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             canDelete = true
             canBackup = mediaItem.backupStatus != .backupCompleted // Only allow backup if it's not already backed up
             if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
-                // 如果已经备份到磁盘，则黑灰
+                // 如果已经备份到磁盘，则置灰
                 canBackup = false
             }
-        
+            
+            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                // 如果磁盘断开，则置灰
+                canBackup = false
+            }
+            
         } else if mediaSourceType == .externalSSD {
             canSave = true
             canDelete = true

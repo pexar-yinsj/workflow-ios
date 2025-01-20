@@ -604,29 +604,24 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     // MARK: - PHPhotoLibraryChangeObserver
     func photoLibraryDidChange(_ changeInstance: PHChange) {
-        // 检查当前备份状态，如果处于以下三种状态则不处理
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if [.backuping, .checking, .scanning].contains(currentStatus) {
             print("[photoLibraryDidChange]--当前状态为 \(currentStatus)，跳过处理 photoLibraryDidChange")
             return
         }
 
-        // 获取全局的 assetsFetchResults
         guard !LXPhotosAccess.shared.assetsFetchResults.isEmpty else { return }
 
-        var hasSignificantChanges = false // 标志是否存在较大变化
+        var hasSignificantChanges = false
         var insertedAssets: [PHAsset] = []
         var removedAssets: [PHAsset] = []
         var seenIdentifiers = Set<String>()
 
         for (index, fetchResult) in LXPhotosAccess.shared.assetsFetchResults.enumerated() {
-            // 获取当前 fetchResult 的变化详情
             if let changes = changeInstance.changeDetails(for: fetchResult) {
-                // 更新全局存储的 fetchResult
                 LXPhotosAccess.shared.assetsFetchResults[index] = changes.fetchResultAfterChanges
 
                 if changes.hasIncrementalChanges {
-                    // 处理新增资源
                     if let insertedIndexes = changes.insertedIndexes {
                         let newAssets = insertedIndexes.map { fetchResult.object(at: $0) }
                         let uniqueNewAssets = newAssets.filter {
@@ -637,41 +632,37 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                         insertedAssets.append(contentsOf: uniqueNewAssets)
                     }
 
-                    // 处理移除资源
                     if let removedIndexes = changes.removedIndexes {
                         let removedItems = removedIndexes.map { fetchResult.object(at: $0) }
                         removedAssets.append(contentsOf: removedItems)
                     }
                 } else {
-                    // 如果变化太大，需要重新加载
                     hasSignificantChanges = true
                 }
             }
         }
 
-        // 根据是否存在较大变化进行处理
         if hasSignificantChanges {
             print("[photoLibraryDidChange]--变化过大，需重新加载")
-            // 在这里可以选择触发刷新所有数据的逻辑
         } else {
-            // 分别处理新增和移除的资源
             if !insertedAssets.isEmpty {
-                // 过滤掉已存在的 globalInsertedAssets
                 let filteredInsertedAssets = insertedAssets.filter {
                     !globalInsertedAssets.contains($0.localIdentifier)
                 }
-                if !filteredInsertedAssets.isEmpty {
-                    handleInsertedAssets(filteredInsertedAssets)
-
-                    // 将已处理的资源添加到 globalInsertedAssets
-                    globalInsertedAssets.formUnion(filteredInsertedAssets.map { $0.localIdentifier })
+                LXPhotoBackupManager.shared.requestAssetData(filteredInsertedAssets) { availableAssets in
+                    if !availableAssets.isEmpty {
+                        self.handleInsertedAssets(availableAssets)
+                        self.globalInsertedAssets.formUnion(availableAssets.map { $0.localIdentifier })
+                    }
                 }
             }
+
             if !removedAssets.isEmpty {
                 handleRemovedAssets(removedAssets)
             }
         }
     }
+    
     // 处理新增资源
     private func handleInsertedAssets(_ assets: [PHAsset]) {
         print("[photoLibraryDidChange]--新增资源：\(assets)")

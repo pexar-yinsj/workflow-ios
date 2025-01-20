@@ -738,6 +738,35 @@ extension LXPhotoBackupManager {
             }
         }
     }
+    
+    // 检查Asset数据是否存在，
+    func requestAssetData(_ assets: [PHAsset], completion: @escaping ([PHAsset]) -> Void) {
+        let dispatchGroup = DispatchGroup()
+        var availableAssets: [PHAsset] = []
+        let accessQueue = DispatchQueue(label: "com.lexar.requestAssetData")
+        
+        for asset in assets {
+            dispatchGroup.enter()
+            let options = PHImageRequestOptions()
+            options.isNetworkAccessAllowed = false
+            options.deliveryMode = .highQualityFormat
+            
+            PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { _, _, _, info in
+                if let isInCloud = info?[PHImageResultIsInCloudKey] as? Bool, isInCloud {
+                    print("[requestAssetData]--Asset \(asset.localIdentifier) is in iCloud, skipping.")
+                } else {
+                    accessQueue.async {
+                        availableAssets.append(asset)
+                    }
+                }
+                dispatchGroup.leave()
+            }
+        }
+        
+        dispatchGroup.notify(queue: .main) {
+            completion(availableAssets)
+        }
+    }
 }
 
 extension LXPhotoBackupManager {

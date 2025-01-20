@@ -573,10 +573,13 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                 removeBottomBar()  // Remove bottom bar if no items are selected
             }
             
+            // 检查备份的磁盘能否访问
+            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             // Disable saveButton or backupButton if selected count > 1
             if selectedCount > 1 {
                 // Disable save or backup based on media source type
                 let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+               
                 if [.backuping, .checking, .scanning].contains(currentStatus){
                     bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
                 }
@@ -584,7 +587,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
                     } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: isBackupedSSDAccessible)
                     }
                 }
             } else {
@@ -596,7 +599,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                     if listType == .drive {
                         bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
                     } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: true)
+                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: isBackupedSSDAccessible)
                     }
                 }
             }
@@ -721,6 +724,11 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
                 canDelete = false
                 canBackup = false
             }
+            // 判断磁盘有没有连接上
+            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                canBackup = false
+            }
+           
         } else if listType == .drive {
             canSave = true
             canDelete = true
@@ -736,7 +744,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     
     
     
-    // MARK:-
+    // MARK:-d
     // These methods should be overridden by subclasses
     func handleSaveAction() {
         fatalError("Subclasses should implement `handleSaveAction`.")

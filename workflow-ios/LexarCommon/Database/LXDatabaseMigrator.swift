@@ -27,16 +27,16 @@ struct LXDatabaseMigrator {
             }
         }
         
-//        // 如果将来要添加新字段或新表，可再加 registerMigration("v2_...")
-//        migrator.registerMigration("v2_add_from_resource_to_files") { db in
-//            try db.alter(table: "files") { t in
-//                t.add(column: "from_resource", .integer).notNull().defaults(to: 0)
-//            }
-//        }
-        
         // 创建复合索引 ["file_creation_time", "id"]
         migrator.registerMigration("v1_add_composite_index") { db in
             try db.create(index: "index_file_creation_time_id", on: "files", columns: ["file_creation_time", "id"])
+        }
+        
+        // MARK: - v2: 添加 duration 字段到 files 表
+        migrator.registerMigration("v2_add_duration_to_files") { db in
+            try db.alter(table: "files") { t in
+                t.add(column: "duration", .double).notNull().defaults(to: 0.0) // 默认值为 0.0
+            }
         }
         
         try migrator.migrate(dbPool)
