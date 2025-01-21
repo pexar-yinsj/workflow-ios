@@ -89,7 +89,6 @@ class LXPhotosAccess {
     
     // 缓存媒体数据
     private var cachedMediaItems: [MediaItem] = [] // 用于相册列表
-    private var backupCachedMediaItems: [MediaItem] = [] // 用于备份列表，且backupCachedMediaItems 是cachedMediaItems的子集，当backupCachedMediaItems取完所有数据完，会我去替换cachedMediaItems中相同的数据，用于同步MediaItem.backupStatus, backupCachedMediaItems会跟随备份任务更新状态
     
     private var needToUpdateCache: Bool = false
     
@@ -263,29 +262,15 @@ class LXPhotosAccess {
             let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
             
             // 转换为 MediaItem
-//            let mediaItems = uniqueAssets.map { asset in
-//                MediaItem(
-//                    asset: asset,
-//                    imgUrl: URL(string: "-"),
-//                    creationDate: asset.creationDate ?? Date(),
-//                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-//                )
-//            }
-//            
-            // 共享备份列表中的数据源
             let mediaItems = uniqueAssets.map { asset in
-                if let existingItem = self.backupCachedMediaItems.first(where: { $0.asset?.localIdentifier == asset.localIdentifier }) {
-                    return existingItem
-                } else {
-                    return MediaItem(
-                        asset: asset,
-                        imgUrl: URL(string: "-"),
-                        creationDate: asset.creationDate ?? Date(),
-                        mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-                    )
-                }
+                MediaItem(
+                    asset: asset,
+                    imgUrl: URL(string: "-"),
+                    creationDate: asset.creationDate ?? Date(),
+                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                )
             }
-            
+
             // 缓存数据
             self.cachedMediaItems = mediaItems
             self.needToUpdateCache = false
@@ -883,8 +868,6 @@ class LXPhotosAccess {
             // If this is the last batch, call final completion
             if isLastBatch {
                 print("[fetchAlbumsWithSelectedAlbums_V2] cachedMediaItems.count:\(cachedMediaItems.count).")
-                // 缓存当前需要备份任务的所有MediaItems
-                self.backupCachedMediaItems = cachedMediaItems
                 completion(cachedMediaItems)
             }
         }
