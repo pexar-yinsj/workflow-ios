@@ -44,13 +44,40 @@ class MediaItem: Hashable {
     }
     
     // Computed property to check if backup is completed
-     var isBackupCompleted: Bool {
-         return ![.unknown, .pending, .waitingForBackup, .backupFailed].contains(backupStatus)
-     }
+    var isBackupCompleted: Bool {
+        return PhotoBackupQueueManager.photobackTransferQueue.sync {
+            backupStatus == .backupCompleted
+        }
+    }
+    
+    // 同步获取备份状态（可能会阻塞调用线程，不推荐在主线程中使用）
+    func getBackupStatusSync() -> MediaItemBackupStatus {
+        return PhotoBackupQueueManager.photobackTransferQueue.sync {
+            return self.backupStatus
+        }
+    }
+    
+    // 异步获取备份状态，避免阻塞 UI 线程，适合在 UI 线程中调用
+    func getBackupStatusAsync(completion: @escaping (MediaItemBackupStatus) -> Void) {
+        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+            guard let self = self else {
+                DispatchQueue.main.async {
+                    completion(.unknown) // 对象释放后，返回未知状态
+                }
+                return
+            }
+            let status = self.backupStatus
+            DispatchQueue.main.async {
+                completion(status)
+            }
+        }
+    }
     
     // 更新备份状态
     func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
-        self.backupStatus = newStatus
+        PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
+            self.backupStatus = newStatus
+        }
     }
     
     // MARK: - Hashable 协议实现

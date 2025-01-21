@@ -25,6 +25,9 @@ extension Notification.Name {
     static let singleAssetBackupStarted = Notification.Name("singleAssetBackupStarted")
     
     static let handleBackingupWriteOrReadStreamError = Notification.Name("handleBackingupWriteOrReadStreamError")
+    
+    // 相册数组源合并更新
+    static let mergeMediaItemsIntoCachedSourceUpdated = Notification.Name("mergeMediaItemsIntoCachedSourceUpdated")
 
 }
 

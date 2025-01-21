@@ -323,9 +323,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
         
         // 添加观察者
-        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
-        
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)  
     }
     
     /// 清除备份资源

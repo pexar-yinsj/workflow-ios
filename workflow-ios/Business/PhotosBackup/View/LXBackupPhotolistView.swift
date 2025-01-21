@@ -19,6 +19,8 @@ class LXBackupPhotolistView: LXBaseView {
     var mediaListView: LXPhoneMediaListView?
     var ssdMediaListView: LXSSDMediaListView?
     
+    private var mediaListRefreshTimer: Timer?
+    
     // Custom Tab Bar
     private let customTabBar = LXDestinationSwitchTabBar()
     
@@ -72,6 +74,7 @@ class LXBackupPhotolistView: LXBaseView {
     
     deinit {
         print("[LXBackupPhotolistView]--deinit")
+        stopMediaListRefreshTimer()
         mediaListView = nil
         ssdMediaListView = nil
         unregisterForMediaUpdates()
@@ -372,6 +375,11 @@ class LXBackupPhotolistView: LXBaseView {
     func registerForMediaUpdates() {
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum), object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .externalSSD), object: nil)
+        
+        // 添加观察者
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCachedMediaItemsIntoCachedSourceUpdated(_:)), name: .mergeMediaItemsIntoCachedSourceUpdated, object: nil)
     }
     
     // Unregister from notifications
@@ -436,6 +444,52 @@ class LXBackupPhotolistView: LXBaseView {
                 isDriveSelected = true
                 customTabBar.selectTab(isBackupDriveSelected: true)
             }
+        }
+    }
+    
+    // 处理状态变化
+    @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let newStatus = userInfo["newStatus"] as? BackupStatus else {
+            print("[handleCurrentBackupStatusChanged] No valid status found in notification.")
+            return
+        }
+        print("[handleCurrentBackupStatusChanged] New backup status received: \(newStatus)")
+        
+        // 根据不同状态处理逻辑
+        switch newStatus {
+            
+        case .checking, .checkDone,.scanning,.backuping:
+            startMediaListRefreshTimer()
+            print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
+        default:
+            stopMediaListRefreshTimer()
+            print("[handleCurrentBackupStatusChanged] Status is now idle. Perform cleanup.")
+        }
+    }
+    
+    // 数据源合并通知，分页刷新
+    @objc private func handleCachedMediaItemsIntoCachedSourceUpdated(_ notification: Notification){
+        // 相册列表中的数据源更新，生新刷新列表
+        updateDataSourceForSystemAlbum()
+    }
+    
+    // MARK: -- MediaListRefreshTimer
+    private func startMediaListRefreshTimer() {
+        stopMediaListRefreshTimer() // 确保不会有多个定时器
+        mediaListRefreshTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(refreshMediaListView), userInfo: nil, repeats: true)
+        print("Refresh timer started.")
+    }
+
+    private func stopMediaListRefreshTimer() {
+        mediaListRefreshTimer?.invalidate()
+        mediaListRefreshTimer = nil
+        print("Refresh timer stopped.")
+    }
+
+    @objc private func refreshMediaListView() {
+        DispatchQueue.main.async {
+            self.mediaListView?.updateCollectionView(animated: false)
         }
     }
 }

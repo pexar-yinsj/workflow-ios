@@ -382,8 +382,20 @@ class LXPhotoBackupManager {
     
     // Method to clear unbacked assets asynchronously
     private func clearUnbackedAssets() {
-        print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
-        self.unbackedAssets.removeAll()
+        PhotoBackupQueueManager.photobackTransferQueue.sync { [weak self] in
+            guard let self = self else { return }
+            print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
+            self.unbackedAssets.removeAll()
+        }
+    }
+    
+    func updateUnbackedAssets(with newItems: [MediaItem]) {
+        PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) { [weak self] in
+            guard let self = self else { return }
+//            self.unbackedAssets = newItems.filter { !$0.isBackupCompleted }
+            self.unbackedAssets = newItems
+            print("[unbackedAssets-updateUnbackedAssets] Updated \(self.unbackedAssets.count) items.  newItems:\(newItems.count)")
+        }
     }
     
     // Asynchronous method to retrieve saved unbacked assets
@@ -391,10 +403,15 @@ class LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }
             
+            print(message: "[unbackedAssets-getUnbackedAssets-before]-- \(unbackedAssets.count)")
             // Filter assets to get only unbacked ones
-            let unbackedAssets = self.unbackedAssets.filter { !$0.isBackupCompleted }
-            print(message: "[getUnbackedAssets]-- \(unbackedAssets.count)")
-            completion(unbackedAssets)
+//            let unbackedAssets = self.unbackedAssets.filter { !$0.isBackupCompleted }
+            let unbackedAssets = self.unbackedAssets.filter { $0.backupStatus != .backupCompleted }
+            print(message: "[unbackedAssets-getUnbackedAssets-after]-- \(unbackedAssets.count)")
+//            completion(unbackedAssets)
+            DispatchQueue.main.async {
+                completion(unbackedAssets)
+            }
         }
     }
     
@@ -1702,11 +1719,13 @@ extension LXPhotoBackupManager {
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
                 backupfilterType: self.getAlbumBackupFileType(),
-                pageCompletion: { [weak self] mediaItems, isLastPage in
+                pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
                     guard let self = self else { return }
                     
-                    self.unbackedAssets.append(contentsOf: mediaItems)
-                    print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count) unbackedAssets :\( self.unbackedAssets.count)")
+//                    self.unbackedAssets.append(contentsOf: mediaItems)
+                    self.updateUnbackedAssets(with: totalMediaItems)
+                    
+                    print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count) unbackedAssets :\( self.unbackedAssets.count) totalMediaItems:\(totalMediaItems.count)")
                     
                     // Cancel the task if needed
                     if self.isCancelled {
@@ -1866,7 +1885,7 @@ extension LXPhotoBackupManager {
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
                 backupfilterType: self.getAlbumBackupFileType(),
-                pageCompletion: { [weak self] mediaItems, isLastPage in
+                pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
                     guard let self = self else { return }
                     
                     // Check if the operation was cancelled

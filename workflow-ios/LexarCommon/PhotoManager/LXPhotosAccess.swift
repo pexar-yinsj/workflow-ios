@@ -85,10 +85,12 @@ class LXPhotosAccess {
     static let lexarAlbumName = "Lexar"
     
     // 定义一个全局常量作为批次大小
-    let DEFAULT_BATCH_SIZE = 500
+    let DEFAULT_BATCH_SIZE = 1000
     
     // 缓存媒体数据
-    private var cachedMediaItems: [MediaItem] = []
+    private var cachedMediaItems: [MediaItem] = [] // 用于相册列表
+    private var backupCachedMediaItems: [MediaItem] = [] // 用于备份列表，且backupCachedMediaItems 是cachedMediaItems的子集，当backupCachedMediaItems取完所有数据完，会我去替换cachedMediaItems中相同的数据，用于同步MediaItem.backupStatus, backupCachedMediaItems会跟随备份任务更新状态
+    
     private var needToUpdateCache: Bool = false
     
     // 新增 isCancelled 属性
@@ -185,26 +187,6 @@ class LXPhotosAccess {
         return PHAsset.fetchAssets(in: collection, options: options)
     }
     
-    // 分页拉取
-//    func fetchAssets_limit(in collection: PHAssetCollection, fetchLimit: Int = 100) -> [PHAsset] {
-//        var assets: [PHAsset] = []
-//        let options = PHFetchOptions()
-//        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
-//        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-//        options.fetchLimit = fetchLimit // 每次最多加载 fetchLimit 个资源
-//
-//        var startIndex = 0
-//        repeat {
-//            options.fetchOffset = startIndex
-//            let fetchResult = PHAsset.fetchAssets(in: collection, options: options)
-//            fetchResult.enumerateObjects { asset, _, _ in
-//                assets.append(asset)
-//            }
-//            startIndex += fetchLimit
-//        } while startIndex < fetchResult.count // 判断是否还有剩余资源未加载
-//
-//        return assets
-//    }
     
     /// 根据 localIdentifier 获取相册
     func fetchAlbum(with localIdentifier: String) -> PHAssetCollection? {
@@ -281,13 +263,27 @@ class LXPhotosAccess {
             let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
             
             // 转换为 MediaItem
+//            let mediaItems = uniqueAssets.map { asset in
+//                MediaItem(
+//                    asset: asset,
+//                    imgUrl: URL(string: "-"),
+//                    creationDate: asset.creationDate ?? Date(),
+//                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+//                )
+//            }
+//            
+            // 共享备份列表中的数据源
             let mediaItems = uniqueAssets.map { asset in
-                MediaItem(
-                    asset: asset,
-                    imgUrl: URL(string: "-"),
-                    creationDate: asset.creationDate ?? Date(),
-                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-                )
+                if let existingItem = self.backupCachedMediaItems.first(where: { $0.asset?.localIdentifier == asset.localIdentifier }) {
+                    return existingItem
+                } else {
+                    return MediaItem(
+                        asset: asset,
+                        imgUrl: URL(string: "-"),
+                        creationDate: asset.creationDate ?? Date(),
+                        mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                    )
+                }
             }
             
             // 缓存数据
@@ -809,7 +805,6 @@ class LXPhotosAccess {
         }
 
         // Fetch assets by unique identifiers in pages
-        var totalSize: Int64 = 0
         let batchSize = self.DEFAULT_BATCH_SIZE
         print("[fetchUniqueAssetCountAndAssets--batchStart] countCompletion-\(uniqueIdentifiersArray.count)")
         for batchStart in stride(from: 0, to: uniqueIdentifiersArray.count, by: batchSize) {
@@ -835,7 +830,7 @@ class LXPhotosAccess {
 //                totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
             }
             
-            print(message: "[fetchUniqueAssetCountAndAssets] -- assetsArray:\(assetsArray.count) totalSize:\(totalSize)")
+            print(message: "[fetchUniqueAssetCountAndAssets] -- assetsArray:\(assetsArray.count)")
             
             // Call page completion for each batch
             let isLastBatch = (batchStart + batchSize >= uniqueIdentifiersArray.count)
@@ -846,7 +841,7 @@ class LXPhotosAccess {
     func fetchAlbumsWithSelectedAlbums_V2(
         albums: [Album],
         backupfilterType: FilterRuleType, // Add backup filter type parameter
-        pageCompletion: @escaping ([MediaItem], Bool) -> Void, // Paging callback
+        pageCompletion: @escaping ([MediaItem],[MediaItem],Bool) -> Void, // Paging callback
         completion: @escaping ([MediaItem]) -> Void, // Final data completion callback
         countCompletion: @escaping (Int) -> Void, // Total asset count callback
         sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
@@ -855,7 +850,7 @@ class LXPhotosAccess {
         let authorizationStatus = PHPhotoLibrary.authorizationStatus()
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
             // 未开启权限时直接返回空
-            pageCompletion([], true)
+            pageCompletion([], [],true)
             completion([])
             countCompletion(0)
             return
@@ -874,13 +869,22 @@ class LXPhotosAccess {
             }
 
             cachedMediaItems.append(contentsOf: mediaItems)
+            // 分批更新 cachedMediaItems
+            mergeMediaItemsIntoCachedSource(with: mediaItems)
             
             // Call pageCompletion to return each batch of data
-            pageCompletion(mediaItems, isLastBatch)
+//            pageCompletion(mediaItems,cachedMediaItems, isLastBatch)
+            
+            // 切换到更高优先级的队列，避免阻塞主备份队列
+            DispatchQueue.global(qos: .default).async {
+                pageCompletion(mediaItems,cachedMediaItems, isLastBatch)
+            }
             
             // If this is the last batch, call final completion
             if isLastBatch {
                 print("[fetchAlbumsWithSelectedAlbums_V2] cachedMediaItems.count:\(cachedMediaItems.count).")
+                // 缓存当前需要备份任务的所有MediaItems
+                self.backupCachedMediaItems = cachedMediaItems
                 completion(cachedMediaItems)
             }
         }
@@ -952,6 +956,26 @@ class LXPhotosAccess {
                     sizeCalculationCompletion(totalSize)
                 }
             )
+        }
+    }
+    
+    //用于备份列表，且backupCachedMediaItems 是cachedMediaItems的子集，当backupCachedMediaItems取完所有数据完，会我去替换cachedMediaItems中相同的数据，用于同步MediaItem.backupStatus, backupCachedMediaItems会跟随备份任务更新状态
+    private func mergeMediaItemsIntoCachedSource(with mediaItems: [MediaItem]) {
+        // 创建一个字典，基于传入的 mediaItems 进行局部更新
+        let backupItemsDict = Dictionary(uniqueKeysWithValues: mediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
+
+        cachedMediaItems = cachedMediaItems.map { item in
+            if let updatedItem = backupItemsDict[item.asset?.localIdentifier ?? ""] {
+                return updatedItem  // 替换为已更新的备份状态的 MediaItem
+            }
+            return item  // 不存在则保持原样
+        }
+
+        print("[updateCachedMediaItems] Replaced \(mediaItems.count) items in cachedMediaItems.")
+        
+        // 逐步更新 UI，减少主线程压力
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .mergeMediaItemsIntoCachedSourceUpdated, object: nil)
         }
     }
 }
