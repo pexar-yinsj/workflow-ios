@@ -147,7 +147,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
     }
     
-    // Update BottomBar based on the current media item
+    // 更新底部的更新、备份、删除的 Bar
     private func updateBottomBar(for mediaItem: MediaItem) {
         var canSave = false
         var canDelete = false
@@ -155,7 +155,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             canDelete = true
-            canBackup = mediaItem.backupStatus != .backupCompleted // Only allow backup if it's not already backed up
+            canBackup = mediaItem.backupStatus != .backupCompleted
             if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
                 // 如果已经备份到磁盘，则置灰
                 canBackup = false
@@ -169,10 +169,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         } else if mediaSourceType == .externalSSD {
             canSave = true
             canDelete = true
-            canBackup = false // No backup from external SSD
+            canBackup = false
         }
-        
-        // Update bottom bar state with available actions
         bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
@@ -373,78 +371,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             }
         }
     }
-    
-    // MARK: - Handle Pan Gesture for Dismiss with Animation
-//    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
-//        let translation = gesture.translation(in: self)
-//        
-//        switch gesture.state {
-//        case .began:
-//            // Reset initial conditions and track the touch starting point
-//            initialTouchPoint = gesture.location(in: self)
-//            isHorizontalSwipe = false
-//            isVerticalSwipe = false
-//            collectionView.isScrollEnabled = true // Enable horizontal scrolling initially
-//            
-//        case .changed:
-//            // Determine initial swipe direction only once
-//            if !isHorizontalSwipe && !isVerticalSwipe {
-//                if abs(translation.x) > abs(translation.y) {
-//                    isHorizontalSwipe = true
-//                } else {
-//                    isVerticalSwipe = true
-//                    collectionView.isScrollEnabled = false // Disable horizontal scrolling when vertical swipe is detected
-//                }
-//            }
-//            
-//            if isHorizontalSwipe {
-//                // Allow horizontal swipe and block vertical animations
-//                return
-//            }
-//            
-//            if isVerticalSwipe && translation.y > 0 {
-//                // Handle vertical swipe with cell scaling and move effect
-//                if let currentCell = collectionView.visibleCells.first {
-//                    let translationPercentageY = translation.y / self.frame.height
-//                    let scaleFactor = max(0.6, 1 - translationPercentageY) // Calculate scaling based on vertical distance
-//                    
-//                    // Adjust scaling and translation for the cell
-//                    currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
-//                        .scaledBy(x: scaleFactor, y: scaleFactor)
-//                    
-//                    // Adjust alpha for other views
-//                    let alphaFactor = max(0, 1 - translationPercentageY * 0.5)
-//                    titleView.alpha = alphaFactor
-//                    topMaskView.alpha = alphaFactor
-//                    bottomBar.alpha = alphaFactor
-//                    self.alpha = alphaFactor
-//                }
-//            }
-//            
-//        case .ended, .cancelled:
-//            if isVerticalSwipe && translation.y > 10 {
-//                // Trigger dismissal if vertical swipe was sufficient
-//                if let currentCell = collectionView.visibleCells.first {
-//                    dismissWithAnimation(for: currentCell)
-//                }
-//            } else {
-//                // Revert any changes if swipe was too short
-//                if let currentCell = collectionView.visibleCells.first {
-//                    UIView.animate(withDuration: 0.1) {
-//                        currentCell.transform = .identity
-//                        self.titleView.alpha = 1.0
-//                        self.topMaskView.alpha = 1.0
-//                        self.bottomBar.alpha = 1.0
-//                    }
-//                }
-//            }
-//            collectionView.isScrollEnabled = true // Re-enable horizontal scrolling after gesture ends or is cancelled
-//
-//        default:
-//            break
-//        }
-//    }
-    
+        
     @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
         let translation = gesture.translation(in: self)
         

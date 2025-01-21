@@ -150,6 +150,7 @@ class LXPhotoPreviewBottomBar: UIView {
         
         saveButtonConfig?.image = saveButton.isEnabled ? cachedImages["preview_save"] : cachedImages["preview_save_disable"]
         deleteButtonConfig?.image = deleteButton.isEnabled ? cachedImages["preview_delete"] : cachedImages["preview_delete_disable"]
+        backupButtonConfig?.title = backupButton.isEnabled ? "backup".lx_localized() : "app_album_backed_up".lx_localized()
         backupButtonConfig?.image = backupButton.isEnabled ? cachedImages["preview_backup"] : cachedImages["preview_backup_disable"]
         
         // 如果 button 已经加载到界面后动态修改 configuration，需要手动调用更新，否则可能不生效

@@ -561,48 +561,15 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         }
     }
     
-    // Update the selected count in the filter view
+    // 更新选中个数的 view
     private func updateSelectedCountInFilterView() {
+        if !isInSelectMode {return}
         let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
         filterView.selectedCount = selectedCount
-        
-        if isInSelectMode {
-            if selectedCount > 0 {
-                showBottomBar()  // Show bottom bar if there are selected items
-            } else {
-                removeBottomBar()  // Remove bottom bar if no items are selected
-            }
-            
-            // 检查备份的磁盘能否访问
-            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-            // Disable saveButton or backupButton if selected count > 1
-            if selectedCount > 1 {
-                // Disable save or backup based on media source type
-                let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-               
-                if [.backuping, .checking, .scanning].contains(currentStatus){
-                    bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                }
-                else{
-                    if listType == .drive {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
-                    } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: isBackupedSSDAccessible)
-                    }
-                }
-            } else {
-                // Re-enable save or backup when selected count is 1 or less
-                let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-                if [.backuping, .checking, .scanning].contains(currentStatus){
-                    bottomBar?.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                } else {
-                    if listType == .drive {
-                        bottomBar?.updateButtonsState(canSave: true, canDelete: true, canBackup: false)
-                    } else if listType == .phone {
-                        bottomBar?.updateButtonsState(canSave: false, canDelete: true, canBackup: isBackupedSSDAccessible)
-                    }
-                }
-            }
+        if selectedCount > 0 {
+            showBottomBar()
+        } else {
+            removeBottomBar()
         }
     }
 
@@ -661,7 +628,10 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     // MARK: - bottom bar
     // Setup bottom bar and add it to the view
     private func showBottomBar() {
-        guard bottomBar == nil else { return }
+        guard bottomBar == nil else {
+            updateBottomBar()
+            return
+        }
         bottomBar = LXPhotoPreviewBottomBar(frame: .zero)
         bottomBar?.mediaSourceType = (self.listType == .drive ? .externalSSD : .systemAlbum)
         bottomBar?.saveAction = { [weak self] in
@@ -682,7 +652,6 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         
         guard let bottomBar = bottomBar else { return }
         addSubview(bottomBar)
-        updateBottomBar()
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             bottomBar.leadingAnchor.constraint(equalTo: self.leadingAnchor),
@@ -697,6 +666,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         }, completion: nil)
         // 隐藏底部左右切换的 tabBar
         previewBottomBarStatusChangeClosure?(true)
+        updateBottomBar()
     }
     
     // Remove the bottom bar
@@ -710,35 +680,31 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     }
     
     private func updateBottomBar() {
+        if !isInSelectMode {return}
         var canSave = false
         var canDelete = false
         var canBackup = false
-        
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        // 判断磁盘有没有连接上
+        let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
         if listType == .phone {
-            canDelete = true
-            canBackup = true
             canSave = false
-            // Only allow backup if it's not already backed up
-            if [.backuping, .checking, .scanning].contains(currentStatus) {
-                canDelete = false
-                canBackup = false
-            }
-            // 判断磁盘有没有连接上
-            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-                canBackup = false
-            }
-           
+            canDelete = true
+            let selectedItems = mediaSections.flatMap { $0.items }.filter { $0.isSelected }
+            let hasUnBackedUpItems = selectedItems.filter { ($0.backupStatus == MediaItemBackupStatus.unknown) || ($0.backupStatus == MediaItemBackupStatus.waitingForBackup) || ($0.backupStatus == MediaItemBackupStatus.pending) }.count > 0 // 选中的 items 中存在至少一个未备份的 item
+            canBackup = isBackupedSSDAccessible && hasUnBackedUpItems
         } else if listType == .drive {
             canSave = true
-            canDelete = true
-            canBackup = false // No backup from external SSD
-            if [.backuping, .checking, .scanning].contains(currentStatus) {
-                canSave = false
-                canDelete = false
-            }
+            canDelete = isBackupedSSDAccessible
+            canBackup = false
         }
-        // Update bottom bar state with available actions
+        
+        // 如果当前正在备份、扫描则置灰不允许点击
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping, .checking, .scanning].contains(currentStatus) {
+            canSave = false
+            canDelete = false
+            canBackup = false
+        }
         bottomBar?.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
