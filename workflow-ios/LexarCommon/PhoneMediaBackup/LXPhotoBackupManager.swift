@@ -1736,19 +1736,7 @@ extension LXPhotoBackupManager {
                     
                     if !self.isSupportAlbumAutoBackup() {
                         print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
-                        
-                        // Set the backup status to pending to reflect the state
-                        self.currentBackupStatus = .pending
-                        
-                        // Notify observers that auto backup is not enabled, with an initial total count of zero
-                        NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
-                            "status": "pending",
-                            "totalItems": totalItems,
-                            "message": "Auto backup is not enabled. Backup process is pending."
-                        ])
-                        
-                        // Complete the function early and inform completion handler
-                        completion(false, nil)
+//                        completion(false, nil)
                         return
                     }
                     
@@ -1817,6 +1805,21 @@ extension LXPhotoBackupManager {
                 completion: { totalAssets in
                     totalItems = totalAssets.count // Set totalItems after countCompletion
                     print("[backupAlbumsToSSD_V33] --fetchAlbumsWithSelectedAlbums_V2 -- totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
+                    
+                    // 全部加载完再设置备份状态
+                    if !self.isSupportAlbumAutoBackup() {
+                        print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
+                        
+                        // 在所有分页加载完成后才更新状态
+                        self.currentBackupStatus = .pending
+                        
+                        NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
+                            "status": "pending",
+                            "totalItems": totalItems,
+                            "message": "Auto backup is not enabled. Backup process is pending."
+                        ])
+                    }
+                    
                 },
                 countCompletion: { totalCount in
                     progressManager.totalAssets = totalCount
