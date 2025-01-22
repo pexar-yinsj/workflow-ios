@@ -19,6 +19,10 @@ class LexarMiniTitleView: UIView {
             case .r_exit_setting:
                 addSubview(settingButton)
                 addSubview(dismissButton)
+                addSubview(dismissButton)
+                settingButton.isHidden = false
+                dismissButton.isHidden = false
+                closeButton.isHidden = true
                 
                 settingButton.snp.makeConstraints { make in
                     make.right.equalTo(dismissButton.snp.left).offset(-6)
@@ -35,7 +39,9 @@ class LexarMiniTitleView: UIView {
             case .r_exit:
                 // Only display the dismiss button without the settings button
                 addSubview(dismissButton)
-                
+                settingButton.isHidden = true
+                dismissButton.isHidden = false
+                closeButton.isHidden = true
                 dismissButton.snp.makeConstraints { make in
                     make.right.equalToSuperview().offset(-15)
                     make.width.equalTo(28)
@@ -43,8 +49,10 @@ class LexarMiniTitleView: UIView {
                 }
                 
             case .r_close:
-                dismissButton.isHidden = true
                 addSubview(closeButton)
+                settingButton.isHidden = true
+                dismissButton.isHidden = true
+                closeButton.isHidden = false
                 closeButton.snp.makeConstraints { make in
                     make.right.equalToSuperview().offset(-15)
                     make.width.equalTo(28)
@@ -55,6 +63,7 @@ class LexarMiniTitleView: UIView {
                 // Hide the setting and dismiss buttons
                 settingButton.isHidden = true
                 dismissButton.isHidden = true
+                closeButton.isHidden = true
                 
             default:
                 break
