@@ -58,6 +58,9 @@ class LXPhotoBackupManager {
     private let fileManager = FileManager.default
     private var backedUpIdentifiers = Set<String>()
     private var unbackedAssets: [MediaItem] = []
+    
+    // 新增：等待备份的资产列表
+    private var pendingBackupAssets: [MediaItem] = []
     // Change the protection level of currentBackupStatus from private to internal/private(set) so it can be read externally
     private var _currentBackupStatus: BackupStatus = .idle
     private var _isCancelled: Bool = false // 新增的取消标识
@@ -102,6 +105,13 @@ class LXPhotoBackupManager {
                     print("[currentBackupStatus--NOTIFICATION] Notification posted for status: \(newValue)")
                 }
             }
+        }
+    }
+    
+    // 获取等待备份的资产列表（线程安全）
+    func getPendingBackupAssets() -> [MediaItem] {
+        return PhotoBackupQueueManager.photobackTransferQueue.sync {
+            return self.pendingBackupAssets
         }
     }
     
@@ -415,20 +425,63 @@ class LXPhotoBackupManager {
         }
     }
     
-    // Method to add pending tasks to unbackedAssets
-    func addPendingTasksToUnbackedAssets(_ tasks: [MediaItem]) {
-        // Ensure thread-safety by using the same queue
-        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+    // 添加新发现的资源到 pendingBackupAssets 列表中
+    func addToPendingBackupAssets(_ newItems: [MediaItem]) {
+        PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) { [weak self] in
             guard let self = self else { return }
-            
-            // Add tasks to unbackedAssets only if they are not already present
-            for task in tasks {
-                if !self.unbackedAssets.contains(where: { $0.asset?.localIdentifier == task.asset?.localIdentifier }) {
-                    self.unbackedAssets.append(task)
-                }
+
+            print("[addToPendingBackupAssets] newItems: \(newItems.count)")
+            // 仅添加未存在于 pendingBackupAssets 和 unbackedAssets 的 items
+            let filteredItems = newItems.filter { newItem in
+                !self.pendingBackupAssets.contains(where: { $0.asset?.localIdentifier == newItem.asset?.localIdentifier }) &&
+                !self.unbackedAssets.contains(where: { $0.asset?.localIdentifier == newItem.asset?.localIdentifier })
             }
             
-            print("[addPendingTasksToUnbackedAssets] Total unbacked assets: \(self.unbackedAssets.count)")
+            if !filteredItems.isEmpty {
+                self.pendingBackupAssets.append(contentsOf: filteredItems)
+                print("[addToPendingBackupAssets] Added \(filteredItems.count) new unique items. Total pending: \(self.pendingBackupAssets.count)")
+            } else {
+                print("[addToPendingBackupAssets] No new unique items to add.")
+            }
+        }
+    }
+    
+    // 同步 pendingBackupAssets 到 unbackedAssets 列表中，并在完成时返回 unbackedAssets
+    func syncPendingBackupAssets(completion: (([MediaItem]) -> Void)? = nil) {
+        PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) { [weak self] in
+            guard let self = self else { return }
+
+            let initialUnbackedCount = self.unbackedAssets.count
+            print("[syncPendingBackupAssets] Start syncing. Initial unbackedAssets count: \(initialUnbackedCount)")
+            print("[syncPendingBackupAssets] Pending assets count: \(self.pendingBackupAssets.count)")
+
+            // 打印 pendingBackupAssets 中的 localIdentifier
+            for asset in self.pendingBackupAssets {
+                print("[syncPendingBackupAssets] Pending asset ID: \(asset.asset?.localIdentifier ?? "unknown")")
+            }
+
+            let filteredItems = self.pendingBackupAssets.filter { pendingItem in
+                !self.unbackedAssets.contains(where: { $0.asset?.localIdentifier == pendingItem.asset?.localIdentifier })
+            }
+
+            if !filteredItems.isEmpty {
+                self.unbackedAssets.append(contentsOf: filteredItems)
+                print("[syncPendingBackupAssets] Synced \(filteredItems.count) items. New unbackedAssets count: \(self.unbackedAssets.count)")
+            } else {
+                print("[syncPendingBackupAssets] No new items to sync.")
+            }
+
+            // 清空 pendingBackupAssets
+            self.pendingBackupAssets.removeAll()
+            print("[syncPendingBackupAssets] Cleared pendingBackupAssets.")
+
+            // 计算最终唯一数量，确保没有重复
+            let uniqueCount = Set(self.unbackedAssets.map { $0.asset?.localIdentifier ?? "" }).count
+            print("[syncPendingBackupAssets] Final unique unbackedAssets count: \(uniqueCount), Expected: \(self.unbackedAssets.count)")
+
+            DispatchQueue.main.async {
+                completion?(self.unbackedAssets)
+            }
         }
     }
     
@@ -436,6 +489,7 @@ class LXPhotoBackupManager {
     func clearCache() {
         PhotoBackupQueueManager.photobackTransferQueue.sync {
             self.clearUnbackedAssets()
+            self.pendingBackupAssets.removeAll()
             self.backedUpIdentifiers.removeAll()
         }
     }
@@ -827,6 +881,8 @@ extension LXPhotoBackupManager {
                 completion: { success, error in
                     // Set status to backupDone once the internal process is complete
                     self.currentBackupStatus = .backupDone // 设置状态为已完成
+                    // 备份完清空备份列表
+                    self.clearUnbackedAssets()
                     
                     print(message: "totalAssets: \(progressManager.totalAssets) getCompletedAssets: \(progressManager.getCompletedAssets()) mediaItems :\(mediaItems.count) ")
                     
@@ -1789,6 +1845,9 @@ extension LXPhotoBackupManager {
                                 
                                 // 备份完成,设置状态
                                 self.currentBackupStatus = .backupDone
+                                // 备份完清空备份列表
+                                self.clearUnbackedAssets()
+                                
                                 // Call the completion handler once all items are processed
                                 if failedItems == 0 {
                                     NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])

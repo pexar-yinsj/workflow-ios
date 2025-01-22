@@ -90,7 +90,7 @@ class LXPhotosAccess {
     // 缓存媒体数据
     private var cachedMediaItems: [MediaItem] = [] // 用于相册列表
     
-    private var needToUpdateCache: Bool = false
+    var needToUpdateCache: Bool = false
     
     // 新增 isCancelled 属性
     private var isCancelled: Bool = false
@@ -212,19 +212,19 @@ class LXPhotosAccess {
     }
     
     // 原始方法：加载用户已选的相册（不进行过滤）
-    func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem]) -> Void) {
+    func fetchAlbumsWithSelectedAlbums(albums: [Album], completion: @escaping ([MediaItem],[MediaItem]) -> Void) {
         // 调用共享逻辑来加载相册数据，但不进行状态过滤
         fetchMediaItems(albums: albums, withBackupStatuses: nil, completion: completion)
     }
     
     // 新增方法：加载用户已选的相册，并按传入的备份状态进行过滤
-    func fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]? = nil, completion: @escaping ([MediaItem]) -> Void) {
+    func fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]? = nil, completion: @escaping ([MediaItem],[MediaItem]) -> Void) {
         // 调用共享逻辑来加载相册数据，并按状态过滤
         fetchMediaItems(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
     }
     
     // 共享逻辑：加载用户已选的相册，并按传入的备份状态进行过滤
-    private func fetchMediaItems(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]?, completion: @escaping ([MediaItem]) -> Void) {
+    private func fetchMediaItems(albums: [Album], withBackupStatuses backupStatuses: [MediaItemBackupStatus]?, completion: @escaping ([MediaItem],[MediaItem]) -> Void) {
         
         // 检查缓存是否存在，并根据是否需要状态过滤返回数据
         if !cachedMediaItems.isEmpty && !needToUpdateCache {
@@ -243,7 +243,7 @@ class LXPhotosAccess {
                 
                 // 回到主线程完成数据返回
                 DispatchQueue.main.async {
-                    completion(filteredItems)
+                    completion(filteredItems,[])
                 }
             }
             return
@@ -255,24 +255,40 @@ class LXPhotosAccess {
             let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) } // [PHFetchResult<PHAsset>]
             // 保存到全局的 assetsFetchResults 中
             self.assetsFetchResults = fetchResults
-            
-            // TODO:Comic 这里全量更新后，不需要全部重新创建MediaItem，只需要新增就行，性能优化，加快展示速度，还要处理删除的情况， 所以要想想，如果要保留原来的mediaItems，不用重复创建，然后新增的创建，删除的就不需要了
-            
+        
             // 合并并去重
             let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
+            var newMediaItems: [MediaItem] = []
             
-            // 转换为 MediaItem
-            let mediaItems = uniqueAssets.map { asset in
-                MediaItem(
-                    asset: asset,
-                    imgUrl: URL(string: "-"),
-                    creationDate: asset.creationDate ?? Date(),
-                    mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-                )
+            // 创建查找表，存储已缓存的 MediaItem
+            let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
+            
+            // 遍历新获取的 assets，进行差量更新
+            let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem in
+                if let existingItem = cachedItemsDict[asset.localIdentifier] {
+                    return existingItem  // 复用已有的 MediaItem，保留备份状态
+                } else {
+                    // 如果缓存中不存在，则创建新的 MediaItem
+                    let newItem = MediaItem(
+                        asset: asset,
+                        imgUrl: URL(string: "-"),
+                        creationDate: asset.creationDate ?? Date(),
+                        mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
+                    )
+                    // 仅在缓存不为空时才收集 newMediaItems
+                    if !self.cachedMediaItems.isEmpty {
+                        newMediaItems.append(newItem)
+                    }
+                    return newItem
+                    
+                }
             }
-
-            // 缓存数据
-            self.cachedMediaItems = mediaItems
+            
+            print("[fetchMediaItems--newMediaItems] newMediaItems count: \(newMediaItems.count)")
+            
+            // 过滤掉已删除的 assets（仅保留存在于 uniqueAssets 中的项）
+            self.cachedMediaItems = updatedMediaItems
+            
             self.needToUpdateCache = false
             
             print("[didSaveMediaItemsAndRefreshSystemAlbum--fetchMediaItems] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
@@ -281,15 +297,15 @@ class LXPhotosAccess {
             let filteredItems: [MediaItem]
             if let statuses = backupStatuses, !statuses.isEmpty {
                 // 只有当 backupStatuses 存在且非空时才进行过滤
-                filteredItems = mediaItems.filter { statuses.contains($0.backupStatus) }
+                filteredItems = updatedMediaItems.filter { statuses.contains($0.backupStatus) }
             } else {
                 // 如果 backupStatuses 为 nil 或为空，返回所有的媒体项
-                filteredItems = mediaItems
+                filteredItems = updatedMediaItems
             }
 
             // 过滤完成后，在主线程中调用 completion 返回数据
             DispatchQueue.main.async {
-                completion(filteredItems)
+                completion(filteredItems,newMediaItems)
             }
         }
     }
@@ -326,8 +342,7 @@ class LXPhotosAccess {
         cachedMediaItems.removeAll()
         needToUpdateCache = false
     }
-    
-    
+
     // 关闭访问并取消
     func cancel() {
         isCancelled = true

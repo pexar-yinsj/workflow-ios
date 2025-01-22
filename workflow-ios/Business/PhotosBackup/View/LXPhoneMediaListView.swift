@@ -78,29 +78,68 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // 重新刷新 ，适用于局部刷新的场景
-    func reloadPhoneMedias(animated: Bool = false) {
+    func reloadPhoneMedias(animated: Bool = false, completion: (([MediaItem]) -> Void)? = nil) {
         // 清空现有数据
         self.mediaItems.removeAll()
-        loadMediaItems(animated: animated)
+        let needToUpdateCache = LXPhotosAccess.shared.needToUpdateCache
+        loadMediaItems(animated: false, newMediaItemsCallback: completion)
     }
     
     // 通用的加载逻辑
-    private func loadMediaItems(animated: Bool) {
+//    private func loadMediaItems(animated: Bool) {
+//        // 当前选择的备份状态
+//        var withBackupStatuses: [MediaItemBackupStatus] = []
+//
+//        if self.pageSource == .backupListStatusView {
+//            withBackupStatuses = [.unknown, .pending, .waitingForBackup, .backupFailed]
+//        }
+//
+//        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
+//            albums: selectedAlbums,
+//            withBackupStatuses: withBackupStatuses
+//        ) { [weak self] mediaItems in
+//            guard let self = self else { return }
+//            self.mediaItems = mediaItems
+//            print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
+//            // 根据当前视图类型对数据进行分组或过滤
+//            if self.currentViewType == .grouped {
+//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+//                    self.mediaItems,
+//                    viewType: self.currentFilterType,
+//                    mediaType: self.currentFilterMediaType
+//                )
+//            } else {
+//                let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(
+//                    self.mediaItems,
+//                    mediaType: filterType.toFilterType()
+//                )
+//            }
+//            DispatchQueue.main.async {
+//                // 移除多选模式
+//                self.isInSelectMode = false
+//                self.updateCollectionView(animated: animated)
+//            }
+//        }
+//    }
+    
+    // 通用的加载逻辑
+    private func loadMediaItems(animated: Bool, newMediaItemsCallback: (([MediaItem]) -> Void)? = nil) {
         // 当前选择的备份状态
         var withBackupStatuses: [MediaItemBackupStatus] = []
-
+        
         if self.pageSource == .backupListStatusView {
             withBackupStatuses = [.unknown, .pending, .waitingForBackup, .backupFailed]
         }
-
+        
         LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
             albums: selectedAlbums,
             withBackupStatuses: withBackupStatuses
-        ) { [weak self] mediaItems in
+        ) { [weak self] mediaItems,newItems in
             guard let self = self else { return }
             self.mediaItems = mediaItems
             print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
-            // 根据当前视图类型对数据进行分组或过滤
+            
             if self.currentViewType == .grouped {
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
                     self.mediaItems,
@@ -115,9 +154,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 )
             }
             DispatchQueue.main.async {
-                // 移除多选模式
                 self.isInSelectMode = false
                 self.updateCollectionView(animated: animated)
+                // 如果有新增就返回
+                newMediaItemsCallback?(newItems)
             }
         }
     }
@@ -198,8 +238,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         // 2. 先使用同步方法获取当前状态，避免延迟
         let currentItemBackupStatus = mediaItem.getBackupStatusSync()
-        print("[configureCell--]Current item backup status: \(currentItemBackupStatus)")
-        
+      
 //        let currentItemBackupStatus = mediaItem.backupStatus // 当前选中的 item 对应的照片的备份状态
         // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式
         let showBackupStatusBtn = (((currentItemBackupStatus == MediaItemBackupStatus.unknown) ||

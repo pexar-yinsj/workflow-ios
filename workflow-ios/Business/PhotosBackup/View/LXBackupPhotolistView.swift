@@ -363,11 +363,10 @@ class LXBackupPhotolistView: LXBaseView {
          ssdMediaListView?.loadMedia()
     }
     
-    
-    func forcerRefreshPhoneData() {
+    func forcerRefreshPhoneData(completion: (([MediaItem]) -> Void)? = nil) {
         // 强制更新系统相册数据
         LXPhotosAccess.shared.forceUpdateCache()
-        mediaListView?.loadMedia()
+        mediaListView?.reloadPhoneMedias(animated: false,completion: completion)
     }
     
     // MARK: - Notification

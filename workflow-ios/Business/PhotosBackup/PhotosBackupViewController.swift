@@ -323,7 +323,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
         
         // 添加观察者
-        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)  
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
     }
     
     /// 清除备份资源
@@ -686,29 +686,36 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         }
 
         // 3. 通知 LXPhotosAccess 更新结存数据
-        LXPhotosAccess.shared.didSaveMediaItemsAndRefreshSystemAlbum(mediaItems: mediaItems) { results in
-            for (index, result) in results.enumerated() {
-                let mediaItem = mediaItems[index]
-                if result {
-                    print("Added new media item: \(mediaItem)")
-                    // 刷新 UI 或其他处理
-                    DispatchQueue.main.async {
-                        // 通知出去
-                        // Notify LXBackupPhotolistView with the updated media sections
-                        let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum)
-                        NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
-                            "mediaSourceType": MediaSourceType.systemAlbum
-                        ])
-                    }
-                } else {
-                    print("Media item already exists: \(mediaItem)")
-                }
-            }
-        }
+//        LXPhotosAccess.shared.didSaveMediaItemsAndRefreshSystemAlbum(mediaItems: mediaItems) { results in
+//            for (index, result) in results.enumerated() {
+//                let mediaItem = mediaItems[index]
+//                if result {
+//                    print("Added new media item: \(mediaItem)")
+//                    // 刷新 UI 或其他处理
+//                    DispatchQueue.main.async {
+//                        // 通知出去
+//                        // Notify LXBackupPhotolistView with the updated media sections
+//                        let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum)
+//                        NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
+//                            "mediaSourceType": MediaSourceType.systemAlbum
+//                        ])
+//                    }
+//                } else {
+//                    print("Media item already exists: \(mediaItem)")
+//                }
+//            }
+//        }
         
-        // 加入待备份列表，找个时机触发备份任务
-        if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-            addToBackupQueue(mediaItems)
+        // 这里试一下全量刷新
+        backupPhotoListView.forcerRefreshPhoneData { [weak self] newItems in
+            guard let self = self else { return }
+            
+//            let addedItems =  LXPhotoBackupManager.shared.getPendingBackupAssets()
+            LXPhotoBackupManager.shared.addToPendingBackupAssets(newItems)
+            // 加入待备份列表，找个时机触发备份任务
+            if LXPhotoBackupManager.shared.isBackupSetupFinished() && LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                self.addToBackupQueue(newItems)
+            }
         }
     }
 
@@ -762,13 +769,19 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                 // 如果没有任务执行，直接执行备份任务
                 executeBackupTask(mediaItems)
             }
-            
         }
         else
         {
             // 不支持自动备份 加到备份列表里
-            LXPhotoBackupManager.shared.addPendingTasksToUnbackedAssets(mediaItems)
-            // 这里可能还要修改当前totalSize TODO:Comic
+            LXPhotoBackupManager.shared.syncPendingBackupAssets { [weak self] updatedUnbackedAssets in
+                guard let self = self else { return }
+                print("Synchronized unbacked assets count: \(updatedUnbackedAssets.count)")
+                // 在这里可以刷新UI或触发下一步操作
+                DispatchQueue.main.async {
+                    self.statusView.configure(with: .pending(remainBackup: updatedUnbackedAssets.count))
+                    self.backListVC?.updateBackupStatus(.pending(remainBackup: updatedUnbackedAssets.count))
+                }
+            }
         }
     }
     
