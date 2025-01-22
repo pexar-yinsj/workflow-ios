@@ -285,7 +285,7 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
         if pageSource == .initialSetup {
             // 初始设置页，没有设置按钮
             titleView.rightBarType = isChangeDrive ? .r_close : .r_exit
-            let closure = { [weak self] in
+            titleView.backClosure = { [weak self] in
                 guard let self = self, let page = self.initialSetupView?.currentPage else { return }
                 switch page {
                 case .selectDrive:
@@ -299,8 +299,11 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
                     self.initialSetupView?.scrollToPage(.selectAlbums)
                 }
             }
-            titleView.backClosure = closure
-            titleView.closeClosure = closure
+            titleView.closeClosure = { [self] in
+                initialSetupView?.removeFromSuperview()
+                initialSetupView = nil
+                titleView.rightBarType = .r_exit_setting
+            }
         }
     }
     
@@ -308,21 +311,15 @@ class PhotosBackupViewController: LexarViewController, LxPhotoBackupInitialSetup
     
     /// 添加 Notifications
     private func addNotifications () {
-        // Register notification observers for backup status
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
-        // Register notifications for foreground and screenshot detection
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAutoBackupNotEnabled(_:)), name: .autoBackupNotEnabled, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
-        
-        // 添加观察者
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
-        
-        // 添加观察者
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
     }
     
