@@ -240,16 +240,17 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
     
     // 获取需要备份的 items 数据
     func getToBackupItems() -> [MediaItem] {
-        var selectedItems: [MediaItem] = []
+        var toBackupItems: [MediaItem] = []
         if let mediaItem = self.backupStatusBtnClickedItem {
             // 有单独点击某个 item 右上角的备份 button
-            selectedItems.append(mediaItem)
+            toBackupItems.append(mediaItem)
             self.backupStatusBtnClickedItem = nil // 需要置空
         } else {
-            // 直接取选择的 items
-            selectedItems = getSelectedItems()
+            // 选中的 items 中筛选出未备份的 item
+            let selectedItems = getSelectedItems()
+            toBackupItems = selectedItems.filter { ($0.backupStatus == MediaItemBackupStatus.unknown) || ($0.backupStatus == MediaItemBackupStatus.waitingForBackup) || ($0.backupStatus == MediaItemBackupStatus.pending) }
         }
-        return selectedItems
+        return toBackupItems
     }
     
     // Placeholder for subclasses to override
@@ -689,8 +690,8 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         if listType == .phone {
             canSave = false
             canDelete = true
-            let selectedItems = mediaSections.flatMap { $0.items }.filter { $0.isSelected }
-            let hasUnBackedUpItems = selectedItems.filter { ($0.backupStatus == MediaItemBackupStatus.unknown) || ($0.backupStatus == MediaItemBackupStatus.waitingForBackup) || ($0.backupStatus == MediaItemBackupStatus.pending) }.count > 0 // 选中的 items 中存在至少一个未备份的 item
+            let selectedItems = getToBackupItems()
+            let hasUnBackedUpItems = selectedItems.count > 0 // 选中的 items 中存在至少一个未备份的 item
             canBackup = isBackupedSSDAccessible && hasUnBackedUpItems
         } else if listType == .drive {
             canSave = true

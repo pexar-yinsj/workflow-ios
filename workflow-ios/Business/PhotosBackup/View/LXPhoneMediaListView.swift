@@ -201,12 +201,14 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         print("[configureCell--]Current item backup status: \(currentItemBackupStatus)")
         
 //        let currentItemBackupStatus = mediaItem.backupStatus // 当前选中的 item 对应的照片的备份状态
-        // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式
+        let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+        // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式 && 磁盘正常连接
         let showBackupStatusBtn = (((currentItemBackupStatus == MediaItemBackupStatus.unknown) ||
                                    (currentItemBackupStatus == MediaItemBackupStatus.waitingForBackup) ||
                                    (currentItemBackupStatus == MediaItemBackupStatus.pending)) &&
                                     !isInSelectMode &&
-                                    !isYearView)
+                                    !isYearView &&
+                                   isBackupedSSDAccessible)
         let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
         // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
 //        let showBackupAnimation = (self.pageSource == .backupListStatusView &&

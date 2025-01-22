@@ -282,6 +282,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
             // 打开自动备份
             LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_photo_video)
             self.tableView.reloadData()
+            self.showBackupRuleChangeConfirmAlert()
             return
         } else {
             // 关闭自动备份时弹窗确认

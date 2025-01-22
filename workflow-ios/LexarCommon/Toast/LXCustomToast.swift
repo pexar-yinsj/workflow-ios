@@ -210,7 +210,7 @@ public class LXCustomToast: UIView {
 
     private func setupInteractionBlocker(in window: UIWindow) {
         interactionBlockedView = UIView(frame: window.bounds)
-        interactionBlockedView?.backgroundColor = UIColor.black.withAlphaComponent(0.1)
+        interactionBlockedView?.backgroundColor = getLexarColor(type: .color_view_clear)
         interactionBlockedView?.isUserInteractionEnabled = true
         window.addSubview(interactionBlockedView!)
     }
