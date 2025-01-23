@@ -1,5 +1,5 @@
 //
-//  BackupOptionCell.swift
+//  LXBackupRuleOptionCell.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/29.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class BackupOptionCell: UITableViewCell {
+class LXBackupRuleOptionCell: UITableViewCell {
     
     private lazy var selectionButton: UIButton = {
         let button = UIButton()

@@ -49,7 +49,7 @@ class LexarViewController: UIViewController {
                 self.present(setting, animated: true)
             case .photoAlbumBackup:
                 print(message: "Head to Photo Album Backup page ")
-                let setting = LxPhotoBackupSettingVC()
+                let setting = LXAlbumBackupSettingVC()
                 setting.modalPresentationStyle = .fullScreen
                 self.present(setting, animated: true)
             default:

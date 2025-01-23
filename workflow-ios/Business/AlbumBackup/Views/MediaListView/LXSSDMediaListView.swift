@@ -9,7 +9,7 @@ import ProgressHUD
 
 class LXSSDMediaListView: LXMediaListBaseView {
     
-    private var notConnectView: PhotosBackupNotConnectView?
+    private var notConnectView: LXSSDLostConnectView?
     
     private var allFileRecords: [FileRecord] = []
     // 用于存储当前页的最大 FileRecord ID
@@ -188,7 +188,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
 
     // Configure the cell with external SSD media
-    override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
+    override func configureCell(_ cell: LXMediaCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         // First call the parent class's implementation
         super.configureCell(cell, with: mediaItem, at: indexPath)
         
@@ -500,7 +500,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     func showNoExternalSSDDetected() {
         if notConnectView == nil {
-            notConnectView = PhotosBackupNotConnectView()
+            notConnectView = LXSSDLostConnectView()
         }
         
         // Check if it's already displayed

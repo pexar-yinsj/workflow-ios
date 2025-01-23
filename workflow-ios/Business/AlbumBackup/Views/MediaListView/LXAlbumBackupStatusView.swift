@@ -1,5 +1,5 @@
 //
-//  PhotosBackupStatusView.swift
+//  LXAlbumBackupStatusView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/9/3.
@@ -53,7 +53,7 @@ enum PhotosBackupViewStatus: Equatable {
     }
 }
 
-class PhotosBackupStatusView: UIView ,UIGestureRecognizerDelegate{
+class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     var statusViewActionClosure: ((PhotosBackupViewStatus) -> Void)?
     var iconActionClosure: (() -> Void)?
@@ -388,11 +388,8 @@ class PhotosBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     @objc private func handleIconTap() {
         print("[handleIconTap]--icon tapped")
         guard case .pending(let remainBackup) = currentBackupStatus, remainBackup > 0 else {
-            print("[PhotosBackupStatusView] Icon tap ignored. Not in pending state or no items to back up.")
             return
         }
-        
-        print("[PhotosBackupStatusView] Icon tapped in pending state.")
         iconActionClosure?() // 调用 iconActionClosure
     }
     

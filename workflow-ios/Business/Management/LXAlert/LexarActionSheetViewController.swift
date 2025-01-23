@@ -42,8 +42,8 @@ class LexarActionSheetViewController: UIViewController {
         return view
     }()
     
-    private lazy var backupRules: BackupRulesSelectView = {
-        let view = BackupRulesSelectView()
+    private lazy var backupRules: LXBackupRulesSelectView = {
+        let view = LXBackupRulesSelectView()
         return view
     }()
     

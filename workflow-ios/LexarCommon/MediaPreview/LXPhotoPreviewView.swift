@@ -337,7 +337,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             }
         }
         
-        // Notify LXBackupPhotolistView with the updated media sections
+        // Notify LXAlbumBackupContainerView with the updated media sections
         let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: mediaSourceType)
         NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
             "mediaSourceType": mediaSourceType

@@ -19,8 +19,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     // 标记是 Phone list view 还是待备份的 list view
     private var pageSource: PhoneMediaListPageSource
     // 无相册权限的 View
-    private lazy var accessRestrictedView: LXAccessRestrictedView = {
-        return LXAccessRestrictedView()
+    private lazy var accessRestrictedView: LXAlbumAccessRestrictView = {
+        return LXAlbumAccessRestrictView()
     }()
     
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL, pageSource: PhoneMediaListPageSource) {
@@ -230,7 +230,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // 更新 Cell
-    override func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
+    override func configureCell(_ cell: LXMediaCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         super.configureCell(cell, with: mediaItem, at: indexPath)
         let targetSize = changeSize()
         let isYearView = (currentFilterType == .filter_view_year)

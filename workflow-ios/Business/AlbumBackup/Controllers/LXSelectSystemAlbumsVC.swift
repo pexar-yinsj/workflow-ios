@@ -1,11 +1,11 @@
 //
-//  LXSelectSystemPhotoAlbumsVC.swift
+//  LXSelectSystemAlbumsVC.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/9/26.
 //
 
-class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDelegate{
+class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
     
     private var selectedAlbumsWithAssets: [Album] = []
     
@@ -33,8 +33,8 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
     }()
         
     // 照片选择视图
-    private lazy var selectPhotos: LexarSelectPhotosView = {
-        let selectPhotos = LexarSelectPhotosView(frame: .zero, pageSource: .settingPage) // 使用 frame: .zero
+    private lazy var selectPhotos: LXSelectAlbumView = {
+        let selectPhotos = LXSelectAlbumView(frame: .zero, pageSource: .settingPage) // 使用 frame: .zero
         selectPhotos.delegate = self
         return selectPhotos
     }()
@@ -124,7 +124,7 @@ class LXSelectSystemPhotoAlbumsVC: LexarViewController, LexarSelectPhotosViewDel
         self.dismiss(animated: true)
     }
     
-    // MARK:-- LexarSelectPhotosViewDelegate
+    // MARK:-- LXSelectAlbumViewDelegate
     func didGrantPhotoLibraryAccess(){
         self.confirmButton.isHidden = false
     }

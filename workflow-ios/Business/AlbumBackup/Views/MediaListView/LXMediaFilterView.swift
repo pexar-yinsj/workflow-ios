@@ -1,5 +1,5 @@
 //
-//  LXPhotoFilterView.swift
+//  LXMediaFilterView.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/9/20.
@@ -7,13 +7,13 @@
 
 import UIKit
 
-protocol LXPhotoFilterViewDelegate: AnyObject {
+protocol LXMediaFilterViewDelegate: AnyObject {
     func clearAllSelectedItems()
     func getCurrentFilterType() -> FilterRuleType.RawValue
 }
 
-class LXPhotoFilterView: UIView {
-    weak var delegate: LXPhotoFilterViewDelegate? // Add a delegate property
+class LXMediaFilterView: UIView {
+    weak var delegate: LXMediaFilterViewDelegate? // Add a delegate property
     var filterActionClosure: (() -> Void)?
     var clearSelectionClosure: (() -> Void)? // Closure to handle clearing the selected items
     private let filterButton = UIButton()

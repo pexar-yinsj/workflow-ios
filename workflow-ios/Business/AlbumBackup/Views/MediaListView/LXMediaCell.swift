@@ -1,5 +1,5 @@
 //
-//  LXPhotoCollectionViewCell.swift
+//  LXMediaCell.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/9/19.
@@ -9,7 +9,7 @@ import Foundation
 import UIKit
 import AVFoundation
 
-class LXPhotoCollectionViewCell: UICollectionViewCell {
+class LXMediaCell: UICollectionViewCell {
     var backupStatusBtnClickedClosure: ((MediaItem) -> Void)?
     private var imageRequestID: String?
     private var mediaItem: MediaItem?

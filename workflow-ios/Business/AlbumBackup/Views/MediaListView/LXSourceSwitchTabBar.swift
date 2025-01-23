@@ -1,5 +1,5 @@
 //
-//  LXDestinationSwitchTabBar.swift
+//  LXSourcceSwitchTabBar.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/9.
@@ -9,7 +9,7 @@ import UIKit
 import SnapKit
 
 // A custom tab bar view that has two buttons for selecting between Backup Drive and Phone
-class LXDestinationSwitchTabBar: UIView {
+class LXSourcceSwitchTabBar: UIView {
     
     // Closure to handle tab switching
     var onTabSelected: ((Bool) -> Void)? // true = BackupDrive, false = Phone

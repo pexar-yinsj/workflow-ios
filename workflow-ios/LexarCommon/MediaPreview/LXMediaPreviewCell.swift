@@ -17,9 +17,9 @@ extension NSNotification.Name {
     static func backupPhotolistViewDidUpdate(for mediaSourceType: MediaSourceType) -> NSNotification.Name {
         switch mediaSourceType {
         case .systemAlbum:
-            return NSNotification.Name("LXBackupPhotolistViewDidUpdateFromSystemAlbum")
+            return NSNotification.Name("LXAlbumBackupContainerViewDidUpdateFromSystemAlbum")
         case .externalSSD:
-            return NSNotification.Name("LXBackupPhotolistViewDidUpdateFromSSD")
+            return NSNotification.Name("LXAlbumBackupContainerViewDidUpdateFromSSD")
         }
     }
 }

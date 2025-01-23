@@ -1,5 +1,5 @@
 //
-//  BackupListViewController.swift
+//  LXToBackupListVC.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/9/14.
@@ -13,19 +13,19 @@ extension Array {
     }
 }
 
-protocol BackupListViewControllerDelegate: AnyObject {
-    func didTapBackupIcon(from controller: BackupListViewController)
+protocol LXToBackupListVCDelegate: AnyObject {
+    func didTapBackupIcon(from controller: LXToBackupListVC)
 }
 
-class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate {
+class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
     
-    weak var delegate: BackupListViewControllerDelegate?  // 添加代理属性
+    weak var delegate: LXToBackupListVCDelegate?  // 添加代理属性
 
     var desUrl: URL = URL(string: "-")!
     
     var backupStatus: PhotosBackupViewStatus = .idle
 
-    var statusView: PhotosBackupStatusView?
+    var statusView: LXAlbumBackupStatusView?
     private var mediaListView: LXPhoneMediaListView?
     
     private var refreshTimer: Timer?
@@ -49,8 +49,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     }
     
     deinit {
-        print(message: "[BackupListViewController] -- deinit")
-        // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
         stopRefreshTimer()
     }
@@ -62,8 +60,8 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         titleView.backClosure = { [weak self] in
             guard let self = self else { return }
             
-            // 通过父视图控制器 PhotosBackupViewController 进行清理
-            if let parentVC = self.presentingViewController as? PhotosBackupViewController {
+            // 通过父视图控制器 LXAlbumBackupVC 进行清理
+            if let parentVC = self.presentingViewController as? LXAlbumBackupVC {
                 self.dismiss(animated: true, completion: {
                     parentVC.cleanupAfterBackupCompletion()  // 清理 backListVC 实例
                 })
@@ -91,7 +89,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         
         mediaListView?.didSelectItemClosure = { [weak self] indexPath in
             guard self != nil else { return }
-            print(message: "BackupListViewController.didSelectItemClosure: \(indexPath)")
         }
         
         let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
@@ -116,7 +113,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     /// Setup the backup status view
     private func setupStatusView() {
         let safeInsets = AppDelegate.getSafeAreaInsets()
-        statusView = PhotosBackupStatusView(frame: CGRectMake(12, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24, 66),source: .backupList)
+        statusView = LXAlbumBackupStatusView(frame: CGRectMake(12, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24, 66),source: .backupList)
         
         if let statusView = statusView {
             // Add to the view controller's view
@@ -136,7 +133,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
         
         statusView?.iconActionClosure = { [weak self] in
             guard let self = self else { return }
-            print("[PhotosBackupStatusView] Icon tapped in pending state. Starting backup...")
             self.delegate?.didTapBackupIcon(from: self)
         }
         
@@ -145,8 +141,6 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     }
     
     @objc func handleTapStatusView(_ sender: UITapGestureRecognizer) {
-        print(message: "[BackupListViewController-handleTapStatusView]")
-        // Handle the logic for tapping the status view (e.g., open a backup detail view)
     }
 
     // TODO:Comic 这个方法，应该不用了，待确认删除
@@ -164,7 +158,7 @@ class BackupListViewController: LexarViewController, UIGestureRecognizerDelegate
     
 }
 
-extension BackupListViewController{    
+extension LXToBackupListVC{
     @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
               let identifier = userInfo["identifier"] as? String else { return } // Added identifier
@@ -175,7 +169,6 @@ extension BackupListViewController{
 
        // Handle backup completion notification
     @objc private func handleBackupCompletion(_ notification: Notification) {
-        print(message: "[BackupListViewController] handleBackupCompletion")
         DispatchQueue.main.async {
             if let userInfo = notification.userInfo,
                let failedItems = userInfo["failed"] as? Int,
@@ -190,8 +183,8 @@ extension BackupListViewController{
             self.refreshMediaListView(animated: false)
             self.stopRefreshTimer() // 停止定时器，避免多余的刷新
             
-            // 这里通知 PhotosBackupViewController 来进行 dismiss 和清理操作
-            if let parentVC = self.presentingViewController as? PhotosBackupViewController {
+            // 这里通知 LXAlbumBackupVC 来进行 dismiss 和清理操作
+            if let parentVC = self.presentingViewController as? LXAlbumBackupVC {
                 parentVC.cleanupAfterBackupCompletion()
             }
         }
@@ -199,7 +192,6 @@ extension BackupListViewController{
 
        // Handle backup failure notification
     @objc private func handleBackupFailure(_ notification: Notification) {
-        print(message: "[BackupListViewController] handleBackupFailure")
         guard let error = notification.object as? Error else { return }
         
         DispatchQueue.main.async {

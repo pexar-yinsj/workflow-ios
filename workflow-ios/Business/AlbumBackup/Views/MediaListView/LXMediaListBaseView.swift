@@ -52,7 +52,7 @@ extension LXMediaListBaseView {
     }
 }
 
-class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
+class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     // 展示和隐藏底部备份/删除的 bar 回调
     var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
@@ -92,7 +92,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
      var isFilterViewPinned = false
     // UI elements for filtering and displaying information
     var storageView = LXStorageSummaryView() // For the Backup Drive
-    var filterView: LXPhotoFilterView
+    var filterView: LXMediaFilterView
     // Additional Views
     private var emptyView: LXListEmptyView?
     private var loadingView: LXLoadingView?
@@ -131,7 +131,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.alwaysBounceVertical = true
-        collectionView.register(LXPhotoCollectionViewCell.self, forCellWithReuseIdentifier: "LXPhotoCollectionViewCell")
+        collectionView.register(LXMediaCell.self, forCellWithReuseIdentifier: "LXMediaCell")
         collectionView.register(MediaHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "MediaHeaderView")
         collectionView.allowsMultipleSelection = false
         collectionView.backgroundColor = getLexarColor(type: .color_background0)
@@ -149,7 +149,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         self.ssdUrl = ssdUrl
         self.listType = listType
         self.currentViewType = viewType
-        self.filterView = LXPhotoFilterView(listType: listType) // Pass listType here
+        self.filterView = LXMediaFilterView(listType: listType) // Pass listType here
         super.init(frame: frame)
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -329,7 +329,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         }
     }
     
-    func configureCell(_ cell: LXPhotoCollectionViewCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
+    func configureCell(_ cell: LXMediaCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         cell.updateCellAfterMultiSelectModeChanged(isInSelectMode: isInSelectMode)
     }
     
@@ -397,7 +397,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
             return
         }
         
-        let cell = collectionView.cellForItem(at: indexPath) as? LXPhotoCollectionViewCell
+        let cell = collectionView.cellForItem(at: indexPath) as? LXMediaCell
         if pan.state == .began {
             // 开始手势滑动
             beginPanSelect = cell != nil
@@ -598,7 +598,7 @@ class LXMediaListBaseView: LXBaseView, LXPhotoFilterViewDelegate {
         updateCollectionView(animated: false)
     }
     
-    // MARK: - LXPhotoFilterViewDelegate methods    
+    // MARK: - LXMediaFilterViewDelegate methods
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
         toggleSlideSelectPanGes()
@@ -753,7 +753,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXPhotoCollectionViewCell", for: indexPath) as! LXPhotoCollectionViewCell
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXMediaCell", for: indexPath) as! LXMediaCell
        
         // 验证 section 和 item 的合法性
         guard indexPath.section < mediaSections.count else {
@@ -804,7 +804,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         } else if isInSelectMode {
             // If in selection mode, toggle the selected state of the item
             mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
-            let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
+            let cell = collectionView.cellForItem(at: indexPath) as! LXMediaCell
             cell.updateSelection(isSelected: mediaSections[indexPath.section].items[indexPath.item].isSelected)
             // Update the selected count in the filter view
             updateSelectedCountInFilterView()
@@ -820,7 +820,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         if isInSelectMode {
             // Update the deselected state of the media item
             mediaSections[indexPath.section].items[indexPath.item].isSelected = false
-            let cell = collectionView.cellForItem(at: indexPath) as! LXPhotoCollectionViewCell
+            let cell = collectionView.cellForItem(at: indexPath) as! LXMediaCell
             cell.updateSelection(isSelected: false)
             
             // Update the selected count in the filter view

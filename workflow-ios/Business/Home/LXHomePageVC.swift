@@ -31,12 +31,12 @@ extension Notification.Name {
 
 }
 
-class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, PhotosBackupViewControllerDelegate, LexarQuickBackControllerDelegate {
+class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
     
     var quickBack: LexarQuickBackController?
     private var isPresentingQuickBack: Bool = false
     
-    var photoBack: PhotosBackupViewController?
+    var photoBack: LXAlbumBackupVC?
     private var isPresentingPhotoBack: Bool = false
     
     private let tableView = UITableView(frame: .zero, style: .plain)
@@ -163,7 +163,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
     
     func photosBackupAction() {
         if photoBack == nil {
-            photoBack = PhotosBackupViewController()
+            photoBack = LXAlbumBackupVC()
             photoBack?.delegate = self
         }
         
@@ -186,7 +186,6 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         if let photoBack = photoBack {
             photoBack.delegate = nil
             photoBack.dismiss(animated: true, completion: {
-                print("[PhotosBackupViewController] --[didRequestCleanupPhotosBackup]")
                 self.photoBack = nil
             })
         }
@@ -197,7 +196,6 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         if let quickBack = quickBack {
             quickBack.delegate = nil
             quickBack.dismiss(animated: false, completion: {
-                print("[PhotosBackupViewController] --[didRequestCleanupQuickBackup]")
                 self.quickBack = nil
             })
         }

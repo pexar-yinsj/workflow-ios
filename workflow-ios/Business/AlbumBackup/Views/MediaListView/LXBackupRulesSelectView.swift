@@ -1,5 +1,5 @@
 //
-//  BackupRulesSelectView.swift
+//  LXBackupRulesSelectView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/28.
@@ -78,7 +78,7 @@ struct ContentItem {
     var itemTypes: Array<FilterRuleType>
 }
 
-class BackupRulesSelectView: UIView {
+class LXBackupRulesSelectView: UIView {
 
     var dismissClosure: (() -> Void)?
     var selectRuleClosure: (([Int]) -> Void)?
@@ -91,7 +91,7 @@ class BackupRulesSelectView: UIView {
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: CGRectZero, style: .grouped)
         tableView.backgroundColor = getLexarColor(type: .color_background0)
-        tableView.register(BackupOptionCell.self, forCellReuseIdentifier: "BackupOptionCell")
+        tableView.register(LXBackupRuleOptionCell.self, forCellReuseIdentifier: "LXBackupRuleOptionCell")
         tableView.dataSource = self
         tableView.delegate = self
         tableView.isScrollEnabled = false
@@ -202,7 +202,7 @@ class BackupRulesSelectView: UIView {
     
 }
 
-extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
+extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     
     func numberOfSections(in tableView: UITableView) -> Int {
         return dataSource.count
@@ -214,7 +214,7 @@ extension BackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "BackupOptionCell", for: indexPath) as! BackupOptionCell
+        let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupRuleOptionCell", for: indexPath) as! LXBackupRuleOptionCell
         let item = dataSource[indexPath.section]
         
         // Retrieve the selected index for this section from selectedIndexPath dictionary

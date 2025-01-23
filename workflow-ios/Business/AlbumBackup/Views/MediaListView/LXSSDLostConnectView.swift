@@ -1,5 +1,5 @@
 //
-//  PhotosBackupNotConnectView.swift
+//  LXSSDLostConnectView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/30.
@@ -8,7 +8,7 @@
 import UIKit
 import AVKit
 
-class PhotosBackupNotConnectView: UIView {
+class LXSSDLostConnectView: UIView {
     
     var diskConnectedClosure: (() -> Void)?
     var refreshClosure: (() -> Void)?

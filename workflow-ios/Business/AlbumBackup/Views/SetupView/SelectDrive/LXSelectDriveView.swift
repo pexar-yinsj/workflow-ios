@@ -1,5 +1,5 @@
 //
-//  LexarSelectDriveView.swift
+//  LXSelectDriveView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/23.
@@ -14,7 +14,7 @@ private struct LXDriveInfoCellID {
     static let LXDriveInfoCellID_disk = "LXDriveInfoCellID_disk"
 }
 
-class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelegate, UITableViewDataSource ,UIAdaptivePresentationControllerDelegate{
+class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelegate, UITableViewDataSource ,UIAdaptivePresentationControllerDelegate{
 
     var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
     private var diskCheckTimer: Timer?
@@ -157,17 +157,14 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return  90 // 使用回调返回高度
     }
-
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         showSelectDriveGuideAlertView()
     }
-
     
     /// 打开文件选择的 PickerViewController
     private func openDocumentPicker() {
         guard !isDocumentPickerAlreadyPresented() else {
-            print("[LexarSelectDriveView] -- Picker is already presented.")
             return
         }
 
@@ -216,8 +213,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     
     // MARK: - UIDocumentPickerDelegate   TODO:COmic
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        print("[LexarSelectDriveView] -- didPickDocumentsAt -- successful")
-        
         guard let url = urls.first else { return }
 
         // 使用新方法判断是否为根目录
@@ -226,8 +221,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         
         // 调用 findRootDirectory 获取根目录并与 url 比较
         let rootURL = diskInfo.findRootDirectory_V2()
-        
-        print(message: "[LexarSelectDriveView]+++ url:\(url) rootURL:\(rootURL) LastPath:\(url.deletingLastPathComponent())")
         
         if rootURL != url {
             LexarAlertController.alert("", message: "Please select the root directory of the drive.")
@@ -264,7 +257,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         }
         else
         {
-            print(message: "[LexarSelectDriveView]+++ url:\(url) startAccessingSecurityScopedResource is false")
             // 无法获取安全访问权限，提示用户重新选择
             LexarAlertController.alert("", message: "Unable to access the selected drive. Please choose an external drive and try again.")
         }
@@ -273,7 +265,6 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        print("[LexarSelectDriveView] -- documentPickerWasCancelled")
         self.tableView?.reloadData()
     }
 
@@ -312,13 +303,11 @@ class LexarSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDel
         // 检查是否已选择磁盘
         let defaultURL = URL(string: "-")!
         if diskInfo.path == defaultURL || diskInfo.path.absoluteString.isEmpty {
-            print("[LexarSelectDriveView] 未选择磁盘，跳过检测")
             return  // 未选择磁盘，跳过检测
         }
 
         // 检查磁盘是否可访问
         if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-            print("[LexarSelectDriveView] 磁盘已拔出，发送通知")
             stopDiskMonitoring()
             clearDiskInfo()
         }

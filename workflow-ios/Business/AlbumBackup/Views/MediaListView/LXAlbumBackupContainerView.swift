@@ -1,5 +1,5 @@
 //
-//  LXBackupPhotolistView.swift
+//  LXAlbumBackupContainerView.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/2.
@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class LXBackupPhotolistView: LXBaseView {
+class LXAlbumBackupContainerView: LXBaseView {
     // Closure to be called for presenting view controllers
     var presentControllerClosure: ((UIViewController) -> Void)?
     
@@ -22,7 +22,7 @@ class LXBackupPhotolistView: LXBaseView {
     private var mediaListRefreshTimer: Timer?
     
     // Custom Tab Bar
-    private let customTabBar = LXDestinationSwitchTabBar()
+    private let customTabBar = LXSourcceSwitchTabBar()
     
     var albums: [Album] = []
     
@@ -73,7 +73,6 @@ class LXBackupPhotolistView: LXBaseView {
     }
     
     deinit {
-        print("[LXBackupPhotolistView]--deinit")
         stopMediaListRefreshTimer()
         mediaListView = nil
         ssdMediaListView = nil

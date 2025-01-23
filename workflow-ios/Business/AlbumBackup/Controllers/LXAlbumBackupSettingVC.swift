@@ -1,14 +1,14 @@
 //
-//  LxPhotoBackupSettingVC.swift
+//  LXAlbumBackupSettingVC.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/15.
 //
 import UIKit
 
-class LxPhotoBackupSettingVC: LexarViewController ,LxPhotoBackupInitialSetupViewDelegate{
+class LXAlbumBackupSettingVC: LexarViewController ,LXAlbumBackupSetupViewDelegate{
 
-    private var initialSetupView: LxPhotoBackupInitialSetupView?
+    private var initialSetupView: LXAlbumBackupSetupView?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -22,13 +22,13 @@ class LxPhotoBackupSettingVC: LexarViewController ,LxPhotoBackupInitialSetupView
             self?.dismiss(animated: true)
         }
 
-        // Set up the LxPhotoBackupInitialSetupView below the titleView
+        // Set up the LXAlbumBackupSetupView below the titleView
         setupInitialSetupView()
     }
 
-    // Method to set up LxPhotoBackupInitialSetupView
+    // Method to set up LXAlbumBackupSetupView
     private func setupInitialSetupView() {
-        initialSetupView = LxPhotoBackupInitialSetupView(pageSource: .settingPage)
+        initialSetupView = LXAlbumBackupSetupView(pageSource: .settingPage)
         initialSetupView?.delegate = self  // Set the delegate to self
         initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
 

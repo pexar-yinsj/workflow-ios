@@ -1,5 +1,5 @@
 //
-//  LxPhotoBackupInitialSetupView.swift
+//  LXAlbumBackupSetupView.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/14.
@@ -18,18 +18,18 @@ enum PageSource {
     case setupBackup = 2
 }
 
-@objc protocol LxPhotoBackupInitialSetupViewDelegate: NSObjectProtocol {
+@objc protocol LXAlbumBackupSetupViewDelegate: NSObjectProtocol {
     func setupDidFinishSuccessfully()
     @objc optional func didChangePage(to page: PageType)
     @objc optional func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64)
     @objc optional func updateBackingUpProgressWith(completedPhotos: Int, totalItems: Int, progress: Double, speed: Double, remainingTime: String)
 }
 
-class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelectPhotosViewDelegate {
+class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumViewDelegate {
 
     private var selectedAlbumsWithAssets: [Album] = []
     var pageSource: PageSource
-    weak var delegate: LxPhotoBackupInitialSetupViewDelegate?
+    weak var delegate: LXAlbumBackupSetupViewDelegate?
 
     var closeClosure: (() -> Void)?
     private var diskInfo: LexarDiskInfo?
@@ -37,8 +37,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
     private let scrollView = UIScrollView()
     private let pageControl = LXPhotoBackupPageControl()
 
-    private lazy var driveView: LexarSelectDriveView = {
-        let view = LexarSelectDriveView()
+    private lazy var driveView: LXSelectDriveView = {
+        let view = LXSelectDriveView()
         view.selectDriveNextClosure = { [weak self] enable, selectedDiskInfo in
             self?.nextButton.isEnabled = enable
             self?.nextButton.backgroundColor = enable ? .black : getLexarColor(type: .color_disabled0)
@@ -47,8 +47,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         return view
     }()
 
-    lazy var albumsView: LexarSelectPhotosView = {
-        let view = LexarSelectPhotosView()
+    lazy var albumsView: LXSelectAlbumView = {
+        let view = LXSelectAlbumView()
         view.delegate = self
         view.selectPhotosNextClosure = { [weak self] albums in
             self?.selectedAlbumsWithAssets = albums
@@ -60,8 +60,8 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         return view
     }()
 
-    private lazy var setupView: LexarBackupSetupView = {
-        let view = LexarBackupSetupView(frame: .zero, source: pageSource)
+    private lazy var setupView: LXSelectBackupRuleView = {
+        let view = LXSelectBackupRuleView(frame: .zero, source: pageSource)
         view.finishClosure = { [weak self] in
             let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             if isDiskAccessible {
@@ -71,7 +71,6 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
             } else {
                 self?.nextButton.isEnabled = false
                 self?.nextButton.backgroundColor = getLexarColor(type: .color_disabled0)
-                print("[LexarSelectDriveView] 磁盘不可访问，禁用 nextButton")
             }
         }
         return view
@@ -392,7 +391,7 @@ class LxPhotoBackupInitialSetupView: LXBaseView, UIScrollViewDelegate,LexarSelec
         }
     }
     
-    // MARK:-- LexarSelectPhotosViewDelegate
+    // MARK:-- LXSelectAlbumViewDelegate
     func didGrantPhotoLibraryAccess(){
         self.nextButton.isEnabled = true
     }

@@ -1,5 +1,5 @@
 //
-//  LexarSelectPhotosView.swift
+//  LXSelectAlbumView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/26.
@@ -8,16 +8,16 @@
 import UIKit
 import Photos
 
-protocol LexarSelectPhotosViewDelegate: AnyObject {
+protocol LXSelectAlbumViewDelegate: AnyObject {
     func didGrantPhotoLibraryAccess()
     func didDenyPhotoLibraryAccess()
     func didLimitedPhotoLibraryAccess(albumCount: Int) // Updated with albumCount parameter
 }
 
-class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
+class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     // 选择完相册的回调
     var selectPhotosNextClosure: (([Album]) -> Void)?
-    weak var delegate: LexarSelectPhotosViewDelegate?
+    weak var delegate: LXSelectAlbumViewDelegate?
     private var pageSource: PageSource = .initialSetup
     // 存储所有选中的相册对应的 index
     private var indexesOfSelectedAlbum: Set = [0]
@@ -27,8 +27,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private var hasRequestedAlbums = false  // Flag to prevent multiple requests
     
     // 权限不足的 view
-    private lazy var accessRestrictedView: LXAccessRestrictedView = {
-        return LXAccessRestrictedView()
+    private lazy var accessRestrictedView: LXAlbumAccessRestrictView = {
+        return LXAlbumAccessRestrictView()
     }()
     
     // 图片数量为 0 的 view
@@ -65,8 +65,8 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         collectionView.backgroundColor = getLexarColor(type: .color_background0)
         collectionView.allowsMultipleSelection = true
         collectionView.showsVerticalScrollIndicator = false
-        // Register AlbumItem cells
-        collectionView.register(AlbumItem.self, forCellWithReuseIdentifier: "AlbumItem")
+        // Register LXAlbumItem cells
+        collectionView.register(LXAlbumItem.self, forCellWithReuseIdentifier: "LXAlbumItem")
         
         return collectionView
     }()
@@ -107,7 +107,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     private func updateVisibleCellsSelection() {
         let visibleIndexPaths = collection.allIndexPaths(collectionView: collection)
         for indexPath in visibleIndexPaths {
-            if let cell = collection.cellForItem(at: indexPath) as? AlbumItem {
+            if let cell = collection.cellForItem(at: indexPath) as? LXAlbumItem {
                 let isSelected = indexesOfSelectedAlbum.contains(indexPath.item)
                 cell.updateSelectionState(isSelected)
             }
@@ -129,8 +129,6 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
             
         hasRequestedAlbums = true
-        print(message: "[LexarSelectPhotosView]--requestAlbums--hasRequestedAlbums")
-        
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
@@ -281,7 +279,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
         }
         
         // Update the selection state of the specific cell
-        if let cell = collection.cellForItem(at: IndexPath(item: index, section: 0)) as? AlbumItem {
+        if let cell = collection.cellForItem(at: IndexPath(item: index, section: 0)) as? LXAlbumItem {
             let isSelected = indexesOfSelectedAlbum.contains(index)
             cell.updateSelectionState(isSelected) // Update only the selection indicator
         }
@@ -297,7 +295,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AlbumItem", for: indexPath) as! AlbumItem
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LXAlbumItem", for: indexPath) as! LXAlbumItem
         let album = albumsWithAssets[indexPath.row]
         
         if let coverAsset = album.coverAsset {
@@ -393,7 +391,7 @@ class LexarSelectPhotosView: UIView, UICollectionViewDataSource, UICollectionVie
     }
 }
 
-extension LexarSelectPhotosView: UICollectionViewDelegateFlowLayout {
+extension LXSelectAlbumView: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return CGSize(width: itemSize, height: itemSize + 52)
     }

@@ -1,5 +1,5 @@
 //
-//  LXAccessRestrictedView.swift
+//  LXAlbumAccessRestrictView.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/22.
@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class LXAccessRestrictedView: UIView {
+class LXAlbumAccessRestrictView: UIView {
 
     // Initialize the restricted access view
     init() {

@@ -1,5 +1,5 @@
 //
-//  AlbumItem.swift
+//  LXAlbumItem.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class AlbumItem: UICollectionViewCell {
+class LXAlbumItem: UICollectionViewCell {
     
     private lazy var imageView: UIImageView = {
         let imageView = UIImageView()

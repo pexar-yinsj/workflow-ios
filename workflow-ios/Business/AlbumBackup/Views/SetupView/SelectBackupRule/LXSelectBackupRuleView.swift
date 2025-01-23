@@ -1,5 +1,5 @@
 //
-//  LexarBackupSetupView.swift
+//  LXSelectBackupRuleView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/27.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSource {
+class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSource {
     
     var setRulesClosure: (() -> Void)?
     var finishClosure: (() -> Void)?
@@ -321,7 +321,7 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
     }
         
     private func presentSelectBackupAlbums() {
-        let selectPhotoVC = LXSelectSystemPhotoAlbumsVC()
+        let selectPhotoVC = LXSelectSystemAlbumsVC()
         selectPhotoVC.modalPresentationStyle = .fullScreen
         selectPhotoVC.selectAlbumsClosure = {
             self.tableView.reloadData()
@@ -388,7 +388,6 @@ class LexarBackupSetupView: LXBaseView, UITableViewDelegate, UITableViewDataSour
         alert.addAction(yesAction)
         
         // 设置两个按钮的字体颜色为相同的颜色
-        // 设置字体颜色相同
         let actionColor = getLexarColor(type: .color_text0)
         noAction.setValue(actionColor, forKey: "titleTextColor")
         yesAction.setValue(actionColor, forKey: "titleTextColor")
