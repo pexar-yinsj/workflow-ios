@@ -1014,20 +1014,11 @@
 		12E558782C7732F8002CFB83 /* AlbumBackup */ = {
 			isa = PBXGroup;
 			children = (
-				DE5F27FD2D41E4F400758B94 /* Controllers */,
-				12FB558D2C7D5EBD00C4529E /* Views */,
+				DE5F28152D42298800758B94 /* Common */,
+				DE5F28112D4228AF00758B94 /* Setup */,
+				DE5F28122D42291B00758B94 /* Backup */,
 			);
 			path = AlbumBackup;
-			sourceTree = "<group>";
-		};
-		12FB558D2C7D5EBD00C4529E /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				DE5F28012D420FBA00758B94 /* CommonView */,
-				E92A704A2CBD3945006851BB /* SetupView */,
-				E92A70372CA95B94006851BB /* MediaListView */,
-			);
-			path = Views;
 			sourceTree = "<group>";
 		};
 		5CD768DD74EB22F49BBE3448 /* Pods */ = {
@@ -1118,17 +1109,6 @@
 			path = SanFranciscoText;
 			sourceTree = "<group>";
 		};
-		DE5F27FD2D41E4F400758B94 /* Controllers */ = {
-			isa = PBXGroup;
-			children = (
-				12E558792C77336D002CFB83 /* LXAlbumBackupVC.swift */,
-				E9C12DC12C9AD1C90009E939 /* LXToBackupListVC.swift */,
-				E9E8DEE82CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift */,
-				E92A704D2CBE4A97006851BB /* LXAlbumBackupSettingVC.swift */,
-			);
-			path = Controllers;
-			sourceTree = "<group>";
-		};
 		DE5F27FE2D420C5500758B94 /* SelectDrive */ = {
 			isa = PBXGroup;
 			children = (
@@ -1161,23 +1141,53 @@
 			path = SelectBackupRule;
 			sourceTree = "<group>";
 		};
-		DE5F28012D420FBA00758B94 /* CommonView */ = {
+		DE5F28112D4228AF00758B94 /* Setup */ = {
+			isa = PBXGroup;
+			children = (
+				DE5F28132D42297200758B94 /* Controllers */,
+				DE5F28142D42297F00758B94 /* Views */,
+			);
+			path = Setup;
+			sourceTree = "<group>";
+		};
+		DE5F28122D42291B00758B94 /* Backup */ = {
+			isa = PBXGroup;
+			children = (
+				DE5F28172D42299D00758B94 /* Controllers */,
+				DE5F28162D42299600758B94 /* Views */,
+			);
+			path = Backup;
+			sourceTree = "<group>";
+		};
+		DE5F28132D42297200758B94 /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				E9E8DEE82CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift */,
+				E92A704D2CBE4A97006851BB /* LXAlbumBackupSettingVC.swift */,
+			);
+			path = Controllers;
+			sourceTree = "<group>";
+		};
+		DE5F28142D42297F00758B94 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E92A704B2CBD3971006851BB /* LXAlbumBackupSetupView.swift */,
+				DE5F27FE2D420C5500758B94 /* SelectDrive */,
+				DE5F27FF2D420C6000758B94 /* SelectAlbum */,
+				DE5F28002D420C6B00758B94 /* SelectBackupRule */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DE5F28152D42298800758B94 /* Common */ = {
 			isa = PBXGroup;
 			children = (
 				E99CD27A2CC7BE86002E3F53 /* LXAlbumAccessRestrictView.swift */,
 			);
-			path = CommonView;
+			path = Common;
 			sourceTree = "<group>";
 		};
-		E91B93EA2CF064F300A19629 /* URL */ = {
-			isa = PBXGroup;
-			children = (
-				E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */,
-			);
-			path = URL;
-			sourceTree = "<group>";
-		};
-		E92A70372CA95B94006851BB /* MediaListView */ = {
+		DE5F28162D42299600758B94 /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				E92A703E2CAD2E27006851BB /* LXAlbumBackupContainerView.swift */,
@@ -1193,7 +1203,24 @@
 				12FB55982C80077F00C4529E /* LXBackupRuleOptionCell.swift */,
 				E92A70422CB627F6006851BB /* LXSourceSwitchTabBar.swift */,
 			);
-			path = MediaListView;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DE5F28172D42299D00758B94 /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				12E558792C77336D002CFB83 /* LXAlbumBackupVC.swift */,
+				E9C12DC12C9AD1C90009E939 /* LXToBackupListVC.swift */,
+			);
+			path = Controllers;
+			sourceTree = "<group>";
+		};
+		E91B93EA2CF064F300A19629 /* URL */ = {
+			isa = PBXGroup;
+			children = (
+				E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */,
+			);
+			path = URL;
 			sourceTree = "<group>";
 		};
 		E92A70462CBA69FA006851BB /* AlertView */ = {
@@ -1202,17 +1229,6 @@
 				E92A70472CBA6A1F006851BB /* LXCustomAlertView.swift */,
 			);
 			path = AlertView;
-			sourceTree = "<group>";
-		};
-		E92A704A2CBD3945006851BB /* SetupView */ = {
-			isa = PBXGroup;
-			children = (
-				E92A704B2CBD3971006851BB /* LXAlbumBackupSetupView.swift */,
-				DE5F27FE2D420C5500758B94 /* SelectDrive */,
-				DE5F27FF2D420C6000758B94 /* SelectAlbum */,
-				DE5F28002D420C6B00758B94 /* SelectBackupRule */,
-			);
-			path = SetupView;
 			sourceTree = "<group>";
 		};
 		E95380612CEB1B0300263D38 /* DiskWriterTester */ = {

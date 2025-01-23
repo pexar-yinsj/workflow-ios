@@ -15,7 +15,7 @@ enum PageSource {
 @objc enum PageType: Int {
     case selectDrive = 0
     case selectAlbums = 1
-    case setupBackup = 2
+    case selectBackupRule = 2
 }
 
 @objc protocol LXAlbumBackupSetupViewDelegate: NSObjectProtocol {
@@ -253,7 +253,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         if pageSource == .settingPage {
             pageControl.isHidden = true
             nextButton.isHidden = true
-            scrollToPage(.setupBackup)
+            scrollToPage(.selectBackupRule)
         } else {
             pageControl.currentPage = 0
             scrollToPage(.selectDrive)
@@ -290,7 +290,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 
                 // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()
-            case .setupBackup:
+            case .selectBackupRule:
                 titleLabel.text = "app_album_backup_setup".lx_localized()
                 descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
@@ -308,8 +308,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 checkPhotoLibraryAccessAndLoadAlbums()
             case .selectAlbums:
                 albumsView.nextAction()
-                scrollToPage(.setupBackup)
-            case .setupBackup:
+                scrollToPage(.selectBackupRule)
+            case .selectBackupRule:
                 setupView.finishAction()
             }
         }
@@ -379,7 +379,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     } else {
                         // 有权限无相册时直接跳转到备份设置页
                         self.albumsView.nextAction()
-                        self.scrollToPage(.setupBackup)
+                        self.scrollToPage(.selectBackupRule)
                     }
                 }
             } else {

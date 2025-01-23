@@ -289,7 +289,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 case .selectAlbums:
                     // 从第二页返回第一页
                     self.initialSetupView?.scrollToPage(.selectDrive)
-                case .setupBackup:
+                case .selectBackupRule:
                     // 从第三页返回第二页
                     self.initialSetupView?.scrollToPage(.selectAlbums)
                 }
@@ -536,7 +536,6 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         
         // Re-check setup status and proceed with the backup
         checkInitialSetup()
-        // 通知PhotoBackupViewController刷新就行了，把LexarDestinationSetController 给dismiss 就行了
     }
     
     func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64) {
@@ -557,7 +556,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         case .selectDrive:
             titleView.leftBarType = .l_back // Do not show back button
             titleView.title = "app_album_photo_backup_title".lx_localized()
-        case .selectAlbums, .setupBackup:
+        case .selectAlbums, .selectBackupRule:
             titleView.leftBarType = .l_back_title // Show back button
             titleView.title = "app_album_photo_backup_title".lx_localized()
         }
@@ -580,7 +579,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 } else {
                     self.initialSetupView?.nextButton.isEnabled = false
                 }
-            case .setupBackup:
+            case .selectBackupRule:
                 self.initialSetupView?.scrollToPage(.selectAlbums)
             }
         }
