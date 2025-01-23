@@ -39,10 +39,6 @@
 		12C41FD22C47C84F0014F72B /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FD12C47C84F0014F72B /* QuickLook.framework */; };
 		12C420202C4A5EBA0014F72B /* AppDesignValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */; };
 		12C420242C4DF9A50014F72B /* LexarNavigationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C420232C4DF9A50014F72B /* LexarNavigationViewController.swift */; };
-		12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */; };
-		12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */; };
-		12C4205C2C4E52970014F72B /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */; };
-		12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */; };
 		12C4205F2C4F41170014F72B /* LexarModelButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4205E2C4F41170014F72B /* LexarModelButton.swift */; };
 		12C565422CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C565412CF712BB00128D4B /* LexarEnoughPowerView.swift */; };
 		12C565432CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C565412CF712BB00128D4B /* LexarEnoughPowerView.swift */; };
@@ -64,7 +60,6 @@
 		12D7E6592C2E5E4C007C1E42 /* NSDate+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */; };
 		12DC8DB52C0D97D600330F35 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB42C0D97D600330F35 /* AppDelegate.swift */; };
 		12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */; };
-		12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB82C0D97D600330F35 /* ViewController.swift */; };
 		12DC8DBC2C0D97D600330F35 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBB2C0D97D600330F35 /* Base */; };
 		12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBD2C0D97D600330F35 /* Assets.xcassets */; };
 		12DC8DC12C0D97D600330F35 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DC02C0D97D600330F35 /* Base */; };
@@ -74,13 +69,11 @@
 		12E54C662C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E54C652C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift */; };
 		12E558752C76DDC9002CFB83 /* LXLogRecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558742C76DDC9002CFB83 /* LXLogRecoder.swift */; };
 		12E5587A2C77336D002CFB83 /* PhotosBackupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */; };
-		12E558802C7762C7002CFB83 /* PhotoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */; };
 		12FB558E2C7D5EBD00C4529E /* LXSelectAlbumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */; };
 		12FB558F2C7D5EBD00C4529E /* AlbumItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55882C7D5EBD00C4529E /* AlbumItem.swift */; };
 		12FB55902C7D5EBD00C4529E /* LexarProgressControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */; };
 		12FB55912C7D5EBD00C4529E /* LexarSelectDriveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */; };
 		12FB55922C7D5EBD00C4529E /* LexarSelectPhotosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558B2C7D5EBD00C4529E /* LexarSelectPhotosView.swift */; };
-		12FB55932C7D5EBD00C4529E /* LexarStepperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */; };
 		12FB55952C7DB59200C4529E /* LexarBackupSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55942C7DB59200C4529E /* LexarBackupSetupView.swift */; };
 		12FB55972C7F1D3600C4529E /* BackupRulesSelectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */; };
 		12FB55992C80077F00C4529E /* BackupOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB55982C80077F00C4529E /* BackupOptionCell.swift */; };
@@ -122,6 +115,21 @@
 		DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
+		DE5F27E92D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */; };
+		DE5F27EA2D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */; };
+		DE5F27EB2D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */; };
+		DE5F27F12D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */; };
+		DE5F27F22D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */; };
+		DE5F27F32D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */; };
+		DE5F27F42D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */; };
+		DE5F27F52D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */; };
+		DE5F27F62D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */; };
+		DE5F27F72D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */; };
+		DE5F27F82D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */; };
+		DE5F27F92D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */; };
+		DE5F27FA2D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */; };
+		DE5F27FB2D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */; };
+		DE5F27FC2D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -228,7 +236,6 @@
 		E98145362CE1E5DC009A9E91 /* LexarDiskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */; };
 		E98145372CE1E5DC009A9E91 /* LexarSupperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614892C5B9523001216B4 /* LexarSupperView.swift */; };
 		E98145382CE1E5DC009A9E91 /* LexarOSFileManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */; };
-		E98145392CE1E5DC009A9E91 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB82C0D97D600330F35 /* ViewController.swift */; };
 		E981453B2CE1E5DC009A9E91 /* LexarPrivacyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */; };
 		E981453C2CE1E5DC009A9E91 /* Array+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43962C3BB9D000D05423 /* Array+Extension.swift */; };
 		E981453D2CE1E5DC009A9E91 /* LexarDiskInfoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB5E2C2BF33200E6E84A /* LexarDiskInfoCell.swift */; };
@@ -263,9 +270,7 @@
 		E981455F2CE1E5DC009A9E91 /* LexarProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA38A2C5889B0009B2351 /* LexarProgressView.swift */; };
 		E98145602CE1E5DC009A9E91 /* TimeInterval+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */; };
 		E98145612CE1E5DC009A9E91 /* NSDate+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */; };
-		E98145622CE1E5DC009A9E91 /* PhotoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */; };
 		E98145632CE1E5DC009A9E91 /* TableUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43B52C3BBFC000D05423 /* TableUpdate.swift */; };
-		E98145642CE1E5DC009A9E91 /* LexarStepperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */; };
 		E98145652CE1E5DC009A9E91 /* LexarActionSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */; };
 		E98145662CE1E5DC009A9E91 /* LexarDiskListViewItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4F2C2AC6E300E6E84A /* LexarDiskListViewItem.swift */; };
 		E98145672CE1E5DC009A9E91 /* AppDesignValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */; };
@@ -291,17 +296,12 @@
 		E98145812CE1E5DC009A9E91 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FCF2C47C8420014F72B /* WebKit.framework */; };
 		E98145822CE1E5DC009A9E91 /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FD12C47C84F0014F72B /* QuickLook.framework */; };
 		E98145852CE1E5DC009A9E91 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBD2C0D97D600330F35 /* Assets.xcassets */; };
-		E98145862CE1E5DC009A9E91 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */; };
-		E98145872CE1E5DC009A9E91 /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */; };
 		E98145882CE1E5DC009A9E91 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DC02C0D97D600330F35 /* Base */; };
-		E98145892CE1E5DC009A9E91 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */; };
 		E981458A2CE1E5DC009A9E91 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 128878F02C6C9C1900195726 /* Localizable.strings */; };
 		E981458B2CE1E5DC009A9E91 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBB2C0D97D600330F35 /* Base */; };
-		E981458C2CE1E5DC009A9E91 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */; };
 		E98145992CE1E5F2009A9E91 /* LexarDiskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4D2C2AC58400E6E84A /* LexarDiskListView.swift */; };
 		E981459A2CE1E5F2009A9E91 /* LexarSupperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123614892C5B9523001216B4 /* LexarSupperView.swift */; };
 		E981459B2CE1E5F2009A9E91 /* LexarOSFileManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 12D4ABD82C2511FA00D0A5CA /* LexarOSFileManager.m */; };
-		E981459C2CE1E5F2009A9E91 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DC8DB82C0D97D600330F35 /* ViewController.swift */; };
 		E981459E2CE1E5F2009A9E91 /* LexarPrivacyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */; };
 		E981459F2CE1E5F2009A9E91 /* Array+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43962C3BB9D000D05423 /* Array+Extension.swift */; };
 		E98145A02CE1E5F2009A9E91 /* LexarDiskInfoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB5E2C2BF33200E6E84A /* LexarDiskInfoCell.swift */; };
@@ -336,9 +336,7 @@
 		E98145C22CE1E5F2009A9E91 /* LexarProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125AA38A2C5889B0009B2351 /* LexarProgressView.swift */; };
 		E98145C32CE1E5F2009A9E91 /* TimeInterval+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */; };
 		E98145C42CE1E5F2009A9E91 /* NSDate+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7E6582C2E5E4C007C1E42 /* NSDate+Extension.swift */; };
-		E98145C52CE1E5F2009A9E91 /* PhotoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */; };
 		E98145C62CE1E5F2009A9E91 /* TableUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122B43B52C3BBFC000D05423 /* TableUpdate.swift */; };
-		E98145C72CE1E5F2009A9E91 /* LexarStepperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */; };
 		E98145C82CE1E5F2009A9E91 /* LexarActionSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129CFA5C2C50CC7700764513 /* LexarActionSheetViewController.swift */; };
 		E98145C92CE1E5F2009A9E91 /* LexarDiskListViewItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB4F2C2AC6E300E6E84A /* LexarDiskListViewItem.swift */; };
 		E98145CA2CE1E5F2009A9E91 /* AppDesignValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */; };
@@ -364,13 +362,9 @@
 		E98145E42CE1E5F2009A9E91 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FCF2C47C8420014F72B /* WebKit.framework */; };
 		E98145E52CE1E5F2009A9E91 /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12C41FD12C47C84F0014F72B /* QuickLook.framework */; };
 		E98145E82CE1E5F2009A9E91 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBD2C0D97D600330F35 /* Assets.xcassets */; };
-		E98145E92CE1E5F2009A9E91 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */; };
-		E98145EA2CE1E5F2009A9E91 /* SanFranciscoText-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */; };
 		E98145EB2CE1E5F2009A9E91 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DC02C0D97D600330F35 /* Base */; };
-		E98145EC2CE1E5F2009A9E91 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */; };
 		E98145ED2CE1E5F2009A9E91 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 128878F02C6C9C1900195726 /* Localizable.strings */; };
 		E98145EE2CE1E5F2009A9E91 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 12DC8DBB2C0D97D600330F35 /* Base */; };
-		E98145EF2CE1E5F2009A9E91 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */; };
 		E98145FD2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
 		E98145FE2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
 		E98145FF2CE20A71009A9E91 /* LXReportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98145FC2CE20A71009A9E91 /* LXReportManager.swift */; };
@@ -407,8 +401,6 @@
 		E9C12DEC2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DEB2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift */; };
 		E9C12DEE2CA417BE0009E939 /* LXBackupSetupDriveCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DED2CA417BE0009E939 /* LXBackupSetupDriveCell.swift */; };
 		E9C12DF02CA417D70009E939 /* LXBackupSetupAlbumsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C12DEF2CA417D70009E939 /* LXBackupSetupAlbumsCell.swift */; };
-		E9C2D33E2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
-		E9C2D33F2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
 		E9C50C1C2D229D3D0097F1DA /* LXDatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C50C1B2D229D3D0097F1DA /* LXDatabaseManager.swift */; };
 		E9C50C1E2D229F470097F1DA /* LXDatabaseMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C50C1D2D229F470097F1DA /* LXDatabaseMigrator.swift */; };
 		E9C50C202D229F7B0097F1DA /* LXFileRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C50C1F2D229F7B0097F1DA /* LXFileRecord.swift */; };
@@ -426,7 +418,6 @@
 		E9C50C302D22C0A40097F1DA /* LXDatabaseCleanupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C50C252D22A07E0097F1DA /* LXDatabaseCleanupService.swift */; };
 		E9D4F3BB2CD2200600235609 /* LXCustomToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */; };
 		E9D4F3BD2CD22FE900235609 /* LXPhotoPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */; };
-		E9D4F3C12CD35BFC00235609 /* connect_drive_guide_new.mov in Resources */ = {isa = PBXBuildFile; fileRef = E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */; };
 		E9D4F3C42CD660F600235609 /* LXCrescentActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C32CD660F600235609 /* LXCrescentActivityIndicator.swift */; };
 		E9D4F3C62CD692DF00235609 /* LXPhotoBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */; };
 		E9D4F3C82CD759EE00235609 /* BackupProgressManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */; };
@@ -559,10 +550,6 @@
 		12C41FD12C47C84F0014F72B /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
 		12C4201F2C4A5EBA0014F72B /* AppDesignValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignValues.swift; sourceTree = "<group>"; };
 		12C420232C4DF9A50014F72B /* LexarNavigationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarNavigationViewController.swift; sourceTree = "<group>"; };
-		12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Bold.otf"; sourceTree = "<group>"; };
-		12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Medium.otf"; sourceTree = "<group>"; };
-		12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Regular.otf"; sourceTree = "<group>"; };
-		12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Semibold.otf"; sourceTree = "<group>"; };
 		12C4205E2C4F41170014F72B /* LexarModelButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarModelButton.swift; sourceTree = "<group>"; };
 		12C565412CF712BB00128D4B /* LexarEnoughPowerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarEnoughPowerView.swift; sourceTree = "<group>"; };
 		12D0EB482C2ABB9E00E6E84A /* LexarMMKVModuleKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarMMKVModuleKeys.swift; sourceTree = "<group>"; };
@@ -586,7 +573,6 @@
 		12DC8DB12C0D97D600330F35 /* Lexar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lexar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		12DC8DB42C0D97D600330F35 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		12DC8DB82C0D97D600330F35 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		12DC8DBB2C0D97D600330F35 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		12DC8DBD2C0D97D600330F35 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		12DC8DC02C0D97D600330F35 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -599,13 +585,11 @@
 		12E558722C76CF0E002CFB83 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/LaunchScreen.strings; sourceTree = "<group>"; };
 		12E558742C76DDC9002CFB83 /* LXLogRecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLogRecoder.swift; sourceTree = "<group>"; };
 		12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBackupViewController.swift; sourceTree = "<group>"; };
-		12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewController.swift; sourceTree = "<group>"; };
 		12FB55872C7D5EBD00C4529E /* LXSelectAlbumHeader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LXSelectAlbumHeader.swift; sourceTree = "<group>"; };
 		12FB55882C7D5EBD00C4529E /* AlbumItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumItem.swift; sourceTree = "<group>"; };
 		12FB55892C7D5EBD00C4529E /* LexarProgressControl.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarProgressControl.swift; sourceTree = "<group>"; };
 		12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarSelectDriveView.swift; sourceTree = "<group>"; };
 		12FB558B2C7D5EBD00C4529E /* LexarSelectPhotosView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarSelectPhotosView.swift; sourceTree = "<group>"; };
-		12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexarStepperView.swift; sourceTree = "<group>"; };
 		12FB55942C7DB59200C4529E /* LexarBackupSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexarBackupSetupView.swift; sourceTree = "<group>"; };
 		12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRulesSelectView.swift; sourceTree = "<group>"; };
 		12FB55982C80077F00C4529E /* BackupOptionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupOptionCell.swift; sourceTree = "<group>"; };
@@ -632,6 +616,11 @@
 		DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXLocalized.swift"; sourceTree = "<group>"; };
 		DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIWindow+LXExtension.swift"; sourceTree = "<group>"; };
+		DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = connect_drive_guide_new.mov; sourceTree = "<group>"; };
+		DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Bold.otf"; sourceTree = "<group>"; };
+		DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Medium.otf"; sourceTree = "<group>"; };
+		DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Regular.otf"; sourceTree = "<group>"; };
+		DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Semibold.otf"; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -686,7 +675,6 @@
 		E9C50C252D22A07E0097F1DA /* LXDatabaseCleanupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDatabaseCleanupService.swift; sourceTree = "<group>"; };
 		E9D4F3BA2CD2200600235609 /* LXCustomToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXCustomToast.swift; sourceTree = "<group>"; };
 		E9D4F3BC2CD22FE900235609 /* LXPhotoPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoPreviewView.swift; sourceTree = "<group>"; };
-		E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = connect_drive_guide_new.mov; sourceTree = "<group>"; };
 		E9D4F3C32CD660F600235609 /* LXCrescentActivityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXCrescentActivityIndicator.swift; sourceTree = "<group>"; };
 		E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhotoBackupManager.swift; sourceTree = "<group>"; };
 		E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressManager.swift; sourceTree = "<group>"; };
@@ -732,17 +720,9 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1236148B2C5BB1DA001216B4 /* View */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = View;
-			sourceTree = "<group>";
-		};
 		1236148C2C5BB1DA001216B4 /* Privacy */ = {
 			isa = PBXGroup;
 			children = (
-				1236148B2C5BB1DA001216B4 /* View */,
 				1236148D2C5BB209001216B4 /* LexarPrivacyViewController.swift */,
 			);
 			path = Privacy;
@@ -795,17 +775,6 @@
 				1288790F2C6CAD7900195726 /* LexarQuickBackGuideController.swift */,
 			);
 			path = LXGuidePages;
-			sourceTree = "<group>";
-		};
-		12C420592C4E52970014F72B /* SanFranciscoText */ = {
-			isa = PBXGroup;
-			children = (
-				12C420572C4E52970014F72B /* SanFranciscoText-Regular.otf */,
-				12C420562C4E52970014F72B /* SanFranciscoText-Medium.otf */,
-				12C420582C4E52970014F72B /* SanFranciscoText-Semibold.otf */,
-				12C420552C4E52970014F72B /* SanFranciscoText-Bold.otf */,
-			);
-			path = SanFranciscoText;
 			sourceTree = "<group>";
 		};
 		12D0EB4A2C2AC47600E6E84A /* Views */ = {
@@ -919,19 +888,17 @@
 		12DC8DB32C0D97D600330F35 /* workflow-ios */ = {
 			isa = PBXGroup;
 			children = (
-				E99CD26F2CC63127002E3F53 /* Resources */,
-				12C420592C4E52970014F72B /* SanFranciscoText */,
-				12DC8DC92C0D992E00330F35 /* LexarCommon */,
-				12DC8DEE2C0DB6E700330F35 /* Business */,
 				12DC8DB42C0D97D600330F35 /* AppDelegate.swift */,
 				12DC8DB62C0D97D600330F35 /* SceneDelegate.swift */,
-				12DC8DB82C0D97D600330F35 /* ViewController.swift */,
-				128878F02C6C9C1900195726 /* Localizable.strings */,
 				12DC8DBA2C0D97D600330F35 /* Main.storyboard */,
 				12DC8DBD2C0D97D600330F35 /* Assets.xcassets */,
 				12DC8DBF2C0D97D600330F35 /* LaunchScreen.storyboard */,
 				12DC8DC22C0D97D600330F35 /* Info.plist */,
 				E98146272CE4981A009A9E91 /* GoogleService-Info.plist */,
+				E99CD26F2CC63127002E3F53 /* Resources */,
+				12DC8DC92C0D992E00330F35 /* LexarCommon */,
+				12DC8DEE2C0DB6E700330F35 /* Business */,
+				128878F02C6C9C1900195726 /* Localizable.strings */,
 			);
 			path = "workflow-ios";
 			sourceTree = "<group>";
@@ -1056,7 +1023,6 @@
 				E9C12DC12C9AD1C90009E939 /* BackupListViewController.swift */,
 				12FB558D2C7D5EBD00C4529E /* View */,
 				12E558792C77336D002CFB83 /* PhotosBackupViewController.swift */,
-				12E5587F2C7762C7002CFB83 /* PhotoViewController.swift */,
 				E9E8DEE82CA52E7900EB71FA /* LXSelectSystemPhotoAlbumsVC.swift */,
 				12FB55A02C85539D00C4529E /* PhotosBackupActions.swift */,
 				E92A704D2CBE4A97006851BB /* LxPhotoBackupSettingVC.swift */,
@@ -1078,7 +1044,6 @@
 				12FB558A2C7D5EBD00C4529E /* LexarSelectDriveView.swift */,
 				12FB558B2C7D5EBD00C4529E /* LexarSelectPhotosView.swift */,
 				12FB55942C7DB59200C4529E /* LexarBackupSetupView.swift */,
-				12FB558C2C7D5EBD00C4529E /* LexarStepperView.swift */,
 				12FB55962C7F1D3600C4529E /* BackupRulesSelectView.swift */,
 				12FB55982C80077F00C4529E /* BackupOptionCell.swift */,
 				12FB559C2C81D73B00C4529E /* PhotosBackupNotConnectView.swift */,
@@ -1170,6 +1135,17 @@
 			path = LXFoundation;
 			sourceTree = "<group>";
 		};
+		DE5F27F02D41E2C100758B94 /* SanFranciscoText */ = {
+			isa = PBXGroup;
+			children = (
+				DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */,
+				DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */,
+				DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */,
+				DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */,
+			);
+			path = SanFranciscoText;
+			sourceTree = "<group>";
+		};
 		E91B93EA2CF064F300A19629 /* URL */ = {
 			isa = PBXGroup;
 			children = (
@@ -1247,25 +1223,10 @@
 		E99CD26F2CC63127002E3F53 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				E99CD2702CC63139002E3F53 /* Animation */,
+				DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */,
+				DE5F27F02D41E2C100758B94 /* SanFranciscoText */,
 			);
 			path = Resources;
-			sourceTree = "<group>";
-		};
-		E99CD2702CC63139002E3F53 /* Animation */ = {
-			isa = PBXGroup;
-			children = (
-				E99CD2712CC63143002E3F53 /* ConnectDriveGuide */,
-			);
-			path = Animation;
-			sourceTree = "<group>";
-		};
-		E99CD2712CC63143002E3F53 /* ConnectDriveGuide */ = {
-			isa = PBXGroup;
-			children = (
-				E9D4F3C02CD35BFC00235609 /* connect_drive_guide_new.mov */,
-			);
-			path = ConnectDriveGuide;
 			sourceTree = "<group>";
 		};
 		E99CD2742CC74F37002E3F53 /* PageControl */ = {
@@ -1508,15 +1469,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				12DC8DBE2C0D97D600330F35 /* Assets.xcassets in Resources */,
-				12C4205A2C4E52970014F72B /* SanFranciscoText-Bold.otf in Resources */,
 				E98146282CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
-				12C4205D2C4E52970014F72B /* SanFranciscoText-Semibold.otf in Resources */,
 				12DC8DC12C0D97D600330F35 /* Base in Resources */,
-				12C4205B2C4E52970014F72B /* SanFranciscoText-Medium.otf in Resources */,
 				128878F22C6C9C1900195726 /* Localizable.strings in Resources */,
+				DE5F27F12D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */,
+				DE5F27F22D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */,
+				DE5F27F32D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27F42D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */,
 				12DC8DBC2C0D97D600330F35 /* Base in Resources */,
-				E9D4F3C12CD35BFC00235609 /* connect_drive_guide_new.mov in Resources */,
-				12C4205C2C4E52970014F72B /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27E92D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1525,15 +1486,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				E98145852CE1E5DC009A9E91 /* Assets.xcassets in Resources */,
-				E98145862CE1E5DC009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
 				E98146292CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
-				E98145872CE1E5DC009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145882CE1E5DC009A9E91 /* Base in Resources */,
-				E98145892CE1E5DC009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
 				E981458A2CE1E5DC009A9E91 /* Localizable.strings in Resources */,
+				DE5F27F52D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */,
+				DE5F27F62D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */,
+				DE5F27F72D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27F82D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */,
 				E981458B2CE1E5DC009A9E91 /* Base in Resources */,
-				E9C2D33E2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */,
-				E981458C2CE1E5DC009A9E91 /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27EA2D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1542,15 +1503,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				E98145E82CE1E5F2009A9E91 /* Assets.xcassets in Resources */,
-				E98145E92CE1E5F2009A9E91 /* SanFranciscoText-Bold.otf in Resources */,
 				E981462A2CE4981A009A9E91 /* GoogleService-Info.plist in Resources */,
-				E98145EA2CE1E5F2009A9E91 /* SanFranciscoText-Semibold.otf in Resources */,
 				E98145EB2CE1E5F2009A9E91 /* Base in Resources */,
-				E98145EC2CE1E5F2009A9E91 /* SanFranciscoText-Medium.otf in Resources */,
 				E98145ED2CE1E5F2009A9E91 /* Localizable.strings in Resources */,
+				DE5F27F92D41E2C100758B94 /* SanFranciscoText-Semibold.otf in Resources */,
+				DE5F27FA2D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */,
+				DE5F27FB2D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27FC2D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */,
 				E98145EE2CE1E5F2009A9E91 /* Base in Resources */,
-				E9C2D33F2D095D8A006AC79D /* connect_drive_guide_new.mov in Resources */,
-				E98145EF2CE1E5F2009A9E91 /* SanFranciscoText-Regular.otf in Resources */,
+				DE5F27EB2D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1690,7 +1651,6 @@
 				DE275C892D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LexarOSFileManager.m in Sources */,
 				E9D4F3BB2CD2200600235609 /* LXCustomToast.swift in Sources */,
-				12DC8DB92C0D97D600330F35 /* ViewController.swift in Sources */,
 				12FB55A12C85539D00C4529E /* PhotosBackupActions.swift in Sources */,
 				E9C12DC82C9BFCFF0009E939 /* LXPhotoCollectionViewCell.swift in Sources */,
 				1236148E2C5BB209001216B4 /* LexarPrivacyViewController.swift in Sources */,
@@ -1761,13 +1721,11 @@
 				E92A70412CAD351A006851BB /* LXStorageSummaryView.swift in Sources */,
 				E99CD2622CC0FA09002E3F53 /* LXHomePageVC.swift in Sources */,
 				E9C12DD82C9EECFE0009E939 /* LXMediaPreviewCell.swift in Sources */,
-				12E558802C7762C7002CFB83 /* PhotoViewController.swift in Sources */,
 				E98146112CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */,
 				122B43B62C3BBFC000D05423 /* TableUpdate.swift in Sources */,
 				E9C50C202D229F7B0097F1DA /* LXFileRecord.swift in Sources */,
 				E92A70452CB8F40B006851BB /* MediaItem.swift in Sources */,
 				E9C12DEC2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift in Sources */,
-				12FB55932C7D5EBD00C4529E /* LexarStepperView.swift in Sources */,
 				E9C50C1C2D229D3D0097F1DA /* LXDatabaseManager.swift in Sources */,
 				E9D4F3C42CD660F600235609 /* LXCrescentActivityIndicator.swift in Sources */,
 				129CFA5D2C50CC7700764513 /* LexarActionSheetViewController.swift in Sources */,
@@ -1826,7 +1784,6 @@
 				E98145372CE1E5DC009A9E91 /* LexarSupperView.swift in Sources */,
 				E97B0C152D01CE3D005DD78B /* LXBackupSetupAlbumsCell.swift in Sources */,
 				E98145382CE1E5DC009A9E91 /* LexarOSFileManager.m in Sources */,
-				E98145392CE1E5DC009A9E91 /* ViewController.swift in Sources */,
 				E97B0C0F2D01CE0C005DD78B /* LXHomePageTableViewCell.swift in Sources */,
 				E97B0C4B2D01D1EA005DD78B /* LXDevice.swift in Sources */,
 				E97B0BFD2D01CBE3005DD78B /* LXAppStateManager.swift in Sources */,
@@ -1908,11 +1865,9 @@
 				12C565442CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */,
 				E98145602CE1E5DC009A9E91 /* TimeInterval+Extension.swift in Sources */,
 				E98145612CE1E5DC009A9E91 /* NSDate+Extension.swift in Sources */,
-				E98145622CE1E5DC009A9E91 /* PhotoViewController.swift in Sources */,
 				E98146122CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */,
 				E98145632CE1E5DC009A9E91 /* TableUpdate.swift in Sources */,
 				E97B0C1B2D01CE5D005DD78B /* LXAutoBackupSetupRuleCell.swift in Sources */,
-				E98145642CE1E5DC009A9E91 /* LexarStepperView.swift in Sources */,
 				E98145652CE1E5DC009A9E91 /* LexarActionSheetViewController.swift in Sources */,
 				E98145662CE1E5DC009A9E91 /* LexarDiskListViewItem.swift in Sources */,
 				E98145672CE1E5DC009A9E91 /* AppDesignValues.swift in Sources */,
@@ -1962,7 +1917,6 @@
 				E981459A2CE1E5F2009A9E91 /* LexarSupperView.swift in Sources */,
 				E97B0C162D01CE3E005DD78B /* LXBackupSetupAlbumsCell.swift in Sources */,
 				E981459B2CE1E5F2009A9E91 /* LexarOSFileManager.m in Sources */,
-				E981459C2CE1E5F2009A9E91 /* ViewController.swift in Sources */,
 				E97B0C102D01CE0C005DD78B /* LXHomePageTableViewCell.swift in Sources */,
 				E97B0C4C2D01D1EA005DD78B /* LXDevice.swift in Sources */,
 				E97B0BFE2D01CBE4005DD78B /* LXAppStateManager.swift in Sources */,
@@ -2044,11 +1998,9 @@
 				12C565432CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */,
 				E98145C32CE1E5F2009A9E91 /* TimeInterval+Extension.swift in Sources */,
 				E98145C42CE1E5F2009A9E91 /* NSDate+Extension.swift in Sources */,
-				E98145C52CE1E5F2009A9E91 /* PhotoViewController.swift in Sources */,
 				E98146132CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */,
 				E98145C62CE1E5F2009A9E91 /* TableUpdate.swift in Sources */,
 				E97B0C1C2D01CE5D005DD78B /* LXAutoBackupSetupRuleCell.swift in Sources */,
-				E98145C72CE1E5F2009A9E91 /* LexarStepperView.swift in Sources */,
 				E98145C82CE1E5F2009A9E91 /* LexarActionSheetViewController.swift in Sources */,
 				E98145C92CE1E5F2009A9E91 /* LexarDiskListViewItem.swift in Sources */,
 				E98145CA2CE1E5F2009A9E91 /* AppDesignValues.swift in Sources */,
@@ -2433,7 +2385,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2484,7 +2436,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
