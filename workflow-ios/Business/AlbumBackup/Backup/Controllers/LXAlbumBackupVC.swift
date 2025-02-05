@@ -102,6 +102,11 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     deinit {
 //        clearPhotobackupResources()
+        print(message: "[LXAlbumBackupVC]--deinit")
+       
+        statusView.cleanResource()
+        statusView.removeFromSuperview()
+        
         stopSSDConnectionMonitoring()
         
         // Unregister for photo library changes

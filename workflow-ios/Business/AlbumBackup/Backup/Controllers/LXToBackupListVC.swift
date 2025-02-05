@@ -49,8 +49,15 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
     }
     
     deinit {
+        print(message: "[LXToBackupListVC]--deinit")
         NotificationCenter.default.removeObserver(self)
         stopRefreshTimer()
+        
+        // 清理视图引用
+        statusView?.cleanResource()
+        statusView?.removeFromSuperview()
+        statusView = nil
+        mediaListView = nil
     }
     
     private func createSubViews() {

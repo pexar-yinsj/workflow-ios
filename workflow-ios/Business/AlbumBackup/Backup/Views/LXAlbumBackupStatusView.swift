@@ -74,7 +74,11 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     // Store constraints to be able to activate/deactivate them dynamically
     private var titleTopConstraint: Constraint?
     private var titleCenterYConstraint: Constraint?
+
+    
+    private weak var displayLink: CADisplayLink?
     private var isBreathingAnimationActive = false
+    private var currentOpacity: Float = 1.0
     
     var pagesSource: BackupStatusSource?
     
@@ -104,6 +108,20 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    // 清理动画
+    deinit {
+        print(message: "LXAlbumBackupStatusView--deinit")
+        iconImageView.gestureRecognizers?.forEach { iconImageView.removeGestureRecognizer($0) }
+        
+        customIndicator?.stopAnimating()
+        customIndicator?.removeFromSuperview()
+        customIndicator = nil // 确保实例被释放
+        
+        // 确保在销毁时停止 CADisplayLink
+        displayLink?.invalidate()
+        displayLink = nil
     }
     
     private func creatSubviews() {
@@ -463,35 +481,51 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     // MARK: --呼吸灯动画
+    // 呼吸灯动画相关
     private func startBreathingAnimation() {
-        // 如果动画已经在运行，直接返回
         guard !isBreathingAnimationActive else { return }
         isBreathingAnimationActive = true
         
-        // 停止任何现有动画，防止重复
-        iconImageView.layer.removeAnimation(forKey: "breathingAnimation")
+        // 设置初始透明度
+        currentOpacity = 1.0
+        iconImageView.layer.opacity = currentOpacity
         
-        // 创建透明度动画
-        let animation = CABasicAnimation(keyPath: "opacity")
-        animation.fromValue = 1.0 // 初始透明度
-        animation.toValue = 0.2   // 最小透明度
-        animation.duration = 1.2  // 动画时长
-        animation.autoreverses = true // 自动反向
-        animation.repeatCount = .infinity // 无限循环
-        
-        // 将动画添加到图层
-        iconImageView.layer.add(animation, forKey: "breathingAnimation")
+        // 使用 CADisplayLink 控制呼吸动画的更新
+        displayLink = CADisplayLink(target: self, selector: #selector(updateBreathingAnimation))
+        displayLink?.add(to: .current, forMode: .common)
     }
-    
+
+    @objc private func updateBreathingAnimation() {
+        let duration: CFTimeInterval = 1.5  // 动画时长
+        let timestamp = displayLink!.timestamp
+        let progress = CGFloat(timestamp.truncatingRemainder(dividingBy: duration) / duration)  // 获取当前时间点的进度
+        
+        // 使用 ease-in-out 曲线函数来平滑过渡
+        let easeInOutProgress = 0.5 - 0.5 * cos(progress * 2 * .pi) // 平滑的过渡函数
+        
+        // 计算透明度值，使用0.2至1.0之间的值
+        let newOpacity = 0.2 + (easeInOutProgress * 0.8) // 从0.2到1.0的平滑过渡
+        
+        // 更新透明度
+        iconImageView.layer.opacity = Float(newOpacity)
+    }
+
     private func stopBreathingAnimation() {
-        // 停止动画并恢复透明度
         isBreathingAnimationActive = false
-        iconImageView.layer.removeAnimation(forKey: "breathingAnimation")
+        displayLink?.invalidate()
+        displayLink = nil
         iconImageView.layer.opacity = 1.0 // 恢复为不透明
     }
     
+    // 在移除或销毁 LXAlbumBackupStatusView 时，确保清理 displayLink
+    func cleanResource() {
+        // 1. 停止并清理 displayLink
+        displayLink?.invalidate()
+        displayLink = nil
+    }
+    
     // 允许两个手势同时识别
-      func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-          return false
-      }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        return false
+    }
 }
