@@ -117,7 +117,7 @@ class LXPhotoBackupManager {
     
     private var activeInputStreams: [InputStream] = []
     private var activeOutputStreams: [OutputStream] = []
-    private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue")
+    private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue", qos: .userInteractive)
             
     private init() {}
     
@@ -578,6 +578,11 @@ class LXPhotoBackupManager {
     
     // 取消备份并退出
     func cancel() {
+        guard !self.isCancelled else {
+            print("[LXPhotoBackupManager] Backup task already canceled. Skipping redundant cleanup.")
+            return
+        }
+        
         print("[LXPhotoBackupManager] Backup task canceled and resources cleared.")
         
         self.isCancelled = true // 设置取消标识
@@ -1678,6 +1683,9 @@ extension LXPhotoBackupManager {
         inputStream?.close()
         outputStream?.close()
         self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+        
+        self.cancel()  // 确保在这里停止所有流操作，避免后续错误
+        
         if let error = outputStream?.streamError as NSError? {
             self.handleErrorDuringTransfer(error: error)
         } else if let error = inputStream?.streamError as NSError? {
@@ -1687,6 +1695,7 @@ extension LXPhotoBackupManager {
             mediaItem.updateBackupStatus(.backupFailed)
             completion(false)
         }
+        
     }
     
     // 处理备份异常

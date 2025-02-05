@@ -45,6 +45,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     private var pendingTasks: [MediaItem] = [] // 存储待备份的任务
     private var globalInsertedAssets: Set<String> = [] // 存储已处理的 insertedAssets 的 localIdentifier
     
+    private var hasShowErrorAlert = false
+    
     // MARK: - Life Cycle
     
     override func viewDidLoad() {
@@ -952,8 +954,17 @@ extension LXAlbumBackupVC{
               let errorDescription = userInfo["errorDescription"] as? String else {
             return
         }
+        
         // TODO 准备弹出错误弹框，待调整文案
         DispatchQueue.main.async {
+            // 如果已经显示过错误提示，直接返回，避免重复弹框
+            if self.hasShowErrorAlert {
+                return
+            }
+
+            // 设置 hasShowErrorAlert 标志位为 true，表示已经显示过错误提示
+            self.hasShowErrorAlert = true
+            
             // 强制更新一下statuView的状态
             self.statusView.configure(with: .failed(error: nil))
             // TODO:Comic
@@ -968,19 +979,32 @@ extension LXAlbumBackupVC{
             var description: String = ""
             var allowBtnTitle: String = "ok"
             var cancleBtnTitle: String = ""
-            var allowCallBack: LXAlertAllowCallBack = {}
+            var allowCallBack: LXAlertAllowCallBack = { [weak self] in
+                // 确保 self 不为 nil
+                guard let self = self else { return }
+                
+                // 打印日志
+                print("Allow button clicked. Resetting the photo backup manager...")
+                
+                // 调用重置方法
+                LXPhotoBackupManager.shared.reset()
+                
+                // 重置
+                self.hasShowErrorAlert = false
+            }
+            
             var cancleCallBack: LXAlertCancleCallBack = {}
             
             // 根据错误码设置 title 和 description
             switch errorCode {
-            case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
+            case NSFileNoSuchFileError, NSFileReadNoSuchFileError,5,6:
                 // 连接错误
                 topImageName = "connection_error"
                 title = "app_album_connection_error_title"
                 description = "app_album_connection_error_dialog_tip"
                 allowBtnTitle = "ok"
                 cancleBtnTitle = ""
-                allowCallBack = {}
+                allowCallBack = allowCallBack
                 cancleCallBack = {}
                 
             case NSFileWriteOutOfSpaceError:
@@ -990,46 +1014,27 @@ extension LXAlbumBackupVC{
                 description = ""
                 allowBtnTitle = "ok"
                 cancleBtnTitle = ""
-                allowCallBack = {}
+                allowCallBack = allowCallBack
                 cancleCallBack = {}
                 
-            case NSFileWriteVolumeReadOnlyError:
-                // 目标盘读取权限不足
-                topImageName = ""
-                title = ""
+            case NSFileWriteUnknownError, NSFileWriteNoPermissionError, NSFileWriteInvalidFileNameError, NSFileWriteVolumeReadOnlyError:
+                // 写入失败
+                topImageName = "connection_error" // 写入失败 error_write // TODO
+                title = "写入失败"
                 description = "file_manager_backup_fail_other_error"
                 allowBtnTitle = "ok"
                 cancleBtnTitle = ""
-                allowCallBack = {}
-                cancleCallBack = {}
-                
-            case NSFileWriteNoPermissionError:
-                // 目标盘写入权限不足
-                topImageName = ""
-                title = ""
-                description = "file_manager_backup_fail_other_error"
-                allowBtnTitle = "ok"
-                cancleBtnTitle = ""
-                allowCallBack = {}
-                cancleCallBack = {}
-                
-            case NSFileReadCorruptFileError:
-                // 文件已损坏，无法读取。
-                topImageName = ""
-                title = "文件损坏"
-                description = "文件已损坏，无法读取。"
-                allowBtnTitle = "ok"
-                cancleBtnTitle = ""
-                allowCallBack = {}
+                allowCallBack = allowCallBack
                 cancleCallBack = {}
                 
             default:
-                topImageName = "common_error"
-                title = "未知错误"
-                description = "发生未知错误"
+                // 目标盘读取权限不足
+                topImageName = "connection_error" // 写入失败 error_write // TODO
+                title = "写入失败"
+                description = "file_manager_backup_fail_other_error"
                 allowBtnTitle = "ok"
                 cancleBtnTitle = ""
-                allowCallBack = {}
+                allowCallBack = allowCallBack
                 cancleCallBack = {}
             }
             // 显示自定义弹框
