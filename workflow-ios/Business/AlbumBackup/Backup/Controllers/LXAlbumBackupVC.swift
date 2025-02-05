@@ -1028,7 +1028,7 @@ extension LXAlbumBackupVC{
                 cancleCallBack = {}
                 
             default:
-                // 目标盘读取权限不足
+                // 默认者是写入失败
                 topImageName = "connection_error" // 写入失败 error_write // TODO
                 title = "写入失败"
                 description = "file_manager_backup_fail_other_error"
