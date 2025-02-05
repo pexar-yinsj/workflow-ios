@@ -186,11 +186,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isSaveProcessing = false // Reset after async action completes
                 
-                self.showLoadingToast(message: "saving".lx_localized())
+//                self.showLoadingToast(message: "saving".lx_localized())
                 
                 if success {
                     print("Media saved successfully to the system album.")
-                    self.showSucceedToast(message: "saved".lx_localized())
+//                    self.showSucceedToast(message: "saved".lx_localized())
                 } else {
                     print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
                     self.showSucceedToast(message: "Failed to save media")
@@ -214,11 +214,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             if let asset = mediaItem.asset {
                 LXPhotosAccess.shared.deletePhotos(mediaItems: [mediaItem]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
-                    self.showLoadingToast(message: "deleting".lx_localized())
+//                    self.showLoadingToast(message: "deleting".lx_localized())
                     if success {
                         print("Media deleted successfully.")
                         self.handleMediaDeletion()
-                        self.showSucceedToast(message: "deleted".lx_localized())
+//                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Deleted Failed")
@@ -230,7 +230,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             showDeleteConfirmationDialog { [weak self] confirmed in
                 guard let self = self, confirmed else { return }
                 
-                self.showLoadingToast(message: "deleting".lx_localized())
+//                self.showLoadingToast(message: "deleting".lx_localized())
                 // Proceed with deletion after confirmation
                 LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                     self.isDeleteProcessing = false // Reset after async action completes
@@ -240,10 +240,10 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": [mediaItem]])
                                    
                         self.handleMediaDeletion()
-                        self.showSucceedToast(message: "delete".lx_localized())
+//                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
-                        self.showSucceedToast(message: "Deleted Failed")
+                        self.showSucceedToast(message: "Failed".lx_localized())
                     }
                 }
             }
@@ -271,7 +271,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
                     
-                    self.showLoadingToast(message: "backing_up".lx_localized())
+//                    self.showLoadingToast(message: "backing_up".lx_localized())
                 },
                 completion: { success, error in
                     // Reset the processing flag after backup completion
@@ -286,7 +286,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                             NotificationCenter.default.post(name: .didBackupMediaToExternalDrive, object: nil)
                         }
                         
-                        self.showSucceedToast(message: "backed_up".lx_localized())
+//                        self.showSucceedToast(message: "backed_up".lx_localized())
                     } else {
                         // Handle backup failure
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
