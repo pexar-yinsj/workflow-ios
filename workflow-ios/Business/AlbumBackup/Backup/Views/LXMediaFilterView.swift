@@ -76,7 +76,7 @@ class LXMediaFilterView: UIView {
     }
     
     private func createSubViews() {
-        self.backgroundColor = getLexarColor(type: .color_background0)
+        self.backgroundColor = .clear
         filterButton.setImage(UIImage(named: "photos_filter"), for: .normal)
         filterButton.enlargeEdgeInsets = UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
         filterButton.addTarget(self, action: #selector(filterAction), for: .touchUpInside)

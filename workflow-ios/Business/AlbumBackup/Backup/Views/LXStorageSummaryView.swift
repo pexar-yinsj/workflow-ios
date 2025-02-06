@@ -26,6 +26,10 @@ class LXStorageSummaryView: UIView {
         createSubViews()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: .currentBackupStatusChanged, object: nil)
+    }
+    
     private func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
         
