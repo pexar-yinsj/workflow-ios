@@ -128,6 +128,9 @@
 		DE5F27FA2D41E2C100758B94 /* SanFranciscoText-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */; };
 		DE5F27FB2D41E2C100758B94 /* SanFranciscoText-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */; };
 		DE5F27FC2D41E2C100758B94 /* SanFranciscoText-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */; };
+		DE5F28232D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
+		DE5F28242D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
+		DE5F28252D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -615,6 +618,7 @@
 		DE5F27ED2D41E2C100758B94 /* SanFranciscoText-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Medium.otf"; sourceTree = "<group>"; };
 		DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Regular.otf"; sourceTree = "<group>"; };
 		DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Semibold.otf"; sourceTree = "<group>"; };
+		DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAlbumBackupSetManager.swift; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -1182,7 +1186,8 @@
 		DE5F28152D42298800758B94 /* Common */ = {
 			isa = PBXGroup;
 			children = (
-				E99CD27A2CC7BE86002E3F53 /* LXAlbumAccessRestrictView.swift */,
+				DE5F28212D54AF7700758B94 /* Managers */,
+				DE5F28202D54AF6B00758B94 /* Views */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -1213,6 +1218,22 @@
 				E9C12DC12C9AD1C90009E939 /* LXToBackupListVC.swift */,
 			);
 			path = Controllers;
+			sourceTree = "<group>";
+		};
+		DE5F28202D54AF6B00758B94 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E99CD27A2CC7BE86002E3F53 /* LXAlbumAccessRestrictView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DE5F28212D54AF7700758B94 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */,
+			);
+			path = Managers;
 			sourceTree = "<group>";
 		};
 		E91B93EA2CF064F300A19629 /* URL */ = {
@@ -1770,6 +1791,7 @@
 				12FB558E2C7D5EBD00C4529E /* LXSelectAlbumHeader.swift in Sources */,
 				E92A703F2CAD2E27006851BB /* LXAlbumBackupContainerView.swift in Sources */,
 				E9C12DE42CA0FF170009E939 /* LXExternalSSDMediaAccess.swift in Sources */,
+				DE5F28242D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */,
 				123614882C5A631A001216B4 /* LexarTransferOverView.swift in Sources */,
 				E99CD2782CC798B0002E3F53 /* LXBaseView.swift in Sources */,
 				E99CD26D2CC60442002E3F53 /* LXLoadingView.swift in Sources */,
@@ -1902,6 +1924,7 @@
 				DE275C8B2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				E97B0C3B2D01D0D1005DD78B /* LXMediaCell.swift in Sources */,
 				E981456D2CE1E5DC009A9E91 /* LexarQuickBackProgressController.swift in Sources */,
+				DE5F28252D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */,
 				E981456E2CE1E5DC009A9E91 /* SceneDelegate.swift in Sources */,
 				E97B0C1D2D01CE63005DD78B /* LXSelectSystemAlbumsVC.swift in Sources */,
 				E981456F2CE1E5DC009A9E91 /* UIResponder+Extensions.swift in Sources */,
@@ -2034,6 +2057,7 @@
 				DE275C8A2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				E97B0C3C2D01D0D1005DD78B /* LXMediaCell.swift in Sources */,
 				E98145D02CE1E5F2009A9E91 /* LexarQuickBackProgressController.swift in Sources */,
+				DE5F28232D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */,
 				E98145D12CE1E5F2009A9E91 /* SceneDelegate.swift in Sources */,
 				E97B0C1E2D01CE64005DD78B /* LXSelectSystemAlbumsVC.swift in Sources */,
 				E98145D22CE1E5F2009A9E91 /* UIResponder+Extensions.swift in Sources */,
