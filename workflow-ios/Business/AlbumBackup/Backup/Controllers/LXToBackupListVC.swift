@@ -98,7 +98,7 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
             guard self != nil else { return }
         }
         
-        let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+        let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
         
         // Determine mediaType based on the rule
         let mediaType: FilterRuleType

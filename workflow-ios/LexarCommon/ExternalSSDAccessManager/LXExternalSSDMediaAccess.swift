@@ -524,14 +524,10 @@ class LXExternalSSDMediaAccess {
         var isStale = false
         do {
             let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-            
             if isStale {
-                // If the bookmark data is stale, it may need to be updated
                 print("Bookmark data is stale, SSD access may be unreliable.")
                 return false
             }
-            
-            // Check if the SSD's root directory exists and is accessible
             return FileManager.default.fileExists(atPath: ssdURL.path)
         } catch {
             print("Failed to resolve bookmark data: \(error.localizedDescription)")
@@ -542,9 +538,7 @@ class LXExternalSSDMediaAccess {
     // Method to Check SSD URL:
     func getBackupSSDUrl() -> URL? {
         var ssdURL = URL(string: "-")
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        
-        guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+        guard let bookmarkData = LXAlbumBackupSetManager.shared.getAlbumBackupDriveBookmarkData() else {
             print("[getBackupSSDUrl]--No bookmark data found.")
             return ssdURL
         }
@@ -554,17 +548,6 @@ class LXExternalSSDMediaAccess {
         
         do {
             ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-            
-//            if let resolvedSSDURL = ssdURL {
-//                print("[getBackupSSDUrl]--Resolved SSD URL: \(resolvedSSDURL.absoluteString)")
-//                
-//                // Get the last path component
-//                let lastPathComponent = resolvedSSDURL.lastPathComponent
-//                print("[getBackupSSDUrl]--Last Path Component: \(lastPathComponent)")
-//                
-//                // Use the lastPathComponent as a unique identifier
-//                print("[getBackupSSDUrl]--Can this be used as a unique identifier? Check: \(lastPathComponent)")
-//            }
         } catch {
             print("[getBackupSSDUrl]--Failed to resolve bookmark data: \(error.localizedDescription)")
         }

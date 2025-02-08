@@ -43,52 +43,47 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         super.init(coder: coder)
         createSubViews()
     }
-        
+    
     private func createSubViews() {
         addSubview(tableView)
-        
         self.backgroundColor = getLexarColor(type: .color_background0)
-        
         tableView.snp.makeConstraints { make in
             make.top.equalTo(0)
             make.left.right.equalTo(0)
             make.bottom.equalTo(-20)
         }
-        
-        // Set up the footer view with a line
         setupTableFooterView()
     }
     
     
     private func setupTableFooterView() {
-          // Create the footer view
-          let footerView = UIView(frame: CGRect(x: 0, y: 0, width: tableView.frame.width, height: 1))
-          footerView.backgroundColor = .clear // Make the footer background clear
-
-          // Create the line view
-          let line = UIView()
-          line.backgroundColor = getLexarColor(type: .color_boarder0)
-          footerView.addSubview(line)
-
-          // Set constraints for the line inside the footer
-          line.snp.makeConstraints { make in
-              make.left.equalTo(20)
-              make.right.equalTo(-24)
-              make.top.equalTo(12)
-              make.height.equalTo(1) // Line height of 1 pixel
-          }
-
-          // Set the footerView as the tableFooterView of the tableView
-          tableView.tableFooterView = footerView
+        // Create the footer view
+        let footerView = UIView(frame: CGRect(x: 0, y: 0, width: tableView.frame.width, height: 1))
+        footerView.backgroundColor = .clear // Make the footer background clear
+        
+        // Create the line view
+        let line = UIView()
+        line.backgroundColor = getLexarColor(type: .color_boarder0)
+        footerView.addSubview(line)
+        
+        // Set constraints for the line inside the footer
+        line.snp.makeConstraints { make in
+            make.left.equalTo(20)
+            make.right.equalTo(-24)
+            make.top.equalTo(12)
+            make.height.equalTo(1) // Line height of 1 pixel
+        }
+        
+        // Set the footerView as the tableFooterView of the tableView
+        tableView.tableFooterView = footerView
     }
-    
     
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        let autoBackupSupport = isSupportAlbumAutoBackup() ? 1 : 0
+        let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
         switch self.pageSource {
         case .settingPage:
             return 3 + autoBackupSupport
@@ -99,46 +94,33 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         }
     }
     
-    
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         var cellHeight: CGFloat = 0.0
         if self.pageSource == .settingPage {
-                switch indexPath.row {
-                case 0:
-                    cellHeight = 78
-                case 1:
-                    // Handle Backup Albums selection
-                    cellHeight = 104
-                case 2:
-                    cellHeight = 78
-                case 3:
-                    cellHeight = 84 + 22
-                default:
-                    break
-                }
-            } else if self.pageSource == .initialSetup {
-                switch indexPath.row {
-                case 0:
-                    cellHeight = 78
-                case 1:
-                    cellHeight = 84 + 22
-                default:
-                    break
-                }
+            switch indexPath.row {
+            case 0:
+                cellHeight = 78
+            case 1:
+                // Handle Backup Albums selection
+                cellHeight = 104
+            case 2:
+                cellHeight = 78
+            case 3:
+                cellHeight = 84 + 22
+            default:
+                break
             }
-        
-            return cellHeight
+        } else if self.pageSource == .initialSetup {
+            switch indexPath.row {
+            case 0:
+                cellHeight = 78
+            case 1:
+                cellHeight = 84 + 22
+            default:
+                break
+            }
         }
-        
-    private func generateBackupAlbumsDescription() -> String {
-        // Retrieve the selected albums
-        let selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums()
-        
-        // Use nil-coalescing to handle the optional and provide default values
-        let albumCount = selectedAlbums?.count ?? 0
-        
-        // Return the appropriate description based on the album count
-        return albumCount > 0 ? String(format: "app_album_selected_albums_tip".lx_localized(),albumCount) : "No albums selected"
+        return cellHeight
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -147,20 +129,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 0:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupDriveCell", for: indexPath) as! LXBackupSetupDriveCell
                 cell.selectionStyle = .none
-                
-                if let rootBackupFolerName = getBackupMainFolderName() {
-                    cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: String(format:  "app_album_backup_destination_folder".lx_localized(), rootBackupFolerName))
-                } else {
-                    // TODO:Comic
-                    cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: "Your photos and videos will back up to Default Folder")
-                }
-
+                let rootBackupFolerName = LXPhotoBackupManager.shared.generateAlbumBackupFolderName()
+                cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: String(format:  "app_album_backup_destination_folder".lx_localized(), rootBackupFolerName))
                 return cell
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupAlbumsCell", for: indexPath) as! LXBackupSetupAlbumsCell
                 cell.selectionStyle = .none
-               
-                let desc = generateBackupAlbumsDescription()
+                let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums()
+                let albumCount = selectedAlbums?.count ?? 0
+                let desc = albumCount > 0 ? String(format: "app_album_selected_albums_tip".lx_localized(),albumCount) : "No albums selected"
                 cell.configContainView(title: "app_album_select_phone_albums".lx_localized(), des: desc)
                 return cell
             case 2:
@@ -174,18 +151,18 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 3:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
                 cell.backupFileTypeSwitchChangeCallback = { [self] in
-                    let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                    let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                     if rule == FilterRuleType.unknown {
                         // 准备同时关闭照片和视频备份选项时先弹窗确认
                         self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
                             guard let self = self else { return }
                             if (confirmed) {
                                 // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
-                                LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
-                                LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                                LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
+                                LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: false)
                             }
                             self.tableView.reloadData()
                             self.showBackupRuleChangeConfirmAlert()
@@ -211,18 +188,18 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
-                let backupRule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
                 cell.backupFileTypeSwitchChangeCallback = { [self] in
-                    let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                    let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                     if rule == FilterRuleType.unknown {
                         // 准备同时关闭照片和视频备份选项时弹窗确认
                         self.showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
                             guard let self = self else { return }
                             if (confirmed) {
                                 // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
-                                LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
-                                LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(false)
+                                LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
+                                LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: false)
                             }
                             self.tableView.reloadData()
                         }
@@ -266,21 +243,12 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             }
         }
     }
-
-    func isSupportAlbumAutoBackup()-> Bool{
-        return LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
-    }
-    
-    func getBackupMainFolderName()-> String?{
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_main_folder_name)
-    }
     
     /// 自动备份开关改变时调用
     func switchSupportAutoBackup() {
-        if (LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()) {
+        if (LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()) {
             // 打开自动备份
-            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_photo_video)
+            LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_photo_video)
             self.tableView.reloadData()
             self.showBackupRuleChangeConfirmAlert()
             return
@@ -289,7 +257,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             showCloseAlbumAutoBackupConfirmationDialog { [weak self] confirmed in
                 guard let self = self else { return }
                 if (!confirmed) {
-                    LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(true)
+                    LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: true)
                 }
                 self.tableView.reloadData()
                 self.showBackupRuleChangeConfirmAlert()
@@ -300,26 +268,26 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     func desFrom(type: FilterRuleType) -> String {
         var desString = ""
         switch type {
-            case .rule_photo:
+        case .rule_photo:
             desString = "app_album_backup_photos".lx_localized()
             break
-            case .rule_video:
+        case .rule_video:
             desString = "app_album_back_up_videos".lx_localized()
             break
-            default:
+        default:
             desString = "Back up all photos and videos "
             break
         }
         return desString
     }
-
+    
     /// 点击了 Finish Button
     func finishAction() {
         if let finish = finishClosure {
             finish()
         }
     }
-        
+    
     private func presentSelectBackupAlbums() {
         let selectPhotoVC = LXSelectSystemAlbumsVC()
         selectPhotoVC.modalPresentationStyle = .fullScreen

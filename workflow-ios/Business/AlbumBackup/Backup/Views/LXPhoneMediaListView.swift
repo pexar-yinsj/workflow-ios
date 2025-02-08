@@ -62,7 +62,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
         
         // 获取用户选择的相册
-        selectedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() ?? []
+        selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() ?? []
         let systemAlbums = LXPhotosAccess.shared.loadAlbums()
         
         // 如果用户没有选择相册或者系统相册为空，停止加载并更新 UI
@@ -147,7 +147,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                     mediaType: self.currentFilterMediaType
                 )
             } else {
-                let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+                let filterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(
                     self.mediaItems,
                     mediaType: filterType.toFilterType()

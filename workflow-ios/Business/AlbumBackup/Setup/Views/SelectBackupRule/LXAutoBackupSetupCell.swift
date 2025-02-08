@@ -65,7 +65,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
     public func configContainView(title: String, des: String) {
         autoTitle.text = title
         autoDes.text = des
-        sw.isOn = LXPhotoBackupManager.shared.isSupportAlbumAutoBackup()
+        sw.isOn = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
     }
     
     private func titleLabel() -> UILabel {
@@ -84,7 +84,7 @@ class LXAutoBackupSetupCell: UITableViewCell {
     }
     
     @objc func switchValueChange() {
-        LXPhotoBackupManager.shared.setAlbumAutoBackupStatus(sw.isOn)
+        LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: sw.isOn)
         if let switchAutoBackup = switchAutoBackupClosure{
             switchAutoBackup()
         }

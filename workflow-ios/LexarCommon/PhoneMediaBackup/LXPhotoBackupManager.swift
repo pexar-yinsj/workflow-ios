@@ -158,7 +158,7 @@ class LXPhotoBackupManager {
     
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 获取备份文件夹路径
-        let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
+        let rootBackupFolderName = LXPhotoBackupManager.shared.generateAlbumBackupFolderName()
         let rootBackupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
         
         // 请求访问安全作用域资源
@@ -178,7 +178,6 @@ class LXPhotoBackupManager {
                 
                 // 为主备份文件夹创建 .metadata_never_index 文件
                 try configureBackupFolder(backupFolderURL: rootBackupFolderURL)
-                
                 return rootBackupFolderURL
             } catch {
                 print("[createOrRetrieveBackupFolderInSSD] Error: \(error.localizedDescription)")
@@ -306,11 +305,6 @@ class LXPhotoBackupManager {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
          
-    // Helper method to check if the photos backup setup is complete
-    func isBackupSetupFinished() -> Bool {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
-    }
        
     // Helper methods to estimate file size and copy time
     private func estimateImageSize(_ asset: PHAsset) -> Int64 {
@@ -495,38 +489,12 @@ class LXPhotoBackupManager {
     }
     
     // 生成存放备份文件的文件夹名称
-    func generateBackupFolderName() -> String {
+    func generateAlbumBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
         let backupFolderName = "TempFiles.noindex/Lexar Photos Backup/" + deviceModel
         return backupFolderName
     }
         
-    /// 存储 用户选择备份的相册
-    func storeUserSelectedPhotosBackupAlbums(_ albums: [Album]) {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        do {
-            let data = try JSONEncoder().encode(albums)
-            mmkv.set(data, forKey: Module_FilesManager_keys.k_photos_backup_albums)
-        } catch {
-            print("Failed to encode albums: \(error)")
-        }
-    }
-    
-    /// 读取 用户选择备份的相册
-    func retriveUserSelectedPhotosBackupAlbums() -> [Album]? {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
-        guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_photos_backup_albums) else {
-            return nil
-        }
-        do {
-            let albums = try JSONDecoder().decode([Album].self, from: data)
-            return albums
-        } catch {
-            print("Failed to decode albums: \(error)")
-            return nil
-        }
-    }
-    
     
     // MARK: -- 清理操作
     // Helper method to cancel file operations
@@ -687,36 +655,6 @@ class LXPhotoBackupManager {
         }
     }
 }
-
-// MARK: -  相册文件备份规则管理扩展
-extension LXPhotoBackupManager {
-    /// 获取本地存储的相册备份文件类型（视频和照片/照片/视频）
-    func getAlbumBackupFileType () -> FilterRuleType {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_photos_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
-        return FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video
-    }
-    
-    /// 设置本地存储的相册备份文件类型（视频和照片/照片/视频）
-    func setAlbumBackupFileType (_ fileType: FilterRuleType) {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
-        let backupFileType = FilterRuleType(rawValue: fileType.rawValue) ?? FilterRuleType.rule_photo_video
-        mmkv.set(backupFileType.rawValue, forKey: Module_FilesManager_keys.k_photos_backup_rules)
-    }
-    
-    /// 获取本地存储的自动备份开关状态
-    func isSupportAlbumAutoBackup()-> Bool{
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.bool(forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup, defaultValue: true)
-    }
-    
-    /// 设置本地存储的自动备份开关状态
-    func setAlbumAutoBackupStatus (_ isAutoBackup: Bool) {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        kv.set(isAutoBackup, forKey: Module_FilesManager_keys.k_photos_backup_rules_autobackup)
-    }
-}
-
 
 extension LXPhotoBackupManager {
 //    func isMediaFile(_ fileURL: URL) -> Bool {
@@ -1743,16 +1681,12 @@ extension LXPhotoBackupManager {
     
     // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
     func isBackupedSSDAccessible() -> Bool {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        // Retrieve the bookmark data for the backup disk URL
-        guard let bookmarkData = kv.data(forKey: Module_FilesManager_keys.k_photos_backup_disk_url) else {
+        guard let bookmarkData = LXAlbumBackupSetManager.shared.getAlbumBackupDriveBookmarkData() else {
             return false
         }
-        // Check if the external SSD is accessible
         return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
     }
     
- 
     /// 将相册备份到外接盘
     func backupAlbumsToSSD_V3(
         selectedAlbumsWithAssets: [Album],
@@ -1783,7 +1717,7 @@ extension LXPhotoBackupManager {
             // Fetch albums and backup media
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
-                backupfilterType: self.getAlbumBackupFileType(),
+                backupfilterType: LXAlbumBackupSetManager.shared.getAlbumBackupFileType(),
                 pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1799,7 +1733,7 @@ extension LXPhotoBackupManager {
                         return
                     }
                     
-                    if !self.isSupportAlbumAutoBackup() {
+                    if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
                         print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
 //                        completion(false, nil)
                         return
@@ -1875,7 +1809,7 @@ extension LXPhotoBackupManager {
                     print("[backupAlbumsToSSD_V33] --fetchAlbumsWithSelectedAlbums_V2 -- totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
                     
                     // 全部加载完再设置备份状态
-                    if !self.isSupportAlbumAutoBackup() {
+                    if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
                         print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
                         
                         // 在所有分页加载完成后才更新状态
@@ -1941,7 +1875,7 @@ extension LXPhotoBackupManager {
             print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件 Total albums available: \(allAlbums.count)")
             
             // Verify there are albums available and that user-selected albums are retrieved
-            guard allAlbums.count > 0, let selectedAlbumsWithAssets = self.retriveUserSelectedPhotosBackupAlbums() else {
+            guard allAlbums.count > 0, let selectedAlbumsWithAssets = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() else {
                 print("[checkAndScanForUnbackedAssets_V2] No selected albums or no available albums.")
                 self.currentBackupStatus = .checkDone
                 completion([], 0, 0, BackupProgressManager(totalAssets: 0))
@@ -1955,7 +1889,7 @@ extension LXPhotoBackupManager {
             // Fetch albums with selected assets in a paginated manner
             LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
                 albums: selectedAlbumsWithAssets,
-                backupfilterType: self.getAlbumBackupFileType(),
+                backupfilterType: LXAlbumBackupSetManager.shared.getAlbumBackupFileType(),
                 pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
                     guard let self = self else { return }
                     
@@ -1999,7 +1933,7 @@ extension LXPhotoBackupManager {
                         progressManager.totalAssets = self.unbackedAssets.count
                         
                         // If auto-backup is enabled, proceed directly with the calculated size and time
-                        if self.isSupportAlbumAutoBackup() {
+                        if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
                             //                        self.currentBackupStatus = .scanning
                             self.currentBackupStatus = .idle
                             print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")

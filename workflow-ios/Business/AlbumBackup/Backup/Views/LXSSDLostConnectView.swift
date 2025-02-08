@@ -60,9 +60,9 @@ class LXSSDLostConnectView: UIView {
         setupVideoPlayer()
         
         // 初始化 backupMainFolderName 值
-        backupMainFolderName = getLastBackupDriveName()
+        backupMainFolderName = LXAlbumBackupSetManager.shared.getAlbumBackupDriveName()
         // 强制更新 titleLabel 文本
-           updateTitleLabel()
+        updateTitleLabel()
     }
     
     required init?(coder: NSCoder) {
@@ -71,7 +71,7 @@ class LXSSDLostConnectView: UIView {
         setupVideoPlayer()
         
         // 初始化 backupMainFolderName 值
-        backupMainFolderName = getLastBackupDriveName()
+        backupMainFolderName = LXAlbumBackupSetManager.shared.getAlbumBackupDriveName()
         // 强制更新 titleLabel 文本
            updateTitleLabel()
     }
@@ -115,13 +115,7 @@ class LXSSDLostConnectView: UIView {
         }
 
     }
-    
-    // MARK: - 获取备份主文件夹名称
-    private func getLastBackupDriveName() -> String? {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        return kv.string(forKey: Module_FilesManager_keys.k_photos_backup_disk_name)
-    }
-    
+        
     @objc func refreshAction() {
         if let refresh = refreshClosure {
             refresh()

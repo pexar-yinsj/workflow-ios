@@ -98,19 +98,19 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
     /// UISwitch 值改变后设置本地存储的备份文件类型的值
     @objc private func switchValueChange() {
         if (photosSwitch.isOn && videosSwitch.isOn) {
-            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_photo_video)
+            LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_photo_video)
         }
         
         if (photosSwitch.isOn && !videosSwitch.isOn) {
-            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_photo)
+            LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_photo)
         }
         
         if (!photosSwitch.isOn && videosSwitch.isOn) {
-            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.rule_video)
+            LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_video)
         }
         
         if (!photosSwitch.isOn && !videosSwitch.isOn) {
-            LXPhotoBackupManager.shared.setAlbumBackupFileType(FilterRuleType.unknown)
+            LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
         }
         
         if let switchChanged = backupFileTypeSwitchChangeCallback{

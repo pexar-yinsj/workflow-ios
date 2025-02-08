@@ -26,6 +26,12 @@ class LXAlbumBackupSettingVC: LexarViewController ,LXAlbumBackupSetupViewDelegat
         setupInitialSetupView()
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // 将备份规则存储到本地
+        LXAlbumBackupSetManager.shared.saveAlbumBackupSetToLocal()
+    }
+    
     // Method to set up LXAlbumBackupSetupView
     private func setupInitialSetupView() {
         initialSetupView = LXAlbumBackupSetupView(pageSource: .settingPage)

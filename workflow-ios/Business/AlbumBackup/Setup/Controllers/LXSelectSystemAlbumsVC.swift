@@ -6,11 +6,7 @@
 //
 
 class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
-    
-    private var selectedAlbumsWithAssets: [Album] = []
-    
     var selectAlbumsClosure: (() -> Void)?
-    
     // 描述文案
     private let descriptionLabel: UILabel = {
         let label = UILabel()
@@ -108,9 +104,7 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
         }
         
         // 选择相册时的回调处理
-        selectPhotos.selectPhotosNextClosure = { [self] assets in
-            selectedAlbumsWithAssets = assets
-            
+        selectPhotos.selectAlbumsNextClosure = { [self] in
             // 更新完刷新设置页数据
             if let selectAlbums = selectAlbumsClosure {
                 selectAlbums()

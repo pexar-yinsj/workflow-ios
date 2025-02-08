@@ -27,22 +27,19 @@ enum PageSource {
 
 class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumViewDelegate {
 
-    private var selectedAlbumsWithAssets: [Album] = []
     var pageSource: PageSource
     weak var delegate: LXAlbumBackupSetupViewDelegate?
 
     var closeClosure: (() -> Void)?
-    private var diskInfo: LexarDiskInfo?
     private(set) var currentPage: PageType = .selectDrive
     private let scrollView = UIScrollView()
     private let pageControl = LXPhotoBackupPageControl()
 
     private lazy var driveView: LXSelectDriveView = {
         let view = LXSelectDriveView()
-        view.selectDriveNextClosure = { [weak self] enable, selectedDiskInfo in
+        view.selectDriveNextClosure = { [weak self] enable in
             self?.nextButton.isEnabled = enable
             self?.nextButton.backgroundColor = enable ? .black : getLexarColor(type: .color_disabled0)
-            self?.diskInfo = selectedDiskInfo
         }
         return view
     }()
@@ -50,9 +47,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     lazy var albumsView: LXSelectAlbumView = {
         let view = LXSelectAlbumView()
         view.delegate = self
-        view.selectPhotosNextClosure = { [weak self] albums in
-            self?.selectedAlbumsWithAssets = albums
-            LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(albums)
+        view.selectAlbumsNextClosure = { [weak self] in
             let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             self?.nextButton.isEnabled = isDiskAccessible
             self?.nextButton.backgroundColor = isDiskAccessible ? .black : getLexarColor(type: .color_disabled0)
@@ -115,6 +110,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     init(pageSource: PageSource) {
         self.pageSource = pageSource
+        if (self.pageSource == .initialSetup) {
+            // 清除之前本地存储的备份信息
+            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
+        }
         super.init(frame: .zero)
         setupViews()
         setupPage()
@@ -326,13 +325,14 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     // 设置完备份规则后点击 Finish 进入备份页面
     private func handleFinishSetup() {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-        kv.set(true, forKey: Module_FilesManager_keys.k_photos_backup_setFinish)
-        
-        if let rootURL = self.diskInfo?.findRootDirectory(), rootURL.startAccessingSecurityScopedResource() {
+        // 将备份规则存储到本地
+        LXAlbumBackupSetManager.shared.saveAlbumBackupSetToLocal()
+        if let rootURL = LXAlbumBackupSetManager.shared.getAlbumBackupSelecteSsdDiskRootUrl(),
+           rootURL.startAccessingSecurityScopedResource(),
+           let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
             defer { rootURL.stopAccessingSecurityScopedResource() }
             LXPhotoBackupManager.shared.backupAlbumsToSSD_V3(
-                selectedAlbumsWithAssets: selectedAlbumsWithAssets,
+                selectedAlbumsWithAssets: selectedAlbums,
                 usbURL: rootURL,
                 progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
                     runOnMainThread {

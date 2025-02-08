@@ -15,16 +15,12 @@ public struct Module_FilesManager_keys {
     
     static let k_last_selectDisks_DES_URL = "selectDisks_DES_URL"
     
-    static let k_photos_backup_disk_url = "photos_backup_disk_url"  // 记录备份磁盘的根目录，只包含到磁盘名，用于检测磁盘是否插上或者拔出
-    static let k_photos_backup_root_url = "photos_backup_root_url"  // 记录备份磁的根目录，包含备份到目录 如
-    static let k_photos_backup_disk_name = "photos_backup_disk_name"
-    static let k_photos_backup_setFinish = "photos_backup_setFinish"
-    
-    
-    static let k_photos_backup_main_folder_name = "photos backup main folder name"
-    static let k_photos_backup_albums = "photos_backup_albums"
-    static let k_photos_backup_rules_autobackup = "photos_backup_rules_autobackup"
-    static let k_photos_backup_rules = "photos_backup_rules"
+    static let k_album_backup_disk_book_mark_data = "k_album_backup_disk_book_mark_data"  // 记录备份磁盘的根目录，只包含到磁盘名，用于检测磁盘是否插上或者拔出
+    static let k_album_backup_disk_root_url = "k_album_backup_disk_root_url"
+    static let k_album_backup_disk_name = "album_backup_disk_name"
+    static let k_album_backup_albums = "album_backup_albums"
+    static let k_album_backup_rules_autobackup = "album_backup_rules_autobackup"
+    static let k_album_backup_rules = "album_backup_rules"
  
     
     // 备份的时候使用
@@ -36,11 +32,7 @@ public struct Module_FilesManager_keys {
     static let k_photos_backup_filter_type_drive = "photos_backup_filter_type_drive"
     static let k_photos_backup_filter_view_phone = "photos_backup_filter_view_phone"
     static let k_photos_backup_filter_type_phone = "photos_backup_filter_type_phone"
-    
-    
     static let k_photos_all_system_assets = "photos_all_system_assets"
-    
-    
 }
 
 // UserCenter Module & Keys

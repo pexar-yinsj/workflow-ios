@@ -16,7 +16,7 @@ protocol LXSelectAlbumViewDelegate: AnyObject {
 
 class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
     // 选择完相册的回调
-    var selectPhotosNextClosure: (([Album]) -> Void)?
+    var selectAlbumsNextClosure: (() -> Void)?
     weak var delegate: LXSelectAlbumViewDelegate?
     private var pageSource: PageSource = .initialSetup
     // 存储所有选中的相册对应的 index
@@ -155,7 +155,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     
     // 加载存储在本地的选中的相册数据
     private func loadSavedAlbums() -> [Album] {
-        if let savedAlbums = LXPhotoBackupManager.shared.retriveUserSelectedPhotosBackupAlbums() {
+        if let savedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
             let allAlbums = LXPhotosAccess.shared.loadAlbums()
             self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
             self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
@@ -360,16 +360,12 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
             print("No valid albums selected.")
             return
         }
-        processSelectedAlbums(assets: arr)
-    }
-    
-    private func processSelectedAlbums(assets: [Album]) {
-        LXPhotoBackupManager.shared.storeUserSelectedPhotosBackupAlbums(assets)
-        if let selectPhotosNext = selectPhotosNextClosure {
-            selectPhotosNext(assets)
+        if let selectPhotosNext = selectAlbumsNextClosure {
+            LXAlbumBackupSetManager.shared.setSelectedAlbums(selectedAlbums: arr)
+            selectPhotosNext()
         }
     }
-    
+        
     // MARK:-- AccessRestrictedView 处理
     @objc private func checkAuthorizationStatus() {
         requestAlbums()

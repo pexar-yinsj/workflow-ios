@@ -11,7 +11,6 @@ class LXDriveInfoCell: UITableViewCell {
     
     var onOpenFilesClosure: (() -> Void)?
     var onClearFilesClosure: (() -> Void)?
-    
     private var driveInfoView = LXDriveInfoView()
     private var containView = UIView()
     private var loadImgView: UIImageView?
@@ -52,10 +51,8 @@ class LXDriveInfoCell: UITableViewCell {
                 make.centerY.equalToSuperview()
                 make.width.height.equalTo(48) // 固定宽高为 48
             }
-            
             // 确保布局更新
             containView.layoutIfNeeded()
-            
             // 启动动画
             loadImgView?.startAnimating()
         }
@@ -71,7 +68,6 @@ class LXDriveInfoCell: UITableViewCell {
     
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
-//        contentView.backgroundColor = getLexarColor(type: .color_card0)
         contentView.backgroundColor = .clear
         
         containView = UIView()
@@ -113,10 +109,8 @@ class LXDriveInfoCell: UITableViewCell {
         super.layoutSubviews()
         containView.layoutIfNeeded()
         driveInfoView.layoutIfNeeded()
-        
         contentView.layer.cornerRadius = 6
         contentView.layer.masksToBounds = true
-        
         self.contentView.frame.size.height = 90 // 强制设置单元格高度为 90
     }
 }

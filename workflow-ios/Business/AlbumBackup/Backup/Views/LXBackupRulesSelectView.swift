@@ -172,7 +172,7 @@ class LXBackupRulesSelectView: UIView {
         
         // Configure selectedIndexPath based on the action type
         if acType == .backupRules {
-            let rule = LXPhotoBackupManager.shared.getAlbumBackupFileType()
+            let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
             selectedIndexPath.append(Int(rule.rawValue))
             titleLabel.text = "app_album_backup_rules".lx_localized()
         }

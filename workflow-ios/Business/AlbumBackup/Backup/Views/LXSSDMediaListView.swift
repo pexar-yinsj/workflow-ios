@@ -483,7 +483,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // MARK:-- No ConnectView
     // Method to show the no connection view
     func checkExternalSSDDetectedStatus() {
-        if LXPhotoBackupManager.shared.isBackupSetupFinished() && !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             // 没有连接SSD
             showNoExternalSSDDetected()
             // 可能掉盘强制提交最后一批PendingRecords
