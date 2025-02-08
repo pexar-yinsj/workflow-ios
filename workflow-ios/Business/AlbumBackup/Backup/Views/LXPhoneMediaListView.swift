@@ -84,45 +84,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         let needToUpdateCache = LXPhotosAccess.shared.needToUpdateCache
         loadMediaItems(animated: false, newMediaItemsCallback: completion)
     }
-    
-    // 通用的加载逻辑
-//    private func loadMediaItems(animated: Bool) {
-//        // 当前选择的备份状态
-//        var withBackupStatuses: [MediaItemBackupStatus] = []
-//
-//        if self.pageSource == .backupListStatusView {
-//            withBackupStatuses = [.unknown, .pending, .waitingForBackup, .backupFailed]
-//        }
-//
-//        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
-//            albums: selectedAlbums,
-//            withBackupStatuses: withBackupStatuses
-//        ) { [weak self] mediaItems in
-//            guard let self = self else { return }
-//            self.mediaItems = mediaItems
-//            print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
-//            // 根据当前视图类型对数据进行分组或过滤
-//            if self.currentViewType == .grouped {
-//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
-//                    self.mediaItems,
-//                    viewType: self.currentFilterType,
-//                    mediaType: self.currentFilterMediaType
-//                )
-//            } else {
-//                let filterType = LXPhotoBackupManager.shared.getAlbumBackupFileType()
-//                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByDay(
-//                    self.mediaItems,
-//                    mediaType: filterType.toFilterType()
-//                )
-//            }
-//            DispatchQueue.main.async {
-//                // 移除多选模式
-//                self.isInSelectMode = false
-//                self.updateCollectionView(animated: animated)
-//            }
-//        }
-//    }
-    
+        
     // 通用的加载逻辑
     private func loadMediaItems(animated: Bool, newMediaItemsCallback: (([MediaItem]) -> Void)? = nil) {
         // 当前选择的备份状态

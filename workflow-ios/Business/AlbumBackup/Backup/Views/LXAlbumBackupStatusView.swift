@@ -362,17 +362,18 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
             
         case .completedWithError(let failed, let total):
-            // TODO:Comic 这种状态不展示，使用completed状态 这里调试使用
-            titleLabel.text = "\(failed) of \(total) items failed to backup"
-            descriptionLabel.text = "\(total - failed) items successfully backed up"
-            descriptionLabel.isHidden = false
-            updateTitleLabelCentering(false)
+            // 这种状态不展示，UI同completed状态，增加日志
+            print("[LXAlbumBackupStatusView]-completedWithError total:\(total) failed:\(failed)")
+            titleLabel.text = "app_album_no_new_items".lx_localized()
+            arrowImageView.isHidden = true
+            descriptionLabel.isHidden = true
+            updateTitleLabelCentering(true)
             stopIndicatorPlaying()
             iconImageView.image = UIImage(named: "backup_status_completed")
-            arrowImageView.isHidden = true
             // Update progress bar to full width
             progressBar.isHidden = true
-            progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
+            progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for
+            
             
         case .failed(let error):
             titleLabel.text = "Backup failed"

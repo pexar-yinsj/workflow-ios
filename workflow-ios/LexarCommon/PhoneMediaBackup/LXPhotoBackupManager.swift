@@ -122,40 +122,6 @@ class LXPhotoBackupManager {
     private init() {}
     
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
-//    func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
-//        // 存放备份文件的根目录文件夹名称
-//        let rootBackupFolderName = LXPhotoBackupManager.shared.generateBackupFolderName()
-//        // 外接盘下完整的备份文件夹路径
-//        let backupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
-//        // 请求问该 URL 的资源
-//        if usbURL.startAccessingSecurityScopedResource() {
-//            defer {
-//                // 调用 stopAccessingSecurityScopedResource 释放资源
-//                usbURL.stopAccessingSecurityScopedResource()
-//            }
-//
-//            // Check if the folder exists, if not create it
-//            if !fileManager.fileExists(atPath: backupFolderURL.path) {
-//                do {
-//                    // Attempt to create the folder
-//                    try fileManager.createDirectory(at: backupFolderURL, withIntermediateDirectories: true, attributes: nil)
-//                    print("[createOrRetrieveBackupFolderInSSD] Backup folder created at \(backupFolderURL)")
-//                } catch {
-//                    print("[createOrRetrieveBackupFolderInSSD] Failed to create backup folder: \(error.localizedDescription)")
-//                    return URL(string: "-")! // Return an invalid URL on failure
-//                }
-//            } else {
-//                print("[createOrRetrieveBackupFolderInSSD] Backup folder already exists at \(backupFolderURL)")
-//            }
-//
-//            return backupFolderURL
-//        } else {
-//            // 无法访问外接盘的目录
-//            print("Failed to access the security-scoped resource.")
-//            return URL(string: "-")! // Return an invalid URL on failure
-//        }
-//    }
-    
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 获取备份文件夹路径
         let rootBackupFolderName = LXPhotoBackupManager.shared.generateAlbumBackupFolderName()
@@ -194,9 +160,9 @@ class LXPhotoBackupManager {
         let metadataFileURL = backupFolderURL.appendingPathComponent(".metadata_never_index")
         if !fileManager.fileExists(atPath: metadataFileURL.path) {
             fileManager.createFile(atPath: metadataFileURL.path, contents: nil, attributes: nil)
-            print("[configureBackupFolder] .metadata_never_index file created at \(metadataFileURL.path)")
+//            print("[configureBackupFolder] .metadata_never_index file created at \(metadataFileURL.path)")
         } else {
-            print("[configureBackupFolder] .metadata_never_index file already exists.")
+//            print("[configureBackupFolder] .metadata_never_index file already exists.")
         }
         
         // 2. 设置 NSURLIsExcludedFromBackupKey 属性
@@ -205,9 +171,9 @@ class LXPhotoBackupManager {
         if resourceValues.isExcludedFromBackup != true {
             resourceValues.isExcludedFromBackup = true
             try mutableBackupFolderURL.setResourceValues(resourceValues) // 修改可变副本的属性
-            print("[configureBackupFolder] Backup folder excluded from Spotlight indexing.")
+//            print("[configureBackupFolder] Backup folder excluded from Spotlight indexing.")
         } else {
-            print("[configureBackupFolder] Backup folder already excluded from Spotlight indexing.")
+//            print("[configureBackupFolder] Backup folder already excluded from Spotlight indexing.")
         }
     }
         
@@ -497,23 +463,6 @@ class LXPhotoBackupManager {
         
     
     // MARK: -- 清理操作
-    // Helper method to cancel file operations
-//    private func cancelFileOperations() {
-//        streamAccessQueue.async {
-//            self.activeInputStreams.forEach { inputStream in
-//                inputStream.close()
-//            }
-//            self.activeInputStreams.removeAll()
-//            print("[cancelBackup] All InputStreams closed and cleaned up")
-//            
-//            self.activeOutputStreams.forEach { outputStream in
-//                outputStream.close()
-//            }
-//            self.activeOutputStreams.removeAll()
-//            print("[cancelBackup] All OutputStreams closed and cleaned up")
-//        }
-//    }
-    
     // 同步清除
     private func cancelFileOperations() {
         print("[cancelFileOperations] Starting to cancel all streams.")
@@ -984,8 +933,17 @@ extension LXPhotoBackupManager {
                 if failedItems == 0 {
                     completion(true, nil)
                 } else {
-                    let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                    completion(false, error)
+                    if overallCompletedItems == 0 {
+                        // 全部备份失败
+                        let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
+                        completion(false, error)
+                    }
+                    else
+                    {
+                        // 部分备份失败
+                        let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+                        completion(true, error)
+                    }
                 }
             }
         }
@@ -1804,9 +1762,8 @@ extension LXPhotoBackupManager {
                             NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
                             completion(true, nil)
                         } else {
-                            let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                            NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
-                            completion(false, error)
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedItems, "total": totalItems])
+                            completion(true, error)
                         }
                     }
                 }
