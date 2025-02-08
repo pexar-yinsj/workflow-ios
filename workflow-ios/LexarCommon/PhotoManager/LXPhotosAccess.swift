@@ -374,7 +374,8 @@ class LXPhotosAccess {
     
     
     // 【初始化设置】初始化系统相册数据，并生成 cachedMediaItems, 并通过查询数据库对比，筛选出 unbackedMediaItems
-    func initializeAllSystemAlbumMediaItems(selectedAlbums: [Album], completion: @escaping ([MediaItem]) -> Void) {
+    func initializeAllSystemAlbumMediaItems(selectedAlbums: [Album],
+                                             completion: @escaping ([MediaItem]) -> Void) {
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
             let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "unknown"
@@ -411,50 +412,58 @@ class LXPhotosAccess {
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
 
-//                var newMediaItems: [MediaItem] = []
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
 
                 // 5. 遍历新获取的 assets，进行差量更新
-                let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem in
+                let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem? in
                     let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
                     var newItem: MediaItem
 
+                    // 创建所有 MediaItem， 不过滤 backupFilterType
                     if let existingItem = cachedItemsDict[asset.localIdentifier] {
                         // 如果缓存中已存在该 asset，复用该 MediaItem
                         newItem = existingItem
                     } else {
                         // 否则，创建新的 MediaItem
+                        let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
                         newItem = MediaItem(
                             asset: asset,
                             imgUrl: URL(string: "-"),
                             creationDate: asset.creationDate ?? Date(),
-                            mediaItemType: LXPhotosAccess.getAssetType(asset: asset),
+                            mediaItemType: mediaItemType,
                             backupStatus: backupStatus
                         )
-                        // 只有当缓存不为空时才添加 newMediaItems
-//                        if !self.cachedMediaItems.isEmpty {
-//                            newMediaItems.append(newItem)
-//                        }
-                        
-//                        let resources = PHAssetResource.assetResources(for: asset)
-//                        if resources.allSatisfy({ $0.value(forKey: "locallyAvailable") as? Bool == false }) {
-//                            print("[initializeAllSystemAlbumMediaItems-fetchUniqueAssetCountAndAssets]-- not locallyAvailable，不在本地，不能备份.")
-//                            
-//                        }
                     }
-
                     return newItem
                 }
 
-                // 6. 过滤掉已删除的 assets（仅保留存在于 uniqueAssets 中的项）
-                self.cachedMediaItems = updatedMediaItems
-                
-                print(message:"[initializeAllSystemAlbumMediaItems] cachedMediaItems: \(self.cachedMediaItems.count)")
+                // 6. 更新 cachedMediaItems，无需额外过滤，直接更新
+                self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
 
-                // 7. 返回 unbackedMediaItems，并完成回调
-                let unbackedMediaItems = updatedMediaItems.filter { $0.backupStatus != .backupCompleted }
-                
-                
+                // 7. 过滤 unbackedMediaItems，并根据 backupFilterType 筛选出照片或视频
+                var unbackedMediaItems = updatedMediaItems.filter { $0.backupStatus != .backupCompleted }
+
+                // 获取 backupFilterType，并根据该类型过滤 unbackedMediaItems
+                let backupFilterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
+
+                // Filter unbackedMediaItems based on backupFilterType
+                unbackedMediaItems = unbackedMediaItems.filter {
+                    switch backupFilterType {
+                    case .rule_photo:
+                        return $0.mediaItemType == .MediaItem_image || $0.mediaItemType == .MediaItem_livephoto
+                    case .rule_video:
+                        return $0.mediaItemType == .MediaItem_video
+                    case .rule_photo_video:
+                        return true // Keep all types
+                    default:
+                        return true // Fallback, in case of unexpected types
+                    }
+                }
+
+                // 8. 按照 creationDate 排序 cachedMediaItems
+                self.cachedMediaItems.sort { ($0.creationDate) > ($1.creationDate) }
+
+                // 9. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
                     completion(unbackedMediaItems)
                 }
