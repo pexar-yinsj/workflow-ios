@@ -92,9 +92,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         // 单次启动中首次展示备份页面时扫描外接盘
         if isFirstAppearance {
             isFirstAppearance = false
-            if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-                scanExternalSSD()
-            }
+            scanExternalSSD()
         }
     }
     
@@ -491,12 +489,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     /// 扫描外接盘同时处理备份操作
     @objc private func scanExternalSSD() {
-        // Only scan if there is no external disk issue
-        //        if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-        //            self.statusView.configure(with: .noDetectedDrives)
-        //            return
-        //        }
-        // 扫描未备份媒体资源
+        // 初始化系统紫檀山并扫描未备份媒体资源
         initializeSystemAlbum()
     }
     
@@ -517,7 +510,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 diskPath: self.desUrl,
 //                inputProgressManager: pendingProgressManager,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                    let totalItems = completedPhotos + remainingAssets                    
+                    let totalItems = completedPhotos + remainingAssets
                     DispatchQueue.main.async {
                         self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
                         self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))

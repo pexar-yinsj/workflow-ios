@@ -408,7 +408,7 @@ class LXPhotosAccess {
 
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
             PhotoBackupQueueManager.photobackTransferQueue.async {
-                let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
+//                let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
 
