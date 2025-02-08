@@ -412,7 +412,7 @@ class LXAlbumBackupContainerView: LXBaseView {
         }
     }
     
-    private func updateDataSourceForSystemAlbum() {
+    func updateDataSourceForSystemAlbum() {
         mediaListView?.reloadPhoneMedias()
     }
 

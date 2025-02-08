@@ -429,6 +429,15 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                         bottomOffset: 152
                     )
                 }
+            }, 
+            sizeCompletion: { totalSize in
+                // Handle the total size of the unbacked items
+                print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
+//                DispatchQueue.main.async {
+//                    self.pendingProgressManager?.updateTotalSize(totalSize)
+//                    self.statusView.updateTotalSize(totalSize)
+//                    self.backListVC?.statusView?.updateTotalSize(totalSize)
+//                }
             }
         )
     }

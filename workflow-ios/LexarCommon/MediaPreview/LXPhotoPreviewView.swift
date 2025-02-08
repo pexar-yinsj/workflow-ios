@@ -292,6 +292,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Backed up Failed")
                     }
+                }, 
+                sizeCompletion: { totalSize in
+                    // Handle the total size of the unbacked items
+                    print("[backupMedia]--Total size of unbacked items: \(totalSize) bytes")
+//                    DispatchQueue.main.async {
+//                        self.pendingProgressManager?.updateTotalSize(totalSize)
+//                        self.statusView.updateTotalSize(totalSize)
+//                        self.backListVC?.statusView?.updateTotalSize(totalSize)
+//                    }
                 }
             )
         } else {

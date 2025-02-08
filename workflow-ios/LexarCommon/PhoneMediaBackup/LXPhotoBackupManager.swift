@@ -87,7 +87,7 @@ class LXPhotoBackupManager {
             let status = PhotoBackupQueueManager.photobackTransferQueue.sync {
                 return _currentBackupStatus
             }
-            print("[currentBackupStatus--GET] Current Status: \(status)")
+//            print("[currentBackupStatus--GET] Current Status: \(status)")
             return status
         }
         set {
@@ -789,7 +789,8 @@ extension LXPhotoBackupManager {
         diskPath: URL,
         inputProgressManager: BackupProgressManager? = nil,
         progressHandler: @escaping (String, Double, Int, Int, Double, String) -> Void,
-        completion: @escaping (Bool, Error?) -> Void
+        completion: @escaping (Bool, Error?) -> Void,
+        sizeCompletion: @escaping (Int64) -> Void  // 新增参数
     ) {
         PhotoBackupQueueManager.photobackTransferQueue.async {
             guard !self.isCancelled,
@@ -802,11 +803,24 @@ extension LXPhotoBackupManager {
 
             self.currentBackupStatus = .backuping
             
-            let dispatchGroup = DispatchGroup()
-            
             // 如果传入的 progressManager 是空的，就创建一个新的
             let progressManager = inputProgressManager ?? BackupProgressManager(totalAssets: mediaItems.count)
-
+            
+            // 计算文件大小 Start the size calculation asynchronously
+            self.calculateTotalSize(for: mediaItems) { totalSize in
+                // 记录总大小
+                progressManager.updateTotalSize(totalSize)
+                print(message: "[backupPhotosToSSD_V2] 总大小计算完成：\(totalSize) 字节")
+                
+                DispatchQueue.main.async {
+                    sizeCompletion(totalSize)
+                }
+            }
+            
+            // 启用并发线程
+            let dispatchGroup = DispatchGroup()
+            
+            // 开始备份
             self.backupPhotosToSSD_V2_Internal(
                 mediaItems,
                 diskPath: diskPath,
@@ -864,91 +878,108 @@ extension LXPhotoBackupManager {
         var overallCompletedItems = 0
         var failedItems = 0
         
+        // 获取设备核心数
+        let processorCount = ProcessInfo.processInfo.processorCount
+
+        // 根据核心数设置并发线程数，默认设置为核心数，但最多设置为4个并发线程
+        let maxConcurrentOperations = min(processorCount, 4)
+        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)  // 设置信号量
+        
         for mediaItem in mediaItems {
-            // 检查是否取消任务
-            guard !self.isCancelled else {
-                print("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
-                completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
-                return
-            }
-            
-            let identifier = mediaItem.asset?.localIdentifier ?? ""
-            
-            if backedUpIdentifiers.contains(identifier) {
-                print("[backupPhotosToSSD_V2_Internal] 如果已备份，则跳过: identifier:\(identifier).")
-                continue // 如果已备份，则跳过
-            }
-            
-            // 开始进入并发任务
-            dispatchGroup.enter()
-            
-            // 发送通知，标记开始备份此 `asset`
-            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
-                "identifier": identifier
-            ])
-            
-            // 打印耗时开始
-            let startTime = Date()
-            
-            // 处理不同类型的媒体项
-            switch mediaItem.mediaItemType {
-            case .MediaItem_image:
-                self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                    let averageSpeed = progressManager.getRealTimeCopySpeed()
-                    let progress = progressManager.getOverallProgress()
-                    progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                }) { success in
-                    self.handleBackupCompletion(
-                        success: success,
-                        identifier: identifier,
-                        mediaItem: mediaItem,
-                        progressManager: progressManager,
-                        overallCompletedItems: &overallCompletedItems,
-                        failedItems: &failedItems,
-                        progressHandler: progressHandler
-                    )
-                    dispatchGroup.leave()
+            autoreleasepool { // 使用 autoreleasepool 来管理内存
+                // 检查是否取消任务
+                guard !self.isCancelled else {
+                    print("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
+                    completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
+                    return
                 }
                 
-            case .MediaItem_livephoto:
-                self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                    let averageSpeed = progressManager.getRealTimeCopySpeed()
-                    let progress = progressManager.getOverallProgress()
-                    progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                }) { success in
-                    self.handleBackupCompletion(
-                        success: success,
-                        identifier: identifier,
-                        mediaItem: mediaItem,
-                        progressManager: progressManager,
-                        overallCompletedItems: &overallCompletedItems,
-                        failedItems: &failedItems,
-                        progressHandler: progressHandler
-                    )
-                    dispatchGroup.leave()
-                }
+                let identifier = mediaItem.asset?.localIdentifier ?? ""
                 
-            case .MediaItem_video:
-                self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                    let averageSpeed = progressManager.getRealTimeCopySpeed()
-                    let progress = progressManager.getOverallProgress()
-                    progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                }) { success in
-                    self.handleBackupCompletion(
-                        success: success,
-                        identifier: identifier,
-                        mediaItem: mediaItem,
-                        progressManager: progressManager,
-                        overallCompletedItems: &overallCompletedItems,
-                        failedItems: &failedItems,
-                        progressHandler: progressHandler
-                    )
-                    dispatchGroup.leave()
-                }
+//                if backedUpIdentifiers.contains(identifier) {
+//                    print("[backupPhotosToSSD_V2_Internal] 如果已备份，则跳过: identifier:\(identifier).")
+//                    continue // 如果已备份，则跳过
+//                }
                 
-            default:
-                dispatchGroup.leave() // 不支持的媒体类型
-            }
+                // 开始进入并发任务
+                dispatchGroup.enter()
+                
+                // 发送通知，标记开始备份此 `asset`
+                NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                    "identifier": identifier
+                ])
+                
+                // 控制并发
+                semaphore.wait()  // 等待信号量
+
+                
+                // 打印耗时开始
+                let startTime = Date()
+                
+                // 处理不同类型的媒体项
+                switch mediaItem.mediaItemType {
+                case .MediaItem_image:
+                    self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
+                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            progressManager: progressManager,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            progressHandler: progressHandler
+                        )
+                        dispatchGroup.leave()
+                        semaphore.signal()  // 完成后释放信号量
+                    }
+                    
+                case .MediaItem_livephoto:
+                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
+                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            progressManager: progressManager,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            progressHandler: progressHandler
+                        )
+                        dispatchGroup.leave()
+                        semaphore.signal()  // 完成后释放信号量
+                    }
+                    
+                case .MediaItem_video:
+                    self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+                        let progress = progressManager.getOverallProgress()
+                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+                    }) { success in
+                        self.handleBackupCompletion(
+                            success: success,
+                            identifier: identifier,
+                            mediaItem: mediaItem,
+                            progressManager: progressManager,
+                            overallCompletedItems: &overallCompletedItems,
+                            failedItems: &failedItems,
+                            progressHandler: progressHandler
+                        )
+                        dispatchGroup.leave()
+                        semaphore.signal()  // 完成后释放信号量
+                    }
+                    
+                default:
+                    dispatchGroup.leave() // 不支持的媒体类型
+                    semaphore.signal()  // 完成后释放信号量
+                }
+            }// autoreleasepool 结束
         }
         
         // TODO:Comic[dispatchGroup]移动
@@ -1129,63 +1160,65 @@ extension LXPhotoBackupManager {
         progressHandler: @escaping (Double, Double) -> Void,
         completion: @escaping (Bool) -> Void
     ) {
-        guard !self.isCancelled else {
-            completion(false)
-            return
-        }
-        
-        guard let asset = mediaItem.asset else {
-            completion(false)
-            return
-        }
-        
-        let assetResources = PHAssetResource.assetResources(for: asset)
-        
-        // 获取图片和视频资源
-        guard let imageResource = assetResources.first(where: { $0.type == .photo }),
-              let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
-            mediaItem.updateBackupStatus(.backupFailed)
-            completion(false)
-            return
-        }
-        
-        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-        let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg.tmp")
-        let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
-        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
-        
-        mediaItem.updateBackupStatus(.waitingForBackup)
-        
-        // 使用计数器来跟踪任务完成状态backupPhotosToSSD_V2_Internal
-        var completedTasks = 0
-        var successImage = false
-        var successVideo = false
-        
-        // 写入图片
-        writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                progressHandler(progress / 2, speed) // 图片进度贡献 50%
+        autoreleasepool { // 添加 autoreleasepool
+            guard !self.isCancelled else {
+                completion(false)
+                return
             }
-        } completion: { success in
-            successImage = success
-            completedTasks += 1
-            if completedTasks == 2 {
-                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate,progressManager: progressManager, completion: completion)
+            
+            guard let asset = mediaItem.asset else {
+                completion(false)
+                return
             }
-        }
-        
-        // 写入视频
-        writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                progressHandler(0.5 + progress / 2, speed) // 视频进度贡献 50%
+            
+            let assetResources = PHAssetResource.assetResources(for: asset)
+            
+            // 获取图片和视频资源
+            guard let imageResource = assetResources.first(where: { $0.type == .photo }),
+                  let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
+                mediaItem.updateBackupStatus(.backupFailed)
+                completion(false)
+                return
             }
-        } completion: { success in
-            successVideo = success
-            completedTasks += 1
-            if completedTasks == 2 {
-                self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate, progressManager: progressManager,completion: completion)
+            
+            let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
+            let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg.tmp")
+            let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
+            let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+            
+            mediaItem.updateBackupStatus(.waitingForBackup)
+            
+            // 使用计数器来跟踪任务完成状态backupPhotosToSSD_V2_Internal
+            var completedTasks = 0
+            var successImage = false
+            var successVideo = false
+            
+            // 写入图片
+            writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    progressHandler(progress / 2, speed) // 图片进度贡献 50%
+                }
+            } completion: { success in
+                successImage = success
+                completedTasks += 1
+                if completedTasks == 2 {
+                    self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate,progressManager: progressManager, completion: completion)
+                }
             }
-        }
+            
+            // 写入视频
+            writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
+                PhotoBackupQueueManager.photobackTransferQueue.async {
+                    progressHandler(0.5 + progress / 2, speed) // 视频进度贡献 50%
+                }
+            } completion: { success in
+                successVideo = success
+                completedTasks += 1
+                if completedTasks == 2 {
+                    self.finalizeBackup(successImage: successImage, successVideo: successVideo, mediaItem: mediaItem, imageFileUrl: imageFileUrl, videoFileUrl: videoFileUrl, creationDate: creationDate, progressManager: progressManager,completion: completion)
+                }
+            }
+        }// autoreleasepool 结束
     }
 
     private func finalizeBackup(
@@ -1208,18 +1241,20 @@ extension LXPhotoBackupManager {
             // 重命名图片文件
             do {
                 try self.fileManager.moveItem(at: imageFileUrl, to: finalImageFileUrl)
+//                try self.fileManager.replaceItemAt(imageFileUrl, withItemAt: finalImageFileUrl)
                 mediaItem.imgUrl = finalImageFileUrl
             } catch {
-                print("Failed to rename image file: \(error.localizedDescription)")
+                print("Failed to rename image file-[LivePhoto]: \(error.localizedDescription)")
                 success = false
             }
             
             // 重命名视频文件
             do {
                 try self.fileManager.moveItem(at: videoFileUrl, to: finalVideoFileUrl)
+//                try self.fileManager.replaceItemAt(videoFileUrl, withItemAt: finalVideoFileUrl)
                 mediaItem.videoUrl = finalVideoFileUrl
             } catch {
-                print("Failed to rename video file: \(error.localizedDescription)")
+                print("Failed to rename video file-[LivePhoto]: \(error.localizedDescription)")
                 success = false
             }
             
@@ -1259,230 +1294,78 @@ extension LXPhotoBackupManager {
                                 progressManager: BackupProgressManager, // 增加的参数
                                 progressHandler: @escaping (Double, Double) -> Void,
                                 completion: @escaping (Bool) -> Void) {
-        // Cancelling判断，不再执行新任务
-        guard !self.isCancelled else {
-            completion(false)
-            return
-        }
-        
-        let asset = mediaItem.asset ?? PHAsset()
-        
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .fastFormat
-        options.isSynchronous = false
-        options.isNetworkAccessAllowed = false
-        
-        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-        let fileExtension = getImageExtension(asset: asset)
-//        let imageSaveUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension(fileExtension)
-        let temporaryFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("\(fileExtension).tmp") // 临时文件名加 .tmp 后缀
-        
-        // Use creationDate, fallback to modificationDate, then fallback to current date
-        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
-        
-        mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
-        
-        // 检查是否为 WebP 格式
-        let isWebP = fileExtension.lowercased() == "webp"
-        
-        imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
-            guard let imageData = data else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
-                }
+        autoreleasepool {  // 在整个备份过程中使用 autoreleasepool 来帮助管理内存
+            // Cancelling判断，不再执行新任务
+            guard !self.isCancelled else {
+                completion(false)
                 return
             }
             
-            if let isInCloud = info?[PHImageResultIsInCloudKey] as? Bool, isInCloud {
-                print("[backupImage_V2] Photo is in iCloud. Downloading it locally...")
-                // You can handle iCloud download here
-            }
+            let asset = mediaItem.asset ?? PHAsset()
             
-            let magicNumberLength = 16
-            let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength) // 临时无效的 Magic Number
+            let options = PHImageRequestOptions()
+            options.deliveryMode = .fastFormat
+            options.isSynchronous = false
+            options.isNetworkAccessAllowed = false
             
-            // 修改 Magic Number
-            var dataToWrite = imageData
-            let originalMagicNumber = dataToWrite.prefix(magicNumberLength)
-            dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
+            let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
+            let fileExtension = getImageExtension(asset: asset)
+            //        let imageSaveUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension(fileExtension)
+            let temporaryFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("\(fileExtension).tmp") // 临时文件名加 .tmp 后缀
             
+            // Use creationDate, fallback to modificationDate, then fallback to current date
+            let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
             
-            // 打开输入和输出流进行数据写入
-            let fileSize = Int64(dataToWrite.count)
-            let inputStream = InputStream(data: dataToWrite)
-            inputStream.open()
-    
-            guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
-                }
-                return
-            }
+            mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
             
-            outputStream.open()
-            self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
+            // 检查是否为 WebP 格式
+            let isWebP = fileExtension.lowercased() == "webp"
             
-            let bufferSize = self.writeBufferSize // 256 KB buffer size
-            let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
-            defer { buffer.deallocate() }
-            
-            var totalBytesCopied: Int64 = 0
-            let startTime = Date()
-            
-            while inputStream.hasBytesAvailable {
-                let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
-                if bytesRead > 0 {
-                    let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-                    if bytesWritten > 0 {
-                        totalBytesCopied += Int64(bytesWritten)
-                        let progress = Double(totalBytesCopied) / Double(fileSize)
-                        let elapsedTime = Date().timeIntervalSince(startTime)
-                        let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
-                        PhotoBackupQueueManager.photobackTransferQueue.async {
-                            progressManager.updateCopiedBytes(bytesWritten:Int64(bytesWritten))
-                            progressHandler(progress, speedInBytesPerSecond)
-                        }
-                       
-                    } else {
-                        // 写入失败处理
-                        self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
-                        return
+            imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
+                guard let imageData = data else {
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                        completion(false)
                     }
-                } else if bytesRead < 0 {
-                    print("Error reading image chunk from source")
-                    self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
-                    return
-                } else {
-                    break
-                }
-            }
-            
-            inputStream.close()
-            outputStream.close()
-            // Removing streams
-            self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-            
-            // Save the image URL back to the MediaItem
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.imgUrl = temporaryFileUrl
-            }
-           
-            // 备份完修改临时文件为原文后缀名
-            let finalFileUrl = temporaryFileUrl.deletingPathExtension()
-            do {
-                try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
-    
-                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
-                mediaItem.imgUrl = finalFileUrl
-            } catch {
-                print("Failed to rename file: \(error.localizedDescription)")
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
-                }
-                return
-            }
-            
-            // Set the creation date, falling back to modificationDate or current date if necessary
-            do {
-                try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
-                print("Creation date set to: \(creationDate)")
-            } catch {
-                print("Failed to set creation date: \(error.localizedDescription)")
-            }
-    
-            PhotoBackupQueueManager.photobackTransferQueue.async {
-                mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
-                completion(true)
-            }
-            
-        }
-    }
-    
-    private func backupVideo_V2(_ mediaItem: MediaItem,
-                                to ssdUrl: URL,
-                                progressManager: BackupProgressManager, // 增加的参数
-                                progressHandler: @escaping (Double, Double) -> Void,
-                                completion: @escaping (Bool) -> Void) {
-        guard !self.isCancelled else {
-            completion(false)
-            return
-        }
-        
-        let asset = mediaItem.asset ?? PHAsset()
-        
-        let options = PHVideoRequestOptions()
-        options.deliveryMode = .fastFormat
-        options.isNetworkAccessAllowed = false
-        options.version = .original
-        
-        
-        let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-        let fileSize = estimateVideoSize(asset)
-        
-        // Use creationDate, fallback to modificationDate, then fallback to current date
-        let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
-        let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
-        
-        mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
-        
-        imageManager.requestAVAsset(forVideo: asset, options: options) { (avAsset, _, _) in
-            guard let urlAsset = avAsset as? AVURLAsset else {
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                    completion(false)
-                }
-                return
-            }
-            
-            do{
-                let fakeMagicNumber = Data(repeating: 0xFF, count: 16) // 假的 Magic Number
-                var originalMagicNumber = Data(count: 16)
-                
-                guard let inputStream = InputStream(url: urlAsset.url), let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
-                    mediaItem.updateBackupStatus(.backupFailed)
-                    completion(false)
                     return
                 }
                 
+                if let isInCloud = info?[PHImageResultIsInCloudKey] as? Bool, isInCloud {
+                    print("[backupImage_V2] Photo is in iCloud. Downloading it locally...")
+                    // You can handle iCloud download here
+                }
+                
+                let magicNumberLength = 16
+                let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength) // 临时无效的 Magic Number
+                
+                // 修改 Magic Number
+                var dataToWrite = imageData
+                let originalMagicNumber = dataToWrite.prefix(magicNumberLength)
+                dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
+                
+                
+                // 打开输入和输出流进行数据写入
+                let fileSize = Int64(dataToWrite.count)
+                let inputStream = InputStream(data: dataToWrite)
                 inputStream.open()
+                
+                guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                        completion(false)
+                    }
+                    return
+                }
+                
                 outputStream.open()
-                // TODO:Comic 这里想想
-//                defer {
-//                    inputStream.close()
-//                    outputStream.close()
-//                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-//                }
-                
-                // Step 1: 写入 fakeMagicNumber
-                fakeMagicNumber.withUnsafeBytes { buffer in
-                    _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: 16)
-                }
-                
-                // Step 2: 读取并保存 originalMagicNumber
-                let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
-                defer { skipBuffer.deallocate() }
-                
-                let bytesRead = inputStream.read(skipBuffer, maxLength: 16)
-                if bytesRead == 16 {
-                    originalMagicNumber = Data(bytes: skipBuffer, count: 16)
-                } else {
-                    throw NSError(domain: "InputStreamError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to read original Magic Number"])
-                }
-                
-                // Step 3: 正常写入数据
                 self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
                 
-                let bufferSize = self.writeBufferSize
+                let bufferSize = self.writeBufferSize // 256 KB buffer size
                 let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
                 defer { buffer.deallocate() }
                 
                 var totalBytesCopied: Int64 = 0
                 let startTime = Date()
-                var lastUpdateTime = Date() // [新增] 上次更新的时间
-                var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
                 
                 while inputStream.hasBytesAvailable {
                     let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
@@ -1490,28 +1373,21 @@ extension LXPhotoBackupManager {
                         let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                         if bytesWritten > 0 {
                             totalBytesCopied += Int64(bytesWritten)
-                            
                             let progress = Double(totalBytesCopied) / Double(fileSize)
-          
-    //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
-                            let currentTime = Date() // [新增] 当前时间
-                            let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
-                            
                             let elapsedTime = Date().timeIntervalSince(startTime)
                             let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
                             PhotoBackupQueueManager.photobackTransferQueue.async {
-                                progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
+                                progressManager.updateCopiedBytes(bytesWritten:Int64(bytesWritten))
                                 progressHandler(progress, speedInBytesPerSecond)
                             }
-                           
+                            
                         } else {
-                            print("Error writing video chunk to disk")
                             // 写入失败处理
                             self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                             return
                         }
                     } else if bytesRead < 0 {
-                        print("Error reading video chunk from source")
+                        print("Error reading image chunk from source")
                         self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                         return
                     } else {
@@ -1524,34 +1400,200 @@ extension LXPhotoBackupManager {
                 // Removing streams
                 self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
                 
-                let elapsedTime = Date().timeIntervalSince(startTime)
+                // Save the image URL back to the MediaItem
+                //            PhotoBackupQueueManager.photobackTransferQueue.async {
+                //                mediaItem.imgUrl = temporaryFileUrl
+                //            }
+                mediaItem.imgUrl = temporaryFileUrl
                 
-                // Save video URL back to the MediaItem
-                PhotoBackupQueueManager.photobackTransferQueue.async {
-                    mediaItem.videoUrl = temporaryFileUrl
-                }
-               
-        
-                // 恢复 Magic Number
-                try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
-                
-                // 重命名文件
+                // 备份完修改临时文件为原文后缀名
                 let finalFileUrl = temporaryFileUrl.deletingPathExtension()
-                try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
-                mediaItem.videoUrl = finalFileUrl
+                do {
+                    try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
+                    
+                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
+                    mediaItem.imgUrl = finalFileUrl
+                } catch {
+                    print("Failed to rename file: \(error.localizedDescription)")
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                        completion(false)
+                    }
+                    return
+                }
+                
+                // Set the creation date, falling back to modificationDate or current date if necessary
+                do {
+                    try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
+                    //                print("Creation date set to: \(creationDate)")
+                } catch {
+                    print("Failed to set creation date: \(error.localizedDescription)")
+                }
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true)
                 }
-    
+                
             }
-            catch{
-                print("Backup failed with error: \(error.localizedDescription)")
-                self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+        } //autoreleasepool 结束
+    }
+    
+    private func backupVideo_V2(_ mediaItem: MediaItem,
+                                to ssdUrl: URL,
+                                progressManager: BackupProgressManager, // 增加的参数
+                                progressHandler: @escaping (Double, Double) -> Void,
+                                completion: @escaping (Bool) -> Void) {
+        autoreleasepool {
+            guard !self.isCancelled else {
+                completion(false)
                 return
             }
-        }
+            
+            
+            let asset = mediaItem.asset ?? PHAsset()
+            
+            let options = PHVideoRequestOptions()
+            options.deliveryMode = .fastFormat
+            options.isNetworkAccessAllowed = false
+            options.version = .original
+            
+            
+            let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
+            let fileSize = estimateVideoSize(asset)
+            
+            // Use creationDate, fallback to modificationDate, then fallback to current date
+            let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+            let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
+            
+            mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
+            
+            
+            imageManager.requestAVAsset(forVideo: asset, options: options) { (avAsset, _, _) in
+                guard let urlAsset = avAsset as? AVURLAsset else {
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                        completion(false)
+                    }
+                    return
+                }
+                
+                do{
+                    let fakeMagicNumber = Data(repeating: 0xFF, count: 16) // 假的 Magic Number
+                    var originalMagicNumber = Data(count: 16)
+                    
+                    guard let inputStream = InputStream(url: urlAsset.url), let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
+                        mediaItem.updateBackupStatus(.backupFailed)
+                        completion(false)
+                        return
+                    }
+                    
+                    inputStream.open()
+                    outputStream.open()
+                    // TODO:Comic 这里想想
+                    //                defer {
+                    //                    inputStream.close()
+                    //                    outputStream.close()
+                    //                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                    //                }
+                    
+                    // Step 1: 写入 fakeMagicNumber
+                    fakeMagicNumber.withUnsafeBytes { buffer in
+                        _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: 16)
+                    }
+                    
+                    // Step 2: 读取并保存 originalMagicNumber
+                    let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
+                    defer { skipBuffer.deallocate() }
+                    
+                    let bytesRead = inputStream.read(skipBuffer, maxLength: 16)
+                    if bytesRead == 16 {
+                        originalMagicNumber = Data(bytes: skipBuffer, count: 16)
+                    } else {
+                        throw NSError(domain: "InputStreamError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to read original Magic Number"])
+                    }
+                    
+                    // Step 3: 正常写入数据
+                    self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                    
+                    let bufferSize = self.writeBufferSize
+                    let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+                    defer { buffer.deallocate() }
+                    
+                    var totalBytesCopied: Int64 = 0
+                    let startTime = Date()
+                    var lastUpdateTime = Date() // [新增] 上次更新的时间
+                    var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
+                    
+                    while inputStream.hasBytesAvailable {
+                        let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
+                        if bytesRead > 0 {
+                            let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
+                            if bytesWritten > 0 {
+                                totalBytesCopied += Int64(bytesWritten)
+                                
+                                let progress = Double(totalBytesCopied) / Double(fileSize)
+                                
+                                //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
+                                let currentTime = Date() // [新增] 当前时间
+                                let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
+                                
+                                let elapsedTime = Date().timeIntervalSince(startTime)
+                                let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+                                PhotoBackupQueueManager.photobackTransferQueue.async {
+                                    progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
+                                    progressHandler(progress, speedInBytesPerSecond)
+                                }
+                                
+                            } else {
+                                print("Error writing video chunk to disk")
+                                // 写入失败处理
+                                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                                return
+                            }
+                        } else if bytesRead < 0 {
+                            print("Error reading video chunk from source")
+                            self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
+                            return
+                        } else {
+                            break
+                        }
+                    }
+                    
+                    inputStream.close()
+                    outputStream.close()
+                    // Removing streams
+                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+                    
+                    let elapsedTime = Date().timeIntervalSince(startTime)
+                    
+                    // Save video URL back to the MediaItem
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.videoUrl = temporaryFileUrl
+                    }
+                    
+                    
+                    // 恢复 Magic Number
+                    try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
+                    
+                    // 重命名文件
+                    let finalFileUrl = temporaryFileUrl.deletingPathExtension()
+                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
+                    mediaItem.videoUrl = finalFileUrl
+                    
+                    PhotoBackupQueueManager.photobackTransferQueue.async {
+                        mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
+                        completion(true)
+                    }
+                    
+                }
+                catch{
+                    print("Backup failed with error: \(error.localizedDescription)")
+                    self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                    return
+                }
+            }
+        } // 结束 autoreleasepool
     }
     
     /// 恢复文件的 Magic Number（通常用于视频或图片文件头的修复操作）
@@ -1722,7 +1764,7 @@ extension LXPhotoBackupManager {
                     guard let self = self else { return }
                     
 //                    self.unbackedAssets.append(contentsOf: mediaItems)
-                    self.updateUnbackedAssets(with: totalMediaItems)
+                    self.updateUnbackedAssets(with: mediaItems)
                     
                     print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count) unbackedAssets :\( self.unbackedAssets.count) totalMediaItems:\(totalMediaItems.count)")
                     
@@ -1836,9 +1878,114 @@ extension LXPhotoBackupManager {
             )
         }
     }
-        
-    // 扫描未备份媒体资源
-    func checkAndScanForUnbackedAssets_V2(ssdURL: URL, completion: @escaping ([MediaItem], Int64, TimeInterval,BackupProgressManager) -> Void, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+    
+    /// 将相册备份到外接盘 (V4 version)
+    func backupAlbumsToSSD_V4(
+        unbackedAssets: [MediaItem], // Directly using unbackedAssets as input
+        usbURL: URL,
+        progressHandler: @escaping (String, Double, Int, Int, Double, String) -> Void,
+        completion: @escaping (Bool, Error?) -> Void,
+        sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
+    ) {
+        PhotoBackupQueueManager.photobackTransferQueue.async {
+            guard !self.isCancelled,
+                  self.currentBackupStatus != .checking,
+                  self.currentBackupStatus != .scanning,
+                  self.currentBackupStatus != .backuping else {
+                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                return
+            }
+            
+            self.currentBackupStatus = .backuping // Set status to backup in progress
+            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
+            var totalItems = unbackedAssets.count // Use the count of unbacked assets
+            var overallCompletedItems = 0 // Track completed items
+            var failedItems = 0 // Track failed items
+            let progressManager = BackupProgressManager(totalAssets: totalItems) // Manage progress
+            self.unbackedAssets.removeAll()
+            self.unbackedAssets.append(contentsOf: unbackedAssets)
+            
+            print(message: "[backupAlbumsToSSD_V4-progressHandler]--unbackedAssets: \(self.unbackedAssets.count)")
+            
+            // 计算文件大小 Start the size calculation asynchronously
+            self.calculateTotalSize(for: self.unbackedAssets) { totalSize in
+                // Handle the calculated total size
+                progressManager.updateTotalSize(totalSize)
+                print(message: "[calculateTotalSize] -- totalSize:\(totalSize)")
+                DispatchQueue.main.async
+                {
+                    sizeCalculationCompletion(totalSize)
+                }
+            }
+    
+            // Create the shared dispatchGroup
+            let dispatchGroup = DispatchGroup() // Shared dispatch group
+            
+            // Directly process the unbacked assets and start backup
+            self.backupPhotosToSSD_V2_Internal(
+                unbackedAssets, // Use passed unbackedAssets directly
+                diskPath: backupFolderURL,
+                progressManager: progressManager,
+                dispatchGroup: dispatchGroup, // Pass dispatch group for synchronization
+                progressHandler: { identifier, overallProgress, completedInPage, remainingInPage, realTimeSpeed, averageSpeed in
+                    // Cumulative progress calculation
+                    let overallProgress = progressManager.getOverallProgress()
+                    let overallCompletedItems = progressManager.getCompletedAssets()
+                    
+                    let remainingTime = self.calculateRemainingTime(
+                        totalSize: progressManager.getTotalSize(),
+                        progress: overallProgress,
+                        speed: realTimeSpeed
+                    )
+                    
+                    // Call the main progressHandler with cumulative stats
+                    progressHandler(
+                        identifier,
+                        overallProgress,
+                        overallCompletedItems,
+                        totalItems - overallCompletedItems,
+                        realTimeSpeed,
+                        remainingTime
+                    )
+                },
+                completion: { success, error in
+                    if !success {
+                        print(message: "Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                        failedItems += 1 // Track failure
+                    }
+                    
+                    overallCompletedItems = progressManager.getCompletedAssets()
+                    failedItems = progressManager.getFailedAssets()
+                    totalItems = progressManager.totalAssets
+                    
+                    print(message: "[backupAlbumsToSSD_V4-progressHandler]--totalItems: \(totalItems), completed: \(overallCompletedItems), failed: \(failedItems)")
+                    
+                    if overallCompletedItems + failedItems == totalItems {
+                        LXFileDAO.shared.flushNow {
+                            print("[backupAlbumsToSSD_V4-flushNow] Final pending records flushed.")
+                        }
+                        
+                        // Backup complete, update status
+                        self.currentBackupStatus = .backupDone
+                        self.clearUnbackedAssets() // Clear unbacked assets after completion
+                        
+                        // Call completion handler
+                        if failedItems == 0 {
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
+                            completion(true, nil)
+                        } else {
+                            let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+                            NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
+                            completion(false, error)
+                        }
+                    }
+                }
+            )
+        }
+    }
+    
+    // 备份准备数据局，并异步计算totalsize
+    func checkAndPrepareForBackup(ssdURL: URL, unbackedItems: [MediaItem], completion: @escaping ([MediaItem], BackupProgressManager) -> Void, sizeCompletion: @escaping (Int64) -> Void) {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }
             
@@ -1847,9 +1994,9 @@ extension LXPhotoBackupManager {
                   self.currentBackupStatus != .checking,
                   self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
-                print("[checkAndScanForUnbackedAssets_V2] Backup operation is already in progress.")
-                print("[checkAndScanForUnbackedAssets_V2] Current Backup Status: \(self.currentBackupStatus)")
-                print("[checkAndScanForUnbackedAssets_V2] Is Cancelled: \(self.isCancelled)")
+                print("[checkAndPrepareForBackup] Backup operation is already in progress.")
+                print("[checkAndPrepareForBackup] Current Backup Status: \(self.currentBackupStatus)")
+                print("[checkAndPrepareForBackup] Is Cancelled: \(self.isCancelled)")
                 return
             }
             
@@ -1857,170 +2004,120 @@ extension LXPhotoBackupManager {
             self.currentBackupStatus = .checking
             self.clearUnbackedAssets()
             
-            print("[currentBackupStatus--checking] checkAndScanForUnbackedAssets_V2 .checking")
+            print("[currentBackupStatus--checking] checkAndPrepareForBackup .checking")
             
-            // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
-            LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: ssdURL) { success in
-                if success {
-                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
-                } else {
-                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
+            // Initialize progress manager early
+            let progressManager = BackupProgressManager(totalAssets: unbackedItems.count)
+            
+            // Proceed with the unbacked items
+            self.unbackedAssets = unbackedItems // Set unbacked items
+            print("[checkAndPrepareForBackup] Total unbacked items: \(self.unbackedAssets.count)")
+            
+            // Check if auto-backup is supported
+            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                // Set status to idle if auto-backup is supported
+                self.currentBackupStatus = .idle
+                print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
+                
+                // Call completion after the scan sync process
+                DispatchQueue.main.async {
+                    completion(self.unbackedAssets, progressManager)
+                }
+            } else {
+                // Set status to pending if auto-backup is not enabled
+                self.currentBackupStatus = .pending
+                print("[checkAndPrepareForBackup]--unbackedAssets: \(self.unbackedAssets.count)")
+                
+                // Call completion immediately without the scan sync process
+                DispatchQueue.main.async {
+                    completion(self.unbackedAssets, progressManager)
                 }
             }
-            
-            // Log the start time
-            let startTime = Date()
-            // Retrieve user-selected albums and check if there are available albums
-            let allAlbums = LXPhotosAccess.shared.loadAlbums()
-            print("[checkAndScanForUnbackedAssets_V2] 开始扫描未备份文件 Total albums available: \(allAlbums.count)")
-            
-            // Verify there are albums available and that user-selected albums are retrieved
-            guard allAlbums.count > 0, let selectedAlbumsWithAssets = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() else {
-                print("[checkAndScanForUnbackedAssets_V2] No selected albums or no available albums.")
-                self.currentBackupStatus = .checkDone
-                completion([], 0, 0, BackupProgressManager(totalAssets: 0))
-                return
-            }
-            
-            self.unbackedAssets = []  // Reset unbackedAssets at the beginning of the check
-            // Initialize progress manager early
-            let progressManager = BackupProgressManager(totalAssets: 0)
-                        
-            // Fetch albums with selected assets in a paginated manner
-            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
-                albums: selectedAlbumsWithAssets,
-                backupfilterType: LXAlbumBackupSetManager.shared.getAlbumBackupFileType(),
-                pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
-                    guard let self = self else { return }
-                    
-                    // Check if the operation was cancelled
-                    guard !self.isCancelled else {
-                        print("[checkAndScanForUnbackedAssets_V2] Operation cancelled during page processing.")
-                        completion([], 0, 0,BackupProgressManager(totalAssets: 0))
-                        return
-                    }
-                    
-                    for mediaItem in mediaItems {
-                        guard let asset = mediaItem.asset else { continue }
-                        // Construct the expected file path on the SSD for each media item
-                        if let fileURL = self.constructSSDPathForAsset(asset: asset, in: ssdURL) {
-                            if !FileManager.default.fileExists(atPath: fileURL.path) {
-                                unbackedAssets.append(mediaItem)
-                                mediaItem.updateBackupStatus(.unknown)
-                            } else {
-                                mediaItem.updateBackupStatus(.backupCompleted)
-                            }
-                        }
-                    }
-                    
-                    // If it's the last page, finalize and return the data
-                    if isLastPage {
-                        guard !self.isCancelled else {
-                            print("[checkAndScanForUnbackedAssets_V2] Operation cancelled before finalizing.")
-                            completion([], 0, 0,BackupProgressManager(totalAssets: 0))
-                            return
-                        }
-                        
-                        self.currentBackupStatus = .checkDone
-                        
-                        // Calculate the elapsed time and log it
-                        let endTime = Date()
-                        let elapsedTime = endTime.timeIntervalSince(startTime)
-                        print("[checkAndScanForUnbackedAssets_V2] 未备份文件扫描完成，耗时: \(elapsedTime) 秒，未备份文件数量: \(self.unbackedAssets.count)")
-                        
-                        
-                        // Create the `ProgressManager` after determining the total number of assets
-                        progressManager.totalAssets = self.unbackedAssets.count
-                        
-                        // If auto-backup is enabled, proceed directly with the calculated size and time
-                        if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
-                            //                        self.currentBackupStatus = .scanning
-                            self.currentBackupStatus = .idle
-                            print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
-                            
-                            // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
-                            LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: ssdURL) { success in
-                                if success {
-                                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
-                                } else {
-                                    print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
-                                }
-                            }
-
-                            DispatchQueue.main.async {
-                                completion(self.unbackedAssets, 0, 0,progressManager)
-                            }
-                        } else {
-                            // Set status to pending if auto-backup is not enabled
-                            self.currentBackupStatus = .pending
-                            print(message: "[checkAndScanForUnbackedAssets_V2]--unbackedAssets:\(self.unbackedAssets.count)")
-                           
-                            DispatchQueue.main.async {
-                                completion(self.unbackedAssets, 0, 0, progressManager)
-                            }
-                        }
-                    }
-                }, completion: { _ in
-                    // Final completion block for when all batches have been processed
-                    print(message: "[checkAndScanForUnbackedAssets_V2]--[FinalCompletion] Completed checking. Unbacked assets count: \(self.unbackedAssets.count)")
-                },countCompletion: { totalCount in
-                    print(message: "[checkAndScanForUnbackedAssets_V2]--[countCompletion] Total asset count from countCompletion: \(totalCount)")
-                    progressManager.totalAssets = totalCount
-                },sizeCalculationCompletion: { totalSize in
-                    print(message: "[sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
-                    progressManager.updateTotalSize(totalSize)
-                    // 调度到主线程，确保安全地更新 UI
-                    DispatchQueue.main.async {
-                        sizeCompletion(totalSize, 0.0)
-                    }
-                })
         }
     }
     
-    // New asynchronous method to calculate total size and estimated copy time
-    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], progressManager: BackupProgressManager, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
-        let startTime = Date() // 记录开始时间
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self = self else { return }
+    // 计算asset文件大小
+    func calculateTotalSize(for unbackedItems: [MediaItem], completion: @escaping (Int64) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let dispatchGroup = DispatchGroup() // 用于同步所有计算任务
+            let processorCount = ProcessInfo.processInfo.processorCount // 获取设备核心数
+            let maxConcurrentOperations = min(processorCount, 4) // 设置最大并发线程数
+            let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数
             
             var totalSize: Int64 = 0
-            var estimatedCopyTime: TimeInterval = 0
-            
-            for mediaItem in mediaItems {
+            for mediaItem in unbackedItems {
                 guard let asset = mediaItem.asset else { continue }
                 
-                // Calculate size and time based on media type
-                let fileSize: Int64
-                switch asset.mediaType {
-                case .image:
-                    if asset.mediaSubtypes.contains(.photoLive) {
-                        fileSize = self.estimateLivePhotoSize(asset)
-                    } else {
-                        fileSize = self.estimateImageSize(asset)
-                    }
-                case .video:
-                    fileSize = self.estimateVideoSize(asset)
-                default:
-                    fileSize = 0 // Unsupported media type
-                }
+                dispatchGroup.enter() // 进入DispatchGroup
+                semaphore.wait() // 等待信号量，控制并发数
                 
-                totalSize += fileSize
-                estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
+                // Directly use the asset to estimate its size
+                totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
+                
+                dispatchGroup.leave() // 完成任务，离开DispatchGroup
+                semaphore.signal() // 释放信号量，允许其他线程执行
             }
             
-            progressManager.updateTotalSize(totalSize)
             
-            // 打印耗时
-            let endTime = Date()
-            let duration = endTime.timeIntervalSince(startTime)
-            print("[calculateSizeAndTimeForUnbackedAssets] 耗时: \(duration) 秒 totalSize:\(totalSize)")
-            
-            // Update size and time asynchronously
-            DispatchQueue.main.async {
-                sizeCompletion(totalSize, estimatedCopyTime)
+            dispatchGroup.notify(queue: .main) {
+                // 所有计算完成后，调用completion回调返回总大小
+                completion(totalSize)
             }
+            
+//            // Call completion with the total size
+//            DispatchQueue.main.async {
+//                completion(totalSize)
+//            }
         }
     }
+    
+    
+    
+    
+//    // New asynchronous method to calculate total size and estimated copy time
+//    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], progressManager: BackupProgressManager, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
+//        let startTime = Date() // 记录开始时间
+//        DispatchQueue.global(qos: .utility).async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            var totalSize: Int64 = 0
+//            var estimatedCopyTime: TimeInterval = 0
+//            
+//            for mediaItem in mediaItems {
+//                guard let asset = mediaItem.asset else { continue }
+//                
+//                // Calculate size and time based on media type
+//                let fileSize: Int64
+//                switch asset.mediaType {
+//                case .image:
+//                    if asset.mediaSubtypes.contains(.photoLive) {
+//                        fileSize = self.estimateLivePhotoSize(asset)
+//                    } else {
+//                        fileSize = self.estimateImageSize(asset)
+//                    }
+//                case .video:
+//                    fileSize = self.estimateVideoSize(asset)
+//                default:
+//                    fileSize = 0 // Unsupported media type
+//                }
+//                
+//                totalSize += fileSize
+//                estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
+//            }
+//            
+//            progressManager.updateTotalSize(totalSize)
+//            
+//            // 打印耗时
+//            let endTime = Date()
+//            let duration = endTime.timeIntervalSince(startTime)
+//            print("[calculateSizeAndTimeForUnbackedAssets] 耗时: \(duration) 秒 totalSize:\(totalSize)")
+//            
+//            // Update size and time asynchronously
+//            DispatchQueue.main.async {
+//                sizeCompletion(totalSize, estimatedCopyTime)
+//            }
+//        }
+//    }
     
     // Helper function to construct the expected file path in SSD based on asset's creation date
     private func constructSSDPathForAsset(asset: PHAsset, in backupFolderURL: URL) -> URL? {

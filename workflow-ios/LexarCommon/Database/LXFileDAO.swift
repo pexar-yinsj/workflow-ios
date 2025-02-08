@@ -280,7 +280,7 @@ final class LXFileDAO {
                 db,
                 sql: """
                 SELECT MAX(id) AS maxId, COUNT(*) AS totalCount
-                FROM files
+                FROM lx_media_backup
                 WHERE disk_id = ? AND is_deleted = ?
                 """,
                 arguments: [diskId, false]
@@ -383,6 +383,19 @@ final class LXFileDAO {
                     .filter(recordIDs.contains(Column("id")))
                     .updateAll(db, Column("is_deleted").set(to: true))
             }
+        }
+    }
+    
+    // 查找出所有满足已经备份的文件名
+    func fetchAllAssetIdentifiersFromDatabase(diskId: String) throws -> [String] {
+        try dbPool.read { db in
+            try String.fetchAll(
+                db,
+                sql: """
+                SELECT file_asset_identifier FROM lx_media_backup WHERE disk_id = ? AND is_deleted = ? AND from_resource = 0
+                """,
+                arguments: [diskId, false]
+            )
         }
     }
     
@@ -512,7 +525,8 @@ extension LXFileDAO {
             mediaItemType: mediaItem.mediaItemType?.intValue ?? 0,
             isDeleted: false,
             fromResource: mediaItem.fromResource ,// 0: 来自app备份 1: 来自外部磁盘扫描
-            duration: mediaItem.videoDuration
+            duration: mediaItem.videoDuration,
+            fileAssetIdentifier: mediaItem.asset?.localIdentifier ?? "unknown"
         )
         
         return record

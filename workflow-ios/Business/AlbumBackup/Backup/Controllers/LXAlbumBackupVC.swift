@@ -41,7 +41,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     var albums: [Album] = []
     
     // 没开自动备份的进度管理器，需要等接收size计算的更新
-    var pendingProgressManager : BackupProgressManager?
+//    var pendingProgressManager : BackupProgressManager?
     private var pendingTasks: [MediaItem] = [] // 存储待备份的任务
     private var globalInsertedAssets: Set<String> = [] // 存储已处理的 insertedAssets 的 localIdentifier
     
@@ -374,83 +374,130 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         }
     }
     
-    /// 扫描外接盘同时处理备份操作
-    @objc private func scanExternalSSD() {
-        // Only scan if there is no external disk issue
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-            self.statusView.configure(with: .noDetectedDrives)
+    // 初始化系统相册数据，筛选出待备份数据
+    @objc private func initializeSystemAlbum() {
+        let selectedAlbums: [Album] = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() ?? [] // 获取选择的相册
+        
+        guard !selectedAlbums.isEmpty else {
+            print("[initializeSystemAlbum] No selected albums or no available albums.")
+            // 这里可以加上完成回调或状态更新，比如：
+            // self.currentBackupStatus = .checkDone
+            // completion([], 0, 0, BackupProgressManager(totalAssets: 0))
             return
         }
-
-        // 扫描未备份媒体资源
-        LXPhotoBackupManager.shared.checkAndScanForUnbackedAssets_V2(ssdURL: desUrl, completion: { (unbackedAssets, initialTotalSize, initialEstimatedTime,progressManager) in
-            // Initial completion handler is triggered immediately for starting the backup process
+        
+        print(message: "[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
+        // 查询并初始化系统相册
+        LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+            // 处理 unbackedItems，这是未备份的媒体项数组
+            print(message: "[initializeSystemAlbum]--unbackedItems:\(unbackedAssets.count)")
+            
+            // 刷新系统相册列表
+            DispatchQueue.main.async {
+                self.backupPhotoListView.updateDataSourceForSystemAlbum()
+            }
+            
+            // 判断磁盘能不能访问，不能只需更新系统相册的数据，不再触发备份
+            if  !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                self.statusView.configure(with: .noDetectedDrives)
+                return
+            }
+            
+            // 检查有没有数据要备份
             if unbackedAssets.isEmpty {
-                print("[checkAndScanForUnbackedAssets]-- No unbacked assets found.")
+                print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
                 
                 DispatchQueue.main.async {
                     self.statusView.configure(with: .pending(remainBackup: 0))
                 }
                 return
             }
-        
-            print("[checkAndScanForUnbackedAssets]-- Found \(unbackedAssets.count) unbacked assets.")
             
-            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
-                print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
-                DispatchQueue.main.async {
-                    // Configure status view initially
-                    self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0, remainingTime: ""))
-                    self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: 0,progress: 0, speed: 0, remainingTime: ""))
-                }
-                
-                // Start backup
-                LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-                    unbackedAssets,
-                    diskPath: self.desUrl,
-                    inputProgressManager: progressManager,
-                    progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                        let totalItems = completedPhotos + remainingAssets
-                        print(message: "[checkAndScanForUnbackedAssets]-- Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                        print(message: "[checkAndScanForUnbackedAssets]-- Completed: \(completedPhotos), Remaining: \(remainingAssets),speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, remainingTime: \(remainingTime)")
-                        
+            
+            // Call checkAndPrepareForBackup, passing necessary arguments
+            LXPhotoBackupManager.shared.checkAndPrepareForBackup(
+                ssdURL: self.desUrl,  // The SSD URL for backup
+                unbackedItems: unbackedAssets,  // Unbacked media items
+                completion: { updatedUnbackedItems, progressManager in
+                    // Handle completion with the updated unbacked items and progress manager
+                    print("[checkAndPrepareForBackup]--Updated unbackedItems count: \(updatedUnbackedItems.count)")
+                    
+                    if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                        print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                         DispatchQueue.main.async {
-                            // Optionally, update the UI with real-time progress data
-                            self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed,remainingTime: remainingTime))
-                            self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime:remainingTime))
+                            // Configure status view initially
+                            self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0, remainingTime: ""))
+                            self.backListVC?.updateBackupStatus(.backingUp(completed: 0, total: 0,progress: 0, speed: 0, remainingTime: ""))
                         }
-                      
-                    },
-                    completion: { success, error in
-                        DispatchQueue.main.async {
-                            if success {
-                                print("[checkAndScanForUnbackedAssets]-- Backup completed successfully!")
-                                self.statusView.configure(with: .completed)
-                            } else {
-                                print("[checkAndScanForUnbackedAssets]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                                // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
-                                self.statusView.configure(with: .failed(error: nil))
+                        
+                        // Start backup
+                        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+                            unbackedAssets,
+                            diskPath: self.desUrl,
+                            inputProgressManager: progressManager,
+                            progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+                                let totalItems = completedPhotos + remainingAssets
+                                DispatchQueue.main.async {
+                                    // Optionally, update the UI with real-time progress data
+                                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed,remainingTime: remainingTime))
+                                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems,progress:progress, speed: speed, remainingTime:remainingTime))
+                                }
+                                
+                            },
+                            completion: { success, error in
+                                DispatchQueue.main.async {
+                                    if success {
+                                        print("[checkAndPrepareForBackup]-- Backup completed successfully!")
+                                        self.statusView.configure(with: .completed)
+                                    } else {
+                                        print("[checkAndPrepareForBackup]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                                        // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
+                                        self.statusView.configure(with: .failed(error: nil))
+                                    }
+                                }
+                            },
+                            sizeCompletion: { totalSize in
+                                // Handle the total size of the unbacked items
+                                print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                                DispatchQueue.main.async {
+                                    //                                    self.pendingProgressManager?.updateTotalSize(totalSize)
+                                    self.statusView.updateTotalSize(totalSize)
+                                    self.backListVC?.statusView?.updateTotalSize(totalSize)
+                                }
                             }
+                        )
+                    } else {
+                        print("[checkAndPrepareForBackup]-- Non-automatic backup mode")
+                        DispatchQueue.main.async {
+                            //                            self.resetPendingProgressManager(totalAssets: unbackedAssets.count)
+                            self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
+                            self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
                         }
                     }
-                )
-            } else {
-                print("[checkAndScanForUnbackedAssets]-- Non-automatic backup mode")
-
-                DispatchQueue.main.async {
-                    self.resetPendingProgressManager(totalAssets: unbackedAssets.count)
-                    self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
-                    self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
+                    
+                },
+                sizeCompletion: { totalSize in
+                    // Handle the total size of the unbacked items
+                    print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                    DispatchQueue.main.async {
+                        //                        self.pendingProgressManager?.updateTotalSize(totalSize)
+                        self.statusView.updateTotalSize(totalSize)
+                        self.backListVC?.statusView?.updateTotalSize(totalSize)
+                    }
                 }
-            }
-        }, sizeCompletion: { totalSize, estimatedTime in
-            print("[checkAndScanForUnbackedAssets]-- totalSize :\(totalSize)")
-            DispatchQueue.main.async {
-                self.pendingProgressManager?.updateTotalSize(totalSize)
-                self.statusView.updateTotalSize(totalSize)
-                self.backListVC?.statusView?.updateTotalSize(totalSize)
-            }
-        })
+            )
+        }
+    }
+    
+    /// 扫描外接盘同时处理备份操作
+    @objc private func scanExternalSSD() {
+        // Only scan if there is no external disk issue
+        //        if !LXPhotoBackupManager.shared.isBackupSetupFinished() || !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        //            self.statusView.configure(with: .noDetectedDrives)
+        //            return
+        //        }
+        // 扫描未备份媒体资源
+        initializeSystemAlbum()
     }
     
     // 没开自动备份，点击按钮时候的操作
@@ -462,20 +509,15 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             }
             
             // 从已扫描的结果中获取 totalSize
-            pendingProgressManager?.totalAssets = unbackedAssets.count
-
-            print("[startBackupDirectly] Starting backup with \(unbackedAssets.count) unbacked assets and total size \(pendingProgressManager?.getTotalSize()) bytes.")
+            print("[startBackupDirectly] Starting backup with \(unbackedAssets.count).")
             
             // 启动备份
             LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                 unbackedAssets,
                 diskPath: self.desUrl,
-                inputProgressManager: pendingProgressManager,
+//                inputProgressManager: pendingProgressManager,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                    let totalItems = completedPhotos + remainingAssets
-                    print(message: "[startBackupDirectly] Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                    print(message: "[startBackupDirectly] Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, Remaining Time: \(remainingTime)")
-                    
+                    let totalItems = completedPhotos + remainingAssets                    
                     DispatchQueue.main.async {
                         self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
                         self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
@@ -490,6 +532,15 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                             print("[startBackupDirectly] Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                             self.statusView.configure(with: .failed(error: nil))
                         }
+                    }
+                }, 
+                sizeCompletion: { totalSize in
+                    // Handle the total size of the unbacked items
+                    print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                    DispatchQueue.main.async {
+//                        self.pendingProgressManager?.updateTotalSize(totalSize)
+                        self.statusView.updateTotalSize(totalSize)
+                        self.backListVC?.statusView?.updateTotalSize(totalSize)
                     }
                 }
             )
@@ -517,12 +568,21 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         checkInitialSetup()
     }
     
+    // 初始化设置时，系统相册数据拉取完，刷新列表
+    func reloadDataSourceForSystemAlbum()
+    {
+        // 刷新系统相册列表
+        DispatchQueue.main.async {
+            self.backupPhotoListView.updateDataSourceForSystemAlbum()
+        }
+    }
+    
     func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64) {
         print("[updateTotalSizeOfBackingUpMediaItems]-- Asynchronously calculated total size: \(totalSize) bytes.")
         // Update UI or other components with the accurate size and time information
         self.statusView.updateTotalSize(totalSize)
         self.backListVC?.statusView?.updateTotalSize(totalSize)
-        self.pendingProgressManager?.updateTotalSize(totalSize)
+//        self.pendingProgressManager?.updateTotalSize(totalSize)
     }
     
     func updateBackingUpProgressWith(completedPhotos: Int, totalItems: Int, progress: Double, speed: Double, remainingTime: String){
@@ -788,6 +848,15 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                         print("[executeBackupTask] Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                         self.statusView.configure(with: .failed(error: nil))
                     }
+                }
+            }, 
+            sizeCompletion: { totalSize in
+                // Handle the total size of the unbacked items
+                print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                DispatchQueue.main.async {
+//                    self.pendingProgressManager?.updateTotalSize(totalSize)
+                    self.statusView.updateTotalSize(totalSize)
+                    self.backListVC?.statusView?.updateTotalSize(totalSize)
                 }
             }
         )
@@ -1057,20 +1126,20 @@ extension LXAlbumBackupVC{
             self.statusView.configure(with: .pending(remainBackup: totalItems))
             
             // 重置并创建新的 progressManager
-            resetPendingProgressManager(totalAssets: totalItems)
+//            resetPendingProgressManager(totalAssets: totalItems)
         }
     }
     
-    private func resetPendingProgressManager(totalAssets: Int) {
-        if pendingProgressManager != nil {
-            print("[resetPendingProgressManager] Clearing old pendingProgressManager.")
-            pendingProgressManager = nil
-        }
-        
-        // 创建新的 progressManager
-        pendingProgressManager = BackupProgressManager(totalAssets: totalAssets)
-        print("[resetPendingProgressManager] Created new pendingProgressManager with totalAssets: \(totalAssets).")
-    }
+//    private func resetPendingProgressManager(totalAssets: Int) {
+//        if pendingProgressManager != nil {
+//            print("[resetPendingProgressManager] Clearing old pendingProgressManager.")
+//            pendingProgressManager = nil
+//        }
+//        
+//        // 创建新的 progressManager
+//        pendingProgressManager = BackupProgressManager(totalAssets: totalAssets)
+//        print("[resetPendingProgressManager] Created new pendingProgressManager with totalAssets: \(totalAssets).")
+//    }
     
     // 检查当前备份drive是否连接
     private func checkExternalDriveDetectionStatus() {

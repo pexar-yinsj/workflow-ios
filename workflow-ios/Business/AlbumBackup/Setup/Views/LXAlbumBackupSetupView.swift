@@ -20,6 +20,7 @@ enum PageSource {
 
 @objc protocol LXAlbumBackupSetupViewDelegate: NSObjectProtocol {
     func setupDidFinishSuccessfully()
+    func reloadDataSourceForSystemAlbum()
     @objc optional func didChangePage(to page: PageType)
     @objc optional func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64)
     @objc optional func updateBackingUpProgressWith(completedPhotos: Int, totalItems: Int, progress: Double, speed: Double, remainingTime: String)
@@ -331,36 +332,74 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
            rootURL.startAccessingSecurityScopedResource(),
            let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
             defer { rootURL.stopAccessingSecurityScopedResource() }
-            LXPhotoBackupManager.shared.backupAlbumsToSSD_V3(
-                selectedAlbumsWithAssets: selectedAlbums,
-                usbURL: rootURL,
-                progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
-                    runOnMainThread {
-                        self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
-                    }
-                },
-                completion: { success, error in
-                    if success {
-                        print("All albums backed up successfully!")
-                    } else {
-                        print("Backup failed: \(String(describing: error?.localizedDescription))")
-                    }
-                    
-                    let backupFolderURL = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: rootURL)
-                    // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
-                    LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: backupFolderURL) { success in
-                        if success {
-                            print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
-                        } else {
-                            print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
-                        }
-                    }
-                    
-                }, sizeCalculationCompletion:{ totalSize in
-                    print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
-                    self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)
+            
+            print(message: "[initializeSystemAlbum-handleFinishSetup]--begin")
+            // 查询并初始化系统相册
+            LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+                // 处理 unbackedItems，这是未备份的媒体项数组
+                print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
+                
+                // 刷新系统相册列表
+                DispatchQueue.main.async {
+                    //                           self.backupPhotoListView.updateDataSourceForSystemAlbum()
+                    self.delegate?.setupDidFinishSuccessfully()
                 }
-            )
+                
+                // 检查有没有数据要备份
+                if unbackedAssets.isEmpty {
+                    print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
+                    return
+                }
+        
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    print(message: "[backupAlbumsToSSD_V4] -- Auto backup not enabled.")
+                    //                        completion(false, nil)
+                    // 在所有分页加载完成后才更新状态
+                    LXPhotoBackupManager.shared.currentBackupStatus = .pending
+                    // 缓存待备份的assets
+                    LXPhotoBackupManager.shared.updateUnbackedAssets(with:unbackedAssets)
+                    // 通知备份主界面刷新
+                    NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
+                        "status": "pending",
+                        "totalItems": unbackedAssets.count,
+                        "message": "Auto backup is not enabled. Backup process is pending."
+                    ])
+                    
+                    return
+                }
+                
+                // 接入改造成backupAlbumsToSSD_V4
+                LXPhotoBackupManager.shared.backupAlbumsToSSD_V4(
+                    unbackedAssets: unbackedAssets,
+                    usbURL: rootURL,
+                    progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
+                        runOnMainThread {
+                            self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
+                        }
+                    },
+                    completion: { success, error in
+                        if success {
+                            print("All albums backed up successfully!")
+                        } else {
+                            print("Backup failed: \(String(describing: error?.localizedDescription))")
+                        }
+                        
+                        //                               let backupFolderURL = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: rootURL)
+                        //                               // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
+                        //                               LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: backupFolderURL) { success in
+                        //                                   if success {
+                        //                                       print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
+                        //                                   } else {
+                        //                                       print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
+                        //                                   }
+                        //                               }
+                        
+                    }, sizeCalculationCompletion:{ totalSize in
+                        print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
+                        self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)
+                    }
+                )
+            }
         }
         delegate?.setupDidFinishSuccessfully()
     }

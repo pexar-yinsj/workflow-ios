@@ -20,14 +20,15 @@ struct FileRecord {
     var isDeleted: Bool
     var fromResource: Int // 0: 来自app备份 1: 来自外部磁盘扫描
     var duration: Double // 新增字段，记录视频时长
+    var fileAssetIdentifier: String // 新增字段，记录系统原始asset的Identifier
 }
 
 // MARK: - 数据库映射
 extension FileRecord: FetchableRecord, PersistableRecord {
-    static let databaseTableName = "files"
+    static let databaseTableName = "lx_media_backup"
     
     enum Columns: String, ColumnExpression {
-        case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted, from_resource, duration
+        case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted, from_resource, duration,file_asset_identifier
     }
     
     init(row: Row) {
@@ -41,6 +42,7 @@ extension FileRecord: FetchableRecord, PersistableRecord {
         isDeleted = row[Columns.is_deleted]
         fromResource = row[Columns.from_resource]
         duration = row[Columns.duration] // 新增字段映射
+        fileAssetIdentifier = row[Columns.file_asset_identifier]
     }
     
     func encode(to container: inout PersistenceContainer) {
@@ -54,5 +56,6 @@ extension FileRecord: FetchableRecord, PersistableRecord {
         container[Columns.is_deleted] = isDeleted
         container[Columns.from_resource] = fromResource
         container[Columns.duration] = duration // 新增字段写入
+        container[Columns.file_asset_identifier] = fileAssetIdentifier // 新增字段写入
     }
 }

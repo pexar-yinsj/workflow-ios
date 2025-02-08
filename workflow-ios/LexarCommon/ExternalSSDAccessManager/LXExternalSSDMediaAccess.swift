@@ -46,6 +46,8 @@ class LXExternalSSDMediaAccess {
     
     /// 启动扫描任务
     func startScanAndSyncMediaFiles(from ssdURL: URL, completion: @escaping (Bool) -> Void) {
+        //TODO:Comic 这里还有问题，会导致数据库插入多条一样的记录，只是from_source不一样
+        return
         // 检查当前备份状态
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if [.backuping].contains(currentStatus) {
@@ -171,7 +173,8 @@ class LXExternalSSDMediaAccess {
                         mediaItemType: self.determineMediaTypeByExtension(fileURL).intValue,
                         isDeleted: false,
                         fromResource: 1,
-                        duration: 0
+                        duration: 0,
+                        fileAssetIdentifier: fileName // TODO 从磁盘上扫进来的文件，没有AssetIdentifier
                     )
 
                     newFileRecords.append(fileRecord)
@@ -420,31 +423,78 @@ class LXExternalSSDMediaAccess {
         }
     }
     
+    // 从数据库中对比未备份的Media文件，同时更新已经备份的Media文件
+    func fetchUnbackedMediaAndUpdateStatus(
+        diskId: String,
+        mediaItems: [MediaItem],
+        completion: @escaping ([MediaItem], Bool) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                // 获取当前磁盘的所有文件名
+                let fileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
+                
+                // 用于存储未备份的 mediaItems
+                var unbackedAssets: [MediaItem] = []
+                
+                // 遍历传入的 mediaItems，检查每个 mediaItem 的文件名是否在数据库中已备份
+                for mediaItem in mediaItems {
+                    guard let asset = mediaItem.asset else { continue }
+                    let safeFileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
+                    
+                    if fileNames.contains(safeFileName) {
+                        // 文件已备份，更新备份状态为已备份
+                        mediaItem.updateBackupStatus(.backupCompleted)
+                    } else {
+                        // 文件未备份，更新备份状态为未知，并添加到待备份的列表
+                        mediaItem.updateBackupStatus(.unknown)
+                        unbackedAssets.append(mediaItem)
+                    }
+                }
+                
+                // 回调返回未备份的文件以及是否存在未备份的文件
+                let hasUnbackedFiles = !unbackedAssets.isEmpty
+                DispatchQueue.main.async {
+                    completion(unbackedAssets, hasUnbackedFiles)
+                }
+                
+            } catch {
+                print("[fetchUnbackedMediaAndUpdateStatus] Error fetching file names: \(error)")
+                DispatchQueue.main.async {
+                    completion([], false) // 出错时返回空数据和 false
+                }
+            }
+        }
+    }
+    
     // 加载视频缩略图
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-        // 异步生成视频缩略图
-        let asset = AVAsset(url: videoUrl)
-        let imageGenerator = AVAssetImageGenerator(asset: asset)
-        imageGenerator.appliesPreferredTrackTransform = true
-        imageGenerator.maximumSize = targetSize
         
-        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-        
-        do {
-            let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-            let thumbnail = UIImage(cgImage: cgImage)
+        autoreleasepool {
+            // 异步生成视频缩略图
+            let asset = AVAsset(url: videoUrl)
+            let imageGenerator = AVAssetImageGenerator(asset: asset)
+            imageGenerator.appliesPreferredTrackTransform = true
+            imageGenerator.maximumSize = targetSize
             
-            // 缓存缩略图
-            SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+            let time = CMTime(seconds: 0.0, preferredTimescale: 600)
             
-            // 回到主线程更新 UI
-            DispatchQueue.main.async {
-                completion(thumbnail)
-            }
-        } catch {
-            print("Failed to generate video thumbnail: \(error)")
-            DispatchQueue.main.async {
-                completion(nil)
+            do {
+                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
+                let thumbnail = UIImage(cgImage: cgImage)
+                
+                // 缓存缩略图
+                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+                
+                // 回到主线程更新 UI
+                DispatchQueue.main.async {
+                    completion(thumbnail)
+                }
+            } catch {
+                print("Failed to generate video thumbnail: \(error)")
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
             }
         }
     }

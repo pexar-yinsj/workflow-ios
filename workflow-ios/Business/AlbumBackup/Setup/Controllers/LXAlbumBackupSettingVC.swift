@@ -60,4 +60,9 @@ class LXAlbumBackupSettingVC: LexarViewController ,LXAlbumBackupSetupViewDelegat
         print("Setup finished successfully.")
         dismiss(animated: true)
     }
+    
+    func reloadDataSourceForSystemAlbum()
+    {
+        print("reloadDataSourceForSystemAlbum 这里不用实现")
+    }
 }
