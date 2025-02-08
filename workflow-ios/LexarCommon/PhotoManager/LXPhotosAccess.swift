@@ -460,20 +460,13 @@ class LXPhotosAccess {
                     }
                 }
 
-                // 8. 按照 creationDate 排序 cachedMediaItems
-                self.cachedMediaItems.sort { ($0.creationDate) > ($1.creationDate) }
-
-                // 9. 返回 unbackedMediaItems，并完成回调
+                // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
                     completion(unbackedMediaItems)
                 }
             }
         }
     }
-    
-    
-    
-    
     
     // 强制更新缓存
     func forceUpdateCache() {

@@ -706,10 +706,6 @@ extension LXPhotoBackupManager {
             }
         }
         
-        //[TODO:性能优化] 从系统相册和数据库中取出来的数据已经进行排序，性能更好，这里不用再排序，待验证完，删除这段逻辑
-        // Step 2: Sort filtered items in descending order of creationDate
-//        let sortedMediaItems = filteredItems.sorted { $0.creationDate > $1.creationDate }
-        
         // Step 3: Group sorted items by the formatted date key (day, month, or year)
         var groupedItems = [String: [MediaItem]]()
         for item in filteredItems {
@@ -911,10 +907,6 @@ extension LXPhotoBackupManager {
                 
                 // 控制并发
                 semaphore.wait()  // 等待信号量
-
-                
-                // 打印耗时开始
-                let startTime = Date()
                 
                 // 处理不同类型的媒体项
                 switch mediaItem.mediaItemType {
@@ -982,7 +974,7 @@ extension LXPhotoBackupManager {
             }// autoreleasepool 结束
         }
         
-        // TODO:Comic[dispatchGroup]移动
+        // 所有任务结束，通知完成
         dispatchGroup.notify(queue: .main) {
             overallCompletedItems = progressManager.getCompletedAssets()
             failedItems = progressManager.getFailedAssets()
@@ -1075,21 +1067,7 @@ extension LXPhotoBackupManager {
                     let writeCount = outputStream.write(bytePointer.advanced(by: bytesWritten), maxLength: bytesToWrite - bytesWritten)
                     if writeCount < 0 {
                         print("[writeResourceToDisk] Error writing to output stream, status: \(outputStream.streamStatus), error: \(String(describing: outputStream.streamError))")
-                        
-//                        // 写入失败处理
-//                        if let error = outputStream.streamError as NSError? {
-//                            PhotoBackupQueueManager.photobackTransferQueue.async {
-//                                self.handleErrorDuringTransfer(error: error)
-//                            }
-//                        }
-//
-//                        self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
-//                        outputStream.close()
-//                        PhotoBackupQueueManager.photobackTransferQueue.async {
-//                            completion(false)
-//                        }
-//                        return
-                        
+   
                         writeError = outputStream.streamError as NSError?
                                            break
                     }
@@ -1439,6 +1417,7 @@ extension LXPhotoBackupManager {
         } //autoreleasepool 结束
     }
     
+    // 备份视频
     private func backupVideo_V2(_ mediaItem: MediaItem,
                                 to ssdUrl: URL,
                                 progressManager: BackupProgressManager, // 增加的参数
@@ -1729,156 +1708,7 @@ extension LXPhotoBackupManager {
         return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
     }
     
-    /// 将相册备份到外接盘
-    func backupAlbumsToSSD_V3(
-        selectedAlbumsWithAssets: [Album],
-        usbURL: URL,
-        progressHandler: @escaping (String, Double, Int, Int, Double, String) -> Void,
-        completion: @escaping (Bool, Error?) -> Void,
-        sizeCalculationCompletion: @escaping (Int64) -> Void // New callback for size calculation
-    ) {
-        PhotoBackupQueueManager.photobackTransferQueue.async {
-            guard !self.isCancelled,
-                  self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
-                  self.currentBackupStatus != .backuping else {
-                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
-                return
-            }
-            
-            self.currentBackupStatus = .backuping // 开始备份时将备份状态更新为备份中
-            let backupFolderURL = self.createOrRetrieveBackupFolderInSSD(usbURL: usbURL)
-            var totalItems = 0 // 统计所有的 items
-            var overallCompletedItems = 0 // 统计已完成备份的总的 items
-            var failedItems = 0 // Track failed items
-            let progressManager = BackupProgressManager(totalAssets: 0) // Manage speed and progress
-            self.clearUnbackedAssets()
-            // Create the shared dispatchGroup here
-            let dispatchGroup = DispatchGroup() // 创建共享的 dispatchGroup
-            
-            // Fetch albums and backup media
-            LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbums_V2(
-                albums: selectedAlbumsWithAssets,
-                backupfilterType: LXAlbumBackupSetManager.shared.getAlbumBackupFileType(),
-                pageCompletion: { [weak self] mediaItems,totalMediaItems, isLastPage in
-                    guard let self = self else { return }
-                    
-//                    self.unbackedAssets.append(contentsOf: mediaItems)
-                    self.updateUnbackedAssets(with: mediaItems)
-                    
-                    print(message: "[fetchAlbumsWithSelectedAlbums_V2]--totalItems:\(mediaItems.count) unbackedAssets :\( self.unbackedAssets.count) totalMediaItems:\(totalMediaItems.count)")
-                    
-                    // Cancel the task if needed
-                    if self.isCancelled {
-                        print(message: "[backupAlbumsToSSD_V3]--[fetchAlbumsWithSelectedAlbums_V2]--cancelling")
-                        completion(false, nil)
-                        return
-                    }
-                    
-                    if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
-                        print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
-//                        completion(false, nil)
-                        return
-                    }
-                    
-                    // Directly call backupPhotosToSSD_V2_Internal without dispatchGroup
-                    self.backupPhotosToSSD_V2_Internal(
-                        mediaItems,
-                        diskPath: backupFolderURL,
-                        progressManager: progressManager,
-                        dispatchGroup: dispatchGroup, // 传入共享的 dispatchGroup
-                        progressHandler: { identifier, overallProgress, completedInPage, remainingInPage, realTimeSpeed, averageSpeed in
-                            // Cumulative progress calculation across all pages
-                            
-                            let totalItems = progressManager.totalAssets
-                            let overallProgress = progressManager.getOverallProgress()
-                            ////                            // Use getCompletedAssets to fetch the completed items safely
-                            let overallCompletedItems = progressManager.getCompletedAssets()
-                            
-                            let remainingTime = self.calculateRemainingTime(
-                                totalSize: progressManager.getTotalSize(),
-                                progress: overallProgress,
-                                speed: realTimeSpeed
-                            )
-                            //
-                            // Call the main progressHandler with cumulative stats
-                            progressHandler(
-                                identifier,
-                                overallProgress,
-                                overallCompletedItems,
-                                totalItems - overallCompletedItems,
-                                realTimeSpeed,
-                                remainingTime
-                            )
-                        },
-                        completion: { success, error in
-                            if !success {
-                                print(message: "Page backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                                failedItems += 1 // Track failure
-                            }
-                            
-                            overallCompletedItems = progressManager.getCompletedAssets()
-                            failedItems = progressManager.getFailedAssets()
-                            totalItems = progressManager.totalAssets
-                            
-                            print(message: "[backupAlbumsToSSD_V3-progressHandler--after]--totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems)")
-                            
-                            if overallCompletedItems + failedItems == progressManager.totalAssets {
-                                LXFileDAO.shared.flushNow {
-                                    print("[backupAlbumsToSSD_V3-flushNow] 备份完成，强制提交最后一批PendingRecords")
-                                }
-                                
-                                // 备份完成,设置状态
-                                self.currentBackupStatus = .backupDone
-                                // 备份完清空备份列表
-                                self.clearUnbackedAssets()
-                                
-                                // Call the completion handler once all items are processed
-                                if failedItems == 0 {
-                                    NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalItems])
-                                    completion(true, nil)
-                                } else {
-                                    let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                                    NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
-                                    completion(false, error)
-                                }
-                            }
-                        }
-                    )
-                },
-                completion: { totalAssets in
-                    totalItems = totalAssets.count // Set totalItems after countCompletion
-                    print("[backupAlbumsToSSD_V33] --fetchAlbumsWithSelectedAlbums_V2 -- totalItems:\(totalItems) overallCompletedItems:\(overallCompletedItems)")
-                    
-                    // 全部加载完再设置备份状态
-                    if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
-                        print(message: "[backupAlbumsToSSD_V3] -- Auto backup not enabled.")
-                        
-                        // 在所有分页加载完成后才更新状态
-                        self.currentBackupStatus = .pending
-                        
-                        NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
-                            "status": "pending",
-                            "totalItems": totalItems,
-                            "message": "Auto backup is not enabled. Backup process is pending."
-                        ])
-                    }
-                    
-                },
-                countCompletion: { totalCount in
-                    progressManager.totalAssets = totalCount
-                    totalItems = totalCount // Set totalItems from countCompletion
-                    print(message: "[backupAlbumsToSSD_V3--countCompletion] Total asset count: \(totalCount) progressManager.totalAssets:\(progressManager.totalAssets)")
-                },
-                sizeCalculationCompletion: { totalSize in
-                    progressManager.updateTotalSize(totalSize)
-                    sizeCalculationCompletion(totalSize)
-                    print(message: "[backupAlbumsToSSD_V3--sizeCalculationCompletion]--Total size: \(totalSize) bytes")
-                }
-            )
-        }
-    }
-    
+
     /// 将相册备份到外接盘 (V4 version)
     func backupAlbumsToSSD_V4(
         unbackedAssets: [MediaItem], // Directly using unbackedAssets as input
@@ -1917,7 +1747,7 @@ extension LXPhotoBackupManager {
                     sizeCalculationCompletion(totalSize)
                 }
             }
-    
+            
             // Create the shared dispatchGroup
             let dispatchGroup = DispatchGroup() // Shared dispatch group
             
@@ -2063,61 +1893,8 @@ extension LXPhotoBackupManager {
                 // 所有计算完成后，调用completion回调返回总大小
                 completion(totalSize)
             }
-            
-//            // Call completion with the total size
-//            DispatchQueue.main.async {
-//                completion(totalSize)
-//            }
         }
     }
-    
-    
-    
-    
-//    // New asynchronous method to calculate total size and estimated copy time
-//    private func calculateSizeAndTimeForUnbackedAssets(_ mediaItems: [MediaItem], progressManager: BackupProgressManager, sizeCompletion: @escaping (Int64, TimeInterval) -> Void) {
-//        let startTime = Date() // 记录开始时间
-//        DispatchQueue.global(qos: .utility).async { [weak self] in
-//            guard let self = self else { return }
-//            
-//            var totalSize: Int64 = 0
-//            var estimatedCopyTime: TimeInterval = 0
-//            
-//            for mediaItem in mediaItems {
-//                guard let asset = mediaItem.asset else { continue }
-//                
-//                // Calculate size and time based on media type
-//                let fileSize: Int64
-//                switch asset.mediaType {
-//                case .image:
-//                    if asset.mediaSubtypes.contains(.photoLive) {
-//                        fileSize = self.estimateLivePhotoSize(asset)
-//                    } else {
-//                        fileSize = self.estimateImageSize(asset)
-//                    }
-//                case .video:
-//                    fileSize = self.estimateVideoSize(asset)
-//                default:
-//                    fileSize = 0 // Unsupported media type
-//                }
-//                
-//                totalSize += fileSize
-//                estimatedCopyTime += self.estimateCopyTime(fileSize: fileSize)
-//            }
-//            
-//            progressManager.updateTotalSize(totalSize)
-//            
-//            // 打印耗时
-//            let endTime = Date()
-//            let duration = endTime.timeIntervalSince(startTime)
-//            print("[calculateSizeAndTimeForUnbackedAssets] 耗时: \(duration) 秒 totalSize:\(totalSize)")
-//            
-//            // Update size and time asynchronously
-//            DispatchQueue.main.async {
-//                sizeCompletion(totalSize, estimatedCopyTime)
-//            }
-//        }
-//    }
     
     // Helper function to construct the expected file path in SSD based on asset's creation date
     private func constructSSDPathForAsset(asset: PHAsset, in backupFolderURL: URL) -> URL? {
