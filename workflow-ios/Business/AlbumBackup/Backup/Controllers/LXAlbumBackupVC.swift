@@ -932,7 +932,7 @@ extension LXAlbumBackupVC{
             LXCustomAlertView.showCustomAlert(
                 icon: icon!,
                 title: "app_album_backup_completed_dialog_title".lx_localized(),
-                description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems),
+                description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems - failedItems),
                 buttonText: "OK"
             )
             
