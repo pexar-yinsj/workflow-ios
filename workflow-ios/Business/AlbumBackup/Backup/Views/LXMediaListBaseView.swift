@@ -271,7 +271,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     }
 
     func stopLoading() {
-        print(message: "[LXMediaListBaseView]--[Loading]--stopLoading")
         // 移除 loadingView 并停止加载动画
         loadingView?.stopLoading()
         loadingView?.removeFromSuperview()

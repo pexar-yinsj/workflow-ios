@@ -22,6 +22,8 @@ class MediaItem: Hashable {
     // 新增变量，用于存储媒体项的备份状态
     var backupStatus: MediaItemBackupStatus
     
+    var fileSize: Int64 = 0 // 新增字段，用来缓存文件大小
+    
     // 初始化方法
     init(asset: PHAsset?,
          imgUrl: URL?,
@@ -31,7 +33,8 @@ class MediaItem: Hashable {
          videoDuration: Double = 0.0,
          mediaItemType: MediaItemType? = nil,
          fromResource: Int = 0, // 默认来自 App 备份
-         backupStatus: MediaItemBackupStatus = .unknown) {
+         backupStatus: MediaItemBackupStatus = .unknown,
+         fileSize: Int64 = 0) {
         self.asset = asset
         self.imgUrl = imgUrl
         self.creationDate = creationDate
@@ -41,6 +44,7 @@ class MediaItem: Hashable {
         self.mediaItemType = mediaItemType
         self.fromResource = fromResource
         self.backupStatus = backupStatus
+        self.fileSize = fileSize  // 初始化 fileSize
     }
     
     // Computed property to check if backup is completed

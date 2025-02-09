@@ -625,6 +625,7 @@ class LXPhotosAccess {
         let options = PHVideoRequestOptions()
         options.deliveryMode = .fastFormat
         options.isNetworkAccessAllowed = false  // 不允许网络获取，如果视频未在设备上
+        options.version = .current
         
         imageManager.requestAVAsset(forVideo: asset, options: options) { avAsset, audioMix, info in
             DispatchQueue.main.async {

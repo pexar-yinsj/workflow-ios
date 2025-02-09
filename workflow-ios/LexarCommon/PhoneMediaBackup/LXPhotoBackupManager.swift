@@ -313,6 +313,7 @@ class LXPhotoBackupManager {
         return imageSize + videoSize
     }
     
+    // 计算 asset的filesize
     func estimateAssetSize(_ asset: PHAsset) -> Int64 {
         let fileSize: Int64
         switch asset.mediaType {
@@ -1032,9 +1033,12 @@ extension LXPhotoBackupManager {
                     bytesWritten += writeCount
                     totalBytesCopied += Int64(writeCount)
                     
-                    let progress = Double(totalBytesCopied) / Double(estimatedSize)
-                    let elapsedTime = Date().timeIntervalSince(startTime)
-                    let speed = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+//                    let progress = Double(totalBytesCopied) / Double(estimatedSize)
+//                    let elapsedTime = Date().timeIntervalSince(startTime)
+//                    let speed = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+                    
+                    let progress = 0.0
+                    let speed = 0.0
                 
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         // 调用 progressManager 更新复制的字节数
@@ -1129,8 +1133,8 @@ extension LXPhotoBackupManager {
             var successImage = false
             var successVideo = false
             
-            // 写入图片
-            writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: estimateImageSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
+            // 写入图片--estimateImageSize(asset)
+            writeResourceToDisk(resource: imageResource, to: imageFileUrl, estimatedSize: 0, mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     progressHandler(progress / 2, speed) // 图片进度贡献 50%
                 }
@@ -1142,8 +1146,8 @@ extension LXPhotoBackupManager {
                 }
             }
             
-            // 写入视频
-            writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: estimateVideoSize(asset), mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
+            // 写入视频--estimateVideoSize(asset)
+            writeResourceToDisk(resource: videoResource, to: videoFileUrl, estimatedSize: 0, mediaItem: mediaItem, progressManager: progressManager) { progress, speed in
                 PhotoBackupQueueManager.photobackTransferQueue.async {
                     progressHandler(0.5 + progress / 2, speed) // 视频进度贡献 50%
                 }
@@ -1177,21 +1181,41 @@ extension LXPhotoBackupManager {
             // 重命名图片文件
             do {
                 try self.fileManager.moveItem(at: imageFileUrl, to: finalImageFileUrl)
-//                try self.fileManager.replaceItemAt(imageFileUrl, withItemAt: finalImageFileUrl)
                 mediaItem.imgUrl = finalImageFileUrl
-            } catch {
-                print("Failed to rename image file-[LivePhoto]: \(error.localizedDescription)")
-                success = false
+            } catch let error as NSError {
+                if error.code == NSFileWriteFileExistsError {
+                    // 如果文件已存在，使用 replaceItemAt 进行替换
+                    do {
+                        try self.fileManager.replaceItemAt(finalImageFileUrl, withItemAt: imageFileUrl)
+                        mediaItem.imgUrl = finalImageFileUrl
+                    } catch {
+                        print("Failed to replace image file: \(error.localizedDescription)")
+                        success = false
+                    }
+                } else {
+                    print("Failed to rename image file-[LivePhoto]: \(error.localizedDescription)")
+                    success = false
+                }
             }
             
             // 重命名视频文件
             do {
                 try self.fileManager.moveItem(at: videoFileUrl, to: finalVideoFileUrl)
-//                try self.fileManager.replaceItemAt(videoFileUrl, withItemAt: finalVideoFileUrl)
                 mediaItem.videoUrl = finalVideoFileUrl
-            } catch {
-                print("Failed to rename video file-[LivePhoto]: \(error.localizedDescription)")
-                success = false
+            } catch let error as NSError {
+                if error.code == NSFileWriteFileExistsError {
+                    // 如果文件已存在，使用 replaceItemAt 进行替换
+                    do {
+                        try self.fileManager.replaceItemAt(finalVideoFileUrl, withItemAt: videoFileUrl)
+                        mediaItem.videoUrl = finalVideoFileUrl
+                    } catch {
+                        print("Failed to replace video file: \(error.localizedDescription)")
+                        success = false
+                    }
+                } else {
+                    print("Failed to rename video file-[LivePhoto]: \(error.localizedDescription)")
+                    success = false
+                }
             }
             
             // 如果文件移动成功，设置文件创建日期
@@ -1224,7 +1248,7 @@ extension LXPhotoBackupManager {
         try self.fileManager.setAttributes(attributes, ofItemAtPath: filePath)
     }
     
-    
+    // 备份照片
     private func backupImage_V2(_ mediaItem: MediaItem,
                                 to ssdUrl: URL,
                                 progressManager: BackupProgressManager, // 增加的参数
@@ -1279,9 +1303,8 @@ extension LXPhotoBackupManager {
                 let originalMagicNumber = dataToWrite.prefix(magicNumberLength)
                 dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
                 
-                
                 // 打开输入和输出流进行数据写入
-                let fileSize = Int64(dataToWrite.count)
+//                let fileSize = Int64(dataToWrite.count)
                 let inputStream = InputStream(data: dataToWrite)
                 inputStream.open()
                 
@@ -1309,9 +1332,13 @@ extension LXPhotoBackupManager {
                         let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                         if bytesWritten > 0 {
                             totalBytesCopied += Int64(bytesWritten)
-                            let progress = Double(totalBytesCopied) / Double(fileSize)
-                            let elapsedTime = Date().timeIntervalSince(startTime)
-                            let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+//                            let progress = Double(totalBytesCopied) / Double(fileSize)
+//                            let elapsedTime = Date().timeIntervalSince(startTime)
+//                            let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
+                            
+                            let progress = 0.0
+                            let speedInBytesPerSecond = 0.0
+                            
                             PhotoBackupQueueManager.photobackTransferQueue.async {
                                 progressManager.updateCopiedBytes(bytesWritten:Int64(bytesWritten))
                                 progressHandler(progress, speedInBytesPerSecond)
@@ -1344,18 +1371,40 @@ extension LXPhotoBackupManager {
                 
                 // 备份完修改临时文件为原文后缀名
                 let finalFileUrl = temporaryFileUrl.deletingPathExtension()
+                
                 do {
+                    // 恢复 Magic Number
                     try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
-                    
-                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl) // 重命名为正式文件名
+
+                    // 尝试重命名文件
+                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
                     mediaItem.imgUrl = finalFileUrl
-                } catch {
-                    print("Failed to rename file: \(error.localizedDescription)")
-                    PhotoBackupQueueManager.photobackTransferQueue.async {
-                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
-                        completion(false)
+                    
+                } catch let error as NSError {
+                    // 如果文件已存在，进行替换操作
+                    if error.code == NSFileWriteFileExistsError {
+                        do {
+                            // 如果目标文件已经存在，尝试使用 replaceItemAt 进行替换
+                            try self.fileManager.replaceItemAt(finalFileUrl, withItemAt: temporaryFileUrl)
+                            mediaItem.imgUrl = finalFileUrl
+                            print("File already exists, replaced successfully.")
+                        } catch {
+                            print("Failed to replace existing file: \(error.localizedDescription)")
+                            PhotoBackupQueueManager.photobackTransferQueue.async {
+                                mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                                completion(false)
+                            }
+                            return
+                        }
+                    } else {
+                        // 其他错误，直接报错
+                        print("Failed to rename file: \(error.localizedDescription)")
+                        PhotoBackupQueueManager.photobackTransferQueue.async {
+                            mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                            completion(false)
+                        }
+                        return
                     }
-                    return
                 }
                 
                 // Set the creation date, falling back to modificationDate or current date if necessary
@@ -1395,9 +1444,19 @@ extension LXPhotoBackupManager {
             options.isNetworkAccessAllowed = false
             options.version = .original
             
-            
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-            let fileSize = estimateVideoSize(asset)
+         
+            // 计算大小，如果有就用缓存
+            let fileSize: Int64
+//            if mediaItem.fileSize > 0 {
+//                // 如果 fileSize 已经缓存并且大于 0，则直接使用缓存的值
+//                fileSize = mediaItem.fileSize
+//            } else {
+//                // 否则，使用 estimateVideoSize 方法计算文件大小
+//                fileSize = estimateVideoSize(asset)
+//                // 缓存计算得到的文件大小
+//                mediaItem.fileSize = fileSize
+//            }
             
             // Use creationDate, fallback to modificationDate, then fallback to current date
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
@@ -1459,8 +1518,6 @@ extension LXPhotoBackupManager {
                     
                     var totalBytesCopied: Int64 = 0
                     let startTime = Date()
-                    var lastUpdateTime = Date() // [新增] 上次更新的时间
-                    var lastBytesCopied: Int64 = 0 // [新增] 上次更新的字节数
                     
                     while inputStream.hasBytesAvailable {
                         let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
@@ -1469,14 +1526,17 @@ extension LXPhotoBackupManager {
                             if bytesWritten > 0 {
                                 totalBytesCopied += Int64(bytesWritten)
                                 
-                                let progress = Double(totalBytesCopied) / Double(fileSize)
+//                                let progress = Double(totalBytesCopied) / Double(fileSize)
+//                                
+//                                //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
+//                                let currentTime = Date() // [新增] 当前时间
+//                                
+//                                let elapsedTime = Date().timeIntervalSince(startTime)
+//                                let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
                                 
-                                //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
-                                let currentTime = Date() // [新增] 当前时间
-                                let interval = currentTime.timeIntervalSince(lastUpdateTime) // [新增] 距离上次更新的时间间隔
+                                let progress = 0.0
+                                let speedInBytesPerSecond = 0.0
                                 
-                                let elapsedTime = Date().timeIntervalSince(startTime)
-                                let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
                                 PhotoBackupQueueManager.photobackTransferQueue.async {
                                     progressManager.updateCopiedBytes(bytesWritten:Int64 (bytesWritten)) // [新增] 增量更新
                                     progressHandler(progress, speedInBytesPerSecond)
@@ -1514,9 +1574,33 @@ extension LXPhotoBackupManager {
                     try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
                     
                     // 重命名文件
+//                    let finalFileUrl = temporaryFileUrl.deletingPathExtension()
+//                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
+//                    mediaItem.videoUrl = finalFileUrl
+                    
+                    // 重命名文件，并处理文件已存在的情况
                     let finalFileUrl = temporaryFileUrl.deletingPathExtension()
-                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
-                    mediaItem.videoUrl = finalFileUrl
+                    do {
+                        try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
+                        mediaItem.videoUrl = finalFileUrl
+                    } catch let error as NSError {
+                        // 如果是文件已存在的错误，进行替换操作
+                        if error.code == NSFileWriteFileExistsError {
+                            do {
+                                try self.fileManager.replaceItemAt(finalFileUrl, withItemAt: temporaryFileUrl)
+                                mediaItem.videoUrl = finalFileUrl
+                            } catch {
+                                print("Failed to replace file: \(error.localizedDescription)")
+                                self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                                return
+                            }
+                        } else {
+                            // 对于其他类型的错误，交给后面的 catch 处理
+                            throw error // 重新抛出错误，进入下方的catch处理
+                        }
+                    }
+                    
+                    
                     
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
@@ -1838,8 +1922,9 @@ extension LXPhotoBackupManager {
                 dispatchGroup.enter() // 进入DispatchGroup
                 semaphore.wait() // 等待信号量，控制并发数
                 
+                mediaItem.fileSize = LXPhotoBackupManager.shared.estimateAssetSize(asset)
                 // Directly use the asset to estimate its size
-                totalSize += LXPhotoBackupManager.shared.estimateAssetSize(asset)
+                totalSize += mediaItem.fileSize
                 
                 dispatchGroup.leave() // 完成任务，离开DispatchGroup
                 semaphore.signal() // 释放信号量，允许其他线程执行

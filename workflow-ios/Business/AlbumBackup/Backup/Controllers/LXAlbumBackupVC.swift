@@ -637,58 +637,61 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             print("[photoLibraryDidChange]--当前状态为 \(currentStatus)，跳过处理 photoLibraryDidChange")
             return
         }
-
-        guard !LXPhotosAccess.shared.assetsFetchResults.isEmpty else { return }
-
-        var hasSignificantChanges = false
-        var insertedAssets: [PHAsset] = []
-        var removedAssets: [PHAsset] = []
-        var seenIdentifiers = Set<String>()
-
-        for (index, fetchResult) in LXPhotosAccess.shared.assetsFetchResults.enumerated() {
-            if let changes = changeInstance.changeDetails(for: fetchResult) {
-                LXPhotosAccess.shared.assetsFetchResults[index] = changes.fetchResultAfterChanges
-
-                if changes.hasIncrementalChanges {
-                    if let insertedIndexes = changes.insertedIndexes {
-                        let newAssets = insertedIndexes.map { fetchResult.object(at: $0) }
-                        let uniqueNewAssets = newAssets.filter {
-                            let identifier = $0.localIdentifier
-                            return !seenIdentifiers.contains(identifier) && !globalInsertedAssets.contains(identifier)
-                        }
-                        seenIdentifiers.formUnion(uniqueNewAssets.map { $0.localIdentifier })
-                        insertedAssets.append(contentsOf: uniqueNewAssets)
-                    }
-
-                    if let removedIndexes = changes.removedIndexes {
-                        let removedItems = removedIndexes.map { fetchResult.object(at: $0) }
-                        removedAssets.append(contentsOf: removedItems)
-                    }
-                } else {
-                    hasSignificantChanges = true
-                }
-            }
-        }
-
-        if hasSignificantChanges {
-            print("[photoLibraryDidChange]--变化过大，需重新加载")
-        } else {
-            if !insertedAssets.isEmpty {
-                let filteredInsertedAssets = insertedAssets.filter {
-                    !globalInsertedAssets.contains($0.localIdentifier)
-                }
-                LXPhotoBackupManager.shared.requestAssetData(filteredInsertedAssets) { availableAssets in
-                    if !availableAssets.isEmpty {
-                        self.handleInsertedAssets(availableAssets)
-                        self.globalInsertedAssets.formUnion(availableAssets.map { $0.localIdentifier })
-                    }
-                }
-            }
-
-            if !removedAssets.isEmpty {
-                handleRemovedAssets(removedAssets)
-            }
-        }
+      
+        // 重新扫描数据
+        scanExternalSSD()
+        
+//        guard !LXPhotosAccess.shared.assetsFetchResults.isEmpty else { return }
+//
+//        var hasSignificantChanges = false
+//        var insertedAssets: [PHAsset] = []
+//        var removedAssets: [PHAsset] = []
+//        var seenIdentifiers = Set<String>()
+//
+//        for (index, fetchResult) in LXPhotosAccess.shared.assetsFetchResults.enumerated() {
+//            if let changes = changeInstance.changeDetails(for: fetchResult) {
+//                LXPhotosAccess.shared.assetsFetchResults[index] = changes.fetchResultAfterChanges
+//
+//                if changes.hasIncrementalChanges {
+//                    if let insertedIndexes = changes.insertedIndexes {
+//                        let newAssets = insertedIndexes.map { fetchResult.object(at: $0) }
+//                        let uniqueNewAssets = newAssets.filter {
+//                            let identifier = $0.localIdentifier
+//                            return !seenIdentifiers.contains(identifier) && !globalInsertedAssets.contains(identifier)
+//                        }
+//                        seenIdentifiers.formUnion(uniqueNewAssets.map { $0.localIdentifier })
+//                        insertedAssets.append(contentsOf: uniqueNewAssets)
+//                    }
+//
+//                    if let removedIndexes = changes.removedIndexes {
+//                        let removedItems = removedIndexes.map { fetchResult.object(at: $0) }
+//                        removedAssets.append(contentsOf: removedItems)
+//                    }
+//                } else {
+//                    hasSignificantChanges = true
+//                }
+//            }
+//        }
+//
+//        if hasSignificantChanges {
+//            print("[photoLibraryDidChange]--变化过大，需重新加载")
+//        } else {
+//            if !insertedAssets.isEmpty {
+//                let filteredInsertedAssets = insertedAssets.filter {
+//                    !globalInsertedAssets.contains($0.localIdentifier)
+//                }
+//                LXPhotoBackupManager.shared.requestAssetData(filteredInsertedAssets) { availableAssets in
+//                    if !availableAssets.isEmpty {
+//                        self.handleInsertedAssets(availableAssets)
+//                        self.globalInsertedAssets.formUnion(availableAssets.map { $0.localIdentifier })
+//                    }
+//                }
+//            }
+//
+//            if !removedAssets.isEmpty {
+//                handleRemovedAssets(removedAssets)
+//            }
+//        }
     }
     
     // 处理新增资源
