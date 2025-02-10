@@ -173,6 +173,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             if self.backListVC == nil {
                 self.backListVC = LXToBackupListVC()
                 self.backListVC?.delegate = self
+                self.backListVC?.desUrl = self.desUrl
                 self.backListVC?.modalPresentationStyle = .fullScreen
             }
             if let backListVC = self.backListVC {

@@ -376,14 +376,16 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
             
         case .failed(let error):
-            titleLabel.text = "Backup failed"
-            descriptionLabel.text = error?.localizedDescription ?? "An error occurred"
-            descriptionLabel.isHidden = false
-            updateTitleLabelCentering(false)
+            print("[LXAlbumBackupStatusView]-failed failedWithError:\(String(describing: error))")
+            titleLabel.text = "app_album_no_new_items".lx_localized()
             arrowImageView.isHidden = true
+            descriptionLabel.isHidden = true
+            updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_pending")
-            progressBar.isHidden = true // Hide progress bar on failure
+            iconImageView.image = UIImage(named: "backup_status_completed")
+            // Update progress bar to full width
+            progressBar.isHidden = true
+            progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for
             
         case .phoneAlbumPermissionDenied:
             titleLabel.text = "Permission needed"
