@@ -41,14 +41,12 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     var albums: [Album] = []
     
     // 没开自动备份的进度管理器，需要等接收size计算的更新
-//    var pendingProgressManager : BackupProgressManager?
     private var pendingTasks: [MediaItem] = [] // 存储待备份的任务
     private var globalInsertedAssets: Set<String> = [] // 存储已处理的 insertedAssets 的 localIdentifier
     
     private var hasShowErrorAlert = false
     
     // MARK: - Life Cycle
-    
     override func viewDidLoad() {
         super.viewDidLoad()
         // 禁止滑动手势
@@ -655,7 +653,6 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     }
     
     // MARK: - Blocks && Notifications
-    
     /// 备份完成后的回调
     func cleanupAfterBackupCompletion() {
         // 先dismiss LXToBackupListVC
@@ -677,224 +674,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
       
         // 重新扫描数据
         scanExternalSSD()
-        
-//        guard !LXPhotosAccess.shared.assetsFetchResults.isEmpty else { return }
-//
-//        var hasSignificantChanges = false
-//        var insertedAssets: [PHAsset] = []
-//        var removedAssets: [PHAsset] = []
-//        var seenIdentifiers = Set<String>()
-//
-//        for (index, fetchResult) in LXPhotosAccess.shared.assetsFetchResults.enumerated() {
-//            if let changes = changeInstance.changeDetails(for: fetchResult) {
-//                LXPhotosAccess.shared.assetsFetchResults[index] = changes.fetchResultAfterChanges
-//
-//                if changes.hasIncrementalChanges {
-//                    if let insertedIndexes = changes.insertedIndexes {
-//                        let newAssets = insertedIndexes.map { fetchResult.object(at: $0) }
-//                        let uniqueNewAssets = newAssets.filter {
-//                            let identifier = $0.localIdentifier
-//                            return !seenIdentifiers.contains(identifier) && !globalInsertedAssets.contains(identifier)
-//                        }
-//                        seenIdentifiers.formUnion(uniqueNewAssets.map { $0.localIdentifier })
-//                        insertedAssets.append(contentsOf: uniqueNewAssets)
-//                    }
-//
-//                    if let removedIndexes = changes.removedIndexes {
-//                        let removedItems = removedIndexes.map { fetchResult.object(at: $0) }
-//                        removedAssets.append(contentsOf: removedItems)
-//                    }
-//                } else {
-//                    hasSignificantChanges = true
-//                }
-//            }
-//        }
-//
-//        if hasSignificantChanges {
-//            print("[photoLibraryDidChange]--变化过大，需重新加载")
-//        } else {
-//            if !insertedAssets.isEmpty {
-//                let filteredInsertedAssets = insertedAssets.filter {
-//                    !globalInsertedAssets.contains($0.localIdentifier)
-//                }
-//                LXPhotoBackupManager.shared.requestAssetData(filteredInsertedAssets) { availableAssets in
-//                    if !availableAssets.isEmpty {
-//                        self.handleInsertedAssets(availableAssets)
-//                        self.globalInsertedAssets.formUnion(availableAssets.map { $0.localIdentifier })
-//                    }
-//                }
-//            }
-//
-//            if !removedAssets.isEmpty {
-//                handleRemovedAssets(removedAssets)
-//            }
-//        }
     }
-    
-    // 处理新增资源
-    private func handleInsertedAssets(_ assets: [PHAsset]) {
-        print("[photoLibraryDidChange]--新增资源：\(assets)")
-
-        // 1. 退出全屏模式 刷新逻辑已经处理
-        // 2. 转换为 MediaItem
-        let mediaItems = assets.map { asset in
-            MediaItem(
-                asset: asset,
-                imgUrl: URL(string: "-"),
-                creationDate: asset.creationDate ?? Date(),
-                mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-            )
-        }
-
-        // 3. 通知 LXPhotosAccess 更新结存数据
-//        LXPhotosAccess.shared.didSaveMediaItemsAndRefreshSystemAlbum(mediaItems: mediaItems) { results in
-//            for (index, result) in results.enumerated() {
-//                let mediaItem = mediaItems[index]
-//                if result {
-//                    print("Added new media item: \(mediaItem)")
-//                    // 刷新 UI 或其他处理
-//                    DispatchQueue.main.async {
-//                        // 通知出去
-//                        // Notify LXBackupPhotolistView with the updated media sections
-//                        let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum)
-//                        NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
-//                            "mediaSourceType": MediaSourceType.systemAlbum
-//                        ])
-//                    }
-//                } else {
-//                    print("Media item already exists: \(mediaItem)")
-//                }
-//            }
-//        }
         
-        // 这里试一下全量刷新
-        backupPhotoListView.forcerRefreshPhoneData { [weak self] newItems in
-            guard let self = self else { return }
-            
-//            let addedItems =  LXPhotoBackupManager.shared.getPendingBackupAssets()
-            LXPhotoBackupManager.shared.addToPendingBackupAssets(newItems)
-            // 加入待备份列表，找个时机触发备份任务
-            if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-                self.addToBackupQueue(newItems)
-            }
-        }
-    }
-
-    // 处理移除资源
-    private func handleRemovedAssets(_ assets: [PHAsset]) {
-        print("[photoLibraryDidChange]--移除资源：\(assets)")
-
-        // 1. 退出全屏模式 刷新逻辑已经处理
-        // 2. 转换为 MediaItem
-        let mediaItems = assets.map { asset in
-            MediaItem(
-                asset: asset,
-                imgUrl: URL(string: "-"),
-                creationDate: asset.creationDate ?? Date(),
-                mediaItemType: LXPhotosAccess.getAssetType(asset: asset)
-            )
-        }
-
-        // 3. 刷新相册列表
-        LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItems) { success, error in
-            if success {
-                print("[handleRemovedAssets]--资源删除成功，需要更新列表")
-                // 更新列表逻辑
-                // 刷新 UI 或其他处理
-                DispatchQueue.main.async {
-                    // 通知出去
-                    // Notify LXAlbumBackupContainerView with the updated media sections
-                    let notificationName = NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum)
-                    NotificationCenter.default.post(name: notificationName, object: nil)
-                }
-            } else {
-                print("[handleRemovedAssets]--资源删除失败，无需更新")
-            }
-        }
-    }
-    
-    
-    // 添加任务
-    private func addToBackupQueue(_ mediaItems: [MediaItem]) {
-        if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
-            // 支持自动备份，直接执行
-            // 检查当前备份状态，如果处于以下三种状态则不处理
-            let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-            if [.backuping, .checking, .scanning].contains(currentStatus) {
-                print("[addToBackupQueue] Task added to pending. Pending count: \(pendingTasks.count)")
-                pendingTasks.append(contentsOf: mediaItems)
-            }
-            else
-            {
-                // 如果没有任务执行，直接执行备份任务
-                executeBackupTask(mediaItems)
-            }
-        } else {
-            // 不支持自动备份 加到备份列表里
-            LXPhotoBackupManager.shared.syncPendingBackupAssets { [weak self] updatedUnbackedAssets in
-                guard let self = self else { return }
-                print("Synchronized unbacked assets count: \(updatedUnbackedAssets.count)")
-                // 在这里可以刷新UI或触发下一步操作
-                DispatchQueue.main.async {
-                    self.statusView.configure(with: .pending(remainBackup: updatedUnbackedAssets.count))
-                    self.backListVC?.updateBackupStatus(.pending(remainBackup: updatedUnbackedAssets.count))
-                }
-            }
-        }
-    }
-    
-    // 执行备份任务
-    private func executeBackupTask(_ tasks: [MediaItem]) {
-        guard !tasks.isEmpty else {
-            print("[executeBackupTask] No items to backup.")
-            return
-        }
-
-        // 备份当前 pendingTasks 的所有任务，并立即清空
-        let currentTasks = tasks
-        pendingTasks.removeAll()
-        
-        print("[executeBackupTask] Starting backup. Tasks to process: \(currentTasks.count). Pending tasks cleared.")
-        
-        let progressManager = BackupProgressManager(totalAssets: currentTasks.count)
-        // 计算大小 TODO
-        
-        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-            currentTasks,
-            diskPath: self.desUrl,
-//            inputProgressManager: progressManager,
-            progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                let totalItems = completedPhotos + remainingAssets
-                print(message: "[executeBackupTask] Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(String(format: "%.2f", speed / 1_048_576)) MB/sec, Remaining Time: \(remainingTime)")
-                
-                DispatchQueue.main.async {
-                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
-                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
-                }
-            },
-            completion: { success, error in
-                DispatchQueue.main.async {
-                    if success {
-                        print("[executeBackupTask] Backup completed successfully!")
-                        self.statusView.configure(with: .completed)
-                    } else {
-                        print("[executeBackupTask] Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                        self.statusView.configure(with: .failed(error: nil))
-                    }
-                }
-            }, 
-            sizeCompletion: { totalSize in
-                // Handle the total size of the unbacked items
-                print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
-                DispatchQueue.main.async {
-//                    self.pendingProgressManager?.updateTotalSize(totalSize)
-                    self.statusView.updateTotalSize(totalSize)
-                    self.backListVC?.statusView?.updateTotalSize(totalSize)
-                }
-            }
-        )
-    }
-    
     // MARK: --
     func didTapBackupIcon(from controller: LXToBackupListVC) {
         startBackupDirectly()

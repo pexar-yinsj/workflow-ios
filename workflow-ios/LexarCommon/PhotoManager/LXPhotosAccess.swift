@@ -921,16 +921,6 @@ class LXPhotosAccess {
             print("[fetchUniqueAssetCountAndAssets] Error fetching backed up file identifiers: \(error)")
         }
         
-        // 从数据库中获取已备份的文件标识符
-//        DispatchQueue.global(qos: .userInitiated).sync {
-//            do {
-//                let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
-//                backedUpFileIdentifiers = Set(backedUpFileNames)
-//            } catch {
-//                print("[fetchUniqueAssetCountAndAssets] Error fetching backed up file identifiers: \(error)")
-//            }
-//        }
-
         // 获取 unbackedAssetIdentifiers
         let unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
 
