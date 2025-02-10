@@ -50,11 +50,7 @@ class LXAlbumBackupSetManager {
         }
         if url.startAccessingSecurityScopedResource() {
             defer { url.stopAccessingSecurityScopedResource() }
-            if let diskInfo = loadDiskSize(url: url) {
-                return diskInfo.findRootDirectory()
-            } else {
-                return nil
-            }
+            return self.selecteSsdDiskInfo!.findRootDirectory()
         } else {
             return nil
         }
@@ -77,13 +73,9 @@ class LXAlbumBackupSetManager {
         if url.startAccessingSecurityScopedResource() {
             defer { url.stopAccessingSecurityScopedResource() }
             do {
-                if let diskInfo = loadDiskSize(url: url) {
-                    let backupDiskURL = diskInfo.findRootDirectory()
-                    let backupDiskBookmarkData = try backupDiskURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-                    return backupDiskBookmarkData
-                } else {
-                    return nil
-                }
+                let backupDiskURL = self.selecteSsdDiskInfo!.findRootDirectory()
+                let backupDiskBookmarkData = try backupDiskURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                return backupDiskBookmarkData
             } catch {
                 return nil
             }
@@ -174,15 +166,13 @@ class LXAlbumBackupSetManager {
         if url.startAccessingSecurityScopedResource() {
             defer { url.stopAccessingSecurityScopedResource() }
             do {
-                if let diskInfo = loadDiskSize(url: url) {
-                    let backupDiskRootURL = diskInfo.findRootDirectory()
-                    let backupDiskBookmarkData = try backupDiskRootURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-                    let mmkv = LexarMMKVManager().MMKV_Module_Files()
-                    mmkv.set(backupDiskBookmarkData, forKey: Module_FilesManager_keys.k_album_backup_disk_book_mark_data)
-                    mmkv.set(backupDiskRootURL.absoluteString, forKey: Module_FilesManager_keys.k_album_backup_disk_root_url)
-                    mmkv.set(diskInfo.diskName, forKey: Module_FilesManager_keys.k_album_backup_disk_name)
-                    selecteSsdDiskInfo = nil // 将内存中的值置空
-                }
+                let backupDiskRootURL = self.selecteSsdDiskInfo!.findRootDirectory()
+                let backupDiskBookmarkData = try backupDiskRootURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                mmkv.set(backupDiskBookmarkData, forKey: Module_FilesManager_keys.k_album_backup_disk_book_mark_data)
+                mmkv.set(backupDiskRootURL.absoluteString, forKey: Module_FilesManager_keys.k_album_backup_disk_root_url)
+                mmkv.set(self.selecteSsdDiskInfo!.diskName, forKey: Module_FilesManager_keys.k_album_backup_disk_name)
+                selecteSsdDiskInfo = nil // 将内存中的值置空
             } catch {
                 print("Error loading disk info: \(error)")
             }
