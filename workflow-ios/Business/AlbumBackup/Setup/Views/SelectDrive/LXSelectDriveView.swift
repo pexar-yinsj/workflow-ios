@@ -17,7 +17,8 @@ private struct LXDriveInfoCellID {
 class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelegate, UITableViewDataSource ,UIAdaptivePresentationControllerDelegate{
 
     // MARK: - Properties
-    var selectDriveNextClosure: ((Bool) -> Void)?
+//    var selectDriveNextClosure: ((Bool) -> Void)?
+    var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
     private var tableView: UITableView?
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
@@ -159,7 +160,8 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     
     public func configNextButtonStatus(enable: Bool) {
         if let next = selectDriveNextClosure {
-            next(enable)
+//            next(enable)
+            next(enable, diskInfo)
         }
     }
     

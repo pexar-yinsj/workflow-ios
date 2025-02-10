@@ -32,6 +32,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     var pageSource: PageSource
     weak var delegate: LXAlbumBackupSetupViewDelegate?
+    private var diskInfo: LexarDiskInfo?
 
     var closeClosure: (() -> Void)?
     private(set) var currentPage: PageType = .selectDrive
@@ -40,9 +41,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     private lazy var driveView: LXSelectDriveView = {
         let view = LXSelectDriveView()
-        view.selectDriveNextClosure = { [weak self] enable in
+        view.selectDriveNextClosure = { [weak self] enable,selectedDiskInfo in
             self?.nextButton.isEnabled = enable
             self?.nextButton.backgroundColor = enable ? .black : getLexarColor(type: .color_disabled0)
+            self?.diskInfo = selectedDiskInfo
         }
         return view
     }()
@@ -330,7 +332,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     private func handleFinishSetup() {
         // 将备份规则存储到本地
         LXAlbumBackupSetManager.shared.saveAlbumBackupSetToLocal()
-        if let rootURL = LXAlbumBackupSetManager.shared.getAlbumBackupSelecteSsdDiskRootUrl(),
+        if let rootURL = self.diskInfo?.findRootDirectory(),
            rootURL.startAccessingSecurityScopedResource(),
            let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
             defer { rootURL.stopAccessingSecurityScopedResource() }
@@ -342,10 +344,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
                 
                 // 刷新系统相册列表
-                DispatchQueue.main.async {
-                    //                           self.backupPhotoListView.updateDataSourceForSystemAlbum()
-                    self.delegate?.setupDidFinishSuccessfully()
-                }
+                self.delegate?.reloadDataSourceForSystemAlbum()
                 
                 // 检查有没有数据要备份
                 if unbackedAssets.isEmpty {
@@ -386,16 +385,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                         } else {
                             print("Backup failed: \(String(describing: error?.localizedDescription))")
                         }
-                        
-                        //                               let backupFolderURL = LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: rootURL)
-                        //                               // 启动扫描磁盘统计和同步本地磁盘文件记录到数据库
-                        //                               LXExternalSSDMediaAccess.shared.startScanAndSyncMediaFiles(from: backupFolderURL) { success in
-                        //                                   if success {
-                        //                                       print("[checkAndScanForUnbackedAssets_V2] Scan and sync completed.")
-                        //                                   } else {
-                        //                                       print("[checkAndScanForUnbackedAssets_V2] Scan and sync was cancelled or failed.")
-                        //                                   }
-                        //                               }
                         
                     }, sizeCalculationCompletion:{ totalSize in
                         print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")

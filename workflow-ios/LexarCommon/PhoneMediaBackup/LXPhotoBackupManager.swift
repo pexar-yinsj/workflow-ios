@@ -65,6 +65,8 @@ class LXPhotoBackupManager {
     private var _currentBackupStatus: BackupStatus = .idle
     private var _isCancelled: Bool = false // 新增的取消标识
     
+    var isInitialSetupInProgress: Bool = false // 是否处于首次设置中
+    
     private let writeBufferSize = 1024 * 1024 // 256 KB
     
     var isCancelled: Bool {
@@ -743,7 +745,7 @@ extension LXPhotoBackupManager {
                   self.currentBackupStatus != .checking,
                   self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
-                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                completion(false, NSError(domain: "BackupError[backupPhotosToSSD_V2]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
             }
 
@@ -1126,6 +1128,37 @@ extension LXPhotoBackupManager {
             let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
             
+            // 1. 检查图片文件和视频文件是否存在，如果存在直接返回备份成功
+            let finalImageFileUrl = imageFileUrl.deletingPathExtension() // 去掉 .tmp 后缀
+            let finalVideoFileUrl = videoFileUrl.deletingPathExtension() // 去掉 .tmp 后缀
+            
+            if self.fileManager.fileExists(atPath: finalImageFileUrl.path) && self.fileManager.fileExists(atPath: finalVideoFileUrl.path) {
+                // 获取文件大小并更新进度
+                do {
+                    let imageFileAttributes = try self.fileManager.attributesOfItem(atPath: finalImageFileUrl.path)
+                    let videoFileAttributes = try self.fileManager.attributesOfItem(atPath: finalVideoFileUrl.path)
+                    
+                    if let imageFileSize = imageFileAttributes[.size] as? Int64,
+                       let videoFileSize = videoFileAttributes[.size] as? Int64 {
+                        // 更新进度，两个文件总大小
+                        let totalSize = imageFileSize + videoFileSize
+                        progressManager.updateCopiedBytes(bytesWritten: totalSize)
+                    }
+                    
+                    progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
+                    
+                    // 文件已存在，更新媒体项和状态为备份完成
+                    mediaItem.imgUrl = finalImageFileUrl
+                    mediaItem.videoUrl = finalVideoFileUrl
+                    mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
+                    completion(true) // 直接返回成功
+                } catch {
+                    print("Error getting file attributes: \(error.localizedDescription)")
+                    completion(false)
+                }
+                return
+            }
+            
             mediaItem.updateBackupStatus(.waitingForBackup)
             
             // 使用计数器来跟踪任务完成状态backupPhotosToSSD_V2_Internal
@@ -1275,6 +1308,27 @@ extension LXPhotoBackupManager {
             
             // Use creationDate, fallback to modificationDate, then fallback to current date
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
+            
+            // Check if the file already exists --检查文件是否已经存在,存在就直接返回成功，并写入数据库
+            let finalFileUrl = temporaryFileUrl.deletingPathExtension() // 去掉 .tmp 后缀
+            if self.fileManager.fileExists(atPath: finalFileUrl.path) {
+                // 如果文件已存在，获取文件大小并返回
+                do {
+                    let fileAttributes = try self.fileManager.attributesOfItem(atPath: finalFileUrl.path)
+                    if let fileSize = fileAttributes[.size] as? Int64 {
+                        // 更新进度
+                        progressManager.updateCopiedBytes(bytesWritten: fileSize)
+                    }
+                    progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
+                    mediaItem.imgUrl = finalFileUrl
+                    mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
+                    completion(true)
+                } catch {
+                    print("Error getting file attributes: \(error.localizedDescription)")
+                    completion(false)
+                }
+                return
+            }
             
             mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
             
@@ -1445,22 +1499,31 @@ extension LXPhotoBackupManager {
             options.version = .original
             
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-         
-            // 计算大小，如果有就用缓存
-            let fileSize: Int64
-//            if mediaItem.fileSize > 0 {
-//                // 如果 fileSize 已经缓存并且大于 0，则直接使用缓存的值
-//                fileSize = mediaItem.fileSize
-//            } else {
-//                // 否则，使用 estimateVideoSize 方法计算文件大小
-//                fileSize = estimateVideoSize(asset)
-//                // 缓存计算得到的文件大小
-//                mediaItem.fileSize = fileSize
-//            }
-            
+                     
             // Use creationDate, fallback to modificationDate, then fallback to current date
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
             let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
+            
+            let finalFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov")
+            // 1. 检查文件是否已存在，如果存在直接返回备份成功
+            if self.fileManager.fileExists(atPath: finalFileUrl.path) {
+                // 如果文件已存在，获取文件大小并返回
+                do {
+                    let fileAttributes = try self.fileManager.attributesOfItem(atPath: finalFileUrl.path)
+                    if let fileSize = fileAttributes[.size] as? Int64 {
+                        // 更新进度
+                        progressManager.updateCopiedBytes(bytesWritten: fileSize)
+                    }
+                    progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
+                    mediaItem.videoUrl = finalFileUrl
+                    mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
+                    completion(true)
+                } catch {
+                    print("Error getting file attributes: \(error.localizedDescription)")
+                    completion(false)
+                }
+                return
+            }
             
             mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
             
@@ -1764,7 +1827,7 @@ extension LXPhotoBackupManager {
                   self.currentBackupStatus != .checking,
                   self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
-                completion(false, NSError(domain: "BackupError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                completion(false, NSError(domain: "BackupError[backupAlbumsToSSD_V4]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
             }
             

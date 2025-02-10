@@ -352,7 +352,7 @@ class LXAlbumBackupContainerView: LXBaseView {
     // TODO:Comic 待优化加载时机
     func loadAllData(){
         loadDiskData()
-        loadPhoneData()
+//        loadPhoneData()
     }
     
     // TODO:Comic 刷新Disk文件

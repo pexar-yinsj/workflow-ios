@@ -48,16 +48,17 @@ class LXAlbumBackupSetManager {
                 return nil
             }
         }
-        if url.startAccessingSecurityScopedResource() {
-            defer { url.stopAccessingSecurityScopedResource() }
-            if let diskInfo = loadDiskSize(url: url) {
-                return diskInfo.findRootDirectory()
-            } else {
-                return nil
-            }
-        } else {
-            return nil
-        }
+//        if url.startAccessingSecurityScopedResource() {
+//            defer { url.stopAccessingSecurityScopedResource() }
+//            if let diskInfo = loadDiskSize(url: url) {
+//                return diskInfo.findRootDirectory()
+//            } else {
+//                return nil
+//            }
+//        } else {
+//            return nil
+//        }
+        return self.selecteSsdDiskInfo?.findRootDirectory()
     }
     
     /// 判断是否已经完成外接盘初始化

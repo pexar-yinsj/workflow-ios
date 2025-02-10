@@ -258,6 +258,13 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             print("Initial setup view is already displayed, skipping.")
             return
         }
+        
+        // 恢复设置状态
+        LXPhotoBackupManager.shared.isInitialSetupInProgress = true
+//        LXPhotoBackupManager.shared.isCancelled = false
+//        LXPhotoBackupManager.shared.reset()
+        
+        // 初始化首次设置的页面
         initialSetupView = LXAlbumBackupSetupView(pageSource: pageSource)
         initialSetupView?.delegate = self  // Set the delegate to self
         initialSetupView?.translatesAutoresizingMaskIntoConstraints = false
@@ -356,7 +363,10 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     /// 定时器，监测SSD drive的连接状态
     private func startSSDConnectionMonitoring() {
         ssdConnectionTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.getCurrentExternalSSDDetectedStatus()
+            // 只在首次设置未进行时才进行检查
+            if !LXPhotoBackupManager.shared.isInitialSetupInProgress {
+                self?.getCurrentExternalSSDDetectedStatus()
+            }
         }
     }
     
@@ -416,6 +426,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 return
             }
             
+            print(message: "[initializeSystemAlbum]--after:\(unbackedAssets.count)")
             // 检查有没有数据要备份
             if unbackedAssets.isEmpty {
                 print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
@@ -572,6 +583,9 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             backupPhotoListView.ssdMediaListView?.removeNoConnectionView()
         }
         
+        // 首次设置完成
+        LXPhotoBackupManager.shared.isInitialSetupInProgress = false
+
         // Re-check setup status and proceed with the backup
         checkInitialSetup()
     }
@@ -961,10 +975,8 @@ extension LXAlbumBackupVC{
                 buttonText: "OK"
             )
             
-//            // 检查一下当前的pendingTasks
-//            if pendingTasks.count > 0 {
-//                executeBackupTask(pendingTasks)
-//            }
+            // 检查一下当前是否有新的文件
+            scanExternalSSD()
         }
     }
 
@@ -1166,7 +1178,7 @@ extension LXAlbumBackupVC{
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)
             // 还要做清理工作 TODO:Comic
-            self.clearManagerResources()
+//            self.clearManagerResources()
         }
         else
         {
