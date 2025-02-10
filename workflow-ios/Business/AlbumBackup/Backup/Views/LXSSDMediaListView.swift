@@ -182,9 +182,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     func clearMediamItemsAndRefreshCollecitonView() {
-        self.mediaItems.removeAll()
-        self.mediaSections.removeAll()
-        self.updateCollectionView()
+        self.stopLoadMoreTimer()
+        self.resetMediaData()
     }
 
     // Configure the cell with external SSD media
@@ -211,6 +210,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.mediaSections.removeAll()
         self.selectedAlbums.removeAll()
         self.isProcessing = false
+        self.totalCountLabel.text = ""
 
         // 刷新 CollectionView
         DispatchQueue.main.async {

@@ -20,6 +20,8 @@ enum PageSource {
 
 @objc protocol LXAlbumBackupSetupViewDelegate: NSObjectProtocol {
     func setupDidFinishSuccessfully()
+    func setupDidFetchNoUnbackedMediaItems()
+    
     func reloadDataSourceForSystemAlbum()
     @objc optional func didChangePage(to page: PageType)
     @objc optional func updateTotalSizeOfBackingUpMediaItems(to totalSize: Int64)
@@ -348,6 +350,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 // 检查有没有数据要备份
                 if unbackedAssets.isEmpty {
                     print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
+                    self.delegate?.setupDidFetchNoUnbackedMediaItems()
                     return
                 }
         

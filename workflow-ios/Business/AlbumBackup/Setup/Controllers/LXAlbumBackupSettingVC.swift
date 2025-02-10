@@ -61,6 +61,10 @@ class LXAlbumBackupSettingVC: LexarViewController ,LXAlbumBackupSetupViewDelegat
         dismiss(animated: true)
     }
     
+    func setupDidFetchNoUnbackedMediaItems() {
+        print("setupDidFetchNoUnbackedMediaItems 这里不用实现")
+    }
+    
     func reloadDataSourceForSystemAlbum()
     {
         print("reloadDataSourceForSystemAlbum 这里不用实现")
