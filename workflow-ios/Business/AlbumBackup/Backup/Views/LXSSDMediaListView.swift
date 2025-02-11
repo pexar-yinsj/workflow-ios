@@ -411,30 +411,38 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         
-        LXCustomToast.shared.show(
-            message: "saving".lx_localized(),
-            icon: nil,
-            isLoading: true,
-            duration: 30.0,
-            interaction: false,
-            bottomOffset: 152
-        )
+        // 备份没有Toast
+//        LXCustomToast.shared.show(
+//            message: "saving".lx_localized(),
+//            icon: nil,
+//            isLoading: true,
+//            duration: 30.0,
+//            interaction: false,
+//            bottomOffset: 152
+//        )
 //        self.showLoadingToast(message: "saving".lx_localized())
         
         // 将选中的照片或视频备份到外接盘
         selectedItems.enumerated().forEach { index, mediaItem in
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isProcessing = false
-                // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示
-                if success && index == selectedItems.count - 1 {
-                    LXCustomToast.shared.show(
-                        message: "saved".lx_localized(),
-                        icon: UIImage(named: "preview_operation_done"),
-                        isLoading: false,
-                        duration: 3.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
+                // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
+                if success {
+                    // 备份没有Toast
+//                    LXCustomToast.shared.show(
+//                        message: "saved".lx_localized(),
+//                        icon: UIImage(named: "preview_operation_done"),
+//                        isLoading: false,
+//                        duration: 3.0,
+//                        interaction: false,
+//                        bottomOffset: 152
+//                    )
+                    // 刷新 UI
+                    DispatchQueue.main.async {
+                        self.isInSelectMode = false
+                        self.updateCollectionView(animated: true)
+                    }
+                    
                     NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
                     self.removeBottomBar()
                     

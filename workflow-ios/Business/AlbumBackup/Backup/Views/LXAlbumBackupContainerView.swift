@@ -26,6 +26,8 @@ class LXAlbumBackupContainerView: LXBaseView {
     
     var albums: [Album] = []
     
+    private var isTabSwitching = false // Add a flag to check if a switch is already in progress
+    
     private var _desUrl: URL?
     // Custom getter and setter for desUrl
     var desUrl: URL? {
@@ -95,6 +97,10 @@ class LXAlbumBackupContainerView: LXBaseView {
         addSubview(customTabBar)
         customTabBar.onTabSelected = { [weak self] isBackupDriveSelected in
             guard let self = self else { return }
+            
+            // Prevent switching while a tab switch is in progress
+            if self.isTabSwitching { return }
+            
             if isBackupDriveSelected {
                 self.switchToBackupDrive()
             } else {
@@ -146,6 +152,12 @@ class LXAlbumBackupContainerView: LXBaseView {
     private func switchToBackupDrive() {
         guard let mediaListView = mediaListView, let ssdMediaListView = ssdMediaListView else { return }
         
+        // Prevent switching while a tab switch is in progress
+        if self.isTabSwitching { return }
+        
+        // Set flag to indicate a tab switch is in progress
+        self.isTabSwitching = true
+        
         // Make sure ssdMediaListView starts off-screen to the left
         ssdMediaListView.frame.origin.x = -self.bounds.width
         ssdMediaListView.isHidden = false
@@ -162,11 +174,20 @@ class LXAlbumBackupContainerView: LXBaseView {
             mediaListView.frame.origin.x = 0
             self.isDriveSelected = true
             self.setupScrollViewAndMediaListView()
+           
+            // Reset flag after animation is complete
+            self.isTabSwitching = false
         }
     }
     
     private func switchToPhone() {
         guard let mediaListView = mediaListView, let ssdMediaListView = ssdMediaListView else { return }
+        
+        // Prevent switching while a tab switch is in progress
+        if self.isTabSwitching { return }
+        
+        // Set flag to indicate a tab switch is in progress
+        self.isTabSwitching = true
         
         // Make sure mediaListView starts off-screen to the right
         mediaListView.frame.origin.x = self.bounds.width
@@ -184,6 +205,9 @@ class LXAlbumBackupContainerView: LXBaseView {
             ssdMediaListView.frame.origin.x = 0
             self.isDriveSelected = false
             self.setupScrollViewAndMediaListView()
+            
+            // Reset flag after animation is complete
+            self.isTabSwitching = false
         }
     }
     

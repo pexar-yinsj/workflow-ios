@@ -704,7 +704,7 @@ class LXExternalSSDMediaAccess {
             
             do {
                 // 调用软删除方法
-                try LXFileDAO.shared.softDeleteByFileRecords(fileRecords: deletedRecords)
+                try LXFileDAO.shared.deleteByFileRecords(fileRecords: deletedRecords)
                 print("[deleteMediaItems] Successfully marked files as deleted in the database.")
                 
                 // 删除文件逻辑

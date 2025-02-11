@@ -424,7 +424,7 @@ final class LXFileDAO {
                 do {
                     try db.execute(
                         sql: """
-                        UPDATE files
+                        UPDATE lx_media_backup
                         SET is_deleted = 1
                         WHERE file_name = ? AND disk_id = ? AND from_resource = ?
                         """,
@@ -442,6 +442,41 @@ final class LXFileDAO {
         let duration = endTime - startTime // 计算耗时
         print("[softDeleteByFileRecords] Time taken: \(duration) seconds")
     }
+    
+    // MARK: - HARD DELETE
+    /// 真正物理删除数据库记录
+    func deleteByFileRecords(fileRecords: [FileRecord]) throws {
+        guard !fileRecords.isEmpty else {
+            print("[deleteByFileRecords] No file records provided. Nothing to delete.")
+            return
+        }
+        
+        let startTime = CFAbsoluteTimeGetCurrent() // 记录开始时间
+        
+        try dbPool.write { db in
+            for fileRecord in fileRecords {
+                do {
+                    // 执行删除操作，而不是更新为软删除
+                    try db.execute(
+                        sql: """
+                        DELETE FROM lx_media_backup
+                        WHERE file_name = ? AND disk_id = ? AND from_resource = ?
+                        """,
+                        arguments: [fileRecord.fileName, fileRecord.diskId, fileRecord.fromResource]
+                    )
+                    print("[deleteByFileRecords] Successfully deleted record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource)")
+                } catch {
+                    print("[deleteByFileRecords] Failed to delete record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource). Error: \(error)")
+                    throw error
+                }
+            }
+        }
+        
+        let endTime = CFAbsoluteTimeGetCurrent() // 记录结束时间
+        let duration = endTime - startTime // 计算耗时
+        print("[deleteByFileRecords] Time taken for deletion: \(duration) seconds")
+    }
+    
     
     // MARK: - DELETE
     /// 真正物理删除
