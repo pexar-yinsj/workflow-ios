@@ -392,7 +392,7 @@ class LXPhotosAccess {
                 return
             }
 
-            // 2. 获取所有唯一的媒体标识符
+            // 2.1 获取所有唯一的媒体标识符
             let selectedLocalAlbumIdentifiers = selectedAlbums.map { $0.localIdentifier }
             var uniqueAssetIdentifiers = Set<String>()
             let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
@@ -402,7 +402,31 @@ class LXPhotosAccess {
                     uniqueAssetIdentifiers.insert(asset.localIdentifier)
                 }
             }
-
+            
+            // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
+            // Retrieve the cached album's localIdentifier from MMKV            
+            let cachedAlbumIdentifier = LXAlbumBackupSetManager.shared.getCachedPhoneAlbumLocalIdentifier()
+            if let cachedAlbumIdentifier = cachedAlbumIdentifier {
+                var cachedAlbumAssetsIdentifiers = Set<String>()
+                
+                // Fetch assets from the album identified by cachedAlbumIdentifier
+                let assetCollections = self.fetchAlbum_v2(with: [cachedAlbumIdentifier])
+                for assetCollection in assetCollections {
+                    let assets = PHAsset.fetchAssets(in: assetCollection, options: nil)
+                    assets.enumerateObjects { asset, _, _ in
+                        // Collect the local identifiers of assets in the cached album
+                        cachedAlbumAssetsIdentifiers.insert(asset.localIdentifier)
+                        
+                    }
+                }
+                
+                // Print the cached album's assets identifiers
+                print(message: "[initializeAllSystemAlbumMediaItems]--Cached album assets identifiers: \(cachedAlbumAssetsIdentifiers.count)")
+                
+                // Filter out the photos in this album from uniqueAssetIdentifiers
+                uniqueAssetIdentifiers.subtract(cachedAlbumAssetsIdentifiers)
+            }
+            
             // 3. 计算 unbackedIdentifiers
             let unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
 
@@ -854,6 +878,8 @@ class LXPhotosAccess {
         let collection = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
         if let album = collection.firstObject {
             // Album already exists
+            // 缓存lexar保存到相册的localIdentifier
+            LXAlbumBackupSetManager.shared.saveCachedPhoneAlbumLocalIdentifier(albumLocalIdentifier: album.localIdentifier)
             completion(album)
             return
         }
@@ -866,6 +892,14 @@ class LXPhotosAccess {
         }) { success, error in
             if success, let placeholder = placeholder {
                 let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [placeholder.localIdentifier], options: nil)
+                
+                if let createdAlbum = fetchResult.firstObject {
+                    // 缓存lexar保存到相册的localIdentifier
+                    LXAlbumBackupSetManager.shared.saveCachedPhoneAlbumLocalIdentifier(albumLocalIdentifier: createdAlbum.localIdentifier)
+                    completion(createdAlbum)
+                } else {
+                    completion(nil)
+                }
                 completion(fetchResult.firstObject)
             } else {
                 completion(nil)

@@ -203,4 +203,16 @@ class LXAlbumBackupSetManager {
         mmkv.set(backupFileType.rawValue, forKey: Module_FilesManager_keys.k_album_backup_rules)
         selectedBackupFileType = nil // 将内存中的值置空
     }
+    
+    // [缓存app 保存相册的identifer,用来做过备份] Save a single album's localIdentifier to MMKV
+    func saveCachedPhoneAlbumLocalIdentifier(albumLocalIdentifier: String) {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        mmkv.set(albumLocalIdentifier, forKey: Module_FilesManager_keys.k_album_saved_localIdentifier)
+    }
+    
+    //  [缓存app 保存相册的identifer,用来做过备份]  Retrieve the cached album's localIdentifier from MMKV
+    func getCachedPhoneAlbumLocalIdentifier() -> String? {
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        return mmkv.string(forKey:Module_FilesManager_keys.k_album_saved_localIdentifier)
+    }
 }
