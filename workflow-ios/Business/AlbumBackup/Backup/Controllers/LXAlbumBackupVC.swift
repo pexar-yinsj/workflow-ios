@@ -742,10 +742,13 @@ extension LXAlbumBackupVC{
         if let userInfo = notification.userInfo,
            let failedItems = userInfo["failed"] as? Int,
            let totalItems = userInfo["total"] as? Int {
+//            if failedItems > 0 {
+//                statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+//            }else{
+//                statusView.configure(with: .completed)
+//            }
             if failedItems > 0 {
                 statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-            }else{
-                statusView.configure(with: .completed)
             }
         
             // 备份完成，弹框提示
