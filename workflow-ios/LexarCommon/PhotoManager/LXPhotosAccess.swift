@@ -377,10 +377,17 @@ class LXPhotosAccess {
     func initializeAllSystemAlbumMediaItems(selectedAlbums: [Album],
                                              completion: @escaping ([MediaItem]) -> Void) {
         // 1. 异步查询数据库，获取已备份的文件标识符
-        DispatchQueue.global(qos: .userInitiated).async {
-            let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "unknown"
-            var backedUpFileIdentifiers = Set<String>()
+        DispatchQueue.global(qos: .userInitiated).async {            
+            // 获取当前磁盘 ID
+            guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId(), diskId != "-" else {
+                print("[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
+                DispatchQueue.main.async {
+                    completion([]) // Early exit if diskId is invalid
+                }
+                return
+            }
             
+            var backedUpFileIdentifiers = Set<String>()
             do {
                 let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
                 backedUpFileIdentifiers = Set(backedUpFileNames)
@@ -391,6 +398,8 @@ class LXPhotosAccess {
                 }
                 return
             }
+            
+            print(message: "[initializeAllSystemAlbumMediaItems-fetchAllAssetIdentifiersFromDatabase] --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
 
             // 2.1 获取所有唯一的媒体标识符
             let selectedLocalAlbumIdentifiers = selectedAlbums.map { $0.localIdentifier }
@@ -404,7 +413,7 @@ class LXPhotosAccess {
             }
             
             // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
-            // Retrieve the cached album's localIdentifier from MMKV            
+            // Retrieve the cached album's localIdentifier from MMKV
             let cachedAlbumIdentifier = LXAlbumBackupSetManager.shared.getCachedPhoneAlbumLocalIdentifier()
             if let cachedAlbumIdentifier = cachedAlbumIdentifier {
                 var cachedAlbumAssetsIdentifiers = Set<String>()
