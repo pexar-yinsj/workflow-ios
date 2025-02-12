@@ -108,21 +108,41 @@ class LXStorageSummaryView: UIView {
             usedLabel.text = "\(usedGB) GB used"
             progressView.progress = Float(usedGB) / Float(totalGB)
 
-            // Fetch file count asynchronously
-            LXExternalSSDMediaAccess.shared.getFileCount(from: ssdUrl) { [weak self] count in
-                self?.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), count)
-                self?.itemCountLabel.sizeToFit()
-                
-                if let _ = self?.loadingImgView {
-                    self?.loadingImgView!.snp.makeConstraints { make in
-                        make.right.equalTo((self?.itemCountLabel.snp.left)!).offset(-4)
-                        make.top.equalTo((self?.itemCountLabel.snp.top)!).offset(0)
-                        make.height.width.equalTo(15)
-                    }
-                }
-            }
+//            // Fetch file count asynchronously
+//            LXExternalSSDMediaAccess.shared.getFileCount(from: ssdUrl) { [weak self] count in
+//                self?.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), count)
+//                self?.itemCountLabel.sizeToFit()
+//                
+//                if let _ = self?.loadingImgView {
+//                    self?.loadingImgView!.snp.makeConstraints { make in
+//                        make.right.equalTo((self?.itemCountLabel.snp.left)!).offset(-4)
+//                        make.top.equalTo((self?.itemCountLabel.snp.top)!).offset(0)
+//                        make.height.width.equalTo(15)
+//                    }
+//                }
+//            }
         } else {
             print("Failed to retrieve SSD disk info.")
+        }
+    }
+    
+    // 更新 item 的数量
+    public func refreshItemCount(itemCount: Int?) {
+        guard let count = itemCount else {
+            return
+        }
+        
+        runOnMainThread { [self] in
+            self.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), count)
+            self.itemCountLabel.sizeToFit()
+            
+            if let _ = self.loadingImgView {
+                self.loadingImgView!.snp.makeConstraints { make in
+                    make.right.equalTo((self.itemCountLabel.snp.left)).offset(-4)
+                    make.top.equalTo((self.itemCountLabel.snp.top)).offset(0)
+                    make.height.width.equalTo(15)
+                }
+            }
         }
     }
     

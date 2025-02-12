@@ -45,6 +45,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupNotification), name: .didBackupMediaToExternalDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteNotification(_:)), name: .didDeleteMediaItemsFromExternalDrive, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         
         setupTotalCountLabel()
     }
@@ -167,6 +168,17 @@ class LXSSDMediaListView: LXMediaListBaseView {
         NotificationCenter.default.removeObserver(self)
         stopLoadMoreTimer()
     }
+    
+    
+    // 备份状态变化
+    @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let newStatus = userInfo["newStatus"] as? BackupStatus else {
+            return
+        }
+        
+        self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+    }
 
     // Logic to load media from the external SSD
     override func loadMedia() {
@@ -264,6 +276,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = initialMediaItems.sorted {
                     $0.creationDate > $1.creationDate
                 }
+                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
                     self.mediaItems,
                     viewType: self.currentFilterType,
@@ -321,6 +335,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                     $0.creationDate > $1.creationDate
                 }
+                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
                 
                 // 更新分组
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
@@ -378,6 +393,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                 $0.creationDate > $1.creationDate
             }
+            self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
             
             // 更新分组
             self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
