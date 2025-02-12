@@ -178,7 +178,7 @@ class LXStorageSummaryView: UIView {
         }
         
         // 根据不同状态处理逻辑
-        if newStatus == .checking {
+        if [.backuping, .checking, .scanning].contains(newStatus) {
             startLoadingAnimation()
         } else {
             stopLoadingAnimation()
