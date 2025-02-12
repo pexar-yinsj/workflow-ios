@@ -502,6 +502,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.clearMediamItemsAndRefreshCollecitonView()
         } else {
             notConnectView?.removeFromSuperviewAndCleanup()
+            notConnectView = nil
             print(message: "[checkExternalSSDDetectedStatus]--notConnectView remove")
         }
     }

@@ -82,7 +82,7 @@ class LXSSDLostConnectView: UIView {
     }
     
     private func createSubViews() {
-        self.backgroundColor = .white
+        self.backgroundColor = getLexarColor(type: .color_background0)
         addSubview(videoView)
         addSubview(titleLabel)
         addSubview(reasonLabel)
@@ -140,8 +140,6 @@ class LXSSDLostConnectView: UIView {
         
         let videoURL = URL(fileURLWithPath: path)
         let playerItem = AVPlayerItem(url: videoURL)
-        
-        // Preload video to avoid lag
         playerItem.preferredForwardBufferDuration = TimeInterval(1.0)  // 设置提前加载的缓冲时长
         
         player = AVPlayer(playerItem: playerItem)
