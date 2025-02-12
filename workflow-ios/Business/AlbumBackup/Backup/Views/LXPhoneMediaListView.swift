@@ -340,15 +340,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             return
         }
         
-        LXCustomToast.shared.show(
-            message: "backing_up".lx_localized(),
-            icon: nil,
-            isLoading: true,
-            duration: 30.0,
-            interaction: false,
-            bottomOffset: 152
-        )
-        
         let diskPath = self.ssdUrl
         LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
             selectedMediaItems,
@@ -368,38 +359,17 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 self.isProcessing = false
                 if success {
                     print("Backup completed successfully!")
-                    LXCustomToast.shared.show(
-                        message: "backed_up".lx_localized(),
-                        icon: UIImage(named: "preview_operation_done"),
-                        isLoading: false,
-                        duration: 3.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
                     self.clearSelectedItems() // Clear selected items after backup
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
                     self.removeBottomBar()
                 } else {
                     // Handle backup failure
                     print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                    LXCustomToast.shared.show(
-                        message: "Backup failed",
-                        icon: nil,
-                        isLoading: false,
-                        duration: 1.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
                 }
             }, 
             sizeCompletion: { totalSize in
                 // Handle the total size of the unbacked items
                 print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
-//                DispatchQueue.main.async {
-//                    self.pendingProgressManager?.updateTotalSize(totalSize)
-//                    self.statusView.updateTotalSize(totalSize)
-//                    self.backListVC?.statusView?.updateTotalSize(totalSize)
-//                }
             }
         )
     }
