@@ -53,9 +53,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let view = LXSelectAlbumView()
         view.delegate = self
         view.selectAlbumsNextClosure = { [weak self] in
-            let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-            self?.nextButton.isEnabled = isDiskAccessible
-            self?.nextButton.backgroundColor = isDiskAccessible ? .black : getLexarColor(type: .color_disabled0)
+            self?.nextButton.isEnabled = true
+            self?.nextButton.backgroundColor = .black
         }
         return view
     }()
@@ -63,15 +62,9 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     private lazy var setupView: LXSelectBackupRuleView = {
         let view = LXSelectBackupRuleView(frame: .zero, source: pageSource)
         view.finishClosure = { [weak self] in
-            let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-            if isDiskAccessible {
-                self?.nextButton.isEnabled = true
-                self?.nextButton.backgroundColor = .black
-                self?.handleFinishSetup()
-            } else {
-                self?.nextButton.isEnabled = false
-                self?.nextButton.backgroundColor = getLexarColor(type: .color_disabled0)
-            }
+            self?.nextButton.isEnabled = true
+            self?.nextButton.backgroundColor = .black
+            self?.handleFinishSetup()
         }
         return view
     }()

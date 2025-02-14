@@ -638,14 +638,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             case .selectAlbums:
                 self.initialSetupView?.scrollToPage(.selectDrive)
                 // 此时有可能被selectAlbum 页面黑灰不能点，要重置一下
-                // 确保按钮在页面切换时始终可用
-                let isDiskAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-                
-                if isDiskAccessible {
-                    self.initialSetupView?.nextButton.isEnabled = true
-                } else {
-                    self.initialSetupView?.nextButton.isEnabled = false
-                }
+                self.initialSetupView?.nextButton.isEnabled = true
             case .selectBackupRule:
                 self.initialSetupView?.scrollToPage(.selectAlbums)
             }
