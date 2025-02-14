@@ -171,6 +171,14 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             canDelete = true
             canBackup = false
         }
+        
+        // 如果当前正在备份、扫描则置灰不允许点击
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping, .checking, .scanning].contains(currentStatus) {
+            canSave = false
+            canDelete = false
+            canBackup = false
+        }
         bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
