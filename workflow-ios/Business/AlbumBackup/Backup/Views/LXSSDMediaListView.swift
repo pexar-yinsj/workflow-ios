@@ -129,6 +129,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             }
             return shouldRemove
         }
+        refreshFilterViewStatus()
         print("[updateLocalDataSourceAfterDeletion] MediaItems removed: \(initialMediaItemsCount - self.mediaItems.count)")
         
         // 更新分组
@@ -169,6 +170,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
         stopLoadMoreTimer()
     }
     
+    // 如果没有照片和视频就隐藏筛选的 view
+    private func refreshFilterViewStatus () {
+        runOnMainThread { [self] in
+            self.filterView.isHidden = !(self.mediaItems.count > 0)
+        }
+    }
     
     // 备份状态变化
     @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
@@ -228,6 +235,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         DispatchQueue.main.async {
             self.updateCollectionView(animated: true)
         }
+        
+        refreshFilterViewStatus()
     }
         
     private func loadMediaFromSSD() {
@@ -277,6 +286,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     $0.creationDate > $1.creationDate
                 }
                 self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshFilterViewStatus()
                 
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
                     self.mediaItems,
@@ -336,6 +346,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     $0.creationDate > $1.creationDate
                 }
                 self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshFilterViewStatus()
                 
                 // 更新分组
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
@@ -394,6 +405,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 $0.creationDate > $1.creationDate
             }
             self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+            refreshFilterViewStatus()
             
             // 更新分组
             self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)

@@ -81,6 +81,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     func reloadPhoneMedias(animated: Bool = false, completion: (([MediaItem]) -> Void)? = nil) {
         // 清空现有数据
         self.mediaItems.removeAll()
+        refreshFilterViewStatus()
         let needToUpdateCache = LXPhotosAccess.shared.needToUpdateCache
         loadMediaItems(animated: false, newMediaItemsCallback: completion)
     }
@@ -100,6 +101,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         ) { [weak self] mediaItems,newItems in
             guard let self = self else { return }
             self.mediaItems = mediaItems
+            refreshFilterViewStatus()
             print(message: "[fetchMediaItems] mediaItems.count: \(mediaItems.count)")
             
             if self.currentViewType == .grouped {
@@ -124,6 +126,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
     }
     
+    // 如果没有照片和视频就隐藏筛选的 view
+    private func refreshFilterViewStatus () {
+        runOnMainThread { [self] in
+            self.filterView.isHidden = !(self.mediaItems.count > 0)
+        }
+    }
+    
     // 备份列表详情页中
     func loadUnbackedupAssets(animated: Bool = false) {
         // Start loading UI, if applicable
@@ -139,6 +148,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
              // Stop loading UI and update collection view
              // Set mediaItems to unbacked assets only
              self.mediaItems = unbackedAssets
+             refreshFilterViewStatus()
              // Group media items by view type if necessary
              self.mediaSections = [MediaSection(title: "Normal",displayTitle: "", items: self.mediaItems)]
              DispatchQueue.main.async {

@@ -149,7 +149,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         self.ssdUrl = ssdUrl
         self.listType = listType
         self.currentViewType = viewType
-        self.filterView = LXMediaFilterView(listType: listType) // Pass listType here
+        self.filterView = LXMediaFilterView(listType: listType)
         super.init(frame: frame)
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -217,6 +217,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         // 将 collectionView 添加到主视图
         addSubview(collectionView)
         addSubview(filterView) // filterView 独立于 collectionView
+        filterView.isHidden = true
         if listType == .drive {
             addSubview(storageView) // storageView 仅在 .drive 模式下显示
         }
