@@ -33,7 +33,7 @@ class LXBaseView: UIView {
                 isLoading: false,    // No loading indicator
                 duration: 1.0,       // Duration for the toast to remain visible
                 interaction: true,   // Allows user interaction
-                bottomOffset: 110    // Distance from the bottom bar
+                bottomOffset: 152    // Distance from the bottom bar
             )
         }
     }
@@ -47,7 +47,7 @@ class LXBaseView: UIView {
                 isLoading: true,      // Show loading indicator
                 duration: 2.0,        // Duration for the toast to remain visible
                 interaction: false,   // Blocks user interaction
-                bottomOffset: 100     // Distance from the bottom bar
+                bottomOffset: 152     // Distance from the bottom bar
             )
         }
     }

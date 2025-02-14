@@ -186,11 +186,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                 self.isSaveProcessing = false // Reset after async action completes
                 
-//                self.showLoadingToast(message: "saving".lx_localized())
+                self.showLoadingToast(message: "saving".lx_localized())
                 
                 if success {
                     print("Media saved successfully to the system album.")
-//                    self.showSucceedToast(message: "saved".lx_localized())
+                    self.showSucceedToast(message: "saved".lx_localized())
                 } else {
                     print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
                     self.showSucceedToast(message: "Failed to save media")

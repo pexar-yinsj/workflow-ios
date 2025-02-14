@@ -449,6 +449,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
 //            bottomOffset: 152
 //        )
 //        self.showLoadingToast(message: "saving".lx_localized())
+        self.showLoadingToast(message: "saving".lx_localized())
         
         // 将选中的照片或视频备份到外接盘
         selectedItems.enumerated().forEach { index, mediaItem in
@@ -465,6 +466,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
 //                        interaction: false,
 //                        bottomOffset: 152
 //                    )
+                    self.showSucceedToast(message: "saved".lx_localized())
                     // 刷新 UI
                     DispatchQueue.main.async {
                         self.isInSelectMode = false
