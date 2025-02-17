@@ -30,14 +30,13 @@ enum VideoFormat: String {
 
 // 备份状态
 enum BackupStatus: Equatable {
-    case idle
-    case checking // 正在扫描中
-    case checkDone // New status to indicate checking is done and system is ready to scan
-    case scanning // 仅自动备启用scan
-    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件，已完成扫描
-    case backuping
-    case backupDone
-    case backupedWithError
+    case idle // 初始状态，未扫描也未在备份中
+    case checking // 自动备份或非自动备份时，正在扫描中
+    case checkDone // 扫描完成的通知
+    case pending // 未开自动备份时已完成扫描，用户未点击备份的状态
+    case backuping // 备份中
+    case backupDone // 备份完成的通知
+    case backupedWithError // 备份失败的通知
 }
 
 // 相册备份线程管理
@@ -747,7 +746,6 @@ extension LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async {
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 completion(false, NSError(domain: "BackupError[backupPhotosToSSD_V2]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
@@ -1845,7 +1843,6 @@ extension LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async {
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 completion(false, NSError(domain: "BackupError[backupAlbumsToSSD_V4]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
@@ -1946,7 +1943,6 @@ extension LXPhotoBackupManager {
             // Ensure we are not already in the middle of a backup or checking operation
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 print("[checkAndPrepareForBackup] Backup operation is already in progress.")
                 print("[checkAndPrepareForBackup] Current Backup Status: \(self.currentBackupStatus)")

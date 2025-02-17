@@ -338,7 +338,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus){
+        if [.backuping, .checking].contains(currentStatus){
             // 备份中、扫描中时不能进入多选模式
             let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip" : "app_album_loading_try_later"
             DispatchQueue.main.async {
@@ -701,7 +701,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         
         // 如果当前正在备份、扫描则置灰不允许点击
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) {
+        if [.backuping, .checking].contains(currentStatus) {
             canSave = false
             canDelete = false
             canBackup = false

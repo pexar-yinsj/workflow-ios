@@ -187,7 +187,7 @@ class LXMediaCell: UICollectionViewCell {
     // 点击了备份的 button 开始备份
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) || (self.mediaItem == nil) {
+        if [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }

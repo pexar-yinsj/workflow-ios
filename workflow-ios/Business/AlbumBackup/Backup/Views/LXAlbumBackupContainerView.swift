@@ -481,7 +481,7 @@ class LXAlbumBackupContainerView: LXBaseView {
         // 根据不同状态处理逻辑
         switch newStatus {
             
-        case .checking, .checkDone,.scanning,.backuping:
+        case .checking, .checkDone, .backuping:
             startMediaListRefreshTimer()
             print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
         default:
