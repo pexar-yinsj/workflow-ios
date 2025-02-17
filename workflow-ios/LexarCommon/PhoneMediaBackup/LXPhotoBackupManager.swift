@@ -123,6 +123,10 @@ class LXPhotoBackupManager {
             
     private init() {}
     
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
+    }
+    
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 获取备份文件夹路径
@@ -815,6 +819,11 @@ extension LXPhotoBackupManager {
         }
     }
     
+    // App 退到后台时发送本地通知
+    @objc private func handleEnterBackground () {
+        LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
+    }
+        
     private func backupPhotosToSSD_V2_Internal(
         _ mediaItems: [MediaItem],
         diskPath: URL,
@@ -823,6 +832,13 @@ extension LXPhotoBackupManager {
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
         completion: @escaping (Bool, Error?) -> Void
     ) {
+        // 每次开始备份前检查本地通知权限
+        LXLocalNotificationService.checkNotificationAccess { [self] granted in
+            if !granted { return }
+            // App 退到后台通知
+            NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        }
+        
         var overallCompletedItems = 0
         var failedItems = 0
         
@@ -928,23 +944,27 @@ extension LXPhotoBackupManager {
         
         // 所有任务结束，通知完成
         dispatchGroup.notify(queue: .main) {
+            NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
             overallCompletedItems = progressManager.getCompletedAssets()
             failedItems = progressManager.getFailedAssets()
             print(message: "[dispatchGroup.notify] overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems) totalAssets:\(progressManager.totalAssets)")
             if overallCompletedItems + failedItems == progressManager.totalAssets {
                 // Call the completion handler once all items are processed
                 if failedItems == 0 {
+                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
                     completion(true, nil)
                 } else {
                     if overallCompletedItems == 0 {
                         // 全部备份失败
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false)
                         completion(false, error)
                     }
                     else
                     {
                         // 部分备份失败
                         let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
                         completion(true, error)
                     }
                 }

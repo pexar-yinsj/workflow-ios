@@ -9,13 +9,17 @@ import UserNotifications
 
 class LXLocalNotificationService {
     
-    // 请求本地通知授权
-    open class func requestNotificationAuthorizationWithCompletion(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if granted {
+    // MARK: - Public Methods
+    
+    // 检查是否允许通知
+    open class func checkNotificationAccess (completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async { [self] in
+            let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+            let accept = mmkv.bool(forKey: Module_private_keys.k_notificationPopupShowStatus)
+            if accept == true {
                 completion(true)
             } else {
-                completion(false)
+                self.showNotificationAccessAlert(completion: completion)
             }
         }
     }
@@ -28,7 +32,7 @@ class LXLocalNotificationService {
             return
         }
         
-        requestNotificationAuthorizationWithCompletion{ granted in
+        self.requestNotificationAuthorizationWithCompletion{ granted in
             if granted {
                 let content = UNMutableNotificationContent()
                 content.title = !(model.notTitle).isEmpty ? model.notTitle : "新消息"
@@ -59,5 +63,42 @@ class LXLocalNotificationService {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
     
+    // MARK: - Private Methods
     
+    // 展示通知权限的弹窗
+    private class func showNotificationAccessAlert (completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async {
+            let alertView = LXAlertView()
+            let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
+            contentView.allowClosure = {
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
+                alertView.dismissCustomContentAlertView()
+                self.requestNotificationAuthorizationWithCompletion {_ in
+                    completion(true)
+                }
+            }
+            contentView.cancleClosure = {
+                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
+                alertView.dismissCustomContentAlertView()
+                completion(false)
+            }
+            
+            alertView.showCustomContentAlertView(contentView)
+        }
+        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
+    }
+    
+    // 请求本地通知授权
+    private class func requestNotificationAuthorizationWithCompletion(completion: @escaping (Bool) -> Void) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
+            if granted {
+                completion(true)
+            } else {
+                completion(false)
+            }
+        }
+    }
 }

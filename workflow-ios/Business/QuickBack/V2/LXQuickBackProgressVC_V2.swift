@@ -75,19 +75,9 @@ class LXQuickBackProgressVC_V2: LexarViewController {
     }
     
     @objc private func handleEnterBackground() {
-        pushBackupNotification()
+        LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
     }
-    
-    // 退到后台时发送通知消息
-    private func pushBackupNotification() {
-        let model = LXLocalNotificationModel()
-        model.notTitle = "Lexar"
-        model.notBody = NSLocalizedString("app_filemanager_job_background_tip", comment: "")
-        model.scheduleTimeInterval = 0.5
-        model.isRepeat = false
-        LXLocalNotificationService.scheduleLocalNotificationWithModel(model)
-    }
-    
+        
     @objc private func handleEnterForeground() {
         // **路径解析**
         guard let rawSourcePath = item_from.path.safeURL()?.path,

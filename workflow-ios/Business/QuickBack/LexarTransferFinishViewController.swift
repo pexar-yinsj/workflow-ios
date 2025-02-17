@@ -36,7 +36,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     override func viewDidLoad() {
         super.viewDidLoad()
         self.cancelEdge = true
-        LXBackupService.backupFinishWithModel(tfModel)
+        self.pushLocalNotificationsWhenQuickBackupFinished()
         initView()
     }
     
@@ -294,4 +294,10 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     func documentInteractionControllerViewControllerForPreview(_ controller: UIDocumentInteractionController) -> UIViewController {
         return self
     }
+    
+    private func pushLocalNotificationsWhenQuickBackupFinished () {
+        let success = ((tfModel.finishStatus == true) && (tfModel.finish_error_reason != .error_nofile))
+        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: success)
+    }
+    
 }
