@@ -205,7 +205,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             } else {
                 page.snp.makeConstraints { make in
                     make.width.equalTo(self.snp.width)
-                    make.height.equalTo(scrollView.snp.height)
+                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                     make.top.equalTo(scrollView.snp.top)
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
                 }
@@ -225,7 +225,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                 } else {
                     make.width.equalTo(self.snp.width)
-                    make.height.equalTo(scrollView.snp.height)
+                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                     make.top.equalTo(scrollView.snp.top)
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
                 }
