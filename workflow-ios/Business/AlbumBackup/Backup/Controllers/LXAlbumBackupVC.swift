@@ -922,6 +922,7 @@ extension LXAlbumBackupVC{
         if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             self.backupPhotoListView.refreshDiskData()
             self.statusView.configure(with: .checking)
+            LXPhotoBackupManager.shared.isCancelled = false
             scanExternalSSD()
         }
     }
