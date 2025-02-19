@@ -369,9 +369,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 self.isProcessing = false
                 if success {
                     print("Backup completed successfully!")
-                    self.clearSelectedItems() // Clear selected items after backup
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
-                    self.removeBottomBar()
                 } else {
                     // Handle backup failure
                     print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")

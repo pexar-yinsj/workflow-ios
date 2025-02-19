@@ -598,6 +598,13 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         updateCollectionView(animated: false)
     }
     
+    // 在待备份列表备份成功后，让备份盘和手机列表页面退出多选模式并清除选中的 items
+    func refreshListViewAfterBackupFinishSuccessFromToBackupVC () {
+        if !isInSelectMode {return}
+        clearSelectedItems()
+        toggleSelectionMode()
+    }
+    
     // MARK: - LXMediaFilterViewDelegate methods
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
