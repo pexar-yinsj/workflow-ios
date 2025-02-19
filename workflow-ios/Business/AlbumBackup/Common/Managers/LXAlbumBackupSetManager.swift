@@ -119,6 +119,9 @@ class LXAlbumBackupSetManager {
     
     /// 获取相册备份文件类型（视频和照片/照片/视频）
     public func getAlbumBackupFileType () -> FilterRuleType {
+        if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+            return FilterRuleType.rule_photo_video
+        }
         guard let backupFileType = selectedBackupFileType else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
             let mmkv = LexarMMKVManager().MMKV_Module_Files()
