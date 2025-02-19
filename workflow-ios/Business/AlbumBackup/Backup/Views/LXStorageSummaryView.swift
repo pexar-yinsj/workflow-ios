@@ -103,10 +103,11 @@ class LXStorageSummaryView: UIView {
             let availableGB = formatBytesToGB(diskInfo.available)
             let usedGB = totalGB - availableGB
 
-            // Update the labels and progress view with SSD info
-            storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableGB, totalGB)
-            usedLabel.text = "\(usedGB) GB used"
-            progressView.progress = Float(usedGB) / Float(totalGB)
+            runOnMainThread { [self] in
+                self.storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableGB, totalGB)
+                self.usedLabel.text = "\(usedGB) GB used"
+                self.progressView.progress = Float(usedGB) / Float(totalGB)
+            }
 
 //            // Fetch file count asynchronously
 //            LXExternalSSDMediaAccess.shared.getFileCount(from: ssdUrl) { [weak self] count in

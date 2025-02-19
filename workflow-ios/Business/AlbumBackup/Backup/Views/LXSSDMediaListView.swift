@@ -177,6 +177,17 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
     }
     
+    // 更新 storageView 的信息
+    private func refreshStorageViewInfo () {
+        let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+        guard backupDiskURL != nil else {
+            print("Failed to get backup SSD URL")
+            return
+        }
+        self.storageView.refreshDiskInfo(ssdUrl: backupDiskURL!)
+        self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+    }
+    
     // 备份状态变化
     @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
@@ -195,9 +206,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         loadMediaFromSSD()
-        
-        // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
-        self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
+        refreshStorageViewInfo()
     }
     
     func clearMediamItemsAndRefreshCollecitonView() {
@@ -285,7 +294,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = initialMediaItems.sorted {
                     $0.creationDate > $1.creationDate
                 }
-                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshStorageViewInfo()
                 refreshFilterViewStatus()
                 
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
@@ -345,7 +354,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                     $0.creationDate > $1.creationDate
                 }
-                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshStorageViewInfo()
                 refreshFilterViewStatus()
                 
                 // 更新分组
@@ -404,7 +413,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                 $0.creationDate > $1.creationDate
             }
-            self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+            refreshStorageViewInfo()
             refreshFilterViewStatus()
             
             // 更新分组
