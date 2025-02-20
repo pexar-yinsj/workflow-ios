@@ -397,6 +397,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             if granted {
                 let systemAlbums = LXPhotosAccess.shared.loadAlbums()
                 runOnMainThread {
+                    self.nextButton.isEnabled = true
                     if !systemAlbums.isEmpty {
                         // 有权限且有相册时跳转选择相册页面
                         self.scrollToPage(.selectAlbums)
@@ -409,6 +410,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             } else {
                 // 没有权限时跳转选择相册页面，会引导用户去开启权限
                 runOnMainThread {
+                    self.nextButton.isEnabled = false
                     self.scrollToPage(.selectAlbums)
                 }
             }

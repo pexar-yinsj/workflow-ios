@@ -368,6 +368,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         
     // MARK:-- AccessRestrictedView 处理
     @objc private func checkAuthorizationStatus() {
+        hasRequestedAlbums = false
         requestAlbums()
     }
     
