@@ -449,6 +449,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     dismissWithAnimation(for: currentCell)
                 }
             } else {
+                updateVisibleItem()
                 // Revert any changes if swipe was too short
                 if let currentCell = collectionView.visibleCells.first {
                     UIView.animate(withDuration: 0.1) {
@@ -546,12 +547,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     // Update title when scrolling
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-        if let visibleIndexPath = visibleIndexPaths.first {
-            let cell = collectionView.cellForItem(at: visibleIndexPath) as? LXMediaPreviewCell
-//            cell?.startPlayingVideoIfReady()
-            updateTitleForIndexPath(visibleIndexPath)
-        }
+        updateVisibleItem()
     }
     
     // Called when the cell is about to appear on the screen
@@ -589,6 +585,14 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
         print("[LXPhotoPreviewView]-- Dismiss triggered for \(self)")
         self.removeFromSuperview()
+    }
+    
+    private func updateVisibleItem () {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        if let visibleIndexPath = visibleIndexPaths.first {
+            let cell = collectionView.cellForItem(at: visibleIndexPath) as? LXMediaPreviewCell
+            updateTitleForIndexPath(visibleIndexPath)
+        }
     }
     
     private func setupNotificationObservers() {
