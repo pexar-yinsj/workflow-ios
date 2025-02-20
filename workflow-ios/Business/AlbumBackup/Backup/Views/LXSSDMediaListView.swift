@@ -305,7 +305,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 DispatchQueue.main.async {
                     self.startLoadMoreTimer()
-                    self.stopLoading()
                     self.updateCollectionView(animated: true)
                 }
                 
@@ -598,14 +597,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("Animation in progress, skipping updates.")
             return // Prevent overlapping animations
         }
-        
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-                // Continue with other UI code if needed
-            }
-        }
-        
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation
                           options: .transitionCrossDissolve,  // Type of transition animation
@@ -614,6 +605,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.collectionView.reloadData()  // This is where the reload happens with animation
         }) { finished in
             self.isAnimating = false
+        }
+        if self.mediaItems.count > 0{
+            DispatchQueue.main.async {
+                self.stopLoading()
+            }
         }
     }
     

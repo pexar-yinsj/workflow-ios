@@ -203,11 +203,13 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     // 设置 CollectionView 布局
     func configureLayout(for viewType: MediaViewType) {
-        let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
-        if viewType == .grouped {
-            layout.headerReferenceSize = CGSize(width: bounds.width, height: 20)
-        } else {
-            layout.headerReferenceSize = CGSize.zero
+        DispatchQueue.main.async { [self] in
+            let layout = self.collectionView.collectionViewLayout as! UICollectionViewFlowLayout
+            if viewType == .grouped {
+                layout.headerReferenceSize = CGSize(width: bounds.width, height: 20)
+            } else {
+                layout.headerReferenceSize = CGSize.zero
+            }
         }
     }
 
@@ -282,20 +284,21 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     // Update the collection view based on whether animation is enabled
     func updateCollectionView(animated: Bool = false) {
+        self.configureLayout(for: self.currentViewType)
+        self.collectionView.reloadData()
         DispatchQueue.main.async {
+            print(message: "LXMediaListBase--updateCollectionView")
             if self.mediaItems.count > 0{
                 self.stopLoading()
             } else {
                 self.emptyView?.isHidden = false
             }
-            
-            print(message: "LXMediaListBase--updateCollectionView")
-            self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()
         }
     }
     
     func updateCollectionView(animated: Bool = false, isFinalRequest: Bool = false) {
+        self.configureLayout(for: self.currentViewType)
+        self.collectionView.reloadData()
         DispatchQueue.main.async {
             if self.mediaItems.count > 0 {
                 self.stopLoading()
@@ -306,8 +309,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
                 self.emptyView?.isHidden = false
             }
             print(message: "LXMediaListBase--updateCollectionView with isFinalRequest")
-            self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()
         }
     }
     

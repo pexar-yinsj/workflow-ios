@@ -68,7 +68,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         // 如果用户没有选择相册或者系统相册为空，停止加载并更新 UI
         guard !selectedAlbums.isEmpty, !systemAlbums.isEmpty else {
             DispatchQueue.main.async {
-                self.stopLoading()
                 self.updateCollectionView(animated: animated)
             }
             return
@@ -152,7 +151,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
              // Group media items by view type if necessary
              self.mediaSections = [MediaSection(title: "Normal",displayTitle: "", items: self.mediaItems)]
              DispatchQueue.main.async {
-                 self.stopLoading()
                  self.updateCollectionView(animated: animated)
              }
          }
@@ -388,13 +386,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             print("Animation in progress, skipping updates.")
             return // Prevent overlapping animations
         }
-        
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-            }
-        }
-        
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation
                           options: .transitionCrossDissolve,  // Type of transition animation
@@ -402,6 +393,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             self?.collectionView.reloadData()  // This is where the reload happens with animation
         }) { [weak self] finished in
             self?.isAnimating = false
+        }
+        if self.mediaItems.count > 0{
+            DispatchQueue.main.async {
+                self.stopLoading()
+            }
         }
     }
 }
