@@ -446,6 +446,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 completion: { updatedUnbackedItems, progressManager in
                     // Handle completion with the updated unbacked items and progress manager
                     print("[checkAndPrepareForBackup]--Updated unbackedItems count: \(updatedUnbackedItems.count)")
+                    self.backListVC?.refreshViewAfterScanExternalSSD()
+                    
                     
                     if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
                         print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
@@ -508,6 +510,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                         //                        self.pendingProgressManager?.updateTotalSize(totalSize)
                         self.statusView.updateTotalSize(totalSize)
                         self.backListVC?.statusView?.updateTotalSize(totalSize)
+                        self.backListVC?.refreshViewAfterScanExternalSSD()
                     }
                 }
             )
