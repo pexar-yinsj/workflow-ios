@@ -516,7 +516,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.showSucceedToast(message: "deleted".lx_localized())
                     // 发送通知，传递选中的对象列表
                     self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
-                    
                     self.removeBottomBar()
                 } else {
                     print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")

@@ -54,7 +54,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // Method to load media from the phone's photo library
-    func loadPhoneMedias(animated: Bool = false) {
+    private func loadPhoneMedias(animated: Bool = false) {
         if self.mediaItems.isEmpty {
             DispatchQueue.main.async {
                 self.startLoading()
