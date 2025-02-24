@@ -893,6 +893,7 @@ extension LXAlbumBackupVC{
                                         cancleBtnTitle: cancleBtnTitle,
                                         allowCallback: allowCallBack,
                                         cancleCallBack: cancleCallBack)
+            LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
         }
     }
     

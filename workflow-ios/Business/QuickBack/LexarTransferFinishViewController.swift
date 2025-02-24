@@ -297,7 +297,7 @@ class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDe
     
     private func pushLocalNotificationsWhenQuickBackupFinished () {
         let success = ((tfModel.finishStatus == true) && (tfModel.finish_error_reason != .error_nofile))
-        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: success)
+        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: success, msg: nil)
     }
     
 }

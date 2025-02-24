@@ -949,20 +949,20 @@ extension LXPhotoBackupManager {
             if overallCompletedItems + failedItems == progressManager.totalAssets {
                 // Call the completion handler once all items are processed
                 if failedItems == 0 {
-                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
+                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
                     completion(true, nil)
                 } else {
                     if overallCompletedItems == 0 {
                         // 全部备份失败
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false)
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
                         completion(false, error)
                     }
                     else
                     {
                         // 部分备份失败
                         let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
                         completion(true, error)
                     }
                 }
