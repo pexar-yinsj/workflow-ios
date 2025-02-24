@@ -225,6 +225,7 @@ class LXAlbumBackupContainerView: LXBaseView {
                     return
                 }
                 
+                
                 // Create an instance of LXPhotoPreviewView with the selected media
                 let photoPreviewView = LXPhotoPreviewView(
                     frame: UIScreen.main.bounds,
@@ -236,6 +237,11 @@ class LXAlbumBackupContainerView: LXBaseView {
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {
+                    ssdMediaListView?.isUserInteractionEnabled = false // 防抖
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in // 延迟恢复
+                        self.ssdMediaListView?.isUserInteractionEnabled = true
+                    }
+                    
                     topController.view.addSubview(photoPreviewView)
                     
                     // Set the initial small scale
@@ -280,6 +286,11 @@ class LXAlbumBackupContainerView: LXBaseView {
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {
+                    mediaListView?.isUserInteractionEnabled = false // 防抖
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in // 延迟恢复
+                        self.mediaListView?.isUserInteractionEnabled = true
+                    }
+                    
                     topController.view.addSubview(photoPreviewView)
                     
                     // Set the initial small scale
