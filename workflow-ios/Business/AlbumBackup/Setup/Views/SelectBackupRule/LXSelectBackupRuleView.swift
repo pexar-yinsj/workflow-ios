@@ -163,9 +163,9 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                                 // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
                                 LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
                                 LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: false)
+                                self.showBackupRuleChangeConfirmAlert()
                             }
                             self.tableView.reloadData()
-                            self.showBackupRuleChangeConfirmAlert()
                         }
                     } else {
                         self.showBackupRuleChangeConfirmAlert()
