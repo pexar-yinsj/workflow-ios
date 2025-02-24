@@ -463,7 +463,7 @@ class LXPhotoBackupManager {
     // 生成存放备份文件的文件夹名称
     func generateAlbumBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
-        let backupFolderName = "TempFiles.noindex/Lexar Photos Backup/" + deviceModel
+        let backupFolderName = "Lexar Photos Backup/" + deviceModel
         return backupFolderName
     }
         
