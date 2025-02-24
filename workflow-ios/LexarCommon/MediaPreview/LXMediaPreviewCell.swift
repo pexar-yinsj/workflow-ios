@@ -206,7 +206,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             guard let avAsset = avAsset else { return }
             DispatchQueue.main.async {
                 self?.setupVideoPlayer(with: avAsset)
-                self?.startPlayingVideoIfReady()
+//                self?.startPlayingVideoIfReady()
             }
         }
     }
@@ -219,6 +219,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // Initialize AVPlayer with the provided AVAsset
         let playerItem = AVPlayerItem(asset: avAsset)
         player = AVPlayer(playerItem: playerItem)
+        player?.seek(to: .zero)
+        videoPlayController?.progressSlider.value = 0
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
@@ -266,7 +268,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     @objc private func videoDidReachEnd() {
+        if let timeObserverToken = timeObserverToken {
+            player?.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
+        }
         player?.seek(to: .zero)
+        videoPlayController?.progressSlider.value = 0
         videoPlayController?.setPlayPauseState(isPlaying: false)
         isVideoReadyToPlay = false
     }
@@ -325,6 +332,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Initialize AVPlayer with the video URL
         player = AVPlayer(url: url)
+        player?.seek(to: .zero)
+        videoPlayController?.progressSlider.value = 0
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
@@ -461,6 +470,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     func playVideo() {
         guard let player = player else { return }
+        addPeriodicTimeObserver()
         player.play()
         videoPlayController?.setPlayPauseState(isPlaying: true)
     }
