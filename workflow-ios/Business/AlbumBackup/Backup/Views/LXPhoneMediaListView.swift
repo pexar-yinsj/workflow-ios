@@ -27,6 +27,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         self.pageSource = pageSource
         // Pass listType to the parent class
         super.init(frame: frame, viewType: viewType, listType: .phone, ssdUrl: ssdUrl)
+        if pageSource == .backupListStatusView {
+            // 待备份列表不能进行多选
+            collectionView.removeGestureRecognizer(longPressRecognizer)
+        }
         self.configureLayout(for: self.currentViewType)
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)

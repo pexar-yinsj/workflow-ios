@@ -112,6 +112,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     private var autoScrollTimer: CADisplayLink?
     private var lastPanUpdateTime = CACurrentMediaTime()
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
+    public  var longPressRecognizer: UILongPressGestureRecognizer
     
     // 滑动选择手势
     private lazy var slideSelectPanGes: UIPanGestureRecognizer = {
@@ -138,7 +139,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         collectionView.delaysContentTouches = false
         
         // Add long press gesture recognizer to the collection view
-        let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        longPressRecognizer.addTarget(self, action: #selector(handleLongPress(_:)))
         longPressRecognizer.minimumPressDuration = 0.3
         collectionView.addGestureRecognizer(longPressRecognizer)
         return collectionView
@@ -150,6 +151,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         self.listType = listType
         self.currentViewType = viewType
         self.filterView = LXMediaFilterView(listType: listType)
+        self.longPressRecognizer = UILongPressGestureRecognizer()
         super.init(frame: frame)
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
