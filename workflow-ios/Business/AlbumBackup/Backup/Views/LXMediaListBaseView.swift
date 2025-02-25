@@ -702,7 +702,8 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
             let hasUnBackedUpItems = selectedItems.count > 0 // 选中的 items 中存在至少一个未备份的 item
             canBackup = isBackupedSSDAccessible && hasUnBackedUpItems
         } else if listType == .drive {
-            canSave = true
+            let array: [MediaItem]? = getSelectedItems()
+            canSave = array?.count ?? 0 == 1 // 选择一个时允许保存，选中多个不允许保存
             canDelete = isBackupedSSDAccessible
             canBackup = false
         }
