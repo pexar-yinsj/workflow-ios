@@ -212,21 +212,21 @@ class LXDriveInfoView: UIView {
             select()
         }
     }
-
+    
     public func setDiskInfo(info: LexarDiskInfo) {
         let name = info.name
         if name.count > 0 {
             diskIcon.image = UIImage(named: "select_drive_icon") // 显示磁盘图标
             diskNameLabel.text = name
             
-            let totalGB = formatBytesToGB(info.total)
-            let availableGB = formatBytesToGB(info.available)
-            let usedGB = totalGB - availableGB
+            let totalSizeString = formatBytesToGBOrTB(info.total)
+            let availableSizeString = formatBytesToGBOrTB(info.available)
+            let usedSizeString = formatBytesToGBOrTB(info.total - info.available)
             
-            totalCapacityLabel.text = String(format: "%.1f GB", totalGB)
-            usedSpaceLabel.text = String(format: "%.1f GB Used", usedGB)
-            freeSpaceLabel.text = String(format: "%.1f GB Free", availableGB)
-            progressBar.progress = Float(usedGB) / Float(totalGB)
+            totalCapacityLabel.text = totalSizeString
+            usedSpaceLabel.text = String(format: "%@ Used", usedSizeString)
+            freeSpaceLabel.text = String(format: "%@ Free", availableSizeString)
+            progressBar.progress = Float(info.total - info.available) / Float(info.total)
             
             // 显示磁盘信息
             bringSubviewToFront(diskInfoBackView)
@@ -240,9 +240,14 @@ class LXDriveInfoView: UIView {
     }
     
     // Helper method to format bytes into GB with one decimal precision
-    private func formatBytesToGB(_ bytes: Int64) -> Double {
-        let gbValue = Double(bytes) / 1_073_741_824.0 // 1 GB = 1,073,741,824 bytes
-        return round(gbValue * 10) / 10.0 // 保留1位小数
+    private func formatBytesToGBOrTB(_ bytes: Int64) -> String {
+        let gbSize = Double(bytes) / pow(1024, 3) // 1GB = 1024^3 bytes
+        let tbSize = Double(bytes) / pow(1024, 4) // 1TB = 1024^4 bytes
+        if tbSize >= 1 {
+            return String(format: "%.1f TB", tbSize) // 保留1位小数
+        } else {
+            return String(format: "%.1f GB", gbSize)
+        }
     }
 
     required init?(coder: NSCoder) {
