@@ -9,6 +9,7 @@ import UIKit
 import Photos
 import AVKit
 import PhotosUI
+import SDWebImage
 
 extension NSNotification.Name {
     static let videoPlayPauseStateUpdated = NSNotification.Name("videoPlayPauseStateUpdated")
@@ -36,6 +37,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
+    private let gifImageView = SDAnimatedImageView()
     private let livePhotoView = PHLivePhotoView()
     private var playerLayer: AVPlayerLayer?
     private var player: AVPlayer?
@@ -86,6 +88,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         imageView.frame = bounds
         imageView.contentMode = .scaleAspectFit
         scrollView.addSubview(imageView)
+        
+        gifImageView.frame = bounds
+        gifImageView.contentMode = .scaleAspectFit
+        gifImageView.isHidden = true
+        scrollView.addSubview(gifImageView)
     }
     
     // Setup Live Photo View
@@ -156,8 +163,17 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.isNetworkAccessAllowed = true
         
         LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
-            self?.imageView.isHidden = false
-            self?.imageView.image = image
+            self?.isGIF(asset: asset) { [self] isGif in
+                if isGif {
+                    self?.imageView.isHidden = true
+                    self?.gifImageView.isHidden = false
+                    self?.loadAndPlayGIF(from: asset)
+                } else {
+                    self?.imageView.isHidden = false
+                    self?.gifImageView.isHidden = true
+                    self?.imageView.image = image
+                }
+            }
         }
         
         if asset.mediaSubtypes.contains(.photoLive) {
@@ -172,6 +188,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 self?.livePhotoView.livePhoto = livePhoto
                 self?.livePhotoView.startPlayback(with: .full)
                 self?.imageView.isHidden = true
+                self?.gifImageView.isHidden = true
             }
             
             livePhotoIcon.isHidden = false
@@ -184,6 +201,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
 //            }
             livePhotoIcon.isHidden = true
             imageView.isHidden = false
+            gifImageView.isHidden = true
         } else if asset.mediaType == .video {
             // Video handling
             livePhotoIcon.isHidden = true
@@ -207,6 +225,41 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             DispatchQueue.main.async {
                 self?.setupVideoPlayer(with: avAsset)
 //                self?.startPlayingVideoIfReady()
+            }
+        }
+    }
+    
+    // 判断资源是否为 GIF 图
+    private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
+        let resources = PHAssetResource.assetResources(for: asset)
+        if let resource = resources.first(where: { $0.type == .photo }) {
+            let fileExtension = (resource.originalFilename as NSString).pathExtension.lowercased()
+            completion(fileExtension == "gif")
+        } else {
+            completion(false)
+        }
+    }
+    
+    // 播放 GIF 图
+    private func loadAndPlayGIF(from asset: PHAsset) {
+        self.imageView.isHidden = true
+        self.gifImageView.isHidden = false
+        
+        let options = PHImageRequestOptions()
+        options.isSynchronous = false
+        options.version = .original
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = true
+        PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
+            guard let data = data else {
+                print("无法获取 GIF 数据")
+                return
+            }
+            // 使用 SDAnimatedImage 来显示 GIF
+            DispatchQueue.main.async {
+                if let gifImage = SDAnimatedImage(data: data) {
+                    self.gifImageView.image = gifImage
+                }
             }
         }
     }
