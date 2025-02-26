@@ -262,9 +262,10 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 guard let self = self else { return }
                 if (!confirmed) {
                     LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: true)
+                } else {
+                    self.showBackupRuleChangeConfirmAlert()
                 }
                 self.tableView.reloadData()
-                self.showBackupRuleChangeConfirmAlert()
             }
         }
     }
