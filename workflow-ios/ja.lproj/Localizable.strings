@@ -163,7 +163,7 @@
 "app_album_photos_only" = "写真のみ";
 "app_album_videos_only" = "ビデオのみ";
 "app_album_photo_backup_title" = "写真のバックアップ";
-"app_album_used_space_space" = "%d GB に %d GB がないです";
+"app_album_used_space_space" = "%@ に %@ がないです";
 "app_album_backup_driver" = "バックアップドライブ";
 "app_album_your_phone" = "電話";
 "app_album_select_destination_tip" = "写真のバックアップに外付けドライブを接続して選択してください。";
@@ -177,7 +177,7 @@
 "app_album_new_items_checking" = "新しいアイテムのスキャン";
 "app_album_no_new_items" = "バックアップする新しいアイテムはありません";
 "app_album_copy_speed_about" = " %@ (%@) アイテムについて";
-"app_album_file_items" = "%dアイテム";
+"app_album_file_items" = "%@アイテム";
 "app_album_backed_up" = "バックアップ済み";
 "app_album_back_up" = "バックアップ";
 "app_album_no_backup_drive_detected" = "バックアップドライブが検出されません";

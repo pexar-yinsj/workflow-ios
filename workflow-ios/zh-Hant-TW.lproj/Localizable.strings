@@ -162,7 +162,7 @@
 "app_album_photos_only" = "僅照片";
 "app_album_videos_only" = "僅視頻";
 "app_album_photo_backup_title" = "相冊備份";
-"app_album_used_space_space" = "剩餘%d GB，總容量%d GB";
+"app_album_used_space_space" = "剩餘%@，總容量%@";
 "app_album_backup_driver" = "備份碟";
 "app_album_your_phone" = "手機";
 "app_album_select_destination_tip" = "請將備份碟插入手機，然後選擇將其用於照片備份。";
@@ -176,7 +176,7 @@
 "app_album_new_items_checking" = "掃描新的內容中";
 "app_album_no_new_items" = "沒有發現可備份內容";
 "app_album_copy_speed_about" = "大約 %@ (%@)";
-"app_album_file_items" = "%d個內容";
+"app_album_file_items" = "%@個內容";
 "app_album_backed_up" = "已備份";
 "app_album_back_up" = "備份";
 "app_album_no_backup_drive_detected" = "未檢測到備份碟";

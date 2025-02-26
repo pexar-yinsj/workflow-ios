@@ -45,7 +45,7 @@ class LXStorageSummaryView: UIView {
         }
 
         // Configure subviews (labels, progress views)
-        storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),0, 0)
+        storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),"0", "0")
         storageLabel.font = getLexarFont(type: .font_body_semibold2)
         storageLabel.textColor = getLexarColor(type: .color_text0)
         containerView.addSubview(storageLabel)
@@ -76,7 +76,7 @@ class LXStorageSummaryView: UIView {
             make.width.equalTo(150)
         }
 
-        itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), 0)
+        itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), "0")
         itemCountLabel.textAlignment = .right
         itemCountLabel.font = getLexarFont(type: .font_body_regular4)
         itemCountLabel.textColor = getLexarColor(type: .color_text0)
@@ -99,14 +99,14 @@ class LXStorageSummaryView: UIView {
     public func refreshDiskInfo(ssdUrl: URL) {
         // Fetch disk information
         if let diskInfo = LXExternalSSDMediaAccess.shared.getSSDDiskInfo(from: ssdUrl) {
-            let totalGB = formatBytesToGB(diskInfo.total)
-            let availableGB = formatBytesToGB(diskInfo.available)
-            let usedGB = totalGB - availableGB
+            let totalSizeStr = String.formatDiskSizeToString(diskInfo.total)
+            let availableSizeStr = String.formatDiskSizeToString(diskInfo.available)
+            let usedSize = diskInfo.total - diskInfo.available
 
             runOnMainThread { [self] in
-                self.storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableGB, totalGB)
-                self.usedLabel.text = "\(usedGB) GB used"
-                self.progressView.progress = Float(usedGB) / Float(totalGB)
+                self.storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableSizeStr, totalSizeStr)
+                self.usedLabel.text = "\(String.formatDiskSizeToString(usedSize)) used"
+                self.progressView.progress = Float(usedSize) / Float(diskInfo.total)
             }
 
 //            // Fetch file count asynchronously
@@ -134,7 +134,7 @@ class LXStorageSummaryView: UIView {
         }
         
         runOnMainThread { [self] in
-            self.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), count)
+            self.itemCountLabel.text = String(format:  "app_album_file_items".lx_localized(), String.formatNumberWithCommas(count))
             self.itemCountLabel.sizeToFit()
             
             if let _ = self.loadingImgView {
@@ -204,10 +204,5 @@ class LXStorageSummaryView: UIView {
         } else {
             stopLoadingAnimation()
         }
-    }
-
-    // Helper method to format bytes into GB
-    private func formatBytesToGB(_ bytes: Int64) -> Int64 {
-        return bytes / (1024 * 1024 * 1024)
     }
 }

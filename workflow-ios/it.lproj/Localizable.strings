@@ -162,7 +162,7 @@
 "app_album_photos_only" = "Solamente Foto";
 "app_album_videos_only" = "Solamente Video";
 "app_album_photo_backup_title" = "Backup delle Foto";
-"app_album_used_space_space" = "%d GB libera su %d GB";
+"app_album_used_space_space" = "%@ libera su %@";
 "app_album_backup_driver" = "Drive di Backup";
 "app_album_your_phone" = "Telefono";
 "app_album_select_destination_tip" = "Si prega di collegare e selezionare il Drive esterno per il backup delle foto.";
@@ -176,7 +176,7 @@
 "app_album_new_items_checking" = "Scansione di Nuovi Elementi";
 "app_album_no_new_items" = "Nessun nuovo elemento di cui eseguire il backup";
 "app_album_copy_speed_about" = "Circa  %@ (%@)";
-"app_album_file_items" = "%d elementi";
+"app_album_file_items" = "%@ elementi";
 "app_album_backed_up" = "Backup eseguito";
 "app_album_back_up" = "Backup";
 "app_album_no_backup_drive_detected" = "Nessun Drive di backup rilevato";
