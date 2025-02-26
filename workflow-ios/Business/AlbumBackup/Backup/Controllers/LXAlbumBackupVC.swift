@@ -424,6 +424,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             // 判断磁盘能不能访问，不能只需更新系统相册的数据，不再触发备份
             if  !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
                 self.statusView.configure(with: .noDetectedDrives)
+                self.backListVC?.statusView?.configure(with: .noDetectedDrives)
                 return
             }
             
@@ -819,6 +820,7 @@ extension LXAlbumBackupVC{
             // 再判断一下当前磁盘的连接情况
             if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
                 self.statusView.configure(with: .noDetectedDrives)
+                self.backListVC?.statusView?.configure(with: .noDetectedDrives)
             }
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
@@ -966,6 +968,7 @@ extension LXAlbumBackupVC{
             self.isSSDConnected = false
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)
+            self.backListVC?.statusView?.configure(with: .noDetectedDrives)
             // 还要做清理工作 TODO:Comic
 //            self.clearManagerResources()
         }
