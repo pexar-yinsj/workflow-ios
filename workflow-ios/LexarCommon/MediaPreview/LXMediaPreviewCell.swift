@@ -285,7 +285,6 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        setTimeLabelToOriginal(avPlayer: player)
 //        addPeriodicTimeObserver()
         
         // Observer to reset player at end of video
@@ -306,6 +305,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
         addSubview(videoPlayController!)
+        
+        setTimeLabelToOriginal(avPlayer: player)
         
         videoPlayController?.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
@@ -338,7 +339,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             return
         }
         let totalDuration = CMTimeGetSeconds(item.duration)
-        let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
+        let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
         let startTimeString = totalTimeString.map { $0.isNumber ? "0" : String($0) }.joined()
         videoPlayController?.updateTime(currentTime: startTimeString, totalTime: totalTimeString)
     }
@@ -410,7 +411,6 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        setTimeLabelToOriginal(avPlayer: player)
 //        addPeriodicTimeObserver()
         
         // Add observer for end-of-video detection
@@ -434,6 +434,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
         addSubview(videoPlayController!)
+        
+        setTimeLabelToOriginal(avPlayer: player)
         
         videoPlayController?.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
@@ -507,8 +509,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             if totalDuration > 0 {
                 let progress = Float(currentTime / totalDuration)
                 // Format and send time updates
-                let currentTimeString = formatTimelabelToString(seconds: Int64(currentTime), useUnit: false)
-                let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
+                let currentTimeString = formatTimelabelToString(seconds: Int64(currentTime.rounded()), useUnit: false)
+                let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
 
                 videoPlayController?.progressSlider.value = progress
                 
