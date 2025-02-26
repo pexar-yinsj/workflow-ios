@@ -339,7 +339,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
         let totalDuration = CMTimeGetSeconds(item.duration)
         let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
-        videoPlayController?.updateTime(currentTime: (totalTimeString.count > 5) ? "00:00:00" : "00:00", totalTime: totalTimeString)
+        let startTimeString = totalTimeString.map { $0.isNumber ? "0" : String($0) }.joined()
+        videoPlayController?.updateTime(currentTime: startTimeString, totalTime: totalTimeString)
     }
  
     // Configure with PHAsset (for system photos or live photos)

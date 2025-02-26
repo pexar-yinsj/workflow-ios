@@ -261,7 +261,7 @@ public func formatNumberWithComma(_ number: Int64) -> String {
 public func formatTimelabelToString(seconds: Int64, useUnit: Bool) -> String {
     if seconds < 60 {
         // 小于60秒，直接显示秒，格式为 0:秒数
-        return useUnit ? "\(seconds) sec" : String(format: "00:%02d", seconds)
+        return useUnit ? "\(seconds) sec" : String(format: "0:%02d", seconds)
     } else if seconds < 3600 {
         // 小于1小时，显示为 分钟:秒数
         let minutes = seconds / 60
