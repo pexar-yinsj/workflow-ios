@@ -339,9 +339,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             return
         }
         let totalDuration = CMTimeGetSeconds(item.duration)
-        let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
-        let startTimeString = totalTimeString.map { $0.isNumber ? "0" : String($0) }.joined()
-        videoPlayController?.updateTime(currentTime: startTimeString, totalTime: totalTimeString)
+        if (totalDuration > 0) {
+            let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
+            let startTimeString = totalTimeString.map { $0.isNumber ? "0" : String($0) }.joined()
+            videoPlayController?.updateTime(currentTime: startTimeString, totalTime: totalTimeString)
+        }
     }
  
     // Configure with PHAsset (for system photos or live photos)

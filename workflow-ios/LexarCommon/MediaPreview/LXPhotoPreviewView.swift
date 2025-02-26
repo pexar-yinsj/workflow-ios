@@ -552,12 +552,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     // Called when the cell is about to appear on the screen
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
-        // 延迟确保在 cellForItemAt 之后处理
-        DispatchQueue.main.async {
-            // 当 cell 将要显示时，开始播放视频
-            mediaCell.startPlayingVideoIfReady()
-        }
+//        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
+//        // 延迟确保在 cellForItemAt 之后处理
+//        DispatchQueue.main.async {
+//            // 当 cell 将要显示时，开始播放视频
+//            mediaCell.startPlayingVideoIfReady()
+//        }
     }
     
     // Called when the cell is no longer visible on the screen
