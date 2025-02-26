@@ -166,8 +166,8 @@
 "app_album_your_phone" = "Phone";
 "app_album_select_destination_tip" = "Please plug in the external drive, then select it for your photo backup.";
 "app_album_tap_to_select_drive" = "Tap to select a drive";
-"app_album_items_to_backing_up" = "Backing up, %d items left";
-"app_album_items_to_backup" = "%d items to back up";
+"app_album_items_to_backing_up" = "Backing up, %@ items left";
+"app_album_items_to_backup" = "%@ items to back up";
 "app_album_items_remaining" = "%d items remaining";
 "app_album_backup_list" = "Pending List";
 "app_album_selected_albums_num_tip" = "Selected %d album(s)";

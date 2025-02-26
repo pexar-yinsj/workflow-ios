@@ -166,8 +166,8 @@
 "app_album_your_phone" = "手机";
 "app_album_select_destination_tip" = "请将备份盘插入手机，然后选择将其用于照片备份。";
 "app_album_tap_to_select_drive" = "点击选择备份盘";
-"app_album_items_to_backing_up" = "备份中，剩余%d个内容";
-"app_album_items_to_backup" = "%d个内容待备份";
+"app_album_items_to_backing_up" = "备份中，剩余%@个内容";
+"app_album_items_to_backup" = "%@个内容待备份";
 "app_album_items_remaining" = "剩余%d个内容";
 "app_album_backup_list" = "备份列表";
 "app_album_selected_albums_num_tip" = "已选择%d个相册";

@@ -167,8 +167,8 @@
 "app_album_your_phone" = "Telefono";
 "app_album_select_destination_tip" = "Si prega di collegare e selezionare il Drive esterno per il backup delle foto.";
 "app_album_tap_to_select_drive" = "Toccare per selezionare un Drive";
-"app_album_items_to_backing_up" = "Backup in corso, %d elementi rimasti";
-"app_album_items_to_backup" = "%d elementi di cui eseguire il backup";
+"app_album_items_to_backing_up" = "Backup in corso, %@ elementi rimasti";
+"app_album_items_to_backup" = "%@ elementi di cui eseguire il backup";
 "app_album_items_remaining" = "%d elementi rimanenti";
 "app_album_backup_list" = "Elenco in Attesa";
 "app_album_selected_albums_num_tip" = "%d Album selezionato(i)";

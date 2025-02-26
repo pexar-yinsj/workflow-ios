@@ -167,8 +167,8 @@
 "app_album_your_phone" = "Телефон";
 "app_album_select_destination_tip" = "Подключите и выберите внешний диск для резервного копирования фото.";
 "app_album_tap_to_select_drive" = "Нажмите, чтобы выбрать диск";
-"app_album_items_to_backing_up" = "Выполняется резервное копирование, осталось %d элементов";
-"app_album_items_to_backup" = "%d элементов для резервного копирования";
+"app_album_items_to_backing_up" = "Выполняется резервное копирование, осталось %@ элементов";
+"app_album_items_to_backup" = "%@ элементов для резервного копирования";
 "app_album_items_remaining" = "Осталось %d элементов";
 "app_album_backup_list" = "Резервный список";
 "app_album_selected_albums_num_tip" = "Выбрано %d альбом(ов)";

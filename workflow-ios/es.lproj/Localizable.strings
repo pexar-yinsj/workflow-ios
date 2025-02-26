@@ -167,8 +167,8 @@
 "app_album_your_phone" = "Teléfono";
 "app_album_select_destination_tip" = "Conecte y seleccione la unidad externa para hacer la copia de seguridad de sus fotos.";
 "app_album_tap_to_select_drive" = "Tocar para seleccionar una unidad";
-"app_album_items_to_backing_up" = "Copia de seguridad en progreso, quedan %d elementos";
-"app_album_items_to_backup" = "%d elementos para hacer una copia de seguridad";
+"app_album_items_to_backing_up" = "Copia de seguridad en progreso, quedan %@ elementos";
+"app_album_items_to_backup" = "%@ elementos para hacer una copia de seguridad";
 "app_album_items_remaining" = "quedan %d elementos";
 "app_album_backup_list" = "Lista de pendientes";
 "app_album_selected_albums_num_tip" = "Seleccionados %d álbum(es)";

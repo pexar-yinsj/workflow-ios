@@ -168,8 +168,8 @@
 "app_album_your_phone" = "電話";
 "app_album_select_destination_tip" = "写真のバックアップに外付けドライブを接続して選択してください。";
 "app_album_tap_to_select_drive" = "タップしてドライブを選択";
-"app_album_items_to_backing_up" = "バックアップ中、残り %d アイテム";
-"app_album_items_to_backup" = "%d バックアップするアイテム";
+"app_album_items_to_backing_up" = "バックアップ中、残り %@ アイテム";
+"app_album_items_to_backup" = "%@ バックアップするアイテム";
 "app_album_items_remaining" = "残り %d アイテム";
 "app_album_backup_list" = "保留リスト";
 "app_album_selected_albums_num_tip" = "選択された %d アルバム";

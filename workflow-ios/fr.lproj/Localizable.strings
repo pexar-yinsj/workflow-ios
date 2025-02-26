@@ -167,8 +167,8 @@
 "app_album_your_phone" = "Téléphone";
 "app_album_select_destination_tip" = "Veuillez connecter et choisir le disque externe à utiliser pour la sauvegarde de vos photos.";
 "app_album_tap_to_select_drive" = "Cliquez sur pour sélectionner un disque de sauvegarde";
-"app_album_items_to_backing_up" = "Sauvegarde, %d éléments restants";
-"app_album_items_to_backup" = "%d éléments à sauvegarder";
+"app_album_items_to_backing_up" = "Sauvegarde, %@ éléments restants";
+"app_album_items_to_backup" = "%@ éléments à sauvegarder";
 "app_album_items_remaining" = "%d éléments restants";
 "app_album_backup_list" = "Liste d'attente";
 "app_album_selected_albums_num_tip" = "Album(s) sélectionné(s) %d";

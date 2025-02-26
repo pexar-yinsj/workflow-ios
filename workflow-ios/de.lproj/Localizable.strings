@@ -167,8 +167,8 @@
 "app_album_your_phone" = "Telefon";
 "app_album_select_destination_tip" = "Bitte schließen Sie das externe Laufwerk für Ihre Fotosicherung an und wählen Sie es aus.";
 "app_album_tap_to_select_drive" = "Tippen Sie auf ein Laufwerk, um es auszuwählen";
-"app_album_items_to_backing_up" = "Sicherung läuft, %d Elemente noch zu sichern";
-"app_album_items_to_backup" = "%d Elemente zu sichern";
+"app_album_items_to_backing_up" = "Sicherung läuft, %@ Elemente noch zu sichern";
+"app_album_items_to_backup" = "%@ Elemente zu sichern";
 "app_album_items_remaining" = "%d Elemente verbleiben";
 "app_album_backup_list" = "Ausstehende Liste";
 "app_album_selected_albums_num_tip" = "Ausgewähltes(s) %d Album/Alben";

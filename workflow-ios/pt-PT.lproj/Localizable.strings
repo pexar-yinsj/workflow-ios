@@ -158,8 +158,8 @@
 "app_album_your_phone" = "Telefone";
 "app_album_select_destination_tip" = "Conecte e selecione a unidade externa para o backup de suas fotos.";
 "app_album_tap_to_select_drive" = "Toque para selecionar uma unidade";
-"app_album_items_to_backing_up" = "Backup em andamento, restam %d itens";
-"app_album_items_to_backup" = "%d itens para fazer backup";
+"app_album_items_to_backing_up" = "Backup em andamento, restam %@ itens";
+"app_album_items_to_backup" = "%@ itens para fazer backup";
 "app_album_items_remaining" = "%d itens restantes";
 "app_album_backup_list" = "Lista Pendente";
 "app_album_selected_albums_num_tip" = "Álbum(es) %d selecionado(s)";
