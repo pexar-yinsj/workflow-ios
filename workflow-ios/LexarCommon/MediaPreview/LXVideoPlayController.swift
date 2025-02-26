@@ -64,6 +64,7 @@ class LXVideoPlayController: UIView {
         progressSlider = UISlider()
         progressSlider.minimumValue = 0
         progressSlider.maximumValue = 1
+        progressSlider.value = 0
         progressSlider.minimumTrackTintColor = getLexarColor(type: .color_card0)
         progressSlider.maximumTrackTintColor = getLexarColor(type: .color_text2)
         let thumbImage = UIImage.circle(diameter: 18, color: .white)

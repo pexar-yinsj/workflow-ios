@@ -285,8 +285,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        // Start observing the video progress
-        addPeriodicTimeObserver()
+        setTimeLabelToOriginal(avPlayer: player)
+//        addPeriodicTimeObserver()
         
         // Observer to reset player at end of video
         NotificationCenter.default.addObserver(
@@ -326,9 +326,20 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             self.timeObserverToken = nil
         }
         player?.seek(to: .zero)
+        setTimeLabelToOriginal(avPlayer: player)
         videoPlayController?.progressSlider.value = 0
         videoPlayController?.setPlayPauseState(isPlaying: false)
         isVideoReadyToPlay = false
+    }
+    
+    // 未开始播放或者播放完毕时将展示时间的两个 label 归位
+    private func setTimeLabelToOriginal (avPlayer: AVPlayer?) {
+        guard let item = player?.currentItem else {
+            return
+        }
+        let totalDuration = CMTimeGetSeconds(item.duration)
+        let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
+        videoPlayController?.updateTime(currentTime: (totalTimeString.count > 5) ? "00:00:00" : "00:00", totalTime: totalTimeString)
     }
  
     // Configure with PHAsset (for system photos or live photos)
@@ -398,8 +409,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        // Start observing the video progress
-        addPeriodicTimeObserver()
+        setTimeLabelToOriginal(avPlayer: player)
+//        addPeriodicTimeObserver()
         
         // Add observer for end-of-video detection
         if let currentItem = player?.currentItem {
@@ -505,14 +516,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             }
         }
     }
-    
-    // Helper method to format time in mm:ss
-    private func formatTime(seconds: Double) -> String {
-        let minutes = Int(seconds) / 60
-        let seconds = Int(seconds) % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-    
+        
     // MARK: - Control Video Playback
     // 在滚动停止时，开始播放视频
     func startPlayingVideoIfReady() {
