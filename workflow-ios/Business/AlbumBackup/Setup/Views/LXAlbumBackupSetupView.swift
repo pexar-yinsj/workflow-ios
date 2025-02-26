@@ -108,10 +108,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     init(pageSource: PageSource) {
         self.pageSource = pageSource
-        if (self.pageSource == .initialSetup) {
-            // 清除之前本地存储的备份信息
-            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
-        }
+//        if (self.pageSource == .initialSetup) {
+//            // 清除之前本地存储的备份信息
+//            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
+//        }
         super.init(frame: .zero)
         setupViews()
         setupPage()

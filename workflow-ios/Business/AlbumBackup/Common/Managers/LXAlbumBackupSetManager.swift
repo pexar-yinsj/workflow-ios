@@ -16,6 +16,7 @@ class LXAlbumBackupSetManager {
     /// 设置选择的外接盘信息
     public func setSelecteSsdDiskInfo (selecteSsdDiskInfo: LexarDiskInfo?) {
         guard let diskInfo = selecteSsdDiskInfo else { return }
+        self.clearAlbumBackupLocalSet()
         self.selecteSsdDiskInfo = diskInfo
     }
     
@@ -36,21 +37,7 @@ class LXAlbumBackupSetManager {
         guard let fileType = fileType else { return }
         self.selectedBackupFileType = fileType
     }
-    
-    /// 获取用户选择的外接盘的 root url
-    public func getAlbumBackupSelecteSsdDiskRootUrl () -> URL? {
-        guard let url = self.selecteSsdDiskInfo?.path else {
-            // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
-            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-            if let urlString = kv.string(forKey: Module_FilesManager_keys.k_album_backup_disk_root_url) {
-                return URL(string: urlString)
-            } else {
-                return nil
-            }
-        }
-        return self.selecteSsdDiskInfo?.findRootDirectory()
-    }
-    
+        
     /// 判断是否已经完成外接盘初始化
     func isAlbumBackupSetupFinished() -> Bool {
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
@@ -140,7 +127,7 @@ class LXAlbumBackupSetManager {
     }
     
     /// 清除本地存储的备份规则
-    public func clearAlbumBackupLocalSet () {
+    private func clearAlbumBackupLocalSet () {
         let mmkv = LexarMMKVManager().MMKV_Module_Files()
         mmkv.removeValues(forKeys: [Module_FilesManager_keys.k_album_backup_disk_book_mark_data,
                                     Module_FilesManager_keys.k_album_backup_disk_root_url,
