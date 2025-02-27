@@ -37,6 +37,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
         NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
+        requestAuthorizationAndLoadPhotos()
     }
     
     @objc private func refreshDataFromSSDMedia() {
