@@ -6,6 +6,7 @@
 //
 
 import ProgressHUD
+import Photos
 
 class LXSSDMediaListView: LXMediaListBaseView {
     
@@ -486,7 +487,26 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     
                 } else {
                     print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                    if let error = error as NSError? {
+                        print("Error saving media 保存失败: \(error.localizedDescription)")
+                        print("Error saving media 错误代码: \(error.code)")
+                        print("Error saving media 错误信息: \(error.userInfo)")
+                        
+                        // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
+                        if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                            NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
+                                "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                "errorDescription": error.localizedDescription
+                            ])
+                        }
+                    }
                     self.showSucceedToast(message: "Failed".lx_localized())
+                    // 刷新 UI
+                    DispatchQueue.main.async {
+                        self.isInSelectMode = false
+                        self.updateCollectionView(animated: true)
+                    }
+                    self.removeBottomBar()
                 }
             }
         }

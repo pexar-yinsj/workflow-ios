@@ -866,7 +866,17 @@ extension LXAlbumBackupVC{
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
-                
+            
+            case NSBundleOnDemandResourceOutOfSpaceError:
+                // 手机磁盘空间不足
+                topImageName = "common_error"
+                title = "app_album_insufficient_phone_space_dialog_tip"
+                description = ""
+                allowBtnTitle = "ok"
+                cancleBtnTitle = ""
+                allowCallBack = allowCallBack
+                cancleCallBack = {}
+            
             case NSFileWriteUnknownError, NSFileWriteNoPermissionError, NSFileWriteInvalidFileNameError, NSFileWriteVolumeReadOnlyError:
                 // 写入失败
                 topImageName = "connection_error" // 写入失败 error_write // TODO
