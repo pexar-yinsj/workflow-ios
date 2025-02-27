@@ -150,6 +150,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             self.timeObserverToken = nil
         }
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: player?.currentItem)
+        player?.currentItem?.removeObserver(self, forKeyPath: "status")
         playerLayer?.removeFromSuperlayer()
         playerLayer = nil
         pauseVideo()
@@ -294,6 +295,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             name: .AVPlayerItemDidPlayToEndTime,
             object: playerItem
         )
+        playerItem.addObserver(self, forKeyPath: "status", options: .new, context: nil)
         
         // Optionally auto-play the video after setting it up
 //        playVideo()
@@ -331,6 +333,22 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController?.progressSlider.value = 0
         videoPlayController?.setPlayPauseState(isPlaying: false)
         isVideoReadyToPlay = false
+    }
+    
+    /// KVO 监听播放器的播放状态
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
+        if keyPath == "status" {
+            if let playerItem = object as? AVPlayerItem, playerItem.status == .failed {
+                print("====== AVPlayer 播放失败")
+                LXAlertView.showLXAlertView(topImageName: nil,
+                                            title: nil,
+                                            description: "file_manager_backup_source_storage_error".lx_localized(),
+                                            allowBtnTitle: "ok",
+                                            cancleBtnTitle: "",
+                                            allowCallback: nil,
+                                            cancleCallBack: nil)
+            }
+        }
     }
     
     // 未开始播放或者播放完毕时将展示时间的两个 label 归位
@@ -423,6 +441,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 name: .AVPlayerItemDidPlayToEndTime,
                 object: currentItem
             )
+            currentItem.addObserver(self, forKeyPath: "status", options: .new, context: nil)
         }
         
         // Optionally auto-play the video after setting it up
