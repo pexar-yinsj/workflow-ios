@@ -392,6 +392,13 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     /// 检查相册权限，并加载手机相册
     private func checkPhotoLibraryAccessAndLoadAlbums () {
+        // 先检查是否掉盘
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            self.nextButton.isEnabled = false
+            self.diskInfo = nil
+            return
+        }
+        driveView.stopDiskMonitoring()
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
