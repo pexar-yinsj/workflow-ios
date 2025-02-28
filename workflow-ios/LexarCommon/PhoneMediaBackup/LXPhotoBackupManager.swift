@@ -264,7 +264,12 @@ class LXPhotoBackupManager {
     
     // Helper to get image file extension
     func getImageExtension(asset: PHAsset) -> String {
-        return PhotoFormat.jpeg.rawValue // Defaulting to jpeg, you can customize as needed
+        // 获取文件名，判断是否为 gif 格式
+        if let fileName = asset.value(forKey: "filename") as? String, fileName.lowercased().hasSuffix(".gif") {
+            return PhotoFormat.gif.rawValue  // 如果是 .gif 格式，返回 gif
+        } else {
+            return PhotoFormat.jpeg.rawValue  // 其他格式统一返回 jpeg
+        }
     }
     
     // Helper to get video file extension
