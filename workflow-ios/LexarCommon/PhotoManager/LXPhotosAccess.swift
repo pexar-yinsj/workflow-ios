@@ -379,24 +379,28 @@ class LXPhotosAccess {
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
             // 获取当前磁盘 ID
-            guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId(), diskId != "-" else {
+            let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "-"
+            var invalidDiskId = false
+            
+            if diskId == "-" || diskId == nil {
                 print("[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
-                DispatchQueue.main.async {
-                    completion([]) // Early exit if diskId is invalid
-                }
-                return
+                // Mark the disk as invalid
+                invalidDiskId = true
             }
             
             var backedUpFileIdentifiers = Set<String>()
-            do {
-                let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
-                backedUpFileIdentifiers = Set(backedUpFileNames)
-            } catch {
-                print(message:"[initializeAllSystemAlbumMediaItems] Error fetching backed-up file identifiers: \(error)")
-                DispatchQueue.main.async {
-                    completion([])
+            var unbackedIdentifiers = Set<String>()
+            if !invalidDiskId {
+                do {
+                    let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
+                    backedUpFileIdentifiers = Set(backedUpFileNames)
+                } catch {
+                    print(message:"[initializeAllSystemAlbumMediaItems] Error fetching backed-up file identifiers: \(error)")
+                    DispatchQueue.main.async {
+                        completion([])
+                    }
+                    return
                 }
-                return
             }
             
             print(message: "[initializeAllSystemAlbumMediaItems-fetchAllAssetIdentifiersFromDatabase] --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
@@ -437,7 +441,10 @@ class LXPhotosAccess {
             }
             
             // 3. 计算 unbackedIdentifiers
-            let unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
+//            let unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
+            if !invalidDiskId {
+                unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
+            }
 
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
             PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -474,24 +481,30 @@ class LXPhotosAccess {
                 self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
 
                 // 7. 过滤 unbackedMediaItems，并根据 backupFilterType 筛选出照片或视频
-                var unbackedMediaItems = updatedMediaItems.filter { $0.backupStatus != .backupCompleted }
+                var unbackedMediaItems: [MediaItem] = []
 
-                // 获取 backupFilterType，并根据该类型过滤 unbackedMediaItems
-                let backupFilterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
+                // 无效盘的时候，不处理和过滤
+                if !invalidDiskId {
+                    unbackedMediaItems = updatedMediaItems.filter { $0.backupStatus != .backupCompleted }
+                    
+                    // 获取 backupFilterType，并根据该类型过滤 unbackedMediaItems
+                    let backupFilterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
 
-                // Filter unbackedMediaItems based on backupFilterType
-                unbackedMediaItems = unbackedMediaItems.filter {
-                    switch backupFilterType {
-                    case .rule_photo:
-                        return $0.mediaItemType == .MediaItem_image || $0.mediaItemType == .MediaItem_livephoto
-                    case .rule_video:
-                        return $0.mediaItemType == .MediaItem_video
-                    case .rule_photo_video:
-                        return true // Keep all types
-                    default:
-                        return true // Fallback, in case of unexpected types
+                    // Filter unbackedMediaItems based on backupFilterType
+                    unbackedMediaItems = unbackedMediaItems.filter {
+                        switch backupFilterType {
+                        case .rule_photo:
+                            return $0.mediaItemType == .MediaItem_image || $0.mediaItemType == .MediaItem_livephoto
+                        case .rule_video:
+                            return $0.mediaItemType == .MediaItem_video
+                        case .rule_photo_video:
+                            return true // Keep all types
+                        default:
+                            return true // Fallback, in case of unexpected types
+                        }
                     }
                 }
+               
 
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
