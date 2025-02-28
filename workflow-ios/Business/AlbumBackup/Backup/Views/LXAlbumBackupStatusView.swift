@@ -318,7 +318,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             progressBar.isHidden = true // Hide progress bar
             
             if remainBackup > 0 {
-                titleLabel.text = String(format:  "app_album_items_to_backup".lx_localized(),remainBackup)
+                let remainBackupStr = String.formatNumberWithCommas(remainBackup)
+                titleLabel.text = String(format:  "app_album_items_to_backup".lx_localized(),remainBackupStr)
                 descriptionLabel.isHidden = false
                 descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_pending")
@@ -335,9 +336,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
            
         case .backingUp(let completed, let total, let progress, let speed, let remainingTime):
             let itemsLeft = total - completed
+            let itemsLeftStr = String.formatNumberWithCommas(itemsLeft)
             let estimatedTime = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
             
-            titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeft)
+            titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeftStr)
             descriptionLabel.text = estimatedTime
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)

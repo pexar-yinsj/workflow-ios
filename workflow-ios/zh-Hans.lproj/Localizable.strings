@@ -161,13 +161,13 @@
 "app_album_photos_only" = "仅照片";
 "app_album_videos_only" = "仅视频";
 "app_album_photo_backup_title" = "相册备份";
-"app_album_used_space_space" = "剩余%d GB，总容量%d GB";
+"app_album_used_space_space" = "剩余%@，总容量%@";
 "app_album_backup_driver" = "备份盘";
 "app_album_your_phone" = "手机";
 "app_album_select_destination_tip" = "请将备份盘插入手机，然后选择将其用于照片备份。";
 "app_album_tap_to_select_drive" = "点击选择备份盘";
-"app_album_items_to_backing_up" = "备份中，剩余%d个内容";
-"app_album_items_to_backup" = "%d个内容待备份";
+"app_album_items_to_backing_up" = "备份中，剩余%@个内容";
+"app_album_items_to_backup" = "%@个内容待备份";
 "app_album_items_remaining" = "剩余%d个内容";
 "app_album_backup_list" = "备份列表";
 "app_album_selected_albums_num_tip" = "已选择%d个相册";
@@ -175,7 +175,7 @@
 "app_album_new_items_checking" = "扫描新的内容中";
 "app_album_no_new_items" = "没有发现可备份内容";
 "app_album_copy_speed_about" = "大约 %@ (%@)";
-"app_album_file_items" = "%d个内容";
+"app_album_file_items" = "%@个内容";
 "app_album_backed_up" = "已备份";
 "app_album_back_up" = "备份";
 "app_album_no_backup_drive_detected" = "未检测到备份盘";

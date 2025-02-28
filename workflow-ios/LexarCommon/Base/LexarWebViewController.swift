@@ -164,6 +164,7 @@ class LexarWebViewController: LexarViewController {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        ProgressHUD.dismiss()
         let websiteDataTypes = Set([WKWebsiteDataTypeCookies,
                                     WKWebsiteDataTypeLocalStorage,
                                     WKWebsiteDataTypeSessionStorage,

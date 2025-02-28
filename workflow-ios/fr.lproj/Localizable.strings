@@ -162,13 +162,13 @@
 "app_album_photos_only" = "Photos uniquement";
 "app_album_videos_only" = "Vidéos uniquement";
 "app_album_photo_backup_title" = "Sauvegarde des photos";
-"app_album_used_space_space" = "%d GB libre sur %d GB";
+"app_album_used_space_space" = "%@ libre sur %@";
 "app_album_backup_driver" = "Disque de sauvegarde";
 "app_album_your_phone" = "Téléphone";
 "app_album_select_destination_tip" = "Veuillez connecter et choisir le disque externe à utiliser pour la sauvegarde de vos photos.";
 "app_album_tap_to_select_drive" = "Cliquez sur pour sélectionner un disque de sauvegarde";
-"app_album_items_to_backing_up" = "Sauvegarde, %d éléments restants";
-"app_album_items_to_backup" = "%d éléments à sauvegarder";
+"app_album_items_to_backing_up" = "Sauvegarde, %@ éléments restants";
+"app_album_items_to_backup" = "%@ éléments à sauvegarder";
 "app_album_items_remaining" = "%d éléments restants";
 "app_album_backup_list" = "Liste d'attente";
 "app_album_selected_albums_num_tip" = "Album(s) sélectionné(s) %d";
@@ -176,7 +176,7 @@
 "app_album_new_items_checking" = "Scanner pour de nouveaux éléments";
 "app_album_no_new_items" = "Aucun nouvel élément à sauvegarder";
 "app_album_copy_speed_about" = "En savoir plus sur  %@ (%@)";
-"app_album_file_items" = "Éléments %d";
+"app_album_file_items" = "Éléments %@";
 "app_album_backed_up" = "Sauvegardés";
 "app_album_back_up" = "Sauvegarder";
 "app_album_no_backup_drive_detected" = "Aucun disque de sauvegarde détecté";

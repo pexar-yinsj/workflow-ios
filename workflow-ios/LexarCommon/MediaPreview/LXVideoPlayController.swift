@@ -64,6 +64,7 @@ class LXVideoPlayController: UIView {
         progressSlider = UISlider()
         progressSlider.minimumValue = 0
         progressSlider.maximumValue = 1
+        progressSlider.value = 0
         progressSlider.minimumTrackTintColor = getLexarColor(type: .color_card0)
         progressSlider.maximumTrackTintColor = getLexarColor(type: .color_text2)
         let thumbImage = UIImage.circle(diameter: 18, color: .white)
@@ -74,12 +75,12 @@ class LXVideoPlayController: UIView {
         currentTimeLabel = UILabel()
         currentTimeLabel.textColor = .white
         currentTimeLabel.text = "00:00"
-        currentTimeLabel.textAlignment = .left
+        currentTimeLabel.textAlignment = .center
 
         totalTimeLabel = UILabel()
         totalTimeLabel.textColor = .white
         totalTimeLabel.text = "00:00"
-        totalTimeLabel.textAlignment = .right
+        totalTimeLabel.textAlignment = .center
 
         // Initialize mask view and place it behind the stack view
         let maskView = UIImageView(image: UIImage(named: "preview_bottom_mask"))
@@ -115,8 +116,8 @@ class LXVideoPlayController: UIView {
         currentTimeLabel.translatesAutoresizingMaskIntoConstraints = false
         totalTimeLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            currentTimeLabel.widthAnchor.constraint(equalToConstant: 50),
-            totalTimeLabel.widthAnchor.constraint(equalToConstant: 50)
+            currentTimeLabel.widthAnchor.constraint(equalToConstant: 75),
+            totalTimeLabel.widthAnchor.constraint(equalToConstant: 75)
         ])
     }
 

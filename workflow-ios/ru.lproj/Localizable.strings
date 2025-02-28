@@ -162,13 +162,13 @@
 "app_album_photos_only" = "Только фото";
 "app_album_videos_only" = "Только видео";
 "app_album_photo_backup_title" = "Резервное копирование фото";
-"app_album_used_space_space" = "%d GB свободно из %d GB";
+"app_album_used_space_space" = "%@ свободно из %@";
 "app_album_backup_driver" = "Резервное копирование диска";
 "app_album_your_phone" = "Телефон";
 "app_album_select_destination_tip" = "Подключите и выберите внешний диск для резервного копирования фото.";
 "app_album_tap_to_select_drive" = "Нажмите, чтобы выбрать диск";
-"app_album_items_to_backing_up" = "Выполняется резервное копирование, осталось %d элементов";
-"app_album_items_to_backup" = "%d элементов для резервного копирования";
+"app_album_items_to_backing_up" = "Выполняется резервное копирование, осталось %@ элементов";
+"app_album_items_to_backup" = "%@ элементов для резервного копирования";
 "app_album_items_remaining" = "Осталось %d элементов";
 "app_album_backup_list" = "Резервный список";
 "app_album_selected_albums_num_tip" = "Выбрано %d альбом(ов)";
@@ -176,7 +176,7 @@
 "app_album_new_items_checking" = "Сканирование для поиска новых элементов";
 "app_album_no_new_items" = "Нет новых элементов для резервного копирования";
 "app_album_copy_speed_about" = "Примерно  %@ (%@)";
-"app_album_file_items" = "%d элементов";
+"app_album_file_items" = "%@ элементов";
 "app_album_backed_up" = "Резервные копии";
 "app_album_back_up" = "Резервное копирование";
 "app_album_no_backup_drive_detected" = "Диск для резервного копирования не обнаружен";

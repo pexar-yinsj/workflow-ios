@@ -60,6 +60,10 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
         mediaListView = nil
     }
     
+    public func refreshViewAfterScanExternalSSD () {
+        refreshMediaListView(animated: false)
+    }
+    
     private func createSubViews() {
         titleView.leftBarType = .l_back_title
         titleView.title = "app_album_backup_list".lx_localized()
@@ -186,14 +190,12 @@ extension LXToBackupListVC{
                     self.statusView?.configure(with: .completed)
                 }
             }
-            // Optionally refresh media list
-            self.refreshMediaListView(animated: false)
             self.stopRefreshTimer() // 停止定时器，避免多余的刷新
             
-            // 这里通知 LXAlbumBackupVC 来进行 dismiss 和清理操作
-            if let parentVC = self.presentingViewController as? LXAlbumBackupVC {
-                parentVC.cleanupAfterBackupCompletion()
-            }
+//            // 这里通知 LXAlbumBackupVC 来进行 dismiss 和清理操作
+//            if let parentVC = self.presentingViewController as? LXAlbumBackupVC {
+//                parentVC.cleanupAfterBackupCompletion()
+//            }
         }
     }
 

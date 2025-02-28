@@ -161,13 +161,13 @@
 "app_album_photos_only" = "Photos only";
 "app_album_videos_only" = "Videos only";
 "app_album_photo_backup_title" = "Photo Backup";
-"app_album_used_space_space" = "%d GB free of %d GB";
+"app_album_used_space_space" = "%@ free of %@";
 "app_album_backup_driver" = "Backup Drive";
 "app_album_your_phone" = "Phone";
 "app_album_select_destination_tip" = "Please plug in the external drive, then select it for your photo backup.";
 "app_album_tap_to_select_drive" = "Tap to select a drive";
-"app_album_items_to_backing_up" = "Backing up, %d items left";
-"app_album_items_to_backup" = "%d items to back up";
+"app_album_items_to_backing_up" = "Backing up, %@ items left";
+"app_album_items_to_backup" = "%@ items to back up";
 "app_album_items_remaining" = "%d items remaining";
 "app_album_backup_list" = "Pending List";
 "app_album_selected_albums_num_tip" = "Selected %d album(s)";
@@ -175,7 +175,7 @@
 "app_album_new_items_checking" = "Scanning for New Items";
 "app_album_no_new_items" = "No new items to back up";
 "app_album_copy_speed_about" = "About %@ (%@)";
-"app_album_file_items" = "%d items";
+"app_album_file_items" = "%@ items";
 "app_album_backed_up" = "Backed up";
 "app_album_back_up" = "Back up";
 "app_album_no_backup_drive_detected" = "No Backup Drive Detected";

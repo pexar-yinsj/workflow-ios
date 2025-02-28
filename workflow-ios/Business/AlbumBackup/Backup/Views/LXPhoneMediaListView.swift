@@ -27,12 +27,17 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         self.pageSource = pageSource
         // Pass listType to the parent class
         super.init(frame: frame, viewType: viewType, listType: .phone, ssdUrl: ssdUrl)
+        if pageSource == .backupListStatusView {
+            // 待备份列表不能进行多选
+            collectionView.removeGestureRecognizer(longPressRecognizer)
+        }
         self.configureLayout(for: self.currentViewType)
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
         
         // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
         NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
+        requestAuthorizationAndLoadPhotos()
     }
     
     @objc private func refreshDataFromSSDMedia() {
@@ -54,7 +59,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     // Method to load media from the phone's photo library
-    func loadPhoneMedias(animated: Bool = false) {
+    private func loadPhoneMedias(animated: Bool = false) {
         if self.mediaItems.isEmpty {
             DispatchQueue.main.async {
                 self.startLoading()
@@ -68,7 +73,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         // 如果用户没有选择相册或者系统相册为空，停止加载并更新 UI
         guard !selectedAlbums.isEmpty, !systemAlbums.isEmpty else {
             DispatchQueue.main.async {
-                self.stopLoading()
                 self.updateCollectionView(animated: animated)
             }
             return
@@ -152,7 +156,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
              // Group media items by view type if necessary
              self.mediaSections = [MediaSection(title: "Normal",displayTitle: "", items: self.mediaItems)]
              DispatchQueue.main.async {
-                 self.stopLoading()
                  self.updateCollectionView(animated: animated)
              }
          }
@@ -369,9 +372,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 self.isProcessing = false
                 if success {
                     print("Backup completed successfully!")
-                    self.clearSelectedItems() // Clear selected items after backup
                     NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
-                    self.removeBottomBar()
                 } else {
                     // Handle backup failure
                     print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
@@ -390,13 +391,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             print("Animation in progress, skipping updates.")
             return // Prevent overlapping animations
         }
-        
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-            }
-        }
-        
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation
                           options: .transitionCrossDissolve,  // Type of transition animation
@@ -404,6 +398,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             self?.collectionView.reloadData()  // This is where the reload happens with animation
         }) { [weak self] finished in
             self?.isAnimating = false
+        }
+        if self.mediaItems.count > 0{
+            DispatchQueue.main.async {
+                self.stopLoading()
+            }
         }
     }
 }

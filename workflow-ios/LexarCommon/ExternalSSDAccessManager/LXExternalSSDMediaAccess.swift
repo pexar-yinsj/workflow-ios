@@ -84,7 +84,7 @@ class LXExternalSSDMediaAccess {
 
         // 检查备份状态
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) {
+        if [.backuping, .checking].contains(currentStatus) {
             print("[checkCancellation] Scan cancelled due to current backup status: \(currentStatus).")
             isScanAndSyncCancelled = true // 强制设置取消标志
             return true

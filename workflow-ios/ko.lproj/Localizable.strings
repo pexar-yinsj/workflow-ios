@@ -162,13 +162,13 @@
 "app_album_photos_only" = "사진 전용";
 "app_album_videos_only" = "동영상 전용";
 "app_album_photo_backup_title" = "사진 백업";
-"app_album_used_space_space" = "%d GB, %d GB 무관하게 제공";
+"app_album_used_space_space" = "%@, %@ 무관하게 제공";
 "app_album_backup_driver" = "백업 드라이브";
 "app_album_your_phone" = "핸드폰";
 "app_album_select_destination_tip" = "사진 백업용 외장 드라이브를 연결하고 선택하세요.";
 "app_album_tap_to_select_drive" = "탭하여 드라이브를 선택하세요";
-"app_album_items_to_backing_up" = "백업 중, %d개 항목 남음";
-"app_album_items_to_backup" = "백업할 항목 %d개";
+"app_album_items_to_backing_up" = "백업 중, %@개 항목 남음";
+"app_album_items_to_backup" = "백업할 항목 %@개";
 "app_album_items_remaining" = "%d개 항목 남음";
 "app_album_backup_list" = "보류 목록";
 "app_album_selected_albums_num_tip" = "선택된 %d 앨범";
@@ -176,7 +176,7 @@
 "app_album_new_items_checking" = "새로운 항목 스캔";
 "app_album_no_new_items" = "백업할 새 항목이 없습니다";
 "app_album_copy_speed_about" = " %@ (%@) 소개";
-"app_album_file_items" = "%d개 아이템";
+"app_album_file_items" = "%@개 아이템";
 "app_album_backed_up" = "백업됨";
 "app_album_back_up" = "백업";
 "app_album_no_backup_drive_detected" = "백업 드라이브가 감지되지 않았습니다";

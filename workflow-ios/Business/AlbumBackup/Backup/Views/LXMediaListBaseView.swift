@@ -112,6 +112,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     private var autoScrollTimer: CADisplayLink?
     private var lastPanUpdateTime = CACurrentMediaTime()
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
+    public  var longPressRecognizer: UILongPressGestureRecognizer
     
     // 滑动选择手势
     private lazy var slideSelectPanGes: UIPanGestureRecognizer = {
@@ -138,7 +139,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         collectionView.delaysContentTouches = false
         
         // Add long press gesture recognizer to the collection view
-        let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        longPressRecognizer.addTarget(self, action: #selector(handleLongPress(_:)))
         longPressRecognizer.minimumPressDuration = 0.3
         collectionView.addGestureRecognizer(longPressRecognizer)
         return collectionView
@@ -150,6 +151,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         self.listType = listType
         self.currentViewType = viewType
         self.filterView = LXMediaFilterView(listType: listType)
+        self.longPressRecognizer = UILongPressGestureRecognizer()
         super.init(frame: frame)
         self.clipsToBounds = true
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -203,11 +205,13 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     // 设置 CollectionView 布局
     func configureLayout(for viewType: MediaViewType) {
-        let layout = collectionView.collectionViewLayout as! UICollectionViewFlowLayout
-        if viewType == .grouped {
-            layout.headerReferenceSize = CGSize(width: bounds.width, height: 20)
-        } else {
-            layout.headerReferenceSize = CGSize.zero
+        DispatchQueue.main.async { [self] in
+            let layout = self.collectionView.collectionViewLayout as! UICollectionViewFlowLayout
+            if viewType == .grouped {
+                layout.headerReferenceSize = CGSize(width: bounds.width, height: 20)
+            } else {
+                layout.headerReferenceSize = CGSize.zero
+            }
         }
     }
 
@@ -282,20 +286,21 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     // Update the collection view based on whether animation is enabled
     func updateCollectionView(animated: Bool = false) {
+        self.configureLayout(for: self.currentViewType)
+        self.collectionView.reloadData()
         DispatchQueue.main.async {
+            print(message: "LXMediaListBase--updateCollectionView")
             if self.mediaItems.count > 0{
                 self.stopLoading()
             } else {
                 self.emptyView?.isHidden = false
             }
-            
-            print(message: "LXMediaListBase--updateCollectionView")
-            self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()
         }
     }
     
     func updateCollectionView(animated: Bool = false, isFinalRequest: Bool = false) {
+        self.configureLayout(for: self.currentViewType)
+        self.collectionView.reloadData()
         DispatchQueue.main.async {
             if self.mediaItems.count > 0 {
                 self.stopLoading()
@@ -306,8 +311,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
                 self.emptyView?.isHidden = false
             }
             print(message: "LXMediaListBase--updateCollectionView with isFinalRequest")
-            self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()
         }
     }
     
@@ -338,7 +341,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus){
+        if [.backuping, .checking].contains(currentStatus){
             // 备份中、扫描中时不能进入多选模式
             let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip" : "app_album_loading_try_later"
             DispatchQueue.main.async {
@@ -598,6 +601,13 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         updateCollectionView(animated: false)
     }
     
+    // 在待备份列表备份成功后，让备份盘和手机列表页面退出多选模式并清除选中的 items
+    func refreshListViewAfterBackupFinishSuccessFromToBackupVC () {
+        if !isInSelectMode {return}
+        clearSelectedItems()
+        toggleSelectionMode()
+    }
+    
     // MARK: - LXMediaFilterViewDelegate methods
     func clearAllSelectedItems() {
         clearSelectedItems() // Clear selected items when switching out of selection mode
@@ -694,14 +704,15 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
             let hasUnBackedUpItems = selectedItems.count > 0 // 选中的 items 中存在至少一个未备份的 item
             canBackup = isBackupedSSDAccessible && hasUnBackedUpItems
         } else if listType == .drive {
-            canSave = true
+            let array: [MediaItem]? = getSelectedItems()
+            canSave = array?.count ?? 0 == 1 // 选择一个时允许保存，选中多个不允许保存
             canDelete = isBackupedSSDAccessible
             canBackup = false
         }
         
         // 如果当前正在备份、扫描则置灰不允许点击
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if [.backuping, .checking, .scanning].contains(currentStatus) {
+        if [.backuping, .checking].contains(currentStatus) {
             canSave = false
             canDelete = false
             canBackup = false

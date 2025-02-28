@@ -108,10 +108,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     init(pageSource: PageSource) {
         self.pageSource = pageSource
-        if (self.pageSource == .initialSetup) {
-            // 清除之前本地存储的备份信息
-            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
-        }
+//        if (self.pageSource == .initialSetup) {
+//            // 清除之前本地存储的备份信息
+//            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
+//        }
         super.init(frame: .zero)
         setupViews()
         setupPage()
@@ -205,7 +205,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             } else {
                 page.snp.makeConstraints { make in
                     make.width.equalTo(self.snp.width)
-                    make.height.equalTo(scrollView.snp.height)
+                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                     make.top.equalTo(scrollView.snp.top)
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
                 }
@@ -225,7 +225,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                 } else {
                     make.width.equalTo(self.snp.width)
-                    make.height.equalTo(scrollView.snp.height)
+                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
                     make.top.equalTo(scrollView.snp.top)
                     make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
                 }
@@ -392,11 +392,19 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     /// 检查相册权限，并加载手机相册
     private func checkPhotoLibraryAccessAndLoadAlbums () {
+        // 先检查是否掉盘
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            self.nextButton.isEnabled = false
+            self.diskInfo = nil
+            return
+        }
+        driveView.stopDiskMonitoring()
         LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
             guard let self = self else { return }
             if granted {
                 let systemAlbums = LXPhotosAccess.shared.loadAlbums()
                 runOnMainThread {
+                    self.nextButton.isEnabled = true
                     if !systemAlbums.isEmpty {
                         // 有权限且有相册时跳转选择相册页面
                         self.scrollToPage(.selectAlbums)
@@ -409,6 +417,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             } else {
                 // 没有权限时跳转选择相册页面，会引导用户去开启权限
                 runOnMainThread {
+                    self.nextButton.isEnabled = false
                     self.scrollToPage(.selectAlbums)
                 }
             }

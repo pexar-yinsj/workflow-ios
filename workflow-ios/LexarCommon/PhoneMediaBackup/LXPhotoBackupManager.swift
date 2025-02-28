@@ -30,14 +30,13 @@ enum VideoFormat: String {
 
 // 备份状态
 enum BackupStatus: Equatable {
-    case idle
-    case checking // 正在扫描中
-    case checkDone // New status to indicate checking is done and system is ready to scan
-    case scanning // 仅自动备启用scan
-    case pending // 未开自动备份时，只计算文件数量 ，也不扫描文件，已完成扫描
-    case backuping
-    case backupDone
-    case backupedWithError
+    case idle // 初始状态，未扫描也未在备份中
+    case checking // 自动备份或非自动备份时，正在扫描中
+    case checkDone // 扫描完成的通知
+    case pending // 未开自动备份时已完成扫描，用户未点击备份的状态
+    case backuping // 备份中
+    case backupDone // 备份完成的通知
+    case backupedWithError // 备份失败的通知
 }
 
 // 相册备份线程管理
@@ -469,7 +468,7 @@ class LXPhotoBackupManager {
     // 生成存放备份文件的文件夹名称
     func generateAlbumBackupFolderName() -> String {
         let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
-        let backupFolderName = "TempFiles.noindex/Lexar Photos Backup/" + deviceModel
+        let backupFolderName = "Lexar Photos Backup/" + deviceModel
         return backupFolderName
     }
         
@@ -752,7 +751,6 @@ extension LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async {
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 completion(false, NSError(domain: "BackupError[backupPhotosToSSD_V2]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
@@ -956,20 +954,20 @@ extension LXPhotoBackupManager {
             if overallCompletedItems + failedItems == progressManager.totalAssets {
                 // Call the completion handler once all items are processed
                 if failedItems == 0 {
-                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
+                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
                     completion(true, nil)
                 } else {
                     if overallCompletedItems == 0 {
                         // 全部备份失败
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false)
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
                         completion(false, error)
                     }
                     else
                     {
                         // 部分备份失败
                         let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true)
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
                         completion(true, error)
                     }
                 }
@@ -1850,7 +1848,6 @@ extension LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async {
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 completion(false, NSError(domain: "BackupError[backupAlbumsToSSD_V4]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
                 return
@@ -1951,7 +1948,6 @@ extension LXPhotoBackupManager {
             // Ensure we are not already in the middle of a backup or checking operation
             guard !self.isCancelled,
                   self.currentBackupStatus != .checking,
-                  self.currentBackupStatus != .scanning,
                   self.currentBackupStatus != .backuping else {
                 print("[checkAndPrepareForBackup] Backup operation is already in progress.")
                 print("[checkAndPrepareForBackup] Current Backup Status: \(self.currentBackupStatus)")

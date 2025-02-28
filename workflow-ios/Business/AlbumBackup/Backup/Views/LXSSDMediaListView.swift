@@ -6,6 +6,7 @@
 //
 
 import ProgressHUD
+import Photos
 
 class LXSSDMediaListView: LXMediaListBaseView {
     
@@ -177,6 +178,17 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
     }
     
+    // 更新 storageView 的信息
+    private func refreshStorageViewInfo () {
+        let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
+        guard backupDiskURL != nil else {
+            print("Failed to get backup SSD URL")
+            return
+        }
+        self.storageView.refreshDiskInfo(ssdUrl: backupDiskURL!)
+        self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+    }
+    
     // 备份状态变化
     @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
@@ -195,9 +207,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             return
         }
         loadMediaFromSSD()
-        
-        // TODO:Comic 这里有可能在首次copy的时候，没有触发扫描
-        self.storageView.refreshDiskInfo(ssdUrl: ssdUrl)
+        refreshStorageViewInfo()
     }
     
     func clearMediamItemsAndRefreshCollecitonView() {
@@ -285,7 +295,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = initialMediaItems.sorted {
                     $0.creationDate > $1.creationDate
                 }
-                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshStorageViewInfo()
                 refreshFilterViewStatus()
                 
                 self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
@@ -296,7 +306,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 DispatchQueue.main.async {
                     self.startLoadMoreTimer()
-                    self.stopLoading()
                     self.updateCollectionView(animated: true)
                 }
                 
@@ -345,7 +354,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                     $0.creationDate > $1.creationDate
                 }
-                self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+                refreshStorageViewInfo()
                 refreshFilterViewStatus()
                 
                 // 更新分组
@@ -404,7 +413,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.mediaItems = (self.mediaItems + newMediaItems).sorted {
                 $0.creationDate > $1.creationDate
             }
-            self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+            refreshStorageViewInfo()
             refreshFilterViewStatus()
             
             // 更新分组
@@ -478,7 +487,26 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     
                 } else {
                     print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                    if let error = error as NSError? {
+                        print("Error saving media 保存失败: \(error.localizedDescription)")
+                        print("Error saving media 错误代码: \(error.code)")
+                        print("Error saving media 错误信息: \(error.userInfo)")
+                        
+                        // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
+                        if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                            NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
+                                "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                "errorDescription": error.localizedDescription
+                            ])
+                        }
+                    }
                     self.showSucceedToast(message: "Failed".lx_localized())
+                    // 刷新 UI
+                    DispatchQueue.main.async {
+                        self.isInSelectMode = false
+                        self.updateCollectionView(animated: true)
+                    }
+                    self.removeBottomBar()
                 }
             }
         }
@@ -508,7 +536,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.showSucceedToast(message: "deleted".lx_localized())
                     // 发送通知，传递选中的对象列表
                     self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
-                    
                     self.removeBottomBar()
                 } else {
                     print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
@@ -589,14 +616,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("Animation in progress, skipping updates.")
             return // Prevent overlapping animations
         }
-        
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-                // Continue with other UI code if needed
-            }
-        }
-        
         UIView.transition(with: self.collectionView,
                           duration: 0.3,  // The duration of the animation
                           options: .transitionCrossDissolve,  // Type of transition animation
@@ -605,6 +624,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.collectionView.reloadData()  // This is where the reload happens with animation
         }) { finished in
             self.isAnimating = false
+        }
+        if self.mediaItems.count > 0{
+            DispatchQueue.main.async {
+                self.stopLoading()
+            }
         }
     }
     

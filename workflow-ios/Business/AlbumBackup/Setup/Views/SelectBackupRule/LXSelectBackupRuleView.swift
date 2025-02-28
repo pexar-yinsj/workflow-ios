@@ -153,7 +153,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
-                cell.backupFileTypeSwitchChangeCallback = { [self] in
+                cell.backupFileTypeSwitchChangeCallback = { [self] fileType in
                     let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                     if rule == FilterRuleType.unknown {
                         // 准备同时关闭照片和视频备份选项时先弹窗确认
@@ -163,9 +163,11 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                                 // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
                                 LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
                                 LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: false)
+                                self.showBackupRuleChangeConfirmAlert()
+                            } else {
+                                LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: fileType)
                             }
                             self.tableView.reloadData()
-                            self.showBackupRuleChangeConfirmAlert()
                         }
                     } else {
                         self.showBackupRuleChangeConfirmAlert()
@@ -190,7 +192,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                 cell.configContainView(backupRule)
-                cell.backupFileTypeSwitchChangeCallback = { [self] in
+                cell.backupFileTypeSwitchChangeCallback = { [self] fileType in
                     let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
                     if rule == FilterRuleType.unknown {
                         // 准备同时关闭照片和视频备份选项时弹窗确认
@@ -200,6 +202,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                                 // 选择 Yes，则需要将自动备份关闭，同时将本地备份文件类型改为unknown。选择 No，则不用重置刷新 tableview 即可
                                 LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.unknown)
                                 LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: false)
+                            } else {
+                                LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: fileType)
                             }
                             self.tableView.reloadData()
                         }
@@ -258,9 +262,10 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 guard let self = self else { return }
                 if (!confirmed) {
                     LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: true)
+                } else {
+                    self.showBackupRuleChangeConfirmAlert()
                 }
                 self.tableView.reloadData()
-                self.showBackupRuleChangeConfirmAlert()
             }
         }
     }

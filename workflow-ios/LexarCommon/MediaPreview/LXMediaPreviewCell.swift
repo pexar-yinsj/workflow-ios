@@ -9,6 +9,7 @@ import UIKit
 import Photos
 import AVKit
 import PhotosUI
+import SDWebImage
 
 extension NSNotification.Name {
     static let videoPlayPauseStateUpdated = NSNotification.Name("videoPlayPauseStateUpdated")
@@ -36,6 +37,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
+    private let gifImageView = SDAnimatedImageView()
     private let livePhotoView = PHLivePhotoView()
     private var playerLayer: AVPlayerLayer?
     private var player: AVPlayer?
@@ -86,6 +88,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         imageView.frame = bounds
         imageView.contentMode = .scaleAspectFit
         scrollView.addSubview(imageView)
+        
+        gifImageView.frame = bounds
+        gifImageView.contentMode = .scaleAspectFit
+        gifImageView.isHidden = true
+        scrollView.addSubview(gifImageView)
     }
     
     // Setup Live Photo View
@@ -143,6 +150,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             self.timeObserverToken = nil
         }
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: player?.currentItem)
+        player?.currentItem?.removeObserver(self, forKeyPath: "status")
         playerLayer?.removeFromSuperlayer()
         playerLayer = nil
         pauseVideo()
@@ -156,8 +164,17 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.isNetworkAccessAllowed = true
         
         LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
-            self?.imageView.isHidden = false
-            self?.imageView.image = image
+            self?.isGIF(asset: asset) { [self] isGif in
+                if isGif {
+                    self?.imageView.isHidden = true
+                    self?.gifImageView.isHidden = false
+                    self?.loadAndPlayGIF(from: asset)
+                } else {
+                    self?.imageView.isHidden = false
+                    self?.gifImageView.isHidden = true
+                    self?.imageView.image = image
+                }
+            }
         }
         
         if asset.mediaSubtypes.contains(.photoLive) {
@@ -172,6 +189,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 self?.livePhotoView.livePhoto = livePhoto
                 self?.livePhotoView.startPlayback(with: .full)
                 self?.imageView.isHidden = true
+                self?.gifImageView.isHidden = true
             }
             
             livePhotoIcon.isHidden = false
@@ -184,6 +202,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
 //            }
             livePhotoIcon.isHidden = true
             imageView.isHidden = false
+            gifImageView.isHidden = true
         } else if asset.mediaType == .video {
             // Video handling
             livePhotoIcon.isHidden = true
@@ -206,7 +225,42 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             guard let avAsset = avAsset else { return }
             DispatchQueue.main.async {
                 self?.setupVideoPlayer(with: avAsset)
-                self?.startPlayingVideoIfReady()
+//                self?.startPlayingVideoIfReady()
+            }
+        }
+    }
+    
+    // 判断资源是否为 GIF 图
+    private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
+        let resources = PHAssetResource.assetResources(for: asset)
+        if let resource = resources.first(where: { $0.type == .photo }) {
+            let fileExtension = (resource.originalFilename as NSString).pathExtension.lowercased()
+            completion(fileExtension == "gif")
+        } else {
+            completion(false)
+        }
+    }
+    
+    // 播放 GIF 图
+    private func loadAndPlayGIF(from asset: PHAsset) {
+        self.imageView.isHidden = true
+        self.gifImageView.isHidden = false
+        
+        let options = PHImageRequestOptions()
+        options.isSynchronous = false
+        options.version = .original
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = true
+        PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
+            guard let data = data else {
+                print("无法获取 GIF 数据")
+                return
+            }
+            // 使用 SDAnimatedImage 来显示 GIF
+            DispatchQueue.main.async {
+                if let gifImage = SDAnimatedImage(data: data) {
+                    self.gifImageView.image = gifImage
+                }
             }
         }
     }
@@ -219,6 +273,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // Initialize AVPlayer with the provided AVAsset
         let playerItem = AVPlayerItem(asset: avAsset)
         player = AVPlayer(playerItem: playerItem)
+        player?.seek(to: .zero)
+        videoPlayController?.progressSlider.value = 0
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
@@ -230,8 +286,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        // Start observing the video progress
-        addPeriodicTimeObserver()
+//        addPeriodicTimeObserver()
         
         // Observer to reset player at end of video
         NotificationCenter.default.addObserver(
@@ -240,6 +295,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             name: .AVPlayerItemDidPlayToEndTime,
             object: playerItem
         )
+        playerItem.addObserver(self, forKeyPath: "status", options: .new, context: nil)
         
         // Optionally auto-play the video after setting it up
 //        playVideo()
@@ -251,6 +307,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
         addSubview(videoPlayController!)
+        
+        setTimeLabelToOriginal(avPlayer: player)
         
         videoPlayController?.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
@@ -266,9 +324,44 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     @objc private func videoDidReachEnd() {
+        if let timeObserverToken = timeObserverToken {
+            player?.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
+        }
         player?.seek(to: .zero)
+        setTimeLabelToOriginal(avPlayer: player)
+        videoPlayController?.progressSlider.value = 0
         videoPlayController?.setPlayPauseState(isPlaying: false)
         isVideoReadyToPlay = false
+    }
+    
+    /// KVO 监听播放器的播放状态
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
+        if keyPath == "status" {
+            if let playerItem = object as? AVPlayerItem, playerItem.status == .failed {
+                print("====== AVPlayer 播放失败")
+                LXAlertView.showLXAlertView(topImageName: nil,
+                                            title: nil,
+                                            description: "file_manager_backup_source_storage_error".lx_localized(),
+                                            allowBtnTitle: "ok",
+                                            cancleBtnTitle: "",
+                                            allowCallback: nil,
+                                            cancleCallBack: nil)
+            }
+        }
+    }
+    
+    // 未开始播放或者播放完毕时将展示时间的两个 label 归位
+    private func setTimeLabelToOriginal (avPlayer: AVPlayer?) {
+        guard let item = player?.currentItem else {
+            return
+        }
+        let totalDuration = CMTimeGetSeconds(item.duration)
+        if (totalDuration > 0) {
+            let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
+            let startTimeString = totalTimeString.map { $0.isNumber ? "0" : String($0) }.joined()
+            videoPlayController?.updateTime(currentTime: startTimeString, totalTime: totalTimeString)
+        }
     }
  
     // Configure with PHAsset (for system photos or live photos)
@@ -325,6 +418,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Initialize AVPlayer with the video URL
         player = AVPlayer(url: url)
+        player?.seek(to: .zero)
+        videoPlayController?.progressSlider.value = 0
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
@@ -336,8 +431,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             layer.addSublayer(playerLayer)
         }
         
-        // Start observing the video progress
-        addPeriodicTimeObserver()
+//        addPeriodicTimeObserver()
         
         // Add observer for end-of-video detection
         if let currentItem = player?.currentItem {
@@ -347,6 +441,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 name: .AVPlayerItemDidPlayToEndTime,
                 object: currentItem
             )
+            currentItem.addObserver(self, forKeyPath: "status", options: .new, context: nil)
         }
         
         // Optionally auto-play the video after setting it up
@@ -360,6 +455,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
         addSubview(videoPlayController!)
+        
+        setTimeLabelToOriginal(avPlayer: player)
         
         videoPlayController?.playPauseAction = { [weak self] isPlaying in
             if isPlaying {
@@ -433,8 +530,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             if totalDuration > 0 {
                 let progress = Float(currentTime / totalDuration)
                 // Format and send time updates
-                let currentTimeString = formatTimelabelToString(seconds: Int64(currentTime), useUnit: false)
-                let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration), useUnit: false)
+                let currentTimeString = formatTimelabelToString(seconds: Int64(currentTime.rounded()), useUnit: false)
+                let totalTimeString = formatTimelabelToString(seconds: Int64(totalDuration.rounded()), useUnit: false)
 
                 videoPlayController?.progressSlider.value = progress
                 
@@ -443,14 +540,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             }
         }
     }
-    
-    // Helper method to format time in mm:ss
-    private func formatTime(seconds: Double) -> String {
-        let minutes = Int(seconds) / 60
-        let seconds = Int(seconds) % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-    
+        
     // MARK: - Control Video Playback
     // 在滚动停止时，开始播放视频
     func startPlayingVideoIfReady() {
@@ -461,6 +551,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     func playVideo() {
         guard let player = player else { return }
+        addPeriodicTimeObserver()
         player.play()
         videoPlayController?.setPlayPauseState(isPlaying: true)
     }

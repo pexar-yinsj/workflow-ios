@@ -193,7 +193,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
      }
 
      // 停止定时检测磁盘
-     private func stopDiskMonitoring() {
+     func stopDiskMonitoring() {
          diskCheckTimer?.invalidate()
          diskCheckTimer = nil
      }
@@ -271,7 +271,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
                 let backupDiskURL = diskInfo.findRootDirectory()
                 LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
                 self.configNextButtonStatus(enable: true)
-//                self.startDiskMonitoring()
+                self.startDiskMonitoring()
             }
         } else {
             // 无法获取安全访问权限，提示用户重新选择
