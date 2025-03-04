@@ -72,18 +72,23 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         // 初始化并添加tableView
         tableView = UITableView(frame: .zero, style: .grouped)
         tableView?.register(LXDriveInfoCell.self, forCellReuseIdentifier: LXDriveInfoCellID.LXDriveInfoCellID_disk)
-        tableView?.backgroundColor = getLexarColor(type: .color_background0)
+        tableView?.backgroundColor = .clear//getLexarColor(type: .color_background0)
         tableView?.delegate = self
         tableView?.dataSource = self
         tableView?.separatorStyle = .none
         tableView?.estimatedRowHeight = 90
         tableView?.rowHeight = UITableView.automaticDimension
         tableView?.isScrollEnabled = false
-
+        
+        let isZoomMode = UIScreen.main.nativeScale > UIScreen.main.scale
         if let tableView = tableView {
             addSubview(tableView)
             tableView.snp.makeConstraints { make in
-                make.top.equalTo(videoContainerView.snp.bottom).offset(32)
+                if isZoomMode {
+                    make.top.equalTo(videoContainerView.snp.bottom).offset(-30)
+                } else {
+                    make.top.equalTo(videoContainerView.snp.bottom).offset(32)
+                }
                 make.left.right.equalToSuperview().inset(24)
                 make.bottom.equalToSuperview()
             }
