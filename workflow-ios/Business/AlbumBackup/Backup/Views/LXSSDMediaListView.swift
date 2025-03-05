@@ -210,7 +210,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         refreshStorageViewInfo()
     }
     
-    func clearMediamItemsAndRefreshCollecitonView() {
+    private func clearMediamItemsAndRefreshCollecitonView() {
         self.stopLoadMoreTimer()
         self.resetMediaData()
     }
@@ -363,6 +363,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 DispatchQueue.main.async {
                     // 刷新 UI
                     self.updateCollectionView(animated: true)
+                    if self.mediaItems.count == 0 {
+                        // 如果外接盘中没有资源文件就需要将正在进行的动画关闭
+                        DispatchQueue.main.async {
+                            self.stopLoading()
+                        }
+                    }
                 }
             }
         )

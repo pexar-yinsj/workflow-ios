@@ -164,7 +164,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.isNetworkAccessAllowed = true
         
         LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
-            self?.isGIF(asset: asset) { [self] isGif in
+            self?.isGIFWithAsset(asset: asset) { [self] isGif in
                 if isGif {
                     self?.imageView.isHidden = true
                     self?.gifImageView.isHidden = false
@@ -231,7 +231,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     // 判断资源是否为 GIF 图
-    private func isGIF(asset: PHAsset, completion: @escaping (Bool) -> Void) {
+    private func isGIFWithAsset(asset: PHAsset, completion: @escaping (Bool) -> Void) {
         let resources = PHAssetResource.assetResources(for: asset)
         if let resource = resources.first(where: { $0.type == .photo }) {
             let fileExtension = (resource.originalFilename as NSString).pathExtension.lowercased()

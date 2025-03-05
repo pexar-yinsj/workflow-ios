@@ -588,6 +588,11 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
         // Refresh the collection view with new filters applied
         self.updateCollectionView(animated: false)
+        DispatchQueue.main.async {
+            // 如果没有满足筛选条件的图片或视频就需要展示暂无内容的视图
+            self.emptyView?.isHidden = !(self.mediaSections.count == 0)
+            self.bringSubviewToFront(self.filterView)
+        }
     }
     
     func clearSelectedItems() {
