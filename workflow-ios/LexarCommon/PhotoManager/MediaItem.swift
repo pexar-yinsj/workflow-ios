@@ -24,6 +24,8 @@ class MediaItem: Hashable {
     
     var fileSize: Int64 = 0 // 新增字段，用来缓存文件大小
     
+    var fileRecordID: Int64? // 新增字段，对应 FileRecord 中的 id
+    
     // 初始化方法
     init(asset: PHAsset?,
          imgUrl: URL?,
@@ -34,7 +36,8 @@ class MediaItem: Hashable {
          mediaItemType: MediaItemType? = nil,
          fromResource: Int = 0, // 默认来自 App 备份
          backupStatus: MediaItemBackupStatus = .unknown,
-         fileSize: Int64 = 0) {
+         fileSize: Int64 = 0,
+         fileRecordID: Int64? = nil) {
         self.asset = asset
         self.imgUrl = imgUrl
         self.creationDate = creationDate
@@ -45,6 +48,7 @@ class MediaItem: Hashable {
         self.fromResource = fromResource
         self.backupStatus = backupStatus
         self.fileSize = fileSize  // 初始化 fileSize
+        self.fileRecordID = fileRecordID
     }
     
     // Computed property to check if backup is completed

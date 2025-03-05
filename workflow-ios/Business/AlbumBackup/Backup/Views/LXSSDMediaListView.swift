@@ -107,13 +107,23 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 更新 allFileRecords
         let initialFileRecordsCount = self.allFileRecords.count
+//        self.allFileRecords.removeAll { fileRecord in
+//            let shouldRemove = deletedItems.contains { mediaItem in
+//                fileRecord.fileName == mediaItem.getFileName() &&
+//                fileRecord.fromResource == mediaItem.fromResource
+//            }
+//            if shouldRemove {
+//                print("[updateLocalDataSourceAfterDeletion] Removing FileRecord: \(fileRecord.fileName), fromResource: \(fileRecord.fromResource)")
+//            }
+//            return shouldRemove
+//        }
+        
+        // 1️⃣ 获取所有要删除的 ID
+        let deletedItemIDs = Set(deletedItems.compactMap { $0.fileRecordID }) // 使用 Set 提高查询效率
         self.allFileRecords.removeAll { fileRecord in
-            let shouldRemove = deletedItems.contains { mediaItem in
-                fileRecord.fileName == mediaItem.getFileName() &&
-                fileRecord.fromResource == mediaItem.fromResource
-            }
+            let shouldRemove = deletedItemIDs.contains(fileRecord.id ?? -1) // 直接用 ID 过滤
             if shouldRemove {
-                print("[updateLocalDataSourceAfterDeletion] Removing FileRecord: \(fileRecord.fileName), fromResource: \(fileRecord.fromResource)")
+                print("[updateLocalDataSourceAfterDeletion] Removing FileRecord ID: \(fileRecord.id ?? -1)")
             }
             return shouldRemove
         }
@@ -121,12 +131,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 更新 mediaItems
         let initialMediaItemsCount = self.mediaItems.count
+//        self.mediaItems.removeAll { mediaItem in
+//            let shouldRemove = deletedItems.contains { deletedItem in
+//                mediaItem.getFileName() == deletedItem.getFileName()
+//            }
+//            if shouldRemove {
+//                print("[updateLocalDataSourceAfterDeletion] Removing MediaItem: \(mediaItem.getFileName())")
+//            }
+//            return shouldRemove
+//        }
         self.mediaItems.removeAll { mediaItem in
-            let shouldRemove = deletedItems.contains { deletedItem in
-                mediaItem.getFileName() == deletedItem.getFileName()
-            }
+            let shouldRemove = deletedItemIDs.contains(mediaItem.fileRecordID ?? -1) // 直接用 ID 过滤
             if shouldRemove {
-                print("[updateLocalDataSourceAfterDeletion] Removing MediaItem: \(mediaItem.getFileName())")
+                print("[updateLocalDataSourceAfterDeletion] Removing MediaItem ID: \(mediaItem.fileRecordID ?? -1)")
             }
             return shouldRemove
         }

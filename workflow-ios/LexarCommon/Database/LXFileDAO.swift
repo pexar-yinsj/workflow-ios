@@ -486,6 +486,23 @@ final class LXFileDAO {
         }
     }
     
+    /// 批量删除指定 ID 的文件记录（物理删除）
+    /// - Parameter ids: 需要删除的 `FileRecord` ID 数组
+    func deleteRecordsByIDs(_ ids: [Int64]) throws {
+        guard !ids.isEmpty else {
+            print("[deleteRecordsByIDs] No IDs provided. Nothing to delete.")
+            return
+        }
+        
+        try dbPool.write { db in
+            try FileRecord
+                .filter(ids.contains(Column("id")))
+                .deleteAll(db)
+        }
+        
+        print("[deleteRecordsByIDs] Successfully deleted \(ids.count) records.")
+    }
+    
     /// 删除指定磁盘下所有文件(物理删除)
     func deleteAll(diskId: String) throws {
         try dbPool.write { db in

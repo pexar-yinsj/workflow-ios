@@ -367,7 +367,8 @@ class LXExternalSSDMediaAccess {
             videoUrl: videoUrl,
             videoDuration: fileRecord.duration, // 从 FileRecord 转换为 MediaItem 的 duration
             mediaItemType: mediaType,
-            fromResource: fileRecord.fromResource
+            fromResource: fileRecord.fromResource,
+            fileRecordID: fileRecord.id
         )
     }
     
@@ -697,15 +698,65 @@ class LXExternalSSDMediaAccess {
     }
     
     // Method to delete media items from SSD
+//    func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            // 将 MediaItem 转换为 FileRecord
+//            let deletedRecords = medias.compactMap { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
+//            
+//            do {
+//                // 调用软删除方法
+//                try LXFileDAO.shared.deleteByFileRecords(fileRecords: deletedRecords)
+//                print("[deleteMediaItems] Successfully marked files as deleted in the database.")
+//                
+//                // 删除文件逻辑
+//                for media in medias {
+//                    if let imgUrl = media.imgUrl {
+//                        do {
+//                            if FileManager.default.fileExists(atPath: imgUrl.path) {
+//                                try FileManager.default.removeItem(at: imgUrl)
+//                                print("[deleteMediaItems] Deleted file at imgUrl: \(imgUrl)")
+//                            }
+//                        } catch {
+//                            print("[deleteMediaItems] Failed to delete imgUrl: \(imgUrl). Error: \(error)")
+//                        }
+//                    }
+//                    
+//                    if let videoUrl = media.videoUrl {
+//                        do {
+//                            if FileManager.default.fileExists(atPath: videoUrl.path) {
+//                                try FileManager.default.removeItem(at: videoUrl)
+//                                print("[deleteMediaItems] Deleted file at videoUrl: \(videoUrl)")
+//                            }
+//                        } catch {
+//                            print("[deleteMediaItems] Failed to delete videoUrl: \(videoUrl). Error: \(error)")
+//                        }
+//                    }
+//                }
+//                
+//                DispatchQueue.main.async {
+//                    // 删除成功后，调用完成回调
+//                    completion(true, nil)
+//                }
+//            } catch {
+//                print("[deleteMediaItems] Soft delete failed: \(error)")
+//                
+//                DispatchQueue.main.async {
+//                    // 删除失败，返回错误
+//                    completion(false, error)
+//                }
+//            }
+//        }
+//    }
+    
     func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
-            // 将 MediaItem 转换为 FileRecord
-            let deletedRecords = medias.compactMap { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
+            // 获取待删除的 FileRecord ID
+            let deletedRecordIds = medias.compactMap { $0.fileRecordID }
             
             do {
-                // 调用软删除方法
-                try LXFileDAO.shared.deleteByFileRecords(fileRecords: deletedRecords)
-                print("[deleteMediaItems] Successfully marked files as deleted in the database.")
+                // 调用批量删除方法
+                try LXFileDAO.shared.deleteRecordsByIDs(deletedRecordIds)
+                print("[deleteMediaItems] Successfully deleted records from the database.")
                 
                 // 删除文件逻辑
                 for media in medias {
@@ -737,7 +788,7 @@ class LXExternalSSDMediaAccess {
                     completion(true, nil)
                 }
             } catch {
-                print("[deleteMediaItems] Soft delete failed: \(error)")
+                print("[deleteMediaItems] Delete failed: \(error)")
                 
                 DispatchQueue.main.async {
                     // 删除失败，返回错误
