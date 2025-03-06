@@ -682,7 +682,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                    
                 self.loadPreviousMedias(pageMaxId: currentPageId, lastCreationTime: lastCreationTime, pageSize: 1000, autoLoad: false)
             } else {
-                print("Skipping pagination due to invalid data.")
+                print(message: "Skipping pagination due to invalid data.")
             }
         }
         

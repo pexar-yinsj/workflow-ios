@@ -123,7 +123,9 @@ class MediaItem: Hashable {
         let fileName: String
         if fromResource == 0 {
             // 来自 App 备份，不需要扩展名
-            fileName = (path as NSString).deletingPathExtension.lastPathComponent
+//            fileName = (path as NSString).deletingPathExtension.lastPathComponent
+            // App 备份，也带上扩展名
+            fileName = (path as NSString).lastPathComponent
         } else {
             // 保留扩展名
             fileName = (path as NSString).lastPathComponent

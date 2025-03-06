@@ -409,8 +409,13 @@ class LXPhotosAccess {
             let selectedLocalAlbumIdentifiers = selectedAlbums.map { $0.localIdentifier }
             var uniqueAssetIdentifiers = Set<String>()
             let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
+            
+            let fetchOptions = PHFetchOptions()
+            fetchOptions.includeHiddenAssets = false
+            fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)] // ✅ 预取 `creationDate`
+            
             for assetCollection in assetCollections {
-                let assets = PHAsset.fetchAssets(in: assetCollection, options: nil)
+                let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
                 assets.enumerateObjects { asset, _, _ in
                     uniqueAssetIdentifiers.insert(asset.localIdentifier)
                 }
@@ -425,7 +430,7 @@ class LXPhotosAccess {
                 // Fetch assets from the album identified by cachedAlbumIdentifier
                 let assetCollections = self.fetchAlbum_v2(with: [cachedAlbumIdentifier])
                 for assetCollection in assetCollections {
-                    let assets = PHAsset.fetchAssets(in: assetCollection, options: nil)
+                    let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
                     assets.enumerateObjects { asset, _, _ in
                         // Collect the local identifiers of assets in the cached album
                         cachedAlbumAssetsIdentifiers.insert(asset.localIdentifier)
@@ -669,7 +674,7 @@ class LXPhotosAccess {
     
     func getVideo(from asset: PHAsset, completion: @escaping (AVAsset?, AVAudioMix?, [AnyHashable : Any]?) -> Void) {
         let options = PHVideoRequestOptions()
-        options.deliveryMode = .fastFormat
+//        options.deliveryMode = .fastFormat
         options.isNetworkAccessAllowed = false  // 不允许网络获取，如果视频未在设备上
         options.version = .current
         

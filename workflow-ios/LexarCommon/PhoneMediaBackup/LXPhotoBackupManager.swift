@@ -15,17 +15,24 @@ enum PhotoFormat: String {
     case jpeg = "jpeg"
     case jpg = "jpg"
     case png = "png"
-    case raw = "rawImage"
     case gif = "gif"
     case livePhotos = "livephoto"
+
+    // ✅ 统一 RAW 格式为 `dng`，并兼容其他 RAW 格式
+    case dng = "dng"  // Apple ProRAW & Adobe DNG
+    case cr2 = "cr2"  // Canon RAW
+    case cr3 = "cr3"  // Canon RAW 新版
+    case arw = "arw"  // Sony RAW
+    case nef = "nef"  // Nikon RAW
+    case rw2 = "rw2"  // Panasonic RAW
+    case raf = "raf"  // Fujifilm RAW
 }
 
-// 视频文件类型
+// 视频文件类型（iPhone 可导出格式）
 enum VideoFormat: String {
-    case hevc = "hevc"
-    case h264 = "h264"
-    case mov = "mov"
-    case mp4 = "mp4"
+    case mov = "mov"    // 苹果 MOV 格式（可能封装 HEVC/H.264）
+    case mp4 = "mp4"    // MP4（最兼容的格式）
+    case m4v = "m4v"    // iTunes 购买的视频格式
 }
 
 // 备份状态
@@ -262,19 +269,85 @@ class LXPhotoBackupManager {
     }
     
     // Helper to get image file extension
+//    func getImageExtension(asset: PHAsset) -> String {
+//        // 获取文件名，判断是否为 gif 格式
+//        if let fileName = asset.value(forKey: "filename") as? String, fileName.lowercased().hasSuffix(".gif") {
+//            return PhotoFormat.gif.rawValue  // 如果是 .gif 格式，返回 gif
+//        } else {
+//            return PhotoFormat.jpeg.rawValue  // 其他格式统一返回 jpeg
+//        }
+//    }
+    
     func getImageExtension(asset: PHAsset) -> String {
-        // 获取文件名，判断是否为 gif 格式
-        if let fileName = asset.value(forKey: "filename") as? String, fileName.lowercased().hasSuffix(".gif") {
-            return PhotoFormat.gif.rawValue  // 如果是 .gif 格式，返回 gif
-        } else {
-            return PhotoFormat.jpeg.rawValue  // 其他格式统一返回 jpeg
+        if let uti = asset.value(forKey: "uniformTypeIdentifier") as? String {
+            if uti == "com.compuserve.gif" {
+                return PhotoFormat.gif.rawValue
+            } else if uti == "public.heic" || uti == "public.heif" {
+                return PhotoFormat.jpeg.rawValue
+            } else if uti == "public.png" {
+                return PhotoFormat.png.rawValue
+            } else if uti == "public.jpeg" {
+                return PhotoFormat.jpeg.rawValue
+            } else if uti == "org.webmproject.webp" {
+                return PhotoFormat.jpeg.rawValue
+            } else if uti == "public.camera-raw-image" {
+                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 格式
+            }
         }
+
+        // 兜底方案：检查文件扩展名
+        if let fileName = asset.value(forKey: "filename") as? String {
+            let lowercasedFileName = fileName.lowercased()
+            if lowercasedFileName.hasSuffix(".gif") {
+                return PhotoFormat.gif.rawValue
+            } else if lowercasedFileName.hasSuffix(".heic") || lowercasedFileName.hasSuffix(".heif") {
+                return PhotoFormat.jpeg.rawValue
+            } else if lowercasedFileName.hasSuffix(".png") {
+                return PhotoFormat.png.rawValue
+            } else if lowercasedFileName.hasSuffix(".jpg") || lowercasedFileName.hasSuffix(".jpeg") {
+                return PhotoFormat.jpeg.rawValue
+            } else if lowercasedFileName.hasSuffix(".webp") {
+                return PhotoFormat.jpeg.rawValue
+            } else if lowercasedFileName.hasSuffix(".dng") || lowercasedFileName.hasSuffix(".cr2") ||
+                      lowercasedFileName.hasSuffix(".cr3") || lowercasedFileName.hasSuffix(".arw") ||
+                      lowercasedFileName.hasSuffix(".nef") || lowercasedFileName.hasSuffix(".rw2") ||
+                      lowercasedFileName.hasSuffix(".raf") {
+                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 扩展名
+            }
+        }
+
+        return PhotoFormat.jpeg.rawValue // 默认返回 JPEG
     }
     
+    
+    // Helper to get video file extension
+//    private func getVideoExtension(asset: PHAsset) -> String {
+//        return VideoFormat.mov.rawValue // Defaulting to mov, you can customize as needed
+//    }
     // Helper to get video file extension
     private func getVideoExtension(asset: PHAsset) -> String {
-        return VideoFormat.mov.rawValue // Defaulting to mov, you can customize as needed
+        // 获取 UTI（通用类型标识符）
+        if let uti = asset.value(forKey: "uniformTypeIdentifier") as? String {
+            switch uti {
+            case "public.mpeg-4":  // MP4 格式
+                return VideoFormat.mp4.rawValue
+            case "com.apple.quicktime-movie": // MOV 格式
+                return VideoFormat.mov.rawValue
+            case "public.hevc": // HEVC（通常封装在 MOV 或 MP4）
+                return VideoFormat.mov.rawValue
+            case "public.h264": // H.264（通常封装在 MOV 或 MP4）
+                return VideoFormat.mp4.rawValue
+            case "com.apple.m4v-video": // M4V（iTunes 格式）
+                return VideoFormat.m4v.rawValue
+            default:
+                return VideoFormat.mov.rawValue // 兜底方案，iPhone 录制默认格式
+            }
+        }
+        
+        // 默认返回 MOV（iPhone 录制的主要格式）
+        return VideoFormat.mov.rawValue
     }
+    
     
     // 获取备份文件名
     func safeFileName(asset: PHAsset) -> String {
@@ -534,86 +607,86 @@ class LXPhotoBackupManager {
     
     // MARK: --
     // MARK: -- Database ,扫描数据库，清理脏数据
-    func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            // 提前检查取消状态
-            guard !self.isCancelled else {
-                print("[scanDatabaseAndReset] Operation cancelled before start.")
-                completion(false)
-                return
-            }
-            
-            let startTime = Date() // 记录开始时间
-            var needRefreshData = false // 默认不需要刷新
-            
-            do {
-                // 获取当前磁盘 ID
-                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
-                    print("[scanDatabaseAndReset] No disk ID available.")
-                    DispatchQueue.main.async {
-                        completion(false) // 无磁盘 ID，不需要刷新
-                    }
-                    return
-                }
-                
-                // Step 1: 获取所有未删除的记录
-                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
-                
-                // Step 2: 检查文件是否存在
-                var toUpdate: [Int64] = []
-                for record in records {
-                    // 在循环中检查取消状态
-                    guard !self.isCancelled else {
-                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
-                        completion(false)
-                        return
-                    }
-                    
-                    let baseURL = URL(fileURLWithPath: record.filePath)
-                    let fileName = record.fileName
-                    let mediaType = MediaItemType(intValue: record.mediaItemType)
-                    
-                    // 根据类型构建 fileURL
-                    var fileURL: URL
-                    switch mediaType {
-                    case .MediaItem_image:
-                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-                    case .MediaItem_livephoto:
-                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-                    case .MediaItem_video:
-                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
-                    default:
-                        fileURL = baseURL.appendingPathComponent(fileName)
-                    }
-                    
-                    // 检查文件是否存在
-                    if !FileManager.default.fileExists(atPath: fileURL.path) {
-                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-                    }
-                }
-                
-                // Step 3: 更新数据库状态
-                if !toUpdate.isEmpty {
-                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
-                    needRefreshData = true // 如果有更新，标记需要刷新
-                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
-                }
-            } catch {
-                print("[scanDatabaseAndReset] Error: \(error)")
-            }
-            
-            // 记录结束时间并计算耗时
-            let endTime = Date()
-            let elapsedTime = endTime.timeIntervalSince(startTime)
-            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
-            
-            // 调用完成回调，返回是否需要刷新数据
-            DispatchQueue.main.async {
-                completion(needRefreshData)
-            }
-        }
-    }
+//    func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
+//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+//            guard let self = self else { return }
+//            // 提前检查取消状态
+//            guard !self.isCancelled else {
+//                print("[scanDatabaseAndReset] Operation cancelled before start.")
+//                completion(false)
+//                return
+//            }
+//            
+//            let startTime = Date() // 记录开始时间
+//            var needRefreshData = false // 默认不需要刷新
+//            
+//            do {
+//                // 获取当前磁盘 ID
+//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
+//                    print("[scanDatabaseAndReset] No disk ID available.")
+//                    DispatchQueue.main.async {
+//                        completion(false) // 无磁盘 ID，不需要刷新
+//                    }
+//                    return
+//                }
+//                
+//                // Step 1: 获取所有未删除的记录
+//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
+//                
+//                // Step 2: 检查文件是否存在
+//                var toUpdate: [Int64] = []
+//                for record in records {
+//                    // 在循环中检查取消状态
+//                    guard !self.isCancelled else {
+//                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
+//                        completion(false)
+//                        return
+//                    }
+//                    
+//                    let baseURL = URL(fileURLWithPath: record.filePath)
+//                    let fileName = record.fileName
+//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
+//                    
+//                    // 根据类型构建 fileURL
+//                    var fileURL: URL
+//                    switch mediaType {
+//                    case .MediaItem_image:
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                    case .MediaItem_livephoto:
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                    case .MediaItem_video:
+//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+//                    default:
+//                        fileURL = baseURL.appendingPathComponent(fileName)
+//                    }
+//                    
+//                    // 检查文件是否存在
+//                    if !FileManager.default.fileExists(atPath: fileURL.path) {
+//                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+//                    }
+//                }
+//                
+//                // Step 3: 更新数据库状态
+//                if !toUpdate.isEmpty {
+//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
+//                    needRefreshData = true // 如果有更新，标记需要刷新
+//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
+//                }
+//            } catch {
+//                print("[scanDatabaseAndReset] Error: \(error)")
+//            }
+//            
+//            // 记录结束时间并计算耗时
+//            let endTime = Date()
+//            let elapsedTime = endTime.timeIntervalSince(startTime)
+//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
+//            
+//            // 调用完成回调，返回是否需要刷新数据
+//            DispatchQueue.main.async {
+//                completion(needRefreshData)
+//            }
+//        }
+//    }
 }
 
 extension LXPhotoBackupManager {
@@ -1517,7 +1590,7 @@ extension LXPhotoBackupManager {
             let asset = mediaItem.asset ?? PHAsset()
             
             let options = PHVideoRequestOptions()
-            options.deliveryMode = .fastFormat
+//            options.deliveryMode = .fastFormat
             options.isNetworkAccessAllowed = false
             options.version = .original
             
@@ -2037,8 +2110,9 @@ extension LXPhotoBackupManager {
                 return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(fileExtension)
             }
         } else if asset.mediaType == .video {
+            let fileExtension = self.getVideoExtension(asset: asset)
             // For videos, construct the path with a "mov" extension
-            return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("mov")
+            return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(fileExtension)
         } else {
             // Unsupported media type
             return nil

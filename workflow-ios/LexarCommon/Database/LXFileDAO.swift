@@ -564,7 +564,12 @@ extension LXFileDAO {
 
         // 计算 filePath 和 fileName
         let filePath = fullPath.flatMap { URL(fileURLWithPath: $0).deletingLastPathComponent().path } ?? ""
-        let fileName = mediaItem.getFileName()
+        var fileName = mediaItem.getFileName()
+        
+        if mediaItem.mediaItemType == .MediaItem_livephoto {
+             let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+             fileName = "\(fileNameWithoutExtension).livephoto" // 统一改为 `.livephoto`
+         }
 
         // 创建 FileRecord
         let record = FileRecord(

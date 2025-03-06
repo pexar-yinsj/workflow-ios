@@ -213,7 +213,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     // Configure video with PHAsset
     private func configureVideo(with asset: PHAsset) {
         let options = PHVideoRequestOptions()
-        options.deliveryMode = .highQualityFormat
+//        options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = false
         
         // Cancel any ongoing request before making a new one

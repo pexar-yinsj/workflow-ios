@@ -338,12 +338,19 @@ class LXExternalSSDMediaAccess {
             // 来自 App 备份，拼接后缀名
             switch mediaType {
             case .MediaItem_image:
-                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+                imgUrl = baseURL.appendingPathComponent(fileName)
             case .MediaItem_livephoto:
-                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+//                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
+//                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+                // **去掉 .livephoto 扩展名**
+                let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+                // **拼接 .jpeg 和 .mov**
+                imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
+                videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
             case .MediaItem_video:
-                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+//                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
+                videoUrl = baseURL.appendingPathComponent(fileName)
             default:
                 break // 其他类型忽略
             }
@@ -376,8 +383,13 @@ class LXExternalSSDMediaAccess {
         let cacheKey: String
         
         // 计算缓存键
+//        let fileName = mediaItem.getFileName()
+//        cacheKey = "\(fileName)-thumbnail"
+        
+        // 计算缓存键，去掉扩展名
         let fileName = mediaItem.getFileName()
-        cacheKey = "\(fileName)-thumbnail"
+        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+        cacheKey = "\(fileNameWithoutExtension)-thumbnail"
 
         // 异步加载缩略图
         DispatchQueue.global(qos: .utility).async {
