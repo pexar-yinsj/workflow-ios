@@ -196,6 +196,10 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     // 更新布局，确保从顶部开始
     private func updateHeaderViewLayout() {
         if listType == .drive {
+            if !(storageView.frame.origin.y == 0) {
+                // 如果已经滑动了，storageView 已经离开了起始的位置就不更新
+                return
+            }
             storageView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 76)
             filterView.frame = CGRect(x: bounds.width/2, y: storageView.frame.maxY + 16, width: bounds.width, height: 20)
         } else {
