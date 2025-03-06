@@ -348,6 +348,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 if additionalFileRecords.isEmpty {
 //                    print("[loadMoreMediaFromSSD] No more records to load.")
+                    DispatchQueue.main.async {
+                        self.stopLoading()
+                    }
                     return
                 }
                 
