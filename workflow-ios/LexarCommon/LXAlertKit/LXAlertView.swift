@@ -125,7 +125,7 @@ class LXAlertView: UIView {
         
         if (!title.isNilOrEmpty) {
             let titleLab = alertView.titleLabel
-            titleLab.text = title?.lx_localized()
+            titleLab.text = title
             alertContainerView.addSubview(titleLab)
             titleLab.snp.makeConstraints { make in
                 if let previous = previousView {
@@ -140,7 +140,7 @@ class LXAlertView: UIView {
         
         if (!description.isNilOrEmpty) {
             let descriptionLabel = alertView.descriptionLabel
-            descriptionLabel.text = description?.lx_localized()
+            descriptionLabel.text = description
             alertContainerView.addSubview(descriptionLabel)
             descriptionLabel.snp.makeConstraints { make in
                 if let previous = previousView {
@@ -155,7 +155,7 @@ class LXAlertView: UIView {
         
         if (!allowBtnTitle.isNilOrEmpty) {
             let allowButton = alertView.allowButton
-            allowButton.setTitle(allowBtnTitle?.lx_localized(), for: .normal)
+            allowButton.setTitle(allowBtnTitle, for: .normal)
             alertContainerView.addSubview(allowButton)
             allowButton.snp.makeConstraints { make in
                 if let previous = previousView {
@@ -171,7 +171,7 @@ class LXAlertView: UIView {
         
         if (!cancleBtnTitle.isNilOrEmpty) {
             let cancleButton = alertView.cancleButton
-            cancleButton.setTitle(cancleBtnTitle?.lx_localized(), for: .normal)
+            cancleButton.setTitle(cancleBtnTitle, for: .normal)
             alertContainerView.addSubview(cancleButton)
             cancleButton.snp.makeConstraints { make in
                 if let previous = previousView {

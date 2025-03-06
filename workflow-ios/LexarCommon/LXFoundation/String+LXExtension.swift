@@ -47,3 +47,27 @@ extension String {
         return String(format: "%.2f %@", size, units[index])
     }
 }
+
+extension String {
+    /// 给一个完整的字符串中的部分字符加粗
+    func boldSubstring(substring: String?, normalFontSize: CGFloat, boldFontSize: CGFloat, color: UIColor) -> NSAttributedString {
+        // 确保 substring 非空且存在于完整字符串中
+        guard let substring = substring, !substring.isEmpty, self.contains(substring) else {
+            return NSAttributedString(string: self, attributes: [.font: UIFont.systemFont(ofSize: normalFontSize), .foregroundColor: color])
+        }
+        
+        let attributedString = NSMutableAttributedString(string: self, attributes: [.font: UIFont.systemFont(ofSize: normalFontSize), .foregroundColor: color])
+        let boldFont = UIFont.boldSystemFont(ofSize: boldFontSize)
+        
+        // 遍历所有出现的位置并加粗
+        var searchRange = NSRange(location: 0, length: self.utf16.count)
+        while let foundRange = self.range(of: substring, options: .caseInsensitive, range: Range(searchRange, in: self)) {
+            let nsRange = NSRange(foundRange, in: self)
+            attributedString.addAttributes([.font: boldFont], range: nsRange)
+            // 更新 searchRange，避免重复匹配相同位置
+            searchRange = NSRange(location: nsRange.location + nsRange.length, length: self.utf16.count - (nsRange.location + nsRange.length))
+        }
+        
+        return attributedString
+    }
+}
