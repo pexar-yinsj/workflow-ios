@@ -168,7 +168,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 if isGif {
                     self?.imageView.isHidden = true
                     self?.gifImageView.isHidden = false
-                    self?.loadAndPlayGIF(from: asset)
+                    self?.loadAndPlayGIFWithAsset(from: asset)
                 } else {
                     self?.imageView.isHidden = false
                     self?.gifImageView.isHidden = true
@@ -242,7 +242,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     // 播放 GIF 图
-    private func loadAndPlayGIF(from asset: PHAsset) {
+    private func loadAndPlayGIFWithAsset(from asset: PHAsset) {
         self.imageView.isHidden = true
         self.gifImageView.isHidden = false
         
@@ -261,6 +261,31 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 if let gifImage = SDAnimatedImage(data: data) {
                     self.gifImageView.image = gifImage
                 }
+            }
+        }
+    }
+    
+    /// 判断 URL 是否指向 GIF 图片
+    private func isGIFWithUrl(imgUrl: URL?, completion: @escaping (Bool) -> Void) {
+        // 1. 先检查 URL 后缀
+        if imgUrl?.pathExtension.lowercased() == "gif" {
+            completion(true)
+        } else {
+            completion(false)
+        }
+    }
+    
+    // 播放 GIF 图
+    private func loadAndPlayGIFWithUrl(url: URL?) {
+        guard let imgUrl = url else { return }
+        
+        self.imageView.isHidden = true
+        self.gifImageView.isHidden = false
+        
+        // 使用 SDAnimatedImage 来显示 GIF
+        DispatchQueue.main.async {
+            if let gifImage = SDAnimatedImage(contentsOfFile: imgUrl.path) {
+                self.gifImageView.image = gifImage
             }
         }
     }
@@ -389,10 +414,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             print(message: "MediaItem_unknow")
         case .MediaItem_image:
             if let imgUrl =  mediaItem.imgUrl{
-                LXExternalSSDMediaAccess.shared.getHighQualityImage(from: imgUrl) { [weak self] hdImage in
-                    self?.imageView.isHidden = false
-                    self?.imageView.image = hdImage
-                }
+                isGIFWithUrl(imgUrl: imgUrl, completion: { [self] isGif in
+                    if isGif {
+                        self.imageView.isHidden = true
+                        self.gifImageView.isHidden = false
+                        self.loadAndPlayGIFWithUrl(url: imgUrl)
+                    } else {
+                        self.gifImageView.isHidden = true
+                        LXExternalSSDMediaAccess.shared.getHighQualityImage(from: imgUrl) { [weak self] hdImage in
+                            self?.imageView.isHidden = false
+                            self?.imageView.image = hdImage
+                        }
+                    }
+                })
                 livePhotoIcon.isHidden = true
             }
         case .MediaItem_livephoto:
