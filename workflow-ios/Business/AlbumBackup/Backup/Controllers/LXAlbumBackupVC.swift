@@ -825,9 +825,9 @@ extension LXAlbumBackupVC{
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
             var topImageName: String = ""
-            var title: String = ""
-            var description: String = ""
-            var allowBtnTitle: String = "ok"
+            var title: String = "app_album_connection_error_title".lx_localized()
+            var description: String = "app_album_connection_error_dialog_tip".lx_localized()
+            var allowBtnTitle: String = "ok".lx_localized()
             var cancleBtnTitle: String = ""
             var allowCallBack: LXAlertAllowCallBack = { [weak self] in
                 // 确保 self 不为 nil
@@ -850,9 +850,9 @@ extension LXAlbumBackupVC{
             case NSFileNoSuchFileError, NSFileReadNoSuchFileError,5,6:
                 // 连接错误
                 topImageName = "connection_error"
-                title = "app_album_connection_error_title"
-                description = "app_album_connection_error_dialog_tip"
-                allowBtnTitle = "ok"
+                title = "app_album_connection_error_title".lx_localized()
+                description = "app_album_connection_error_dialog_tip".lx_localized()
+                allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
@@ -860,9 +860,9 @@ extension LXAlbumBackupVC{
             case NSFileWriteOutOfSpaceError:
                 // 磁盘空间不足
                 topImageName = "common_error"
-                title = "app_album_insufficient_drive_space_dialog_tip"
-                description = ""
-                allowBtnTitle = "ok"
+                title = ""
+                description = "app_album_insufficient_drive_space_dialog_tip".lx_localized()
+                allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
@@ -870,29 +870,56 @@ extension LXAlbumBackupVC{
             case NSBundleOnDemandResourceOutOfSpaceError:
                 // 手机磁盘空间不足
                 topImageName = "common_error"
-                title = "app_album_insufficient_phone_space_dialog_tip"
-                description = ""
-                allowBtnTitle = "ok"
+                title = ""
+                description = "app_album_insufficient_phone_space_dialog_tip".lx_localized()
+                allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
             
             case NSFileWriteUnknownError, NSFileWriteNoPermissionError, NSFileWriteInvalidFileNameError, NSFileWriteVolumeReadOnlyError:
                 // 写入失败
-                topImageName = "connection_error" // 写入失败 error_write // TODO
-                title = "写入失败"
-                description = "file_manager_backup_fail_other_error"
-                allowBtnTitle = "ok"
+                
+                let one = NSAttributedString(string: "1. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+                let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+                let descriptionStr =  NSMutableAttributedString()
+                descriptionStr.append(one)
+                descriptionStr.append(readOnlyErrorStr)
+                descriptionStr.append(lineBreak)
+                descriptionStr.append(two)
+                descriptionStr.append(useErrorStr)
+                
+                
+                topImageName = "common_error" // 写入失败 error_write // TODO
+                title = "app_album_write_error_title".lx_localized()
+                description = descriptionStr.string
+                allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
                 
             default:
                 // 默认者是写入失败
-                topImageName = "connection_error" // 写入失败 error_write // TODO
-                title = "写入失败"
-                description = "file_manager_backup_fail_other_error"
-                allowBtnTitle = "ok"
+                
+                let one = NSAttributedString(string: "1. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+                let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+                let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+                let descriptionStr =  NSMutableAttributedString()
+                descriptionStr.append(one)
+                descriptionStr.append(readOnlyErrorStr)
+                descriptionStr.append(lineBreak)
+                descriptionStr.append(two)
+                descriptionStr.append(useErrorStr)
+                
+                topImageName = "common_error" // 写入失败 error_write // TODO
+                title = "app_album_write_error_title".lx_localized()
+                description = descriptionStr.string
+                allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
