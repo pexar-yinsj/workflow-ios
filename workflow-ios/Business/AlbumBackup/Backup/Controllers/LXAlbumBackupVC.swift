@@ -327,6 +327,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         NotificationCenter.default.addObserver(self, selector: #selector(handleSingleAssetBackupStarted(_:)), name: .singleAssetBackupStarted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteSSDMediaItemsAndSystemAlbumRefresh(_:)), name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: nil)
     }
     
     /// 清除备份资源
@@ -969,6 +970,15 @@ extension LXAlbumBackupVC{
             scanExternalSSD()
         }
     }
+    
+    @objc private func handleDeleteSSDMediaItemsAndSystemAlbumRefresh (_ notification: Notification) {
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            return
+        }
+        self.statusView.configure(with: .checking)
+        scanExternalSSD()
+    }
+    
     
     @objc private func handleDidReconnectedDrive() {
         print("[handleDidReconnectedDrive]")

@@ -15,6 +15,7 @@ class MediaItem: Hashable {
     var videoUrl: URL?
     var videoDuration: Double
     var mediaItemType: MediaItemType?
+    var fileAssetIdentifier: String
     
     // 新增字段，用于标识来源
     var fromResource: Int // 0: 来自 App 备份，1: 来自外部磁盘
@@ -37,7 +38,8 @@ class MediaItem: Hashable {
          fromResource: Int = 0, // 默认来自 App 备份
          backupStatus: MediaItemBackupStatus = .unknown,
          fileSize: Int64 = 0,
-         fileRecordID: Int64? = nil) {
+         fileRecordID: Int64? = nil,
+         fileAssetIdentifier: String = "") {
         self.asset = asset
         self.imgUrl = imgUrl
         self.creationDate = creationDate
@@ -49,6 +51,7 @@ class MediaItem: Hashable {
         self.backupStatus = backupStatus
         self.fileSize = fileSize  // 初始化 fileSize
         self.fileRecordID = fileRecordID
+        self.fileAssetIdentifier = fileAssetIdentifier
     }
     
     // Computed property to check if backup is completed

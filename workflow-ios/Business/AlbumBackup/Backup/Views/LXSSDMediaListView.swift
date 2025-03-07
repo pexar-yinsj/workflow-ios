@@ -163,6 +163,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.updateCollectionView(animated: true)
         }
         
+        LXPhotosAccess.shared.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) { results in
+            NotificationCenter.default.post(name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: self, userInfo: nil)
+        }
+        
         // 计算耗时
         let endTime = Date()
         let timeElapsed = endTime.timeIntervalSince(startTime)

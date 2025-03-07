@@ -896,6 +896,35 @@ class LXPhotosAccess {
         }
     }
     
+    // 删除了外接盘的数据后更新相册里 item 的状态
+    func didDeleteSSDMediaItemsAndRefreshSystemAlbum(
+        mediaItems: [MediaItem],
+        completion: @escaping ([Bool]) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--before] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            let results = mediaItems.map { mediaItem -> Bool in
+                if self.cachedMediaItems.contains(where: { $0.asset?.localIdentifier == mediaItem.fileAssetIdentifier }) {
+                    self.cachedMediaItems.removeAll { $0 == mediaItem } // 删除
+                    mediaItem.updateBackupStatus(.unknown)
+                    return true
+                } else {
+                    return false // 手机相册不存在该资源
+                }
+            }
+            
+            // 打印日志
+            print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--after] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            
+            // 在主线程中返回结果
+            DispatchQueue.main.async {
+                completion(results)
+            }
+        }
+    }
+    
     // Method to create an album if it doesn't exist
     private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection?) -> Void) {
         // Fetch the album if it already exists

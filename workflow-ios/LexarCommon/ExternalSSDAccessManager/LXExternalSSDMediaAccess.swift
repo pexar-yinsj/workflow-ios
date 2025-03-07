@@ -375,7 +375,8 @@ class LXExternalSSDMediaAccess {
             videoDuration: fileRecord.duration, // 从 FileRecord 转换为 MediaItem 的 duration
             mediaItemType: mediaType,
             fromResource: fileRecord.fromResource,
-            fileRecordID: fileRecord.id
+            fileRecordID: fileRecord.id,
+            fileAssetIdentifier: fileRecord.fileAssetIdentifier
         )
     }
     
