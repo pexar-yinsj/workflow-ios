@@ -414,8 +414,12 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         print(message: "[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
         // 查询并初始化系统相册
         LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+            if unbackedAssets == nil {
+                print(message: "[initializeSystemAlbum]--unbackedItems: nil")
+            } else {
+                print(message: "[initializeSystemAlbum]--unbackedItems:\(unbackedAssets.count)")
+            }
             // 处理 unbackedItems，这是未备份的媒体项数组
-            print(message: "[initializeSystemAlbum]--unbackedItems:\(unbackedAssets.count)")
             
             // 刷新系统相册列表
             DispatchQueue.main.async {
@@ -431,7 +435,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             
             print(message: "[initializeSystemAlbum]--after:\(unbackedAssets.count)")
             // 检查有没有数据要备份
-            if unbackedAssets.isEmpty {
+            if unbackedAssets == nil || unbackedAssets.isEmpty {
                 print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
                 
                 DispatchQueue.main.async {

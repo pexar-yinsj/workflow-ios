@@ -334,13 +334,17 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             // 查询并初始化系统相册
             LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
                 // 处理 unbackedItems，这是未备份的媒体项数组
-                print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
+                if unbackedAssets == nil {
+                    print(message: "[initializeSystemAlbum]--unbackedItems: nil")
+                } else {
+                    print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
+                }
                 
                 // 刷新系统相册列表
                 self.delegate?.reloadDataSourceForSystemAlbum()
                 
                 // 检查有没有数据要备份
-                if unbackedAssets.isEmpty {
+                if unbackedAssets == nil || unbackedAssets.isEmpty {
                     print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
                     self.delegate?.setupDidFetchNoUnbackedMediaItems()
                     return
