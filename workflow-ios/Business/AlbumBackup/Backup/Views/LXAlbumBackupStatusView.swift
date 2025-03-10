@@ -247,7 +247,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         guard let localIdentifier = localIdentifier, !localIdentifier.isEmpty else { return false }
         
         let currentTime = Date()
-        if localIdentifier != lastUpdatedIdentifier || currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
+//        if localIdentifier != lastUpdatedIdentifier || currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
+        if currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
             // 在 shouldUpdate 中立即更新状态
             lastUpdatedIdentifier = localIdentifier
             lastUpdateTime = currentTime
