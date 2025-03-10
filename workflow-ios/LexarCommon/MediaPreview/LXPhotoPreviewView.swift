@@ -267,6 +267,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         
         if mediaSourceType == .systemAlbum {
+            if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+                LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+                return
+            }
+            
             let diskPath = self.desUrl
             LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
                 [mediaItem],

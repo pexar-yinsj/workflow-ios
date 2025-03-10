@@ -350,7 +350,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     return
                 }
         
-                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() || isExternalDriveReadOnly {
                     print(message: "[backupAlbumsToSSD_V4] -- Auto backup not enabled.")
                     //                        completion(false, nil)
                     // 在所有分页加载完成后才更新状态
@@ -363,6 +364,12 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                         "totalItems": unbackedAssets.count,
                         "message": "Auto backup is not enabled. Backup process is pending."
                     ])
+                    
+                    if isExternalDriveReadOnly {
+                        DispatchQueue.main.async {
+                            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+                        }
+                    }
                     
                     return
                 }

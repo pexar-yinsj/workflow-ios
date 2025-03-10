@@ -393,6 +393,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     override func handleBackupAction() {
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
         let selectedMediaItems = self.getToBackupItems()
         guard !selectedMediaItems.isEmpty else {
             print("Only one item can be backed up at a time.")

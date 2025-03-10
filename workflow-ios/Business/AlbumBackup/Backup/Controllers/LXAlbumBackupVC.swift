@@ -454,8 +454,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                     print("[checkAndPrepareForBackup]--Updated unbackedItems count: \(updatedUnbackedItems.count)")
                     self.backListVC?.refreshViewAfterScanExternalSSD()
                     
-                    
-                    if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
+                    if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !isExternalDriveReadOnly {
                         print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                         DispatchQueue.main.async {
                             // Configure status view initially
@@ -505,6 +505,9 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                             //                            self.resetPendingProgressManager(totalAssets: unbackedAssets.count)
                             self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
                             self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
+                            if isExternalDriveReadOnly {
+                                LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+                            }
                         }
                     }
                     
@@ -531,6 +534,10 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     // 没开自动备份，点击按钮时候的操作
     private func startBackupDirectly() {
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
         LXPhotoBackupManager.shared.getUnbackedAssets { [weak self] unbackedAssets in
             guard let self = self, !unbackedAssets.isEmpty else {
                 print("[startBackupDirectly] No unbacked assets available for backup.")

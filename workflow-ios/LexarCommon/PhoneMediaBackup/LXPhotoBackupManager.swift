@@ -2041,8 +2041,7 @@ extension LXPhotoBackupManager {
             self.unbackedAssets = unbackedItems // Set unbacked items
             print("[checkAndPrepareForBackup] Total unbacked items: \(self.unbackedAssets.count)")
             
-            // Check if auto-backup is supported
-            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
                 // Set status to idle if auto-backup is supported
                 self.currentBackupStatus = .idle
                 print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
