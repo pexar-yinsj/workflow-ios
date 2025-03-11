@@ -188,7 +188,7 @@ class LXMediaCell: UICollectionViewCell {
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        if !isBackupedSSDAccessible || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
+        if !isBackupedSSDAccessible || self.isSelectable || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }

@@ -25,7 +25,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     private let connectView = UIView()
     private let statusContainerView = UIView()
     private let statusView = LXAlbumBackupStatusView(frame: .zero, source: .photosBackup)// Updated status view
-    private let backupPhotoListView = LXAlbumBackupContainerView()
+    private let albumBackupListContainerView = LXAlbumBackupContainerView()
     private var backListVC: LXToBackupListVC?
     private var previousBackupStatus: PhotosBackupViewStatus = .idle
     private let fileManager = FileManager.default
@@ -198,7 +198,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     /// 创建 statusView 下方的 view
     private func setupBottomView() {
-        backupPhotoListView.presentControllerClosure = { [weak self] viewController in
+        albumBackupListContainerView.presentControllerClosure = { [weak self] viewController in
             guard let self = self else { return }
             self.present(viewController, animated: true) {
                 UIView.animate(withDuration: 0.1) {
@@ -206,7 +206,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 }
             }
         }
-        backupPhotoListView.onTabSwitched = { [weak self] isBackupDriveSelected in
+        albumBackupListContainerView.onTabSwitched = { [weak self] isBackupDriveSelected in
             guard let self = self else { return }
             if isBackupDriveSelected {
                 self.restoreBackupDriveStatus()
@@ -214,10 +214,15 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 self.checkAndHandlePhotoLibraryAccess()
             }
         }
-        connectView.addSubview(backupPhotoListView)
-        backupPhotoListView.snp.makeConstraints { make in
+        connectView.addSubview(albumBackupListContainerView)
+        albumBackupListContainerView.snp.makeConstraints { make in
             make.top.equalTo(statusContainerView.snp.bottom).offset(16)
             make.left.right.bottom.equalToSuperview()
+        }
+        
+        albumBackupListContainerView.mediaListView?.backupSelectedMultipleItemsClosure = { [weak self] selectedMediaItems in
+            guard let self = self else { return }
+            self.backupSelectedMultipleItems(selectedMediaItems: selectedMediaItems)
         }
     }
     
@@ -342,7 +347,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
 
     /// 清理 UI 相关的资源
     private func clearUIResources() {
-        backupPhotoListView.removeFromSuperview()
+        albumBackupListContainerView.removeFromSuperview()
         backListVC?.delegate = nil
         backListVC = nil
     }
@@ -393,7 +398,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                     
                     self.isSSDConnected = currentStatus
                     self.checkExternalDriveDetectionStatus()
-                    self.backupPhotoListView.checkDriveConnectingStatus()
+                    self.albumBackupListContainerView.checkDriveConnectingStatus()
                 }
             }
         }
@@ -423,7 +428,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             
             // 刷新系统相册列表
             DispatchQueue.main.async {
-                self.backupPhotoListView.updateDataSourceForSystemAlbum()
+                self.albumBackupListContainerView.updateDataSourceForSystemAlbum()
             }
             
             // 判断磁盘能不能访问，不能只需更新系统相册的数据，不再触发备份
@@ -583,6 +588,51 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         }
     }
     
+    /// 选中多个资源后备份
+    private func backupSelectedMultipleItems (selectedMediaItems: [MediaItem]?) {
+        guard let selectedItems = selectedMediaItems, !selectedItems.isEmpty else {
+            return
+        }
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
+        
+        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+            selectedItems,
+            diskPath: self.desUrl,
+            progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+                guard let self = self else { return }
+                let totalItems = completedPhotos + remainingAssets
+                DispatchQueue.main.async {
+                    self.statusView.configure(with: .backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
+                    self.backListVC?.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
+                }
+                print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
+            },
+            completion: {[weak self] success, error in
+                guard let self = self else { return }
+                albumBackupListContainerView.mediaListView?.isProcessing = false
+                DispatchQueue.main.async {
+                    if success {
+                        print("Backup completed successfully!")
+                        NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
+                    } else {
+                        print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                    }
+                }
+            },
+            sizeCompletion: { totalSize in
+                print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
+                DispatchQueue.main.async {
+                    self.statusView.updateTotalSize(totalSize)
+                    self.backListVC?.statusView?.updateTotalSize(totalSize)
+                }
+            }
+        )
+    }
+    
     // MARK: - LXAlbumBackupSetupViewDelegate
     
     // Delegate method called when setup is completed
@@ -598,7 +648,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         
         if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
             // 移除弹出错误view
-            backupPhotoListView.ssdMediaListView?.removeNoConnectionView()
+            albumBackupListContainerView.ssdMediaListView?.removeNoConnectionView()
         }
         
         // 首次设置完成
@@ -620,7 +670,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     {
         // 刷新系统相册列表
         DispatchQueue.main.async {
-            self.backupPhotoListView.updateDataSourceForSystemAlbum()
+            self.albumBackupListContainerView.updateDataSourceForSystemAlbum()
         }
     }
     
@@ -667,8 +717,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     // MARK: - Blocks && Notifications
     /// 进入待备份列表后，备份完成后的回调
     func cleanupAfterBackupCompletion() {
-        backupPhotoListView.mediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
-        backupPhotoListView.ssdMediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
+        albumBackupListContainerView.mediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
+        albumBackupListContainerView.ssdMediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
         
         // 先dismiss LXToBackupListVC
         if let backListVC = backListVC {
@@ -735,8 +785,8 @@ extension LXAlbumBackupVC{
         self.albums = albums ?? []
         self.isStale = isStale
         self.isBackupSSDAccessible = isSSDAccessable
-        self.backupPhotoListView.desUrl = desUrl ?? URL(string: "-")!
-        self.backupPhotoListView.loadAllData()
+        self.albumBackupListContainerView.desUrl = desUrl ?? URL(string: "-")!
+        self.albumBackupListContainerView.loadAllData()
     }
     
     @objc private func handleSingleAssetBackupStarted(_ notification: Notification) {
@@ -801,7 +851,7 @@ extension LXAlbumBackupVC{
         // 这里是打印日志，新增照片操作交给监听去处理 photoLibraryDidChange, 不再scanExternalSSD()
         // scanExternalSSD()
         // 强制刷新系统相册
-        // backupPhotoListView.forcerRefreshPhoneData()
+        // albumBackupListContainerView.forcerRefreshPhoneData()
     }
     
     @objc private func handleChangebackupDrive() {
@@ -975,7 +1025,7 @@ extension LXAlbumBackupVC{
         // 重新检查磁盘，刷新一下页面
         checkInitialSetup()
         if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-            self.backupPhotoListView.refreshDiskData()
+            self.albumBackupListContainerView.refreshDiskData()
             self.statusView.configure(with: .checking)
             LXPhotoBackupManager.shared.isCancelled = false
             scanExternalSSD()

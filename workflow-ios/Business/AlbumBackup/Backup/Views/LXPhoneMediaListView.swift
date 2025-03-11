@@ -16,6 +16,7 @@ enum PhoneMediaListPageSource {
 }
 
 class LXPhoneMediaListView: LXMediaListBaseView {
+    var backupSelectedMultipleItemsClosure: (([MediaItem]) -> Void)?
     // 标记是 Phone list view 还是待备份的 list view
     private var pageSource: PhoneMediaListPageSource
     // 定时器刷新可见区域内的 cell 的备份状态
@@ -284,9 +285,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 let currentItemBackupStatus = mediaItem.getBackupStatusSync()
               
                 let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-                // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式 || 磁盘非正常连接
+                // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非年度筛选模式 || 磁盘非正常连接
                 let showBackupStatusBtn = (canBackup &&
-                                           !isInSelectMode &&
                                            !isYearView ||
                                            !isBackupedSSDAccessible)
                 let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
@@ -404,36 +404,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             return
         }
         
-        let diskPath = self.ssdUrl
-        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-            selectedMediaItems,
-            diskPath: diskPath,
-            progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                guard let self = self else { return }
-                
-                // Calculate the total number of items
-                let totalItems = completedPhotos + remainingAssets
-                print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
-            },
-            completion: {[weak self] success, error in
-                guard let self = self else { return }
-                
-                // Reset the processing flag after backup completion
-                self.isProcessing = false
-                if success {
-                    print("Backup completed successfully!")
-                    NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
-                } else {
-                    // Handle backup failure
-                    print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                }
-            }, 
-            sizeCompletion: { totalSize in
-                // Handle the total size of the unbacked items
-                print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
-            }
-        )
+        if let selectAlbums = backupSelectedMultipleItemsClosure {
+            selectAlbums(selectedMediaItems)
+        }
     }
     
     // 更新 CollectionView，并处理动画逻辑
