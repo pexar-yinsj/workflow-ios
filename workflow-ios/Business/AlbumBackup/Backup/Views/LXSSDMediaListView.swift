@@ -543,6 +543,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     override func handleDeleteAction() {
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
+        
         let selectedItems = self.getSelectedItems()
         // If no items are selected, simply return
         guard !selectedItems.isEmpty else {

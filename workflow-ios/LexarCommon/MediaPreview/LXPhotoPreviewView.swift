@@ -235,6 +235,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             }
         } else {
             // Show confirmation dialog before deleting
+            if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+                LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+                return
+            }
+            
             showDeleteConfirmationDialog { [weak self] confirmed in
                 guard let self = self, confirmed else { return }
                 
