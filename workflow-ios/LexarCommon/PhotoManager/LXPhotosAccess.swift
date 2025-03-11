@@ -105,14 +105,9 @@ class LXPhotosAccess {
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
     
     // 请求照片库访问权限
-    static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
-        let status = PHPhotoLibrary.authorizationStatus()
-        if status == .notDetermined {
-            PHPhotoLibrary.requestAuthorization { newStatus in
-                completion(newStatus == .authorized)
-            }
-        } else {
-            completion(status == .authorized)
+    static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
+        PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
+            completion(status)
         }
     }
     
@@ -200,8 +195,8 @@ class LXPhotosAccess {
     
     /// 根据 localIdentifiers 数组获取所有 PHAssetCollection
     func fetchAlbum_v2(with localIdentifiers: [String]) -> [PHAssetCollection] {
-        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
-        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        guard authorizationStatus == .authorized else {
             return [] // 没有权限，直接返回空
         }
         
@@ -749,22 +744,10 @@ class LXPhotosAccess {
             completion(false, NSError(domain: "LXPhotosAccess", code: 5, userInfo: [NSLocalizedDescriptionKey: "Unsupported media type"]))
         }
     }
-    
-    // 请求相册访问权限
-    private func requestAuthorizationIfNeeded(completion: @escaping (PHAuthorizationStatus) -> Void) {
-        let status = PHPhotoLibrary.authorizationStatus()
-        if status == .notDetermined {
-            PHPhotoLibrary.requestAuthorization { newStatus in
-                completion(newStatus)
-            }
-        } else {
-            completion(status)
-        }
-    }
-    
+        
     // 保存图片到系统相册
     private func saveImageToAlbum(imageUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return
@@ -799,7 +782,7 @@ class LXPhotosAccess {
     
     // 保存视频到系统相册
     private func saveVideoToAlbum(videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return
@@ -834,7 +817,7 @@ class LXPhotosAccess {
     
     // 保存 Live Photos 到系统相册
     private func saveLivePhotoToAlbum(imageUrl: URL, videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return

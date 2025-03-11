@@ -61,7 +61,22 @@ class LXAlbumBackupContainerView: LXBaseView {
         setupScrollViewAndMediaListView()
         setupTabBar()
         setupGestureRecognizers()
-        switchToBackupDrive() // Default to Backup Drive
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+            guard let self = self else { return }
+            if status == .authorized {
+                // 允许完全访问时选中外接盘
+                DispatchQueue.main.async {
+                    self.switchToBackupDrive()
+                }
+            } else {
+                // 受限访问或无权限时选中手机
+                DispatchQueue.main.async {
+                    self.switchToPhone()
+                    self.isDriveSelected = false
+                    self.customTabBar.selectTab(isBackupDriveSelected: false)
+                }
+            }
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -71,7 +86,22 @@ class LXAlbumBackupContainerView: LXBaseView {
         setupScrollViewAndMediaListView()
         setupTabBar()
         setupGestureRecognizers()
-        switchToBackupDrive()
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+            guard let self = self else { return }
+            if status == .authorized {
+                // 允许完全访问时选中外接盘
+                DispatchQueue.main.async {
+                    self.switchToBackupDrive()
+                }
+            } else {
+                // 受限访问或无权限时选中手机
+                DispatchQueue.main.async {
+                    self.switchToPhone()
+                    self.isDriveSelected = false
+                    self.customTabBar.selectTab(isBackupDriveSelected: false)
+                }
+            }
+        }
     }
     
     deinit {

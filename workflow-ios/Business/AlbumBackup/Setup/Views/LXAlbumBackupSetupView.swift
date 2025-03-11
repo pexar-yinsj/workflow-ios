@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import Photos
 
 enum PageSource {
     case initialSetup
@@ -410,9 +411,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             return
         }
         driveView.stopDiskMonitoring()
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            if granted {
+            if status == .authorized {
+                // 允许完全访问
                 let systemAlbums = LXPhotosAccess.shared.loadAlbums()
                 runOnMainThread {
                     self.nextButton.isEnabled = true
@@ -426,7 +428,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     }
                 }
             } else {
-                // 没有权限时跳转选择相册页面，会引导用户去开启权限
+                // 受限访问或无权限
+                // 引导用户去开启权限
                 runOnMainThread {
                     self.nextButton.isEnabled = false
                     self.scrollToPage(.selectAlbums)

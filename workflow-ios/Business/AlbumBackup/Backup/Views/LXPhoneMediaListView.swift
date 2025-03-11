@@ -41,8 +41,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
         
         // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
-        NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
-        requestAuthorizationAndLoadPhotos()
+        NotificationCenter.default.addObserver(self, selector: #selector(checkSystemAlbumAccess), name: UIApplication.didBecomeActiveNotification, object: nil)
+        checkSystemAlbumAccess()
     }
     
     @objc private func refreshDataFromSSDMedia() {
@@ -80,7 +80,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     override func loadMedia() {
-        requestAuthorizationAndLoadPhotos()
+        checkSystemAlbumAccess()
     }
     
     // Method to load media from the phone's photo library
@@ -186,32 +186,24 @@ class LXPhoneMediaListView: LXMediaListBaseView {
          }
      }
     
-    private func handlePhotoLibraryAccess() {
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+    
+    @objc private func checkSystemAlbumAccess() {
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            
-            // Ensure UI updates are performed on the main thread
             DispatchQueue.main.async {
-                if granted {
-                    // Remove restricted access view and reload the media
+                if status == .authorized {
+                    // 允许完全访问
                     self.cleanupRestrictedAccessView()
+                    self.collectionView.isHidden = false
                     self.loadPhoneMedias(animated: false)
                 } else {
-                    // Show restricted access view if permission is denied
+                    // 受限访问或无权限
                     print("No permission to access the photo library")
+                    self.collectionView.isHidden = true
                     self.addRestrictedAccessView()
                 }
             }
         }
-    }
-    
-    // Call this method in place of both checkAuthorizationStatus and requestAuthorizationAndLoadPhotos
-    @objc private func checkAuthorizationStatus() {
-        handlePhotoLibraryAccess()
-    }
-
-    private func requestAuthorizationAndLoadPhotos() {
-        handlePhotoLibraryAccess()
     }
     
     private func addRestrictedAccessView() {
@@ -336,10 +328,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
         
         // Request authorization to delete assets
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            
-            if granted {
+            if status == .authorized {
+                // 允许完全访问
                 LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
                     LXCustomToast.shared.show(
                         message: "deleting".lx_localized(),
@@ -378,6 +370,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                     }
                 }
             } else {
+                // 受限访问或无权限
                 self.isProcessing = false
                 print("No permission to delete from the photo library.")
                 LXCustomToast.shared.show(
