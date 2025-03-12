@@ -260,6 +260,8 @@ class LXMediaCell: UICollectionViewCell {
         // 设置备份状态的 button
         if showBackupStatusBtn {
             backupStatusBtn.isHidden = false
+        } else {
+            backupStatusBtn.isHidden = true
         }
         
         if showBackupAnimation {
