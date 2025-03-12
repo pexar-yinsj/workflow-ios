@@ -691,12 +691,14 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     // Remove the bottom bar
     func removeBottomBar() {
-        bottomBar?.removeFromSuperview()
-        if !isInSelectMode {
-            // 展示底部左右切换的 tabBar
-            previewBottomBarStatusChangeClosure?(false)
+        DispatchQueue.main.async {
+            self.bottomBar?.removeFromSuperview()
+            if !self.isInSelectMode {
+                // 展示底部左右切换的 tabBar
+                self.previewBottomBarStatusChangeClosure?(false)
+            }
+            self.bottomBar = nil
         }
-        bottomBar = nil
     }
     
     private func updateBottomBar() {
