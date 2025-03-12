@@ -585,6 +585,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     func playVideo() {
         guard let player = player else { return }
+        
+        // 确保有声音
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player.volume = 1.0
+        
         addPeriodicTimeObserver()
         player.play()
         videoPlayController?.setPlayPauseState(isPlaying: true)

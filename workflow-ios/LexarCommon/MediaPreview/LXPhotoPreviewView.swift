@@ -92,6 +92,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         DispatchQueue.main.async {
             self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
             self.updateTitleForIndexPath(indexPath)
+            guard let mediaCell = self.collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell else { return }
+            self.currentPlayingCell = mediaCell
         }
     }
     
@@ -367,6 +369,18 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
     }
     
+    // 释放不可见的播放器资源
+    private func cleanupNonVisibleCells() {
+        guard let currentItemIndex = collectionView.indexPathsForVisibleItems.first else { return }
+        for cell in collectionView.visibleCells {
+            if let videoCell = cell as? LXMediaPreviewCell, let indexPath = collectionView.indexPath(for: videoCell) {
+                if indexPath != currentItemIndex {
+                    videoCell.pauseVideo()
+                }
+            }
+        }
+    }
+    
     // MARK: - Save && Delete && Backup Actions
     
     /// 点击保存后保存资源文件
@@ -553,15 +567,16 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        print("======= LXPhotoPreviewView cellForItemAt section = %d, item = %d", indexPath.section, indexPath.item)
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LXMediaPreviewCell.identifier, for: indexPath) as! LXMediaPreviewCell
-        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-        
-        if mediaSourceType == .systemAlbum {
-            cell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
-        } else if mediaSourceType == .externalSSD {
-            cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
-        }
-        currentPlayingCell = cell
+//        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+//        
+//        if mediaSourceType == .systemAlbum {
+//            cell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
+//        } else if mediaSourceType == .externalSSD {
+//            cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
+//        }
+//        currentPlayingCell = cell
         return cell
     }
     
@@ -572,22 +587,25 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     // 滑动完后更新标题
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         updateVisibleItem()
+        cleanupNonVisibleCells()
     }
     
     // cell 即将展示
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-//        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
-//        // 延迟确保在 cellForItemAt 之后处理
-//        DispatchQueue.main.async {
-//            // 当 cell 将要显示时，开始播放视频
-//            mediaCell.startPlayingVideoIfReady()
-//        }
+        print("======= LXPhotoPreviewView willDisplay section = %d, item = %d", indexPath.section, indexPath.item)
+        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        
+        if mediaSourceType == .systemAlbum {
+            mediaCell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
+        } else if mediaSourceType == .externalSSD {
+            mediaCell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
+        }
+        currentPlayingCell?.pauseVideo()
+        currentPlayingCell = mediaCell
     }
     
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
-        // 当 cell 不再可见时，暂停视频播放
-        mediaCell.pauseVideo()
     }
     
     // MARK: - UIGestureRecognizerDelegate
