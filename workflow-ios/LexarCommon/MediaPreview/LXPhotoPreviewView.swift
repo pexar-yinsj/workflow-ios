@@ -33,6 +33,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private var isDeleteProcessing: Bool = false
     private var isBackupProcessing: Bool = false
     
+    // MARK: - Life Cycle
+    
     // CollectionView for browsing media
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -54,18 +56,25 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         self.initialIndex = initialIndex
         self.desUrl = desUrl
         super.init(frame: frame)
-        setupNotificationObservers()
         createSubViews()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupStatusChange), name: .backupStatusDidChange, object: nil)
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func createSubViews() {
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
+        print("[LXPhotoPreviewView]--deinit")
+    }
+    
+    // MARK: - UI Related
+    
+    private func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
         setupTitleView()
-        setupUI()
+        setupUICollectionView()
         setupBottomBar()
         
         // Add tap gesture to hide/show topBar, bottomBar, and playPauseButton
@@ -102,12 +111,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         topMaskView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: titleView.frame.maxY)
     }
     
-    deinit {
-        NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
-        print("[LXPhotoPreviewView]--deinit")
-    }
-    
-    private func setupUI() {
+    private func setupUICollectionView() {
         self.addSubview(collectionView)
         collectionView.frame = CGRect(
             x: 0,
@@ -182,7 +186,190 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
     }
     
-    // Method to save media
+    /// 点击资源文件后隐藏底部和标题
+    @objc private func toggleUIElements() {
+        let isHidden = titleView.isHidden
+        titleView.isHidden = !isHidden
+        topMaskView.isHidden = !isHidden
+        bottomBar.isHidden = !isHidden
+        collectionView.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
+        
+        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+            currentCell.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
+            let isVideo: Bool
+            if let asset = currentPlayingMediaItem?.asset {
+                isVideo = asset.mediaType == .video
+            } else {
+                isVideo = currentPlayingMediaItem?.mediaItemType == .MediaItem_video
+            }
+            if isVideo {
+                currentCell.videoPlayController?.isHidden = !isHidden
+            }
+        }
+    }
+    
+    /// 退出预览模式
+    private func dismissWithAnimation(for cell: UICollectionViewCell) {
+        UIView.animate(withDuration: 0.2, animations: {
+            // 将cell缩放并移动到屏幕外右下角
+            cell.transform = CGAffineTransform(translationX: self.frame.width, y: self.frame.height).scaledBy(x: 0.1, y: 0.1)
+            // 逐渐隐藏titleView, topMaskView, bottomBar
+            self.titleView.alpha = 0
+            self.topMaskView.alpha = 0
+            self.bottomBar.alpha = 0
+        }) { _ in
+            self.dismiss(animated: false, completion: nil)
+        }
+    }
+    
+    private func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        print("[LXPhotoPreviewView]-- Dismiss triggered for \(self)")
+        self.removeFromSuperview()
+    }
+    
+    /// 更新预览的标题
+    private func updateTitleForIndexPath(_ indexPath: IndexPath) {
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        currentPlayingMediaItem = mediaItem
+        
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .short
+        configureTitleView(with: mediaItem.creationDate)
+        updateBottomBar(for: mediaItem)
+        initialTouchPoint = CGPoint(x: 0, y: 0)
+        isVerticalSwipe = false
+    }
+    
+    // 更新主标题和副标题
+    func configureTitleView(with date: Date) {
+        // Date Formatter for the main title (e.g., "May 25, 2024")
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "MMMM dd, yyyy"
+        let mainTitle = dateFormatter.string(from: date)
+        
+        // Date Formatter for the subtitle (e.g., "19:28")
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm"
+        let subtitle = timeFormatter.string(from: date)
+        
+        // Set the two-line title with the formatted date and time
+        titleView.setTwoLineTitle(mainTitle: mainTitle, subtitle: subtitle)
+    }
+    
+    // MARK: - Private Methods
+    
+    /// 备份状态同步
+    @objc private func handleBackupStatusChange(notification: Notification) {
+        guard let status = notification.userInfo?["status"] as? PhotosBackupViewStatus else { return }
+        
+        switch status {
+        case .backingUp, .checking, .noDetectedDrives:
+            // Disable buttons based on current status
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .systemAlbum {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                } else if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                }
+            }
+        case .phoneAlbumPermissionDenied:
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                }
+            }
+        case .idle, .completed, .completedWithError, .failed, .pending:
+            fallthrough
+        default:
+            // Restore default button states
+            DispatchQueue.main.async {
+                if let mediaItem = self.currentPlayingMediaItem {
+                    self.updateBottomBar(for: mediaItem)
+                }
+            }
+        }
+    }
+    
+    /// 处理滑动手势
+    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
+        let translation = gesture.translation(in: self)
+        
+        switch gesture.state {
+        case .began:
+            initialTouchPoint = gesture.location(in: self)
+            isHorizontalSwipe = false
+            isVerticalSwipe = false
+            collectionView.isScrollEnabled = true
+        case .changed:
+            if !isHorizontalSwipe && !isVerticalSwipe {
+                if abs(translation.x) > abs(translation.y) {
+                    isHorizontalSwipe = true
+                } else {
+                    isVerticalSwipe = true
+                    collectionView.isScrollEnabled = false
+                }
+            }
+            if isHorizontalSwipe {
+                return
+            }
+            if isVerticalSwipe {
+                if translation.y > 0 {
+                    if let currentCell = collectionView.visibleCells.first {
+                        let translationPercentageY = translation.y / self.frame.height
+                        let scaleFactor = max(0.6, 1 - translationPercentageY)
+                        
+                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+                            .scaledBy(x: scaleFactor, y: scaleFactor)
+                        
+                        let alphaFactor = max(0, 1 - translationPercentageY * 0.3)
+                        titleView.alpha = alphaFactor
+                        topMaskView.alpha = alphaFactor
+                        bottomBar.alpha = alphaFactor
+                        self.alpha = alphaFactor
+                    }
+                } else {
+                    if let currentCell = collectionView.visibleCells.first {
+                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+                    }
+                }
+            }
+        case .ended, .cancelled:
+            if isVerticalSwipe && translation.y > 10 {
+                // Trigger dismissal if vertical swipe was sufficient
+                if let currentCell = collectionView.visibleCells.first {
+                    dismissWithAnimation(for: currentCell)
+                }
+            } else {
+                updateVisibleItem()
+                // Revert any changes if swipe was too short
+                if let currentCell = collectionView.visibleCells.first {
+                    UIView.animate(withDuration: 0.1) {
+                        currentCell.transform = .identity
+                        self.titleView.alpha = 1.0
+                        self.topMaskView.alpha = 1.0
+                        self.bottomBar.alpha = 1.0
+                    }
+                }
+            }
+            collectionView.isScrollEnabled = true // Re-enable horizontal scrolling after gesture ends or is cancelled
+        default:
+            break
+        }
+    }
+    
+    /// 更新可见区域的 items
+    private func updateVisibleItem () {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        if let visibleIndexPath = visibleIndexPaths.first {
+            let cell = collectionView.cellForItem(at: visibleIndexPath) as? LXMediaPreviewCell
+            updateTitleForIndexPath(visibleIndexPath)
+        }
+    }
+    
+    // MARK: - Save && Delete && Backup Actions
+    
+    /// 点击保存后保存资源文件
     private func saveMedia() {
         guard let mediaItem = currentPlayingMediaItem else {
             print("No media item available to save.")
@@ -210,7 +397,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
     }
     
-    // Method to delete media
+    /// 点击了删除后删除资源
     private func deleteMedia() {
         guard let mediaItem = currentPlayingMediaItem else {
             print("No media item available to delete.")
@@ -221,12 +408,10 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         if mediaSourceType == .systemAlbum {
             if let asset = mediaItem.asset {
                 LXPhotosAccess.shared.deletePhotos(mediaItems: [mediaItem]) { success, error in
-                    self.isDeleteProcessing = false // Reset after async action completes
-//                    self.showLoadingToast(message: "deleting".lx_localized())
+                    self.isDeleteProcessing = false
                     if success {
                         print("Media deleted successfully.")
                         self.handleMediaDeletion()
-//                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Deleted Failed")
@@ -234,7 +419,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 }
             }
         } else {
-            // Show confirmation dialog before deleting
             if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
                 LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
                 return
@@ -242,18 +426,14 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             
             showDeleteConfirmationDialog { [weak self] confirmed in
                 guard let self = self, confirmed else { return }
-                
-//                self.showLoadingToast(message: "deleting".lx_localized())
-                // Proceed with deletion after confirmation
                 LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
-                    self.isDeleteProcessing = false // Reset after async action completes
+                    self.isDeleteProcessing = false
                     if success {
                         print("Media deleted successfully from SSD.")
                         // 发送通知，传递选中的对象列表
                         NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": [mediaItem]])
                                    
                         self.handleMediaDeletion()
-//                        self.showSucceedToast(message: "deleted".lx_localized())
                     } else {
                         print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Failed".lx_localized())
@@ -263,7 +443,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
     }
     
-    // Method to handle media backup
+    /// 点击了备份后备份资源
     private func backupMedia() {
         guard let mediaItem = currentPlayingMediaItem else {
             print("No media item available to backup.")
@@ -282,17 +462,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 [mediaItem],
                 diskPath: diskPath!,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                    // Calculate the total number of items
                     let totalItems = completedPhotos + remainingAssets
-                    
-                    // Log the progress
                     print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
                     print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
-                    
-//                    self.showLoadingToast(message: "backing_up".lx_localized())
                 },
                 completion: { success, error in
-                    // Reset the processing flag after backup completion
                     self.isBackupProcessing = false
                     
                     if success {
@@ -303,16 +477,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                             // 发送通知
                             NotificationCenter.default.post(name: .didBackupMediaToExternalDrive, object: nil)
                         }
-                        
-//                        self.showSucceedToast(message: "backed_up".lx_localized())
                     } else {
-                        // Handle backup failure
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Backed up Failed")
                     }
                 }, 
                 sizeCompletion: { totalSize in
-                    // Handle the total size of the unbacked items
                     print("[backupMedia]--Total size of unbacked items: \(totalSize) bytes")
 //                    DispatchQueue.main.async {
 //                        self.pendingProgressManager?.updateTotalSize(totalSize)
@@ -326,7 +496,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             print("Backup operation is not applicable for external SSD media.")
         }
     }
-        
+    
+    /// 处理删除的动作
     private func handleMediaDeletion() {
         guard let currentItemIndex = collectionView.indexPathsForVisibleItems.first else { return }
         
@@ -370,162 +541,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             "mediaSourceType": mediaSourceType
         ])
     }
-    
-    // Toggle UI elements visibility
-    @objc private func toggleUIElements() {
-        let isHidden = titleView.isHidden
-        titleView.isHidden = !isHidden
-        topMaskView.isHidden = !isHidden
-        bottomBar.isHidden = !isHidden
-        //        self.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
-        collectionView.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
-        
-        // Adjust the current cell's background color
-        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-            currentCell.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
             
-            // Determine if the current media item is a video
-            let isVideo: Bool
-            if let asset = currentPlayingMediaItem?.asset {
-                isVideo = asset.mediaType == .video
-            } else {
-                isVideo = currentPlayingMediaItem?.mediaItemType == .MediaItem_video
-            }
-            
-            // Show or hide the videoPlayController if the media is a video
-            if isVideo {
-                currentCell.videoPlayController?.isHidden = !isHidden 
-            }
-        }
-    }
-        
-    @objc private func handlePanGesture(_ gesture: UIPanGestureRecognizer) {
-        let translation = gesture.translation(in: self)
-        
-        switch gesture.state {
-        case .began:
-            // Reset initial conditions and track the touch starting point
-            initialTouchPoint = gesture.location(in: self)
-            isHorizontalSwipe = false
-            isVerticalSwipe = false
-            collectionView.isScrollEnabled = true // Enable horizontal scrolling initially
-            
-        case .changed:
-            // Determine initial swipe direction only once
-            if !isHorizontalSwipe && !isVerticalSwipe {
-                if abs(translation.x) > abs(translation.y) {
-                    isHorizontalSwipe = true
-                } else {
-                    isVerticalSwipe = true
-                    collectionView.isScrollEnabled = false // Disable horizontal scrolling when vertical swipe is detected
-                }
-            }
-            
-            if isHorizontalSwipe {
-                // Allow horizontal swipe and block vertical animations
-                return
-            }
-            
-            if isVerticalSwipe {
-                // Handle downward swipe with cell scaling and alpha change
-                if translation.y > 0 {
-                    if let currentCell = collectionView.visibleCells.first {
-                        let translationPercentageY = translation.y / self.frame.height
-                        let scaleFactor = max(0.6, 1 - translationPercentageY) // Calculate scaling based on downward distance
-                        
-                        // Apply scaling and translation for downward movement
-                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
-                            .scaledBy(x: scaleFactor, y: scaleFactor)
-                        
-                        // Adjust alpha for other views
-                        let alphaFactor = max(0, 1 - translationPercentageY * 0.3)
-                        titleView.alpha = alphaFactor
-                        topMaskView.alpha = alphaFactor
-                        bottomBar.alpha = alphaFactor
-                        self.alpha = alphaFactor
-                    }
-                } else {
-                    // Handle upward movement without changing scale or alpha
-                    if let currentCell = collectionView.visibleCells.first {
-                        currentCell.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
-                    }
-                }
-            }
-            
-        case .ended, .cancelled:
-            if isVerticalSwipe && translation.y > 10 {
-                // Trigger dismissal if vertical swipe was sufficient
-                if let currentCell = collectionView.visibleCells.first {
-                    dismissWithAnimation(for: currentCell)
-                }
-            } else {
-                updateVisibleItem()
-                // Revert any changes if swipe was too short
-                if let currentCell = collectionView.visibleCells.first {
-                    UIView.animate(withDuration: 0.1) {
-                        currentCell.transform = .identity
-                        self.titleView.alpha = 1.0
-                        self.topMaskView.alpha = 1.0
-                        self.bottomBar.alpha = 1.0
-                    }
-                }
-            }
-            collectionView.isScrollEnabled = true // Re-enable horizontal scrolling after gesture ends or is cancelled
-
-        default:
-            break
-        }
-    }
-            
-    private func dismissWithAnimation(for cell: UICollectionViewCell) {
-        UIView.animate(withDuration: 0.2, animations: {
-            // 将cell缩放并移动到屏幕外右下角
-            cell.transform = CGAffineTransform(translationX: self.frame.width, y: self.frame.height).scaledBy(x: 0.1, y: 0.1)
-            // 逐渐隐藏titleView, topMaskView, bottomBar
-            self.titleView.alpha = 0
-            self.topMaskView.alpha = 0
-            self.bottomBar.alpha = 0
-        }) { _ in
-            self.dismiss(animated: false, completion: nil)
-        }
-    }
-        
-    private func updateTitleForIndexPath(_ indexPath: IndexPath) {
-        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-        currentPlayingMediaItem = mediaItem
-        
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.timeStyle = .short
-        
-        // Example usage with a mediaItem
-        configureTitleView(with: mediaItem.creationDate)
-        
-        // Update the bottom bar for the current media item
-        updateBottomBar(for: mediaItem)
-        
-        // Reset touch point and swipe direction when switching index
-        initialTouchPoint = CGPoint(x: 0, y: 0)
-        isVerticalSwipe = false
-    }
-    
-    
-    // Create a method to configure the mainTitle and subtitle
-    func configureTitleView(with date: Date) {
-        // Date Formatter for the main title (e.g., "May 25, 2024")
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "MMMM dd, yyyy"
-        let mainTitle = dateFormatter.string(from: date)
-        
-        // Date Formatter for the subtitle (e.g., "19:28")
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateFormat = "HH:mm"
-        let subtitle = timeFormatter.string(from: date)
-        
-        // Set the two-line title with the formatted date and time
-        titleView.setTwoLineTitle(mainTitle: mainTitle, subtitle: subtitle)
-    }
-
     // MARK: - UICollectionView DataSource
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
@@ -545,8 +561,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         } else if mediaSourceType == .externalSSD {
             cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
         }
-        
-        // Keep reference to the cell that is playing the video
         currentPlayingCell = cell
         return cell
     }
@@ -555,12 +569,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         return collectionView.bounds.size
     }
     
-    // Update title when scrolling
+    // 滑动完后更新标题
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         updateVisibleItem()
     }
     
-    // Called when the cell is about to appear on the screen
+    // cell 即将展示
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
 //        guard let mediaCell = cell as? LXMediaPreviewCell else { return }
 //        // 延迟确保在 cellForItemAt 之后处理
@@ -570,13 +584,13 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
 //        }
     }
     
-    // Called when the cell is no longer visible on the screen
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         guard let mediaCell = cell as? LXMediaPreviewCell else { return }
-        
         // 当 cell 不再可见时，暂停视频播放
         mediaCell.pauseVideo()
     }
+    
+    // MARK: - UIGestureRecognizerDelegate
     
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         if touch.view?.isDescendant(of: titleView) == true {
@@ -585,58 +599,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         return true
     }
     
-    // Allow gestures to work simultaneously
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-        // Allow videoPlayController and collectionView gestures to work together
         return true
-    }
-    
-    // TODO:Comic 自定义dismiss方法，模仿系统相册
-    func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
-        print("[LXPhotoPreviewView]-- Dismiss triggered for \(self)")
-        self.removeFromSuperview()
-    }
-    
-    private func updateVisibleItem () {
-        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-        if let visibleIndexPath = visibleIndexPaths.first {
-            let cell = collectionView.cellForItem(at: visibleIndexPath) as? LXMediaPreviewCell
-            updateTitleForIndexPath(visibleIndexPath)
-        }
-    }
-    
-    private func setupNotificationObservers() {
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupStatusChange), name: .backupStatusDidChange, object: nil)
-    }
-
-    @objc private func handleBackupStatusChange(notification: Notification) {
-        guard let status = notification.userInfo?["status"] as? PhotosBackupViewStatus else { return }
-        
-        switch status {
-        case .backingUp, .checking, .noDetectedDrives:
-            // Disable buttons based on current status
-            DispatchQueue.main.async {
-                if self.mediaSourceType == .systemAlbum {
-                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                } else if self.mediaSourceType == .externalSSD {
-                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
-                }
-            }
-        case .phoneAlbumPermissionDenied:
-            DispatchQueue.main.async {
-                if self.mediaSourceType == .externalSSD {
-                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
-                }
-            }
-        case .idle, .completed, .completedWithError, .failed, .pending:
-            fallthrough
-        default:
-            // Restore default button states
-            DispatchQueue.main.async {
-                if let mediaItem = self.currentPlayingMediaItem {
-                    self.updateBottomBar(for: mediaItem)
-                }
-            }
-        }
     }
 }
