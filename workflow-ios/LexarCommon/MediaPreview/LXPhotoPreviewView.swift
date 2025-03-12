@@ -569,8 +569,9 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         print("======= LXPhotoPreviewView cellForItemAt section = %d, item = %d", indexPath.section, indexPath.item)
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LXMediaPreviewCell.identifier, for: indexPath) as! LXMediaPreviewCell
-//        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-//        
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        cell.addPreviewImageWithMediaItem(mediaItem, targetSize: collectionView.size)
+//
 //        if mediaSourceType == .systemAlbum {
 //            cell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
 //        } else if mediaSourceType == .externalSSD {

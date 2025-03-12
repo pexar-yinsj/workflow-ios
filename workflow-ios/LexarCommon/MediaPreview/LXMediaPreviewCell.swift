@@ -389,25 +389,27 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
     }
  
-    // Configure with PHAsset (for system photos or live photos)
-    func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
+    /// 先加载缩略图
+    func addPreviewImageWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true
-        
-        // 视频和live photo 优先加载静态图
-        if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video { // TODO:Comic 这里会比较慢，需要提前加载一下
-            LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
-                guard let self = self else { return }
-                if let thumbnail = thumbnail {
+        LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
+            guard let self = self else { return }
+            if let thumbnail = thumbnail {
+                runOnMainThread {
                     self.imageView.image = thumbnail
-                } else {
-                    print("Failed to load thumbnail")
                 }
+            } else {
+                print("Failed to load thumbnail")
             }
         }
+    }
+    
+    // Configure with PHAsset (for system photos or live photos)
+    func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
+        self.addPreviewImageWithMediaItem(mediaItem, targetSize: targetSize)
        
-        
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:
             // TODO:comic
