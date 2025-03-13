@@ -48,10 +48,10 @@ class LXExternalSSDMediaAccess {
     public func showExternalDriveReadOnlyError () {
         DispatchQueue.main.async {
             let one = NSAttributedString(string: "1. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
-            let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+            let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
             let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
             let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
-            let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+            let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
             let descriptionStr =  NSMutableAttributedString()
             descriptionStr.append(one)
             descriptionStr.append(readOnlyErrorStr)
@@ -61,7 +61,6 @@ class LXExternalSSDMediaAccess {
             
             let topImageName = "common_error" // 写入失败 error_write // TODO
             let title = "app_album_write_error_title".lx_localized()
-            let description = descriptionStr.string
             let allowBtnTitle = "ok".lx_localized()
             let cancleBtnTitle = ""
             let allowCallBack = {}
@@ -70,7 +69,8 @@ class LXExternalSSDMediaAccess {
             // 显示自定义弹框
             LXAlertView.showLXAlertView(topImageName: topImageName,
                                         title: title,
-                                        description: description,
+                                        description: nil,
+                                        attributedDescription: descriptionStr,
                                         allowBtnTitle: allowBtnTitle,
                                         cancleBtnTitle: cancleBtnTitle,
                                         allowCallback: allowCallBack,

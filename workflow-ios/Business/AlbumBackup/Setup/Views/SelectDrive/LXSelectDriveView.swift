@@ -185,6 +185,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
             LXAlertView.showLXAlertView(topImageName: "select_drive_guide",
                                         title: "app_filemanager_user_manual_title_6".lx_localized(),
                                         description: "app_album_select_drives_guide".lx_localized(),
+                                        attributedDescription: nil,
                                         allowBtnTitle: "ok".lx_localized(),
                                         cancleBtnTitle: "",
                                         allowCallback: allowCallback,

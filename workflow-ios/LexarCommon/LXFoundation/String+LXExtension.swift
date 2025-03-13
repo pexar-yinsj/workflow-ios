@@ -50,10 +50,10 @@ extension String {
 
 extension String {
     /// 给一个完整的字符串中的部分字符加粗
-    func boldSubstring(substring: String?, normalFontSize: CGFloat, boldFontSize: CGFloat, color: UIColor) -> NSAttributedString {
+    func boldSubstring(substring: String?, normalFontSize: CGFloat, boldFontSize: CGFloat, color: UIColor) -> NSMutableAttributedString {
         // 确保 substring 非空且存在于完整字符串中
         guard let substring = substring, !substring.isEmpty, self.contains(substring) else {
-            return NSAttributedString(string: self, attributes: [.font: UIFont.systemFont(ofSize: normalFontSize), .foregroundColor: color])
+            return NSMutableAttributedString(string: self, attributes: [.font: UIFont.systemFont(ofSize: normalFontSize), .foregroundColor: color])
         }
         
         let attributedString = NSMutableAttributedString(string: self, attributes: [.font: UIFont.systemFont(ofSize: normalFontSize), .foregroundColor: color])

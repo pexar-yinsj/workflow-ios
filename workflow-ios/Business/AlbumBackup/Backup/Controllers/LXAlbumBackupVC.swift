@@ -887,7 +887,8 @@ extension LXAlbumBackupVC{
     @objc private func handleStreamErrorNotification(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
               let errorCode = userInfo["errorCode"] as? Int,
-              let errorDescription = userInfo["errorDescription"] as? String else {
+              let errorDescription = userInfo["errorDescription"] as? String,
+              let sSDWriteOutOfSpaceErrorDescription = userInfo["sSDWriteOutOfSpaceErrorDescription"] as? NSMutableAttributedString else {
             return
         }
         
@@ -914,6 +915,7 @@ extension LXAlbumBackupVC{
             var topImageName: String = ""
             var title: String = "app_album_connection_error_title".lx_localized()
             var description: String = "app_album_connection_error_dialog_tip".lx_localized()
+            var attributedDescription: NSMutableAttributedString =  NSMutableAttributedString()
             var allowBtnTitle: String = "ok".lx_localized()
             var cancleBtnTitle: String = ""
             var allowCallBack: LXAlertAllowCallBack = { [weak self] in
@@ -954,11 +956,12 @@ extension LXAlbumBackupVC{
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
             
-            case NSBundleOnDemandResourceOutOfSpaceError:
+            case NSBundleOnDemandResourceOutOfSpaceError, 28:
                 // 手机磁盘空间不足
                 topImageName = "common_error"
                 title = "app_album_insufficient_phone_space_dialog_tip".lx_localized()
                 description = ""
+                attributedDescription = sSDWriteOutOfSpaceErrorDescription
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
@@ -972,17 +975,16 @@ extension LXAlbumBackupVC{
                 let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
                 let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
                 let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
-                let descriptionStr =  NSMutableAttributedString()
-                descriptionStr.append(one)
-                descriptionStr.append(readOnlyErrorStr)
-                descriptionStr.append(lineBreak)
-                descriptionStr.append(two)
-                descriptionStr.append(useErrorStr)
+                attributedDescription.append(one)
+                attributedDescription.append(readOnlyErrorStr)
+                attributedDescription.append(lineBreak)
+                attributedDescription.append(two)
+                attributedDescription.append(useErrorStr)
                 
                 
                 topImageName = "common_error" // 写入失败 error_write // TODO
                 title = "app_album_write_error_title".lx_localized()
-                description = descriptionStr.string
+                description = ""
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
@@ -992,20 +994,20 @@ extension LXAlbumBackupVC{
                 // 默认者是写入失败
                 
                 let one = NSAttributedString(string: "1. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
-                let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
+                let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
                 let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
                 let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
-                let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 20, boldFontSize: 20, color: getLexarColor(type: .color_text0))
-                let descriptionStr =  NSMutableAttributedString()
-                descriptionStr.append(one)
-                descriptionStr.append(readOnlyErrorStr)
-                descriptionStr.append(lineBreak)
-                descriptionStr.append(two)
-                descriptionStr.append(useErrorStr)
+                let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
+                
+                attributedDescription.append(one)
+                attributedDescription.append(readOnlyErrorStr)
+                attributedDescription.append(lineBreak)
+                attributedDescription.append(two)
+                attributedDescription.append(useErrorStr)
                 
                 topImageName = "common_error" // 写入失败 error_write // TODO
                 title = "app_album_write_error_title".lx_localized()
-                description = descriptionStr.string
+                description = ""
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
@@ -1015,6 +1017,7 @@ extension LXAlbumBackupVC{
             LXAlertView.showLXAlertView(topImageName: topImageName,
                                         title: title,
                                         description: description,
+                                        attributedDescription: attributedDescription,
                                         allowBtnTitle: allowBtnTitle,
                                         cancleBtnTitle: cancleBtnTitle,
                                         allowCallback: allowCallBack,

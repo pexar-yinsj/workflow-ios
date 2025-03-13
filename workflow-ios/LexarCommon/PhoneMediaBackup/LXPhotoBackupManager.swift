@@ -1158,7 +1158,7 @@ extension LXPhotoBackupManager {
             }
             
             if let error = writeError {
-                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                 return
             }
         }) { error in
@@ -1178,7 +1178,7 @@ extension LXPhotoBackupManager {
             //            }
             
             if let error = error {
-                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                 return
             }
             
@@ -1507,12 +1507,12 @@ extension LXPhotoBackupManager {
                             
                         } else {
                             // 写入失败处理
-                            self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                            self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                             return
                         }
                     } else if bytesRead < 0 {
                         print("Error reading image chunk from source")
-                        self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
+                        self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                         return
                     } else {
                         break
@@ -1715,12 +1715,12 @@ extension LXPhotoBackupManager {
                             } else {
                                 print("Error writing video chunk to disk")
                                 // 写入失败处理
-                                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                                 return
                             }
                         } else if bytesRead < 0 {
                             print("Error reading video chunk from source")
-                            self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
+                            self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                             return
                         } else {
                             break
@@ -1761,7 +1761,7 @@ extension LXPhotoBackupManager {
                                 mediaItem.videoUrl = finalFileUrl
                             } catch {
                                 print("Failed to replace file: \(error.localizedDescription)")
-                                self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                                self.handleStreamError(progressManager: progressManager, inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                                 return
                             }
                         } else {
@@ -1780,7 +1780,7 @@ extension LXPhotoBackupManager {
                 }
                 catch{
                     print("Backup failed with error: \(error.localizedDescription)")
-                    self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                    self.handleStreamError(progressManager: progressManager, inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                     return
                 }
             }
@@ -1849,18 +1849,41 @@ extension LXPhotoBackupManager {
         }
     }
     
+    // 判断流写入异常是否为外接盘空间不够导致的
+    private func isSSDWriteOutOfSpaceError (error: Error?) -> Bool {
+        guard let nsError = error as NSError? else {
+            return false
+        }
+        if (nsError.code == 28) {
+            // 这里实际测试出来外接盘空间不够的 code 为 28 不是 NSFileWriteOutOfSpaceError
+            print("============ 外接盘空间不够")
+            return true
+        } else {
+            return false
+        }
+    }
+    
     // 处理流写入异常
-    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
+    private func handleStreamError(progressManager: BackupProgressManager, inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
         inputStream?.close()
         outputStream?.close()
         self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-        
         self.cancel()  // 确保在这里停止所有流操作，避免后续错误
         
         if let error = outputStream?.streamError as NSError? {
-            self.handleErrorDuringTransfer(error: error)
+            var sSDWriteOutOfSpaceErrorDescription = NSMutableAttributedString()
+            if self.isSSDWriteOutOfSpaceError(error: outputStream?.streamError) {
+                // 外接盘空间不够的报错单独处理
+                let completedItemsCount = progressManager.getCompletedAssets()
+                let failedItemsCount = progressManager.getFailedAssets()
+                let totalItemsCount = (completedItemsCount + failedItemsCount == 0) ? 1 : (completedItemsCount + failedItemsCount)
+                let originalStr = String(format:"app_album_backed_up_tip".lx_localized(), completedItemsCount, totalItemsCount)
+                let boldStr = String(format:"app_album_backed_up_tip_highlight".lx_localized(), completedItemsCount, totalItemsCount)
+                sSDWriteOutOfSpaceErrorDescription = originalStr.boldSubstring(substring: boldStr, normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
+            }
+            self.handleErrorDuringTransfer(error: error, sSDWriteOutOfSpaceErrorDescription: sSDWriteOutOfSpaceErrorDescription)
         } else if let error = inputStream?.streamError as NSError? {
-            self.handleErrorDuringTransfer(error: error)
+            self.handleErrorDuringTransfer(error: error, sSDWriteOutOfSpaceErrorDescription: nil)
         }
         PhotoBackupQueueManager.photobackTransferQueue.async {
             mediaItem.updateBackupStatus(.backupFailed)
@@ -1870,14 +1893,15 @@ extension LXPhotoBackupManager {
     }
     
     // 处理备份异常
-    private func handleErrorDuringTransfer(error: NSError) {
+    private func handleErrorDuringTransfer(error: NSError, sSDWriteOutOfSpaceErrorDescription: NSAttributedString?) {
         DispatchQueue.main.async {
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(error.code), Description: \(error.localizedDescription)")
             
             // 发送错误通知
             NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
                 "errorCode": error.code,
-                "errorDescription": error.localizedDescription
+                "errorDescription": error.localizedDescription,
+                "sSDWriteOutOfSpaceErrorDescription": sSDWriteOutOfSpaceErrorDescription ?? NSMutableAttributedString()
             ])
             
             switch error.code {

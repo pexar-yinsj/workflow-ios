@@ -368,6 +368,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 LXAlertView.showLXAlertView(topImageName: nil,
                                             title: nil,
                                             description: "file_manager_backup_source_storage_error".lx_localized(),
+                                            attributedDescription: nil,
                                             allowBtnTitle: "ok".lx_localized(),
                                             cancleBtnTitle: "",
                                             allowCallback: nil,

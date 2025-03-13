@@ -475,6 +475,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     LXAlertView.showLXAlertView(topImageName: nil,
                                                 title: nil,
                                                 description: "app_album_no_permission_desc".lx_localized(),
+                                                attributedDescription: nil,
                                                 allowBtnTitle: "ok".lx_localized(),
                                                 cancleBtnTitle: "",
                                                 allowCallback: nil,

@@ -245,12 +245,12 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
             var showBackupAnimation : Bool = false
             
-            if  showBackupStatusBtn
-                    && [.backuping].contains(currentBackupStatus)
-                    && [.waitingForBackup].contains(currentItemBackupStatus)
-            {
-                showBackupAnimation = true
-            }
+//            if  showBackupStatusBtn
+//                    && [.backuping].contains(currentBackupStatus)
+//                    && [.waitingForBackup].contains(currentItemBackupStatus)
+//            {
+//                showBackupAnimation = true
+//            }
             cell.updateBackupStatusBtn(isYearView: isYearView, showBackupStatusBtn: showBackupStatusBtn, showBackupAnimation: showBackupAnimation)
         }
     }
