@@ -49,6 +49,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         
         setupTotalCountLabel()
+        self.triggerDatabaseScanIfNeeded(context: "")
     }
     
     required init?(coder: NSCoder) {
@@ -65,23 +66,21 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     private func triggerDatabaseScanIfNeeded(context: String) {
-        // TODO:Comic,这个扫描文件插入的操作，先不执行
-//        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-//        if ![.backuping, .checking, .scanning].contains(currentStatus) {
-//            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
-//                guard let self = self else { return }
-//                if needRefreshData {
-//                    print("Database scan completed. Refreshing data...")
-//                    // 刷新页面的逻辑
-//                    // 扫描完数据库，清除完脏数据，强制刷新一下
-//                     self.loadMediaFromSSD()
-//                } else {
-//                    print("Database scan completed. No refresh needed.")
-//                }
-//            }
-//        } else {
-//            print("[\(context)] scanDatabaseAndReset skipped. Current status: \(currentStatus)")
-//        }
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if ![.backuping, .checking].contains(currentStatus) {
+            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
+                guard let self = self else { return }
+                if needRefreshData {
+                    print("Database scan completed. Refreshing data...")
+                    // 扫描完数据库，清除完脏数据，强制刷新一下
+                     self.loadMediaFromSSD()
+                } else {
+                    print("Database scan completed. No refresh needed.")
+                }
+            }
+        } else {
+            print("[\(context)] scanDatabaseAndReset skipped. Current status: \(currentStatus)")
+        }
     }
     
     // 处理单个备份，非自动备份情况下
@@ -273,14 +272,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private func loadMediaFromSSD() {
         // 重置数据
         self.resetMediaData()
-        
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
                 // Place UI-related code here
                 self.startLoading() // example call
             }
         }
-        
         loadMediaFromSSD_V2()
     }
     

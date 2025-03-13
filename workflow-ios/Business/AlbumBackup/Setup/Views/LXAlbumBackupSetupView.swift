@@ -333,69 +333,72 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             
             print(message: "[initializeSystemAlbum-handleFinishSetup]--begin")
             // 查询并初始化系统相册
-            LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
-                // 处理 unbackedItems，这是未备份的媒体项数组
-                if unbackedAssets == nil {
-                    print(message: "[initializeSystemAlbum]--unbackedItems: nil")
-                } else {
-                    print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
-                }
-                
-                // 刷新系统相册列表
-                self.delegate?.reloadDataSourceForSystemAlbum()
-                
-                // 检查有没有数据要备份
-                if unbackedAssets == nil || unbackedAssets.isEmpty {
-                    print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
-                    self.delegate?.setupDidFetchNoUnbackedMediaItems()
-                    return
-                }
-        
-                let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
-                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() || isExternalDriveReadOnly {
-                    print(message: "[backupAlbumsToSSD_V4] -- Auto backup not enabled.")
-                    //                        completion(false, nil)
-                    // 在所有分页加载完成后才更新状态
-                    LXPhotoBackupManager.shared.currentBackupStatus = .pending
-                    // 缓存待备份的assets
-                    LXPhotoBackupManager.shared.updateUnbackedAssets(with:unbackedAssets)
-                    // 通知备份主界面刷新
-                    NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
-                        "status": "pending",
-                        "totalItems": unbackedAssets.count,
-                        "message": "Auto backup is not enabled. Backup process is pending."
-                    ])
-                    
-                    if isExternalDriveReadOnly {
-                        DispatchQueue.main.async {
-                            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
-                        }
+            // 需要先删除磁盘中文件被删除对应的数据库的记录
+            LXPhotoBackupManager.shared.scanDatabaseAndReset { needRefreshData in
+                LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+                    // 处理 unbackedItems，这是未备份的媒体项数组
+                    if unbackedAssets == nil {
+                        print(message: "[initializeSystemAlbum]--unbackedItems: nil")
+                    } else {
+                        print(message: "[initializeSystemAlbum-handleFinishSetup]--unbackedItems:\(unbackedAssets.count)")
                     }
                     
-                    return
-                }
-                
-                // 接入改造成backupAlbumsToSSD_V4
-                LXPhotoBackupManager.shared.backupAlbumsToSSD_V4(
-                    unbackedAssets: unbackedAssets,
-                    usbURL: rootURL,
-                    progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
-                        runOnMainThread {
-                            self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
-                        }
-                    },
-                    completion: { success, error in
-                        if success {
-                            print("All albums backed up successfully!")
-                        } else {
-                            print("Backup failed: \(String(describing: error?.localizedDescription))")
+                    // 刷新系统相册列表
+                    self.delegate?.reloadDataSourceForSystemAlbum()
+                    
+                    // 检查有没有数据要备份
+                    if unbackedAssets == nil || unbackedAssets.isEmpty {
+                        print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
+                        self.delegate?.setupDidFetchNoUnbackedMediaItems()
+                        return
+                    }
+            
+                    let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
+                    if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() || isExternalDriveReadOnly {
+                        print(message: "[backupAlbumsToSSD_V4] -- Auto backup not enabled.")
+                        //                        completion(false, nil)
+                        // 在所有分页加载完成后才更新状态
+                        LXPhotoBackupManager.shared.currentBackupStatus = .pending
+                        // 缓存待备份的assets
+                        LXPhotoBackupManager.shared.updateUnbackedAssets(with:unbackedAssets)
+                        // 通知备份主界面刷新
+                        NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
+                            "status": "pending",
+                            "totalItems": unbackedAssets.count,
+                            "message": "Auto backup is not enabled. Backup process is pending."
+                        ])
+                        
+                        if isExternalDriveReadOnly {
+                            DispatchQueue.main.async {
+                                LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+                            }
                         }
                         
-                    }, sizeCalculationCompletion:{ totalSize in
-                        print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
-                        self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)
+                        return
                     }
-                )
+                    
+                    // 接入改造成backupAlbumsToSSD_V4
+                    LXPhotoBackupManager.shared.backupAlbumsToSSD_V4(
+                        unbackedAssets: unbackedAssets,
+                        usbURL: rootURL,
+                        progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
+                            runOnMainThread {
+                                self.delegate?.updateBackingUpProgressWith?(completedPhotos: backedUp, totalItems: (backedUp + remaining), progress: overallProgress, speed: speed ,remainingTime: remainingTime)
+                            }
+                        },
+                        completion: { success, error in
+                            if success {
+                                print("All albums backed up successfully!")
+                            } else {
+                                print("Backup failed: \(String(describing: error?.localizedDescription))")
+                            }
+                            
+                        }, sizeCalculationCompletion:{ totalSize in
+                            print(message: "[handleFinishSetup--sizeCalculationCompletion]--Total size of assets: \(totalSize) bytes")
+                            self.delegate?.updateTotalSizeOfBackingUpMediaItems?(to: totalSize)
+                        }
+                    )
+                }
             }
         }
         delegate?.setupDidFinishSuccessfully()

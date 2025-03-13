@@ -404,7 +404,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                 let preStatus = self.isSSDConnected
                 if currentStatus != self.isSSDConnected {
                     if currentStatus, !preStatus {
-                        self.refreshPageWithConnected()
+                        self.handleDidReconnectedDrive()
                     }
                     
                     self.isSSDConnected = currentStatus
@@ -1068,7 +1068,11 @@ extension LXAlbumBackupVC{
     
     @objc private func handleDidReconnectedDrive() {
         print("[handleDidReconnectedDrive]")
-        refreshPageWithConnected()
+        // 重新连接上外接盘后需要先删除磁盘中文件被删除对应的数据库的记录
+        LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self] needRefreshData in
+            guard let self = self else { return }
+            self.refreshPageWithConnected()
+        }
     }
     
     @objc private func handleAutoBackupNotEnabled(_ notification: Notification) {
