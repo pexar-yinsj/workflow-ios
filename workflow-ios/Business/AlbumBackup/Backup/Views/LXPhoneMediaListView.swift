@@ -308,7 +308,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                             icon: UIImage(named: "preview_operation_done"),
                             isLoading: false,
                             duration: 3.0,
-                            interaction: false,
+                            interaction: true,
                             bottomOffset: 152
                         )
                         self.removeBottomBar()
@@ -322,7 +322,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                             icon: nil,
                             isLoading: false,
                             duration: 1.0,
-                            interaction: false,
+                            interaction: true,
                             bottomOffset: 152
                         )
                     }
