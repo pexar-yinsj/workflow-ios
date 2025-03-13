@@ -947,8 +947,8 @@ extension LXAlbumBackupVC{
             case NSFileWriteOutOfSpaceError:
                 // 磁盘空间不足
                 topImageName = "common_error"
-                title = ""
-                description = "app_album_insufficient_drive_space_dialog_tip".lx_localized()
+                title = "app_album_insufficient_drive_space_dialog_tip".lx_localized()
+                description = ""
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
@@ -957,8 +957,8 @@ extension LXAlbumBackupVC{
             case NSBundleOnDemandResourceOutOfSpaceError:
                 // 手机磁盘空间不足
                 topImageName = "common_error"
-                title = ""
-                description = "app_album_insufficient_phone_space_dialog_tip".lx_localized()
+                title = "app_album_insufficient_phone_space_dialog_tip".lx_localized()
+                description = ""
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack
