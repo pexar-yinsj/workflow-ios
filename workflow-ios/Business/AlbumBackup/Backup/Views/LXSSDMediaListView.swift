@@ -525,7 +525,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                                 ])
                             }
                         }
-                        self.showSucceedToast(message: "Failed".lx_localized())
+                        self.showSucceedToast(message: "saved".lx_localized())
                         // 刷新 UI
                         DispatchQueue.main.async {
                             self.isInSelectMode = false

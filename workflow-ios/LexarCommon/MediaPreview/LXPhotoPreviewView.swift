@@ -402,7 +402,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     self.showSucceedToast(message: "saved".lx_localized())
                 } else {
                     print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
-                    self.showSucceedToast(message: "Failed to save media")
+                    self.showSucceedToast(message: "saved".lx_localized())
                 }
             }
         } else {
