@@ -176,6 +176,7 @@
 "app_album_new_items_checking" = "掃描新的內容中";
 "app_album_no_new_items" = "沒有發現可備份內容";
 "app_album_copy_speed_about" = "大約 %@ (%@)";
+"app_album_copy_speed_no_about" = "%@ (%@)";
 "app_album_file_items" = "%@個內容";
 "app_album_backed_up" = "已備份";
 "app_album_back_up" = "備份";
