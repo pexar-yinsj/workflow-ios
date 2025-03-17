@@ -485,50 +485,6 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-    // 从数据库中对比未备份的Media文件，同时更新已经备份的Media文件
-    func fetchUnbackedMediaAndUpdateStatus(
-        diskId: String,
-        mediaItems: [MediaItem],
-        completion: @escaping ([MediaItem], Bool) -> Void
-    ) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                // 获取当前磁盘的所有文件名
-                let fileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
-                
-                // 用于存储未备份的 mediaItems
-                var unbackedAssets: [MediaItem] = []
-                
-                // 遍历传入的 mediaItems，检查每个 mediaItem 的文件名是否在数据库中已备份
-                for mediaItem in mediaItems {
-                    guard let asset = mediaItem.asset else { continue }
-                    let safeFileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
-                    
-                    if fileNames.contains(safeFileName) {
-                        // 文件已备份，更新备份状态为已备份
-                        mediaItem.updateBackupStatus(.backupCompleted)
-                    } else {
-                        // 文件未备份，更新备份状态为未知，并添加到待备份的列表
-                        mediaItem.updateBackupStatus(.unknown)
-                        unbackedAssets.append(mediaItem)
-                    }
-                }
-                
-                // 回调返回未备份的文件以及是否存在未备份的文件
-                let hasUnbackedFiles = !unbackedAssets.isEmpty
-                DispatchQueue.main.async {
-                    completion(unbackedAssets, hasUnbackedFiles)
-                }
-                
-            } catch {
-                print("[fetchUnbackedMediaAndUpdateStatus] Error fetching file names: \(error)")
-                DispatchQueue.main.async {
-                    completion([], false) // 出错时返回空数据和 false
-                }
-            }
-        }
-    }
-    
     // 加载视频缩略图
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
         

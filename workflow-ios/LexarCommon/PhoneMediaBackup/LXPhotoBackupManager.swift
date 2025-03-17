@@ -353,8 +353,17 @@ class LXPhotoBackupManager {
     func safeFileName(asset: PHAsset) -> String {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
+    
+    // 获取asset原始文件名
+    func getFileName(from asset: PHAsset) -> String? {
+        // 获取asset原始文件名
+        let resources = PHAssetResource.assetResources(for: asset)
+        if let resource = resources.first {
+            return resource.originalFilename
+        }
+        return nil
+    }
          
-       
     // Helper methods to estimate file size and copy time
     private func estimateImageSize(_ asset: PHAsset) -> Int64 {
         // Fetch asset resources to get the actual size of the image
@@ -2245,30 +2254,6 @@ extension LXPhotoBackupManager {
                 // 所有计算完成后，调用completion回调返回总大小
                 completion(totalSize)
             }
-        }
-    }
-    
-    // Helper function to construct the expected file path in SSD based on asset's creation date
-    private func constructSSDPathForAsset(asset: PHAsset, in backupFolderURL: URL) -> URL? {
-        let subFolderURL = self.generateSubFolderURL(asset, backupFolderURL)
-        let safeFileName = self.safeFileName(asset: asset)
-        
-        if asset.mediaType == .image {
-            if asset.mediaSubtypes.contains(.photoLive) {
-                // For live photos, return only the image component path with "jpeg" extension
-                return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpeg")
-            } else {
-                // For regular images, construct the path with the image extension
-                let fileExtension = self.getImageExtension(asset: asset) // Assuming this returns "jpeg" or appropriate format
-                return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(fileExtension)
-            }
-        } else if asset.mediaType == .video {
-            let fileExtension = self.getVideoExtension(asset: asset)
-            // For videos, construct the path with a "mov" extension
-            return subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(fileExtension)
-        } else {
-            // Unsupported media type
-            return nil
         }
     }
     
