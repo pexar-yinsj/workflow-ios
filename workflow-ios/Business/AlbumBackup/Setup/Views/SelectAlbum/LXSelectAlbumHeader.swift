@@ -17,6 +17,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
         label.textColor = getLexarColor(type: .color_text0)
         label.font = UIFont.systemFont(ofSize: 17, weight: .bold)
         label.textAlignment = .left
+        label.numberOfLines = 0
         return label
     }()
     
@@ -92,27 +93,28 @@ class LXSelectAlbumHeader: UICollectionReusableView {
         titleLabel.snp.makeConstraints { make in
             make.left.equalToSuperview().offset(0)
             make.top.equalToSuperview().offset(0)
-            make.right.equalTo(selectButton.snp.left).offset(-8)
-            make.height.equalTo(22)
-        }
-        
-        descriptionLabel.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(0)
-            make.top.equalTo(titleLabel.snp.bottom).offset(8)
-            make.right.equalTo(selectButton.snp.left).offset(-8)
-            make.height.equalTo(20)
+            make.right.equalTo(selectButton.snp.left).offset(-12)
         }
         
         selectButton.snp.makeConstraints { make in
             make.right.equalToSuperview().offset(0)
             make.top.equalTo(titleLabel.snp.top) // Align with the titleLabel's top
-            make.height.equalTo(22)
             make.width.equalTo(150) // Limit button width to 100 points
+        }
+        
+        descriptionLabel.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(0)
+            make.top.equalTo(selectButton.snp.bottom).offset(8)
+            make.right.equalToSuperview().offset(0)
+            make.height.equalTo(20)
         }
     }
     
     // Provide a method to update description label text
     public func updateDescriptionLabelText(with text: NSMutableAttributedString) {
         descriptionLabel.attributedText = text
+        self.snp.makeConstraints { make in
+            make.height.equalTo(selectButton.height + 8 + descriptionLabel.height)
+        }
     }
 }

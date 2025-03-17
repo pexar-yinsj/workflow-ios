@@ -39,6 +39,7 @@ class LXHomePageTableViewCell: UITableViewCell {
 
         titleLabel.font = UIFont.boldSystemFont(ofSize: 20)
         titleLabel.textColor = .black
+        titleLabel.numberOfLines = 0
         backgroundContainerView.addSubview(titleLabel)
 
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
@@ -62,7 +63,7 @@ class LXHomePageTableViewCell: UITableViewCell {
 
             // Icon constraints
             iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 20),
-            iconImageView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
+//            iconImageView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
             iconImageView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor),
             iconImageView.widthAnchor.constraint(equalToConstant: 80),
             iconImageView.heightAnchor.constraint(equalToConstant: 80),
@@ -72,7 +73,7 @@ class LXHomePageTableViewCell: UITableViewCell {
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
             titleLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
             
-            titleLabel.heightAnchor.constraint(equalToConstant: 25),
+//            titleLabel.heightAnchor.constraint(equalToConstant: 25),
             
             // Description label constraints
             descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4), // 4 points below titleLabel
