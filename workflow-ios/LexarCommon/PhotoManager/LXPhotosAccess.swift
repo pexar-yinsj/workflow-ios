@@ -664,12 +664,29 @@ class LXPhotosAccess {
         }
         
         // 未命中缓存，发起请求
-        requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { image in
+        self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { image in
             if let image = image {
                 // 缓存图片
-                SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                DispatchQueue.global(qos: .background).async {
+                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                }
+                DispatchQueue.main.async {
+                    completion(image)
+                }
             }
-            completion(image)
+            else{
+                
+                // 如果还是拿不到高清图，只能用缩略图了
+                let thumbnailCacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+                
+                // 优先从缓存中获取
+                if let cachedImage = SDImageCache.shared.imageFromCache(forKey: thumbnailCacheKey) {
+                    DispatchQueue.main.async {
+                        completion(cachedImage)
+                    }
+                }
+            }
+          
         }
     }
     
