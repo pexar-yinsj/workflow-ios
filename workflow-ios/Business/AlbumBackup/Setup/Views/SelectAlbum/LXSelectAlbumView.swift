@@ -217,7 +217,6 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         albumHeader.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(0)
             make.left.right.equalToSuperview().inset(0)
-            make.height.equalTo(50) // Adjust header height as needed
         }
         
         // Calculate the required height for two rows
