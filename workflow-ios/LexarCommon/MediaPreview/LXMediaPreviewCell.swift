@@ -161,7 +161,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     func configureWithPHAsset(_ asset: PHAsset, targetSize: CGSize) {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
+        options.isNetworkAccessAllowed = false
         
         LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
             self?.isGIFWithAsset(asset: asset) { [self] isGif in
@@ -250,7 +250,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.isSynchronous = false
         options.version = .original
         options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
+        options.isNetworkAccessAllowed = false
         PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
             guard let data = data else {
                 print("无法获取 GIF 数据")
@@ -368,7 +368,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
+        options.isNetworkAccessAllowed = false
         
         // 视频和live photo 优先加载静态图
         if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video { // TODO:Comic 这里会比较慢，需要提前加载一下

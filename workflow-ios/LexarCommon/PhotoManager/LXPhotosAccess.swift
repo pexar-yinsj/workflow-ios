@@ -80,6 +80,7 @@ enum MediaItemBackupStatus {
     case pending // 未开自动备份(已经计算完成了)
     case backupCompleted // 备份完成
     case backupFailed // 备份失败
+    case isInCloud // 原文件在云端，不在本地
 }
 
 class LXPhotosAccess {
@@ -417,6 +418,8 @@ class LXPhotosAccess {
             for assetCollection in assetCollections {
                 let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
                 assets.enumerateObjects { asset, _, _ in
+                   
+                    
                     uniqueAssetIdentifiers.insert(asset.localIdentifier)
                 }
             }
@@ -490,7 +493,11 @@ class LXPhotosAccess {
 
                 // 无效盘的时候，不处理和过滤
                 if !invalidDiskId {
-                    unbackedMediaItems = updatedMediaItems.filter { $0.backupStatus != .backupCompleted }
+                    
+                    // isIncloude的文件也不能备份
+                    unbackedMediaItems = updatedMediaItems.filter {
+                        $0.backupStatus != .backupCompleted && $0.backupStatus != .isInCloud
+                    }
                     
                     // 获取 backupFilterType，并根据该类型过滤 unbackedMediaItems
                     let backupFilterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
@@ -583,7 +590,7 @@ class LXPhotosAccess {
         let options = PHImageRequestOptions()
         options.isSynchronous = false
         options.deliveryMode = deliveryMode
-        options.resizeMode = .exact // 确保缩略图尺寸精确匹配
+        options.resizeMode = .none // 确保缩略图尺寸精确匹配
         
         imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: options) { image, _ in
             DispatchQueue.main.async {
@@ -610,7 +617,7 @@ class LXPhotosAccess {
             let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
             let isVideo = asset.mediaType == .video
             
-            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFill) { image in
+            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
                 if let image = image {
                     // 缓存图片
                     DispatchQueue.global(qos: .background).async {

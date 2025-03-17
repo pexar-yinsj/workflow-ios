@@ -861,6 +861,7 @@ extension LXPhotoBackupManager {
                         progress: progressManager.getOverallProgress(),
                         speed: realTimeSpeed
                     )
+                    
                     progressHandler(identifier, overallProgress, completedItems, remainingItems, realTimeSpeed, remainingTime)
                 },
                 completion: { success, error in
@@ -941,13 +942,27 @@ extension LXPhotoBackupManager {
 //                    continue // 如果已备份，则跳过
 //                }
                 
+                
+//                if let asset = mediaItem.asset {
+//                    if !isAssetLocallyAvailable(asset: asset) {
+//                        print("[isAssetLocallyAvailable] - NO - [backupPhotosToSSD_V2_Internal]")
+//                        mediaItem.updateBackupStatus(.backupFailed)
+//                        return  // ✅ 退出 `autoreleasepool`，但不会影响 `for` 循环
+//                    }
+//                } else {
+//                    print("[backupPhotosToSSD_V2_Internal] - ⚠️ Skipping mediaItem due to nil asset")
+//                    mediaItem.updateBackupStatus(.backupFailed)
+//                    return  // ✅ 退出 `autoreleasepool`
+//                }
+        
+                
                 // 开始进入并发任务
                 dispatchGroup.enter()
                 
                 // 发送通知，标记开始备份此 `asset`
-                NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
-                    "identifier": identifier
-                ])
+//                NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+//                    "identifier": identifier
+//                ])
                 
                 // 控制并发
                 semaphore.wait()  // 等待信号量
@@ -958,6 +973,7 @@ extension LXPhotoBackupManager {
                     self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
                         let progress = progressManager.getOverallProgress()
+                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
                         progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -977,6 +993,7 @@ extension LXPhotoBackupManager {
                     self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
                         let progress = progressManager.getOverallProgress()
+                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
                         progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -996,6 +1013,7 @@ extension LXPhotoBackupManager {
                     self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
                         let averageSpeed = progressManager.getRealTimeCopySpeed()
                         let progress = progressManager.getOverallProgress()
+                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
                         progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
                     }) { success in
                         self.handleBackupCompletion(
@@ -1105,6 +1123,9 @@ extension LXPhotoBackupManager {
         let startTime = Date()
         var writeError: NSError?
         
+//        let assetResources = PHAssetResource.assetResources(for: mediaItem.asset!)
+//        print("[handleStreamError]-assetResources :\(assetResources)")
+        
         PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
             var dataToWrite = data
             // Step 1: 保存原始 Magic Number 并替换为假数据
@@ -1208,6 +1229,20 @@ extension LXPhotoBackupManager {
                 completion(false)
                 return
             }
+            
+            if !isAssetLocallyAvailable(asset: asset){
+                print(message: "[isAssetLocallyAvailable]- NO-[backupLivePhoto_V3]")
+                progressHandler(0.0, 0.0)
+                mediaItem.updateBackupStatus(.isInCloud)
+                completion(false)
+                return
+            }
+            
+            // 开始备份发送缩略图
+            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                "identifier": asset.localIdentifier
+            ])
+            
             
             let assetResources = PHAssetResource.assetResources(for: asset)
             
@@ -1391,6 +1426,19 @@ extension LXPhotoBackupManager {
             }
             
             let asset = mediaItem.asset ?? PHAsset()
+            
+            if !isAssetLocallyAvailable(asset: asset){
+                print(message: "[isAssetLocallyAvailable]- NO-[backupImage_V2]")
+                progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
+                mediaItem.updateBackupStatus(.isInCloud)
+                completion(false)
+                return
+            }
+            
+            // 开始备份发送缩略图
+            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                "identifier": asset.localIdentifier
+            ])
             
             let options = PHImageRequestOptions()
             options.deliveryMode = .fastFormat
@@ -1588,6 +1636,19 @@ extension LXPhotoBackupManager {
             
             
             let asset = mediaItem.asset ?? PHAsset()
+            
+            if !isAssetLocallyAvailable(asset: asset){
+                print(message: "[isAssetLocallyAvailable]- NO-[backupVideo_V2]")
+                progressHandler(0.0, 0.0)
+                mediaItem.updateBackupStatus(.isInCloud)
+                completion(false)
+                return
+            }
+            
+            // 开始备份发送缩略图
+            NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
+                "identifier": asset.localIdentifier
+            ])
             
             let options = PHVideoRequestOptions()
 //            options.deliveryMode = .fastFormat
@@ -1839,24 +1900,83 @@ extension LXPhotoBackupManager {
     }
     
     // 处理流写入异常
-    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
+//    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
+//        inputStream?.close()
+//        outputStream?.close()
+//        self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
+//        
+//        self.cancel()  // 确保在这里停止所有流操作，避免后续错误
+//        
+//        if let error = outputStream?.streamError as NSError? {
+//            self.handleErrorDuringTransfer(error: error)
+//        } else if let error = inputStream?.streamError as NSError? {
+//            self.handleErrorDuringTransfer(error: error)
+//        }
+//        PhotoBackupQueueManager.photobackTransferQueue.async {
+//            mediaItem.updateBackupStatus(.backupFailed)
+//            completion(false)
+//        }
+//        
+//    }
+    
+    func isAssetLocallyAvailable(asset: PHAsset) -> Bool {
+        let resources = PHAssetResource.assetResources(for: asset)
+        return resources.allSatisfy { resource in
+            guard let isLocallyAvailable = resource.value(forKey: "locallyAvailable") as? Bool else {
+                return true  // 不能判断时，默认认为是本地的
+            }
+            return isLocallyAvailable
+        }
+    }
+    
+    private func handleStreamError(inputStream: InputStream? = nil,
+                                   outputStream: OutputStream? = nil,
+                                   mediaItem: MediaItem,
+                                   completion: @escaping (Bool) -> Void) {
+        // 关闭当前流
         inputStream?.close()
         outputStream?.close()
+
+        // 移除活动流
         self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-        
-        self.cancel()  // 确保在这里停止所有流操作，避免后续错误
-        
+
+        // 记录日志
+        print("[handleStreamError] Handling stream error for mediaItem: \(mediaItem)")
+
+        if let inputStream = inputStream {
+            print("[handleStreamError] InputStream - hasBytesAvailable: \(inputStream.hasBytesAvailable), streamStatus: \(inputStream.streamStatus.rawValue)")
+        } else {
+            print("[handleStreamError] InputStream is nil (可能是 iCloud 照片，未下载到本地)")
+        }
+
+        if let outputStream = outputStream {
+            print("[handleStreamError] OutputStream - hasSpaceAvailable: \(outputStream.hasSpaceAvailable), streamStatus: \(outputStream.streamStatus.rawValue)")
+        } else {
+            print("[handleStreamError] OutputStream is nil")
+        }
+
+        // 处理错误情况
         if let error = outputStream?.streamError as NSError? {
+            // 输出流出错，可能影响整个备份流程，取消任务
+            print("[handleStreamError] ❌ OutputStream Error: \(error.localizedDescription) (Code: \(error.code))")
+            self.cancel()  // 只有 outputStream 出错时，才取消整个任务
             self.handleErrorDuringTransfer(error: error)
         } else if let error = inputStream?.streamError as NSError? {
-            self.handleErrorDuringTransfer(error: error)
+            // 输入流出错，可能只是 iCloud 照片问题，不取消整个任务
+            print("[handleStreamError] ⚠️ InputStream Error (可能是 iCloud 照片): \(error.localizedDescription) (Code: \(error.code))")
+//            self.handleErrorDuringTransfer(error: error)
+        } else {
+            print("[handleStreamError] ✅ No critical stream error detected.")
         }
+
+        // 只标记当前 `mediaItem` 为失败，但不取消整个任务
         PhotoBackupQueueManager.photobackTransferQueue.async {
             mediaItem.updateBackupStatus(.backupFailed)
+            print("[handleStreamError] 📌 MediaItem \(mediaItem) marked as backupFailed.")
             completion(false)
         }
-        
     }
+    
     
     // 处理备份异常
     private func handleErrorDuringTransfer(error: NSError) {
@@ -1961,6 +2081,7 @@ extension LXPhotoBackupManager {
                     // Cumulative progress calculation
                     let overallProgress = progressManager.getOverallProgress()
                     let overallCompletedItems = progressManager.getCompletedAssets()
+                    let failedItems = progressManager.getFailedAssets()
                     
                     let remainingTime = self.calculateRemainingTime(
                         totalSize: progressManager.getTotalSize(),
@@ -1972,8 +2093,8 @@ extension LXPhotoBackupManager {
                     progressHandler(
                         identifier,
                         overallProgress,
-                        overallCompletedItems,
-                        totalItems - overallCompletedItems,
+                        overallCompletedItems + failedItems,
+                        totalItems - overallCompletedItems - failedItems,
                         realTimeSpeed,
                         remainingTime
                     )
