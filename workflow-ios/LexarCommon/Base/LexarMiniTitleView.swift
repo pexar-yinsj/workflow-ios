@@ -103,7 +103,7 @@ class LexarMiniTitleView: UIView {
     // Main title label for two-line layout
     lazy var mainTitleLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont.boldSystemFont(ofSize: 20)
+        label.font = UIFont.boldSystemFont(ofSize: 15)
         label.textColor = .black
         return label
     }()
@@ -111,7 +111,7 @@ class LexarMiniTitleView: UIView {
     // Subtitle label for two-line layout
     lazy var subtitleLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 15)
+        label.font = UIFont.systemFont(ofSize: 11)
         label.textColor = getLexarColor(type: .color_text2)
         return label
     }()
