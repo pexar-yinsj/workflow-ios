@@ -196,17 +196,31 @@ class LXPhotosAccess {
     
     /// 根据 localIdentifiers 数组获取所有 PHAssetCollection
     func fetchAlbum_v2(with localIdentifiers: [String]) -> [PHAssetCollection] {
-        let authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        guard authorizationStatus == .authorized else {
-            return [] // 没有权限，直接返回空
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
+        
+        // 确保用户授权了照片访问权限
+        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+            print("[fetchAlbum_v2] No permission to access photo library.")
+            return [] // 没有权限，返回空数组
+        }
+        
+        // 处理 localIdentifiers 为空的情况
+        guard !localIdentifiers.isEmpty else {
+            print("[fetchAlbum_v2] Warning: Empty localIdentifiers array.")
+            return []
         }
         
         let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: localIdentifiers, options: nil)
         
-        // 将 fetchResult 转换为数组并返回
+        // 避免 fetchResult 为空时返回 nil
         var collections: [PHAssetCollection] = []
         fetchResult.enumerateObjects { (collection, _, _) in
             collections.append(collection)
+        }
+        
+        // 记录日志，方便排查问题
+        if collections.isEmpty {
+            print("[fetchAlbum_v2] Warning: No matching albums found for identifiers: \(localIdentifiers)")
         }
         
         return collections
