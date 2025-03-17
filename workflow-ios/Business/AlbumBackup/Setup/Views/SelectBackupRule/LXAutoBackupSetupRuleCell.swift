@@ -37,7 +37,8 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         contentsLabel.text = "app_album_backup_contents".lx_localized()
         containView.addSubview(contentsLabel)
         contentsLabel.snp.makeConstraints { make in
-            make.left.top.right.equalTo(0)
+            make.top.equalTo(16)
+            make.left.right.equalTo(0)
             make.height.equalTo(20)
         }
         
