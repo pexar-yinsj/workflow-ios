@@ -228,7 +228,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             
             
             
-            var canBackup = mediaItem.backupStatus != .backupCompleted
+            // 备份变量的初始化，排除 `.backupCompleted` 和 `.isInCloud`
+            var canBackup = (mediaItem.backupStatus != .backupCompleted && mediaItem.backupStatus != .isInCloud)
             if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.ssdUrl) {
                 // 如果已经备份到磁盘，则不备份
                 canBackup = false

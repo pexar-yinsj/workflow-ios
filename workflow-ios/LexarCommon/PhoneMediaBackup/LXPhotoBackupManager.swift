@@ -459,10 +459,10 @@ class LXPhotoBackupManager {
             
             print(message: "[unbackedAssets-getUnbackedAssets-before]-- \(unbackedAssets.count)")
             // Filter assets to get only unbacked ones
-//            let unbackedAssets = self.unbackedAssets.filter { !$0.isBackupCompleted }
-            let unbackedAssets = self.unbackedAssets.filter { $0.backupStatus != .backupCompleted }
+            let unbackedAssets = self.unbackedAssets.filter {
+                $0.backupStatus != .backupCompleted && $0.backupStatus != .isInCloud
+            }
             print(message: "[unbackedAssets-getUnbackedAssets-after]-- \(unbackedAssets.count)")
-//            completion(unbackedAssets)
             DispatchQueue.main.async {
                 completion(unbackedAssets)
             }
