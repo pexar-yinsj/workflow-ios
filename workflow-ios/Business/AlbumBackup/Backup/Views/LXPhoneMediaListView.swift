@@ -16,8 +16,11 @@ enum PhoneMediaListPageSource {
 }
 
 class LXPhoneMediaListView: LXMediaListBaseView {
+    var backupSelectedMultipleItemsClosure: (([MediaItem]) -> Void)?
     // 标记是 Phone list view 还是待备份的 list view
     private var pageSource: PhoneMediaListPageSource
+    // 定时器间隔
+    private let loadMoreInterval: TimeInterval = 0.5 // 每隔2秒调用一次
     // 无相册权限的 View
     private lazy var accessRestrictedView: LXAlbumAccessRestrictView = {
         return LXAlbumAccessRestrictView()
@@ -36,8 +39,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromSSDMedia), name: .LXSSDMediaUpdated, object: nil)
         
         // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
-        NotificationCenter.default.addObserver(self, selector: #selector(checkAuthorizationStatus), name: UIApplication.didBecomeActiveNotification, object: nil)
-        requestAuthorizationAndLoadPhotos()
+        NotificationCenter.default.addObserver(self, selector: #selector(checkSystemAlbumAccess), name: UIApplication.didBecomeActiveNotification, object: nil)
+        checkSystemAlbumAccess()
     }
     
     @objc private func refreshDataFromSSDMedia() {
@@ -53,9 +56,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-
+    
     override func loadMedia() {
-        requestAuthorizationAndLoadPhotos()
+        checkSystemAlbumAccess()
     }
     
     // Method to load media from the phone's photo library
@@ -161,32 +164,24 @@ class LXPhoneMediaListView: LXMediaListBaseView {
          }
      }
     
-    private func handlePhotoLibraryAccess() {
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+    
+    @objc private func checkSystemAlbumAccess() {
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            
-            // Ensure UI updates are performed on the main thread
             DispatchQueue.main.async {
-                if granted {
-                    // Remove restricted access view and reload the media
+                if status == .authorized {
+                    // 允许完全访问
                     self.cleanupRestrictedAccessView()
+                    self.collectionView.isHidden = false
                     self.loadPhoneMedias(animated: false)
                 } else {
-                    // Show restricted access view if permission is denied
+                    // 受限访问或无权限
                     print("No permission to access the photo library")
+                    self.collectionView.isHidden = true
                     self.addRestrictedAccessView()
                 }
             }
         }
-    }
-    
-    // Call this method in place of both checkAuthorizationStatus and requestAuthorizationAndLoadPhotos
-    @objc private func checkAuthorizationStatus() {
-        handlePhotoLibraryAccess()
-    }
-
-    private func requestAuthorizationAndLoadPhotos() {
-        handlePhotoLibraryAccess()
     }
     
     private func addRestrictedAccessView() {
@@ -210,52 +205,54 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         let targetSize = changeSize()
         let isYearView = (currentFilterType == .filter_view_year)
         
-        
-        // 2. 先使用同步方法获取当前状态，避免延迟
-        let currentItemBackupStatus = mediaItem.getBackupStatusSync()
-      
-//        let currentItemBackupStatus = mediaItem.backupStatus // 当前选中的 item 对应的照片的备份状态
-        let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非多选模式 && 非年度筛选模式 || 磁盘非正常连接
-        let showBackupStatusBtn = (((currentItemBackupStatus == MediaItemBackupStatus.unknown) ||
-                                   (currentItemBackupStatus == MediaItemBackupStatus.waitingForBackup) ||
-                                   (currentItemBackupStatus == MediaItemBackupStatus.pending)) &&
-                                    !isInSelectMode &&
-                                    !isYearView ||
-                                   !isBackupedSSDAccessible)
-        let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
-        // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
-//        let showBackupAnimation = (self.pageSource == .backupListStatusView &&
-//                                   (indexPath.section == 0 && indexPath.item == 0) &&
-//                                   showBackupStatusBtn &&
-//                                   [.backuping].contains(currentBackupStatus))
-        var showBackupAnimation : Bool = false
-        
         if self.pageSource == .backupListStatusView{
+            let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
+            var showBackupAnimation : Bool = false
+            print("=========== section = %d, indexPath.item = %d", indexPath.section, indexPath.item)
             if  (indexPath.section == 0 && indexPath.item == 0) &&
-                    showBackupStatusBtn &&
                     [.backuping].contains(currentBackupStatus){
                 showBackupAnimation = true
             }
-        }
-        else
-        {
-            if  showBackupStatusBtn 
-                    && [.backuping].contains(currentBackupStatus)
-                    && [.waitingForBackup].contains(currentItemBackupStatus)
-            {
-                showBackupAnimation = true
+            cell.configureMedia(mediaItem: mediaItem,
+                                targetSize: targetSize,
+                                desUrl: ssdUrl,
+                                isYearView: isYearView
+            )
+            cell.updateBackupStatusBtn(isYearView: isYearView, showBackupStatusBtn: true, showBackupAnimation: showBackupAnimation)
+        } else {
+            cell.configureMedia(mediaItem: mediaItem,
+                                targetSize: targetSize,
+                                desUrl: ssdUrl,
+                                isYearView: isYearView
+            )
+            
+            
+            
+            var canBackup = mediaItem.backupStatus != .backupCompleted
+            if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.ssdUrl) {
+                // 如果已经备份到磁盘，则不备份
+                canBackup = false
             }
+            // 先使用同步方法获取当前状态，避免延迟
+            let currentItemBackupStatus = mediaItem.getBackupStatusSync()
+          
+            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+            // cell 展示备份状态 Button 的条件：当前 item 未被备份过 && 非年度筛选模式 || 磁盘非正常连接
+            let showBackupStatusBtn = (canBackup &&
+                                       !isYearView ||
+                                       !isBackupedSSDAccessible)
+            let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
+            // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
+            var showBackupAnimation : Bool = false
+            
+//            if  showBackupStatusBtn
+//                    && [.backuping].contains(currentBackupStatus)
+//                    && [.waitingForBackup].contains(currentItemBackupStatus)
+//            {
+//                showBackupAnimation = true
+//            }
+            cell.updateBackupStatusBtn(isYearView: isYearView, showBackupStatusBtn: showBackupStatusBtn, showBackupAnimation: showBackupAnimation)
         }
-        
-        
-        cell.configureMedia(mediaItem: mediaItem,
-                            targetSize: targetSize,
-                            desUrl: ssdUrl,
-                            isYearView: isYearView,
-                            showBackupStatusBtn: showBackupStatusBtn,
-                            showBackupAnimation: showBackupAnimation
-        )
     }
     
     // MARK:-- 选择模式数据源筛选
@@ -289,10 +286,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }
         
         // Request authorization to delete assets
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            
-            if granted {
+            if status == .authorized {
+                // 允许完全访问
                 LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
                     LXCustomToast.shared.show(
                         message: "deleting".lx_localized(),
@@ -311,7 +308,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                             icon: UIImage(named: "preview_operation_done"),
                             isLoading: false,
                             duration: 3.0,
-                            interaction: false,
+                            interaction: true,
                             bottomOffset: 152
                         )
                         self.removeBottomBar()
@@ -325,12 +322,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                             icon: nil,
                             isLoading: false,
                             duration: 1.0,
-                            interaction: false,
+                            interaction: true,
                             bottomOffset: 152
                         )
                     }
                 }
             } else {
+                // 受限访问或无权限
                 self.isProcessing = false
                 print("No permission to delete from the photo library.")
                 LXCustomToast.shared.show(
@@ -346,6 +344,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     }
     
     override func handleBackupAction() {
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
         let selectedMediaItems = self.getToBackupItems()
         guard !selectedMediaItems.isEmpty else {
             print("Only one item can be backed up at a time.")
@@ -353,36 +355,9 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             return
         }
         
-        let diskPath = self.ssdUrl
-        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
-            selectedMediaItems,
-            diskPath: diskPath,
-            progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
-                guard let self = self else { return }
-                
-                // Calculate the total number of items
-                let totalItems = completedPhotos + remainingAssets
-                print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
-                print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
-            },
-            completion: {[weak self] success, error in
-                guard let self = self else { return }
-                
-                // Reset the processing flag after backup completion
-                self.isProcessing = false
-                if success {
-                    print("Backup completed successfully!")
-                    NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
-                } else {
-                    // Handle backup failure
-                    print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                }
-            }, 
-            sizeCompletion: { totalSize in
-                // Handle the total size of the unbacked items
-                print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
-            }
-        )
+        if let selectAlbums = backupSelectedMultipleItemsClosure {
+            selectAlbums(selectedMediaItems)
+        }
     }
     
     // 更新 CollectionView，并处理动画逻辑

@@ -129,10 +129,15 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         }
             
         hasRequestedAlbums = true
-        LXPhotosAccess.requestPhotoLibraryAccess { [weak self] granted in
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
-            if granted {
-                self.albumsWithAssets = self.pageSource == .initialSetup ? LXPhotosAccess.shared.loadAlbums() : self.loadSavedAlbums()
+            if status == .authorized {
+                // 允许完全访问
+                if self.pageSource == .initialSetup {
+                    self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+                } else {
+                    self.albumsWithAssets = self.loadSavedAlbums() ?? []
+                }
                 self.initializeSelection()
                 DispatchQueue.main.async {
                     self.delegate?.didGrantPhotoLibraryAccess()
@@ -142,8 +147,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
                     self.showEmptyViewIfNoAlbumsSelected()
                 }
             } else {
-                print("没有访问相册的权限")
-                // Show restricted access view if permissions are denied
+                // 受限访问或无权限
                 DispatchQueue.main.async {
                     self.delegate?.didDenyPhotoLibraryAccess()
                     self.addRestrictedAccessView()

@@ -12,6 +12,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     var setRulesClosure: (() -> Void)?
     var finishClosure: (() -> Void)?
     var selectBackupAlbumClosure: (() -> Void)?
+    private var selectAlbumCount: Int = 0
     
     var pageSource: PageSource // Add PageSource property
     
@@ -36,6 +37,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         self.pageSource = source // Initialize the property first
         super.init(frame: frame)  // Then call the superclass initializer
         createSubViews()
+        checkSystemAlbumAccess()
+        NotificationCenter.default.addObserver(self, selector: #selector(checkSystemAlbumAccess), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -135,9 +138,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 1:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupAlbumsCell", for: indexPath) as! LXBackupSetupAlbumsCell
                 cell.selectionStyle = .none
-                let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums()
-                let albumCount = selectedAlbums?.count ?? 0
-                let desc = albumCount > 0 ? String(format: "app_album_selected_albums_tip".lx_localized(),albumCount) : "No albums selected"
+                let desc = self.selectAlbumCount > 0 ? String(format: "app_album_selected_albums_tip".lx_localized(),self.selectAlbumCount) : "No albums selected"
                 cell.configContainView(title: "app_album_select_phone_albums".lx_localized(), des: desc)
                 return cell
             case 2:
@@ -264,6 +265,24 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                     LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: true)
                 } else {
                     self.showBackupRuleChangeConfirmAlert()
+                }
+                self.tableView.reloadData()
+            }
+        }
+    }
+    
+    /// 请求相册权限后更新页面
+    @objc private func checkSystemAlbumAccess() {
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                if status == .authorized {
+                    // 允许完全访问
+                    let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums()
+                    self.selectAlbumCount = selectedAlbums?.count ?? 0
+                } else {
+                    // 受限访问或无权限
+                    self.selectAlbumCount = 0
                 }
                 self.tableView.reloadData()
             }

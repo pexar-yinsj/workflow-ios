@@ -106,14 +106,9 @@ class LXPhotosAccess {
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
     
     // 请求照片库访问权限
-    static func requestPhotoLibraryAccess(completion: @escaping (Bool) -> Void) {
-        let status = PHPhotoLibrary.authorizationStatus()
-        if status == .notDetermined {
-            PHPhotoLibrary.requestAuthorization { newStatus in
-                completion(newStatus == .authorized)
-            }
-        } else {
-            completion(status == .authorized)
+    static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
+        PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
+            completion(status)
         }
     }
     
@@ -201,8 +196,8 @@ class LXPhotosAccess {
     
     /// 根据 localIdentifiers 数组获取所有 PHAssetCollection
     func fetchAlbum_v2(with localIdentifiers: [String]) -> [PHAssetCollection] {
-        let authorizationStatus = PHPhotoLibrary.authorizationStatus()
-        guard authorizationStatus == .authorized || authorizationStatus == .limited else {
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        guard authorizationStatus == .authorized else {
             return [] // 没有权限，直接返回空
         }
         
@@ -756,22 +751,10 @@ class LXPhotosAccess {
             completion(false, NSError(domain: "LXPhotosAccess", code: 5, userInfo: [NSLocalizedDescriptionKey: "Unsupported media type"]))
         }
     }
-    
-    // 请求相册访问权限
-    private func requestAuthorizationIfNeeded(completion: @escaping (PHAuthorizationStatus) -> Void) {
-        let status = PHPhotoLibrary.authorizationStatus()
-        if status == .notDetermined {
-            PHPhotoLibrary.requestAuthorization { newStatus in
-                completion(newStatus)
-            }
-        } else {
-            completion(status)
-        }
-    }
-    
+        
     // 保存图片到系统相册
     private func saveImageToAlbum(imageUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return
@@ -806,7 +789,7 @@ class LXPhotosAccess {
     
     // 保存视频到系统相册
     private func saveVideoToAlbum(videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return
@@ -841,7 +824,7 @@ class LXPhotosAccess {
     
     // 保存 Live Photos 到系统相册
     private func saveLivePhotoToAlbum(imageUrl: URL, videoUrl: URL, albumName: String = lexarAlbumName, completion: @escaping (Bool, Error?) -> Void) {
-        requestAuthorizationIfNeeded { status in
+        LXPhotosAccess.requestSystemAlbumAccess { status in
             guard status == .authorized else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: "No permission to access the photo library."]))
                 return
@@ -895,6 +878,35 @@ class LXPhotosAccess {
             
             // 打印日志
             print("[didSaveMediaItemsAndRefreshSystemAlbum--after] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            
+            // 在主线程中返回结果
+            DispatchQueue.main.async {
+                completion(results)
+            }
+        }
+    }
+    
+    // 删除了外接盘的数据后更新相册里 item 的状态
+    func didDeleteSSDMediaItemsAndRefreshSystemAlbum(
+        mediaItems: [MediaItem],
+        completion: @escaping ([Bool]) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--before] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
+            let results = mediaItems.map { mediaItem -> Bool in
+                if self.cachedMediaItems.contains(where: { $0.asset?.localIdentifier == mediaItem.fileAssetIdentifier }) {
+                    self.cachedMediaItems.removeAll { $0 == mediaItem } // 删除
+                    mediaItem.updateBackupStatus(.unknown)
+                    return true
+                } else {
+                    return false // 手机相册不存在该资源
+                }
+            }
+            
+            // 打印日志
+            print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--after] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
             
             // 在主线程中返回结果
             DispatchQueue.main.async {

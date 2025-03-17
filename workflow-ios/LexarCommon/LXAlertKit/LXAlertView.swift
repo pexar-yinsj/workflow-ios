@@ -48,9 +48,9 @@ class LXAlertView: UIView {
     // alert descriptionLabel
     private lazy var descriptionLabel: UILabel = {
         let descriptionLabel = UILabel()
-        descriptionLabel.font = .systemFont(ofSize: 13, weight: .regular)
+        descriptionLabel.font = .systemFont(ofSize: 15, weight: .regular)
         descriptionLabel.textColor = getLexarColor(type: .color_text0)
-        descriptionLabel.textAlignment = .left
+        descriptionLabel.textAlignment = .center
         descriptionLabel.text = ""
         descriptionLabel.lineBreakMode = .byWordWrapping
         descriptionLabel.numberOfLines = 0
@@ -94,6 +94,7 @@ class LXAlertView: UIView {
     static func showLXAlertView(topImageName: String?,
                                 title: String?,
                                 description: String?,
+                                attributedDescription: NSAttributedString?,
                                 allowBtnTitle: String?,
                                 cancleBtnTitle: String?,
                                 allowCallback: LXAlertAllowCallBack?,
@@ -138,7 +139,20 @@ class LXAlertView: UIView {
             previousView = titleLab
         }
         
-        if (!description.isNilOrEmpty) {
+        if let attributedString = attributedDescription, attributedString.length > 0 {
+            let descriptionLabel = alertView.descriptionLabel
+            descriptionLabel.attributedText = attributedString
+            alertContainerView.addSubview(descriptionLabel)
+            descriptionLabel.snp.makeConstraints { make in
+                if let previous = previousView {
+                    make.top.equalTo(previous.snp.bottom).offset(8)
+                } else {
+                    make.top.equalToSuperview().offset(24)
+                }
+                make.left.right.equalToSuperview().inset(24)
+            }
+            previousView = descriptionLabel
+        } else if (!description.isNilOrEmpty) {
             let descriptionLabel = alertView.descriptionLabel
             descriptionLabel.text = description
             alertContainerView.addSubview(descriptionLabel)
@@ -152,6 +166,8 @@ class LXAlertView: UIView {
             }
             previousView = descriptionLabel
         }
+        
+        
         
         if (!allowBtnTitle.isNilOrEmpty) {
             let allowButton = alertView.allowButton

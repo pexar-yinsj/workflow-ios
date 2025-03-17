@@ -49,6 +49,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         
         setupTotalCountLabel()
+        self.triggerDatabaseScanIfNeeded(context: "")
     }
     
     required init?(coder: NSCoder) {
@@ -65,23 +66,21 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     private func triggerDatabaseScanIfNeeded(context: String) {
-        // TODO:Comic,这个扫描文件插入的操作，先不执行
-//        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-//        if ![.backuping, .checking, .scanning].contains(currentStatus) {
-//            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
-//                guard let self = self else { return }
-//                if needRefreshData {
-//                    print("Database scan completed. Refreshing data...")
-//                    // 刷新页面的逻辑
-//                    // 扫描完数据库，清除完脏数据，强制刷新一下
-//                     self.loadMediaFromSSD()
-//                } else {
-//                    print("Database scan completed. No refresh needed.")
-//                }
-//            }
-//        } else {
-//            print("[\(context)] scanDatabaseAndReset skipped. Current status: \(currentStatus)")
-//        }
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if ![.backuping, .checking].contains(currentStatus) {
+            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
+                guard let self = self else { return }
+                if needRefreshData {
+                    print("Database scan completed. Refreshing data...")
+                    // 扫描完数据库，清除完脏数据，强制刷新一下
+                     self.loadMediaFromSSD()
+                } else {
+                    print("Database scan completed. No refresh needed.")
+                }
+            }
+        } else {
+            print("[\(context)] scanDatabaseAndReset skipped. Current status: \(currentStatus)")
+        }
     }
     
     // 处理单个备份，非自动备份情况下
@@ -161,6 +160,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
         DispatchQueue.main.async {
             self.isInSelectMode = false
             self.updateCollectionView(animated: true)
+        }
+        
+        LXPhotosAccess.shared.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) { results in
+            NotificationCenter.default.post(name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: self, userInfo: nil)
         }
         
         // 计算耗时
@@ -269,14 +272,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private func loadMediaFromSSD() {
         // 重置数据
         self.resetMediaData()
-        
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
                 // Place UI-related code here
                 self.startLoading() // example call
             }
         }
-        
         loadMediaFromSSD_V2()
     }
     
@@ -348,6 +349,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 if additionalFileRecords.isEmpty {
 //                    print("[loadMoreMediaFromSSD] No more records to load.")
+                    DispatchQueue.main.async {
+                        self.stopLoading()
+                    }
                     return
                 }
                 
@@ -463,79 +467,83 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
-        let selectedItems = self.getSelectedItems()
-        // Only allow a single file to be saved at a time
-        guard !selectedItems.isEmpty else {
-            self.isProcessing = false
-            print("Please select a single item to save.")
-            return
-        }
-        
-        // 备份没有Toast
-//        LXCustomToast.shared.show(
-//            message: "saving".lx_localized(),
-//            icon: nil,
-//            isLoading: true,
-//            duration: 30.0,
-//            interaction: false,
-//            bottomOffset: 152
-//        )
-//        self.showLoadingToast(message: "saving".lx_localized())
-        self.showLoadingToast(message: "saving".lx_localized())
-        
-        // 将选中的照片或视频备份到外接盘
-        selectedItems.enumerated().forEach { index, mediaItem in
-            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+            guard let self = self else { return }
+            if !(status == .authorized) {
+                // 非允许完全访问
+                DispatchQueue.main.async {
+                    LXAlertView.showLXAlertView(topImageName: nil,
+                                                title: nil,
+                                                description: "app_album_no_permission_desc".lx_localized(),
+                                                attributedDescription: nil,
+                                                allowBtnTitle: "ok".lx_localized(),
+                                                cancleBtnTitle: "",
+                                                allowCallback: nil,
+                                                cancleCallBack: nil)
+                }
+                return
+            }
+            
+            let selectedItems = self.getSelectedItems()
+            // Only allow a single file to be saved at a time
+            guard !selectedItems.isEmpty else {
                 self.isProcessing = false
-                // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
-                if success {
-                    // 备份没有Toast
-//                    LXCustomToast.shared.show(
-//                        message: "saved".lx_localized(),
-//                        icon: UIImage(named: "preview_operation_done"),
-//                        isLoading: false,
-//                        duration: 3.0,
-//                        interaction: false,
-//                        bottomOffset: 152
-//                    )
-                    self.showSucceedToast(message: "saved".lx_localized())
-                    // 刷新 UI
-                    DispatchQueue.main.async {
-                        self.isInSelectMode = false
-                        self.updateCollectionView(animated: true)
-                    }
-                    
-                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    self.removeBottomBar()
-                    
-                } else {
-                    print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
-                    if let error = error as NSError? {
-                        print("Error saving media 保存失败: \(error.localizedDescription)")
-                        print("Error saving media 错误代码: \(error.code)")
-                        print("Error saving media 错误信息: \(error.userInfo)")
+                print("Please select a single item to save.")
+                return
+            }
+            
+            self.showLoadingToast(message: "saving".lx_localized())
+            
+            // 将选中的照片或视频备份到外接盘
+            selectedItems.enumerated().forEach { index, mediaItem in
+                LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                    self.isProcessing = false
+                    // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
+                    if success {
+                        self.showSucceedToast(message: "saved".lx_localized())
+                        // 刷新 UI
+                        DispatchQueue.main.async {
+                            self.isInSelectMode = false
+                            self.updateCollectionView(animated: true)
+                        }
                         
-                        // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
-                        if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
-                            NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
-                                "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                "errorDescription": error.localizedDescription
-                            ])
+                        NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                        self.removeBottomBar()
+                        
+                    } else {
+                        print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                        if let error = error as NSError? {
+                            print("Error saving media 保存失败: \(error.localizedDescription)")
+                            print("Error saving media 错误代码: \(error.code)")
+                            print("Error saving media 错误信息: \(error.userInfo)")
+                            
+                            // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
+                            if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                                NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
+                                    "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                    "errorDescription": error.localizedDescription
+                                ])
+                            }
+                        }
+                        self.showSucceedToast(message: "saved".lx_localized())
+                        // 刷新 UI
+                        DispatchQueue.main.async {
+                            self.isInSelectMode = false
+                            self.updateCollectionView(animated: true)
+                            self.removeBottomBar()
                         }
                     }
-                    self.showSucceedToast(message: "Failed".lx_localized())
-                    // 刷新 UI
-                    DispatchQueue.main.async {
-                        self.isInSelectMode = false
-                        self.updateCollectionView(animated: true)
-                    }
-                    self.removeBottomBar()
                 }
             }
         }
     }
     
     override func handleDeleteAction() {
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
+        
         let selectedItems = self.getSelectedItems()
         // If no items are selected, simply return
         guard !selectedItems.isEmpty else {

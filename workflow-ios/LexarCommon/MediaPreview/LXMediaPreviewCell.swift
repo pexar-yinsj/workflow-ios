@@ -168,7 +168,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 if isGif {
                     self?.imageView.isHidden = true
                     self?.gifImageView.isHidden = false
-                    self?.loadAndPlayGIF(from: asset)
+                    self?.loadAndPlayGIFWithAsset(from: asset)
                 } else {
                     self?.imageView.isHidden = false
                     self?.gifImageView.isHidden = true
@@ -242,7 +242,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     }
     
     // 播放 GIF 图
-    private func loadAndPlayGIF(from asset: PHAsset) {
+    private func loadAndPlayGIFWithAsset(from asset: PHAsset) {
         self.imageView.isHidden = true
         self.gifImageView.isHidden = false
         
@@ -261,6 +261,31 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 if let gifImage = SDAnimatedImage(data: data) {
                     self.gifImageView.image = gifImage
                 }
+            }
+        }
+    }
+    
+    /// 判断 URL 是否指向 GIF 图片
+    private func isGIFWithUrl(imgUrl: URL?, completion: @escaping (Bool) -> Void) {
+        // 1. 先检查 URL 后缀
+        if imgUrl?.pathExtension.lowercased() == "gif" {
+            completion(true)
+        } else {
+            completion(false)
+        }
+    }
+    
+    // 播放 GIF 图
+    private func loadAndPlayGIFWithUrl(url: URL?) {
+        guard let imgUrl = url else { return }
+        
+        self.imageView.isHidden = true
+        self.gifImageView.isHidden = false
+        
+        // 使用 SDAnimatedImage 来显示 GIF
+        DispatchQueue.main.async {
+            if let gifImage = SDAnimatedImage(contentsOfFile: imgUrl.path) {
+                self.gifImageView.image = gifImage
             }
         }
     }
@@ -343,6 +368,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 LXAlertView.showLXAlertView(topImageName: nil,
                                             title: nil,
                                             description: "file_manager_backup_source_storage_error".lx_localized(),
+                                            attributedDescription: nil,
                                             allowBtnTitle: "ok".lx_localized(),
                                             cancleBtnTitle: "",
                                             allowCallback: nil,
@@ -364,35 +390,47 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
     }
  
-    // Configure with PHAsset (for system photos or live photos)
-    func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
+    /// 先加载缩略图
+    func addPreviewImageWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = false
         
-        // 视频和live photo 优先加载静态图
-        if mediaItem.mediaItemType == .MediaItem_livephoto || mediaItem.mediaItemType == .MediaItem_video { // TODO:Comic 这里会比较慢，需要提前加载一下
-            LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
-                guard let self = self else { return }
-                if let thumbnail = thumbnail {
+        LXExternalSSDMediaAccess.shared.generatePreviewImage(for: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
+            guard let self = self else { return }
+            if let thumbnail = thumbnail {
+                runOnMainThread {
                     self.imageView.image = thumbnail
-                } else {
-                    print("Failed to load thumbnail")
                 }
+            } else {
+                print("Failed to load thumbnail")
             }
         }
+    }
+    
+    // Configure with PHAsset (for system photos or live photos)
+    func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
+        self.addPreviewImageWithMediaItem(mediaItem, targetSize: targetSize)
        
-        
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:
             // TODO:comic
             print(message: "MediaItem_unknow")
         case .MediaItem_image:
             if let imgUrl =  mediaItem.imgUrl{
-                LXExternalSSDMediaAccess.shared.getHighQualityImage(from: imgUrl) { [weak self] hdImage in
-                    self?.imageView.isHidden = false
-                    self?.imageView.image = hdImage
-                }
+                isGIFWithUrl(imgUrl: imgUrl, completion: { [self] isGif in
+                    if isGif {
+                        self.imageView.isHidden = true
+                        self.gifImageView.isHidden = false
+                        self.loadAndPlayGIFWithUrl(url: imgUrl)
+                    } else {
+                        self.gifImageView.isHidden = true
+                        LXExternalSSDMediaAccess.shared.getHighQualityImage(from: imgUrl) { [weak self] hdImage in
+                            self?.imageView.isHidden = false
+                            self?.imageView.image = hdImage
+                        }
+                    }
+                })
                 livePhotoIcon.isHidden = true
             }
         case .MediaItem_livephoto:
@@ -551,6 +589,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     func playVideo() {
         guard let player = player else { return }
+        
+        // 确保有声音
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player.volume = 1.0
+        
         addPeriodicTimeObserver()
         player.play()
         videoPlayController?.setPlayPauseState(isPlaying: true)

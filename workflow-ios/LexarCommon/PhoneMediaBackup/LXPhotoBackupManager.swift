@@ -607,86 +607,97 @@ class LXPhotoBackupManager {
     
     // MARK: --
     // MARK: -- Database ,扫描数据库，清理脏数据
-//    func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-//            guard let self = self else { return }
-//            // 提前检查取消状态
-//            guard !self.isCancelled else {
-//                print("[scanDatabaseAndReset] Operation cancelled before start.")
-//                completion(false)
-//                return
-//            }
-//            
-//            let startTime = Date() // 记录开始时间
-//            var needRefreshData = false // 默认不需要刷新
-//            
-//            do {
-//                // 获取当前磁盘 ID
-//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
-//                    print("[scanDatabaseAndReset] No disk ID available.")
-//                    DispatchQueue.main.async {
-//                        completion(false) // 无磁盘 ID，不需要刷新
-//                    }
-//                    return
-//                }
-//                
-//                // Step 1: 获取所有未删除的记录
-//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
-//                
-//                // Step 2: 检查文件是否存在
-//                var toUpdate: [Int64] = []
-//                for record in records {
-//                    // 在循环中检查取消状态
-//                    guard !self.isCancelled else {
-//                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
-//                        completion(false)
-//                        return
-//                    }
-//                    
-//                    let baseURL = URL(fileURLWithPath: record.filePath)
-//                    let fileName = record.fileName
-//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
-//                    
-//                    // 根据类型构建 fileURL
-//                    var fileURL: URL
-//                    switch mediaType {
-//                    case .MediaItem_image:
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-//                    case .MediaItem_livephoto:
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-//                    case .MediaItem_video:
-//                        fileURL = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
-//                    default:
-//                        fileURL = baseURL.appendingPathComponent(fileName)
-//                    }
-//                    
-//                    // 检查文件是否存在
-//                    if !FileManager.default.fileExists(atPath: fileURL.path) {
-//                        toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-//                    }
-//                }
-//                
-//                // Step 3: 更新数据库状态
-//                if !toUpdate.isEmpty {
-//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
-//                    needRefreshData = true // 如果有更新，标记需要刷新
-//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
-//                }
-//            } catch {
-//                print("[scanDatabaseAndReset] Error: \(error)")
-//            }
-//            
-//            // 记录结束时间并计算耗时
-//            let endTime = Date()
-//            let elapsedTime = endTime.timeIntervalSince(startTime)
-//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
-//            
-//            // 调用完成回调，返回是否需要刷新数据
-//            DispatchQueue.main.async {
-//                completion(needRefreshData)
-//            }
-//        }
-//    }
+    // 检查磁盘中文件是否存在，如果文件不存在则删除数据库中对应的记录
+    func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
+            completion(false)
+            return
+        }
+        
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            // 提前检查取消状态
+            guard !self.isCancelled else {
+                print("[scanDatabaseAndReset] Operation cancelled before start.")
+                DispatchQueue.main.async {
+                    completion(false)
+                }
+                return
+            }
+            
+            let startTime = Date() // 记录开始时间
+            var needRefreshData = false // 默认不需要刷新
+            
+            do {
+                // 获取当前磁盘 ID
+                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
+                    print("[scanDatabaseAndReset] No disk ID available.")
+                    DispatchQueue.main.async {
+                        completion(false) // 无磁盘 ID，不需要刷新
+                    }
+                    return
+                }
+                
+                // Step 1: 获取所有未删除的记录
+                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
+                
+                // Step 2: 检查文件是否存在
+                var toUpdate: [Int64] = []
+                for record in records {
+                    // 在循环中检查取消状态
+                    guard !self.isCancelled else {
+                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
+                        DispatchQueue.main.async {
+                            completion(false)
+                        }
+                        return
+                    }
+                    
+                    let baseURL = URL(fileURLWithPath: record.filePath)
+                    let fileName = record.fileName
+                    let mediaType = MediaItemType(intValue: record.mediaItemType)
+                    
+                    if record.fromResource == 0 && (mediaType == .MediaItem_livephoto) {
+                        // 来自 App 备份且文件为 livePhoto
+                        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension // **去掉 .livephoto 扩展名**
+                        // **拼接 .jpeg 和 .mov**
+                        let pictureURL = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
+                        let videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+                        // 检查文件是否存在，对于 livePhoto 类型的文件必须两个文件同时存在才能算文件存在
+                        if !FileManager.default.fileExists(atPath: pictureURL.path) || !FileManager.default.fileExists(atPath: videoUrl.path) {
+                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+                        }
+                    } else {
+                        let fileURL = baseURL.appendingPathComponent(fileName) // 来自外部磁盘的 livePhoto 也当成普通文件处理
+                        // 检查文件是否存在
+                        if !FileManager.default.fileExists(atPath: fileURL.path) {
+                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+                        }
+                    }
+                }
+                
+                // Step 3: 更新数据库状态
+                if !toUpdate.isEmpty {
+                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
+                    needRefreshData = true // 如果有更新，标记需要刷新
+                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
+                }
+            } catch {
+                print("[scanDatabaseAndReset] Error: \(error)")
+            }
+            
+            // 记录结束时间并计算耗时
+            let endTime = Date()
+            let elapsedTime = endTime.timeIntervalSince(startTime)
+            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
+            
+            // 调用完成回调，返回是否需要刷新数据
+            DispatchQueue.main.async {
+                completion(needRefreshData)
+            }
+        }
+    }
 }
 
 extension LXPhotoBackupManager {
@@ -1168,7 +1179,7 @@ extension LXPhotoBackupManager {
             }
             
             if let error = writeError {
-                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                 return
             }
         }) { error in
@@ -1188,7 +1199,7 @@ extension LXPhotoBackupManager {
             //            }
             
             if let error = error {
-                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                 return
             }
             
@@ -1544,12 +1555,12 @@ extension LXPhotoBackupManager {
                             
                         } else {
                             // 写入失败处理
-                            self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                            self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                             return
                         }
                     } else if bytesRead < 0 {
                         print("Error reading image chunk from source")
-                        self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
+                        self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                         return
                     } else {
                         break
@@ -1765,12 +1776,12 @@ extension LXPhotoBackupManager {
                             } else {
                                 print("Error writing video chunk to disk")
                                 // 写入失败处理
-                                self.handleStreamError(outputStream: outputStream, mediaItem: mediaItem, completion: completion)
+                                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                                 return
                             }
                         } else if bytesRead < 0 {
                             print("Error reading video chunk from source")
-                            self.handleStreamError(inputStream: inputStream, mediaItem: mediaItem, completion: completion)
+                            self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                             return
                         } else {
                             break
@@ -1811,7 +1822,7 @@ extension LXPhotoBackupManager {
                                 mediaItem.videoUrl = finalFileUrl
                             } catch {
                                 print("Failed to replace file: \(error.localizedDescription)")
-                                self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                                self.handleStreamError(progressManager: progressManager, inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                                 return
                             }
                         } else {
@@ -1830,7 +1841,7 @@ extension LXPhotoBackupManager {
                 }
                 catch{
                     print("Backup failed with error: \(error.localizedDescription)")
-                    self.handleStreamError(inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
+                    self.handleStreamError(progressManager: progressManager, inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                     return
                 }
             }
@@ -1899,6 +1910,20 @@ extension LXPhotoBackupManager {
         }
     }
     
+    // 判断流写入异常是否为外接盘空间不够导致的
+    private func isSSDWriteOutOfSpaceError (error: Error?) -> Bool {
+        guard let nsError = error as NSError? else {
+            return false
+        }
+        if (nsError.code == 28) {
+            // 这里实际测试出来外接盘空间不够的 code 为 28 不是 NSFileWriteOutOfSpaceError
+            print("============ 外接盘空间不够")
+            return true
+        } else {
+            return false
+        }
+    }
+    
     // 处理流写入异常
 //    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
 //        inputStream?.close()
@@ -1929,11 +1954,8 @@ extension LXPhotoBackupManager {
         }
     }
     
-    private func handleStreamError(inputStream: InputStream? = nil,
-                                   outputStream: OutputStream? = nil,
-                                   mediaItem: MediaItem,
-                                   completion: @escaping (Bool) -> Void) {
-        // 关闭当前流
+    // 关闭当前流
+    private func handleStreamError(progressManager: BackupProgressManager, inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
         inputStream?.close()
         outputStream?.close()
 
@@ -1960,7 +1982,17 @@ extension LXPhotoBackupManager {
             // 输出流出错，可能影响整个备份流程，取消任务
             print("[handleStreamError] ❌ OutputStream Error: \(error.localizedDescription) (Code: \(error.code))")
             self.cancel()  // 只有 outputStream 出错时，才取消整个任务
-            self.handleErrorDuringTransfer(error: error)
+            var sSDWriteOutOfSpaceErrorDescription = NSMutableAttributedString()
+            if self.isSSDWriteOutOfSpaceError(error: outputStream?.streamError) {
+                // 外接盘空间不够的报错单独处理
+                let completedItemsCount = progressManager.getCompletedAssets()
+                let failedItemsCount = progressManager.getFailedAssets()
+                let totalItemsCount = (completedItemsCount + failedItemsCount == 0) ? 1 : (completedItemsCount + failedItemsCount)
+                let originalStr = String(format:"app_album_backed_up_tip".lx_localized(), completedItemsCount, totalItemsCount)
+                let boldStr = String(format:"app_album_backed_up_tip_highlight".lx_localized(), completedItemsCount, totalItemsCount)
+                sSDWriteOutOfSpaceErrorDescription = originalStr.boldSubstring(substring: boldStr, normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
+            }
+            self.handleErrorDuringTransfer(error: error, sSDWriteOutOfSpaceErrorDescription: sSDWriteOutOfSpaceErrorDescription)
         } else if let error = inputStream?.streamError as NSError? {
             // 输入流出错，可能只是 iCloud 照片问题，不取消整个任务
             print("[handleStreamError] ⚠️ InputStream Error (可能是 iCloud 照片): \(error.localizedDescription) (Code: \(error.code))")
@@ -1979,14 +2011,15 @@ extension LXPhotoBackupManager {
     
     
     // 处理备份异常
-    private func handleErrorDuringTransfer(error: NSError) {
+    private func handleErrorDuringTransfer(error: NSError, sSDWriteOutOfSpaceErrorDescription: NSAttributedString?) {
         DispatchQueue.main.async {
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(error.code), Description: \(error.localizedDescription)")
             
             // 发送错误通知
             NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
                 "errorCode": error.code,
-                "errorDescription": error.localizedDescription
+                "errorDescription": error.localizedDescription,
+                "sSDWriteOutOfSpaceErrorDescription": sSDWriteOutOfSpaceErrorDescription ?? NSMutableAttributedString()
             ])
             
             switch error.code {
@@ -2162,8 +2195,7 @@ extension LXPhotoBackupManager {
             self.unbackedAssets = unbackedItems // Set unbacked items
             print("[checkAndPrepareForBackup] Total unbacked items: \(self.unbackedAssets.count)")
             
-            // Check if auto-backup is supported
-            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+            if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
                 // Set status to idle if auto-backup is supported
                 self.currentBackupStatus = .idle
                 print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")

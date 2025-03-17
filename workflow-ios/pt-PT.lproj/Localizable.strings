@@ -167,6 +167,7 @@
 "app_album_new_items_checking" = "Verificação de novos itens";
 "app_album_no_new_items" = "Não há novos itens para backup";
 "app_album_copy_speed_about" = "Sobre  %@ (%@)";
+"app_album_copy_speed_no_about" = "%@ (%@)";
 "app_album_file_items" = "%@ itens";
 "app_album_backed_up" = "Backup Efetuado";
 "app_album_back_up" = "Backup";

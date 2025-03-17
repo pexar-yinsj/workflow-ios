@@ -176,6 +176,7 @@
 "app_album_new_items_checking" = "새로운 항목 스캔";
 "app_album_no_new_items" = "백업할 새 항목이 없습니다";
 "app_album_copy_speed_about" = " %@ (%@) 소개";
+"app_album_copy_speed_no_about" = "%@ (%@)";
 "app_album_file_items" = "%@개 아이템";
 "app_album_backed_up" = "백업됨";
 "app_album_back_up" = "백업";

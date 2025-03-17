@@ -31,6 +31,54 @@ class LXExternalSSDMediaAccess {
             
     private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
  
+    /// 判断外接盘的权限
+    public func isExternalDriveReadOnly() -> Bool {
+        guard let url = LXExternalSSDMediaAccess.shared.getBackupSSDUrl() else {
+            return true
+        }
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.volumeIsReadOnlyKey])
+            return resourceValues.volumeIsReadOnly ?? false
+        } catch {
+            print("获取存储设备信息失败: \(error)")
+            return true  // 失败时假设设备是只读的
+        }
+    }
+    
+    public func showExternalDriveReadOnlyError () {
+        DispatchQueue.main.async {
+            let one = NSAttributedString(string: "1. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+            let readOnlyErrorStr = "app_album_read_only_dialog_tip".lx_localized().boldSubstring(substring: "app_album_read_only_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
+            let lineBreak = NSAttributedString(string: "\n\n", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+            let two = NSAttributedString(string: "2. ", attributes: [.foregroundColor: getLexarColor(type: .color_text0)])
+            let useErrorStr = "app_album_file_in_use_dialog_tip".lx_localized().boldSubstring(substring: "app_album_file_in_use_dialog_tip_highlight".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text0))
+            let descriptionStr =  NSMutableAttributedString()
+            descriptionStr.append(one)
+            descriptionStr.append(readOnlyErrorStr)
+            descriptionStr.append(lineBreak)
+            descriptionStr.append(two)
+            descriptionStr.append(useErrorStr)
+            
+            let topImageName = "common_error" // 写入失败 error_write // TODO
+            let title = "app_album_write_error_title".lx_localized()
+            let allowBtnTitle = "ok".lx_localized()
+            let cancleBtnTitle = ""
+            let allowCallBack = {}
+            let cancleCallBack = {}
+            
+            // 显示自定义弹框
+            LXAlertView.showLXAlertView(topImageName: topImageName,
+                                        title: title,
+                                        description: nil,
+                                        attributedDescription: descriptionStr,
+                                        allowBtnTitle: allowBtnTitle,
+                                        cancleBtnTitle: cancleBtnTitle,
+                                        allowCallback: allowCallBack,
+                                        cancleCallBack: cancleCallBack)
+            LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
+        }
+    }
+    
     func getCurrentDiskId() -> String? {
         // 获取 SSD URL
         guard let resolvedSSDURL = getBackupSSDUrl() else {
@@ -375,7 +423,8 @@ class LXExternalSSDMediaAccess {
             videoDuration: fileRecord.duration, // 从 FileRecord 转换为 MediaItem 的 duration
             mediaItemType: mediaType,
             fromResource: fileRecord.fromResource,
-            fileRecordID: fileRecord.id
+            fileRecordID: fileRecord.id,
+            fileAssetIdentifier: fileRecord.fileAssetIdentifier
         )
     }
     

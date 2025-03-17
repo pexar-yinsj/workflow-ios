@@ -176,6 +176,7 @@
 "app_album_new_items_checking" = "Scanner pour de nouveaux éléments";
 "app_album_no_new_items" = "Aucun nouvel élément à sauvegarder";
 "app_album_copy_speed_about" = "En savoir plus sur  %@ (%@)";
+"app_album_copy_speed_no_about" = "%@ (%@)";
 "app_album_file_items" = "Éléments %@";
 "app_album_backed_up" = "Sauvegardés";
 "app_album_back_up" = "Sauvegarder";

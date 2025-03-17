@@ -93,8 +93,8 @@ class LXTabBarController: UITabBarController {
         config.background.backgroundColor = .clear
 
         // Set the button’s default and selected state title attributes
-        let normalTitle = AttributedString(title, attributes: AttributeContainer([.font: getLexarFont(type: .font_body_semibold4), .foregroundColor: getLexarColor(type: .color_text3)]))
-        let selectedTitle = AttributedString(title, attributes: AttributeContainer([.font: getLexarFont(type: .font_body_regular4), .foregroundColor: getLexarColor(type: .color_text0)]))
+        let normalTitle = AttributedString(title, attributes: AttributeContainer([.font: UIFont.systemFont(ofSize: 11), .foregroundColor: getLexarColor(type: .color_text3)]))
+        let selectedTitle = AttributedString(title, attributes: AttributeContainer([.font: UIFont.boldSystemFont(ofSize: 11), .foregroundColor: getLexarColor(type: .color_text0)]))
 
         // Apply attributed title for normal and selected states
         button.setAttributedTitle(NSAttributedString(normalTitle), for: .normal)

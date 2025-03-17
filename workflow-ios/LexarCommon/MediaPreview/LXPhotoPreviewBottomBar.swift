@@ -83,7 +83,7 @@ class LXPhotoPreviewBottomBar: UIView {
         addSubview(deleteButton)
         addSubview(backupButton)
 
-        let buttonSize = CGSize(width: 90, height: 52)
+        let buttonSize = CGSize(width: 140, height: 52)
         let buttonSpacing: CGFloat = 56
 
         saveButton.translatesAutoresizingMaskIntoConstraints = false

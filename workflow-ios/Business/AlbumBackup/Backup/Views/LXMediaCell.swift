@@ -188,7 +188,7 @@ class LXMediaCell: UICollectionViewCell {
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
-        if !isBackupedSSDAccessible || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
+        if !isBackupedSSDAccessible || self.isSelectable || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }
@@ -196,7 +196,7 @@ class LXMediaCell: UICollectionViewCell {
         backupStatusBtnClickedClosure?(self.mediaItem!)
     }
         
-    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool, showBackupStatusBtn: Bool = false, showBackupAnimation: Bool = false) {
+    func configureMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
         self.mediaItem = mediaItem
         self.isYearView = isYearView  // Set year view mode
         imageRequestID = mediaItem.asset?.localIdentifier
@@ -228,10 +228,40 @@ class LXMediaCell: UICollectionViewCell {
         durationLabel.isHidden = true
         durationBg.isHidden = true
         livephoto.isHidden = true
+                
+        loadingView.stopAnimating()
+        loadingView.removeFromSuperview()
+        loadingView.isHidden = true
+        backupLoadingBgView.isHidden = true
+        backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
+        
+        // If not in year view, configure the additional UI elements based on the media type
+        if let asset = mediaItem.asset {
+            let type = LXPhotosAccess.getAssetType(asset: asset)
+            switch type {
+            case .MediaItem_livephoto:
+                livephoto.isHidden = false
+            case .MediaItem_video:
+                durationBg.isHidden = false
+                durationLabel.isHidden = false
+                durationLabel.text = formatTimelabelToString(seconds: Int64((asset.duration).rounded()), useUnit: false)
+            default:
+                break
+            }
+        }
+    }
+    
+    /// 更新 backupStatusBtn 的状态
+    func updateBackupStatusBtn(isYearView: Bool, showBackupStatusBtn: Bool = false, showBackupAnimation: Bool = false) {
+        if isYearView {
+            backupStatusBtn.isHidden = true
+        }
         
         // 设置备份状态的 button
         if showBackupStatusBtn {
             backupStatusBtn.isHidden = false
+        } else {
+            backupStatusBtn.isHidden = true
         }
         
         if showBackupAnimation {
@@ -247,21 +277,6 @@ class LXMediaCell: UICollectionViewCell {
             loadingView.isHidden = true
             backupLoadingBgView.isHidden = true
             backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
-        }
-        
-        // If not in year view, configure the additional UI elements based on the media type
-        if let asset = mediaItem.asset {
-            let type = LXPhotosAccess.getAssetType(asset: asset)
-            switch type {
-            case .MediaItem_livephoto:
-                livephoto.isHidden = false
-            case .MediaItem_video:
-                durationBg.isHidden = false
-                durationLabel.isHidden = false
-                durationLabel.text = formatTimelabelToString(seconds: Int64((asset.duration).rounded()), useUnit: false)
-            default:
-                break
-            }
         }
     }
     

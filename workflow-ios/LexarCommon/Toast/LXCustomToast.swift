@@ -15,7 +15,7 @@ public class LXCustomToast: UIView {
     private var iconImageView: UIImageView!
     private var backgroundView: UIView!
     private var interactionBlockedView: UIView?
-    private var customIndicatorView: LXCrescentActivityIndicator?
+    private var customIndicatorView: UIImageView?
     private var shouldPassThroughTouches = false // 标记 toast 下方的控件是否可以交互
 
     private var isShowing = false
@@ -48,10 +48,12 @@ public class LXCustomToast: UIView {
         backgroundView.addSubview(iconImageView)
 
         // Custom Indicator View (for loading animation)
-        customIndicatorView = LXCrescentActivityIndicator()
-        customIndicatorView?.configure(size: 32, color: .white)
+        customIndicatorView = UIImageView() //LXCrescentActivityIndicator()
+//        customIndicatorView?.configure(size: 32, color: .white)
         customIndicatorView?.isHidden = true // Hide initially; only show when loading
+        customIndicatorView?.contentMode = .scaleAspectFit
         backgroundView.addSubview(customIndicatorView!)
+        setupLoadingAnimation()
 
         // Message Label
         messageLabel = UILabel()
@@ -158,10 +160,10 @@ public class LXCustomToast: UIView {
         
         if isLoading {
             customIndicatorView?.isHidden = false
-            customIndicatorView?.startAnimating()
+            self.startLoading()
         } else {
             customIndicatorView?.isHidden = true
-            customIndicatorView?.stopAnimating()
+            self.stopLoading()
         }
 
         if icon == nil && !isLoading {
@@ -206,6 +208,42 @@ public class LXCustomToast: UIView {
                 self.dismissToast()
             }
         }
+    }
+    
+    private func setupLoadingAnimation() {
+        var animationImages: [UIImage] = []
+        
+        for i in 1...26 {
+            guard let image = UIImage(named: "toast_loading_\(i).png") else {
+                continue
+            }
+            animationImages.append(image)
+        }
+        
+        if !animationImages.isEmpty {
+            customIndicatorView?.animationImages = animationImages
+            customIndicatorView?.animationDuration = 0.7 // Set animation duration
+        } else {
+            print("No images found for the animation!")
+        }
+    }
+    
+    private func startLoading() {
+        // 确保 frame 设置正确
+        if self.superview != nil {
+            self.frame = self.superview?.bounds ?? .zero
+        }
+        
+        guard let animationImages = customIndicatorView?.animationImages, !animationImages.isEmpty else {
+            print("Cannot start loading animation: No animation images set.")
+            return
+        }
+        
+        customIndicatorView?.startAnimating()
+    }
+    
+    private func stopLoading() {
+        customIndicatorView?.stopAnimating()
     }
 
     private func setupInteractionBlocker(in window: UIWindow) {

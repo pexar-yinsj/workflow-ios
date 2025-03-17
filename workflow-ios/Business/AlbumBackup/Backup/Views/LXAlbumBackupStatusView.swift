@@ -247,7 +247,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         guard let localIdentifier = localIdentifier, !localIdentifier.isEmpty else { return false }
         
         let currentTime = Date()
-        if localIdentifier != lastUpdatedIdentifier || currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
+//        if localIdentifier != lastUpdatedIdentifier || currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
+        if currentTime.timeIntervalSince(lastUpdateTime) > updateInterval {
             // 在 shouldUpdate 中立即更新状态
             lastUpdatedIdentifier = localIdentifier
             lastUpdateTime = currentTime
@@ -461,10 +462,12 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         // 如果 speed > 0，计算速度相关的部分
         if speed > 0 {
             speedString = String(format: "%.0f MB/s", speed / (1024 * 1024))
+            // 最终返回格式化后的字符串
+            return String(format:  "app_album_copy_speed_about".lx_localized(), estimatedTimeString, speedString)
+        } else {
+            // 最终返回格式化后的字符串
+            return String(format:  "app_album_copy_speed_no_about".lx_localized(), estimatedTimeString, speedString)
         }
-        
-        // 最终返回格式化后的字符串
-        return String(format:  "app_album_copy_speed_about".lx_localized(), estimatedTimeString, speedString)
     }
     
     // Helper method to center title when description is hidden
