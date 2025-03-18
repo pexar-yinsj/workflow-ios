@@ -162,7 +162,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         if mediaSourceType == .systemAlbum {
             canDelete = true
             // 备份前检查，确保 `mediaItem` 既未完成备份，也不在 iCloud
-            canBackup = (mediaItem.backupStatus != .backupCompleted && mediaItem.backupStatus != .isInCloud)
+            canBackup = mediaItem.backupStatus != .backupCompleted
             if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
                 // 如果已经备份到磁盘，则置灰
                 canBackup = false
@@ -467,6 +467,20 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         
         if mediaSourceType == .systemAlbum {
+            // 连接异常
+            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+                // 提前弹框
+                LXAlertView.showLXAlertView(topImageName: "connection_error",
+                                            title: "app_album_connection_error_title".lx_localized(),
+                                            description: "app_album_connection_error_dialog_tip".lx_localized(),
+                                            attributedDescription: nil,
+                                            allowBtnTitle: "ok".lx_localized(),
+                                            cancleBtnTitle: "",
+                                            allowCallback: nil,
+                                            cancleCallBack: nil)
+                return
+            }
+            
             if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
                 LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
                 return

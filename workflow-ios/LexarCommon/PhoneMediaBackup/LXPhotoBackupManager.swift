@@ -896,19 +896,23 @@ extension LXPhotoBackupManager {
                     LXFileDAO.shared.flushNow {
                         print("[backupPhotosToSSD_V2-flushNow] 备份完成，强制提交最后一批PendingRecords")
                     }
+                    
+                    // 发生错误
+                    let failedCount = progressManager.getFailedAssets()
+                    let totalCount = progressManager.totalAssets
+                    
                     if success {
                         if progressManager.totalAssets == progressManager.getCompletedAssets() {
                             // 所有任务成功完成
-                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": mediaItems.count])
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalCount])
                         } else {
                             // 部分任务失败
-                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": mediaItems.count - progressManager.totalAssets, "total": mediaItems.count])
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedCount, "total": totalCount])
                         }
                         completion(true, nil)
                     } else {
-                        // 发生错误
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Backup failed with errors."])
-                        NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo: ["error": error])
+                        NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "total": totalCount])
                         completion(false, error)
                     }
                 }

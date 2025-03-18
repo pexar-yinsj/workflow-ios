@@ -839,16 +839,26 @@ extension LXAlbumBackupVC{
 //            }
             if failedItems > 0 {
                 statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+                
+                let icon = UIImage(named: "backup_alert_error") // 使用自定义的图片
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "Backup Failed".lx_localized(),// TODO:Comic 多语言调整
+                    description: String(format:  "%d items backed up, %d items failed".lx_localized(), totalItems - failedItems, failedItems),
+                    buttonText: "OK"
+                )
+                
+                
+            }else {
+                // 备份完成，弹框提示
+                let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "app_album_backup_completed_dialog_title".lx_localized(),
+                    description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems - failedItems),
+                    buttonText: "OK"
+                )
             }
-        
-            // 备份完成，弹框提示
-            let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
-            LXCustomAlertView.showCustomAlert(
-                icon: icon!,
-                title: "app_album_backup_completed_dialog_title".lx_localized(),
-                description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems - failedItems),
-                buttonText: "OK"
-            )
             
             // 检查一下当前是否有新的文件
             scanExternalSSD()
@@ -863,6 +873,23 @@ extension LXAlbumBackupVC{
             } else {
                 self.statusView.configure(with: .failed(error: nil))
             }
+            
+            if let userInfo = notification.userInfo,
+               let failedItems = userInfo["failed"] as? Int,
+               let totalItems = userInfo["total"] as? Int {
+                // TODO:Comic 弹出错误
+                // 备份杀错误，弹框提示
+                let icon = UIImage(named: "backup_alert_error") // 使用自定义的图片
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "Backup Failed".lx_localized(),// TODO:Comic 多语言调整
+                    description: String(format:  "%d items backed up, %d items failed".lx_localized(), totalItems - failedItems, failedItems),
+                    buttonText: "OK"
+                )
+            }
+            
+            // 检查一下当前是否有新的文件
+            scanExternalSSD()
         }
     }
         

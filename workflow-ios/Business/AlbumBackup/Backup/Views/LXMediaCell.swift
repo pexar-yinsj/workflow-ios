@@ -188,6 +188,22 @@ class LXMediaCell: UICollectionViewCell {
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+        
+        // 连接异常
+        if !isBackupedSSDAccessible {
+            // 提前弹框
+            LXAlertView.showLXAlertView(topImageName: "connection_error",
+                                        title: "app_album_connection_error_title".lx_localized(),
+                                        description: "app_album_connection_error_dialog_tip".lx_localized(),
+                                        attributedDescription: nil,
+                                        allowBtnTitle: "ok".lx_localized(),
+                                        cancleBtnTitle: "",
+                                        allowCallback: nil,
+                                        cancleCallBack: nil)
+            return
+        }
+        
+        
         if !isBackupedSSDAccessible || self.isSelectable || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return

@@ -222,10 +222,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
         
         LXPhotosAccess.shared.getVideo(from: asset) { [weak self] avAsset, _, _ in
-            guard let avAsset = avAsset else { return }
+//            guard let avAsset = avAsset else { return }
+//            DispatchQueue.main.async {
+//                self?.setupVideoPlayer(with: avAsset)
+//            }
             DispatchQueue.main.async {
-                self?.setupVideoPlayer(with: avAsset)
-//                self?.startPlayingVideoIfReady()
+                if let avAsset = avAsset {
+                    // ** 视频本地存在，正常播放**
+                    self?.setupVideoPlayer(with: avAsset)
+                } else {
+                    // ** 视频不在本地，仍然显示播放按钮**
+                    print("[getVideo] avAsset 在 iCloud 上，显示播放按钮但无法播放")
+                    self?.setupEmptyVideoPlayer()
+                }
             }
         }
     }
@@ -486,9 +495,13 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
 //        playVideo()
         
         self.imageView.isHidden = true
-        
         isVideoReadyToPlay = true // 视频准备好了
         
+        if videoPlayController != nil {
+            videoPlayController?.removeFromSuperview()
+            videoPlayController = nil
+        }
+                
         // Initialize and add the videoPlayController to control video playback
         videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
@@ -506,6 +519,48 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         videoPlayController?.progressSliderAction = { [weak self] progress in
             self?.seekVideo(to: progress)
+        }
+    }
+    
+    // 空页面AVPlayer
+    private func setupEmptyVideoPlayer() {
+        removePlayer()
+
+        // **1️⃣ 创建一个 "空" 的 AVPlayer**
+        player = AVPlayer()
+
+        if videoPlayController != nil {
+            videoPlayController?.removeFromSuperview()
+            videoPlayController = nil
+        }
+        
+        // **2️⃣ 初始化 `LXVideoPlayController`，确保 UI 有播放按钮**
+        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController?.isHidden = false
+        addSubview(videoPlayController!)
+
+        print("✅ [setupEmptyVideoPlayer] 创建空播放器，显示播放按钮")
+
+        // **3️⃣ 处理播放按钮逻辑**
+        videoPlayController?.playPauseAction = { [weak self] isPlaying in
+            guard let self = self else { return }
+
+            if isPlaying {
+                print("[setupEmptyVideoPlayer] 用户点击播放，但 `avAsset` 在 iCloud 上，无法播放")
+                // ✅ 这里可以触发 `PHImageManager` 下载视频
+            }
+            
+            DispatchQueue.main.async {
+                LXAlertView.showLXAlertView(topImageName: nil,
+                                            title: nil,
+                                            description: "file_manager_backup_source_storage_error".lx_localized(),
+                                            attributedDescription: nil,
+                                            allowBtnTitle: "ok".lx_localized(),
+                                            cancleBtnTitle: "",
+                                            allowCallback: nil,
+                                            cancleCallBack: nil)
+            }
+
         }
     }
     

@@ -113,15 +113,6 @@ class LXExternalSSDMediaAccess {
         scanAndSyncMediaFiles(from: ssdURL, completion: completion)
     }
     
-    /// 在主线程检查是否取消任务
-    private func isScanAndSyncCancelledOnMainThread() -> Bool {
-        var cancelled = false
-        DispatchQueue.main.sync {
-            cancelled = self.isScanAndSyncCancelled
-        }
-        return cancelled
-    }
-    
     // 检查取消状态的方法
     private func checkCancellation() -> Bool {
         // 检查主动取消标志
