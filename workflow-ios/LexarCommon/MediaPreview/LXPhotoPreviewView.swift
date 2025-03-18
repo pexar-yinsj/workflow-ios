@@ -167,12 +167,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 // 如果已经备份到磁盘，则置灰
                 canBackup = false
             }
-            
-            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
-                // 如果磁盘断开，则置灰
-                canBackup = false
-            }
-            
         } else if mediaSourceType == .externalSSD {
             canSave = true
             canDelete = true
@@ -267,7 +261,16 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         guard let status = notification.userInfo?["status"] as? PhotosBackupViewStatus else { return }
         
         switch status {
-        case .backingUp, .checking, .noDetectedDrives:
+        case .noDetectedDrives:
+            // Disable buttons based on current status
+            DispatchQueue.main.async {
+                if self.mediaSourceType == .systemAlbum {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false)
+                } else if self.mediaSourceType == .externalSSD {
+                    self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+                }
+            }
+        case .backingUp, .checking:
             // Disable buttons based on current status
             DispatchQueue.main.async {
                 if self.mediaSourceType == .systemAlbum {
