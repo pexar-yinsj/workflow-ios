@@ -62,19 +62,19 @@ final class LXFileDAO {
         DispatchQueue.global(qos: .utility).async {
             do {
                 try self.dbPool.write { db in
-                    let fileNames = toInsert.map { $0.fileName }
+                    let assetIdentifiers = toInsert.map { $0.fileAssetIdentifier }
                     let existingRecords = try FileRecord
-                        .filter(fileNames.contains(Column("file_name")))
+                        .filter(assetIdentifiers.contains(Column("file_asset_identifier")))
                         .filter(Column("disk_id") == toInsert.first?.diskId)
                         .fetchAll(db)
                     
-                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileName, $0) })
+                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileAssetIdentifier, $0) })
                     
                     var recordsToUpdate: [Int64] = []
                     var recordsToInsert: [FileRecord] = []
                     
                     for record in toInsert {
-                        if let existing = existingRecordsDict[record.fileName] {
+                        if let existing = existingRecordsDict[record.fileAssetIdentifier] {
                             if existing.isDeleted {
                                 recordsToUpdate.append(existing.id ?? 0)
                             }
@@ -409,74 +409,9 @@ final class LXFileDAO {
                 .updateAll(db, Column("is_deleted").set(to: true))
         }
     }
-    
-    // 删除文件的同时，称除数据库记录，软删除
-    func softDeleteByFileRecords(fileRecords: [FileRecord]) throws {
-        guard !fileRecords.isEmpty else {
-            print("[softDeleteByFileRecords] No file records provided. Nothing to delete.")
-            return
-        }
         
-        let startTime = CFAbsoluteTimeGetCurrent() // 记录开始时间
-        
-        try dbPool.write { db in
-            for fileRecord in fileRecords {
-                do {
-                    try db.execute(
-                        sql: """
-                        UPDATE lx_media_backup
-                        SET is_deleted = 1
-                        WHERE file_name = ? AND disk_id = ? AND from_resource = ?
-                        """,
-                        arguments: [fileRecord.fileName, fileRecord.diskId, fileRecord.fromResource]
-                    )
-                    print("[softDeleteByFileRecords] Successfully updated record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource)")
-                } catch {
-                    print("[softDeleteByFileRecords] Failed to update record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource). Error: \(error)")
-                    throw error
-                }
-            }
-        }
-        
-        let endTime = CFAbsoluteTimeGetCurrent() // 记录结束时间
-        let duration = endTime - startTime // 计算耗时
-        print("[softDeleteByFileRecords] Time taken: \(duration) seconds")
-    }
-    
     // MARK: - HARD DELETE
     /// 真正物理删除数据库记录
-    func deleteByFileRecords(fileRecords: [FileRecord]) throws {
-        guard !fileRecords.isEmpty else {
-            print("[deleteByFileRecords] No file records provided. Nothing to delete.")
-            return
-        }
-        
-        let startTime = CFAbsoluteTimeGetCurrent() // 记录开始时间
-        
-        try dbPool.write { db in
-            for fileRecord in fileRecords {
-                do {
-                    // 执行删除操作，而不是更新为软删除
-                    try db.execute(
-                        sql: """
-                        DELETE FROM lx_media_backup
-                        WHERE file_name = ? AND disk_id = ? AND from_resource = ?
-                        """,
-                        arguments: [fileRecord.fileName, fileRecord.diskId, fileRecord.fromResource]
-                    )
-                    print("[deleteByFileRecords] Successfully deleted record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource)")
-                } catch {
-                    print("[deleteByFileRecords] Failed to delete record for fileName: \(fileRecord.fileName), diskId: \(fileRecord.diskId), fromResource: \(fileRecord.fromResource). Error: \(error)")
-                    throw error
-                }
-            }
-        }
-        
-        let endTime = CFAbsoluteTimeGetCurrent() // 记录结束时间
-        let duration = endTime - startTime // 计算耗时
-        print("[deleteByFileRecords] Time taken for deletion: \(duration) seconds")
-    }
-    
     
     // MARK: - DELETE
     /// 真正物理删除

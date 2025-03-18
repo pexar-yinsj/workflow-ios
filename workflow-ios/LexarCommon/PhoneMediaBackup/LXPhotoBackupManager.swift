@@ -283,13 +283,13 @@ class LXPhotoBackupManager {
             if uti == "com.compuserve.gif" {
                 return PhotoFormat.gif.rawValue
             } else if uti == "public.heic" || uti == "public.heif" {
-                return PhotoFormat.jpeg.rawValue
+                return PhotoFormat.jpg.rawValue
             } else if uti == "public.png" {
                 return PhotoFormat.png.rawValue
             } else if uti == "public.jpeg" {
                 return PhotoFormat.jpeg.rawValue
             } else if uti == "org.webmproject.webp" {
-                return PhotoFormat.jpeg.rawValue
+                return PhotoFormat.jpg.rawValue
             } else if uti == "public.camera-raw-image" {
                 return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 格式
             }
@@ -355,7 +355,7 @@ class LXPhotoBackupManager {
     }
     
     // 获取asset原始文件名
-    func getFileName(from asset: PHAsset) -> String? {
+    func getAssetOriginalFilename(from asset: PHAsset) -> String? {
         // 获取asset原始文件名
         let resources = PHAssetResource.assetResources(for: asset)
         if let resource = resources.first {
@@ -618,93 +618,96 @@ class LXPhotoBackupManager {
     // MARK: -- Database ,扫描数据库，清理脏数据
     // 检查磁盘中文件是否存在，如果文件不存在则删除数据库中对应的记录
     func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
+//        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+//        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
+//            completion(false)
+//            return
+//        }
+//        
+//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+//            guard let self = self else { return }
+//            // 提前检查取消状态
+//            guard !self.isCancelled else {
+//                print("[scanDatabaseAndReset] Operation cancelled before start.")
+//                DispatchQueue.main.async {
+//                    completion(false)
+//                }
+//                return
+//            }
+//            
+//            let startTime = Date() // 记录开始时间
+//            var needRefreshData = false // 默认不需要刷新
+//            
+//            do {
+//                // 获取当前磁盘 ID
+//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
+//                    print("[scanDatabaseAndReset] No disk ID available.")
+//                    DispatchQueue.main.async {
+//                        completion(false) // 无磁盘 ID，不需要刷新
+//                    }
+//                    return
+//                }
+//                
+//                // Step 1: 获取所有未删除的记录
+//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
+//                
+//                // Step 2: 检查文件是否存在
+//                var toUpdate: [Int64] = []
+//                for record in records {
+//                    // 在循环中检查取消状态
+//                    guard !self.isCancelled else {
+//                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
+//                        DispatchQueue.main.async {
+//                            completion(false)
+//                        }
+//                        return
+//                    }
+//                    
+//                    let baseURL = URL(fileURLWithPath: record.filePath)
+//                    let fileName = record.fileName
+//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
+//                    
+//                    if record.fromResource == 0 && (mediaType == .MediaItem_livephoto) {
+//                        // 来自 App 备份且文件为 livePhoto
+//                        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension // **去掉 .livephoto 扩展名**
+//                        // **拼接 .jpeg 和 .mov**
+//                        let pictureURL = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
+//                        let videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+//                        // 检查文件是否存在，对于 livePhoto 类型的文件必须两个文件同时存在才能算文件存在
+//                        if !FileManager.default.fileExists(atPath: pictureURL.path) || !FileManager.default.fileExists(atPath: videoUrl.path) {
+//                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+//                        }
+//                    } else {
+//                        let fileURL = baseURL.appendingPathComponent(fileName) // 来自外部磁盘的 livePhoto 也当成普通文件处理
+//                        // 检查文件是否存在
+//                        if !FileManager.default.fileExists(atPath: fileURL.path) {
+//                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
+//                        }
+//                    }
+//                }
+//                
+//                // Step 3: 更新数据库状态
+//                if !toUpdate.isEmpty {
+//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
+//                    needRefreshData = true // 如果有更新，标记需要刷新
+//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
+//                }
+//            } catch {
+//                print("[scanDatabaseAndReset] Error: \(error)")
+//            }
+//            
+//            // 记录结束时间并计算耗时
+//            let endTime = Date()
+//            let elapsedTime = endTime.timeIntervalSince(startTime)
+//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
+//            
+//            // 调用完成回调，返回是否需要刷新数据
+//            DispatchQueue.main.async {
+//                completion(needRefreshData)
+//            }
+//        }
+        DispatchQueue.main.async {
             completion(false)
-            return
-        }
-        
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            // 提前检查取消状态
-            guard !self.isCancelled else {
-                print("[scanDatabaseAndReset] Operation cancelled before start.")
-                DispatchQueue.main.async {
-                    completion(false)
-                }
-                return
-            }
-            
-            let startTime = Date() // 记录开始时间
-            var needRefreshData = false // 默认不需要刷新
-            
-            do {
-                // 获取当前磁盘 ID
-                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
-                    print("[scanDatabaseAndReset] No disk ID available.")
-                    DispatchQueue.main.async {
-                        completion(false) // 无磁盘 ID，不需要刷新
-                    }
-                    return
-                }
-                
-                // Step 1: 获取所有未删除的记录
-                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
-                
-                // Step 2: 检查文件是否存在
-                var toUpdate: [Int64] = []
-                for record in records {
-                    // 在循环中检查取消状态
-                    guard !self.isCancelled else {
-                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
-                        DispatchQueue.main.async {
-                            completion(false)
-                        }
-                        return
-                    }
-                    
-                    let baseURL = URL(fileURLWithPath: record.filePath)
-                    let fileName = record.fileName
-                    let mediaType = MediaItemType(intValue: record.mediaItemType)
-                    
-                    if record.fromResource == 0 && (mediaType == .MediaItem_livephoto) {
-                        // 来自 App 备份且文件为 livePhoto
-                        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension // **去掉 .livephoto 扩展名**
-                        // **拼接 .jpeg 和 .mov**
-                        let pictureURL = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
-                        let videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
-                        // 检查文件是否存在，对于 livePhoto 类型的文件必须两个文件同时存在才能算文件存在
-                        if !FileManager.default.fileExists(atPath: pictureURL.path) || !FileManager.default.fileExists(atPath: videoUrl.path) {
-                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-                        }
-                    } else {
-                        let fileURL = baseURL.appendingPathComponent(fileName) // 来自外部磁盘的 livePhoto 也当成普通文件处理
-                        // 检查文件是否存在
-                        if !FileManager.default.fileExists(atPath: fileURL.path) {
-                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-                        }
-                    }
-                }
-                
-                // Step 3: 更新数据库状态
-                if !toUpdate.isEmpty {
-                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
-                    needRefreshData = true // 如果有更新，标记需要刷新
-                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
-                }
-            } catch {
-                print("[scanDatabaseAndReset] Error: \(error)")
-            }
-            
-            // 记录结束时间并计算耗时
-            let endTime = Date()
-            let elapsedTime = endTime.timeIntervalSince(startTime)
-            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
-            
-            // 调用完成回调，返回是否需要刷新数据
-            DispatchQueue.main.async {
-                completion(needRefreshData)
-            }
         }
     }
 }
@@ -1267,8 +1270,10 @@ extension LXPhotoBackupManager {
                 "identifier": asset.localIdentifier
             ])
             
-            
+            // 获取asset原始文件名
             let assetResources = PHAssetResource.assetResources(for: asset)
+            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
+            print(message: "[getAssetOriginalFilename]--livephoto :originalFilename\(originalFilename)")
             
             // 获取图片和视频资源
             guard let imageResource = assetResources.first(where: { $0.type == .photo }),
@@ -1278,9 +1283,13 @@ extension LXPhotoBackupManager {
                 return
             }
             
+            // **3️⃣ 直接替换 `.heic` 为 `.jpg`**
+            let imageFilename = (originalFilename as NSString).deletingPathExtension + ".jpg"
+            let videoFilename = (originalFilename as NSString).deletingPathExtension + ".mov"
+            
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-            let imageFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("jpeg.tmp")
-            let videoFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
+            let imageFileUrl = subSSDUrl.appendingPathComponent(imageFilename).appendingPathExtension("tmp")
+            let videoFileUrl = subSSDUrl.appendingPathComponent(videoFilename).appendingPathExtension("tmp")
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
             
             // 1. 检查图片文件和视频文件是否存在，如果存在直接返回备份成功
@@ -1464,15 +1473,24 @@ extension LXPhotoBackupManager {
                 "identifier": asset.localIdentifier
             ])
             
+            // 获取asset原始文件名
+            let assetResources = PHAssetResource.assetResources(for: asset)
+            // 获取原始文件名（优先使用 originalFilename，如果获取不到，则使用 safeFileName）
+            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
+            // 获取转换后的目标扩展名
+            let expectedExtension = getImageExtension(asset: asset)
+            print(message: "[getAssetOriginalFilename]--image :originalFilename\(originalFilename)")
+            
+            // **去掉原文件名的后缀，拼接上正确的扩展名**
+            let sanitizedFilename = (originalFilename as NSString).deletingPathExtension + ".\(expectedExtension)"
+            
             let options = PHImageRequestOptions()
             options.deliveryMode = .fastFormat
             options.isSynchronous = false
             options.isNetworkAccessAllowed = false
             
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-            let fileExtension = getImageExtension(asset: asset)
-            //        let imageSaveUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension(fileExtension)
-            let temporaryFileUrl = subSSDUrl.appendingPathComponent(safeFileName(asset: asset)).appendingPathExtension("\(fileExtension).tmp") // 临时文件名加 .tmp 后缀
+            let temporaryFileUrl = subSSDUrl.appendingPathComponent("\(sanitizedFilename).tmp") // 临时文件名加 .tmp 后缀
             
             // Use creationDate, fallback to modificationDate, then fallback to current date
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
@@ -1499,10 +1517,7 @@ extension LXPhotoBackupManager {
             }
             
             mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
-            
-            // 检查是否为 WebP 格式
-            let isWebP = fileExtension.lowercased() == "webp"
-            
+  
             imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
                 guard let imageData = data else {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -1674,6 +1689,10 @@ extension LXPhotoBackupManager {
                 "identifier": asset.localIdentifier
             ])
             
+            // 获取原始文件名（优先使用 originalFilename，如果获取不到，则使用 safeFileName）
+            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
+            print(message: "[getAssetOriginalFilename]--video :originalFilename\(originalFilename)")
+            
             let options = PHVideoRequestOptions()
 //            options.deliveryMode = .fastFormat
             options.isNetworkAccessAllowed = false
@@ -1683,9 +1702,9 @@ extension LXPhotoBackupManager {
                      
             // Use creationDate, fallback to modificationDate, then fallback to current date
             let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
-            let temporaryFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov.tmp")
+            let temporaryFileUrl = subSSDUrl.appendingPathComponent(originalFilename + ".tmp")
             
-            let finalFileUrl = subSSDUrl.appendingPathComponent(self.safeFileName(asset: asset)).appendingPathExtension("mov")
+            let finalFileUrl = subSSDUrl.appendingPathComponent(originalFilename)
             // 1. 检查文件是否已存在，如果存在直接返回备份成功
             if self.fileManager.fileExists(atPath: finalFileUrl.path) {
                 // 如果文件已存在，获取文件大小并返回

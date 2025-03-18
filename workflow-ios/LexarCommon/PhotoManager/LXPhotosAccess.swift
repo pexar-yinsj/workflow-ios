@@ -626,9 +626,7 @@ class LXPhotosAccess {
                 return
             }
 
-            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
-            let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
-            
+            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**            
             let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
             let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
             let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度

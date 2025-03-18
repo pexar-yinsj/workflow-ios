@@ -385,7 +385,7 @@ class LXExternalSSDMediaAccess {
                 // **去掉 .livephoto 扩展名**
                 let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
                 // **拼接 .jpeg 和 .mov**
-                imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
+                imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpg")
                 videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
             case .MediaItem_video:
 //                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
@@ -705,57 +705,6 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-    // Method to delete media items from SSD
-//    func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            // 将 MediaItem 转换为 FileRecord
-//            let deletedRecords = medias.compactMap { LXFileDAO.shared.convertMediaItemToFileRecord($0) }
-//            
-//            do {
-//                // 调用软删除方法
-//                try LXFileDAO.shared.deleteByFileRecords(fileRecords: deletedRecords)
-//                print("[deleteMediaItems] Successfully marked files as deleted in the database.")
-//                
-//                // 删除文件逻辑
-//                for media in medias {
-//                    if let imgUrl = media.imgUrl {
-//                        do {
-//                            if FileManager.default.fileExists(atPath: imgUrl.path) {
-//                                try FileManager.default.removeItem(at: imgUrl)
-//                                print("[deleteMediaItems] Deleted file at imgUrl: \(imgUrl)")
-//                            }
-//                        } catch {
-//                            print("[deleteMediaItems] Failed to delete imgUrl: \(imgUrl). Error: \(error)")
-//                        }
-//                    }
-//                    
-//                    if let videoUrl = media.videoUrl {
-//                        do {
-//                            if FileManager.default.fileExists(atPath: videoUrl.path) {
-//                                try FileManager.default.removeItem(at: videoUrl)
-//                                print("[deleteMediaItems] Deleted file at videoUrl: \(videoUrl)")
-//                            }
-//                        } catch {
-//                            print("[deleteMediaItems] Failed to delete videoUrl: \(videoUrl). Error: \(error)")
-//                        }
-//                    }
-//                }
-//                
-//                DispatchQueue.main.async {
-//                    // 删除成功后，调用完成回调
-//                    completion(true, nil)
-//                }
-//            } catch {
-//                print("[deleteMediaItems] Soft delete failed: \(error)")
-//                
-//                DispatchQueue.main.async {
-//                    // 删除失败，返回错误
-//                    completion(false, error)
-//                }
-//            }
-//        }
-//    }
-    
     func deleteMediaItems(_ medias: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             // 获取待删除的 FileRecord ID
@@ -809,14 +758,14 @@ class LXExternalSSDMediaAccess {
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
         // Generate the subfolder path using asset's creation date or a fallback
         let subFolderURL = LXPhotoBackupManager.shared.generateSubFolderURL(asset, ssdUrl)
-        let safeFileName = LXPhotoBackupManager.shared.safeFileName(asset: asset)
+        let safeFileName = LXPhotoBackupManager.shared.getAssetOriginalFilename(from: asset) ??  LXPhotoBackupManager.shared.safeFileName(asset: asset)
 
         // Determine the file extension based on media type
         let fileURL: URL
         if asset.mediaType == .image {
             if asset.mediaSubtypes.contains(.photoLive) {
                 // Check only the image component of Live Photos with .jpeg extension
-                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpeg")
+                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
             } else {
                 // Use the default image extension for regular photos
                 let imageExtension = LXPhotoBackupManager.shared.getImageExtension(asset: asset)
