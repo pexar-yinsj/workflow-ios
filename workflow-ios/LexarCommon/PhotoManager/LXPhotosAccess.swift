@@ -599,7 +599,7 @@ class LXPhotosAccess {
         let options = PHImageRequestOptions()
         options.isSynchronous = false
         options.deliveryMode = deliveryMode
-        options.resizeMode = .none // 确保缩略图尺寸精确匹配
+        options.resizeMode = .exact // 确保缩略图尺寸精确匹配
         
         imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: contentMode, options: options) { image, _ in
             DispatchQueue.main.async {
@@ -611,82 +611,69 @@ class LXPhotosAccess {
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         DispatchQueue.global(qos: .utility).async {
-            // 生成缓存键
+            // **1️⃣ 生成缓存键**
             let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
-            
-            // 优先从缓存中获取
-            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-                DispatchQueue.main.async {
-                    completion(cachedImage)
-                }
-                return
-            }
-            
-            // 未命中缓存，发起请求
-            let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
-            let isVideo = asset.mediaType == .video
-            
-            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFill) { image in
-                if let image = image {
-                    // 缓存图片
-                    DispatchQueue.global(qos: .background).async {
-                        SDImageCache.shared.store(image, forKey: cacheKey, toDisk: true)
-                    }
-                    
-                    // 更新页面
-                    DispatchQueue.main.async {
-                        completion(image)
-                    }
-                }
-                else {
-                    // 当前没有生成缩略图
-                    DispatchQueue.main.async {
-                        completion(UIImage(named: "listview_thumbImage_placeholder")) // 返回占位图
 
+            // **2️⃣ 先尝试从缓存加载**
+//            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+//                DispatchQueue.main.async {
+//                    completion(cachedImage)
+//                }
+//                return
+//            }
+
+            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
+            let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
+
+            // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
+            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
+                DispatchQueue.main.async {
+                    if let validImage = highResImage {
+                        // **缓存高清图**
+                        DispatchQueue.global(qos: .background).async {
+                            SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: true)
+                        }
+
+                        completion(validImage)
+                    } else {
+                        // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
+                        self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
+                            let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
+
+                            // **缓存低清图**
+                            if let finalImage = finalImage {
+                                DispatchQueue.global(qos: .background).async {
+                                    SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: true)
+                                }
+                            }
+
+                            DispatchQueue.main.async {
+                                completion(finalImage)
+                            }
+                        }
                     }
                 }
-                
             }
         }
     }
 
     // 获取高分辨率原始图片，适用于大图或全屏查看
     func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
-        // 生成缓存键
-        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-original"
-        
-        // 优先从缓存中获取
-        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+        // 请求高清图
+        self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
             DispatchQueue.main.async {
-                completion(cachedImage)
-            }
-            return
-        }
-        
-        // 未命中缓存，发起请求
-        self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { image in
-            if let image = image {
-                // 缓存图片
-                DispatchQueue.global(qos: .background).async {
-                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
-                }
-                DispatchQueue.main.async {
-                    completion(image)
-                }
-            }
-            else{
-                
-                // 如果还是拿不到高清图，只能用缩略图了
-                let thumbnailCacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
-                
-                // 优先从缓存中获取
-                if let cachedImage = SDImageCache.shared.imageFromCache(forKey: thumbnailCacheKey) {
-                    DispatchQueue.main.async {
+                if let validImage = highResImage {
+                    completion(validImage)
+                } else {
+                    // **1️⃣ 先尝试从 `thumbnailCacheKey` 缓存获取**
+                    let thumbnailCacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+                    if let cachedImage = SDImageCache.shared.imageFromCache(forKey: thumbnailCacheKey) {
                         completion(cachedImage)
+                    } else {
+                        completion(UIImage(named: "listview_thumbImage_placeholder"))
                     }
                 }
             }
-          
         }
     }
     
