@@ -168,7 +168,7 @@ class LXAlbumBackupContainerView: LXBaseView {
         if let mediaListView = mediaListView {
             addSubview(mediaListView)
             mediaListView.previewBottomBarStatusChangeClosure = { [weak self] isShow in
-                guard let self = self else { return }
+                guard let self = self, !self.isDriveSelected else { return }
                 // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
                 self.customTabBar.isHidden = isShow
             }
