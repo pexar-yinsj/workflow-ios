@@ -549,6 +549,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 print("[setupEmptyVideoPlayer] 用户点击播放，但 `avAsset` 在 iCloud 上，无法播放")
                 // ✅ 这里可以触发 `PHImageManager` 下载视频
             }
+            self.videoPlayController?.isPlaying = false
             
             DispatchQueue.main.async {
                 LXAlertView.showLXAlertView(topImageName: nil,
