@@ -619,12 +619,12 @@ class LXPhotosAccess {
             let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
 
             // **2️⃣ 先尝试从缓存加载**
-//            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-//                DispatchQueue.main.async {
-//                    completion(cachedImage)
-//                }
-//                return
-//            }
+            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+                DispatchQueue.main.async {
+                    completion(cachedImage)
+                }
+                return
+            }
 
             // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
             let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
@@ -667,6 +667,17 @@ class LXPhotosAccess {
 
     // 获取高分辨率原始图片，适用于大图或全屏查看
     func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
+        
+        // 先用模糊图，再加载原图
+        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+
+        // **2️⃣ 先尝试从缓存加载**
+        if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
+            DispatchQueue.main.async {
+                completion(cachedImage)
+            }
+        }
+        
         // 请求高清图
         self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
             DispatchQueue.main.async {

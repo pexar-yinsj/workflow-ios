@@ -1254,7 +1254,7 @@ extension LXPhotoBackupManager {
                 return
             }
             
-            if !isAssetLocallyAvailable(asset: asset){
+            if isAssetOnlyInCloud(asset: asset){
                 print(message: "[isAssetLocallyAvailable]- NO-[backupLivePhoto_V3]")
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
@@ -1451,7 +1451,7 @@ extension LXPhotoBackupManager {
             
             let asset = mediaItem.asset ?? PHAsset()
             
-            if !isAssetLocallyAvailable(asset: asset){
+            if isAssetOnlyInCloud(asset: asset){
                 print(message: "[isAssetLocallyAvailable]- NO-[backupImage_V2]")
                 progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
                 mediaItem.updateBackupStatus(.isInCloud)
@@ -1661,7 +1661,7 @@ extension LXPhotoBackupManager {
             
             let asset = mediaItem.asset ?? PHAsset()
             
-            if !isAssetLocallyAvailable(asset: asset){
+            if isAssetOnlyInCloud(asset: asset){
                 print(message: "[isAssetLocallyAvailable]- NO-[backupVideo_V2]")
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
@@ -1956,15 +1956,21 @@ extension LXPhotoBackupManager {
 //        }
 //        
 //    }
-    
-    func isAssetLocallyAvailable(asset: PHAsset) -> Bool {
+        
+    /// 判断资源是否仅存于 iCloud（本地不可用）
+    func isAssetOnlyInCloud(asset: PHAsset) -> Bool {
         let resources = PHAssetResource.assetResources(for: asset)
-        return resources.allSatisfy { resource in
-            guard let isLocallyAvailable = resource.value(forKey: "locallyAvailable") as? Bool else {
-                return true  // 不能判断时，默认认为是本地的
+
+        for resource in resources {
+            let isLocallyAvailable = resource.value(forKey: "locallyAvailable") as? Bool ?? true
+            let isInCloud = resource.value(forKey: "isInCloud") as? Bool ?? false
+
+            // 仅当资源本地不可用且存储在 iCloud 时，才返回 true
+            if !isLocallyAvailable && isInCloud {
+                return true
             }
-            return isLocallyAvailable
         }
+        return false
     }
     
     // 关闭当前流
