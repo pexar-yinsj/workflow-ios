@@ -432,7 +432,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         self.handleMediaDeletion()
                     } else {
                         print("Failed to delete media: \(error?.localizedDescription ?? "Unknown error")")
-                        self.showSucceedToast(message: "Deleted Failed")
+                        var msg = "Failed".lx_localized()
+                        let nsError = error as NSError?
+                        if nsError?.code == 3072 {
+                            msg = "cancel".lx_localized()
+                        }
+                        self.showSucceedToast(message: msg)
                     }
                 }
             }

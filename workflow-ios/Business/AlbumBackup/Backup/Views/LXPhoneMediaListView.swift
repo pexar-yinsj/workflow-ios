@@ -292,14 +292,14 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             if status == .authorized {
                 // 允许完全访问
                 LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
-                    LXCustomToast.shared.show(
-                        message: "deleting".lx_localized(),
-                        icon: nil,
-                        isLoading: true,
-                        duration: 30.0,
-                        interaction: false,
-                        bottomOffset: 152
-                    )
+//                    LXCustomToast.shared.show(
+//                        message: "deleting".lx_localized(),
+//                        icon: nil,
+//                        isLoading: true,
+//                        duration: 30.0,
+//                        interaction: false,
+//                        bottomOffset: 152
+//                    )
                     self.isProcessing = false // Reset the processing flag after completion
                     if success {
                         print("Successfully deleted selected items.")
@@ -318,14 +318,12 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                         
                     } else if let error = error {
                         print("Error deleting photos: \(error.localizedDescription)")
-                        LXCustomToast.shared.show(
-                            message: "Error deleting photos: \(error.localizedDescription)",
-                            icon: nil,
-                            isLoading: false,
-                            duration: 1.0,
-                            interaction: true,
-                            bottomOffset: 152
-                        )
+                        var msg = "Failed".lx_localized()
+                        let nsError = error as NSError?
+                        if nsError?.code == 3072 {
+                            msg = "cancel".lx_localized()
+                        }
+                        self.showSucceedToast(message: msg)
                     }
                 }
             } else {

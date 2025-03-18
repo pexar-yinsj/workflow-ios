@@ -738,18 +738,18 @@ class LXPhotosAccess {
             return
         }
         
-        // 移除缓存中的 MediaItem
-        cachedMediaItems.removeAll { item in
-            mediaItems.contains(where: { $0.asset?.localIdentifier == item.asset?.localIdentifier })
-        }
-        
         PHPhotoLibrary.shared().performChanges({
             // 尝试删除多个照片
             PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
         }) { success, error in
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
                 if success {
                     print("Photos deleted successfully.")
+                    // 移除缓存中的 MediaItem
+                    self.cachedMediaItems.removeAll { item in
+                        mediaItems.contains(where: { $0.asset?.localIdentifier == item.asset?.localIdentifier })
+                    }
                 } else {
                     print("Failed to delete photos: \(error?.localizedDescription ?? "Unknown error")")
                 }
