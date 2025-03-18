@@ -47,6 +47,10 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         createSubViews()
     }
     
+    public func refreshBackupRuleView () {
+        self.tableView.reloadData()
+    }
+    
     private func createSubViews() {
         addSubview(tableView)
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -73,7 +77,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         line.snp.makeConstraints { make in
             make.left.equalTo(20)
             make.right.equalTo(-24)
-            make.top.equalTo(12)
+            make.top.equalTo(24)
             make.height.equalTo(1) // Line height of 1 pixel
         }
         

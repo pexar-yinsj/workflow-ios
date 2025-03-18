@@ -28,7 +28,9 @@ class LXAlbumBackupSetManager {
     
     /// 设置是否支持自动备份
     public func setAutoBackupStatus (isSupportAutoBackup: Bool?) {
-        guard let isSupportAutoBackup = isSupportAutoBackup else { return }
+        guard let isSupportAutoBackup = isSupportAutoBackup else {
+            return
+        }
         self.isSupportAutoBackup = isSupportAutoBackup
     }
     
@@ -99,7 +101,8 @@ class LXAlbumBackupSetManager {
         guard let isAutoBackup = isSupportAutoBackup else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
             let kv = LexarMMKVManager.shared.MMKV_Module_Files()
-            return kv.bool(forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup, defaultValue: true)
+            let autoBackup = kv.bool(forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup, defaultValue: true)
+            return autoBackup
         }
         return isAutoBackup
     }
@@ -179,7 +182,9 @@ class LXAlbumBackupSetManager {
     
     /// 将用户设置的自动备份开关状态存储到本地
     private func saveAlbumAutoBackupStatusToLocal () {
-        guard let isAutoBackup = self.isSupportAutoBackup else { return }
+        guard let isAutoBackup = self.isSupportAutoBackup else {
+            return
+        }
         let kv = LexarMMKVManager.shared.MMKV_Module_Files()
         kv.set(isAutoBackup, forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup)
         self.isSupportAutoBackup = nil // 将内存中的值置空

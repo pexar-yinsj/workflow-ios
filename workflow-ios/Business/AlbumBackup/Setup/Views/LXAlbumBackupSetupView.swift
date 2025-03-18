@@ -320,6 +320,9 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let offset = CGPoint(x: pageIndex * bounds.width, y: 0)
         scrollView.setContentOffset(offset, animated: true)
         updateLabels(for: page)
+        if page == .selectBackupRule {
+            setupView.refreshBackupRuleView()
+        }
     }
     
     // 设置完备份规则后点击 Finish 进入备份页面
