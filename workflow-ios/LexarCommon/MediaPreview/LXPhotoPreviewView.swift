@@ -606,6 +606,19 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         cleanupNonVisibleCells()
     }
     
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(scrollStopped), object: nil)
+        self.perform(#selector(scrollStopped), with: nil, afterDelay: 0.1)
+    }
+
+    @objc func scrollStopped() {
+        if !collectionView.isDragging && !collectionView.isDecelerating {
+            updateVisibleItem()
+            cleanupNonVisibleCells()
+        }
+    }
+    
     // cell 即将展示
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         print("======= LXPhotoPreviewView willDisplay section = %d, item = %d", indexPath.section, indexPath.item)
