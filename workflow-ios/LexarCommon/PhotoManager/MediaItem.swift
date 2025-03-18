@@ -85,9 +85,13 @@ class MediaItem: Hashable {
     }
     
     // 更新备份状态
-    func updateBackupStatus(_ newStatus: MediaItemBackupStatus) {
+    func updateBackupStatus(_ newStatus: MediaItemBackupStatus, completion: (() -> Void)? = nil) {
         PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
             self.backupStatus = newStatus
+            DispatchQueue.main.async {
+                print("[updateBackupStatus] Finished.")
+                completion?()
+            }
         }
     }
     

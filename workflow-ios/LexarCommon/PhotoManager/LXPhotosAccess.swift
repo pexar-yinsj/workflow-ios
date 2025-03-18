@@ -470,16 +470,19 @@ class LXPhotosAccess {
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
 
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
-
+                print("========== didDelete2 unbackedIdentifiers\(unbackedIdentifiers)")
+                
                 // 5. 遍历新获取的 assets，进行差量更新
                 let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem? in
+                    print("========== didDelete2 asset.localIdentifier \(asset.localIdentifier)")
                     let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
                     var newItem: MediaItem
-
+                    print("========== didDelete2 backupStatus \(backupStatus)")
                     // 创建所有 MediaItem， 不过滤 backupFilterType
                     if let existingItem = cachedItemsDict[asset.localIdentifier] {
                         // 如果缓存中已存在该 asset，复用该 MediaItem
                         newItem = existingItem
+                        print("========== didDelete2 existingItem.backupStatus \(existingItem.backupStatus)")
                     } else {
                         // 否则，创建新的 MediaItem
                         let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
@@ -490,6 +493,7 @@ class LXPhotosAccess {
                             mediaItemType: mediaItemType,
                             backupStatus: backupStatus
                         )
+                        print("========== didDelete2 newItem.backupStatus \(newItem.backupStatus)")
                     }
                     return newItem
                 }
@@ -911,19 +915,23 @@ class LXPhotosAccess {
     // 删除了外接盘的数据后更新相册里 item 的状态
     func didDeleteSSDMediaItemsAndRefreshSystemAlbum(
         mediaItems: [MediaItem],
-        completion: @escaping ([Bool]) -> Void
+        completion: @escaping () -> Void
     ) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
+            let dispatchGroup = DispatchGroup()
             
             print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--before] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
-            let results = mediaItems.map { mediaItem -> Bool in
+            mediaItems.map { mediaItem in
+                dispatchGroup.enter()
                 if self.cachedMediaItems.contains(where: { $0.asset?.localIdentifier == mediaItem.fileAssetIdentifier }) {
                     self.cachedMediaItems.removeAll { $0 == mediaItem } // 删除
-                    mediaItem.updateBackupStatus(.unknown)
-                    return true
+                    mediaItem.updateBackupStatus(.unknown, completion: {
+                        print("========== didDelete status\(mediaItem.backupStatus)")
+                        dispatchGroup.leave()
+                    })
                 } else {
-                    return false // 手机相册不存在该资源
+                    dispatchGroup.leave()
                 }
             }
             
@@ -931,9 +939,12 @@ class LXPhotosAccess {
             print("[didDeleteSSDMediaItemsAndRefreshSystemAlbum--after] Updated cachedMediaItems count: \(self.cachedMediaItems.count)")
             
             // 在主线程中返回结果
-            DispatchQueue.main.async {
-                completion(results)
+            dispatchGroup.notify(queue: .main) {
+                completion()
             }
+//            DispatchQueue.main.async {
+//                completion(results)
+//            }
         }
     }
     
