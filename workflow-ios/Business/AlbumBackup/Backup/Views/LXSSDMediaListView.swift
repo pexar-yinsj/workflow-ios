@@ -162,7 +162,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.updateCollectionView(animated: true)
         }
         
-        LXPhotosAccess.shared.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) { results in
+        LXPhotosAccess.shared.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) {
             NotificationCenter.default.post(name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: self, userInfo: nil)
         }
         
