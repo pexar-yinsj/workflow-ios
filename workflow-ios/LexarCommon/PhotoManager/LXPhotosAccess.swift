@@ -624,9 +624,13 @@ class LXPhotosAccess {
 
             // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
             let scaledTargetSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
+            
+            let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
+            let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
+            let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
 
             // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
-            self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
+            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
                 DispatchQueue.main.async {
                     if let validImage = highResImage {
                         // **缓存高清图**
@@ -637,7 +641,7 @@ class LXPhotosAccess {
                         completion(validImage)
                     } else {
                         // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
-                        self.requestImage(from: asset, targetSize: scaledTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
+                        self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
                             let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
 
                             // **缓存低清图**
