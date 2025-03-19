@@ -189,7 +189,8 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
                                         allowBtnTitle: "ok".lx_localized(),
                                         cancleBtnTitle: "",
                                         allowCallback: allowCallback,
-                                        cancleCallBack: nil)
+                                        cancleCallBack: nil,
+                                        descriptionAlignment: .left)
         }
     }
     

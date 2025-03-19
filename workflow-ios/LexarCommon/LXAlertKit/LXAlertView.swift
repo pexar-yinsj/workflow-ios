@@ -98,7 +98,8 @@ class LXAlertView: UIView {
                                 allowBtnTitle: String?,
                                 cancleBtnTitle: String?,
                                 allowCallback: LXAlertAllowCallBack?,
-                                cancleCallBack: LXAlertCancleCallBack?) {
+                                cancleCallBack: LXAlertCancleCallBack?,
+                                descriptionAlignment: NSTextAlignment? = .center) {
         guard !isAlertVisible, let window = UIWindow.getTopMostWindow() else {
             return
         }
@@ -155,6 +156,7 @@ class LXAlertView: UIView {
         } else if (!description.isNilOrEmpty) {
             let descriptionLabel = alertView.descriptionLabel
             descriptionLabel.text = description
+            descriptionLabel.textAlignment = descriptionAlignment ?? .center // ✅ 根据传参设置对齐方式
             alertContainerView.addSubview(descriptionLabel)
             descriptionLabel.snp.makeConstraints { make in
                 if let previous = previousView {
