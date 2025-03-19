@@ -494,7 +494,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             
             self.showLoadingToast(message: "saving".lx_localized())
             
-            // 将选中的照片或视频备份到外接盘
+            // 将选中的照片或视频保存到手机相册
             selectedItems.enumerated().forEach { index, mediaItem in
                 LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                     self.isProcessing = false
@@ -512,6 +512,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                         
                     } else {
                         print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                        LXCustomToast.shared.hide(timeInterval: 0.0)
                         if let error = error as NSError? {
                             print("Error saving media 保存失败: \(error.localizedDescription)")
                             print("Error saving media 错误代码: \(error.code)")
@@ -521,11 +522,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
                             if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
                                 NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
                                     "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                    "errorDescription": error.localizedDescription
+                                    "errorDescription": error.localizedDescription,
+                                    "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
                                 ])
                             }
                         }
-                        self.showSucceedToast(message: "saved".lx_localized())
+                        
                         // 刷新 UI
                         DispatchQueue.main.async {
                             self.isInSelectMode = false

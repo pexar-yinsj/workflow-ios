@@ -140,6 +140,17 @@ public class LXCustomToast: UIView {
         }
     }
 
+    public func hide(timeInterval: TimeInterval = 0.3) {
+        UIView.animate(withDuration: timeInterval, animations: {
+            self.alpha = 0
+        }) { _ in
+            self.isShowing = false
+            self.removeFromSuperview()
+            self.interactionBlockedView?.removeFromSuperview()
+            self.interactionBlockedView = nil
+        }
+    }
+    
     private func presentToast(
         message: String,
         icon: UIImage?,
