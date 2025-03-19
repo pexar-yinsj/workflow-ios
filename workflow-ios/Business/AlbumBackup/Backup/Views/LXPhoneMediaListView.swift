@@ -136,7 +136,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     // 如果没有照片和视频就隐藏筛选的 view
     private func refreshFilterViewStatus () {
         runOnMainThread { [self] in
-            self.filterView.isHidden = !(self.mediaItems.count > 0)
+            self.filterView.isHidden = !(self.mediaItems.count > 0) || (self.pageSource == .backupListStatusView)
         }
     }
     
