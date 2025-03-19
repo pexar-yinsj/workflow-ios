@@ -269,14 +269,14 @@ class LXMediaCell: UICollectionViewCell {
     
     /// 更新 backupStatusBtn 的状态
     func updateBackupStatusBtn(isYearView: Bool, showBackupStatusBtn: Bool = false, showBackupAnimation: Bool = false) {
-        if isYearView {
-            backupStatusBtn.isHidden = true
-        }
-        
         // 设置备份状态的 button
         if showBackupStatusBtn {
             backupStatusBtn.isHidden = false
         } else {
+            backupStatusBtn.isHidden = true
+        }
+        
+        if isYearView {
             backupStatusBtn.isHidden = true
         }
         

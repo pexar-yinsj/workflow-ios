@@ -382,6 +382,13 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                                             cancleBtnTitle: "",
                                             allowCallback: nil,
                                             cancleCallBack: nil)
+            } else if let playerItem = object as? AVPlayerItem, playerItem.status == .readyToPlay {
+                let duration = CMTimeGetSeconds(playerItem.duration)
+                if duration.isNaN {
+                    print("时长获取失败")
+                } else {
+                    setTimeLabelToOriginal(avPlayer: player)
+                }
             }
         }
     }
