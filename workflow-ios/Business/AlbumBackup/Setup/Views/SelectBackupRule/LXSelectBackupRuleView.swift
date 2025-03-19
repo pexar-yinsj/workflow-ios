@@ -311,9 +311,24 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     
     /// 点击了 Finish Button
     func finishAction() {
-        if let finish = finishClosure {
-            finish()
-        }
+//        if let finish = finishClosure {
+//            finish()
+//        }
+
+        // TODO:[国际化]
+        LXAlertView.showLXAlertView(
+            topImageName: nil,
+            title: "iCloud items Unsupported".lx_localized(),
+            description: "iCloud items cannot be backed up at the moment. Support will be added in the next release.".lx_localized(),
+            attributedDescription: nil,
+            allowBtnTitle: "ok".lx_localized(),
+            cancleBtnTitle: "",
+            allowCallback: { [weak self] in
+                guard let self = self else { return }
+                self.finishClosure?()
+            },
+            cancleCallBack: nil
+        )
     }
     
     private func presentSelectBackupAlbums() {
