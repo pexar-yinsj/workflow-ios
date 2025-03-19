@@ -139,4 +139,8 @@ class MediaItem: Hashable {
         }
         return fileName
     }
+    
+    func getSafename() -> String {
+        return fileAssetIdentifier.replacingOccurrences(of: "/", with: "_")
+    }
 }

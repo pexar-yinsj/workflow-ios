@@ -427,9 +427,8 @@ class LXExternalSSDMediaAccess {
 //        cacheKey = "\(fileName)-thumbnail"
         
         // 计算缓存键，去掉扩展名
-        let fileName = mediaItem.getFileName()
-        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
-        cacheKey = "\(fileNameWithoutExtension)-thumbnail"
+        let fileName = mediaItem.getSafename()
+        cacheKey = "\(fileName)-thumbnail"
 
         // 异步加载缩略图
         DispatchQueue.global(qos: .utility).async {

@@ -558,6 +558,11 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     /// 扫描外接盘同时处理备份操作
     @objc private func scanExternalSSD() {
+        if LXPhotoBackupManager.shared.isCancelled {
+            print("[scanExternalSSD] LXPhotoBackupManager has been cancelled")
+            return
+        }
+        
         // 初始化系统紫檀山并扫描未备份媒体资源
         initializeSystemAlbum()
     }
@@ -840,11 +845,40 @@ extension LXAlbumBackupVC{
             if failedItems > 0 {
                 statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
                 
-                let icon = UIImage(named: "backup_alert_error") // 使用自定义的图片
+                let icon = UIImage(named: "connection_error") // 使用自定义的图片
+                
+                
+//                if totalItems > 1 {
+//                    
+//                } else {
+//                    
+//                }
+//                String(format:  "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized()
+//                       "Selected item is in iCloud and must be downloaded to local storage before backup."
+//                       
+//                       
+//                LXCustomAlertView.showCustomAlert(
+//                    icon: icon!,
+//                    title: "Partial Backup Complete".lx_localized(),// TODO:Comic 多语言调整
+//                    description: String(format:  "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized(), totalItems - failedItems, failedItems),
+//                    buttonText: "OK"
+//                )
+                       
+                let description: String
+                
+                if totalItems > 1 {
+                    description = String(
+                        format: "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized(),
+                        totalItems - failedItems, failedItems
+                    )
+                } else {
+                    description = "Selected item is in iCloud and must be downloaded to local storage before backup.".lx_localized()
+                }
+                
                 LXCustomAlertView.showCustomAlert(
                     icon: icon!,
-                    title: "Backup Failed".lx_localized(),// TODO:Comic 多语言调整
-                    description: String(format:  "%d items backed up, %d items failed".lx_localized(), totalItems - failedItems, failedItems),
+                    title: "Partial Backup Complete".lx_localized(),
+                    description: description,
                     buttonText: "OK"
                 )
                 
@@ -868,6 +902,11 @@ extension LXAlbumBackupVC{
       // 备份失败的处理方法
     @objc private func handleBackupFailure(_ notification: Notification) {
         DispatchQueue.main.async { [self] in
+            if LXPhotoBackupManager.shared.isCancelled {
+                // 处理完最后一部分的问题，不再弹框
+                return
+            }
+            
             if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
                 self.statusView.configure(with: .failed(error: error))
             } else {
@@ -876,14 +915,27 @@ extension LXAlbumBackupVC{
             
             if let userInfo = notification.userInfo,
                let failedItems = userInfo["failed"] as? Int,
-               let totalItems = userInfo["total"] as? Int {
+               let totalItems = userInfo["total"] as? Int,
+               let completedCount = userInfo["completedCount"] as? Int { // ✅ 优先使用 userInfo 的 completedCount
                 // TODO:Comic 弹出错误
-                // 备份杀错误，弹框提示
-                let icon = UIImage(named: "backup_alert_error") // 使用自定义的图片
+                // 备份失败，弹框提示
+                let icon = UIImage(named: "connection_error") // 使用自定义的图片
+                
+                let description: String
+                
+                if totalItems > 1 {
+                    description = String(
+                        format: "%d items backed up successfully. %d items failed or need to be downloaded from iCloud before backup.".lx_localized(),
+                        completedCount, failedItems
+                    )
+                } else {
+                    description = "Selected item is in iCloud and must be downloaded to local storage before backup.".lx_localized()
+                }
+                
                 LXCustomAlertView.showCustomAlert(
                     icon: icon!,
-                    title: "Backup Failed".lx_localized(),// TODO:Comic 多语言调整
-                    description: String(format:  "%d items backed up, %d items failed".lx_localized(), totalItems - failedItems, failedItems),
+                    title: "Partial Backup Complete".lx_localized(),
+                    description: description,
                     buttonText: "OK"
                 )
             }

@@ -684,7 +684,7 @@ class LXPhotosAccess {
                             // **缓存低清图**
                             if let finalImage = finalImage {
                                 DispatchQueue.global(qos: .background).async {
-                                    SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: true)
+                                    SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: false)
                                 }
                             }
 

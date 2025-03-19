@@ -903,6 +903,7 @@ extension LXPhotoBackupManager {
                     // 发生错误
                     let failedCount = progressManager.getFailedAssets()
                     let totalCount = progressManager.totalAssets
+                    let completedCount = progressManager.getCompletedAssets()
                     
                     if success {
                         if progressManager.totalAssets == progressManager.getCompletedAssets() {
@@ -910,12 +911,12 @@ extension LXPhotoBackupManager {
                             NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": 0, "total": totalCount])
                         } else {
                             // 部分任务失败
-                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedCount, "total": totalCount])
+                            NotificationCenter.default.post(name: .backupCompleted, object: nil, userInfo: ["failed": failedCount, "completedCount": completedCount,"total": totalCount])
                         }
                         completion(true, nil)
                     } else {
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Backup failed with errors."])
-                        NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "total": totalCount])
+                        NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "completedCount": completedCount,"total": totalCount])
                         completion(false, error)
                     }
                 }
