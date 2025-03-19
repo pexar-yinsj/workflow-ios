@@ -446,11 +446,15 @@ class LXPhotosAccess {
             
             for assetCollection in assetCollections {
                 let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
-                // TODO:Comic 有可能为空，crash
+                //  有可能为空，添加保护
                 assets.enumerateObjects { asset, _, _ in
-                    uniqueAssetIdentifiers.insert(asset.localIdentifier)
+                    let localId = asset.localIdentifier
+                    guard !localId.isEmpty else {
+                        print("asset.localIdentifier 为空，跳过")
+                        return
+                    }
+                    uniqueAssetIdentifiers.insert(localId)
                 }
-
             }
             
             // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
