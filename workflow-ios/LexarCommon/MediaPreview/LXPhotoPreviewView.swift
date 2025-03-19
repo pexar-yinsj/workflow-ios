@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import Photos
 
 // Enum for source type
 enum MediaSourceType {
@@ -418,17 +419,50 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         
         if mediaSourceType == .externalSSD {
-            LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
-                self.isSaveProcessing = false // Reset after async action completes
+            LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+                guard let self = self else { return }
+                if !(status == .authorized) {
+                    // 非允许完全访问
+                    DispatchQueue.main.async {
+                        LXAlertView.showLXAlertView(topImageName: nil,
+                                                    title: nil,
+                                                    description: "app_album_no_permission_desc".lx_localized(),
+                                                    attributedDescription: nil,
+                                                    allowBtnTitle: "ok".lx_localized(),
+                                                    cancleBtnTitle: "",
+                                                    allowCallback: nil,
+                                                    cancleCallBack: nil)
+                    }
+                    return
+                }
                 
                 self.showLoadingToast(message: "saving".lx_localized())
                 
-                if success {
-                    print("Media saved successfully to the system album.")
-                    self.showSucceedToast(message: "saved".lx_localized())
-                } else {
-                    print("Failed to save media: \(error?.localizedDescription ?? "Unknown error")")
-                    self.showSucceedToast(message: "saved".lx_localized())
+                // 将选中的照片或视频保存到手机相册
+                LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                    self.isSaveProcessing = false
+                    // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
+                    if success {
+                        self.showSucceedToast(message: "saved".lx_localized())
+                        NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                    } else {
+                        print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
+                        LXCustomToast.shared.hide(timeInterval: 0.0)
+                        if let error = error as NSError? {
+                            print("Error saving media 保存失败: \(error.localizedDescription)")
+                            print("Error saving media 错误代码: \(error.code)")
+                            print("Error saving media 错误信息: \(error.userInfo)")
+                            
+                            // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
+                            if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                                NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
+                                    "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                    "errorDescription": error.localizedDescription,
+                                    "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                                ])
+                            }
+                        }
+                    }
                 }
             }
         } else {

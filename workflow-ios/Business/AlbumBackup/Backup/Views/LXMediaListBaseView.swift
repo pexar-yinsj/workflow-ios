@@ -239,6 +239,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     private func setupEmptyView() {
         emptyView = LXListEmptyView(frame: self.bounds)
         emptyView?.isHidden = true
+        emptyView?.isUserInteractionEnabled = false
         addSubview(emptyView!)
     }
         

@@ -926,7 +926,11 @@ extension LXPhotoBackupManager {
     
     // App 退到后台时发送本地通知
     @objc private func handleEnterBackground () {
-        LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
+        // 检查备份状态
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        if [.backuping, .checking].contains(currentStatus) {
+            LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
+        }
     }
         
     private func backupPhotosToSSD_V2_Internal(
