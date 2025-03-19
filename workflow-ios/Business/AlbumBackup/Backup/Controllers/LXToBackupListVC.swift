@@ -102,6 +102,11 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
             guard self != nil else { return }
         }
         
+        mediaListView?.backupSelectedMultipleItemsClosure = { [weak self] selectedMediaItems in
+            guard let self = self else { return }
+            self.backupSelectedMultipleItems(selectedMediaItems: selectedMediaItems)
+        }
+        
         let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
         
         // Determine mediaType based on the rule
@@ -167,6 +172,46 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
         }
     }
     
+    /// 选中多个资源后备份
+    private func backupSelectedMultipleItems (selectedMediaItems: [MediaItem]?) {
+        guard let selectedItems = selectedMediaItems, !selectedItems.isEmpty else {
+            return
+        }
+        if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
+            LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
+            return
+        }
+        
+        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+            selectedItems,
+            diskPath: self.desUrl,
+            progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
+                guard let self = self else { return }
+                let totalItems = completedPhotos + remainingAssets
+                DispatchQueue.main.async {
+                    self.updateBackupStatus(.backingUp(completed: completedPhotos, total: totalItems, progress: progress, speed: speed, remainingTime: remainingTime))
+                }
+                print("Backing up asset \(assetId) - Progress: \(progress * 100)%")
+                print("Completed: \(completedPhotos), Remaining: \(remainingAssets), Speed: \(speed) bytes/sec, remainingTime: \(remainingTime)")
+            },
+            completion: { success, error in
+                DispatchQueue.main.async {
+                    if success {
+                        print("Backup completed successfully!")
+                        NotificationCenter.default.post(name: .LXSSDMediaUpdated, object: nil)
+                    } else {
+                        print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                    }
+                }
+            },
+            sizeCompletion: { totalSize in
+                print("[handleBackupAction]--Total size of unbacked items: \(totalSize) bytes")
+                DispatchQueue.main.async {
+                    self.statusView?.updateTotalSize(totalSize)
+                }
+            }
+        )
+    }
 }
 
 extension LXToBackupListVC{
