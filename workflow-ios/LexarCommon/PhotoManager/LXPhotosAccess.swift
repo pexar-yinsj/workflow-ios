@@ -182,9 +182,28 @@ class LXPhotosAccess {
     // 获取单个相册中所有的图片视频资源（不包括 iCloud）
     func fetchAssetsResult(from collection: PHAssetCollection) -> PHFetchResult<PHAsset> {
         let options = PHFetchOptions()
-        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
+        options.includeHiddenAssets = false
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced, .typeCloudShared]
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        return PHAsset.fetchAssets(in: collection, options: options)
+
+        let assets = PHAsset.fetchAssets(in: collection, options: options)
+        
+        // ✅ 仅访问 `creationDate` 触发 PhotoKit 缓存
+        // ✅ 预取 creationDate
+        // ✅ 预取 originalFilename
+        DispatchQueue.global(qos: .background).async {
+            assets.enumerateObjects { asset, _, _ in
+                autoreleasepool {
+//                    _ = asset.creationDate
+                    
+                    // 预取 originalFilename
+                    let resources = PHAssetResource.assetResources(for: asset)
+                    _ = resources.first?.originalFilename
+                }
+            }
+        }
+        
+        return assets
     }
     
     
@@ -422,15 +441,11 @@ class LXPhotosAccess {
             
             let fetchOptions = PHFetchOptions()
             fetchOptions.includeHiddenAssets = false
+            fetchOptions.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced,.typeCloudShared] // 确保 iCloud 资源也能获取
             fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)] // ✅ 预取 `creationDate`
             
             for assetCollection in assetCollections {
                 let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
-                assets.enumerateObjects { asset, _, _ in
-                   
-                    
-                    uniqueAssetIdentifiers.insert(asset.localIdentifier)
-                }
             }
             
             // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
@@ -470,19 +485,15 @@ class LXPhotosAccess {
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
 
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
-                print("========== didDelete2 unbackedIdentifiers\(unbackedIdentifiers)")
                 
                 // 5. 遍历新获取的 assets，进行差量更新
                 let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem? in
-                    print("========== didDelete2 asset.localIdentifier \(asset.localIdentifier)")
                     let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
                     var newItem: MediaItem
-                    print("========== didDelete2 backupStatus \(backupStatus)")
                     // 创建所有 MediaItem， 不过滤 backupFilterType
                     if let existingItem = cachedItemsDict[asset.localIdentifier] {
                         // 如果缓存中已存在该 asset，复用该 MediaItem
                         newItem = existingItem
-                        print("========== didDelete2 existingItem.backupStatus \(existingItem.backupStatus)")
                     } else {
                         // 否则，创建新的 MediaItem
                         let mediaItemType = LXPhotosAccess.getAssetType(asset: asset)
@@ -493,7 +504,6 @@ class LXPhotosAccess {
                             mediaItemType: mediaItemType,
                             backupStatus: backupStatus
                         )
-                        print("========== didDelete2 newItem.backupStatus \(newItem.backupStatus)")
                     }
                     return newItem
                 }
@@ -534,6 +544,22 @@ class LXPhotosAccess {
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
                     completion(unbackedMediaItems)
+                }
+            }
+        }
+    }
+    
+    // 预处理方法
+    func prefetchAssetProperties(for fetchResults: [PHFetchResult<PHAsset>]) {
+        for result in fetchResults {
+            result.enumerateObjects { (asset, _, _) in
+                autoreleasepool {
+                    // 预取关键属性
+                    _ = asset.creationDate
+                    _ = asset.modificationDate
+                    
+                    // 添加 uniformTypeIdentifier 预取
+                    _ = asset.value(forKey: "uniformTypeIdentifier")
                 }
             }
         }
@@ -611,7 +637,7 @@ class LXPhotosAccess {
             }
         }
     }
-
+    
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         DispatchQueue.global(qos: .utility).async {
