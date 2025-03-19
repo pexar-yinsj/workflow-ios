@@ -589,7 +589,6 @@ class LXExternalSSDMediaAccess {
             }
             return FileManager.default.fileExists(atPath: ssdURL.path)
         } catch {
-            print("Failed to resolve bookmark data: \(error.localizedDescription)")
             return false
         }
     }

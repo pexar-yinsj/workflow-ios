@@ -552,16 +552,16 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             self.videoPlayController?.isPlaying = false
             
             DispatchQueue.main.async {
-                LXAlertView.showLXAlertView(topImageName: nil,
-                                            title: nil,
-                                            description: "file_manager_backup_source_storage_error".lx_localized(),
+                // 显示自定义弹框 // TODO:[国际化]
+                LXAlertView.showLXAlertView(topImageName: "connection_error",
+                                            title: "Unable to Play".lx_localized(),
+                                            description: "This video stored in iCloud and cannot be played in the app".lx_localized(),
                                             attributedDescription: nil,
                                             allowBtnTitle: "ok".lx_localized(),
                                             cancleBtnTitle: "",
                                             allowCallback: nil,
                                             cancleCallBack: nil)
             }
-
         }
     }
     
