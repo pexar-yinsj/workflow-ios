@@ -18,6 +18,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 启动App，beginning
         logAppStart()
         
+        // 支持webp解码
+        SDImageCodersManager.shared.addCoder(SDImageWebPCoder.shared)
+        
         // SDWebImageCache缓存设置
         configureSDWebImageCacheSettings()
        
