@@ -32,6 +32,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private var isSaveProcessing: Bool = false
     private var isDeleteProcessing: Bool = false
     private var isBackupProcessing: Bool = false
+    private var isScrollingToInitialIndex = true
     
     // MARK: - Life Cycle
     
@@ -86,15 +87,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePanGesture(_:)))
         panGesture.delegate = self
         self.addGestureRecognizer(panGesture)
-        
-        // Scroll to initial index
-        let indexPath = initialIndex
-        DispatchQueue.main.async {
-            self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
-            self.updateTitleForIndexPath(indexPath)
-            guard let mediaCell = self.collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell else { return }
-            self.currentPlayingCell = mediaCell
-        }
     }
     
     private func setupTitleView() {
@@ -114,6 +106,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     }
     
     private func setupUICollectionView() {
+        let indexPath = self.initialIndex
+        // **如果是 (0,0)，不执行滚动，直接解除拦截**
+        if indexPath == IndexPath(item: 0, section: 0) {
+            self.isScrollingToInitialIndex = false
+        } else {
+            // **先设置 true，确保 willDisplay 逻辑生效**
+            self.isScrollingToInitialIndex = true
+        }
+        
         self.addSubview(collectionView)
         collectionView.frame = CGRect(
             x: 0,
@@ -205,6 +206,24 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             if isVideo {
                 currentCell.videoPlayController?.isHidden = !isHidden
             }
+        }
+    }
+    
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        
+        guard window != nil else { return }
+
+        DispatchQueue.main.async {
+            let indexPath = self.initialIndex
+            self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
+            self.updateTitleForIndexPath(indexPath)
+
+            if let mediaCell = self.collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell {
+                self.currentPlayingCell = mediaCell
+            }
+            
+            self.isScrollingToInitialIndex = false
         }
     }
     
@@ -633,8 +652,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     // cell 即将展示
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         print("======= LXPhotoPreviewView willDisplay section = %d, item = %d", indexPath.section, indexPath.item)
+        if isScrollingToInitialIndex {
+            print("[LXPhotoPreviewView]-LXPhotoPreviewView willDisplay section = %d, item = %d", indexPath.section, indexPath.item)
+            return
+        }
+        
         guard let mediaCell = cell as? LXMediaPreviewCell else { return }
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        
+        print(message: "[LXPhotoPreviewView]-willDisplay mediaItem-mediaItemType:\(mediaItem.mediaItemType) fileAssetIdentifier:\(mediaItem.fileAssetIdentifier)  imgUrl:\(mediaItem.imgUrl) videoUrl:\(mediaItem.videoUrl)")
         
         if mediaSourceType == .systemAlbum {
             mediaCell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
