@@ -335,7 +335,10 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         let selectPhotoVC = LXSelectSystemAlbumsVC()
         selectPhotoVC.modalPresentationStyle = .fullScreen
         selectPhotoVC.selectAlbumsClosure = {
+            let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums()
+            self.selectAlbumCount = selectedAlbums?.count ?? 0
             self.tableView.reloadData()
+            self.finishClosure?()
         }
         
         if let topController = self.getTopMostViewController() {

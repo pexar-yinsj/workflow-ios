@@ -346,6 +346,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteSSDMediaItemsAndSystemAlbumRefresh(_:)), name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: nil)
     }
     
+    
+    
     /// 清除备份资源
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {
