@@ -161,9 +161,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             canDelete = true
-            // 备份前检查，确保 `mediaItem` 既未完成备份，也不在 iCloud
+            // 备份前检查，确保 `mediaItem` 既未完成备份
+            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             canBackup = mediaItem.backupStatus != .backupCompleted
-            if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
+            if !isBackupedSSDAccessible {
+                canBackup = true
+            } else if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
                 // 如果已经备份到磁盘，则置灰
                 canBackup = false
             }
