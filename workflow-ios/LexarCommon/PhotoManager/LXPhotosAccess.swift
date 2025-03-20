@@ -107,6 +107,8 @@ class LXPhotosAccess {
     
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
     
+    private var isInitializing = false
+    
     // 请求照片库访问权限
     static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
@@ -447,8 +449,19 @@ class LXPhotosAccess {
     // 【初始化设置】初始化系统相册数据，并生成 cachedMediaItems, 并通过查询数据库对比，筛选出 unbackedMediaItems
     func initializeAllSystemAlbumMediaItems(selectedAlbums: [Album],
                                              completion: @escaping ([MediaItem]) -> Void) {
+        // 先检查任务是否已经在执行
+        guard !isInitializing else {
+            print("[initializeAllSystemAlbumMediaItems] 任务正在执行中，跳过此次调用")
+            return
+        }
+        
+        // 任务开始，标记 isInitializing 为 true
+        isInitializing = true
+        
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
+            defer { self.isInitializing = false } // 确保任务完成后重置 isInitializing
+            
             if self.isCancelled { return }
             
             // 获取当前磁盘 ID
@@ -634,6 +647,7 @@ class LXPhotosAccess {
     
     func reset() {
         isCancelled = false
+        isInitializing = false
         print("[LXPhotosAccess] Cancel operation reset.")
     }
     

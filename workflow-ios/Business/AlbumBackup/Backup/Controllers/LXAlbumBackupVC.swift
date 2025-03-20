@@ -569,7 +569,17 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         }
         
         // 初始化系统紫檀山并扫描未备份媒体资源
-        initializeSystemAlbum()
+        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        
+        // 只有当前状态不是 `backuping` 或 `checking` 时，才能进行扫描
+        if ![.backuping, .checking].contains(currentStatus) {
+            print("[scanExternalSSD] 开始扫描外接盘，并初始化系统相册")
+            
+            // 初始化系统相册并扫描未备份媒体资源
+            initializeSystemAlbum()
+        } else {
+            print("[scanExternalSSD] 当前正在备份或检查，跳过扫描")
+        }
     }
     
     // 没开自动备份，点击按钮时候的操作
