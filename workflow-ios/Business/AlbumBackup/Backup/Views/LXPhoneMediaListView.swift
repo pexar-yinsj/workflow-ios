@@ -76,7 +76,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         // 获取用户选择的相册
         selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() ?? []
-        let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+        let systemAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
         
         // 如果用户没有选择相册或者系统相册为空，停止加载并更新 UI
         guard !selectedAlbums.isEmpty, !systemAlbums.isEmpty else {
@@ -94,7 +94,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         // 清空现有数据
         self.mediaItems.removeAll()
         refreshFilterViewStatus()
-        let needToUpdateCache = LXPhotosAccess.shared.needToUpdateCache
+        let needToUpdateCache = LXPhotosAccess.shared?.needToUpdateCache
         loadMediaItems(animated: false, newMediaItemsCallback: completion)
     }
         
@@ -107,7 +107,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             withBackupStatuses = [.unknown, .pending, .waitingForBackup, .backupFailed]
         }
         
-        LXPhotosAccess.shared.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
+        LXPhotosAccess.shared?.fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus(
             albums: selectedAlbums,
             withBackupStatuses: withBackupStatuses
         ) { [weak self] mediaItems,newItems in
@@ -294,7 +294,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             guard let self = self else { return }
             if status == .authorized {
                 // 允许完全访问
-                LXPhotosAccess.shared.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
+                LXPhotosAccess.shared?.deletePhotos(mediaItems: mediaItemsToDelete) { success, error in
 //                    LXCustomToast.shared.show(
 //                        message: "deleting".lx_localized(),
 //                        icon: nil,

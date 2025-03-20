@@ -45,7 +45,6 @@ class LXClickableLabel: UILabel {
         let clickableRange = (fullText as NSString).range(of: clickableText)
         
         // Make the clickable text blue and clickable
-        // TODO:Comic 文字颜色蓝色，不生效
         attributedString.addAttribute(.foregroundColor, value:  UIColor.colorWith(hexString: "#076EF1"), range: clickableRange)
 //        attributedString.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: clickableRange)
         
@@ -103,5 +102,13 @@ class LXClickableLabel: UILabel {
         layoutManager.characterRange(forGlyphRange: range, actualGlyphRange: &glyphRange)
         
         return layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+    }
+    
+    deinit {
+        self.attributedText = nil
+        self.layer.removeAllAnimations() // 移除所有动画
+        self.layer.contents = nil // 释放 layer 内容
+        self.gestureRecognizers?.forEach { self.removeGestureRecognizer($0) } // 移除手势
+        print("[LXClickableLabel]--deinit")
     }
 }

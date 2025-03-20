@@ -439,7 +439,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 self.showLoadingToast(message: "saving".lx_localized())
                 
                 // 将选中的照片或视频保存到手机相册
-                LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                LXPhotosAccess.shared?.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                     self.isSaveProcessing = false
                     // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
                     if success {
@@ -481,7 +481,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             if let asset = mediaItem.asset {
-                LXPhotosAccess.shared.deletePhotos(mediaItems: [mediaItem]) { success, error in
+                LXPhotosAccess.shared?.deletePhotos(mediaItems: [mediaItem]) { success, error in
                     self.isDeleteProcessing = false
                     if success {
                         print("Media deleted successfully.")

@@ -429,7 +429,7 @@ class LXAlbumBackupContainerView: LXBaseView {
     
     func forcerRefreshPhoneData(completion: (([MediaItem]) -> Void)? = nil) {
         // 强制更新系统相册数据
-        LXPhotosAccess.shared.forceUpdateCache()
+        LXPhotosAccess.shared?.forceUpdateCache()
         mediaListView?.reloadPhoneMedias(animated: false,completion: completion)
     }
     

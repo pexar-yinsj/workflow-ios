@@ -134,7 +134,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
             if status == .authorized {
                 // 允许完全访问
                 if self.pageSource == .initialSetup {
-                    self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+                    self.albumsWithAssets = LXPhotosAccess.shared?.loadAlbums() ?? []
                 } else {
                     self.albumsWithAssets = self.loadSavedAlbums() ?? []
                 }
@@ -160,11 +160,11 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     // 加载存储在本地的选中的相册数据
     private func loadSavedAlbums() -> [Album] {
         if let savedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
-            let allAlbums = LXPhotosAccess.shared.loadAlbums()
+            let allAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
             self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
             self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
         } else {
-            self.albumsWithAssets = LXPhotosAccess.shared.loadAlbums()
+            self.albumsWithAssets = LXPhotosAccess.shared?.loadAlbums() ?? []
             self.setIndexes(select: true)
         }
         return self.albumsWithAssets
@@ -302,7 +302,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         let album = albumsWithAssets[indexPath.row]
         
         if let coverAsset = album.coverAsset {
-            LXPhotosAccess.shared.getThumbnailImage(from: coverAsset, targetSize: CGSize(width: itemSize, height: itemSize)) { image in
+            LXPhotosAccess.shared?.getThumbnailImage(from: coverAsset, targetSize: CGSize(width: itemSize, height: itemSize)) { image in
                 DispatchQueue.main.async {
                     let isSelected = self.indexesOfSelectedAlbum.contains(indexPath.item)
                     cell.configure(with: image, title: album.title, subtitle: "\(album.photoCount)", selected: isSelected)
@@ -384,7 +384,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     }
     
     private func showEmptyViewIfNoAlbumsSelected() {
-        let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+        let systemAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
         emptyView.isHidden = !systemAlbums.isEmpty
         self.albumHeader.isHidden = !emptyView.isHidden
         self.delegate?.didLimitedPhotoLibraryAccess(albumCount: systemAlbums.count)

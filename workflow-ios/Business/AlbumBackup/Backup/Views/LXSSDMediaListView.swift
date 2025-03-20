@@ -162,7 +162,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             self.updateCollectionView(animated: true)
         }
         
-        LXPhotosAccess.shared.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) {
+        LXPhotosAccess.shared?.didDeleteSSDMediaItemsAndRefreshSystemAlbum(mediaItems: deletedItems) {
             NotificationCenter.default.post(name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: self, userInfo: nil)
         }
         
@@ -187,6 +187,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
     deinit {
         print("[LXSSDMediaListView]--deinit")
+        notConnectView?.removeFromSuperviewAndCleanup()
         NotificationCenter.default.removeObserver(self)
         stopLoadMoreTimer()
     }
@@ -496,7 +497,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             
             // 将选中的照片或视频保存到手机相册
             selectedItems.enumerated().forEach { index, mediaItem in
-                LXPhotosAccess.shared.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
+                LXPhotosAccess.shared?.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
                     self.isProcessing = false
                     // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
                     if success {

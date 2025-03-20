@@ -75,15 +75,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 配置 SDImageCache
         let cacheConfig = SDImageCache.shared.config
 
-        cacheConfig.maxMemoryCost = 300 * 1024 * 1024  // 500MB 内存缓存
-        cacheConfig.maxDiskSize = 1 * 1024 * 1024 * 1024  // 1GB 磁盘缓存
-        cacheConfig.maxMemoryCount = 500  // 最多缓存500张图片
+        // 增加内存缓存上限
+        cacheConfig.maxMemoryCost = 800 * 1024 * 1024  // 800MB 内存缓存
+        cacheConfig.maxMemoryCount = 2000  // 最多缓存 3000 张图片
+
+        // 增加磁盘缓存上限
+        cacheConfig.maxDiskSize = 5 * 1024 * 1024 * 1024  // 5GB 磁盘缓存
+        cacheConfig.maxDiskAge = 60 * 60 * 24 * 14  // 磁盘缓存 14 天
 
         // 缓存到磁盘的策略
-        cacheConfig.shouldCacheImagesInMemory = true  // 内存缓存
+        cacheConfig.shouldCacheImagesInMemory = true  // 启用内存缓存
         cacheConfig.diskCacheExpireType = .accessDate  // 根据最近访问时间过期
-        cacheConfig.maxDiskAge = 60 * 60 * 24 * 7  // 磁盘缓存 7 天
-        
+
         // 启用自动压缩，降低磁盘缓存占用
         cacheConfig.shouldUseWeakMemoryCache = true
     }

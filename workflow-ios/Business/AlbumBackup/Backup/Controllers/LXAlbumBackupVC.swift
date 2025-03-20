@@ -109,6 +109,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         
         stopSSDConnectionMonitoring()
         
+        
+       
         // Unregister for photo library changes
         PHPhotoLibrary.shared().unregisterChangeObserver(self)
         
@@ -371,7 +373,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         // globalInsertedAssets.removeAll()
         
         LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
-        LXPhotosAccess.shared.cancel()
+//        LXPhotosAccess.shared?.cancel()
+        LXPhotosAccess.releaseInstance()
         LXPhotoBackupManager.shared.cancel()
     }
     
@@ -431,7 +434,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         
         print(message: "[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
         // 查询并初始化系统相册
-        LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+        LXPhotosAccess.shared?.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
             if unbackedAssets == nil {
                 print(message: "[initializeSystemAlbum]--unbackedItems: nil")
             } else {

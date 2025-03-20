@@ -163,7 +163,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = false
         
-        LXPhotosAccess.shared.getHighQualityImage(from: asset) {[weak self] image  in
+        LXPhotosAccess.shared?.getHighQualityImage(from: asset) {[weak self] image  in
             self?.isGIFWithAsset(asset: asset) { [self] isGif in
                 if isGif {
                     self?.imageView.isHidden = true
@@ -183,7 +183,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             livePhotoOptions.deliveryMode = .highQualityFormat
             livePhotoOptions.isNetworkAccessAllowed = true
                         
-            LXPhotosAccess.shared.getLivePhoto(from: asset, targetSize: livePhotoView.bounds.size) { [weak self] livePhoto, _ in
+            LXPhotosAccess.shared?.getLivePhoto(from: asset, targetSize: livePhotoView.bounds.size) { [weak self] livePhoto, _ in
                 guard let livePhoto = livePhoto else { return }
                 self?.livePhotoView.isHidden = false
                 self?.livePhotoView.livePhoto = livePhoto
@@ -196,7 +196,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             
         } else if asset.mediaType == .image {
             // Normal photo handling
-//            LXPhotosAccess.shared.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
+//            LXPhotosAccess.shared?.getHighQualityImage(from: asset, targetSize: targetSize) {[weak self] image  in
 //                self?.imageView.isHidden = false
 //                self?.imageView.image = image
 //            }
@@ -221,7 +221,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             PHImageManager.default().cancelImageRequest(videoRequestID)
         }
         
-        LXPhotosAccess.shared.getVideo(from: asset) { [weak self] avAsset, _, _ in
+        LXPhotosAccess.shared?.getVideo(from: asset) { [weak self] avAsset, _, _ in
 //            guard let avAsset = avAsset else { return }
 //            DispatchQueue.main.async {
 //                self?.setupVideoPlayer(with: avAsset)

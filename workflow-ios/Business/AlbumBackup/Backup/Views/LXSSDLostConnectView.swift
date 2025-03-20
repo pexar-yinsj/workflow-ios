@@ -87,11 +87,9 @@ class LXSSDLostConnectView: UIView {
         addSubview(titleLabel)
         addSubview(reasonLabel)
         
-        reasonLabel.onTextTapped = {
+        reasonLabel.onTextTapped = { [weak self] in
             print("Clickable text was tapped")
-            if let changeDrive = self.changeDriveClosure {
-                changeDrive()
-            }
+            self?.changeDriveClosure?()
         }
         
         // Layout constraints for videoView (video)
@@ -177,6 +175,7 @@ class LXSSDLostConnectView: UIView {
     private func cleanupVideoResources() {
         // Stop the video playback
         player?.pause()
+        player?.replaceCurrentItem(with: nil)  // 释放 AVPlayerItem
         playerLayer?.removeFromSuperlayer() // Remove the player layer from the view
         player = nil // Release the AVPlayer
         playerLayer = nil // Release the AVPlayerLayer
@@ -186,6 +185,7 @@ class LXSSDLostConnectView: UIView {
         // Remove observer and clean up resources when the view is deallocated
         NotificationCenter.default.removeObserver(self)
         cleanupVideoResources()
+        print("[LXSSDLostConnectView]--deinit")
     }
     
     // Call this method when removing the view manually

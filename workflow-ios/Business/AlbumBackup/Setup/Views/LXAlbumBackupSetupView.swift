@@ -338,7 +338,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             // 查询并初始化系统相册
             // 需要先删除磁盘中文件被删除对应的数据库的记录
             LXPhotoBackupManager.shared.scanDatabaseAndReset { needRefreshData in
-                LXPhotosAccess.shared.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
+                LXPhotosAccess.shared?.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
                     // 处理 unbackedItems，这是未备份的媒体项数组
                     if unbackedAssets == nil {
                         print(message: "[initializeSystemAlbum]--unbackedItems: nil")
@@ -421,7 +421,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             guard let self = self else { return }
             if status == .authorized {
                 // 允许完全访问
-                let systemAlbums = LXPhotosAccess.shared.loadAlbums()
+                let systemAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
                 runOnMainThread {
                     self.nextButton.isEnabled = true
                     if !systemAlbums.isEmpty {

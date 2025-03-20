@@ -84,7 +84,9 @@ enum MediaItemBackupStatus {
 }
 
 class LXPhotosAccess {
-    static let shared = LXPhotosAccess()
+//    static let shared = LXPhotosAccess()
+    static var shared: LXPhotosAccess?
+    
     private let imageManager = PHCachingImageManager()
     
     // 保存到系统相册名
@@ -131,6 +133,23 @@ class LXPhotosAccess {
             return .MediaItem_unknow
         }
     }
+    
+    // 创建实例
+    static func createInstance() {
+        if shared == nil {
+            shared = LXPhotosAccess()
+            print("[LXPhotosAccess] Instance created.")
+        }
+    }
+    
+    // 释放单例
+    static func releaseInstance() {
+        shared?.cancel() // 先取消所有任务
+        shared = nil // 彻底释放实例
+        print("[LXPhotosAccess] Instance released.")
+    }
+
+    private init() {}
     
     // 加载所有相册
     func loadAlbums() -> [Album] {
@@ -188,20 +207,20 @@ class LXPhotosAccess {
 
         let assets = PHAsset.fetchAssets(in: collection, options: options)
         
-        // ✅ 仅访问 `creationDate` 触发 PhotoKit 缓存
-        // ✅ 预取 creationDate
-        // ✅ 预取 originalFilename
-        DispatchQueue.global(qos: .background).async {
-            assets.enumerateObjects { asset, _, _ in
-                autoreleasepool {
-//                    _ = asset.creationDate
-                    
-                    // 预取 originalFilename
-                    let resources = PHAssetResource.assetResources(for: asset)
-                    _ = resources.first?.originalFilename
-                }
-            }
-        }
+//        // ✅ 仅访问 `creationDate` 触发 PhotoKit 缓存
+//        // ✅ 预取 creationDate
+//        // ✅ 预取 originalFilename
+//        DispatchQueue.global(qos: .background).async {
+//            assets.enumerateObjects { asset, _, _ in
+//                autoreleasepool {
+////                    _ = asset.creationDate
+//                    
+//                    // 预取 originalFilename
+//                    let resources = PHAssetResource.assetResources(for: asset)
+//                    _ = resources.first?.originalFilename
+//                }
+//            }
+//        }
         
         return assets
     }
@@ -381,24 +400,47 @@ class LXPhotosAccess {
     }
     
     /// 合并多个有序数组并去重
+//    func mergeAndDeduplicateAssets(_ fetchResults: [PHFetchResult<PHAsset>]) -> [PHAsset] {
+//        var mergedAssets: [PHAsset] = []
+//        var seenIdentifiers = Set<String>() // 用于去重
+//
+//        // 合并所有 fetchResults
+//        for fetchResult in fetchResults {
+//            fetchResult.enumerateObjects { asset, _, _ in
+//                if !seenIdentifiers.contains(asset.localIdentifier) {
+//                    seenIdentifiers.insert(asset.localIdentifier)
+//                    mergedAssets.append(asset)
+//                }
+//            }
+//        }
+//
+//        // 保持最终数组按 creationDate 排序
+//        mergedAssets.sort { ($0.creationDate ?? Date()) > ($1.creationDate ?? Date()) }
+//
+//        return mergedAssets
+//    }
+    
+    /// 合并多个有序数组并去重
     func mergeAndDeduplicateAssets(_ fetchResults: [PHFetchResult<PHAsset>]) -> [PHAsset] {
-        var mergedAssets: [PHAsset] = []
         var seenIdentifiers = Set<String>() // 用于去重
-
-        // 合并所有 fetchResults
+        var assetsWithDates: [(PHAsset, Date)] = [] // 存储有效日期的资源
+        
         for fetchResult in fetchResults {
             fetchResult.enumerateObjects { asset, _, _ in
-                if !seenIdentifiers.contains(asset.localIdentifier) {
-                    seenIdentifiers.insert(asset.localIdentifier)
-                    mergedAssets.append(asset)
+                let identifier = asset.localIdentifier
+                guard !seenIdentifiers.contains(identifier) else { return }
+                
+                seenIdentifiers.insert(identifier)
+                if let creationDate = asset.creationDate {
+                    assetsWithDates.append((asset, creationDate)) // 仅存储有 `creationDate` 的项
+                } else {
+                    assetsWithDates.append((asset, Date.distantPast)) // 避免动态创建 `Date()`
                 }
             }
         }
 
         // 保持最终数组按 creationDate 排序
-        mergedAssets.sort { ($0.creationDate ?? Date()) > ($1.creationDate ?? Date()) }
-
-        return mergedAssets
+        return assetsWithDates.sorted { $0.1 > $1.1 }.map { $0.0 }
     }
     
     
@@ -407,6 +449,8 @@ class LXPhotosAccess {
                                              completion: @escaping ([MediaItem]) -> Void) {
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
+            if self.isCancelled { return }
+            
             // 获取当前磁盘 ID
             let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "-"
             var invalidDiskId = false
@@ -426,18 +470,23 @@ class LXPhotosAccess {
                 } catch {
                     print(message:"[initializeAllSystemAlbumMediaItems] Error fetching backed-up file identifiers: \(error)")
                     DispatchQueue.main.async {
-                        completion([])
+                        if !self.isCancelled { completion([]) } // 🚀 Prevent callback if canceled
                     }
                     return
                 }
             }
             
             print(message: "[initializeAllSystemAlbumMediaItems-fetchAllAssetIdentifiersFromDatabase] --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
+            // 数据库任务执行完，检查一下当前任务是不是取消了
+            if self.isCancelled { return } // 🚀 Quick exit before processing assets
 
             // 2.1 获取所有唯一的媒体标识符
             let selectedLocalAlbumIdentifiers = selectedAlbums.map { $0.localIdentifier }
             var uniqueAssetIdentifiers = Set<String>()
             let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
+            
+            // 获取相册也检查一下
+            if self.isCancelled { return } // 🚀 Quick exit before fetching assets
             
             let fetchOptions = PHFetchOptions()
             fetchOptions.includeHiddenAssets = false
@@ -481,17 +530,21 @@ class LXPhotosAccess {
                 uniqueAssetIdentifiers.subtract(cachedAlbumAssetsIdentifiers)
             }
             
+            if self.isCancelled { return } // 🚀 Quick exit before processing unbacked identifiers
+            
             // 3. 计算 unbackedIdentifiers
-//            let unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
             if !invalidDiskId {
                 unbackedIdentifiers = uniqueAssetIdentifiers.subtracting(backedUpFileIdentifiers)
             }
 
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
             PhotoBackupQueueManager.photobackTransferQueue.async {
-//                let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
+                if self.isCancelled { return } // 🚀 Quick exit before further processing
+                
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
+                
+                if self.isCancelled { return } // 🚀 Quick exit before processing assets
 
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
                 
@@ -516,6 +569,8 @@ class LXPhotosAccess {
                     }
                     return newItem
                 }
+                
+                if self.isCancelled { return } // 🚀 Quick exit before further processing
 
                 // 6. 更新 cachedMediaItems，无需额外过滤，直接更新
                 self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
@@ -549,26 +604,9 @@ class LXPhotosAccess {
                     }
                 }
                
-
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
-                    completion(unbackedMediaItems)
-                }
-            }
-        }
-    }
-    
-    // 预处理方法
-    func prefetchAssetProperties(for fetchResults: [PHFetchResult<PHAsset>]) {
-        for result in fetchResults {
-            result.enumerateObjects { (asset, _, _) in
-                autoreleasepool {
-                    // 预取关键属性
-                    _ = asset.creationDate
-                    _ = asset.modificationDate
-                    
-                    // 添加 uniformTypeIdentifier 预取
-                    _ = asset.value(forKey: "uniformTypeIdentifier")
+                    if !self.isCancelled { completion(unbackedMediaItems) }
                 }
             }
         }
@@ -581,6 +619,7 @@ class LXPhotosAccess {
     
     // 清除缓存的方法
     func clearCache() {
+        imageManager.stopCachingImagesForAllAssets() // ✅ 释放图片缓存
         assetsFetchResults.removeAll()
         cachedMediaItems.removeAll()
         needToUpdateCache = false
@@ -593,9 +632,14 @@ class LXPhotosAccess {
         print("[LXPhotosAccess] Cancel operation initiated.")
     }
     
-    func resetCancel() {
+    func reset() {
         isCancelled = false
         print("[LXPhotosAccess] Cancel operation reset.")
+    }
+    
+    deinit {
+        print("[LXPhotosAccess] Instance is being deallocated.")
+        cancel() // 确保正在运行的任务停止
     }
     
     // 获取所有相册

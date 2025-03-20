@@ -172,7 +172,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     }
     
     deinit {
-        NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
+        NotificationCenter.default.removeObserver(self)
         print("[LXMediaListBaseView]--deinit")
     }
     

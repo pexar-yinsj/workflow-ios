@@ -221,7 +221,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
             
-            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
+            LXPhotosAccess.shared?.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
                 guard let self = self else { return }
                 
                 DispatchQueue.main.async {

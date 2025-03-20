@@ -600,6 +600,8 @@ class LXPhotoBackupManager {
         // Call the method to leave and clear all dispatch groups
         cancelFileOperations()
         
+        imageManager.stopCachingImagesForAllAssets()
+        
         // 清理缓存
         clearCache()
     }

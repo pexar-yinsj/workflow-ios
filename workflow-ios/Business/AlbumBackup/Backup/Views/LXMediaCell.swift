@@ -220,7 +220,7 @@ class LXMediaCell: UICollectionViewCell {
         self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail image
         if let asset = mediaItem.asset {
-            LXPhotosAccess.shared.getThumbnailImage(from: asset, targetSize: targetSize) { [weak self] image in
+            LXPhotosAccess.shared?.getThumbnailImage(from: asset, targetSize: targetSize) { [weak self] image in
                 guard let self = self, self.imageRequestID == mediaItem.asset?.localIdentifier else {
                     return // Ignore if this cell has been reused
                 }

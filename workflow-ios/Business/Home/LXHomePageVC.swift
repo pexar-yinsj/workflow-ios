@@ -175,6 +175,9 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         
         // TODO:Comic 开启备份前需要做一些reset操作,因为之前可能是从cancelling状态过来的，这里需要注意一下
         LXPhotoBackupManager.shared.reset()
+//        LXPhotosAccess.shared?.reset()
+        LXPhotosAccess.releaseInstance() // 释放
+        LXPhotosAccess.createInstance() // 创建
         
         isPresentingPhotoBack = true
         photoBack.modalPresentationStyle = .fullScreen
