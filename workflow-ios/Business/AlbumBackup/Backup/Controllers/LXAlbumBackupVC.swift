@@ -943,7 +943,7 @@ extension LXAlbumBackupVC{
             }
             
             // 检查一下当前是否有新的文件
-            scanExternalSSD()
+//            scanExternalSSD()
         }
     }
         
