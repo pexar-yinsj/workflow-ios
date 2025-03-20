@@ -453,7 +453,7 @@ class LXExternalSSDMediaAccess {
     
     // 加载图片缩略图
     private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-        let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority]
+        let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority,.decodeFirstFrameOnly]
         let context: [SDWebImageContextOption: Any] = [
             SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize),
             SDWebImageContextOption.imageScaleFactor: UIScreen.main.scale // 设置缩放比例
@@ -467,7 +467,9 @@ class LXExternalSSDMediaAccess {
         ) { image, _, _, _, _, _ in
             if let image = image {
                 // 缓存图像
-                SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                DispatchQueue.global(qos: .utility).async{
+                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                }
             }
             DispatchQueue.main.async {
                 completion(image)
