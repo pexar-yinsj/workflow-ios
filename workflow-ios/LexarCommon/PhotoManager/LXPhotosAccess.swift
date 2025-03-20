@@ -676,9 +676,7 @@ class LXPhotosAccess {
                 
                 if let validImage = highResImage {
                     // **缓存高清图**
-                    DispatchQueue.global(qos: .background).async {
-                        SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
-                    }
+                    SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
                     DispatchQueue.main.async {
                         completion(validImage)
                     }

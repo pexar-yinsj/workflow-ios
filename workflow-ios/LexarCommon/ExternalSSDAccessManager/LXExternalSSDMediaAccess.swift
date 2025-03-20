@@ -420,26 +420,16 @@ class LXExternalSSDMediaAccess {
     }
     
     func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        let cacheKey: String
-        
-        // 计算缓存键
-//        let fileName = mediaItem.getFileName()
-//        cacheKey = "\(fileName)-thumbnail"
-        
-        // 计算缓存键，去掉扩展名
-        let fileName = mediaItem.getSafename()
-        cacheKey = "\(fileName)-thumbnail"
+        let cacheKey = "\(mediaItem.getSafename())-thumbnail"
 
+        // **✅ 在主线程先查询内存缓存**
+        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
+            completion(cachedImage)
+            return
+        }
+        
         // 异步加载缩略图
         DispatchQueue.global(qos: .utility).async {
-            // 优先从缓存获取
-            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-                DispatchQueue.main.async {
-                    completion(cachedImage)
-                }
-                return
-            }
-            
             // 加载图片或视频缩略图
             if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
                 self.loadImageThumbnail(from: imageUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
@@ -467,12 +457,13 @@ class LXExternalSSDMediaAccess {
         ) { image, _, _, _, _, _ in
             if let image = image {
                 // 缓存图像
-                DispatchQueue.global(qos: .utility).async{
-                    SDImageCache.shared.store(image, forKey: cacheKey, completion: nil)
+                DispatchQueue.global(qos: .background).async {
+                    SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false, completion: nil)
                 }
-            }
-            DispatchQueue.main.async {
-                completion(image)
+                
+                DispatchQueue.main.async {
+                    completion(image)
+                }
             }
         }
     }
@@ -494,7 +485,8 @@ class LXExternalSSDMediaAccess {
                 let thumbnail = UIImage(cgImage: cgImage)
                 
                 // 缓存缩略图
-                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
+                SDImageCache.shared.store(thumbnail, forKey: cacheKey, toDisk: false, completion: nil)
                 
                 // 回到主线程更新 UI
                 DispatchQueue.main.async {
