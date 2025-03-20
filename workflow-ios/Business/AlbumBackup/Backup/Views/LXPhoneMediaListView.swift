@@ -26,6 +26,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         return LXAlbumAccessRestrictView()
     }()
     
+    // 全局变量，初次访问时初始化
+    private var isBackupedSSDAccessible: Bool = {
+        return LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+    }()
+    
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL, pageSource: PhoneMediaListPageSource) {
         self.pageSource = pageSource
         // Pass listType to the parent class
@@ -229,7 +234,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             
             
             // 备份变量的初始化，排除 `.backupCompleted`
-            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+//            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             var canBackup = mediaItem.backupStatus != .backupCompleted
             if !isBackupedSSDAccessible {
                 canBackup = true
@@ -379,5 +384,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 self.stopLoading()
             }
         }
+    }
+    
+    // 更新外接盘的连接状态
+    func updateBackupedSSDAccessible() {
+        isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
     }
 }

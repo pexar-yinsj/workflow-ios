@@ -489,6 +489,9 @@ class LXAlbumBackupContainerView: LXBaseView {
     //MARK:-- Check Detecting status of the drive
     func checkDriveConnectingStatus() {
         ssdMediaListView?.checkExternalSSDDetectedStatus()
+        // TODO:Comic 重新设置一下手机列表磁盘的状态
+        mediaListView?.updateBackupedSSDAccessible()
+        
     }
     
     //MARK:-- Handle SwipeGesture 左滑右滑手势事件
