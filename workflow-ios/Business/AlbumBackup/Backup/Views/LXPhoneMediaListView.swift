@@ -231,8 +231,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                                 isYearView: isYearView
             )
             
-            
-            
             // 备份变量的初始化，排除 `.backupCompleted`
 //            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
             var canBackup = mediaItem.backupStatus != .backupCompleted
@@ -243,14 +241,13 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 canBackup = false
             }
             // 先使用同步方法获取当前状态，避免延迟
-            let currentItemBackupStatus = mediaItem.getBackupStatusSync()
-          
-            
+//            let currentItemBackupStatus = mediaItem.getBackupStatusSync()
+
             // cell 展示备份状态 Button 的条件：(当前 item 未被备份过 || 磁盘非正常连接) && 非年度筛选模式
             let showBackupStatusBtn = (canBackup && !isYearView)
-            let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
+//            let currentBackupStatus = LXPhotoBackupManager.shared.currentBackupStatus // 当前整个相册备份状态
             // cell 展示正在备份的动画的条件：为待备份的列表 view && 首个 cell && cell 展示备份状态 Button && 当前有备份任务正在进行
-            var showBackupAnimation : Bool = false
+            let showBackupAnimation : Bool = false
             
 //            if  showBackupStatusBtn
 //                    && [.backuping].contains(currentBackupStatus)

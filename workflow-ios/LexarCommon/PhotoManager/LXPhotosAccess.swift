@@ -649,48 +649,51 @@ class LXPhotosAccess {
     
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        DispatchQueue.global(qos: .background).async {
-            // **1️⃣ 生成缓存键**
-            let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
-
-            // **2️⃣ 先尝试从缓存加载**
-            if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
-                DispatchQueue.main.async {
-                    completion(cachedImage)
-                }
-                return
+        // **1️⃣ 生成缓存键**
+        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+        
+        // **2️⃣ 先尝试从缓存加载**
+        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
+            DispatchQueue.main.async {
+                completion(cachedImage)
             }
-
-            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**            
+            return
+        }
+        
+        // **2️⃣ 控制并发任务数量**
+        let semaphore = DispatchSemaphore(value: 4) // 限制并发数，例如 4
+        DispatchQueue.global(qos: .userInitiated).async {
+            semaphore.wait() // **阻塞，等待可用的任务槽**
+            defer { semaphore.signal() } // **任务完成后释放任务槽**
+            
+            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
             let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
             let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
             let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
-
+            
             // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
             self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
-                DispatchQueue.main.async {
-                    if let validImage = highResImage {
-                        // **缓存高清图**
-                        DispatchQueue.global(qos: .background).async {
-                            SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: true)
-                        }
-
+                
+                if let validImage = highResImage {
+                    // **缓存高清图**
+                    DispatchQueue.global(qos: .background).async {
+                        SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
+                    }
+                    DispatchQueue.main.async {
                         completion(validImage)
-                    } else {
-                        // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
-                        self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
-                            let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
-
-                            // **缓存低清图**
-                            if let finalImage = finalImage {
-                                DispatchQueue.global(qos: .background).async {
-                                    SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: true)
-                                }
-                            }
-
-                            DispatchQueue.main.async {
-                                completion(finalImage)
-                            }
+                    }
+                } else {
+                    // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
+                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
+                        let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
+                        
+                        // **缓存低清图**
+                        if let finalImage = finalImage {
+                            SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: false)
+                        }
+                        
+                        DispatchQueue.main.async {
+                            completion(finalImage)
                         }
                     }
                 }
