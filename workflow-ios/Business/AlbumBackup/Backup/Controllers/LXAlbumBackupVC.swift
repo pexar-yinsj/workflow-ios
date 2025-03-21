@@ -32,7 +32,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     weak var delegate: LXAlbumBackupVCDelegate?
     var isStale: Bool = false // Whether the stored URL has expired
     var isBackupSSDAccessible: Bool = false // Whether the backup SSD is accessible
-    private var isLastAutoBackupOpen: Bool? // 记录上一次打开 LXAlbumBackupVC 时自动备份开关的状态
+    private var isNeedScanWhenViewDidAppear: Bool? // 记录当调用 ViewDidAppear 时是否需要扫描外接盘
     // 定时监测SSD 连接状态
     private var ssdConnectionTimer: Timer?
     // 记录上次的连接状态 默认先设置为true
@@ -85,13 +85,20 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         UIApplication.shared.isIdleTimerDisabled = false
     }
     
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if let presentedVC = self.presentedViewController, presentedVC.isKind(of: LXAlbumBackupSettingVC.self) {
+            isNeedScanWhenViewDidAppear = true
+        }
+    }
+    
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
         if ![.backuping, .checking].contains(currentStatus) &&
-            (isLastAutoBackupOpen == nil || (isLastAutoBackupOpen == false && LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() == true)) {
-            // 当前未扫描、未备份 && (单次启动里首次展示 LXAlbumBackupVC || 上一次展示 LXAlbumBackupVC 时自动备份关闭而本次展示时自动备份打开)
-            isLastAutoBackupOpen = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
+            (isNeedScanWhenViewDidAppear == nil || (isNeedScanWhenViewDidAppear == true)) {
+            // 当前未扫描、未备份 && (单次启动里首次展示 LXAlbumBackupVC || 从设置 LXAlbumBackupSettingVC 里返回)
+            isNeedScanWhenViewDidAppear = false
             scanExternalSSD()
         }
     }
@@ -687,7 +694,6 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         titleView.title = "app_album_photo_backup_title".lx_localized()
         titleView.rightBarType = .r_exit_setting
         
-        isLastAutoBackupOpen = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
         initialSetupView?.removeFromSuperview()
         initialSetupView = nil
         
