@@ -708,7 +708,7 @@ class LXPhotosAccess {
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         // **1️⃣ 生成缓存键**
-        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
         
         // **2️⃣ 先尝试从缓存加载**
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
@@ -761,7 +761,7 @@ class LXPhotosAccess {
     func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
         
         // 先用模糊图，再加载原图
-        let cacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
 
         // **2️⃣ 先尝试从缓存加载**
         if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
@@ -777,7 +777,7 @@ class LXPhotosAccess {
                     completion(validImage)
                 } else {
                     // **1️⃣ 先尝试从 `thumbnailCacheKey` 缓存获取**
-                    let thumbnailCacheKey = "\(LXPhotoBackupManager.shared.safeFileName(asset: asset))-thumbnail"
+                    let thumbnailCacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
                     if let cachedImage = SDImageCache.shared.imageFromCache(forKey: thumbnailCacheKey) {
                         completion(cachedImage)
                     } else {

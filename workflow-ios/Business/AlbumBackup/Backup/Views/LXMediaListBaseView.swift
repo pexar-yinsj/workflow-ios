@@ -345,7 +345,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     @objc private func handleLongPress(_ gestureRecognizer: UILongPressGestureRecognizer) {
         guard gestureRecognizer.state == .began else { return }
         
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus){
             // 备份中、扫描中时不能进入多选模式
             let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip" : "app_album_loading_try_later"
@@ -590,7 +590,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         
         // Group media items by both filters
         // TODO:Comic 这里的数据过滤要放到异步线程队列处理，待实现
-        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType)
+        self.mediaSections = LXPhotoBackupManager.shared?.groupMediaByViewType(self.mediaItems, viewType: currentFilterType, mediaType: currentFilterMediaType) ?? []
         // Refresh the collection view with new filters applied
         self.updateCollectionView(animated: false)
         DispatchQueue.main.async {
@@ -708,7 +708,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         var canDelete = false
         var canBackup = false
         // 判断磁盘有没有连接上
-        let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+        let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
         if listType == .phone {
             canSave = false
             canDelete = true
@@ -723,7 +723,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         }
         
         // 如果当前正在备份、扫描则置灰不允许点击
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
             canSave = false
             canDelete = false

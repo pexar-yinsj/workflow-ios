@@ -210,7 +210,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     public func setBackingUpIcon(localIdentifier: String) {
         guard case .backingUp = currentBackupStatus else {
-            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
+//            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
             return
         }
         

@@ -66,9 +66,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     private func triggerDatabaseScanIfNeeded(context: String) {
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if ![.backuping, .checking].contains(currentStatus) {
-            LXPhotoBackupManager.shared.scanDatabaseAndReset { [weak self]  needRefreshData in
+            LXPhotoBackupManager.shared?.scanDatabaseAndReset { [weak self]  needRefreshData in
                 guard let self = self else { return }
                 if needRefreshData {
                     print("Database scan completed. Refreshing data...")
@@ -150,11 +150,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
         print("[updateLocalDataSourceAfterDeletion] MediaItems removed: \(initialMediaItemsCount - self.mediaItems.count)")
         
         // 更新分组
-        self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+        self.mediaSections = LXPhotoBackupManager.shared?.groupMediaByViewType(
             self.mediaItems,
             viewType: self.currentFilterType,
             mediaType: self.currentFilterMediaType
-        )
+        ) ?? []
         
         // 刷新 UI
         DispatchQueue.main.async {
@@ -317,11 +317,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 refreshStorageViewInfo()
                 refreshFilterViewStatus()
                 
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(
+                self.mediaSections = LXPhotoBackupManager.shared?.groupMediaByViewType(
                     self.mediaItems,
                     viewType: self.currentFilterType,
                     mediaType: self.currentFilterMediaType
-                )
+                ) ?? []
                 
                 DispatchQueue.main.async {
                     self.startLoadMoreTimer()
@@ -380,7 +380,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 refreshFilterViewStatus()
                 
                 // 更新分组
-                self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+                self.mediaSections = LXPhotoBackupManager.shared?.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType) ?? []
                 
                 DispatchQueue.main.async {
                     // 刷新 UI
@@ -445,7 +445,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             refreshFilterViewStatus()
             
             // 更新分组
-            self.mediaSections = LXPhotoBackupManager.shared.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType)
+            self.mediaSections = LXPhotoBackupManager.shared?.groupMediaByViewType(self.mediaItems, viewType: self.currentFilterType, mediaType: self.currentFilterMediaType) ?? []
             
             // 更新当前分页的最大 ID
             self.currentPageMaxId = newBeginId
@@ -582,7 +582,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     // MARK:-- No ConnectView
     // Method to show the no connection view
     func checkExternalSSDDetectedStatus() {
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
             // 没有连接SSD
             showNoExternalSSDDetected()
             // 可能掉盘强制提交最后一批PendingRecords
@@ -619,7 +619,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
             guard let self = self else { return }
             // Handle refresh logic here
             print("Refreshing external disk detection...")
-            if LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false)  {
                 print("External SSD is accessible, removing disconnect view.")
                 self.notConnectView?.removeFromSuperviewAndCleanup() // Remove the view if SSD becomes accessible
                 self.notConnectView = nil // Reset the disconnect view reference

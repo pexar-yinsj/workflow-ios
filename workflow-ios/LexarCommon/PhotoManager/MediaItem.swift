@@ -89,7 +89,6 @@ class MediaItem: Hashable {
         PhotoBackupQueueManager.photobackTransferQueue.async(flags: .barrier) {
             self.backupStatus = newStatus
             DispatchQueue.main.async {
-                print("[updateBackupStatus] Finished.")
                 completion?()
             }
         }

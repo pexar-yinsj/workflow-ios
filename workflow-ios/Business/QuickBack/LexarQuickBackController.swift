@@ -129,16 +129,6 @@ class LexarQuickBackController: LexarViewController {
         titleView.dismissClosure = { [weak self] in
             guard let self = self else { return }
             
-            // TODO:Comic 增加弹框确认
-            //            if LXPhotoBackupManager.shared.getCurrentBackupStatus() == .backuping {
-            //                // Show confirmation alert if a backup is in progress
-            ////                self.showExitConfirmationAlert()
-            //            } else {
-            //                // 调用 delegate 来执行清理操作
-            //                self.clearQuickBackupResources()
-            //                self.delegate?.didRequestCleanupQuickBackup()
-            //            }
-            
             self.clearQuickBackupResources()
             self.delegate?.didRequestCleanupQuickBackup()
         }

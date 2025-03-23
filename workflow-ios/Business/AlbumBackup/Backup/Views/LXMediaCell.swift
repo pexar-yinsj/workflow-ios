@@ -186,11 +186,11 @@ class LXMediaCell: UICollectionViewCell {
     
     // 点击了备份的 button 开始备份
     @objc private func clickBackupBtn () {
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-        let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+        let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
         
         // 连接异常
-        if !isBackupedSSDAccessible {
+        if !(isBackupedSSDAccessible) {
             // 提前弹框
             LXAlertView.showLXAlertView(topImageName: "connection_error",
                                         title: "app_album_connection_error_title".lx_localized(),

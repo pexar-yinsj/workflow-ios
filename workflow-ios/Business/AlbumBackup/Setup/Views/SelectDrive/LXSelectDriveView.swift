@@ -213,7 +213,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         }
 
         // 检查磁盘是否可访问
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false)  {
             stopDiskMonitoring()
             clearDiskInfo()
         }
@@ -276,7 +276,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
                 self.diskInfo = diskInfo
                 LXAlbumBackupSetManager.shared.setSelecteSsdDiskInfo(selecteSsdDiskInfo: diskInfo)
                 let backupDiskURL = diskInfo.findRootDirectory()
-                LXPhotoBackupManager.shared.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
+                LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
                 self.configNextButtonStatus(enable: true)
                 self.startDiskMonitoring()
             }

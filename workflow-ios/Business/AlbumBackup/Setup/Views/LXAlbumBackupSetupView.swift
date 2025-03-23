@@ -337,7 +337,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             print(message: "[initializeSystemAlbum-handleFinishSetup]--begin")
             // 查询并初始化系统相册
             // 需要先删除磁盘中文件被删除对应的数据库的记录
-            LXPhotoBackupManager.shared.scanDatabaseAndReset { needRefreshData in
+            LXPhotoBackupManager.shared?.scanDatabaseAndReset { needRefreshData in
                 LXPhotosAccess.shared?.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
                     // 处理 unbackedItems，这是未备份的媒体项数组
                     if unbackedAssets == nil {
@@ -361,9 +361,9 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                         print(message: "[backupAlbumsToSSD_V4] -- Auto backup not enabled.")
                         //                        completion(false, nil)
                         // 在所有分页加载完成后才更新状态
-                        LXPhotoBackupManager.shared.currentBackupStatus = .pending
+                        LXPhotoBackupManager.shared?.currentBackupStatus = .pending
                         // 缓存待备份的assets
-                        LXPhotoBackupManager.shared.updateUnbackedAssets(with:unbackedAssets)
+                        LXPhotoBackupManager.shared?.updateUnbackedAssets(with:unbackedAssets)
                         // 通知备份主界面刷新
                         NotificationCenter.default.post(name: .autoBackupNotEnabled, object: nil, userInfo: [
                             "status": "pending",
@@ -381,7 +381,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                     }
                     
                     // 接入改造成backupAlbumsToSSD_V4
-                    LXPhotoBackupManager.shared.backupAlbumsToSSD_V4(
+                    LXPhotoBackupManager.shared?.backupAlbumsToSSD_V4(
                         unbackedAssets: unbackedAssets,
                         usbURL: rootURL,
                         progressHandler: { assetId, overallProgress, backedUp, remaining, speed, remainingTime in
@@ -411,7 +411,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     /// 检查相册权限，并加载手机相册
     private func checkPhotoLibraryAccessAndLoadAlbums () {
         // 先检查是否掉盘
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
             self.nextButton.isEnabled = false
             self.diskInfo = nil
             return

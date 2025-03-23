@@ -140,7 +140,7 @@ class LXPhotoPreviewBottomBar: UIView {
         saveButton.isEnabled = canSave
         deleteButton.isEnabled = canDelete
         backupButton.isEnabled = canBackup
-        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+        if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false)  {
             // 如果磁盘断开，则统一显示未备份
             backupButton.isEnabled = true
         }

@@ -57,9 +57,8 @@ struct PhotoBackupQueueManager {
 
 // 相册备份管理类
 class LXPhotoBackupManager {
+    static var shared: LXPhotoBackupManager?
 
-    // Singleton instance
-    static let shared = LXPhotoBackupManager()
     private let imageManager = PHCachingImageManager()
     private let fileManager = FileManager.default
     private var backedUpIdentifiers = Set<String>()
@@ -130,13 +129,30 @@ class LXPhotoBackupManager {
     private init() {}
     
     deinit {
-        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
+        print("[LXPhotoBackupManager]--deinit")
+        clearCache()
+        NotificationCenter.default.removeObserver(self)
     }
     
+    // 创建实例
+    static func createInstance() {
+        if shared == nil {
+            shared = LXPhotoBackupManager()
+            print("[LXPhotoBackupManager] Instance created.")
+        }
+    }
+    
+    // 释放单例
+    static func releaseInstance() {
+        shared?.cancel() // 先取消所有任务
+        shared = nil // 彻底释放实例
+        print("[LXPhotoBackupManager] Instance released.")
+    }
+
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 获取备份文件夹路径
-        let rootBackupFolderName = LXPhotoBackupManager.shared.generateAlbumBackupFolderName()
+        let rootBackupFolderName = LXPhotoBackupManager.shared?.generateAlbumBackupFolderName() ?? "-"
         let rootBackupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
         
         // 请求访问安全作用域资源
@@ -267,16 +283,6 @@ class LXPhotoBackupManager {
         // Return subSSDUrl if it is not nil, otherwise use ssdUrl directly
         return subSSDUrl ?? ssdUrl
     }
-    
-    // Helper to get image file extension
-//    func getImageExtension(asset: PHAsset) -> String {
-//        // 获取文件名，判断是否为 gif 格式
-//        if let fileName = asset.value(forKey: "filename") as? String, fileName.lowercased().hasSuffix(".gif") {
-//            return PhotoFormat.gif.rawValue  // 如果是 .gif 格式，返回 gif
-//        } else {
-//            return PhotoFormat.jpeg.rawValue  // 其他格式统一返回 jpeg
-//        }
-//    }
     
     func getImageExtension(asset: PHAsset) -> String {
         if let uti = asset.value(forKey: "uniformTypeIdentifier") as? String {
@@ -620,8 +626,8 @@ class LXPhotoBackupManager {
     // MARK: -- Database ,扫描数据库，清理脏数据
     // 检查磁盘中文件是否存在，如果文件不存在则删除数据库中对应的记录
     func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-//        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
-//        if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
+//        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+//        if !LXPhotoBackupManager.shared?.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
 //            completion(false)
 //            return
 //        }
@@ -917,9 +923,11 @@ extension LXPhotoBackupManager {
                         }
                         completion(true, nil)
                     } else {
-                        let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Backup failed with errors."])
-                        NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "completedCount": completedCount,"total": totalCount])
-                        completion(false, error)
+                        if !self.isCancelled{
+                            let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Backup failed with errors."])
+                            NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "completedCount": completedCount,"total": totalCount])
+                            completion(false, error)
+                        }
                     }
                 }
             )
@@ -929,7 +937,7 @@ extension LXPhotoBackupManager {
     // App 退到后台时发送本地通知
     @objc private func handleEnterBackground () {
         // 检查备份状态
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
             LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
         }
@@ -961,6 +969,12 @@ extension LXPhotoBackupManager {
         let semaphore = DispatchSemaphore(value: maxConcurrentOperations)  // 设置信号量
         
         for mediaItem in mediaItems {
+            // 如果取消了，就直接 break 出循环，避免后续操作被调度
+            if self.isCancelled {
+                print("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
+                break
+            }
+            
             autoreleasepool { // 使用 autoreleasepool 来管理内存
                 // 检查是否取消任务
                 guard !self.isCancelled else {
@@ -1206,21 +1220,6 @@ extension LXPhotoBackupManager {
                 return
             }
         }) { error in
-            //            self.removeActiveStreams(inputStream: nil, outputStream: outputStream)
-            //            outputStream.close()
-            //            if let error = error {
-            //                print("[writeResourceToDisk] Error writing resource: \(error.localizedDescription)")
-            //                // 写入失败处理
-            //                if let error = outputStream.streamError as NSError? {
-            //                    self.handleErrorDuringTransfer(error: error)
-            //                }
-            //
-            //                PhotoBackupQueueManager.photobackTransferQueue.async {
-            //                    completion(false)
-            //                }
-            //
-            //            }
-            
             if let error = error {
                 self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
                 return
@@ -1265,7 +1264,6 @@ extension LXPhotoBackupManager {
             }
             
             if isAssetOnlyInCloud(asset: asset){
-                print(message: "[isAssetLocallyAvailable]- NO-[backupLivePhoto_V3]")
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
                 completion(false)
@@ -1280,7 +1278,7 @@ extension LXPhotoBackupManager {
             // 获取asset原始文件名
             let assetResources = PHAssetResource.assetResources(for: asset)
             let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
-            print(message: "[getAssetOriginalFilename]--livephoto :originalFilename\(originalFilename)")
+//            print(message: "[getAssetOriginalFilename]--livephoto :originalFilename\(originalFilename)")
             
             // 获取图片和视频资源
             guard let imageResource = assetResources.first(where: { $0.type == .photo }),
@@ -1468,7 +1466,6 @@ extension LXPhotoBackupManager {
             let asset = mediaItem.asset ?? PHAsset()
             
             if isAssetOnlyInCloud(asset: asset){
-                print(message: "[isAssetLocallyAvailable]- NO-[backupImage_V2]")
                 progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
                 mediaItem.updateBackupStatus(.isInCloud)
                 completion(false)
@@ -1486,7 +1483,7 @@ extension LXPhotoBackupManager {
             let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
             // 获取转换后的目标扩展名
             let expectedExtension = getImageExtension(asset: asset)
-            print(message: "[getAssetOriginalFilename]--image :originalFilename\(originalFilename)")
+//            print(message: "[getAssetOriginalFilename]--image :originalFilename\(originalFilename)")
             
             // **去掉原文件名的后缀，拼接上正确的扩展名**
             let sanitizedFilename = (originalFilename as NSString).deletingPathExtension + ".\(expectedExtension)"
@@ -1684,7 +1681,6 @@ extension LXPhotoBackupManager {
             let asset = mediaItem.asset ?? PHAsset()
             
             if isAssetOnlyInCloud(asset: asset){
-                print(message: "[isAssetLocallyAvailable]- NO-[backupVideo_V2]")
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
                 completion(false)
@@ -1698,7 +1694,7 @@ extension LXPhotoBackupManager {
             
             // 获取原始文件名（优先使用 originalFilename，如果获取不到，则使用 safeFileName）
             let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
-            print(message: "[getAssetOriginalFilename]--video :originalFilename\(originalFilename)")
+//            print(message: "[getAssetOriginalFilename]--video :originalFilename\(originalFilename)")
             
             let options = PHVideoRequestOptions()
 //            options.deliveryMode = .fastFormat
@@ -1795,15 +1791,7 @@ extension LXPhotoBackupManager {
                             let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
                             if bytesWritten > 0 {
                                 totalBytesCopied += Int64(bytesWritten)
-                                
-//                                let progress = Double(totalBytesCopied) / Double(fileSize)
-//                                
-//                                //                        let speedInBytesPerSecond = Double(totalBytesCopied) / elapsedTime
-//                                let currentTime = Date() // [新增] 当前时间
-//                                
-//                                let elapsedTime = Date().timeIntervalSince(startTime)
-//                                let speedInBytesPerSecond = elapsedTime > 0 ? Double(totalBytesCopied) / elapsedTime : 0.0
-                                
+                                                
                                 let progress = 0.0
                                 let speedInBytesPerSecond = 0.0
                                 
@@ -1842,12 +1830,7 @@ extension LXPhotoBackupManager {
                     
                     // 恢复 Magic Number
                     try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
-                    
-                    // 重命名文件
-//                    let finalFileUrl = temporaryFileUrl.deletingPathExtension()
-//                    try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
-//                    mediaItem.videoUrl = finalFileUrl
-                    
+        
                     // 重命名文件，并处理文件已存在的情况
                     let finalFileUrl = temporaryFileUrl.deletingPathExtension()
                     do {
@@ -1962,27 +1945,7 @@ extension LXPhotoBackupManager {
             return false
         }
     }
-    
-    // 处理流写入异常
-//    private func handleStreamError(inputStream: InputStream? = nil, outputStream: OutputStream? = nil, mediaItem: MediaItem, completion: @escaping (Bool) -> Void) {
-//        inputStream?.close()
-//        outputStream?.close()
-//        self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-//        
-//        self.cancel()  // 确保在这里停止所有流操作，避免后续错误
-//        
-//        if let error = outputStream?.streamError as NSError? {
-//            self.handleErrorDuringTransfer(error: error)
-//        } else if let error = inputStream?.streamError as NSError? {
-//            self.handleErrorDuringTransfer(error: error)
-//        }
-//        PhotoBackupQueueManager.photobackTransferQueue.async {
-//            mediaItem.updateBackupStatus(.backupFailed)
-//            completion(false)
-//        }
-//        
-//    }
-        
+            
     /// 判断资源是否仅存于 iCloud（本地不可用）
     func isAssetOnlyInCloud(asset: PHAsset) -> Bool {
         let resources = PHAssetResource.assetResources(for: asset)
@@ -2277,7 +2240,7 @@ extension LXPhotoBackupManager {
                 dispatchGroup.enter() // 进入DispatchGroup
                 semaphore.wait() // 等待信号量，控制并发数
                 
-                mediaItem.fileSize = LXPhotoBackupManager.shared.estimateAssetSize(asset)
+                mediaItem.fileSize = LXPhotoBackupManager.shared?.estimateAssetSize(asset) ?? 0
                 // Directly use the asset to estimate its size
                 totalSize += mediaItem.fileSize
                 

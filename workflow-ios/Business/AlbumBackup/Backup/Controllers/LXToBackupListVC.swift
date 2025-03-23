@@ -182,7 +182,7 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
             return
         }
         
-        LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+        LXPhotoBackupManager.shared?.backupPhotosToSSD_V2(
             selectedItems,
             diskPath: self.desUrl,
             progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in

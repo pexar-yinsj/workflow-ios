@@ -97,7 +97,7 @@ class LXExternalSSDMediaAccess {
         //TODO:Comic 这里还有问题，会导致数据库插入多条一样的记录，只是from_source不一样
         return
         // 检查当前备份状态
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping].contains(currentStatus) {
             print("[startScanAndSyncMediaFiles] Cannot start scan. Current status: \(currentStatus)")
             completion(false) // 提前返回
@@ -122,7 +122,7 @@ class LXExternalSSDMediaAccess {
         }
 
         // 检查备份状态
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
             print("[checkCancellation] Scan cancelled due to current backup status: \(currentStatus).")
             isScanAndSyncCancelled = true // 强制设置取消标志
@@ -749,9 +749,21 @@ class LXExternalSSDMediaAccess {
  
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
         // Generate the subfolder path using asset's creation date or a fallback
-        let subFolderURL = LXPhotoBackupManager.shared.generateSubFolderURL(asset, ssdUrl)
-        let safeFileName = LXPhotoBackupManager.shared.getAssetOriginalFilename(from: asset) ??  LXPhotoBackupManager.shared.safeFileName(asset: asset)
+//        let subFolderURL = LXPhotoBackupManager.shared?.generateSubFolderURL(asset, ssdUrl)
+//        let safeFileName = LXPhotoBackupManager.shared?.getAssetOriginalFilename(from: asset) ??  LXPhotoBackupManager.shared?.safeFileName(asset: asset)
 
+        // 获取 LXPhotoBackupManager 实例
+        guard let backupManager = LXPhotoBackupManager.shared else {
+            return false
+        }
+        
+        // 生成子文件夹 URL
+        let subFolderURL = backupManager.generateSubFolderURL(asset, ssdUrl)
+        
+        // 尝试先获取原始文件名；如果为空，则使用 safeFileName，若还是 nil，则给个默认值
+        let safeFileName: String = backupManager.getAssetOriginalFilename(from: asset) ??
+        backupManager.safeFileName(asset: asset)
+        
         // Determine the file extension based on media type
         let fileURL: URL
         if asset.mediaType == .image {
@@ -760,7 +772,7 @@ class LXExternalSSDMediaAccess {
                 fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
             } else {
                 // Use the default image extension for regular photos
-                let imageExtension = LXPhotoBackupManager.shared.getImageExtension(asset: asset)
+                let imageExtension = LXPhotoBackupManager.shared?.getImageExtension(asset: asset) ?? PhotoFormat.jpeg.rawValue
                 fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(imageExtension)
             }
         } else if asset.mediaType == .video {

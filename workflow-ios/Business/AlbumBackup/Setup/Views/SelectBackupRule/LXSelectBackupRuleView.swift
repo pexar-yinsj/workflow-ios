@@ -136,7 +136,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 0:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupDriveCell", for: indexPath) as! LXBackupSetupDriveCell
                 cell.selectionStyle = .none
-                let rootBackupFolerName = LXPhotoBackupManager.shared.generateAlbumBackupFolderName()
+                let rootBackupFolerName = LXPhotoBackupManager.shared?.generateAlbumBackupFolderName() ?? "Lexar Photos Backup/Unknown"
                 cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: String(format:  "app_album_backup_destination_folder".lx_localized(), rootBackupFolerName))
                 return cell
             case 1:
@@ -348,7 +348,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     
     /// 当正在备份中时改变备份规则需要弹窗确认
     private func showBackupRuleChangeConfirmAlert () {
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if ![.backuping].contains(currentStatus){
             // 未正在备份中时不处理
             return

@@ -164,7 +164,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         if mediaSourceType == .systemAlbum {
             canDelete = true
             // 备份前检查，确保 `mediaItem` 既未完成备份
-            let isBackupedSSDAccessible = LXPhotoBackupManager.shared.isBackupedSSDAccessible()
+            let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
             canBackup = mediaItem.backupStatus != .backupCompleted
             if !isBackupedSSDAccessible {
                 canBackup = true
@@ -179,7 +179,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         
         // 如果当前正在备份、扫描则置灰不允许点击
-        let currentStatus = LXPhotoBackupManager.shared.currentBackupStatus
+        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
             canSave = false
             canDelete = false
@@ -532,7 +532,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         
         if mediaSourceType == .systemAlbum {
             // 连接异常
-            if !LXPhotoBackupManager.shared.isBackupedSSDAccessible() {
+            if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
                 // 提前弹框
                 LXAlertView.showLXAlertView(topImageName: "connection_error",
                                             title: "app_album_connection_error_title".lx_localized(),
@@ -551,7 +551,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             }
             
             let diskPath = self.desUrl
-            LXPhotoBackupManager.shared.backupPhotosToSSD_V2(
+            LXPhotoBackupManager.shared?.backupPhotosToSSD_V2(
                 [mediaItem],
                 diskPath: diskPath!,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
