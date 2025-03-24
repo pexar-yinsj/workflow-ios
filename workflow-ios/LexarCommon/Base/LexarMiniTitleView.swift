@@ -175,7 +175,7 @@ class LexarMiniTitleView: UIView {
                     make.left.equalTo(24)
                 }
                 make.top.bottom.equalToSuperview()
-                make.right.equalTo(dismissButton.snp.left).offset(-8)
+                make.right.equalTo(self.snp.right).offset(-86)
             }
             titleLabel.text = title
         }
@@ -215,6 +215,7 @@ class LexarMiniTitleView: UIView {
             make.left.equalTo(backButton.snp.right).offset(0)
             make.top.equalToSuperview().offset(23)
             make.height.equalTo(20)
+            make.right.equalTo(self.snp.right).offset(-86)
         }
 
         subtitleLabel.snp.remakeConstraints { make in
