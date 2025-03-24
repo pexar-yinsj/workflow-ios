@@ -22,8 +22,8 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
     private let tipLabel: UILabel = {
         let label = UILabel()
         label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: .gray)
-        label.font = UIFont.systemFont(ofSize: 11)
-        label.textColor = .red
+//        label.font = UIFont.systemFont(ofSize: 11)
+//        label.textColor = .red
         label.textAlignment = .left
         return label
     }()
