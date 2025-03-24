@@ -419,6 +419,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                     }
                     
                     self.isSSDConnected = currentStatus
+                    LXPhotoBackupManager.shared?.isExternalDriveConnected = self.isSSDConnected
                     self.checkExternalDriveDetectionStatus()
                     self.albumBackupListContainerView.checkDriveConnectingStatus()
                 }
@@ -1207,6 +1208,7 @@ extension LXAlbumBackupVC{
     private func checkExternalDriveDetectionStatus() {
         if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
             self.isSSDConnected = false
+            LXPhotoBackupManager.shared?.isExternalDriveConnected = false
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)
             self.backListVC?.statusView?.configure(with: .noDetectedDrives)
@@ -1215,6 +1217,7 @@ extension LXAlbumBackupVC{
         }
         else
         {
+            LXPhotoBackupManager.shared?.isExternalDriveConnected = true
             self.isSSDConnected = true
         }
     }

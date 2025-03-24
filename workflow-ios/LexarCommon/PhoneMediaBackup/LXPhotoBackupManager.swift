@@ -74,6 +74,9 @@ class LXPhotoBackupManager {
     
     private let writeBufferSize = 1024 * 1024 // 256 KB
     
+    // 记录上次的连接状态 默认先设置为true
+    var isExternalDriveConnected: Bool = true
+    
     var isCancelled: Bool {
         get {
             return PhotoBackupQueueManager.photobackTransferQueue.sync {
@@ -970,7 +973,7 @@ extension LXPhotoBackupManager {
         
         for mediaItem in mediaItems {
             // 如果取消了，就直接 break 出循环，避免后续操作被调度
-            if self.isCancelled {
+            if self.isCancelled || !self.isExternalDriveConnected {
                 print("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
                 break
             }
@@ -1110,6 +1113,12 @@ extension LXPhotoBackupManager {
                         completion(true, error)
                     }
                 }
+            } else {
+                // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
+                // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
+                let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
+                LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "Backup cancelled or incomplete".lx_localized())
+                completion(false, error)
             }
         }
     }
