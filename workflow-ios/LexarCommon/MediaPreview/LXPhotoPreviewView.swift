@@ -97,7 +97,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         addSubview(topMaskView)
         
         // 计算状态栏高度
-        let statusBarHeight = UIApplication.shared.statusBarFrame.height
+        let statusBarHeight = getStatusBarHeight()
         
         // 创建 titleView，注意这里的 frame 是相对于 topMaskView 的坐标
         titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))

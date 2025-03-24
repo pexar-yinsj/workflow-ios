@@ -66,6 +66,13 @@ func kFontForIPhone5or6Size(_ a: CGFloat, _ b: CGFloat) -> UIFont {
     return kUI_IPHONE5 ? kFontSize(a) : kFontSize(b)
 }
 
+func getStatusBarHeight() -> CGFloat {
+    if let windowScene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+        return windowScene.statusBarManager?.statusBarFrame.height ?? 20.0
+    }
+    return 20.0
+}
+
 // 相关尺寸
 // 获取屏幕大小
 let kScreenSize = UIScreen.main.responds(to: #selector(getter: UIScreen.nativeBounds)) ? CGSize(width: UIScreen.main.nativeBounds.size.width / UIScreen.main.nativeScale, height: UIScreen.main.nativeBounds.size.height / UIScreen.main.nativeScale) : UIScreen.main.bounds.size
