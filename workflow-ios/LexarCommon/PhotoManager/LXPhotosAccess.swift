@@ -568,6 +568,8 @@ class LXPhotosAccess {
                     // 创建所有 MediaItem， 不过滤 backupFilterType
                     if let existingItem = cachedItemsDict[asset.localIdentifier] {
                         // 如果缓存中已存在该 asset，复用该 MediaItem
+                        // 更新缓存中的 backupStatus
+                        existingItem.backupStatus = backupStatus
                         newItem = existingItem
                     } else {
                         // 否则，创建新的 MediaItem
