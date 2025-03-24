@@ -150,7 +150,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         // Start loading UI, if applicable
         if self.mediaItems.count == 0 {
             DispatchQueue.main.async {
-                self.startLoading()
+                if !self.isBackupedSSDAccessible {
+                    self.stopLoading()
+                }else{
+                    self.startLoading()
+                }
             }
         }
          

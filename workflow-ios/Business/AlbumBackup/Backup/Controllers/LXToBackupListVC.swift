@@ -212,6 +212,11 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
             }
         )
     }
+    
+    func checkDriveConnectingStatus() {
+        // 重新设置一下备份列表磁盘的状态
+        mediaListView?.updateBackupedSSDAccessible()
+    }
 }
 
 extension LXToBackupListVC{

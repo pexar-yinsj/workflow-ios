@@ -422,6 +422,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                     LXPhotoBackupManager.shared?.isExternalDriveConnected = self.isSSDConnected
                     self.checkExternalDriveDetectionStatus()
                     self.albumBackupListContainerView.checkDriveConnectingStatus()
+                    self.backListVC?.checkDriveConnectingStatus()
                 }
             }
         }
