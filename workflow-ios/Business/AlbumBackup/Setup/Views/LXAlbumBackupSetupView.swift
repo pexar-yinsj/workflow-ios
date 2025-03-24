@@ -91,7 +91,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     private let tipLabel: UILabel = {
         let label = UILabel()
-        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: .gray)
+        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
 //        label.font = UIFont.systemFont(ofSize: 11)
 //        label.textColor = .red
         label.textAlignment = .center

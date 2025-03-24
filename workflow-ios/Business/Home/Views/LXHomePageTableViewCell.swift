@@ -15,6 +15,7 @@ class LXHomePageTableViewCell: UITableViewCell {
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
     private let backgroundContainerView = UIView()
+    private let labelsContainerView = UIView()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -36,50 +37,53 @@ class LXHomePageTableViewCell: UITableViewCell {
 
         iconImageView.contentMode = .scaleAspectFit
         backgroundContainerView.addSubview(iconImageView)
+        
+        labelsContainerView.backgroundColor = .white
+        backgroundContainerView.addSubview(labelsContainerView)
 
         titleLabel.font = UIFont.boldSystemFont(ofSize: 20)
         titleLabel.textColor = .black
         titleLabel.numberOfLines = 0
-        backgroundContainerView.addSubview(titleLabel)
+        labelsContainerView.addSubview(titleLabel)
 
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
         descriptionLabel.textColor = .gray
         descriptionLabel.numberOfLines = 0
-        backgroundContainerView.addSubview(descriptionLabel)
+        labelsContainerView.addSubview(descriptionLabel)
     }
 
     private func setupConstraints() {
         backgroundContainerView.translatesAutoresizingMaskIntoConstraints = false
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        labelsContainerView.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
-            // Background container view constraints
             backgroundContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
             backgroundContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
             backgroundContainerView.topAnchor.constraint(equalTo: contentView.topAnchor), // Adjusted top padding to 0
             backgroundContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20), // Bottom padding 20
-
-            // Icon constraints
+            
             iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 20),
-//            iconImageView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
             iconImageView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor),
             iconImageView.widthAnchor.constraint(equalToConstant: 80),
             iconImageView.heightAnchor.constraint(equalToConstant: 80),
+            
+            labelsContainerView.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
+            labelsContainerView.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
+            labelsContainerView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
+            labelsContainerView.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -20),
 
-            // Title label constraints
-            titleLabel.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 27),
-            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
-            titleLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
+            titleLabel.topAnchor.constraint(equalTo: labelsContainerView.topAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: labelsContainerView.leadingAnchor),
+            titleLabel.trailingAnchor.constraint(equalTo: labelsContainerView.trailingAnchor),
             
-//            titleLabel.heightAnchor.constraint(equalToConstant: 25),
-            
-            // Description label constraints
-            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4), // 4 points below titleLabel
-            descriptionLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
-            descriptionLabel.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
-            descriptionLabel.bottomAnchor.constraint(lessThanOrEqualTo: backgroundContainerView.bottomAnchor, constant: -15)
+            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            descriptionLabel.leadingAnchor.constraint(equalTo: labelsContainerView.leadingAnchor),
+            descriptionLabel.trailingAnchor.constraint(equalTo: labelsContainerView.trailingAnchor),
+            descriptionLabel.bottomAnchor.constraint(equalTo: labelsContainerView.bottomAnchor),
+            labelsContainerView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor)
         ])
     }
 
