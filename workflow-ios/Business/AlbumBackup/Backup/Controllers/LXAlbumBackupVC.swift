@@ -858,32 +858,10 @@ extension LXAlbumBackupVC{
         if let userInfo = notification.userInfo,
            let failedItems = userInfo["failed"] as? Int,
            let totalItems = userInfo["total"] as? Int {
-//            if failedItems > 0 {
-//                statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-//            }else{
-//                statusView.configure(with: .completed)
-//            }
             if failedItems > 0 {
                 statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
                 
                 let icon = UIImage(named: "connection_error") // 使用自定义的图片
-                
-                
-//                if totalItems > 1 {
-//                    
-//                } else {
-//                    
-//                }
-//                String(format:  "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized()
-//                       "Selected item is in iCloud and must be downloaded to local storage before backup."
-//                       
-//                       
-//                LXCustomAlertView.showCustomAlert(
-//                    icon: icon!,
-//                    title: "Partial Backup Complete".lx_localized(),// TODO:Comic 多语言调整
-//                    description: String(format:  "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized(), totalItems - failedItems, failedItems),
-//                    buttonText: "OK"
-//                )
                        
                 let description: String
                 
@@ -961,10 +939,14 @@ extension LXAlbumBackupVC{
                     description: description,
                     buttonText: "OK"
                 )
+                
+                // 检查一下当前是否有新的文件 这里如果失败，不能再触发，否会死循循环，只有在非自动备份下去扫描，这里只弹框提示一下
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
+                {
+                    print("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+                    scanExternalSSD()
+                }
             }
-            
-            // 检查一下当前是否有新的文件
-            scanExternalSSD()
         }
     }
         
