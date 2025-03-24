@@ -89,20 +89,29 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         panGesture.delegate = self
         self.addGestureRecognizer(panGesture)
     }
-    
+        
     private func setupTitleView() {
+        // 创建 topMaskView
         topMaskView = UIView()
         topMaskView.backgroundColor = .white
         addSubview(topMaskView)
-        // TODO:Comic 待换用新api
-        titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: UIApplication.shared.statusBarFrame.height, width: UIScreen.main.bounds.width, height: 70))
+        
+        // 计算状态栏高度
+        let statusBarHeight = UIApplication.shared.statusBarFrame.height
+        
+        // 创建 titleView，注意这里的 frame 是相对于 topMaskView 的坐标
+        titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
         titleView.backClosure = { [weak self] in
             self?.removeFromSuperview()
         }
-        addSubview(titleView)
+        
+        // 将 titleView 添加到 topMaskView 内
+        topMaskView.addSubview(titleView)
+        
+        // 根据 titleView 的最大 Y 值设置 topMaskView 的高度
         topMaskView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: titleView.frame.maxY)
     }
     
@@ -190,22 +199,57 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     /// 点击资源文件后隐藏底部和标题
     @objc private func toggleUIElements() {
-        let isHidden = titleView.isHidden
-        titleView.isHidden = !isHidden
-        topMaskView.isHidden = !isHidden
-        bottomBar.isHidden = !isHidden
-        collectionView.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
-        
-        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-            currentCell.backgroundColor = !isHidden ? .black : getLexarColor(type: .color_background0)
-            let isVideo: Bool
-            if let asset = currentPlayingMediaItem?.asset {
-                isVideo = asset.mediaType == .video
-            } else {
-                isVideo = currentPlayingMediaItem?.mediaItemType == .MediaItem_video
+        // 这里根据 topMaskView 是否隐藏来判断是否需要显示
+        let shouldShow = topMaskView.isHidden
+
+        if shouldShow {
+            // 显示时，先将 topMaskView 和 bottomBar 设为可见
+            topMaskView.isHidden = false
+            bottomBar.isHidden = false
+
+            // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
+            topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
+            bottomBar.transform = CGAffineTransform(translationX: 0, y: bottomBar.frame.height)
+            topMaskView.alpha = 0
+
+            // 在动画期间，将背景色设置为黑色
+            collectionView.backgroundColor = .black
+            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+                currentCell.backgroundColor = .black
+                // 如果当前正在播放视频，则显示视频播放控制器
+                if let asset = currentPlayingMediaItem?.asset {
+                    currentCell.videoPlayController?.isHidden = !(asset.mediaType == .video)
+                } else {
+                    currentCell.videoPlayController?.isHidden = !(currentPlayingMediaItem?.mediaItemType == .MediaItem_video)
+                }
             }
-            if isVideo {
-                currentCell.videoPlayController?.isHidden = !isHidden
+
+            // 执行动画：topMaskView 和 bottomBar 分别滑入原位，topMaskView 透明度渐变到1，
+            // 同时背景色恢复到原来的颜色
+            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
+                self.topMaskView.transform = .identity
+                self.bottomBar.transform = .identity
+                self.topMaskView.alpha = 1
+                self.collectionView.backgroundColor = getLexarColor(type: .color_background0)
+            }, completion: nil)
+        } else {
+            // 隐藏时：执行动画，将 topMaskView 向上滑出，bottomBar 向下滑出，同时 topMaskView 渐隐
+            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseIn, animations: {
+                self.topMaskView.transform = CGAffineTransform(translationX: 0, y: -self.topMaskView.frame.height)
+                self.bottomBar.transform = CGAffineTransform(translationX: 0, y: self.bottomBar.frame.height)
+                self.topMaskView.alpha = 0
+                self.collectionView.backgroundColor = .black
+            }, completion: { _ in
+                // 动画完成后，隐藏视图并还原 transform
+                self.topMaskView.isHidden = true
+                self.bottomBar.isHidden = true
+                self.topMaskView.transform = .identity
+                self.bottomBar.transform = .identity
+            })
+
+            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+                currentCell.backgroundColor = .black
+                currentCell.videoPlayController?.isHidden = true
             }
         }
     }
