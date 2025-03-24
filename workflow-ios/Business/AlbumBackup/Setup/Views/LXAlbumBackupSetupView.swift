@@ -270,7 +270,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         
         if pageSource == .settingPage {
             titleLabel.text = "app_album_backup_setup".lx_localized()
-            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+//            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+            descriptionLabel.isHidden = true
             tipLabel.isHidden = true
             nextButton.setTitle("confirm".lx_localized(), for: .normal)
         } else {
@@ -290,7 +291,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 albumsView.loadAlbumsIfNeeded()
             case .selectBackupRule:
                 titleLabel.text = "app_album_backup_setup".lx_localized()
-                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+//                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+                descriptionLabel.isHidden = true
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
                 tipLabel.isHidden = true
             }
