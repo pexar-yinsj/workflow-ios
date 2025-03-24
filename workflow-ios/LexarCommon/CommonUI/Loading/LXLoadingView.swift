@@ -49,7 +49,7 @@ class LXLoadingView: UIView {
         
         if !animationImages.isEmpty {
             loadingImageView.animationImages = animationImages
-            loadingImageView.animationDuration = 1.0 // Set animation duration
+            loadingImageView.animationDuration = 0.6 // Set animation duration
         } else {
             print("No images found for the animation!")
         }
