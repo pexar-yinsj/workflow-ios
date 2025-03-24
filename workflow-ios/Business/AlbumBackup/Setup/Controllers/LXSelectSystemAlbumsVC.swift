@@ -11,7 +11,7 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.text = "app_album_select_albums_tip".lx_localized()
-        label.font = UIFont.systemFont(ofSize: 14)
+        label.font = UIFont.systemFont(ofSize: 15)
         label.textColor = .gray
         label.textAlignment = .left
         label.numberOfLines = 0
@@ -21,8 +21,8 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
     // 提示文案
     private let tipLabel: UILabel = {
         let label = UILabel()
-        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 12, boldFontSize: 12, color: .red)
-        label.font = UIFont.systemFont(ofSize: 12)
+        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: .gray)
+        label.font = UIFont.systemFont(ofSize: 11)
         label.textColor = .red
         label.textAlignment = .left
         return label
@@ -72,16 +72,16 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
             make.top.equalTo(titleView.snp.bottom).offset(16)
             make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
-            make.height.equalTo(18)
+            make.height.equalTo(20)
         }
         
         // 添加提示文案
         view.addSubview(tipLabel)
         tipLabel.snp.makeConstraints { make in
-            make.top.equalTo(descriptionLabel.snp.bottom).offset(5)
+            make.top.equalTo(descriptionLabel.snp.bottom).offset(0)
             make.left.equalTo(descriptionLabel)
             make.right.equalTo(descriptionLabel)
-            make.height.equalTo(16)
+            make.height.equalTo(15)
         }
         
         // 配置确认按钮
