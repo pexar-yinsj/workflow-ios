@@ -43,7 +43,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
 
     private var hasShowErrorAlert = false
     
-    var shouldHideStatusBar = false {
+    private var shouldHideStatusBar = false {
         didSet {
             setNeedsStatusBarAppearanceUpdate()
         }
