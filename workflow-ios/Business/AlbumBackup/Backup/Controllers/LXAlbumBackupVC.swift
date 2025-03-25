@@ -497,11 +497,19 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                         }
                         return
                     }
-                    
+
+                    guard let ssdURL = self.desUrl else {
+                        print("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
+                        
+                        DispatchQueue.main.async {
+                            self.statusView.configure(with: .pending(remainBackup: 0))
+                        }
+                        return
+                    }
                     
                     // Call checkAndPrepareForBackup, passing necessary arguments
                     LXPhotoBackupManager.shared?.checkAndPrepareForBackup(
-                        ssdURL: self.desUrl,  // The SSD URL for backup
+                        ssdURL: ssdURL,  // The SSD URL for backup
                         unbackedItems: unbackedAssets,  // Unbacked media items
                         completion: { updatedUnbackedItems, progressManager in
                             // Handle completion with the updated unbacked items and progress manager
