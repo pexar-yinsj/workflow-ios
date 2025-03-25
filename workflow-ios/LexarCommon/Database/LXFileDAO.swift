@@ -68,7 +68,11 @@ final class LXFileDAO {
                         .filter(Column("disk_id") == toInsert.first?.diskId)
                         .fetchAll(db)
                     
-                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileAssetIdentifier, $0) })
+//                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileAssetIdentifier, $0) })
+                    let existingRecordsDict = Dictionary(
+                        existingRecords.map { ($0.fileAssetIdentifier, $0) },
+                        uniquingKeysWith: { first, _ in first }
+                    )
                     
                     var recordsToUpdate: [Int64] = []
                     var recordsToInsert: [FileRecord] = []
