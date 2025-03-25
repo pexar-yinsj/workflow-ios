@@ -1181,7 +1181,13 @@ extension LXAlbumBackupVC{
             return
         }
         self.statusView.configure(with: .checking)
-        scanExternalSSD()
+        
+        // 备份有失败的情况，在自动备份的情况不能再触发备份
+        if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
+        {
+            print("[handleDeleteSSDMediaItemsAndSystemAlbumRefresh]  isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+            scanExternalSSD()
+        }
     }
     
     
