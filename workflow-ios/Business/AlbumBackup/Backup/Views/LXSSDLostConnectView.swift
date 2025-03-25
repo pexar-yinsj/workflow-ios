@@ -126,7 +126,7 @@ class LXSSDLostConnectView: UIView {
         // Update the playerLayer frame based on videoView's current bounds
         playerLayer?.frame = videoView.bounds
         
-        reasonLabel.setupLabel()
+//        reasonLabel.setupLabel()
     }
     
     private func setupVideoPlayer() {
