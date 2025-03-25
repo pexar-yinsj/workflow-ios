@@ -137,11 +137,13 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         
         descriptionLabel.font = getLexarFont(type: .font_body_regular4)
         descriptionLabel.textColor = getLexarColor(type: .color_text2)
+        descriptionLabel.isHidden = (self.pagesSource == .backupList)
 //        descriptionLabel.numberOfLines = 1
         
         iconImageView.contentMode = .scaleAspectFill // Make sure the content fits inside the image view
         iconImageView.clipsToBounds = true // Ensure the image doesn't overflow the bounds
         iconImageView.layer.cornerRadius = 6 // Adding corner radius
+        iconImageView.isHidden = (self.pagesSource == .backupList)
                 
         arrowImageView.contentMode = .center
         arrowImageView.image = UIImage(named: "backup_status_arrow_right")
@@ -176,7 +178,11 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             self.titleBottomConstraint = make.bottom.equalTo(-12).priority(.required).constraint //make.centerY.equalTo(self.snp.centerY).constraint
             self.titleRightNoArrowConstraint = make.right.equalTo(self.snp.right).offset(-12).constraint
             self.titleRightWithArrowConstraint = make.right.equalTo(arrowImageView.snp.left).offset(-12).constraint
-            make.left.equalTo(iconImageView.snp.right).offset(12)
+            if self.pagesSource == .backupList {
+                make.left.equalTo(16)
+            } else {
+                make.left.equalTo(iconImageView.snp.right).offset(12)
+            }
         }
         
         descriptionLabel.snp.makeConstraints { make in
@@ -212,7 +218,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     public func setBackingUpIcon(localIdentifier: String) {
-        guard case .backingUp = currentBackupStatus else {
+        guard case .backingUp = currentBackupStatus, self.pagesSource == .photosBackup  else {
 //            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
             return
         }
@@ -235,14 +241,18 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     private func updateIconImageView(image: UIImage?, localIdentifier: String) {
-        guard case .backingUp = currentBackupStatus else {
+        guard case .backingUp = currentBackupStatus, self.pagesSource == .photosBackup else {
             print("Status changed, skipping icon update.")
             return
         }
         
-        UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
-            self.iconImageView.image = image
-        }, completion: nil)
+        if image == nil {
+            self.iconImageView.backgroundColor = getLexarColor(type:.color_boarder0)
+        } else {
+            UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
+                self.iconImageView.image = image
+            }, completion: nil)
+        }
     }
     
     // Helper method to determine if the update should proceed based on the identifier and time interval
@@ -291,20 +301,28 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         switch currentBackupStatus {
         case .idle:
             titleLabel.text = "Ready to back up"
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.image = UIImage(named: "backup_status_pending")
+            }
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_pending")
             progressBar.isHidden = true // Hide progress bar
             
         case .noDetectedDrives:
             titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
             titleLabel.numberOfLines = 2
             titleLabel.lineBreakMode = .byTruncatingTail
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
+            }
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
             
@@ -315,6 +333,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
+            iconImageView.isHidden = true
             startIndicatorPlaying()
             arrowImageView.isHidden = true
             progressBar.isHidden = true // Hide progress bar
@@ -328,21 +347,36 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             if remainBackup > 0 {
                 let remainBackupStr = String.formatNumberWithCommas(remainBackup)
                 titleLabel.text = String(format:  "app_album_items_to_backup".lx_localized(),remainBackupStr)
-                descriptionLabel.isHidden = false
                 titleLabel.numberOfLines = 1
                 titleLabel.lineBreakMode = .byTruncatingTail
-                descriptionLabel.numberOfLines = 1
-                descriptionLabel.lineBreakMode = .byTruncatingTail
-                descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
-                iconImageView.image = UIImage(named: "backup_status_pending")
+                if self.pagesSource == .backupList {
+                    descriptionLabel.isHidden = true
+                    iconImageView.isHidden = true
+                    updateTitleLabelCentering(true)
+                } else {
+                    descriptionLabel.isHidden = false
+                    descriptionLabel.numberOfLines = 1
+                    descriptionLabel.lineBreakMode = .byTruncatingTail
+                    descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
+                    iconImageView.isHidden = false
+                    iconImageView.image = UIImage(named: "backup_status_pending")
+                    updateTitleLabelCentering(false)
+                }
                 arrowImageView.isHidden = (self.pagesSource == .backupList)
                 startBreathingAnimation()
-                updateTitleLabelCentering(false)
+                
             } else {
                 titleLabel.text = "app_album_no_new_items".lx_localized()
                 titleLabel.numberOfLines = 2
                 titleLabel.lineBreakMode = .byTruncatingTail
-                iconImageView.image = UIImage(named: "backup_status_completed")
+                if self.pagesSource == .backupList {
+                    descriptionLabel.isHidden = true
+                    iconImageView.isHidden = true
+                } else {
+                    descriptionLabel.isHidden = true
+                    iconImageView.isHidden = false
+                    iconImageView.image = UIImage(named: "backup_status_completed")
+                }
                 arrowImageView.isHidden = true
                 stopBreathingAnimation()
                 updateTitleLabelCentering(true)
@@ -354,15 +388,22 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             let estimatedTime = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
             
             titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeftStr)
-            descriptionLabel.text = estimatedTime
             titleLabel.numberOfLines = 1
             titleLabel.lineBreakMode = .byTruncatingTail
-            descriptionLabel.numberOfLines = 1
-            descriptionLabel.lineBreakMode = .byTruncatingTail
-            descriptionLabel.isHidden = false
-            updateTitleLabelCentering(false)
-            stopIndicatorPlaying()
-            iconImageView.isHidden = false
+            if self.pagesSource == .backupList {
+                descriptionLabel.isHidden = true
+                iconImageView.isHidden = true
+                updateTitleLabelCentering(true)
+            } else {
+                descriptionLabel.isHidden = false
+                descriptionLabel.text = estimatedTime
+                descriptionLabel.numberOfLines = 1
+                descriptionLabel.lineBreakMode = .byTruncatingTail
+                iconImageView.isHidden = false
+                updateTitleLabelCentering(false)
+            }
+            
+            // stopIndicatorPlaying()
             
             // 根据 self.pagesSource判断，备份详情页不展示
             arrowImageView.isHidden = (self.pagesSource == .backupList)
@@ -378,7 +419,12 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_completed")
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.isHidden = false
+                iconImageView.image = UIImage(named: "backup_status_completed")
+            }
             // Update progress bar to full width
             progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for completion
@@ -393,7 +439,12 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_completed")
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.isHidden = false
+                iconImageView.image = UIImage(named: "backup_status_completed")
+            }
             // Update progress bar to full width
             progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for
@@ -408,7 +459,13 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_completed")
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.isHidden = false
+                iconImageView.image = UIImage(named: "backup_status_completed")
+            }
+            
             // Update progress bar to full width
             progressBar.isHidden = true
             progressBarWidthConstraint?.update(offset: self.bounds.width) // Full width for
@@ -420,7 +477,12 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
-            iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
+            if self.pagesSource == .backupList {
+                iconImageView.isHidden = true
+            } else {
+                iconImageView.isHidden = false
+                iconImageView.image = UIImage(named: "backup_status_noDetectedDrives")
+            }
             arrowImageView.isHidden = true
             progressBar.isHidden = true
         }
@@ -445,6 +507,9 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     // 启动未备份扫描的动画
     func startIndicatorPlaying() {
         iconImageView.isHidden = true
+        guard self.pagesSource == .photosBackup else {
+            return
+        }
         if let _ = customIndicator {
             print("[loading动画] startLoadingAnimation --已经执行动画")
         } else {
@@ -474,6 +539,11 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     // 停止未备份扫描的动画
     func stopIndicatorPlaying() {
+        if self.pagesSource == .backupList {
+            iconImageView.isHidden = true
+        } else {
+            iconImageView.isHidden = false
+        }
         iconImageView.isHidden = false
         customIndicator?.stopAnimating()
         customIndicator?.removeFromSuperview()
@@ -544,14 +614,18 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         let newOpacity = 0.2 + (easeInOutProgress * 0.8) // 从0.2到1.0的平滑过渡
         
         // 更新透明度
-        iconImageView.layer.opacity = Float(newOpacity)
+        if self.pagesSource == .photosBackup {
+            iconImageView.layer.opacity = Float(newOpacity)
+        }
     }
 
     private func stopBreathingAnimation() {
         isBreathingAnimationActive = false
         displayLink?.invalidate()
         displayLink = nil
-        iconImageView.layer.opacity = 1.0 // 恢复为不透明
+        if self.pagesSource == .photosBackup {
+            iconImageView.layer.opacity = 1.0 // 恢复为不透明
+        }
     }
     
     // 在移除或销毁 LXAlbumBackupStatusView 时，确保清理 displayLink
