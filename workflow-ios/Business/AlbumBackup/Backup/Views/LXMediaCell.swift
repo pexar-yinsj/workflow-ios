@@ -165,7 +165,7 @@ class LXMediaCell: UICollectionViewCell {
         backupStatusBtn.snp.makeConstraints { make in
             make.top.equalTo(4)
             make.right.equalTo(-4)
-            make.size.equalTo(CGSize(width: 22, height: 22))
+            make.size.equalTo(CGSize(width: 23, height: 23))
         }
         backupStatusBtn.addTarget(self, action: #selector(clickBackupBtn), for: .touchUpInside)
         
