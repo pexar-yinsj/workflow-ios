@@ -1008,11 +1008,18 @@ extension LXAlbumBackupVC{
             
             // 强制更新一下statuView的状态
             self.statusView.configure(with: .failed(error: nil))
-            // TODO:Comic
             // 再判断一下当前磁盘的连接情况
             if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
                 self.statusView.configure(with: .noDetectedDrives)
                 self.backListVC?.statusView?.configure(with: .noDetectedDrives)
+            }
+            else{
+                // 检查一下当前是否有新的文件 这里如果失败，不能再触发，否会死循循环，只有在非自动备份下去扫描，这里只弹框提示一下
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
+                {
+                    print("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+                    self.scanExternalSSD()
+                }
             }
             print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
