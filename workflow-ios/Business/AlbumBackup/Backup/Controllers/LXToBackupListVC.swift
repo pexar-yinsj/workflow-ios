@@ -33,7 +33,6 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         createSubViews()
-        
         // Register notification observers
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
@@ -91,6 +90,7 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
     private func setupMediaListView() {
         // Setup the media list view positioning below the status view
         mediaListView = LXPhoneMediaListView(frame: CGRectMake(0, self.statusView!.y + self.statusView!.height, self.view.width, self.view.height - self.statusView!.y - self.statusView!.height), viewType: .normal,ssdUrl: desUrl, pageSource: .backupListStatusView)
+        mediaListView?.isHidden = true
         
         if let mediaListView = mediaListView {
             // Add to the view controller's view
@@ -265,7 +265,8 @@ extension LXToBackupListVC{
     // 定时器启动
     private func startRefreshTimer() {
         stopRefreshTimer() // 确保之前的定时器已停止
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in
+            self?.mediaListView?.isHidden = false
             self?.refreshMediaListView(animated: false)
         }
     }

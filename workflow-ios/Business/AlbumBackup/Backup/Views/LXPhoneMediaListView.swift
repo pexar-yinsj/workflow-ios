@@ -38,6 +38,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         if pageSource == .backupListStatusView {
             // 待备份列表不能进行多选
             collectionView.removeGestureRecognizer(longPressRecognizer)
+            self.filterView.isHidden = true
+            self.startLoading()
         }
         self.configureLayout(for: self.currentViewType)
         

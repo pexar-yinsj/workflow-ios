@@ -895,7 +895,11 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-        return CGSize(width: collectionView.bounds.width, height: 32) // 设置 section Header 的宽高
+        if self.currentViewType == .normal {
+            return CGSize(width: collectionView.bounds.width, height: 56)
+        } else {
+            return CGSize(width: collectionView.bounds.width, height: 32)
+        }
     }
     
     // MARK: - 使用 targetContentOffsetForProposedContentOffset 微调滚动停止后的偏移量
