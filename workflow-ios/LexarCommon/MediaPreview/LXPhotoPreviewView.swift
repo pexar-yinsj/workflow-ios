@@ -68,6 +68,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     deinit {
         NotificationCenter.default.removeObserver(self, name: .backupStatusDidChange, object: nil)
+        NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
         print("[LXPhotoPreviewView]--deinit")
     }
     
@@ -206,6 +207,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             // 显示时，先将 topMaskView 和 bottomBar 设为可见
             topMaskView.isHidden = false
             bottomBar.isHidden = false
+            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
 
             // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
             topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
@@ -246,6 +248,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 self.topMaskView.transform = .identity
                 self.bottomBar.transform = .identity
             })
+            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
 
             if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
                 currentCell.backgroundColor = .black

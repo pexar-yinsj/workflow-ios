@@ -43,6 +43,12 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
 
     private var hasShowErrorAlert = false
     
+    var shouldHideStatusBar = false {
+        didSet {
+            setNeedsStatusBarAppearanceUpdate()
+        }
+    }
+    
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -124,7 +130,10 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         NotificationCenter.default.removeObserver(self)
     }
     
- 
+    override var prefersStatusBarHidden: Bool {
+        return shouldHideStatusBar
+    }
+    
     // MARK: - UI Related
     
     private func createSubViews() {
@@ -351,6 +360,16 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         NotificationCenter.default.addObserver(self, selector: #selector(handleStreamErrorNotification(_:)), name: .handleBackingupWriteOrReadStreamError, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteSSDMediaItemsAndSystemAlbumRefresh(_:)), name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleStatusBarState(_:)), name: .previewMediaModeChanged, object: nil)
+    }
+    
+    /// 处理预览模式下 statusbar 的展示和隐藏
+    @objc private func handleStatusBarState (_ notification: Notification) {
+        if let userInfo = notification.userInfo, let hideStatusBar = userInfo["hideStatusBar"] as? Bool, hideStatusBar == true {
+            shouldHideStatusBar = true
+        } else {
+            shouldHideStatusBar = false
+        }
     }
     
     /// 清除备份资源
