@@ -901,7 +901,12 @@ extension LXAlbumBackupVC{
                     buttonText: "OK"
                 )
                 
-                
+                // 备份有失败的情况，在自动备份的情况不能再触发备份
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
+                {
+                    print("[handleBackupCompletion]  isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+                    scanExternalSSD()
+                }
             }else {
                 // 备份完成，弹框提示
                 let icon = UIImage(named: "backup_alert_success") // 使用自定义的图片
@@ -911,10 +916,10 @@ extension LXAlbumBackupVC{
                     description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems - failedItems),
                     buttonText: "OK"
                 )
+                
+                // 完全成功后，可以检查一下当前是否有新的文件
+                scanExternalSSD()
             }
-            
-            // 检查一下当前是否有新的文件
-            scanExternalSSD()
         }
     }
 
