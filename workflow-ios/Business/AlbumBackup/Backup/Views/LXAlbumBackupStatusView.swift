@@ -403,7 +403,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 updateTitleLabelCentering(false)
             }
             
-            // stopIndicatorPlaying()
+            stopIndicatorPlaying()
             
             // 根据 self.pagesSource判断，备份详情页不展示
             arrowImageView.isHidden = (self.pagesSource == .backupList)
