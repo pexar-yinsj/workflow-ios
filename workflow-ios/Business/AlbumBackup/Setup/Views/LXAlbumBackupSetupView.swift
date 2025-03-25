@@ -91,9 +91,9 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     private let tipLabel: UILabel = {
         let label = UILabel()
-        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 12, boldFontSize: 12, color: .red)
-        label.font = UIFont.systemFont(ofSize: 12)
-        label.textColor = .red
+        label.attributedText = "*Currently unable to back up iCloud items".boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
+//        label.font = UIFont.systemFont(ofSize: 11)
+//        label.textColor = .red
         label.textAlignment = .center
         label.isHidden = true
         return label
@@ -154,9 +154,9 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             }
             
             tipLabel.snp.makeConstraints { make in
-                make.top.equalTo(descriptionLabel.snp.bottom).offset(5)
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(-10)
                 make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(14)
+                make.height.equalTo(15)
             }
 
             scrollView.snp.makeConstraints { make in
@@ -270,7 +270,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         
         if pageSource == .settingPage {
             titleLabel.text = "app_album_backup_setup".lx_localized()
-            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+//            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+            descriptionLabel.isHidden = true
             tipLabel.isHidden = true
             nextButton.setTitle("confirm".lx_localized(), for: .normal)
         } else {
@@ -290,7 +291,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 albumsView.loadAlbumsIfNeeded()
             case .selectBackupRule:
                 titleLabel.text = "app_album_backup_setup".lx_localized()
-                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+//                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
+                descriptionLabel.isHidden = true
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
                 tipLabel.isHidden = true
             }

@@ -99,7 +99,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
         selectButton.snp.makeConstraints { make in
             make.right.equalToSuperview().offset(0)
             make.top.equalTo(titleLabel.snp.top) // Align with the titleLabel's top
-            make.width.equalTo(150) // Limit button width to 100 points
+            make.width.equalTo(168) // Limit button width to 100 points
         }
         
         descriptionLabel.snp.makeConstraints { make in

@@ -8,7 +8,7 @@
 import UIKit
 import AttributedString
 
-class LexarPrivacyViewController: LexarViewController {
+class LexarPrivacyViewController: UIViewController {
     
     var acceptClosure: (() -> Void)?
     var showTabbarClosure: (() -> Void)?
@@ -26,7 +26,6 @@ class LexarPrivacyViewController: LexarViewController {
         privacy = NSLocalizedString("login_dialog_privacy_policy", comment: "")
         fullText = NSLocalizedString("login_dialog_pricacy", comment: "")
         
-        titleView.removeFromSuperview()        
         initAlertView()
     }
     

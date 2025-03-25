@@ -109,7 +109,7 @@ class LXVideoPlayController: UIView {
             maskView.centerXAnchor.constraint(equalTo: centerXAnchor),
             maskView.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 1.0),
             maskView.heightAnchor.constraint(equalTo: maskView.widthAnchor, multiplier: aspectRatio),
-            maskView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -98)
+            maskView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -58)
         ])
         
         // Constrain time labels to fixed width to avoid resizing

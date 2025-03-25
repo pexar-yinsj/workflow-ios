@@ -73,7 +73,9 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     // Store constraints to be able to activate/deactivate them dynamically
     private var titleTopConstraint: Constraint?
-    private var titleCenterYConstraint: Constraint?
+    private var titleBottomConstraint: Constraint?
+    private var titleRightNoArrowConstraint: Constraint?
+    private var titleRightWithArrowConstraint: Constraint?
 
     
     private weak var displayLink: CADisplayLink?
@@ -131,11 +133,11 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         
         titleLabel.font = getLexarFont(type: .font_body_semibold2)
         titleLabel.textColor = getLexarColor(type: .color_text0)
-        titleLabel.numberOfLines = 1
+//        titleLabel.numberOfLines = 1
         
         descriptionLabel.font = getLexarFont(type: .font_body_regular4)
         descriptionLabel.textColor = getLexarColor(type: .color_text2)
-        descriptionLabel.numberOfLines = 1
+//        descriptionLabel.numberOfLines = 1
         
         iconImageView.contentMode = .scaleAspectFill // Make sure the content fits inside the image view
         iconImageView.clipsToBounds = true // Ensure the image doesn't overflow the bounds
@@ -171,9 +173,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         titleLabel.snp.makeConstraints { make in
             // Store references to the constraints so they can be updated later
             self.titleTopConstraint = make.top.equalTo(12).priority(.required).constraint
-            self.titleCenterYConstraint = make.centerY.equalTo(self.snp.centerY).constraint
+            self.titleBottomConstraint = make.bottom.equalTo(-12).priority(.required).constraint //make.centerY.equalTo(self.snp.centerY).constraint
+            self.titleRightNoArrowConstraint = make.right.equalTo(self.snp.right).offset(-12).constraint
+            self.titleRightWithArrowConstraint = make.right.equalTo(arrowImageView.snp.left).offset(-12).constraint
             make.left.equalTo(iconImageView.snp.right).offset(12)
-            make.right.equalTo(arrowImageView.snp.left).offset(-12)
         }
         
         descriptionLabel.snp.makeConstraints { make in
@@ -296,6 +299,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
         case .noDetectedDrives:
             titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
@@ -305,6 +310,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
         case .checking:
             titleLabel.text = "app_album_new_items_checking".lx_localized()
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             descriptionLabel.text = ""
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -322,6 +329,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 let remainBackupStr = String.formatNumberWithCommas(remainBackup)
                 titleLabel.text = String(format:  "app_album_items_to_backup".lx_localized(),remainBackupStr)
                 descriptionLabel.isHidden = false
+                titleLabel.numberOfLines = 1
+                titleLabel.lineBreakMode = .byTruncatingTail
+                descriptionLabel.numberOfLines = 1
+                descriptionLabel.lineBreakMode = .byTruncatingTail
                 descriptionLabel.text = "app_album_tap_to_backup_tip".lx_localized()
                 iconImageView.image = UIImage(named: "backup_status_pending")
                 arrowImageView.isHidden = (self.pagesSource == .backupList)
@@ -329,6 +340,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 updateTitleLabelCentering(false)
             } else {
                 titleLabel.text = "app_album_no_new_items".lx_localized()
+                titleLabel.numberOfLines = 2
+                titleLabel.lineBreakMode = .byTruncatingTail
                 iconImageView.image = UIImage(named: "backup_status_completed")
                 arrowImageView.isHidden = true
                 stopBreathingAnimation()
@@ -342,6 +355,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
             titleLabel.text = String(format:  "app_album_items_to_backing_up".lx_localized(),itemsLeftStr)
             descriptionLabel.text = estimatedTime
+            titleLabel.numberOfLines = 1
+            titleLabel.lineBreakMode = .byTruncatingTail
+            descriptionLabel.numberOfLines = 1
+            descriptionLabel.lineBreakMode = .byTruncatingTail
             descriptionLabel.isHidden = false
             updateTitleLabelCentering(false)
             stopIndicatorPlaying()
@@ -355,6 +372,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
         case .completed:
             titleLabel.text = "app_album_no_new_items".lx_localized()
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -368,6 +387,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             // 这种状态不展示，UI同completed状态，增加日志
             print("[LXAlbumBackupStatusView]-completedWithError total:\(total) failed:\(failed)")
             titleLabel.text = "app_album_no_new_items".lx_localized()
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -381,6 +402,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         case .failed(let error):
             print("[LXAlbumBackupStatusView]-failed failedWithError:\(String(describing: error))")
             titleLabel.text = "app_album_no_new_items".lx_localized()
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             arrowImageView.isHidden = true
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
@@ -392,6 +415,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
         case .phoneAlbumPermissionDenied:
             titleLabel.text = "Permission needed"
+            titleLabel.numberOfLines = 2
+            titleLabel.lineBreakMode = .byTruncatingTail
             descriptionLabel.isHidden = true
             updateTitleLabelCentering(true)
             stopIndicatorPlaying()
@@ -473,11 +498,15 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     // Helper method to center title when description is hidden
     private func updateTitleLabelCentering(_ center: Bool) {
         if center {
-            titleTopConstraint?.deactivate()
-            titleCenterYConstraint?.activate()
-        } else {
-            titleCenterYConstraint?.deactivate()
             titleTopConstraint?.activate()
+            titleBottomConstraint?.activate()
+            titleRightNoArrowConstraint?.activate()
+            titleRightWithArrowConstraint?.deactivate()
+        } else {
+            titleBottomConstraint?.deactivate()
+            titleTopConstraint?.activate()
+            titleRightNoArrowConstraint?.deactivate()
+            titleRightWithArrowConstraint?.activate()
         }
     }
     
