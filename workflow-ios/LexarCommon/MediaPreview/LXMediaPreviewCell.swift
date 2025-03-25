@@ -307,8 +307,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // Initialize AVPlayer with the provided AVAsset
         let playerItem = AVPlayerItem(asset: avAsset)
         player = AVPlayer(playerItem: playerItem)
-        player?.seek(to: .zero)
+//        player?.seek(to: .zero)
+        // 精准地 seek 到起点
+        player?.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
+        player?.automaticallyWaitsToMinimizeStalling = false
         videoPlayController?.progressSlider.value = 0
+        
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
@@ -362,7 +366,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             player?.removeTimeObserver(timeObserverToken)
             self.timeObserverToken = nil
         }
-        player?.seek(to: .zero)
+//        player?.seek(to: .zero)
+        player?.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
         setTimeLabelToOriginal(avPlayer: player)
         videoPlayController?.progressSlider.value = 0
         videoPlayController?.setPlayPauseState(isPlaying: false)
@@ -472,7 +477,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         // Initialize AVPlayer with the video URL
         player = AVPlayer(url: url)
-        player?.seek(to: .zero)
+//        player?.seek(to: .zero)
+        player?.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
         videoPlayController?.progressSlider.value = 0
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
@@ -609,7 +615,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     //MARK: --
     // Add periodic time observer to track video progress
     private func addPeriodicTimeObserver() {
-        let interval = CMTime(seconds: 1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+        let interval = CMTime(seconds: 0.1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
 
         if let timeObserverToken = timeObserverToken {
             player?.removeTimeObserver(timeObserverToken)
@@ -672,6 +678,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         guard let duration = player?.currentItem?.duration else { return }
         let totalDuration = CMTimeGetSeconds(duration)
         let newTime = totalDuration * Double(progress)
-        player?.seek(to: CMTime(seconds: newTime, preferredTimescale: CMTimeScale(NSEC_PER_SEC)))
+//        player?.seek(to: CMTime(seconds: newTime, preferredTimescale: CMTimeScale(NSEC_PER_SEC)))
+        let seekTime = CMTime(seconds: newTime, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+        player?.seek(to: seekTime, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 }
