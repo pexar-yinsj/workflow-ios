@@ -1109,7 +1109,7 @@ extension LXPhotoBackupManager {
                     {
                         // 部分备份失败
                         let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
+                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized())
                         completion(true, error)
                     }
                 }
