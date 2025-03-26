@@ -286,7 +286,8 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         loadingView?.removeFromSuperview()
         loadingView = nil
         // Show emptyView if there are no items
-        emptyView?.isHidden = !mediaItems.isEmpty
+//        emptyView?.isHidden = !mediaItems.isEmpty
+        emptyView?.isHidden = !(self.mediaSections.count == 0)
     }
     
     // Update the collection view based on whether animation is enabled
