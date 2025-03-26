@@ -609,9 +609,16 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
         // 只有当前状态不是 `backuping` 或 `checking` 时，才能进行扫描
         if ![.backuping, .checking].contains(currentStatus) {
             print(message:"[scanExternalSSD] 开始扫描外接盘，并初始化系统相册 self address: \(Unmanaged.passUnretained(self).toOpaque())")
+           
+//            self.statusView.configure(with: .checking)
+//            // 初始化系统相册并扫描未备份媒体资源
+//            initializeSystemAlbum()
             
-            // 初始化系统相册并扫描未备份媒体资源
-            initializeSystemAlbum()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                self.statusView.configure(with: .checking)
+                // 初始化系统相册并扫描未备份媒体资源
+                self.initializeSystemAlbum()
+            }
         } else {
             print(message:"[scanExternalSSD] 当前正在备份或检查，跳过扫描")
         }

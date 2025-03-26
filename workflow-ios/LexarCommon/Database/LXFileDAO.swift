@@ -40,7 +40,10 @@ final class LXFileDAO {
     
     // 强制flush(有时想在离开页面前，手动写库)
     func flushNow(completion: (() -> Void)? = nil) {
-        pendingQueue.async {
+//        pendingQueue.async {
+//            self.flushPendingRecords(completion: completion)
+//        }
+        pendingQueue.sync {
             self.flushPendingRecords(completion: completion)
         }
     }
@@ -59,7 +62,7 @@ final class LXFileDAO {
     }
     
     private func processRecords(toInsert: [FileRecord], completion: (() -> Void)?) {
-        DispatchQueue.global(qos: .utility).async {
+//        DispatchQueue.global(qos: .utility).async {
             do {
                 try self.dbPool.write { db in
                     let assetIdentifiers = toInsert.map { $0.fileAssetIdentifier }
@@ -109,7 +112,7 @@ final class LXFileDAO {
             } catch {
                 print("[processRecords] Batch processing error: \(error)")
             }
-        }
+//        }
     }
     
     // 外部磁盘的扫描，统计和同步未在数据库中记录的文件
@@ -155,14 +158,6 @@ final class LXFileDAO {
                             recordsToInsert.append(record)
                         }
                     }
-
-                    // Step 3: 批量更新已删除的记录
-//                    if !recordsToUpdate.isEmpty {
-//                        try FileRecord
-//                            .filter(recordsToUpdate.contains(Column("id")))
-//                            .updateAll(db, Column("is_deleted").set(to: false))
-//                        print("[processRecords_V2] Updated \(recordsToUpdate.count) records.")
-//                    }
 
                     // Step 4: 批量插入新的记录
                     if !recordsToInsert.isEmpty {
