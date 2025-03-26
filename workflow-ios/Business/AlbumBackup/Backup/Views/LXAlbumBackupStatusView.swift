@@ -515,7 +515,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         } else {
             var images = [UIImage]()
             for i in 1...30 {
-                let imageName = "animation_loading_\(i)"
+                let imageName = "checking_loading\(i)"
                 if let img = UIImage(named: imageName) {
                     images.append(img)
                 }
