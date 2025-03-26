@@ -74,6 +74,33 @@ class LXPhotoBackupManager {
     
     private let writeBufferSize = 1024 * 1024 // 256 KB
     
+    var ignorePhotoLibraryChanges = false
+    private var resetIgnoreWorkItem: DispatchWorkItem?
+
+    func setIgnorePhotoLibraryChanges(_ value: Bool) {
+        if value {
+            ignorePhotoLibraryChanges = true
+
+            // 取消之前的 workItem
+            resetIgnoreWorkItem?.cancel()
+
+            // 创建新的延迟任务
+            let workItem = DispatchWorkItem { [weak self] in
+                self?.ignorePhotoLibraryChanges = false
+                print("[AutoReset] ignorePhotoLibraryChanges -> false")
+            }
+            resetIgnoreWorkItem = workItem
+
+            // 2 秒后执行
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: workItem)
+        } else {
+            // 主动取消时，立即设为 false，并取消任何 pending 的 workItem
+            ignorePhotoLibraryChanges = false
+            resetIgnoreWorkItem?.cancel()
+            resetIgnoreWorkItem = nil
+        }
+    }
+    
     // 记录上次的连接状态 默认先设置为true
     var isExternalDriveConnected: Bool = true
     

@@ -507,6 +507,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
                             self.isInSelectMode = false
                             self.updateCollectionView(animated: true)
                         }
+                        // 自己保存照片到相册，2秒内忽略相册通知变化，不触发自动备份
+                        LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
                         
                         NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
                         self.removeBottomBar()

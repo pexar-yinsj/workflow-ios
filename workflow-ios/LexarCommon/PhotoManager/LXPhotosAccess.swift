@@ -521,27 +521,27 @@ class LXPhotosAccess {
             
             // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
             // Retrieve the cached album's localIdentifier from MMKV
-            let cachedAlbumIdentifier = LXAlbumBackupSetManager.shared.getCachedPhoneAlbumLocalIdentifier()
-            if let cachedAlbumIdentifier = cachedAlbumIdentifier {
-                var cachedAlbumAssetsIdentifiers = Set<String>()
-                
-                // Fetch assets from the album identified by cachedAlbumIdentifier
-                let assetCollections = self.fetchAlbum_v2(with: [cachedAlbumIdentifier])
-                for assetCollection in assetCollections {
-                    let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
-                    assets.enumerateObjects { asset, _, _ in
-                        // Collect the local identifiers of assets in the cached album
-                        cachedAlbumAssetsIdentifiers.insert(asset.localIdentifier)
-                        
-                    }
-                }
-                
-                // Print the cached album's assets identifiers
-                print(message: "[initializeAllSystemAlbumMediaItems]--Cached album assets identifiers: \(cachedAlbumAssetsIdentifiers.count)")
-                
-                // Filter out the photos in this album from uniqueAssetIdentifiers
-                uniqueAssetIdentifiers.subtract(cachedAlbumAssetsIdentifiers)
-            }
+//            let cachedAlbumIdentifier = LXAlbumBackupSetManager.shared.getCachedPhoneAlbumLocalIdentifier()
+//            if let cachedAlbumIdentifier = cachedAlbumIdentifier {
+//                var cachedAlbumAssetsIdentifiers = Set<String>()
+//                
+//                // Fetch assets from the album identified by cachedAlbumIdentifier
+//                let assetCollections = self.fetchAlbum_v2(with: [cachedAlbumIdentifier])
+//                for assetCollection in assetCollections {
+//                    let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
+//                    assets.enumerateObjects { asset, _, _ in
+//                        // Collect the local identifiers of assets in the cached album
+//                        cachedAlbumAssetsIdentifiers.insert(asset.localIdentifier)
+//                        
+//                    }
+//                }
+//                
+//                // Print the cached album's assets identifiers
+//                print(message: "[initializeAllSystemAlbumMediaItems]--Cached album assets identifiers: \(cachedAlbumAssetsIdentifiers.count)")
+//                
+//                // Filter out the photos in this album from uniqueAssetIdentifiers
+//                uniqueAssetIdentifiers.subtract(cachedAlbumAssetsIdentifiers)
+//            }
             
             if self.isCancelled { return } // 🚀 Quick exit before processing unbacked identifiers
             

@@ -491,6 +491,9 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
                     if success {
                         self.showSucceedToast(message: "saved".lx_localized())
+                        // 自己保存照片到相册，2秒内忽略相册通知变化，不触发自动备份
+                        LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
+                        
                         NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
                     } else {
                         print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")

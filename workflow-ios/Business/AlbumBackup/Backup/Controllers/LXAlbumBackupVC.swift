@@ -467,8 +467,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             } else {
                 print(message: "[initializeSystemAlbum]--unbackedItems:\(unbackedAssets.count)")
             }
-            // 处理 unbackedItems，这是未备份的媒体项数组
-            
+  
             // 刷新系统相册列表
             DispatchQueue.main.async {
                 self.albumBackupListContainerView.updateDataSourceForSystemAlbum()
@@ -519,6 +518,17 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                             let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
                             if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !isExternalDriveReadOnly {
                                 print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
+                               
+                                // 忽略自己保存到相册后触发自动备份
+                                if LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges ?? false {
+                                    print("[checkAndScanForUnbackedAssets] photoLibraryDidChange忽略了来自自己写入的变化")
+                                    DispatchQueue.main.async {
+                                        // Configure status view initially
+                                        self.statusView.configure(with: .pending(remainBackup: 0))
+                                    }
+                                    return
+                                }
+              
                                 DispatchQueue.main.async {
                                     // Configure status view initially
                                     self.statusView.configure(with: .backingUp(completed: 0, total: 0, progress: 0, speed: 0, remainingTime: ""))
@@ -564,7 +574,6 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
                             } else {
                                 print("[checkAndPrepareForBackup]-- Non-automatic backup mode")
                                 DispatchQueue.main.async {
-                                    //                            self.resetPendingProgressManager(totalAssets: unbackedAssets.count)
                                     self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
                                     self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
                                     if isExternalDriveReadOnly {
@@ -817,12 +826,17 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     
     // MARK: - PHPhotoLibraryChangeObserver
     func photoLibraryDidChange(_ changeInstance: PHChange) {
+//        if LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges ?? false {
+//            print("[photoLibraryDidChange] 忽略了来自自己写入的变化")
+//            return
+//        }
+        
         let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
             print("[photoLibraryDidChange]--当前状态为 \(currentStatus)，跳过处理 photoLibraryDidChange")
             return
         }
-      
+              
         // 重新扫描数据
         scanExternalSSD()
     }
