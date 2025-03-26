@@ -94,13 +94,39 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     // Allow read access to the currentBackupStatus outside the class
+//    private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
+//        didSet {
+//            DispatchQueue.main.async {
+//                self.updateUI()
+//            }
+//        }
+//    }
+    
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
         didSet {
+            let wasBackingUpBefore = {
+                if case .backingUp = oldValue {
+                    return true
+                } else {
+                    return false
+                }
+            }()
+            let isBackingUpNow = {
+                if case .backingUp = currentBackupStatus {
+                    return true
+                } else {
+                    return false
+                }
+            }()
+            
+            let switchedToBackingUp = !wasBackingUpBefore && isBackingUpNow
+
             DispatchQueue.main.async {
-                self.updateUI()
+                self.updateUI(switchedToBackingUp: switchedToBackingUp)
             }
         }
     }
+    
     
     init(frame: CGRect, source: BackupStatusSource) {
         self.pagesSource = source
@@ -226,10 +252,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-        DispatchQueue.main.async {
-            // 加载之前先设置默认底图
-            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
-        }
+//        DispatchQueue.main.async {
+//            // 加载之前先设置默认底图
+//            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
+//        }
         DispatchQueue.global(qos: .utility).async {
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
@@ -250,13 +276,16 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             return
         }
         
-        if image == nil {
-            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
-        } else {
-            UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
-                self.iconImageView.image = image
-            }, completion: nil)
-        }
+//        if image == nil {
+//            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
+//        } else {
+//            UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
+//                self.iconImageView.image = image
+//            }, completion: nil)
+//        }
+        UIView.transition(with: self.iconImageView, duration: 0.1, options: .transitionCrossDissolve, animations: {
+            self.iconImageView.image = image
+        }, completion: nil)
     }
     
     // Helper method to determine if the update should proceed based on the identifier and time interval
@@ -294,7 +323,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         }
     }
     
-    private func updateUI() {
+    private func updateUI(switchedToBackingUp: Bool) {
         // 状态切换时停止呼吸灯动画，防止非 .pending 状态下仍有动画
         if case .pending = currentBackupStatus {
             // 如果是 .pending 状态，不停止动画
@@ -405,6 +434,9 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 descriptionLabel.lineBreakMode = .byTruncatingTail
                 iconImageView.isHidden = false
                 updateTitleLabelCentering(false)
+                if switchedToBackingUp {
+                    iconImageView.image = UIImage(named: "backup_status_backing_default")
+                }
             }
             
             stopIndicatorPlaying()
