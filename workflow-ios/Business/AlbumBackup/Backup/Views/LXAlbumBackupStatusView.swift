@@ -226,6 +226,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
+        DispatchQueue.main.async {
+            // 加载之前先设置默认底图
+            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
+        }
         DispatchQueue.global(qos: .utility).async {
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
@@ -247,7 +251,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         }
         
         if image == nil {
-            self.iconImageView.backgroundColor = getLexarColor(type:.color_boarder0)
+            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
         } else {
             UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
                 self.iconImageView.image = image
