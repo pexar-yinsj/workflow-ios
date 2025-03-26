@@ -150,7 +150,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         ])
         
         // Set initial state for buttons
-        bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
+        bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false,isAlreadyBackedUp: false)
         
         bottomBar.saveAction = { [weak self] in
             self?.saveMedia()
@@ -170,16 +170,21 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         var canSave = false
         var canDelete = false
         var canBackup = false
+        var isAlreadyBackedUp = false
         
         if mediaSourceType == .systemAlbum {
             canDelete = true
             // 备份前检查，确保 `mediaItem` 既未完成备份
             let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
-            canBackup = mediaItem.backupStatus != .backupCompleted
-            if !isBackupedSSDAccessible {
+            isAlreadyBackedUp = mediaItem.backupStatus == .backupCompleted
+            
+            if isBackupedSSDAccessible {
                 canBackup = true
-            } else if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
-                // 如果已经备份到磁盘，则置灰
+                if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.desUrl) {
+                    // 如果已经备份到磁盘，则置灰
+                    isAlreadyBackedUp = true
+                }
+            }else{
                 canBackup = false
             }
         } else if mediaSourceType == .externalSSD {
@@ -195,7 +200,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             canDelete = false
             canBackup = false
         }
-        bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup)
+        bottomBar.updateButtonsState(canSave: canSave, canDelete: canDelete, canBackup: canBackup,isAlreadyBackedUp: isAlreadyBackedUp)
     }
     
     /// 点击资源文件后隐藏底部和标题
