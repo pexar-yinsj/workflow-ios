@@ -452,7 +452,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     }
     
     func didDenyPhotoLibraryAccess(){
-        self.nextButton.isEnabled = false
+//        self.nextButton.isEnabled = false
     }
     
     func didLimitedPhotoLibraryAccess(albumCount: Int)
