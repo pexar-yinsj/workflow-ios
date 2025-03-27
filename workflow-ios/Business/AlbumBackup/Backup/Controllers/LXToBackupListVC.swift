@@ -129,7 +129,7 @@ class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
     /// Setup the backup status view
     private func setupStatusView() {
         let safeInsets = AppDelegate.getSafeAreaInsets()
-        statusView = LXAlbumBackupStatusView(frame: CGRectMake(12, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24, 66),source: .backupList)
+        statusView = LXAlbumBackupStatusView(frame: CGRectMake(24, safeInsets!.top + kUIStatusBarHeight, self.view.width - 24*2, 66),source: .backupList)
         
         if let statusView = statusView {
             // Add to the view controller's view
