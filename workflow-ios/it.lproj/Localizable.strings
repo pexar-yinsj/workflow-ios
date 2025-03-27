@@ -182,7 +182,7 @@
 "app_album_back_up" = "Backup";
 "app_album_no_backup_drive_detected" = "Nessun Drive di backup rilevato";
 "app_album_connect_error_tip_1" = "Collegare il Drive Esterno.";
-"app_album_connect_error_tip_2" = "1. Collegare il Drive Esterno. \n2. Toccare Cambiare Drive se si desidera selezionare un altro drive per il backup delle foto.";
+"app_album_connect_error_tip_2" = "Toccare Cambiare Drive se si desidera selezionare un altro drive per il backup delle foto.";
 "app_album_connect_error_tip_2_highlight" = "Cambiare Drive";
 "app_album_items_num_backed_up" = "%d elementi sottoposti a backup";
 "app_album_backup_completed_dialog_title" = "Backup Completato";

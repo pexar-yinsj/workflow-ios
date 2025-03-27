@@ -182,7 +182,7 @@
 "app_album_back_up" = "Sauvegarder";
 "app_album_no_backup_drive_detected" = "Aucun disque de sauvegarde détecté";
 "app_album_connect_error_tip_1" = "Branchez votre disque externe.";
-"app_album_connect_error_tip_2" = "1.Branchez votre disque externe. \n2. Appuyez sur Changer de disque de sauvegarde si vous voulez changer de disque pour la sauvegarde de vos photos.";
+"app_album_connect_error_tip_2" = "Appuyez sur Changer de disque de sauvegarde si vous voulez changer de disque pour la sauvegarde de vos photos.";
 "app_album_connect_error_tip_2_highlight" = "Changer de disque de sauvegarde";
 "app_album_items_num_backed_up" = "%d éléments sauvegardés";
 "app_album_backup_completed_dialog_title" = "Sauvegarde effectuée";

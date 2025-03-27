@@ -182,7 +182,7 @@
 "app_album_back_up" = "Copia de seguridad";
 "app_album_no_backup_drive_detected" = "No se ha detectado unidad de copia de seguridad";
 "app_album_connect_error_tip_1" = "Conectar la unidad externa.";
-"app_album_connect_error_tip_2" = "1. Conectar la unidad externa. \n2. Tique en Cambiar unidad si desea seleccionar una unidad diferentes para hacer una copia de seguridad de sus fotos.";
+"app_album_connect_error_tip_2" = "Tique en Cambiar unidad si desea seleccionar una unidad diferentes para hacer una copia de seguridad de sus fotos.";
 "app_album_connect_error_tip_2_highlight" = "Cambiar unidad";
 "app_album_items_num_backed_up" = "Se ha hecho una copia de seguridad de %d elementos";
 "app_album_backup_completed_dialog_title" = "Copia de seguridad completa";
