@@ -11,6 +11,13 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
     
     private var photosSwitch = UISwitch()
     private var videosSwitch = UISwitch()
+    private var containView = UIView()
+    private var contentsLabel = UILabel()
+    private var photosItem = UIView()
+    private var photosLabel = UILabel()
+    private var videosItem = UIView()
+    private var videosLabel = UILabel()
+    private var line = UIView()
     
     var backupFileTypeSwitchChangeCallback: ((FilterRuleType) -> Void)?
     
@@ -19,80 +26,57 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         createSubViews()
     }
     
+    private func contentsLab() -> UILabel {
+        let label = UILabel()
+        label.textColor = getLexarColor(type:.color_text0)
+        label.font = UIFont.boldSystemFont(ofSize: 15)
+        label.text = "app_album_backup_contents".lx_localized()
+        label.numberOfLines = 0
+        return label
+    }
+    
+    private func photosLab() -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.textColor = getLexarColor(type:.color_text0)
+        label.font = UIFont.systemFont(ofSize: 15)
+        label.text = "app_album_photos".lx_localized()
+        return label
+    }
+    
+    private func videosLab() -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.textColor = getLexarColor(type:.color_text0)
+        label.font = UIFont.systemFont(ofSize: 15)
+        label.text = "app_album_videos".lx_localized()
+        return label
+    }
+
     private func createSubViews() {
         contentView.backgroundColor = getLexarColor(type: .color_background0)
         
-        let containView = UIView()
         containView.backgroundColor = getLexarColor(type: .color_background0)
         contentView.addSubview(containView)
-        containView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.bottom.equalToSuperview()
-        }
+        line.backgroundColor = getLexarColor(type:.color_boarder0)
+        containView.addSubview(line)
         
-        let contentsLabel = UILabel()
-        contentsLabel.textColor = getLexarColor(type:.color_text0)
-        contentsLabel.font = UIFont.boldSystemFont(ofSize: 15)
-        contentsLabel.text = "app_album_backup_contents".lx_localized()
+        contentsLabel = contentsLab()
         containView.addSubview(contentsLabel)
-        contentsLabel.snp.makeConstraints { make in
-            make.top.equalTo(16)
-            make.left.right.equalTo(0)
-            make.height.equalTo(20)
-        }
         
-        let photosItem = UIView()
-        photosItem.backgroundColor = getLexarColor(type: .color_background0)
         containView.addSubview(photosItem)
-        photosItem.snp.makeConstraints { make in
-            make.left.right.equalTo(0)
-            make.top.equalTo(contentsLabel.snp.bottom).offset(12)
-            make.height.equalTo(31)
-        }
-        
-        let photosLabel = UILabel()
-        photosLabel.textColor = getLexarColor(type:.color_text0)
-        photosLabel.font = UIFont.systemFont(ofSize: 15)
-        photosLabel.text = "app_album_photos".lx_localized()
+        photosLabel = photosLab()
         photosItem.addSubview(photosLabel)
-        photosLabel.snp.makeConstraints { make in
-            make.left.top.equalTo(0)
-            make.height.equalTo(31)
-        }
-        
         photosSwitch = getLexarSwitch()
         photosSwitch.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
         photosItem.addSubview(photosSwitch)
-        photosSwitch.snp.makeConstraints { make in
-            make.right.top.equalTo(0)
-        }
         
-        let videosItem = UIView()
-        videosItem.backgroundColor = getLexarColor(type: .color_background0)
         containView.addSubview(videosItem)
-        videosItem.snp.makeConstraints { make in
-            make.left.right.equalTo(0)
-            make.top.equalTo(photosItem.snp.bottom).offset(12)
-            make.height.equalTo(31)
-        }
-        
-        let videosLabel = UILabel()
-        videosLabel.textColor = getLexarColor(type:.color_text0)
-        videosLabel.font = UIFont.systemFont(ofSize: 15)
-        videosLabel.text = "app_album_videos".lx_localized()
+        videosLabel = videosLab()
         videosItem.addSubview(videosLabel)
-        videosLabel.snp.makeConstraints { make in
-            make.left.top.equalTo(0)
-            make.height.equalTo(31)
-        }
-        
         videosSwitch = getLexarSwitch()
         videosSwitch.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
         videosItem.addSubview(videosSwitch)
-        videosSwitch.snp.makeConstraints { make in
-            make.right.top.equalTo(0)
-        }
     }
     
     
@@ -120,6 +104,57 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         }
     }
     
+    private func updateUIConstraints() {
+        containView.snp.makeConstraints { make in
+            make.top.equalTo(4)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+        }
+        
+        contentsLabel.snp.makeConstraints { make in
+            make.top.left.equalTo(0)
+            make.right.equalTo(-63)
+        }
+        
+        photosItem.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(contentsLabel.snp.bottom).offset(8)
+            make.height.equalTo(31)
+        }
+        photosLabel.snp.makeConstraints { make in
+            make.left.top.equalTo(0)
+            make.height.equalTo(31)
+        }
+        photosSwitch.snp.makeConstraints { make in
+            make.right.top.equalTo(0)
+        }
+        
+        videosItem.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(photosItem.snp.bottom).offset(12)
+            make.height.equalTo(31)
+        }
+        videosLabel.snp.makeConstraints { make in
+            make.left.top.equalTo(0)
+            make.height.equalTo(31)
+        }
+        videosSwitch.snp.makeConstraints { make in
+            make.right.top.equalTo(0)
+        }
+        
+        line.snp.makeConstraints { make in
+            make.left.right.equalTo(0)
+            make.top.equalTo(videosItem.snp.bottom).offset(12)
+            make.height.equalTo(1)
+            make.bottom.equalTo(containView.snp.bottom).offset(0)
+        }
+        
+        contentView.snp.makeConstraints { make in
+            make.left.top.right.equalTo(0)
+            make.bottom.equalTo(containView.snp.bottom).offset(0)
+        }
+    }
+    
     /// 通过读取出来的本地存储的相册备份规则，设置 Swith 开关的状态·
     func configContainView (_ backupRule: FilterRuleType) {
         switch backupRule {
@@ -139,6 +174,8 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
             photosSwitch.isOn = true
             videosSwitch.isOn = true
         }
+        
+        updateUIConstraints()
     }
     
     required init?(coder: NSCoder) {

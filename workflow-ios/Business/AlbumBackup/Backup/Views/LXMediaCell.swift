@@ -280,20 +280,26 @@ class LXMediaCell: UICollectionViewCell {
             backupStatusBtn.isHidden = true
         }
         
-        if showBackupAnimation {
-            backupStatusBtn.setImage(UIImage(named: "backup_status_start"), for: .normal)
-            // 添加正在备份的动画
-            loadingView.isHidden = false
-            backupLoadingBgView.isHidden = false
-            loadingView.startAnimating()
-            backupLoadingBgView.addSubview(loadingView)
-        } else {
-            loadingView.stopAnimating()
-            loadingView.removeFromSuperview()
-            loadingView.isHidden = true
-            backupLoadingBgView.isHidden = true
-            backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
-        }
+        loadingView.stopAnimating()
+        loadingView.removeFromSuperview()
+        loadingView.isHidden = true
+        backupLoadingBgView.isHidden = true
+        backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
+        
+//        if showBackupAnimation {
+//            backupStatusBtn.setImage(UIImage(named: "backup_status_start"), for: .normal)
+//            // 添加正在备份的动画
+//            loadingView.isHidden = false
+//            backupLoadingBgView.isHidden = false
+//            loadingView.startAnimating()
+//            backupLoadingBgView.addSubview(loadingView)
+//        } else {
+//            loadingView.stopAnimating()
+//            loadingView.removeFromSuperview()
+//            loadingView.isHidden = true
+//            backupLoadingBgView.isHidden = true
+//            backupStatusBtn.setImage(UIImage(named: "backup_status"), for: .normal)
+//        }
     }
     
     // External SSD展示

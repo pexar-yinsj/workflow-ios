@@ -29,6 +29,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         tableView.separatorStyle = .none
         tableView.isScrollEnabled = false
         tableView.separatorInset = .zero
+        tableView.estimatedRowHeight = 78; // 预估高度
+        tableView.rowHeight = UITableView.automaticDimension;
         return tableView
     }()
     
@@ -59,32 +61,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             make.left.right.equalTo(0)
             make.bottom.equalTo(-20)
         }
-        setupTableFooterView()
     }
-    
-    
-    private func setupTableFooterView() {
-        // Create the footer view
-        let footerView = UIView(frame: CGRect(x: 0, y: 0, width: tableView.frame.width, height: 1))
-        footerView.backgroundColor = .clear // Make the footer background clear
         
-        // Create the line view
-        let line = UIView()
-        line.backgroundColor = getLexarColor(type: .color_boarder0)
-        footerView.addSubview(line)
-        
-        // Set constraints for the line inside the footer
-        line.snp.makeConstraints { make in
-            make.left.equalTo(20)
-            make.right.equalTo(-24)
-            make.top.equalTo(24)
-            make.height.equalTo(1) // Line height of 1 pixel
-        }
-        
-        // Set the footerView as the tableFooterView of the tableView
-        tableView.tableFooterView = footerView
-    }
-    
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
@@ -101,34 +79,34 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         }
     }
     
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        var cellHeight: CGFloat = 0.0
-        if self.pageSource == .settingPage {
-            switch indexPath.row {
-            case 0:
-                cellHeight = 78
-            case 1:
-                // Handle Backup Albums selection
-                cellHeight = 104
-            case 2:
-                cellHeight = 78
-            case 3:
-                cellHeight = 84 + 22
-            default:
-                break
-            }
-        } else if self.pageSource == .initialSetup {
-            switch indexPath.row {
-            case 0:
-                cellHeight = 78
-            case 1:
-                cellHeight = 84 + 22
-            default:
-                break
-            }
-        }
-        return cellHeight
-    }
+//    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+//        var cellHeight: CGFloat = 0.0
+//        if self.pageSource == .settingPage {
+//            switch indexPath.row {
+//            case 0:
+//                cellHeight = 78
+//            case 1:
+//                // Handle Backup Albums selection
+//                cellHeight = 104
+//            case 2:
+//                cellHeight = 78
+//            case 3:
+//                cellHeight = 84 + 22
+//            default:
+//                break
+//            }
+//        } else if self.pageSource == .initialSetup {
+//            switch indexPath.row {
+//            case 0:
+//                cellHeight = 78
+//            case 1:
+//                cellHeight = 84 + 22
+//            default:
+//                break
+//            }
+//        }
+//        return cellHeight
+//    }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if self.pageSource == .settingPage {
