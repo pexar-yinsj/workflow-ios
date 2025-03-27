@@ -349,7 +349,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus){
             // 备份中、扫描中时不能进入多选模式
-            let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip" : "app_album_loading_try_later"
+            let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip".lx_localized() : "app_album_loading_try_later".lx_localized()
             DispatchQueue.main.async {
                 // Show loading toast with interaction blocked
                 LXCustomToast.shared.show(

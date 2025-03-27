@@ -264,8 +264,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             message: "app_filemanager_exit_while_backup_tip".lx_localized(),
             preferredStyle: .alert
         )
-        let noAction = UIAlertAction(title: "No", style: .default, handler: nil)
-        let yesAction = UIAlertAction(title: "Yes", style: .default) { _ in
+        let noAction = UIAlertAction(title: "no".lx_localized(), style: .default, handler: nil)
+        let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
             self.clearPhotobackupResources()
             self.delegate?.didRequestCleanupPhotosBackup()
            
@@ -927,7 +927,7 @@ extension LXAlbumBackupVC{
                     icon: icon!,
                     title: "Partial Backup Complete".lx_localized(),
                     description: description,
-                    buttonText: "OK"
+                    buttonText: "ok".lx_localized()
                 )
                 
                 // 备份有失败的情况，在自动备份的情况不能再触发备份
@@ -943,7 +943,7 @@ extension LXAlbumBackupVC{
                     icon: icon!,
                     title: "app_album_backup_completed_dialog_title".lx_localized(),
                     description: String(format:  "app_album_items_num_backed_up".lx_localized(), totalItems - failedItems),
-                    buttonText: "OK"
+                    buttonText: "ok".lx_localized()
                 )
                 
                 // 完全成功后，可以检查一下当前是否有新的文件
@@ -991,7 +991,7 @@ extension LXAlbumBackupVC{
                     icon: icon!,
                     title: "Partial Backup Complete".lx_localized(),
                     description: description,
-                    buttonText: "OK"
+                    buttonText: "ok".lx_localized()
                 )
                 
                 // 检查一下当前是否有新的文件 这里如果失败，不能再触发，否会死循循环，只有在非自动备份下去扫描，这里只弹框提示一下

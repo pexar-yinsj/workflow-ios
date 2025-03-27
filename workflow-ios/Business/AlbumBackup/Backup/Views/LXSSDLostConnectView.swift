@@ -39,7 +39,7 @@ class LXSSDLostConnectView: UIView {
     
     private lazy var titleLabel: UILabel = {
         let title = UILabel()
-        title.text = "“Drive” Not Detected"
+        title.text = "app_album_no_backup_drive_detected".lx_localized()
         title.textColor = getLexarColor(type: .color_text0)
         title.font = getLexarFont(type: .font_heading5)
         title.textAlignment = .center

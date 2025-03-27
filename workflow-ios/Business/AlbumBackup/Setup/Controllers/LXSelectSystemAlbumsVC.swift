@@ -38,7 +38,7 @@ class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
     // 确认按钮
     private lazy var confirmButton: UIButton = {
         let button = UIButton()
-        button.setTitle("Confirm", for: .normal)
+        button.setTitle("confirm".lx_localized(), for: .normal)
         button.setTitleColor(.white, for: .normal)
         button.backgroundColor = .black // 设置按钮颜色
         button.layer.cornerRadius = 10 // 按钮圆角

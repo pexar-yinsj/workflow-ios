@@ -582,7 +582,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                     self.removeBottomBar()
                 } else {
                     print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
-                    self.showSucceedToast(message: "Failed".lx_localized())
+                    self.showSucceedToast(message: "failed")
                 }
             }
         }

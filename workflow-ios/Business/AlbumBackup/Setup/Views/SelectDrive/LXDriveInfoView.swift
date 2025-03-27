@@ -224,8 +224,8 @@ class LXDriveInfoView: UIView {
             let usedSizeString = formatBytesToGBOrTB(info.total - info.available)
             
             totalCapacityLabel.text = totalSizeString
-            usedSpaceLabel.text = String(format: "%@ Used", usedSizeString)
-            freeSpaceLabel.text = String(format: "%@ Free", availableSizeString)
+            usedSpaceLabel.text = String(format: "app_filemanager_used_tip".lx_localized(), usedSizeString)
+            freeSpaceLabel.text = String(format: "app_filemanager_free_tip".lx_localized(), availableSizeString)
             progressBar.progress = Float(info.total - info.available) / Float(info.total)
             
             // 显示磁盘信息

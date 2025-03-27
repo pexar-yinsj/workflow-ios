@@ -55,11 +55,11 @@ class LXBaseView: UIView {
     // Method to show the confirmation dialog
     func showDeleteConfirmationDialog(completion: @escaping (Bool) -> Void) {
         let alert = UIAlertController(title: nil, message: "app_album_delete_dialog_tip".lx_localized(), preferredStyle: .alert)
-        let noAction = UIAlertAction(title: "No", style: .default) { _ in
+        let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
             completion(false)
         }
         alert.addAction(noAction)
-        let yesAction = UIAlertAction(title: "Yes", style: .default) { _ in
+        let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
             completion(true)
         }
         alert.addAction(yesAction)

@@ -20,7 +20,7 @@ class LXCustomAlertView: UIView {
     private static var isAlertVisible = false
     
     // Static method to show the alert globally with customizable parameters
-    static func showCustomAlert(icon: UIImage, title: String, description: String, buttonText: String = "OK") {
+    static func showCustomAlert(icon: UIImage, title: String, description: String, buttonText: String = "ok".lx_localized()) {
         guard !isAlertVisible, let window = LXCustomAlertView.getKeyWindow() else {
             return
         }
@@ -110,7 +110,7 @@ class LXCustomAlertView: UIView {
         ])
         
         // Setup OK Button
-        okButton.setTitle("OK", for: .normal)
+        okButton.setTitle("ok".lx_localized(), for: .normal)
         okButton.setTitleColor(.white, for: .normal)
         okButton.backgroundColor = .black
         okButton.layer.cornerRadius = 8

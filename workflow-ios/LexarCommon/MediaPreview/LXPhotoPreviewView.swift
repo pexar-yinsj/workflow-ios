@@ -627,7 +627,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         }
                     } else {
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
-                        self.showSucceedToast(message: "Backed up Failed")
+                        self.showSucceedToast(message: "app_album_backup_fail_tip".lx_localized())
                     }
                 }, 
                 sizeCompletion: { totalSize in

@@ -588,7 +588,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     private func calculateEstimatedTime(remainingTime: String, speed: Double) -> String {
         var estimatedTimeString = remainingTime
-        var speedString = "Calculating"
+        var speedString = "calculating".lx_localized()
         
         // 如果 speed > 0，计算速度相关的部分
         if speed > 0 {
