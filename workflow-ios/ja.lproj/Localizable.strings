@@ -183,7 +183,7 @@
 "app_album_back_up" = "バックアップ";
 "app_album_no_backup_drive_detected" = "バックアップドライブが検出されません";
 "app_album_connect_error_tip_1" = "外付けドライブを接続します。";
-"app_album_connect_error_tip_2" = "1. 外付けドライブを接続します。 \n2. 写真のバックアップに別のドライブを選択する場合は、[ドライブの変更]をタップします。";
+"app_album_connect_error_tip_2" = "写真のバックアップに別のドライブを選択する場合は、[ドライブの変更]をタップします。";
 "app_album_connect_error_tip_2_highlight" = "ドライブの変更";
 "app_album_items_num_backed_up" = "%d バックアップされたアイテム数";
 "app_album_backup_completed_dialog_title" = "バックアップ完了";

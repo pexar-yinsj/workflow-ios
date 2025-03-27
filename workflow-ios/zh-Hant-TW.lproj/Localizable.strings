@@ -153,7 +153,7 @@
 "app_album_select_phone_albums" = "選擇相冊";
 "app_album_backup_destination_folder" = "照片和視頻將備份到%@";
 "app_album_automatically_backup" = "自動備份";
-"app_album_automatically_backup_tip" = "連接備份碟並打開App時，會進行自動備份";
+"app_album_automatically_backup_tip" = "連接備份磁碟並打開App時，會進行自動備份";
 "app_album_backup_rules" = "備份設置";
 "app_album_back_up_photos_and_videos" = "備份所有照片和視頻";
 "app_album_backup_photos" = "僅備份照片";
@@ -165,7 +165,7 @@
 "app_album_used_space_space" = "剩餘%@，總容量%@";
 "app_album_backup_driver" = "備份碟";
 "app_album_your_phone" = "手機";
-"app_album_select_destination_tip" = "請將備份碟插入手機，然後選擇將其用於照片備份。";
+"app_album_select_destination_tip" = "將備份磁碟插入手機，然後選擇將其用於照片備份。";
 "app_album_tap_to_select_drive" = "點擊選擇備份碟";
 "app_album_items_to_backing_up" = "備份中，剩餘%@個內容";
 "app_album_items_to_backup" = "%@個內容待備份";
@@ -182,7 +182,7 @@
 "app_album_back_up" = "備份";
 "app_album_no_backup_drive_detected" = "未檢測到備份碟";
 "app_album_connect_error_tip_1" = "連接到外置備份碟";
-"app_album_connect_error_tip_2" = "1. 連接到外置備份碟 \n2. 如果想選擇其他備份碟進行相冊備份，請點擊更改備份碟。";
+"app_album_connect_error_tip_2" = "如果想選擇其他備份磁碟進行相冊備份，請點擊更改備份磁碟。";
 "app_album_connect_error_tip_2_highlight" = "更改備份碟";
 "app_album_items_num_backed_up" = "已備份%d個內容";
 "app_album_backup_completed_dialog_title" = "備份完成";
@@ -211,7 +211,7 @@
 "app_album_go_to_settings" = "前往設定";
 "app_album_set_up_the_rules_tip" = "設定備份偏好";
 "app_album_insufficient_phone_space_dialog_tip" = "手機存儲空間不足";
-"app_main_album_backup_desc" = "將所有照片和視頻安全備份至外部存儲";
+"app_main_album_backup_desc" = "將手機照片和視頻安全備份到外置存儲磁碟";
 "today" = "今天";
 "yesterday" = "昨天";
 "app_album_select_drive_title" = "選擇備份磁碟";
@@ -223,6 +223,9 @@
 "app_album_turn_off_auto_backup_tip_highlight" = "自動備份";
 "file_not_exist" = "檔案不存在";
 "app_album_auto_backup_config_change_tip" = "設置將在目前的備份完成後生效。";
-"app_album_select_drives_guide" = "1. 點擊瀏覽標籤以定位要用於照片備份的磁碟。\n2. 點擊右側的開啟以確認選擇。";
+"app_album_select_drives_guide" = "1. 點擊瀏覽標籤訪問要用於照片備份的磁碟。\n2. 點擊右側的開啟以確認選擇。";
 "app_album_loading_try_later" = "內容加載中，請稍後再試。";
 "done" = "完成";
+
+
+"app_album_connect_error_tip_1" = "連接到外置備份磁碟";

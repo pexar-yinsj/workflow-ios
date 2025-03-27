@@ -182,7 +182,7 @@
 "app_album_back_up" = "백업";
 "app_album_no_backup_drive_detected" = "백업 드라이브가 감지되지 않았습니다";
 "app_album_connect_error_tip_1" = "외장 드라이브를 연결합니다.";
-"app_album_connect_error_tip_2" = "1. 외장 드라이브를 연결합니다. \n2. 드라이브 변경을 탭하고 사진 백업용 다른 드라이브를 선택합니다.";
+"app_album_connect_error_tip_2" = "드라이브 변경을 탭하고 사진 백업용 다른 드라이브를 선택합니다.";
 "app_album_connect_error_tip_2_highlight" = "드라이브 변경";
 "app_album_items_num_backed_up" = "%d개 항목이 백업되었습니다";
 "app_album_backup_completed_dialog_title" = "백업 완료";
