@@ -97,7 +97,6 @@ class LXAutoBackupSetupCell: UITableViewCell {
     }
     
     @objc func switchValueChange() {
-        line.isHidden = sw.isOn
         LXAlbumBackupSetManager.shared.setAutoBackupStatus(isSupportAutoBackup: sw.isOn)
         if let switchAutoBackup = switchAutoBackupClosure{
             switchAutoBackup()

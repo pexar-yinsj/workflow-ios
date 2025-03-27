@@ -562,7 +562,14 @@ class LXSSDMediaListView: LXMediaListBaseView {
             guard let self = self, confirmed else { return }
             
             // 开始删除
-            self.showLoadingToast(message: "deleting".lx_localized())
+            LXCustomToast.shared.show(
+                message: "deleting".lx_localized(),
+                icon: nil,            // No icon for loading
+                isLoading: true,      // Show loading indicator
+                duration: 30.0,        // Duration for the toast to remain visible
+                interaction: false,   // Blocks user interaction
+                bottomOffset: 152     // Distance from the bottom bar
+            )
             
             // Call deleteMediaItems with selected items
             LXExternalSSDMediaAccess.shared.deleteMediaItems(selectedItems) { success, error in
