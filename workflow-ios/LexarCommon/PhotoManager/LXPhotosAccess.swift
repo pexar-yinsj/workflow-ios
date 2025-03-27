@@ -721,7 +721,10 @@ class LXPhotosAccess {
         }
         
         // **2️⃣ 控制并发任务数量**
-        let semaphore = DispatchSemaphore(value: 4) // 限制并发数，例如 4
+        // 获取设备核心数
+        let processorCount = ProcessInfo.processInfo.processorCount
+        let maxConcurrentOperations = min(processorCount, 4)
+        let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数，例如 4
         DispatchQueue.global(qos: .userInitiated).async {
             semaphore.wait() // **阻塞，等待可用的任务槽**
             defer { semaphore.signal() } // **任务完成后释放任务槽**
