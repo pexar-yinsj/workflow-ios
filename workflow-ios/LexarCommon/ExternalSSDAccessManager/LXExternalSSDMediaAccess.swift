@@ -495,11 +495,11 @@ class LXExternalSSDMediaAccess {
             if let image = image {
                 // 缓存图像
                 DispatchQueue.global(qos: .background).async {
-                    SDImageCache.shared.store(processedImage, forKey: cacheKey, toDisk: false, completion: nil)
+                    SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false, completion: nil)
                 }
                 
                 DispatchQueue.main.async {
-                    completion(processedImage)
+                    completion(image)
                 }
             }
         }
