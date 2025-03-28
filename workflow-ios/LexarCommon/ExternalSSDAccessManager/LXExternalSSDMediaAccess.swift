@@ -456,6 +456,9 @@ class LXExternalSSDMediaAccess {
         let processorCount = ProcessInfo.processInfo.processorCount
         let maxConcurrentOperations = min(processorCount, 4)
         let semaphore = DispatchSemaphore(value: maxConcurrentOperations)
+        
+        // 计算目标尺寸放大1.5倍
+        let enhancedTargetSize = CGSize(width: targetSize.width * 1.5, height: targetSize.height * 1.5)
 
         DispatchQueue.global(qos: .utility).async {
             semaphore.wait()
@@ -463,10 +466,10 @@ class LXExternalSSDMediaAccess {
 
             if let imageUrl = mediaItem.imgUrl,
                mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-                self.loadImageThumbnail(from: imageUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+                self.loadImageThumbnail(from: imageUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
             } else if let videoUrl = mediaItem.videoUrl,
                       mediaItem.mediaItemType == .MediaItem_video {
-                self.loadVideoThumbnail(from: videoUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+                self.loadVideoThumbnail(from: videoUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
             } else {
                 DispatchQueue.main.async {
                     completion(nil)
@@ -492,11 +495,11 @@ class LXExternalSSDMediaAccess {
             if let image = image {
                 // 缓存图像
                 DispatchQueue.global(qos: .background).async {
-                    SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false, completion: nil)
+                    SDImageCache.shared.store(processedImage, forKey: cacheKey, toDisk: false, completion: nil)
                 }
                 
                 DispatchQueue.main.async {
-                    completion(image)
+                    completion(processedImage)
                 }
             }
         }
@@ -535,37 +538,90 @@ class LXExternalSSDMediaAccess {
 //        }
 //    }
     
-    // 加载视频缩略图--异步线程
+//    // 加载视频缩略图--异步线程
+//    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
+//        
+//        let asset = AVAsset(url: videoUrl)
+//        let imageGenerator = AVAssetImageGenerator(asset: asset)
+//        imageGenerator.appliesPreferredTrackTransform = true
+//        imageGenerator.maximumSize = targetSize
+//        imageGenerator.requestedTimeToleranceAfter = .zero
+//        imageGenerator.requestedTimeToleranceBefore = .zero
+//        
+//        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+//        
+//        // 异步生成
+//        imageGenerator.generateCGImagesAsynchronously(forTimes: [NSValue(time: time)]) { _, cgImage, _, result, error in
+//            
+//            if let cgImage = cgImage, result == .succeeded {
+//                let thumbnail = UIImage(cgImage: cgImage)
+//                
+//                // 缓存缩略图（注意不要在子线程持久化）
+//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, toDisk: false, completion: nil)
+//                
+//                DispatchQueue.main.async {
+//                    completion(thumbnail)
+//                }
+//            } else {
+//                if let error = error {
+//                    print("❌ Failed to generate video thumbnail: \(error)")
+//                }
+//                DispatchQueue.main.async {
+//                    completion(nil)
+//                }
+//            }
+//        }
+//    }
+    
+    
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-        
         let asset = AVAsset(url: videoUrl)
         let imageGenerator = AVAssetImageGenerator(asset: asset)
         imageGenerator.appliesPreferredTrackTransform = true
         imageGenerator.maximumSize = targetSize
         imageGenerator.requestedTimeToleranceAfter = .zero
         imageGenerator.requestedTimeToleranceBefore = .zero
+
+        // 定义有限的时间点，重试次数有限
+        let timesToTry = [
+            CMTime(seconds: 0.0, preferredTimescale: 600),
+            CMTime(seconds: 0.1, preferredTimescale: 600),
+            CMTime(seconds: 0.2, preferredTimescale: 600)
+        ]
         
-        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
+        generateThumbnail(with: imageGenerator, times: timesToTry) { image in
+            if let image = image {
+                // 缓存缩略图（注意：缓存操作在后台线程中执行）
+                DispatchQueue.global(qos: .background).async {
+                    SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false, completion: nil)
+                }
+            }
+            DispatchQueue.main.async {
+                completion(image)
+            }
+        }
+    }
+
+    private func generateThumbnail(with imageGenerator: AVAssetImageGenerator, times: [CMTime], completion: @escaping (UIImage?) -> Void) {
+        guard !times.isEmpty else {
+            DispatchQueue.main.async {
+                completion(nil)
+            }
+            return
+        }
         
-        // 异步生成
-        imageGenerator.generateCGImagesAsynchronously(forTimes: [NSValue(time: time)]) { _, cgImage, _, result, error in
-            
-            if let cgImage = cgImage, result == .succeeded {
-                let thumbnail = UIImage(cgImage: cgImage)
-                
-                // 缓存缩略图（注意不要在子线程持久化）
-                SDImageCache.shared.store(thumbnail, forKey: cacheKey, toDisk: false, completion: nil)
-                
+        // 尝试第一个时间点
+        let firstTime = times[0]
+        imageGenerator.generateCGImagesAsynchronously(forTimes: [NSValue(time: firstTime)]) { requestedTime, cgImage, actualTime, result, error in
+            if result == .succeeded, let cgImage = cgImage {
+                let image = UIImage(cgImage: cgImage)
                 DispatchQueue.main.async {
-                    completion(thumbnail)
+                    completion(image)
                 }
             } else {
-                if let error = error {
-                    print("❌ Failed to generate video thumbnail: \(error)")
-                }
-                DispatchQueue.main.async {
-                    completion(nil)
-                }
+                // 当前时间点获取失败，直接尝试下一个时间点
+                let remainingTimes = Array(times.dropFirst())
+                self.generateThumbnail(with: imageGenerator, times: remainingTimes, completion: completion)
             }
         }
     }
