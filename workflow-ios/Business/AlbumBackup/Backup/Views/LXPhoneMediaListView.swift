@@ -167,17 +167,6 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // 备份列表详情页中
     func loadUnbackedupAssets(animated: Bool = false) {
-        // Start loading UI, if applicable
-//        if self.mediaItems.count == 0 {
-//            DispatchQueue.main.async {
-//                if !self.isBackupedSSDAccessible {
-//                    self.stopLoading()
-//                }else{
-//                    self.startLoading()
-//                }
-//            }
-//        }
-        
         DispatchQueue.main.async {
             if self.mediaItems.isEmpty {
                 if !self.isBackupedSSDAccessible {
@@ -187,31 +176,31 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                 }
             }
         }
-         
-         // Fetch unbacked assets from LXPhotoBackupManager
-         LXPhotoBackupManager.shared?.getUnbackedAssets { [weak self] unbackedAssets in
-             guard let self = self else { return }
-             
-             let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
-             // Set mediaItems to unbacked assets only
-             self.mediaItems = unbackedAssets
-             refreshFilterViewStatus()
-             // Group media items by view type if necessary
-             if self.mediaItems.isEmpty {
-                 self.mediaSections = []
-             } else {
-                 self.mediaSections = [MediaSection(title: "Normal", displayTitle: "", items: self.mediaItems)]
-             }
-             print(message: "[getUnbackedAssets] unbackedAssets.count: \(unbackedAssets.count) currentStatus:\(currentStatus) mediaItems:\(self.mediaItems.count) mediaSections:\(self.mediaSections.count)")
-             DispatchQueue.main.async {
-                 self.updateCollectionView(animated: animated)
-                 let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
-                 if currentStatus == .backupDone {
-                     self.emptyView?.isHidden = !(self.mediaSections.count == 0)
-                 }
-             }
-         }
-     }
+        
+        // Fetch unbacked assets from LXPhotoBackupManager
+        LXPhotoBackupManager.shared?.getUnbackedAssets { [weak self] unbackedAssets in
+            guard let self = self else { return }
+            
+            let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+            // Set mediaItems to unbacked assets only
+            self.mediaItems = unbackedAssets
+            refreshFilterViewStatus()
+            // Group media items by view type if necessary
+            if self.mediaItems.isEmpty {
+                self.mediaSections = []
+            } else {
+                self.mediaSections = [MediaSection(title: "Normal", displayTitle: "", items: self.mediaItems)]
+            }
+            print(message: "[getUnbackedAssets] unbackedAssets.count: \(unbackedAssets.count) currentStatus:\(currentStatus) mediaItems:\(self.mediaItems.count) mediaSections:\(self.mediaSections.count)")
+            DispatchQueue.main.async {
+                self.updateCollectionView(animated: animated)
+                let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+                if currentStatus == .backupDone {
+                    self.emptyView?.isHidden = !(self.mediaSections.count == 0)
+                }
+            }
+        }
+    }
     
     
     @objc private func checkSystemAlbumAccess() {

@@ -812,7 +812,12 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "MediaHeaderView", for: indexPath) as! MediaHeaderView
             // 调用新方法，根据 title 和 displayTitle 确定显示内容
             let section = mediaSections[indexPath.section]
-            header.titleLabel.text = getFormattedHeaderTitle(for: section.title, displayTitle: section.displayTitle)
+//            header.titleLabel.text = getFormattedHeaderTitle(for: section.title, displayTitle: section.displayTitle)
+            if self.currentViewType == .normal {
+                header.titleLabel.text = "" // ✅ 直接置空
+            } else {
+                header.titleLabel.text = getFormattedHeaderTitle(for: section.title, displayTitle: section.displayTitle)
+            }
             return header
         }
         return UICollectionReusableView()
