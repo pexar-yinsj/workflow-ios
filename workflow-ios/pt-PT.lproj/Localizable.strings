@@ -50,7 +50,7 @@
 "app_filemanager_storage_permission_desc" = "O aplicativo Lexar gostaria de acessar seus arquivos e mídias para concluir a transferência de arquivos através do aplicativo.";
 "app_filemanager_notification_permission_title" = "Permissão de Notificação";
 "app_filemanager_notification_permission_desc" = "O aplicativo Lexar gostaria de obter seu consentimento para enviar notificações sobre o progresso da transferência de arquivos.";
-"app_main_function_tip" = "Descarregamentos de dados seguros para cópias de segurança confiáveis e eficientes";
+"app_main_function_tip" = "Descarregamentos seguros de dados para cópias de segurança fiáveis e eficientes.";
 "app_filemanager_fail_to_backup" = "Falha ao Transferir";
 "app_filemanager_file_integroty_fail" = "Problema de Integridade do Arquivo Detectado";
 "app_filemanager_overview" = "Detalhe";

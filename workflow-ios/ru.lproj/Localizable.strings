@@ -54,7 +54,7 @@
 "app_filemanager_storage_permission_desc" = "Приложение Lexar хочет получить доступ к вашим файлам и медиа, чтобы завершить передачу файлов через приложение.";
 "app_filemanager_notification_permission_title" = "Разрешение уведомлений";
 "app_filemanager_notification_permission_desc" = "Приложение Lexar хочет получить ваше согласие на отправку уведомлений о ходе передачи файлов.";
-"app_main_function_tip" = "Защищенная разгрузка данных для надежной и эффективной архивации";
+"app_main_function_tip" = "Защищенная разгрузка данных для надежной и эффективной архивации.";
 "app_filemanager_fail_to_backup" = "Ошибка передачи";
 "app_filemanager_file_integroty_fail" = "Обнаружена ошибка целостности файла";
 "app_filemanager_overview" = "Сведения";

@@ -53,8 +53,8 @@
 "app_filemanager_storage_permission_title" = "Storage Permission";
 "app_filemanager_storage_permission_desc" = "The Lexar app would like to access your files and media to complete the file transfer through the app.";
 "app_filemanager_notification_permission_title" = "Notification Permission";
-"app_filemanager_notification_permission_desc" = "The Lexar app would like your consent to send you notifications on the file transfer progress.";
-"app_main_function_tip" = "Secure data offloads for reliable and efficient backups.";
+"app_filemanager_notification_permission_desc" = "Would you like to enable notifications from the Lexar app on file transfer progress?";
+"app_main_function_tip" = "Offload your SD card data to an external drive via Workflow Go";
 "app_filemanager_fail_to_backup" = "Failed to Transfer";
 "app_filemanager_file_integroty_fail" = "File Integrity Issue Detected";
 "app_filemanager_overview" = "Detail";
@@ -221,7 +221,7 @@
 "app_album_turn_off_auto_backup_tip_highlight" = "Automatic Backup";
 "file_not_exist" = "File(s) not exists";
 "app_album_auto_backup_config_change_tip" = "The changes will take effect after the current backup is complete.";
-"app_album_select_drives_guide" = "1. Tap the Browse tab to locate the drive you want to use for photo backup.\n2. Tap Open on the right to confirm your selection.";
+"app_album_select_drives_guide" = "1. Tap the Browse tab to locate the drive you want to use for photo backup.\n2. Tap Open on the top right corner to confirm your selection.";
 "app_album_loading_try_later" = "Contents are loading, please try again later.";
 "done" = "Done";
 
