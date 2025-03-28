@@ -2329,7 +2329,7 @@ extension LXPhotoBackupManager {
     func calculateRemainingTime(totalSize: Int64, progress: Double, speed: Double) -> String {
         // Ensure valid inputs
         guard totalSize > 0, speed > 0, progress < 1 else {
-            return "Calculating"
+            return "calculating".lx_localized()
         }
 
         // Calculate the total bytes completed based on the progress percentage (progress should be between 0 and 1)
