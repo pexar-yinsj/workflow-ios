@@ -123,7 +123,7 @@ class LXTabBarController: UITabBarController {
         }
         
         fromView.superview?.addSubview(toView)
-        UIView.transition(from: fromView, to: toView, duration: 0.3, options: [.transitionCrossDissolve, .showHideTransitionViews]) { _ in
+        UIView.transition(from: fromView, to: toView, duration: 0.1, options: [.transitionCrossDissolve]) { _ in
             // Update the selected index and appearance after the animation completes
             self.selectedIndex = sender.tag
             self.updateSelectedTabAppearance(sender)
