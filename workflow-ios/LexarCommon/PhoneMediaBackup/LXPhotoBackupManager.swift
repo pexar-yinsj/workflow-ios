@@ -7,6 +7,7 @@
 import Photos
 import Foundation
 import SDWebImageWebPCoder
+import CryptoKit
 
 // 照片文件类型
 enum PhotoFormat: String {
@@ -389,6 +390,28 @@ class LXPhotoBackupManager {
     func safeFileName(asset: PHAsset) -> String {
         return asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
     }
+
+    /// 生成带 localIdentifierHash 的唯一文件名
+    /// - Parameters:
+    ///   - asset: PHAsset 对象
+    /// - Returns: 形如 `xxx_hash.ext` 的文件名
+    func generateUniqueFilename(for asset: PHAsset) -> String {
+        // 1. 获取原始文件名
+        let originalFilename = getAssetOriginalFilename(from: asset) ?? "unknown"
+
+        // 2. 拆分扩展名
+        let fileURL = URL(fileURLWithPath: originalFilename)
+        let baseName = fileURL.deletingPathExtension().lastPathComponent
+        let fileExtension = fileURL.pathExtension
+
+        // 3. 获取 localIdentifier hash
+        let hash = localIdentifierHash(from: asset.localIdentifier)
+
+        // 4. 拼接
+        let uniqueName = "\(baseName)_\(hash).\(fileExtension)"
+
+        return uniqueName
+    }
     
     // 获取asset原始文件名
     func getAssetOriginalFilename(from asset: PHAsset) -> String? {
@@ -399,7 +422,23 @@ class LXPhotoBackupManager {
         }
         return nil
     }
-         
+    
+    /// 计算 localIdentifier 的 hash，返回16位 hex 字符串
+    /// - Parameter localIdentifier: PHAsset 的 localIdentifier
+    /// - Returns: 16字符的短 hash (8字节)
+    func localIdentifierHash(from localIdentifier: String) -> String {
+        // 1. 去除空白字符，避免意外空格或换行影响 hash
+        let trimmedIdentifier = localIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        // 2. 获取 SHA256 hash
+        let data = Data(trimmedIdentifier.utf8)
+        let fullHash = SHA256.hash(data: data)
+        
+        // 3. 取前8字节，转换成16个 hex 字符
+        let shortHashData = fullHash.prefix(4)
+        return shortHashData.map { String(format: "%02x", $0) }.joined()
+    }
+    
     // Helper methods to estimate file size and copy time
     private func estimateImageSize(_ asset: PHAsset) -> Int64 {
         // Fetch asset resources to get the actual size of the image
@@ -502,12 +541,10 @@ class LXPhotoBackupManager {
         PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
             guard let self = self else { return }
             
-            print(message: "[unbackedAssets-getUnbackedAssets-before]-- \(unbackedAssets.count)")
             // Filter assets to get only unbacked ones
             let unbackedAssets = self.unbackedAssets.filter {
                 $0.backupStatus != .backupCompleted && $0.backupStatus != .isInCloud
             }
-            print(message: "[unbackedAssets-getUnbackedAssets-after]-- \(unbackedAssets.count)")
             DispatchQueue.main.async {
                 completion(unbackedAssets)
             }
@@ -656,94 +693,6 @@ class LXPhotoBackupManager {
     // MARK: -- Database ,扫描数据库，清理脏数据
     // 检查磁盘中文件是否存在，如果文件不存在则删除数据库中对应的记录
     func scanDatabaseAndReset(completion: @escaping (_ needRefreshData: Bool) -> Void) {
-//        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
-//        if !LXPhotoBackupManager.shared?.isBackupedSSDAccessible() || [.backuping, .checking].contains(currentStatus) {
-//            completion(false)
-//            return
-//        }
-//        
-//        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-//            guard let self = self else { return }
-//            // 提前检查取消状态
-//            guard !self.isCancelled else {
-//                print("[scanDatabaseAndReset] Operation cancelled before start.")
-//                DispatchQueue.main.async {
-//                    completion(false)
-//                }
-//                return
-//            }
-//            
-//            let startTime = Date() // 记录开始时间
-//            var needRefreshData = false // 默认不需要刷新
-//            
-//            do {
-//                // 获取当前磁盘 ID
-//                guard let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() else {
-//                    print("[scanDatabaseAndReset] No disk ID available.")
-//                    DispatchQueue.main.async {
-//                        completion(false) // 无磁盘 ID，不需要刷新
-//                    }
-//                    return
-//                }
-//                
-//                // Step 1: 获取所有未删除的记录
-//                let records = try LXFileDAO.shared.fetchAllRecords(diskId: diskId).records
-//                
-//                // Step 2: 检查文件是否存在
-//                var toUpdate: [Int64] = []
-//                for record in records {
-//                    // 在循环中检查取消状态
-//                    guard !self.isCancelled else {
-//                        print("[scanDatabaseAndReset] Operation cancelled during record scanning.")
-//                        DispatchQueue.main.async {
-//                            completion(false)
-//                        }
-//                        return
-//                    }
-//                    
-//                    let baseURL = URL(fileURLWithPath: record.filePath)
-//                    let fileName = record.fileName
-//                    let mediaType = MediaItemType(intValue: record.mediaItemType)
-//                    
-//                    if record.fromResource == 0 && (mediaType == .MediaItem_livephoto) {
-//                        // 来自 App 备份且文件为 livePhoto
-//                        let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension // **去掉 .livephoto 扩展名**
-//                        // **拼接 .jpeg 和 .mov**
-//                        let pictureURL = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpeg")
-//                        let videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
-//                        // 检查文件是否存在，对于 livePhoto 类型的文件必须两个文件同时存在才能算文件存在
-//                        if !FileManager.default.fileExists(atPath: pictureURL.path) || !FileManager.default.fileExists(atPath: videoUrl.path) {
-//                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-//                        }
-//                    } else {
-//                        let fileURL = baseURL.appendingPathComponent(fileName) // 来自外部磁盘的 livePhoto 也当成普通文件处理
-//                        // 检查文件是否存在
-//                        if !FileManager.default.fileExists(atPath: fileURL.path) {
-//                            toUpdate.append(record.id ?? 0) // 记录需要更新的 ID
-//                        }
-//                    }
-//                }
-//                
-//                // Step 3: 更新数据库状态
-//                if !toUpdate.isEmpty {
-//                    try LXFileDAO.shared.softDelete(recordIDs: toUpdate)
-//                    needRefreshData = true // 如果有更新，标记需要刷新
-//                    print("[scanDatabaseAndReset] Updated \(toUpdate.count) records as deleted.")
-//                }
-//            } catch {
-//                print("[scanDatabaseAndReset] Error: \(error)")
-//            }
-//            
-//            // 记录结束时间并计算耗时
-//            let endTime = Date()
-//            let elapsedTime = endTime.timeIntervalSince(startTime)
-//            print("[scanDatabaseAndReset] Execution time: \(elapsedTime) seconds.")
-//            
-//            // 调用完成回调，返回是否需要刷新数据
-//            DispatchQueue.main.async {
-//                completion(needRefreshData)
-//            }
-//        }
         DispatchQueue.main.async {
             completion(false)
         }
@@ -1313,8 +1262,7 @@ extension LXPhotoBackupManager {
             
             // 获取asset原始文件名
             let assetResources = PHAssetResource.assetResources(for: asset)
-            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
-//            print(message: "[getAssetOriginalFilename]--livephoto :originalFilename\(originalFilename)")
+            let originalFilename = generateUniqueFilename(for: asset) ?? safeFileName(asset: asset)
             
             // 获取图片和视频资源
             guard let imageResource = assetResources.first(where: { $0.type == .photo }),
@@ -1513,13 +1461,10 @@ extension LXPhotoBackupManager {
                 "identifier": asset.localIdentifier
             ])
             
-            // 获取asset原始文件名
-            let assetResources = PHAssetResource.assetResources(for: asset)
             // 获取原始文件名（优先使用 originalFilename，如果获取不到，则使用 safeFileName）
-            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
+            let originalFilename = generateUniqueFilename(for: asset) ?? safeFileName(asset: asset)
             // 获取转换后的目标扩展名
             let expectedExtension = getImageExtension(asset: asset)
-//            print(message: "[getAssetOriginalFilename]--image :originalFilename\(originalFilename)")
             
             // **去掉原文件名的后缀，拼接上正确的扩展名**
             let sanitizedFilename = (originalFilename as NSString).deletingPathExtension + ".\(expectedExtension)"
@@ -1561,6 +1506,7 @@ extension LXPhotoBackupManager {
             imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
                 guard let imageData = data else {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
+                        print("[backupImage_V2-error]-imageData is nil.")
                         mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                         completion(false)
                     }
@@ -1713,9 +1659,9 @@ extension LXPhotoBackupManager {
                 return
             }
             
-            
             let asset = mediaItem.asset ?? PHAsset()
             
+            // 判断当前asset是在icloud上，并且本地没有原文件
             if isAssetOnlyInCloud(asset: asset){
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
@@ -1729,8 +1675,7 @@ extension LXPhotoBackupManager {
             ])
             
             // 获取原始文件名（优先使用 originalFilename，如果获取不到，则使用 safeFileName）
-            let originalFilename = getAssetOriginalFilename(from: asset) ?? safeFileName(asset: asset)
-//            print(message: "[getAssetOriginalFilename]--video :originalFilename\(originalFilename)")
+            let originalFilename = generateUniqueFilename(for: asset) ?? safeFileName(asset: asset)
             
             let options = PHVideoRequestOptions()
 //            options.deliveryMode = .fastFormat
@@ -1738,9 +1683,6 @@ extension LXPhotoBackupManager {
             options.version = .original
             
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
-                     
-            // Use creationDate, fallback to modificationDate, then fallback to current date
-            let creationDate = asset.creationDate ?? asset.modificationDate ?? Date()
             let temporaryFileUrl = subSSDUrl.appendingPathComponent(originalFilename + ".tmp")
             
             let finalFileUrl = subSSDUrl.appendingPathComponent(originalFilename)
@@ -1766,10 +1708,10 @@ extension LXPhotoBackupManager {
             
             mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
             
-            
             imageManager.requestAVAsset(forVideo: asset, options: options) { (avAsset, _, _) in
                 guard let urlAsset = avAsset as? AVURLAsset else {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
+                        print("[backupVideo_V2-error]-AVAsset is nil.")
                         mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                         completion(false)
                     }
@@ -1887,6 +1829,7 @@ extension LXPhotoBackupManager {
                             // 对于其他类型的错误，交给后面的 catch 处理
                             throw error // 重新抛出错误，进入下方的catch处理
                         }
+                        print("Failed to moveItem:error: \(error.localizedDescription) \(error.code)")
                     }
                     
                     
@@ -1992,6 +1935,7 @@ extension LXPhotoBackupManager {
 
             // 仅当资源本地不可用且存储在 iCloud 时，才返回 true
             if !isLocallyAvailable && isInCloud {
+                print("[isAssetOnlyInCloud]-isLocallyAvailable :\(isLocallyAvailable) isInCloud :\(isInCloud)")
                 return true
             }
         }

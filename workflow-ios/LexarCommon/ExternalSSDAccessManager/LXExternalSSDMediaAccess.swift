@@ -873,10 +873,6 @@ class LXExternalSSDMediaAccess {
     }
  
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
-        // Generate the subfolder path using asset's creation date or a fallback
-//        let subFolderURL = LXPhotoBackupManager.shared?.generateSubFolderURL(asset, ssdUrl)
-//        let safeFileName = LXPhotoBackupManager.shared?.getAssetOriginalFilename(from: asset) ??  LXPhotoBackupManager.shared?.safeFileName(asset: asset)
-
         // 获取 LXPhotoBackupManager 实例
         guard let backupManager = LXPhotoBackupManager.shared else {
             return false
@@ -886,7 +882,7 @@ class LXExternalSSDMediaAccess {
         let subFolderURL = backupManager.generateSubFolderURL(asset, ssdUrl)
         
         // 尝试先获取原始文件名；如果为空，则使用 safeFileName，若还是 nil，则给个默认值
-        let safeFileName: String = backupManager.getAssetOriginalFilename(from: asset) ??
+        let safeFileName: String = backupManager.generateUniqueFilename(for: asset) ??
         backupManager.safeFileName(asset: asset)
         
         // Determine the file extension based on media type

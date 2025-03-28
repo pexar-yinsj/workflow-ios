@@ -94,7 +94,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var filterView: LXMediaFilterView
     // Additional Views
-    private var emptyView: LXListEmptyView?
+    var emptyView: LXListEmptyView?
     private var loadingView: LXLoadingView?
     /// 所有滑动经过的indexPath
     private lazy var arrSlideIndexPaths: [IndexPath] = []
@@ -286,7 +286,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
         loadingView?.removeFromSuperview()
         loadingView = nil
         // Show emptyView if there are no items
-//        emptyView?.isHidden = !mediaItems.isEmpty
         emptyView?.isHidden = !(self.mediaSections.count == 0)
     }
     
