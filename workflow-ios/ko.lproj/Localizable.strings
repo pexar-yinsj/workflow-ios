@@ -226,3 +226,15 @@
 "app_album_select_drives_guide" = "1. 찾아보기 탭을 눌러 사진 백업에 사용할 드라이브를 찾으세요。\n2. 오른쪽의 열기를 눌러 선택을 확인하세요。";
 "app_album_loading_try_later" = "콘텐츠를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.";
 "done" = "완료";
+
+"app_album_icloud_can_not_backup" = "참고: 현재 iCloud 항목 백업이 지원되지 않습니다.";
+"app_album_no_drive_access" = "선택한 드라이브에 접근할 수 없습니다. 외장 드라이브를 선택하고 다시 시도하세요.";
+"app_album_select_root_directory" = "드라이브의 루트 디렉토리를 선택하세요.";
+"app_album_icloud_unsupported" = "iCloud 항목이 지원되지 않습니다";
+"app_album_icloud_next_version" = "현재 iCloud 항목을 백업할 수 없습니다. 다음 버전에서 지원이 추가될 예정입니다.";
+"app_album_part_fail_tip" = "%d개의 항목이 성공적으로 백업되었습니다. %d개의 항목이 실패했거나 백업 전에 iCloud에서 다운로드해야 합니다.";
+"app_album_icloud_must_downloaded" = "선택한 항목이 iCloud에 있으며 백업 전에 로컬 저장소로 다운로드해야 합니다.";
+"app_album_partial_complete" = "부분 백업 완료";
+"app_album_unable_to_play" = "재생할 수 없습니다";
+"app_album_icloud_video_unable_to_play" = "이 비디오는 iCloud에 저장되어 있으며 앱에서 재생할 수 없습니다.";
+"app_album_part_fail_tip_1" = "%d개의 항목이 백업되었습니다. %d개의 항목이 iCloud에 있으며 백업 전에 로컬 저장소로 다운로드해야 합니다.";

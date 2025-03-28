@@ -226,3 +226,15 @@
 "app_album_select_drives_guide" = "1. Toca la pestaña Explorar para localizar la unidad que deseas usar para la copia de seguridad de fotos.\n2. Toca Abrir a la derecha para confirmar tu selección.";
 "app_album_loading_try_later" = "Los contenidos se están cargando, por favor intente nuevamente más tarde.";
 "done" = "Completado";
+
+"app_album_icloud_can_not_backup" = "NOTA: La copia de seguridad de los elementos de iCloud no es compatible actualmente.";
+"app_album_no_drive_access" = "No se puede acceder a la unidad seleccionada. Seleccione una unidad externa e inténtelo de nuevo.";
+"app_album_select_root_directory" = "Seleccione el directorio raíz de la unidad.";
+"app_album_icloud_unsupported" = "Los elementos de iCloud no son compatibles";
+"app_album_icloud_next_version" = "Los elementos de iCloud no se pueden respaldar en este momento. Se añadirá compatibilidad en la próxima versión.";
+"app_album_part_fail_tip" = "%d elementos fueron respaldados correctamente. %d elementos fallaron o deben descargarse de iCloud antes de la copia de seguridad.";
+"app_album_icloud_must_downloaded" = "El elemento seleccionado está en iCloud y debe descargarse al almacenamiento local antes de la copia de seguridad.";
+"app_album_partial_complete" = "Respaldo parcial completado";
+"app_album_unable_to_play" = "No se puede reproducir";
+"app_album_icloud_video_unable_to_play" = "Este video está almacenado en iCloud y no se puede reproducir en la aplicación.";
+"app_album_part_fail_tip_1" = "%d elementos respaldados. %d elementos están en iCloud y deben descargarse en el almacenamiento local antes de la copia de seguridad.";

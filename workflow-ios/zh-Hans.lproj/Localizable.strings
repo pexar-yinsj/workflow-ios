@@ -228,3 +228,15 @@
 
 
 "app_album_connect_error_tip_1" = "连接到外置备份磁盘";
+
+"app_album_icloud_can_not_backup" = "注意：暂不支持备份 iCloud 项目。";
+"app_album_no_drive_access" = "无法访问所选磁盘。请选择一个外部磁盘后重试。";
+"app_album_select_root_directory" = "请选择磁盘的根目录。";
+"app_album_icloud_unsupported" = "不支持 iCloud 项目";
+"app_album_icloud_next_version" = "当前无法备份 iCloud 项目，预计将在下个版本添加支持。";
+"app_album_part_fail_tip" = "%d 个项目已成功备份，%d 个项目备份失败或需先从 iCloud 下载。";
+"app_album_icloud_must_downloaded" = "所选项目存储在 iCloud，需要先下载到本地才能进行备份。";
+"app_album_partial_complete" = "部分备份已完成";
+"app_album_unable_to_play" = "无法播放";
+"app_album_icloud_video_unable_to_play" = "该视频存储在 iCloud，无法在应用内播放。";
+"app_album_part_fail_tip_1" = "%d个项目已完成备份，%d个项目存储在 iCloud，需先下载到本地后再备份。";

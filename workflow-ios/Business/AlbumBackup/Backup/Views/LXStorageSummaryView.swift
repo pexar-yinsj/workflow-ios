@@ -65,7 +65,7 @@ class LXStorageSummaryView: UIView {
             make.height.equalTo(4)
         }
 
-        usedLabel.text = "0 GB used"
+        usedLabel.text = String(format:"app_filemanager_used_tip".lx_localized(), "0 GB")
         usedLabel.font = getLexarFont(type: .font_body_regular4)
         usedLabel.textColor = getLexarColor(type: .color_text0)
         containerView.addSubview(usedLabel)
@@ -105,7 +105,7 @@ class LXStorageSummaryView: UIView {
 
             runOnMainThread { [self] in
                 self.storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableSizeStr, totalSizeStr)
-                self.usedLabel.text = "\(String.formatDiskSizeToString(usedSize)) used"
+                self.usedLabel.text = String(format:"app_filemanager_used_tip".lx_localized(), "\(String.formatDiskSizeToString(usedSize))")
                 self.progressView.progress = Float(usedSize) / Float(diskInfo.total)
             }
 

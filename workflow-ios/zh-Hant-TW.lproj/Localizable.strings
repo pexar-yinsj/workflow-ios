@@ -229,3 +229,15 @@
 
 
 "app_album_connect_error_tip_1" = "連接到外置備份磁碟";
+
+"app_album_icloud_can_not_backup" = "注意：暫不支持備份 iCloud 項目。";
+"app_album_no_drive_access" = "無法訪問所選磁碟。請選擇一個外部磁碟後重試。";
+"app_album_select_root_directory" = "請選擇磁碟的根目錄。";
+"app_album_icloud_unsupported" = "不支持 iCloud 項目";
+"app_album_icloud_next_version" = "當前無法備份 iCloud 項目，預計將在下個版本添加支持。";
+"app_album_part_fail_tip" = "%d 個項目已成功備份，%d 個項目備份失敗或需先從 iCloud 下載。";
+"app_album_icloud_must_downloaded" = "所選項目存儲在 iCloud，需要先下載到本地才能進行備份。";
+"app_album_partial_complete" = "部分備份已完成";
+"app_album_unable_to_play" = "無法播放";
+"app_album_icloud_video_unable_to_play" = "該視頻存儲在 iCloud，無法在應用內播放。";
+"app_album_part_fail_tip_1" = "%d個項目已完成備份，%d個項目存儲在 iCloud，需先下載到本地後再備份。";

@@ -217,3 +217,15 @@
 "app_album_select_drives_guide" = "1. Toque na aba Procurar para localizar a unidade que deseja usar para o backup de fotos.\n2. Toque em Abrir à direita para confirmar sua seleção.";
 "app_album_loading_try_later" = "Os conteúdos estão sendo carregados, por favor tente novamente mais tarde.";
 "done" = "Concluído";
+
+"app_album_icloud_can_not_backup" = "NOTA: O backup de itens do iCloud não é suportado no momento.";
+"app_album_no_drive_access" = "Não foi possível acessar a unidade selecionada. Escolha uma unidade externa e tente novamente.";
+"app_album_select_root_directory" = "Selecione o diretório raiz da unidade.";
+"app_album_icloud_unsupported" = "Os itens do iCloud não são suportados";
+"app_album_icloud_next_version" = "No momento, não é possível fazer backup dos itens do iCloud. O suporte será adicionado na próxima versão.";
+"app_album_part_fail_tip" = "%d itens foram salvos com sucesso. %d itens falharam ou precisam ser baixados do iCloud antes do backup.";
+"app_album_icloud_must_downloaded" = "O item selecionado está no iCloud e deve ser baixado para o armazenamento local antes do backup.";
+"app_album_partial_complete" = "Backup parcial concluído";
+"app_album_unable_to_play" = "Não é possível reproduzir";
+"app_album_icloud_video_unable_to_play" = "Este vídeo está armazenado no iCloud e não pode ser reproduzido no aplicativo.";
+"app_album_part_fail_tip_1" = "%d itens foram salvos. %d itens estão no iCloud e precisam ser baixados para o armazenamento local antes do backup.";

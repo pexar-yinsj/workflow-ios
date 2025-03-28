@@ -227,3 +227,15 @@
 "app_album_select_drives_guide" = "1. 参照タブをタップして、写真バックアップに使用するドライブを見つけてください。\n2. 右側の開くをタップして選択を確認してください。";
 "app_album_loading_try_later" = "コンテンツを読み込んでいます。後でもう一度お試しください。";
 "done" = "完了";
+
+"app_album_icloud_can_not_backup" = "注意: 現在、iCloudのアイテムのバックアップはサポートされていません。";
+"app_album_no_drive_access" = "選択したドライブにアクセスできません。外部ドライブを選択して再試行してください。";
+"app_album_select_root_directory" = "ドライブのルートディレクトリを選択してください。";
+"app_album_icloud_unsupported" = "iCloudのアイテムはサポートされていません";
+"app_album_icloud_next_version" = "現在、iCloudのアイテムはバックアップできません。次のリリースで対応予定です。";
+"app_album_part_fail_tip" = "%d個のアイテムが正常にバックアップされました。%d個のアイテムが失敗したか、バックアップ前にiCloudからダウンロードする必要があります。";
+"app_album_icloud_must_downloaded" = "選択したアイテムはiCloudにあり、バックアップ前にローカルストレージにダウンロードする必要があります。";
+"app_album_partial_complete" = "部分バックアップが完了しました";
+"app_album_unable_to_play" = "再生できません";
+"app_album_icloud_video_unable_to_play" = "このビデオはiCloudに保存されており、アプリで再生できません。";
+"app_album_part_fail_tip_1" = "%d個のアイテムがバックアップされました。%d個のアイテムがiCloudにあり、バックアップ前にローカルストレージにダウンロードする必要があります。";

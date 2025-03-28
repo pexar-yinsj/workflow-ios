@@ -567,8 +567,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             DispatchQueue.main.async {
                 // 显示自定义弹框 // TODO:[国际化]
                 LXAlertView.showLXAlertView(topImageName: "connection_error",
-                                            title: "Unable to Play".lx_localized(),
-                                            description: "This video stored in iCloud and cannot be played in the app".lx_localized(),
+                                            title: "app_album_unable_to_play".lx_localized(),
+                                            description: "app_album_icloud_video_unable_to_play".lx_localized(),
                                             attributedDescription: nil,
                                             allowBtnTitle: "ok".lx_localized(),
                                             cancleBtnTitle: "",
