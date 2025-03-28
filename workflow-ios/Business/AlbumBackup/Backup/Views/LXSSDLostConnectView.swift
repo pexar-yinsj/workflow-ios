@@ -18,14 +18,16 @@ class LXSSDLostConnectView: UIView {
     private var backupMainFolderName: String? {
         didSet {
             // 更新 titleLabel 文本
-            titleLabel.text = "\(backupMainFolderName ?? "Drive") Not Detected"
+//            titleLabel.text = "\(backupMainFolderName ?? "Drive") Not Detected"
+            titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
         }
     }
     
     // 设置磁盘信息，更新 titleLabel
     public var diskInfo: LexarDiskInfo! {
         didSet {
-            titleLabel.text = diskInfo.diskName + " Not Detected"
+//            titleLabel.text = diskInfo.diskName + " Not Detected"
+            titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
         }
     }
     
