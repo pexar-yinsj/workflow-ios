@@ -296,8 +296,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         // TODO:[国际化]
         LXAlertView.showLXAlertView(
             topImageName: nil,
-            title: "iCloud items Unsupported".lx_localized(),
-            description: "iCloud items cannot be backed up at the moment. Support will be added in the next release.".lx_localized(),
+            title: "app_album_icloud_unsupported".lx_localized(),
+            description: "app_album_icloud_next_version".lx_localized(),
             attributedDescription: nil,
             allowBtnTitle: "ok".lx_localized(),
             cancleBtnTitle: "",

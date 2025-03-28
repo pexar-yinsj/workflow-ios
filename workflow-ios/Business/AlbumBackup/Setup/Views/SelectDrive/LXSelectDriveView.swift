@@ -265,7 +265,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         // 调用 findRootDirectory 获取根目录并与 url 比较
         let rootURL = diskInfo.findRootDirectory_V2()
         if rootURL != url {
-            LexarAlertController.alert("", message: "Please select the root directory of the drive.")
+            LexarAlertController.alert("", message: "app_album_select_root_directory".lx_localized())
             self.tableView?.reloadData()
             return
         }
@@ -282,7 +282,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
             }
         } else {
             // 无法获取安全访问权限，提示用户重新选择
-            LexarAlertController.alert("", message: "Unable to access the selected drive. Please choose an external drive and try again.")
+            LexarAlertController.alert("", message: "app_album_no_drive_access".lx_localized())
         }
         self.tableView?.reloadData()
     }

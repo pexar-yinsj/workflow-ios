@@ -916,16 +916,16 @@ extension LXAlbumBackupVC{
                 
                 if totalItems > 1 {
                     description = String(
-                        format: "%d items backed up. %d items are in iCloud and must be downloaded to local storage before backup.".lx_localized(),
+                        format: "app_album_part_fail_tip_1".lx_localized(),
                         totalItems - failedItems, failedItems
                     )
                 } else {
-                    description = "Selected item is in iCloud and must be downloaded to local storage before backup.".lx_localized()
+                    description = "app_album_icloud_must_downloaded".lx_localized()
                 }
                 
                 LXCustomAlertView.showCustomAlert(
                     icon: icon!,
-                    title: "Partial Backup Complete".lx_localized(),
+                    title: "app_album_partial_complete".lx_localized(),
                     description: description,
                     buttonText: "ok".lx_localized()
                 )
@@ -980,16 +980,16 @@ extension LXAlbumBackupVC{
                 
                 if totalItems > 1 {
                     description = String(
-                        format: "%d items backed up successfully. %d items failed or need to be downloaded from iCloud before backup.".lx_localized(),
+                        format: "app_album_part_fail_tip".lx_localized(),
                         completedCount, failedItems
                     )
                 } else {
-                    description = "Selected item is in iCloud and must be downloaded to local storage before backup.".lx_localized()
+                    description = "app_album_icloud_must_downloaded".lx_localized()
                 }
                 
                 LXCustomAlertView.showCustomAlert(
                     icon: icon!,
-                    title: "Partial Backup Complete".lx_localized(),
+                    title: "app_album_partial_complete".lx_localized(),
                     description: description,
                     buttonText: "ok".lx_localized()
                 )

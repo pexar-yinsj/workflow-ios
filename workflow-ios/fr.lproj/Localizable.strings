@@ -226,3 +226,15 @@
 "app_album_select_drives_guide" = "1. Appuyez sur l’onglet Parcourir pour localiser le lecteur que vous souhaitez utiliser pour la sauvegarde des photos.\n2. Appuyez sur Ouvrir à droite pour confirmer votre sélection.";
 "app_album_loading_try_later" = "Les contenus sont en cours de chargement, veuillez réessayer plus tard.";
 "done" = "Terminé";
+
+"app_album_icloud_can_not_backup" = "REMARQUE : La sauvegarde des éléments iCloud n'est pas prise en charge pour le moment.";
+"app_album_no_drive_access" = "Impossible d'accéder au lecteur sélectionné. Veuillez sélectionner un lecteur externe et réessayer.";
+"app_album_select_root_directory" = "Veuillez sélectionner le répertoire racine du lecteur.";
+"app_album_icloud_unsupported" = "Les éléments iCloud ne sont pas pris en charge";
+"app_album_icloud_next_version" = "Les éléments iCloud ne peuvent pas être sauvegardés pour le moment. La prise en charge sera ajoutée dans la prochaine version.";
+"app_album_part_fail_tip" = "%d éléments ont été sauvegardés avec succès. %d éléments ont échoué ou doivent être téléchargés depuis iCloud avant la sauvegarde.";
+"app_album_icloud_must_downloaded" = "L'élément sélectionné est dans iCloud et doit être téléchargé sur le stockage local avant la sauvegarde.";
+"app_album_partial_complete" = "Sauvegarde partielle terminée";
+"app_album_unable_to_play" = "Impossible de lire";
+"app_album_icloud_video_unable_to_play" = "Cette vidéo est stockée dans iCloud et ne peut pas être lue dans l'application.";
+"app_album_part_fail_tip_1" = "%d éléments sauvegardés. %d éléments sont dans iCloud et doivent être téléchargés sur le stockage local avant la sauvegarde.";
