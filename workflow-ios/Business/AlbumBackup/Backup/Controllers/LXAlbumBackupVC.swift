@@ -812,8 +812,8 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
     // MARK: - Blocks && Notifications
     /// 进入待备份列表后，备份完成后的回调
     func cleanupAfterBackupCompletion() {
-        albumBackupListContainerView.mediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
-        albumBackupListContainerView.ssdMediaListView?.refreshListViewAfterBackupFinishSuccessFromToBackupVC()
+        albumBackupListContainerView.mediaListView?.refreshListViewAfterBackupStatusChanged()
+        albumBackupListContainerView.ssdMediaListView?.refreshListViewAfterBackupStatusChanged()
         
         // 先dismiss LXToBackupListVC
         if let backListVC = backListVC {

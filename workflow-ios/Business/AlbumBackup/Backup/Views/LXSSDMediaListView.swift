@@ -193,6 +193,14 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         
         self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+        
+        // 根据不同状态处理逻辑
+        switch newStatus {
+        case .backuping:
+            refreshListViewAfterBackupStatusChanged()
+        default:
+            print("[handleCurrentBackupStatusChanged] Status is now idle. Perform cleanup.")
+        }
     }
 
     // Logic to load media from the external SSD

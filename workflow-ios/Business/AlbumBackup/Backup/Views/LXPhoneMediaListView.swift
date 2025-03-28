@@ -47,12 +47,28 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         
         // Add observer for UIApplication.didBecomeActiveNotification to detect when app comes to foreground
         NotificationCenter.default.addObserver(self, selector: #selector(checkSystemAlbumAccess), name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         checkSystemAlbumAccess()
     }
     
     @objc private func refreshDataFromSSDMedia() {
         // Refresh the phone media list view when SSD media is updated
         self.loadPhoneMedias(animated: false)
+    }
+    
+    // 备份状态变化
+    @objc private func handleCurrentBackupStatusChanged(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let newStatus = userInfo["newStatus"] as? BackupStatus else {
+            return
+        }
+        // 根据不同状态处理逻辑
+        switch newStatus {
+        case .backuping:
+            refreshListViewAfterBackupStatusChanged()
+        default:
+            print("[handleCurrentBackupStatusChanged] Status is now idle. Perform cleanup.")
+        }
     }
     
     deinit {

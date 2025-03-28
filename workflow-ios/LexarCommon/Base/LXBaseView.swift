@@ -45,7 +45,7 @@ class LXBaseView: UIView {
                 message: message,
                 icon: nil,            // No icon for loading
                 isLoading: true,      // Show loading indicator
-                duration: 2.0,        // Duration for the toast to remain visible
+                duration: 5.0,        // Duration for the toast to remain visible
                 interaction: false,   // Blocks user interaction
                 bottomOffset: 152     // Distance from the bottom bar
             )
