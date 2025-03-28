@@ -27,18 +27,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 定时器间隔
     private let loadMoreInterval: TimeInterval = 2.0 // 每隔1秒调用一次
-    
-    // 测试代码待删除
-    private var totalCountLabel: UILabel = {
-        let label = UILabel()
-        label.textAlignment = .center
-        label.backgroundColor = UIColor.black.withAlphaComponent(0.3)
-        label.textColor = .white
-        label.font = UIFont.boldSystemFont(ofSize: 12)
-        label.isHidden = true // 默认隐藏
-        return label
-    }()
-        
+            
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
@@ -48,7 +37,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteNotification(_:)), name: .didDeleteMediaItemsFromExternalDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         
-        setupTotalCountLabel()
         self.triggerDatabaseScanIfNeeded(context: "")
     }
     
@@ -171,20 +159,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         let timeElapsed = endTime.timeIntervalSince(startTime)
         print("[updateLocalDataSourceAfterDeletion] Time elapsed: \(timeElapsed) seconds")
     }
-    
-    private func setupTotalCountLabel() {
-        // 将 totalCountLabel 添加到 collectionView 上
-        collectionView.addSubview(totalCountLabel)
-        totalCountLabel.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            totalCountLabel.centerXAnchor.constraint(equalTo: collectionView.centerXAnchor),
-            totalCountLabel.topAnchor.constraint(equalTo: collectionView.contentLayoutGuide.topAnchor, constant: -70), // Y 为负数，初始隐藏在视图外
-            totalCountLabel.widthAnchor.constraint(equalToConstant: 200),
-            totalCountLabel.heightAnchor.constraint(equalToConstant: 30)
-        ])
-    }
-        
+            
     deinit {
         print("[LXSSDMediaListView]--deinit")
         notConnectView?.removeFromSuperviewAndCleanup()
@@ -260,7 +235,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.mediaSections.removeAll()
         self.selectedAlbums.removeAll()
         self.isProcessing = false
-        self.totalCountLabel.text = ""
 
         // 刷新 CollectionView
         DispatchQueue.main.async {
@@ -709,15 +683,5 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.loadPreviousMedias(pageMaxId: currentPageId, lastCreationTime: lastCreationTime, pageSize: 1000, autoLoad: false)
             } 
         }
-        
-        //TODO:Comic debug代码，用于测试阶段，待删除
-        // 显示 totalCountLabel，当 offsetY 小于 -50 时
-        if offsetY < -50 {
-            totalCountLabel.isHidden = false
-            totalCountLabel.text = "Total Count: \(self.mediaItems.count)" // 动态更新显示内容
-        } else {
-            totalCountLabel.isHidden = true
-        }
-  
     }
 }
