@@ -198,7 +198,7 @@
 "app_album_connection_error_dialog_tip" = "Диск для резервного копирования отключен. Проверьте подключение и перезапустите.";
 "app_album_empty_tip" = "Элементы не найдены";
 "app_file_manager_photos_backup" = "Резервное копирование фото";
-"app_filemanager_exit_while_backup_tip" = "Выполняется резервное копирование. Выйти?";
+"app_filemanager_exit_while_backup_tip" = "Выполняется резервное копирование.\nВыйти?";
 "app_album_keep_foreground_tip" = "Не закрывайте приложение во время резервного копирования во избежание его закрытия в фоновом режиме.";
 "app_album_keep_foreground_tip_highlight" = "Не закрывайте приложение";
 "app_album_delete_dialog_tip" = "Удалить?";

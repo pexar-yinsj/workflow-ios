@@ -260,7 +260,7 @@ class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPh
             topController.dismiss(animated: false, completion: nil)
         }
         let alertController = UIAlertController(
-            title: "Alert",
+            title: "",
             message: "app_filemanager_exit_while_backup_tip".lx_localized(),
             preferredStyle: .alert
         )

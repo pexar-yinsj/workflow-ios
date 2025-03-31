@@ -198,7 +198,7 @@
 "app_album_connection_error_dialog_tip" = "Il drive di backup si è scollegato. Controllare la connessione e riavviare.";
 "app_album_empty_tip" = "Nessun elemento trovato";
 "app_file_manager_photos_backup" = "Backup delle Foto";
-"app_filemanager_exit_while_backup_tip" = "Backup in corso. Sicuri di voler uscire?";
+"app_filemanager_exit_while_backup_tip" = "Backup in corso.\nSicuri di voler uscire?";
 "app_album_keep_foreground_tip" = "Mantenere l'app aperta durante il backup per evitare che si chiuda in background.";
 "app_album_keep_foreground_tip_highlight" = "Mantenere l'app aperta";
 "app_album_delete_dialog_tip" = "Sicuri di voler eliminare?";

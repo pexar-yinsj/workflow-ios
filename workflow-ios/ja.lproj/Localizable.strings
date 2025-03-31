@@ -199,7 +199,7 @@
 "app_album_connection_error_dialog_tip" = "バックアップドライブが切断されました。接続を確認し、再起動してください。";
 "app_album_empty_tip" = "項目が見つかりません";
 "app_file_manager_photos_backup" = "写真のバックアップ";
-"app_filemanager_exit_while_backup_tip" = "バックアップ中です。中断しますか？";
+"app_filemanager_exit_while_backup_tip" = "バックアップ中です.\n中断しますか？";
 "app_album_keep_foreground_tip" = "バックアップ中はアプリを開いたままにしてください。バックグラウンドで閉じるのを避けるためです。";
 "app_album_keep_foreground_tip_highlight" = "アプリを開いたままにしてください";
 "app_album_delete_dialog_tip" = "本当に削除しますか？";

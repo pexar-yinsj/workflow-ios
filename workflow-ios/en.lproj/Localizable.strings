@@ -196,7 +196,7 @@
 "app_album_connection_error_dialog_tip" = "Backup drive disconnected. Check the connection and restart.";
 "app_album_empty_tip" = "No items found";
 "app_file_manager_photos_backup" = "Photo Backup";
-"app_filemanager_exit_while_backup_tip" = "Backup in progress. Are you sure you want to exit?";
+"app_filemanager_exit_while_backup_tip" = "Backup in progress.\nAre you sure you want to exit?";
 "app_album_keep_foreground_tip" = "Keep the app open during the backup to avoid it closing in the background.";
 "app_album_keep_foreground_tip_highlight" = "Keep the app open";
 "app_album_delete_dialog_tip" = "Are you sure you want to delete?";

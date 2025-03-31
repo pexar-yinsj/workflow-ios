@@ -198,7 +198,7 @@
 "app_album_connection_error_dialog_tip" = "Verbindungstrennung zum Sicherungslaufwerk. Überprüfen Sie die Verbindung und starten Sie neu.";
 "app_album_empty_tip" = "Keine Elemente gefunden";
 "app_file_manager_photos_backup" = "Fotosicherung";
-"app_filemanager_exit_while_backup_tip" = "Sicherung wird durchgeführt. Möchten Sie den Vorgang wirklich beenden?";
+"app_filemanager_exit_while_backup_tip" = "Sicherung wird durchgeführt.\nMöchten Sie den Vorgang wirklich beenden?";
 "app_album_keep_foreground_tip" = "Lassen Sie die App während der Sicherung geöffnet, um zu vermeiden, dass sie im Hintergrund geschlossen wird.";
 "app_album_keep_foreground_tip_highlight" = "Lassen Sie die App während der Sicherung geöffnet";
 "app_album_delete_dialog_tip" = "Möchten Sie den Vorgang wirklich löschen?";

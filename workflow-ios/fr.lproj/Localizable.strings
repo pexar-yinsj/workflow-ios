@@ -198,7 +198,7 @@
 "app_album_connection_error_dialog_tip" = "Le disque de sauvegarde est déconnecté. Veuillez vérifier la connexion et relancer l'application.";
 "app_album_empty_tip" = "Aucun élément trouvé";
 "app_file_manager_photos_backup" = "Sauvegarde des photos";
-"app_filemanager_exit_while_backup_tip" = "La sauvegarde est en cours. Êtes-vous sûr de vouloir quitter ?";
+"app_filemanager_exit_while_backup_tip" = "La sauvegarde est en cours.\nÊtes-vous sûr de vouloir quitter ?";
 "app_album_keep_foreground_tip" = "Gardez l'application active pendant la sauvegarde pour éviter sa fermeture en arrière-plan.";
 "app_album_keep_foreground_tip_highlight" = "Gardez l'application active";
 "app_album_delete_dialog_tip" = "Êtes-vous sûr de vouloir supprimer ?";

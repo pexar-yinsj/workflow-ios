@@ -198,7 +198,7 @@
 "app_album_connection_error_dialog_tip" = "備份碟斷開連接，請檢查並重啟。";
 "app_album_empty_tip" = "暫無內容";
 "app_file_manager_photos_backup" = "相冊備份";
-"app_filemanager_exit_while_backup_tip" = "正在備份中，確定要退出？";
+"app_filemanager_exit_while_backup_tip" = "正在備份中.\n確定要退出？";
 "app_album_keep_foreground_tip" = "在備份過程中請保持App處於打開狀態，以避免在後台被關閉。";
 "app_album_keep_foreground_tip_highlight" = "保持App處於打開狀態";
 "app_album_delete_dialog_tip" = "確定要刪除？";

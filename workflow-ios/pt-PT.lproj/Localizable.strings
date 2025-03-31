@@ -189,7 +189,7 @@
 "app_album_connection_error_dialog_tip" = "Unidade de backup desconectada. Verifique a conexão e reinicie.";
 "app_album_empty_tip" = "Nenhum item encontrado";
 "app_file_manager_photos_backup" = "Backup de Fotos";
-"app_filemanager_exit_while_backup_tip" = "Backup em andamento. Tem certeza de que deseja sair?";
+"app_filemanager_exit_while_backup_tip" = "Backup em andamento.\nTem certeza de que deseja sair?";
 "app_album_keep_foreground_tip" = "Mantenha o app aberto durante o backup para evitar que ele feche em segundo plano.";
 "app_album_keep_foreground_tip_highlight" = "Mantenha o app aberto";
 "app_album_delete_dialog_tip" = "Tem certeza de que deseja excluir?";
