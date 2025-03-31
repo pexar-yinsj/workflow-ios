@@ -86,6 +86,8 @@ class LXCustomAlertView: UIView {
         titleLabel.font = UIFont.boldSystemFont(ofSize: 20)
         titleLabel.textAlignment = .center
         titleLabel.textColor = .black
+        titleLabel.numberOfLines = 0
+        titleLabel.lineBreakMode = .byWordWrapping
         contentView.addSubview(titleLabel)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -98,6 +100,7 @@ class LXCustomAlertView: UIView {
         // Setup Description Label
         descriptionLabel.font = UIFont.systemFont(ofSize: 14)
         descriptionLabel.textAlignment = .center
+        descriptionLabel.lineBreakMode = .byWordWrapping
         descriptionLabel.textColor = .gray
         descriptionLabel.numberOfLines = 0 // Allow multi-line text
         contentView.addSubview(descriptionLabel)
