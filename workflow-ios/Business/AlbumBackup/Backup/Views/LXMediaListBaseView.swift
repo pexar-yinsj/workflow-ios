@@ -438,13 +438,11 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
                 return
             }
             lastPanUpdateTime = CACurrentMediaTime()
+            let visiblePaths = collectionView.indexPathsForVisibleItems
             slideCalculateQueue.async { [self] in
-                let visiblePaths = collectionView.indexPathsForVisibleItems
+                let copiedVisiblePaths = visiblePaths
                 self.lastSlideIndex = indexPath
                 let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
-                if (visiblePaths.isEmpty || selectIndexPaths.isEmpty || self.arrSlideIndexPaths.isEmpty) {
-                    return
-                }
                 for selectIndexPath in selectIndexPaths {
                     if !self.arrSlideIndexPaths.contains(selectIndexPath) {
                         self.arrSlideIndexPaths.append(selectIndexPath)
@@ -453,7 +451,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
                     }
                 }
                 for path in self.arrSlideIndexPaths {
-                    if !visiblePaths.contains(path) {
+                    if !copiedVisiblePaths.contains(path) {
                         continue
                     }
                     // 是否在最初和现在的间隔区间内
