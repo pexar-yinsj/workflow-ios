@@ -563,7 +563,9 @@ class LXPhotosAccess {
                 
                 // 5. 遍历新获取的 assets，进行差量更新
                 let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem? in
-                    let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
+//                    let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
+                    // 磁盘无效的情况下，不能判断是否备份，修正这里的状态
+                    let backupStatus: MediaItemBackupStatus = (invalidDiskId || unbackedIdentifiers.contains(asset.localIdentifier)) ? .unknown : .backupCompleted
                     var newItem: MediaItem
                     // 创建所有 MediaItem， 不过滤 backupFilterType
                     if let existingItem = cachedItemsDict[asset.localIdentifier] {
