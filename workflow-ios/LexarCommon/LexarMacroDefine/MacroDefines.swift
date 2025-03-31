@@ -226,31 +226,31 @@ public func formatFileSize(bytes: String) -> String {
 public func formatSecondsToString(seconds: Int64, useUnit: Bool) -> String{
     if seconds < 60 {
         // 小于60秒，直接显示秒
-        return useUnit ? "\(seconds) sec" : "0:\(seconds)"
+        return useUnit ?  String(format:"\(seconds) %@", "second".lx_localized()) : "0:\(seconds)"
     } else if seconds < 3600 {
         // 小于1小时，显示分钟和秒
         let minutes = seconds / 60
         let remainingSeconds = seconds % 60
         if remainingSeconds == 0 {
-            return useUnit ? "\(minutes) min" : "\(minutes):00"
+            return useUnit ? String(format:"\(minutes) %@", "minute".lx_localized()) : "\(minutes):00"
         } else {
-            return useUnit ? "\(minutes) min \(remainingSeconds) sec" : "\(minutes):\(remainingSeconds)"
+            return useUnit ? String(format:"\(minutes) %@ \(remainingSeconds) %@", "minute".lx_localized(), "second".lx_localized()) : "\(minutes):\(remainingSeconds)"
         }
     } else {
         // 大于等于1小时，显示小时和分钟或秒
         let hours = seconds / 3600
         let remainingSeconds = seconds % 3600
         if remainingSeconds == 0 {
-            return useUnit ? "\(hours) h" : "\(hours):00:00"
+            return useUnit ?  String(format:"\(hours) %@", "hour".lx_localized()) : "\(hours):00:00"
         } else if remainingSeconds < 60 {
-            return useUnit ? "\(hours) h \(remainingSeconds) sec" : "\(hours):00:\(remainingSeconds)"
+            return useUnit ? String(format:"\(hours) %@ \(remainingSeconds) %@", "hour".lx_localized(), "second".lx_localized()) : "\(hours):00:\(remainingSeconds)"
         } else {
             let minutes = remainingSeconds / 60
             let remainingSecondsInHour = remainingSeconds % 60
             if remainingSecondsInHour == 0 {
-                return useUnit ? "\(hours) h \(minutes) min" : "\(hours):\(minutes):00"
+                return useUnit ? String(format:"\(hours) %@ \(minutes) %@", "hour".lx_localized(), "minute".lx_localized()) : "\(hours):\(minutes):00"
             } else {
-                return useUnit ? "\(hours) h \(minutes) min \(remainingSecondsInHour) sec" : "\(hours):\(minutes):\(remainingSecondsInHour)"
+                return useUnit ? String(format:"\(hours) %@ \(minutes) %@ \(remainingSecondsInHour) %@", "hour".lx_localized(), "minute".lx_localized(), "second".lx_localized()) : "\(hours):\(minutes):\(remainingSecondsInHour)"
             }
         }
     }
@@ -268,13 +268,13 @@ public func formatNumberWithComma(_ number: Int64) -> String {
 public func formatTimelabelToString(seconds: Int64, useUnit: Bool) -> String {
     if seconds < 60 {
         // 小于60秒，直接显示秒，格式为 0:秒数
-        return useUnit ? "\(seconds) sec" : String(format: "0:%02d", seconds)
+        return useUnit ? String(format:"\(seconds) %@", "second".lx_localized()) : String(format: "0:%02d", seconds)
     } else if seconds < 3600 {
         // 小于1小时，显示为 分钟:秒数
         let minutes = seconds / 60
         let remainingSeconds = seconds % 60
         return useUnit
-            ? String(format: "%d min %02d sec", minutes, remainingSeconds)
+            ? String(format:"\(minutes) %@ \(remainingSeconds) %@",  "minute".lx_localized() ,"second".lx_localized())
             : String(format: "%d:%02d", minutes, remainingSeconds)
     } else {
         // 大于等于1小时，显示为 小时:分钟:秒
@@ -283,7 +283,7 @@ public func formatTimelabelToString(seconds: Int64, useUnit: Bool) -> String {
         let minutes = remainingSeconds / 60
         let finalSeconds = remainingSeconds % 60
         return useUnit
-            ? String(format: "%d h %02d min %02d sec", hours, minutes, finalSeconds)
+            ? String(format:"\(hours) %@ \(minutes) %@ \(remainingSeconds) %@", "hour".lx_localized() , "minute".lx_localized() ,"second".lx_localized())
             : String(format: "%d:%02d:%02d", hours, minutes, finalSeconds)
     }
 }

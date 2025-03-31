@@ -2269,12 +2269,12 @@ extension LXPhotoBackupManager {
         // Prepare the time components
         var timeComponents: [String] = []
         if hours > 0 {
-            timeComponents.append("\(hours) hr")
+            timeComponents.append(String(format:"\(hours) %@", "hour".lx_localized()))
         }
         if minutes > 0 || hours > 0 {
-            timeComponents.append("\(minutes) min")
+            timeComponents.append(String(format:"\(minutes) %@", "minute".lx_localized()))
         }
-        timeComponents.append("\(seconds) sec")
+        timeComponents.append(String(format:"\(seconds) %@", "second".lx_localized()))
 
         return timeComponents.joined(separator: " ")
     }
