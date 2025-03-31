@@ -431,7 +431,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     // Configure with PHAsset (for system photos or live photos)
     func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
-        self.addPreviewImageWithMediaItem(mediaItem, targetSize: targetSize)
+//        self.addPreviewImageWithMediaItem(mediaItem, targetSize: targetSize)
        
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:

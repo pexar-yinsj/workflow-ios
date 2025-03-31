@@ -963,33 +963,9 @@ extension LXPhotoBackupManager {
                 }
                 
                 let identifier = mediaItem.asset?.localIdentifier ?? ""
-                
-//                if backedUpIdentifiers.contains(identifier) {
-//                    print("[backupPhotosToSSD_V2_Internal] 如果已备份，则跳过: identifier:\(identifier).")
-//                    continue // 如果已备份，则跳过
-//                }
-                
-                
-//                if let asset = mediaItem.asset {
-//                    if !isAssetLocallyAvailable(asset: asset) {
-//                        print("[isAssetLocallyAvailable] - NO - [backupPhotosToSSD_V2_Internal]")
-//                        mediaItem.updateBackupStatus(.backupFailed)
-//                        return  // ✅ 退出 `autoreleasepool`，但不会影响 `for` 循环
-//                    }
-//                } else {
-//                    print("[backupPhotosToSSD_V2_Internal] - ⚠️ Skipping mediaItem due to nil asset")
-//                    mediaItem.updateBackupStatus(.backupFailed)
-//                    return  // ✅ 退出 `autoreleasepool`
-//                }
-        
-                
+
                 // 开始进入并发任务
                 dispatchGroup.enter()
-                
-                // 发送通知，标记开始备份此 `asset`
-//                NotificationCenter.default.post(name: .singleAssetBackupStarted, object: nil, userInfo: [
-//                    "identifier": identifier
-//                ])
                 
                 // 控制并发
                 semaphore.wait()  // 等待信号量

@@ -1184,7 +1184,7 @@ extension LXAlbumBackupVC{
         switch newStatus {
         case .checking:
             print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
-            self.statusView.configure(with: .checking)
+//            self.statusView.configure(with: .checking)
 //        case .checkDone:
 //            print("[handleCurrentBackupStatusChanged] UpdateUI due to .checking status")
 //            self.statusView.configure(with: .completed)

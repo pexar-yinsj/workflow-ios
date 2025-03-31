@@ -76,6 +76,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     private var titleBottomConstraint: Constraint?
     private var titleRightNoArrowConstraint: Constraint?
     private var titleRightWithArrowConstraint: Constraint?
+    
+    private var titleLeftNoIconConstraint: Constraint?
+    private var titleLeftWithIconConstraint: Constraint?
+    
 
     
     private weak var displayLink: CADisplayLink?
@@ -204,10 +208,23 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             self.titleBottomConstraint = make.bottom.equalTo(-12).priority(.required).constraint //make.centerY.equalTo(self.snp.centerY).constraint
             self.titleRightNoArrowConstraint = make.right.equalTo(self.snp.right).offset(-12).constraint
             self.titleRightWithArrowConstraint = make.right.equalTo(arrowImageView.snp.left).offset(-12).constraint
+//            if self.pagesSource == .backupList {
+//                make.left.equalTo(16)
+//            } else {
+//                make.left.equalTo(iconImageView.snp.right).offset(12)
+//            }
+            
+            // 无论什么 pagesSource，统一创建两个 left 约束，但只激活一个
+            self.titleLeftNoIconConstraint = make.left.equalTo(16).constraint
+            self.titleLeftWithIconConstraint = make.left.equalTo(iconImageView.snp.right).offset(12).constraint
+            
+            // 初始激活状态
             if self.pagesSource == .backupList {
-                make.left.equalTo(16)
+                self.titleLeftNoIconConstraint?.activate()
+                self.titleLeftWithIconConstraint?.deactivate()
             } else {
-                make.left.equalTo(iconImageView.snp.right).offset(12)
+                self.titleLeftWithIconConstraint?.activate()
+                self.titleLeftNoIconConstraint?.deactivate()
             }
         }
         
@@ -385,6 +402,9 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 if self.pagesSource == .backupList {
                     descriptionLabel.isHidden = true
                     iconImageView.isHidden = true
+                    iconImageView.isHidden = false
+                    iconImageView.image = UIImage(named: "backup_status_pending")
+                    updateTitleLabelCentering(false)
                     updateTitleLabelCentering(true)
                 } else {
                     descriptionLabel.isHidden = false
@@ -543,9 +563,9 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     // 启动未备份扫描的动画
     func startIndicatorPlaying() {
         iconImageView.isHidden = true
-        guard self.pagesSource == .photosBackup else {
-            return
-        }
+//        guard self.pagesSource == .photosBackup else {
+//            return
+//        }
         if let _ = customIndicator {
             print("[loading动画] startLoadingAnimation --已经执行动画")
         } else {
@@ -580,7 +600,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         } else {
             iconImageView.isHidden = false
         }
-        iconImageView.isHidden = false
+//        iconImageView.isHidden = false
         customIndicator?.stopAnimating()
         customIndicator?.removeFromSuperview()
         customIndicator = nil
@@ -606,17 +626,56 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     // Helper method to center title when description is hidden
+//    private func updateTitleLabelCentering(_ center: Bool) {
+//        if center {
+//            titleTopConstraint?.activate()
+//            titleBottomConstraint?.activate()
+//            titleRightNoArrowConstraint?.activate()
+//            titleRightWithArrowConstraint?.deactivate()
+//        } else {
+//            titleBottomConstraint?.deactivate()
+//            titleTopConstraint?.activate()
+//            titleRightNoArrowConstraint?.deactivate()
+//            titleRightWithArrowConstraint?.activate()
+//        }
+//    }
     private func updateTitleLabelCentering(_ center: Bool) {
-        if center {
-            titleTopConstraint?.activate()
-            titleBottomConstraint?.activate()
+        // ----- right side logic -----
+        if self.pagesSource == .backupList {
             titleRightNoArrowConstraint?.activate()
             titleRightWithArrowConstraint?.deactivate()
         } else {
+            if center {
+                titleRightNoArrowConstraint?.activate()
+                titleRightWithArrowConstraint?.deactivate()
+            } else {
+                titleRightNoArrowConstraint?.deactivate()
+                titleRightWithArrowConstraint?.activate()
+            }
+        }
+
+        // ----- top / bottom constraints -----
+        if center {
+            titleTopConstraint?.activate()
+            titleBottomConstraint?.activate()
+        } else {
             titleBottomConstraint?.deactivate()
             titleTopConstraint?.activate()
-            titleRightNoArrowConstraint?.deactivate()
-            titleRightWithArrowConstraint?.activate()
+        }
+
+        // ----- left constraints -----
+        if self.pagesSource == .backupList {
+            if iconImageView.isHidden {
+                titleLeftNoIconConstraint?.activate()
+                titleLeftWithIconConstraint?.deactivate()
+            } else {
+                titleLeftWithIconConstraint?.activate()
+                titleLeftNoIconConstraint?.deactivate()
+            }
+        } else {
+            // 其他页面默认使用 icon 距离约束
+            titleLeftWithIconConstraint?.activate()
+            titleLeftNoIconConstraint?.deactivate()
         }
     }
     
@@ -654,18 +713,20 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         let newOpacity = 0.2 + (easeInOutProgress * 0.8) // 从0.2到1.0的平滑过渡
         
         // 更新透明度
-        if self.pagesSource == .photosBackup {
-            iconImageView.layer.opacity = Float(newOpacity)
-        }
+//        if self.pagesSource == .photosBackup {
+//            iconImageView.layer.opacity = Float(newOpacity)
+//        }
+        iconImageView.layer.opacity = Float(newOpacity)
     }
 
     private func stopBreathingAnimation() {
         isBreathingAnimationActive = false
         displayLink?.invalidate()
         displayLink = nil
-        if self.pagesSource == .photosBackup {
-            iconImageView.layer.opacity = 1.0 // 恢复为不透明
-        }
+//        if self.pagesSource == .photosBackup {
+//            iconImageView.layer.opacity = 1.0 // 恢复为不透明
+//        }
+        iconImageView.layer.opacity = 1.0 // 恢复为不透明
     }
     
     // 在移除或销毁 LXAlbumBackupStatusView 时，确保清理 displayLink
