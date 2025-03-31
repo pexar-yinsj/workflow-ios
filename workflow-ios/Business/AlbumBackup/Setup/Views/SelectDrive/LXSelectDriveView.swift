@@ -247,10 +247,10 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         return cell
     }
     
-    // 回调高度的方法
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return  90 // 使用回调返回高度
-    }
+//    // 回调高度的方法
+//    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+//        return  90 // 使用回调返回高度
+//    }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         showSelectDriveGuideAlertView()

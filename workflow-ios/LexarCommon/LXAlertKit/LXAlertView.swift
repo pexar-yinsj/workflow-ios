@@ -40,6 +40,8 @@ class LXAlertView: UIView {
         titleLabel.font = .systemFont(ofSize: 20, weight: .bold)
         titleLabel.textColor = getLexarColor(type: .color_text0)
         titleLabel.textAlignment = .center
+        titleLabel.lineBreakMode = .byWordWrapping
+        titleLabel.numberOfLines = 0
         titleLabel.text = ""
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         return titleLabel
