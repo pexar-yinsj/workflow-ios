@@ -80,7 +80,8 @@ class LXSSDLostConnectView: UIView {
     
     // 新增方法来手动更新 titleLabel
     private func updateTitleLabel() {
-        titleLabel.text = "“\(backupMainFolderName ?? "Drive")” Not Detected"
+//        titleLabel.text = "“\(backupMainFolderName ?? "Drive")” Not Detected"
+        titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()
     }
     
     private func createSubViews() {
