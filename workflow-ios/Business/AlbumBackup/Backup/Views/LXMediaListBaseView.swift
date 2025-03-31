@@ -438,10 +438,13 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
                 return
             }
             lastPanUpdateTime = CACurrentMediaTime()
-            let visiblePaths = collectionView.indexPathsForVisibleItems
             slideCalculateQueue.async { [self] in
+                let visiblePaths = collectionView.indexPathsForVisibleItems
                 self.lastSlideIndex = indexPath
                 let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
+                if (visiblePaths.isEmpty || selectIndexPaths.isEmpty || self.arrSlideIndexPaths.isEmpty) {
+                    return
+                }
                 for selectIndexPath in selectIndexPaths {
                     if !self.arrSlideIndexPaths.contains(selectIndexPath) {
                         self.arrSlideIndexPaths.append(selectIndexPath)
