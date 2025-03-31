@@ -23,49 +23,23 @@ class LXDriveInfoCell: UITableViewCell {
     public func setDiskInfo(diskInfo: LexarDiskInfo) {
         driveInfoView.setDiskInfo(info: diskInfo)
         driveInfoView.backgroundColor = getLexarColor(type: .color_card0)
-    }
-    
-    public func startLoadingAnimation() {
-        driveInfoView.isHidden = true
-        if let _ = loadImgView {
-            print("[loading动画] startLoadingAnimation --已经执行动画")
-        } else {
-            var images = [UIImage]()
-            for i in 1...30 {
-                let imageName = "animation_loading_\(i)"
-                if let img = UIImage(named: imageName) {
-                    images.append(img)
-                }
-            }
-            
-            loadImgView = UIImageView()
-            loadImgView?.translatesAutoresizingMaskIntoConstraints = false
-            containView.addSubview(loadImgView!)
-            loadImgView?.animationImages = images
-            loadImgView?.animationDuration = 0.3
-            loadImgView?.animationRepeatCount = 0
-            
-            // 使用自动布局约束 loadImgView
-            loadImgView?.snp.makeConstraints { make in
-                make.centerX.equalToSuperview()
-                make.centerY.equalToSuperview()
-                make.width.height.equalTo(48) // 固定宽高为 48
-            }
-            // 确保布局更新
-            containView.layoutIfNeeded()
-            // 启动动画
-            loadImgView?.startAnimating()
+        
+        containView.snp.makeConstraints { make in
+            make.top.left.right.equalTo(0)
         }
+        
+        driveInfoView.snp.makeConstraints { make in
+            make.top.left.right.equalTo(0)
+            make.bottom.equalTo(containView.snp.bottom).offset(-12)
+        }
+        
+        contentView.snp.makeConstraints { make in
+            make.left.top.right.equalTo(0)
+            make.bottom.equalTo(containView.snp.bottom).offset(0)
+        }
+        layoutSubviews()
     }
-    
-    // 停止loading动画
-    public func stopLoadingAnimation() {
-        driveInfoView.isHidden = false
-        loadImgView?.stopAnimating()
-        loadImgView?.removeFromSuperview()
-        loadImgView = nil
-    }
-    
+        
     func createSubViews() {
         self.backgroundColor = getLexarColor(type: .color_card0)
         contentView.backgroundColor = .clear
@@ -75,17 +49,9 @@ class LXDriveInfoCell: UITableViewCell {
         containView.layer.cornerRadius = 6
         containView.layer.masksToBounds = true
         containView.backgroundColor = getLexarColor(type: .color_card0)
-        containView.snp.makeConstraints { make in
-            make.top.bottom.equalTo(0)
-            make.left.equalTo(0)
-            make.right.equalTo(0)
-        }
         
         driveInfoView = LXDriveInfoView()
         containView.addSubview(driveInfoView)
-        driveInfoView.snp.makeConstraints { make in
-            make.edges.equalTo(0)
-        }
         
         driveInfoView.onSelectDiskClosure = { [self] in
             if let openFiles = onOpenFilesClosure {
@@ -109,8 +75,8 @@ class LXDriveInfoCell: UITableViewCell {
         super.layoutSubviews()
         containView.layoutIfNeeded()
         driveInfoView.layoutIfNeeded()
+        contentView.layoutIfNeeded()
         contentView.layer.cornerRadius = 6
         contentView.layer.masksToBounds = true
-        self.contentView.frame.size.height = 90 // 强制设置单元格高度为 90
     }
 }

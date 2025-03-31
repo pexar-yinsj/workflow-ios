@@ -91,6 +91,7 @@ class LXDriveInfoView: UIView {
         let contentLabel = UILabel()
         contentLabel.font = UIFont.systemFont(ofSize: 15)
         contentLabel.numberOfLines = 0
+        contentLabel.lineBreakMode = .byWordWrapping
         contentLabel.textAlignment = .center
         contentLabel.textColor = getLexarColor(type: .color_text0)
         return contentLabel
@@ -126,15 +127,13 @@ class LXDriveInfoView: UIView {
         diskSelectBackView.addSubview(noticeMsgLabel)
         diskSelectBackView.addSubview(diskSelectButton)
 
-        setupConstraints()
-
         // 默认显示选择磁盘的视图
         bringSubviewToFront(diskSelectBackView)
     }
-    
-    private func setupConstraints() {
+
+    private func setupDiskInfoConstraints() {
         diskInfoBackView.snp.makeConstraints { make in
-            make.edges.equalTo(0)
+            make.left.top.right.equalTo(0)
         }
 
         diskIcon.snp.makeConstraints { make in
@@ -144,14 +143,14 @@ class LXDriveInfoView: UIView {
         }
 
         diskNameLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(15)
+            make.top.equalToSuperview().offset(16)
             make.left.equalTo(diskIcon.snp.right).offset(16)
             make.right.equalTo(totalCapacityLabel.snp.left).offset(-8)
             make.height.equalTo(20)
         }
 
         totalCapacityLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(18)
+            make.top.equalToSuperview().offset(19)
             make.right.equalTo(arrowIcon.snp.left).offset(-8)
             make.width.equalTo(100)
             make.height.equalTo(15)
@@ -161,7 +160,7 @@ class LXDriveInfoView: UIView {
         progressBar.snp.makeConstraints { make in
             make.left.equalTo(diskIcon.snp.right).offset(12)
             make.right.equalTo(arrowIcon.snp.left).offset(-8)
-            make.centerY.equalToSuperview() // 设置为居中
+            make.top.equalTo(diskNameLabel.snp.bottom).offset(8)
             make.height.equalTo(8) // 设置高度为 8
         }
 
@@ -180,13 +179,23 @@ class LXDriveInfoView: UIView {
         }
 
         arrowIcon.snp.makeConstraints { make in
-            make.centerY.equalToSuperview()
+            make.centerY.equalTo(progressBar.snp.centerY)
             make.right.equalToSuperview().offset(-12)
             make.width.height.equalTo(20)
         }
-
+        
+        diskInfoBackView.snp.makeConstraints { make in
+            make.bottom.equalTo(freeSpaceLabel.snp.bottom).offset(4)
+        }
+        
+        self.snp.makeConstraints {make in
+            make.bottom.equalTo(diskInfoBackView.snp.bottom).offset(0)
+        }
+    }
+    
+    private func setupDiskSelectConstraints() {
         diskSelectBackView.snp.makeConstraints { make in
-            make.edges.equalTo(0)
+            make.left.top.right.equalTo(0)
         }
 
         selectDiskImg.snp.makeConstraints { make in
@@ -198,15 +207,19 @@ class LXDriveInfoView: UIView {
         noticeMsgLabel.snp.makeConstraints { make in
             make.left.equalTo(12)
             make.right.equalTo(-12)
-            make.bottom.equalTo(-9)
-            make.height.equalTo(20)
+            make.top.equalTo(selectDiskImg.snp.bottom).offset(8)
+            make.bottom.equalTo(diskSelectBackView.snp.bottom).offset(0)
         }
 
         diskSelectButton.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
+        
+        diskSelectBackView.snp.makeConstraints { make in
+            make.bottom.equalToSuperview().offset(0)
+        }
     }
-
+    
     @objc private func selectDiskAction() {
         if let select = onSelectDiskClosure {
             select()
@@ -228,14 +241,15 @@ class LXDriveInfoView: UIView {
             freeSpaceLabel.text = String(format: "app_filemanager_free_tip".lx_localized(), availableSizeString)
             progressBar.progress = Float(info.total - info.available) / Float(info.total)
             
-            // 显示磁盘信息
             bringSubviewToFront(diskInfoBackView)
+            setupDiskInfoConstraints()
         } else {
             selectDiskImg.image = UIImage(named: "add_disk")
             noticeMsgLabel.text = info.isSourceUrl ?
             NSLocalizedString("app_album_tap_to_select_drive", comment: "") :
             NSLocalizedString("file_manager_choose_destination_data_tip", comment: "")
             bringSubviewToFront(diskSelectBackView)
+            setupDiskSelectConstraints()
         }
     }
     
