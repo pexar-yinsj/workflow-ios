@@ -268,10 +268,11 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             var canBackup = mediaItem.backupStatus != .backupCompleted
             if !isBackupedSSDAccessible {
                 canBackup = true
-            } else if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.ssdUrl) {
-                // 如果已经备份到磁盘，则不备份
-                canBackup = false
             }
+//            else if LXExternalSSDMediaAccess.shared.isAssetBackedup(asset: mediaItem.asset!, in: self.ssdUrl) {
+//                // 如果已经备份到磁盘，则不备份
+//                canBackup = false
+//            }
 
             // cell 展示备份状态 Button 的条件：(当前 item 未被备份过 || 磁盘非正常连接) && 非年度筛选模式
             let showBackupStatusBtn = (canBackup && !isYearView)
