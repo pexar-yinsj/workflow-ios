@@ -1,0 +1,8 @@
+/* 
+  InfoPlist.strings
+  workflow-ios
+
+  Created by Comic Zhang on 2025/4/1.
+  
+*/
+"NSPhotoLibraryUsageDescription" = "我们需要访问您的照片，以便为您备份和管理照片，例如在您点击“立即备份”后，应用将自动读取您的相册内容并存储到外接存储设备中。";

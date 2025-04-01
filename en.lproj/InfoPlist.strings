@@ -1,0 +1,9 @@
+/* 
+  InfoPlist.strings
+  workflow-ios
+
+  Created by Comic Zhang on 2025/4/1.
+  
+*/
+
+"NSPhotoLibraryUsageDescription" = "We need access to your photos to back up and manage them. For example, when you tap 'Backup Now', the app will automatically read your photos and save them to the external storage.";
