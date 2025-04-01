@@ -554,6 +554,12 @@ class LXAlbumBackupContainerView: LXBaseView {
     }
 
     @objc private func refreshMediaListView() {
+        
+        // 只有最上层展示的是 LXAlbumBackupVC 且 phoneTab 选中时才刷新
+        guard let topController = getTopMostViewController(), topController.isKind(of: LXAlbumBackupVC.self), self.isDriveSelected == false else {
+            return
+        }
+        
         DispatchQueue.main.async {
             self.mediaListView?.updateCollectionView(animated: false)
         }
