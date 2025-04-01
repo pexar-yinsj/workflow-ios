@@ -21,6 +21,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private var currentPageMaxId: Int64? // 当前分页拉取的最大 ID
     private var lastPageCreationTime: Int64? // 当前分页拉取的时间戳
     private var hasPreviousRecords: Bool = false // 首页拉取完后，返回是否还有旧数据
+    private var isLoadingMedia = false
     
     // 定时器
     private var loadMoreTimer: Timer?
@@ -319,6 +320,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 加载更多新数据，从当前 lastFetchedFileRecordMaxId 向后拉，即拉取最新插入的数据，主要用于备份过程中，实时刷新列表
     private func loadMoreMediaFromSSD() {
+        guard !isLoadingMedia else {
+            print("[loadMoreMediaFromSSD] Skipped: already loading.")
+            return
+        }
+        isLoadingMedia = true
+        
         // 当 lastFetchedFileRecordMaxId 为 0 时，尝试加载所有数据
         if lastFetchedFileRecordMaxId == 0 {
             print("[loadMoreMediaFromSSD] No previous max ID. Attempting to load all data.")
@@ -329,10 +336,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
             after: lastFetchedFileRecordMaxId,
             completion: { [weak self] additionalFileRecords, newMaxID in
                 guard let self = self else { return }
+                defer { self.isLoadingMedia = false } // 确保退出时还原
                 
                 if additionalFileRecords.isEmpty {
 //                    print("[loadMoreMediaFromSSD] No more records to load.")
                     DispatchQueue.main.async {
+                        self.isLoadingMedia = false
                         self.stopLoading()
                     }
                     return
@@ -366,6 +375,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 
                 DispatchQueue.main.async {
                     // 刷新 UI
+                    self.isLoadingMedia = false
                     self.updateCollectionView(animated: true)
                     if self.mediaItems.count == 0 {
                         // 如果外接盘中没有资源文件就需要将正在进行的动画关闭
