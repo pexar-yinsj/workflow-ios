@@ -5,3 +5,5 @@
   Created by Comic Zhang on 2025/4/1.
   
 */
+
+"NSPhotoLibraryUsageDescription" = "Autorisez l'accès à votre photothèque pour sauvegarder en toute sécurité vos photos et vidéos locales sur un stockage externe.";

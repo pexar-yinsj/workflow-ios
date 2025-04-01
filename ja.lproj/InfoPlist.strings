@@ -5,3 +5,5 @@
   Created by Comic Zhang on 2025/4/1.
   
 */
+
+"NSPhotoLibraryUsageDescription" = "外部ストレージにローカルの写真やビデオを安全にバックアップするために、フォトライブラリへのアクセスを許可してください。";

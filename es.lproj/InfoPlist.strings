@@ -5,3 +5,5 @@
   Created by Comic Zhang on 2025/4/1.
   
 */
+
+"NSPhotoLibraryUsageDescription" = "Permita el acceso a su biblioteca de fotos para respaldar de forma segura sus fotos y videos locales en un almacenamiento externo.";

@@ -6,4 +6,4 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "We need access to your photos to back up and manage them. For example, when you tap 'Backup Now', the app will automatically read your photos and save them to the external storage.";
+"NSPhotoLibraryUsageDescription" = "Allow access to your Photo Library to back up your local photos and videos to external storage securely.";

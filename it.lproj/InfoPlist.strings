@@ -5,3 +5,5 @@
   Created by Comic Zhang on 2025/4/1.
   
 */
+
+"NSPhotoLibraryUsageDescription" = "Consenti l'accesso alla tua libreria foto per eseguire in modo sicuro il backup di foto e video locali su un'unità di archiviazione esterna.";
