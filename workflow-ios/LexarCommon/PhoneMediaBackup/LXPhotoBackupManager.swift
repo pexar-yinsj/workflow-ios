@@ -395,20 +395,56 @@ class LXPhotoBackupManager {
     /// - Parameters:
     ///   - asset: PHAsset 对象
     /// - Returns: 形如 `xxx_hash.ext` 的文件名
+//    func generateUniqueFilename(for asset: PHAsset) -> String {
+//        // 1. 获取原始文件名
+//        let originalFilename = getAssetOriginalFilename(from: asset) ?? "unknown"
+//
+//        // 2. 拆分扩展名
+//        let fileURL = URL(fileURLWithPath: originalFilename)
+//        let baseName = fileURL.deletingPathExtension().lastPathComponent
+//        let fileExtension = fileURL.pathExtension
+//
+//        // 3. 获取 localIdentifier hash
+//        let hash = localIdentifierHash(from: asset.localIdentifier)
+//
+//        // 4. 拼接
+//        let uniqueName = "\(baseName)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash)_\(hash).\(fileExtension)"
+//
+//        return uniqueName
+//    }
+    
     func generateUniqueFilename(for asset: PHAsset) -> String {
         // 1. 获取原始文件名
         let originalFilename = getAssetOriginalFilename(from: asset) ?? "unknown"
 
         // 2. 拆分扩展名
         let fileURL = URL(fileURLWithPath: originalFilename)
-        let baseName = fileURL.deletingPathExtension().lastPathComponent
+        var baseName = fileURL.deletingPathExtension().lastPathComponent
         let fileExtension = fileURL.pathExtension
 
-        // 3. 获取 localIdentifier hash
+        // 3. 清理非法字符（仅保留数字、字母、- 和 _）
+        baseName = baseName.replacingOccurrences(of: "[^a-zA-Z0-9-_]", with: "_", options: .regularExpression)
+
+        // 4. 获取 hash（16 字符 == 8 字节）
         let hash = localIdentifierHash(from: asset.localIdentifier)
 
-        // 4. 拼接
-        let uniqueName = "\(baseName)_\(hash).\(fileExtension)"
+        // 5. 限制 baseName 的最大长度，确保最终文件名 <= 255 字节（预留 buffer）
+        let maxFilenameByteLength = 200 // 留出 hash + `_.ext` 约 50 字节余量
+
+        // 截断 baseName（以 UTF8 字节长度为基准）
+        var truncatedBaseName = ""
+        var currentByteLength = 0
+        for char in baseName {
+            let charByteLength = String(char).lengthOfBytes(using: .utf8)
+            if currentByteLength + charByteLength > maxFilenameByteLength {
+                break
+            }
+            truncatedBaseName.append(char)
+            currentByteLength += charByteLength
+        }
+
+        // 6. 拼接最终文件名
+        let uniqueName = "\(truncatedBaseName)_\(hash).\(fileExtension)"
 
         return uniqueName
     }
