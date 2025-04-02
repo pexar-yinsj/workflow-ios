@@ -10,7 +10,15 @@ import Foundation
 
 
 class AppStateManager {
+    
+    enum AppState: Equatable {
+        case unknown
+        case appInForeground
+        case appInBackground
+    }
   
+    private var currentAppState: AppState = .unknown
+    
     enum VisitedPage {
         case unknown
         case quickBackup
@@ -30,7 +38,10 @@ class AppStateManager {
     
     static let shared = AppStateManager()  // 单例实例
     
-    private init() {}  // 私有构造函数，防止外部实例化
+    private init() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleAppEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleAppEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    }  // 私有构造函数，防止外部实例化
     
     var currentVisitedPage: VisitedPage = .unknown  // 默认为未知
     
@@ -42,5 +53,17 @@ class AppStateManager {
     
     func getCurrentPage() -> VisitedPage {
         return currentVisitedPage
+    }
+    
+    func getAppState () -> AppState {
+        return currentAppState
+    }
+    
+    @objc private func handleAppEnterForeground () {
+        currentAppState = .appInForeground
+    }
+    
+    @objc private func handleAppEnterBackground () {
+        currentAppState = .appInBackground
     }
 }

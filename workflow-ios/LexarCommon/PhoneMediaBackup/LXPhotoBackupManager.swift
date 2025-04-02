@@ -80,7 +80,6 @@ class LXPhotoBackupManager {
     var ignorePhotoLibraryChanges = false
     private var resetIgnoreWorkItem: DispatchWorkItem?
     private var isNotificationAccessGranted = false // 是否允许发送本地通知
-    private var isAppInBackground = false // App 是否在后台
 
     func setIgnorePhotoLibraryChanges(_ value: Bool) {
         if value {
@@ -162,7 +161,6 @@ class LXPhotoBackupManager {
     private let streamAccessQueue = DispatchQueue(label: "com.backup.streamAccessQueue", qos: .userInteractive)
             
     private init() {
-        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
     
@@ -956,14 +954,9 @@ extension LXPhotoBackupManager {
             )
         }
     }
-    
-    @objc private func handleEnterForeground () {
-        isAppInBackground = false
-    }
-    
+        
     // App 退到后台时发送本地通知
     @objc private func handleEnterBackground () {
-        isAppInBackground = true
         // 检查备份状态
         if isNotificationAccessGranted == true {
             let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
@@ -2077,7 +2070,7 @@ extension LXPhotoBackupManager {
     // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
     func isBackupedSSDAccessible() -> Bool {
         // 后台不能进行磁盘扫描，只能返回前一次的值
-        if isAppInBackground {
+        if AppStateManager.shared.getAppState() == .appInBackground {
             return isBackupedSSDAccessibleTemp
         }
         
