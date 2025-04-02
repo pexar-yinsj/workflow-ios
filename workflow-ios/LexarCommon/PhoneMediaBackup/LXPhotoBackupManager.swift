@@ -73,6 +73,8 @@ class LXPhotoBackupManager {
     
     var isInitialSetupInProgress: Bool = false // 是否处于首次设置中
     
+    var isBackupedSSDAccessibleTemp : Bool = false
+    
     private let writeBufferSize = 1024 * 1024 // 256 KB
     
     var ignorePhotoLibraryChanges = false
@@ -2061,14 +2063,30 @@ extension LXPhotoBackupManager {
         }
     }
     
-    // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
-    func isBackupedSSDAccessible() -> Bool {
-        guard let bookmarkData = LXAlbumBackupSetManager.shared.getAlbumBackupDriveBookmarkData() else {
-            return false
+    func isAppInForeground() -> Bool {
+        if #available(iOS 13.0, *) {
+            return UIApplication.shared.connectedScenes.contains {
+                $0.activationState == .foregroundActive
+            }
+        } else {
+            return UIApplication.shared.applicationState == .active
         }
-        return LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
     }
     
+    // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
+    func isBackupedSSDAccessible() -> Bool {
+        // 后台不能进行磁盘扫描，只能返回前一次的值
+        if !isAppInForeground() {
+            return isBackupedSSDAccessibleTemp
+        }
+        
+        guard let bookmarkData = LXAlbumBackupSetManager.shared.getAlbumBackupDriveBookmarkData() else {
+            isBackupedSSDAccessibleTemp = false
+            return false
+        }
+        isBackupedSSDAccessibleTemp = LXExternalSSDMediaAccess.shared.isSSDAccessible(bookmarkData: bookmarkData)
+        return isBackupedSSDAccessibleTemp
+    }
 
     /// 将相册备份到外接盘 (V4 version)
     func backupAlbumsToSSD_V4(
