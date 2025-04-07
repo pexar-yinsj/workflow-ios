@@ -229,10 +229,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
     override func configureCell(_ cell: LXMediaCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         // First call the parent class's implementation
         super.configureCell(cell, with: mediaItem, at: indexPath)
-        
+                
         let isYearView = (currentFilterType == .filter_view_year)
         let targetSize = changeSize() // Calculate the size
-        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl, isYearView: isYearView)
+        cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl, isYearView: isYearView,useCacheOnly: isScrolling)
     }
     
     // [重置数据]全量刷新前清理全部变量，并刷新页面
@@ -706,5 +706,26 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.loadPreviousMedias(pageMaxId: currentPageId, lastCreationTime: lastCreationTime, pageSize: 1000, autoLoad: false)
             } 
         }
+    }
+    
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        isScrolling = true
+    }
+
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        isScrolling = false
+        reloadVisibleCells()
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate {
+            isScrolling = false
+            reloadVisibleCells()
+        }
+    }
+
+    private func reloadVisibleCells() {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        collectionView.reloadItems(at: visibleIndexPaths)
     }
 }

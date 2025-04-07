@@ -441,13 +441,21 @@ class LXExternalSSDMediaAccess {
 //        }
 //    }
     
-    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize,useCacheOnly: Bool = false, completion: @escaping (UIImage?) -> Void) {
         let cacheKey = "\(mediaItem.getSafename())-thumbnail"
 
         // ✅ 优先从内存缓存中获取
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
             DispatchQueue.main.async {
                 completion(cachedImage)
+            }
+            return
+        }
+        
+        // ✅ 滚动中：只读缓存，不做磁盘读取或解码
+        if useCacheOnly {
+            DispatchQueue.main.async {
+                completion(nil) // 或者直接返回 placeholder
             }
             return
         }

@@ -70,6 +70,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     var selectedAlbums: [Album] = []
     var isProcessing: Bool = false
     var isAnimating = false
+    var isScrolling = false
    
     // 标记是否进入多选模式
     var isInSelectMode: Bool {

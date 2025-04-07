@@ -59,7 +59,7 @@ class LXMediaCell: UICollectionViewCell {
         return imageView
     }()
     
-    private let imageView: UIImageView = {
+    let imageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
@@ -303,12 +303,12 @@ class LXMediaCell: UICollectionViewCell {
     }
     
     // External SSD展示
-    func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool) {
+    func configureExternalMedia(mediaItem: MediaItem, targetSize: CGSize, desUrl: URL, isYearView: Bool,useCacheOnly: Bool = false) {
         self.mediaItem = mediaItem
         imageRequestID = mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString
         self.imageView.image = UIImage(named: "listview_thumbImage_placeholder")
         // Load thumbnail for external media
-        LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize) { [weak self] thumbnail in
+        LXExternalSSDMediaAccess.shared.loadThumbnail(from: mediaItem, targetSize: targetSize,useCacheOnly: useCacheOnly) { [weak self] thumbnail in
             guard let self = self, self.imageRequestID == (mediaItem.imgUrl?.absoluteString ?? mediaItem.videoUrl?.absoluteString) else {
                 return // Ignore if this cell has been reused
             }
