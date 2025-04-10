@@ -12,7 +12,7 @@ protocol LXNFCMainVCDelegate: AnyObject {
 class LXNFCMainVC: LexarViewController {
     
     weak var delegate: LXNFCMainVCDelegate?
-    private let connectView = UIView()
+    private let contentView = UIView()
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -32,10 +32,10 @@ class LXNFCMainVC: LexarViewController {
             self.delegate?.didRequestCleanupNFCModule()
         }
         
-        connectView.isUserInteractionEnabled = true
-        view.addSubview(connectView)
-        connectView.backgroundColor = getLexarColor(type: .color_background0)
-        connectView.snp.makeConstraints { make in
+        contentView.isUserInteractionEnabled = true
+        view.addSubview(contentView)
+        contentView.backgroundColor = getLexarColor(type: .color_background0)
+        contentView.snp.makeConstraints { make in
             make.left.right.bottom.equalTo(0)
             make.top.equalTo(titleView.snp.bottom).offset(0)
         }
