@@ -95,6 +95,9 @@
 		D3A250922D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */; };
 		D3A250932D0AB196002DF812 /* LXLocalNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */; };
 		D82ADFE8D0732F29E9FAE31A /* libPods-Lexar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = CA07402EBD210BE9F4C056F9 /* libPods-Lexar.a */; };
+		DE0023962DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0023952DA7A01000D2EC58 /* LXNFCMainVC.swift */; };
+		DE0023972DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0023952DA7A01000D2EC58 /* LXNFCMainVC.swift */; };
+		DE0023982DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0023952DA7A01000D2EC58 /* LXNFCMainVC.swift */; };
 		DE275C842D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
 		DE275C852D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
 		DE275C862D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
@@ -610,6 +613,7 @@
 		D34996372D0BDD3600CEA435 /* LXBackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXBackupService.swift; sourceTree = "<group>"; };
 		D3A2508C2D0A7E6C002DF812 /* LXLocalNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalNotificationService.swift; sourceTree = "<group>"; };
 		D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalNotificationModel.swift; sourceTree = "<group>"; };
+		DE0023952DA7A01000D2EC58 /* LXNFCMainVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCMainVC.swift; sourceTree = "<group>"; };
 		DE275C832D2CC897005819F8 /* LXWeakProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXWeakProxy.swift; sourceTree = "<group>"; };
 		DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+LXExtension.swift"; sourceTree = "<group>"; };
 		DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+LXExtension.swift"; sourceTree = "<group>"; };
@@ -1000,6 +1004,7 @@
 		12DC8DEE2C0DB6E700330F35 /* Business */ = {
 			isa = PBXGroup;
 			children = (
+				DE0023902DA616BC00D2EC58 /* NFC */,
 				D34996352D0BDCD800CEA435 /* LXBackup */,
 				E98145F92CE20834009A9E91 /* Report */,
 				12E558782C7732F8002CFB83 /* AlbumBackup */,
@@ -1095,6 +1100,46 @@
 				D3A250902D0AB172002DF812 /* LXLocalNotificationModel.swift */,
 			);
 			path = LXPushNotificationKit;
+			sourceTree = "<group>";
+		};
+		DE0023902DA616BC00D2EC58 /* NFC */ = {
+			isa = PBXGroup;
+			children = (
+				DE0023942DA7A00300D2EC58 /* Common */,
+				DE0023912DA79E1300D2EC58 /* AddDevice */,
+				DE0023932DA79E5E00D2EC58 /* Unlock */,
+				DE0023922DA79E5200D2EC58 /* Setting */,
+			);
+			path = NFC;
+			sourceTree = "<group>";
+		};
+		DE0023912DA79E1300D2EC58 /* AddDevice */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = AddDevice;
+			sourceTree = "<group>";
+		};
+		DE0023922DA79E5200D2EC58 /* Setting */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Setting;
+			sourceTree = "<group>";
+		};
+		DE0023932DA79E5E00D2EC58 /* Unlock */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Unlock;
+			sourceTree = "<group>";
+		};
+		DE0023942DA7A00300D2EC58 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				DE0023952DA7A01000D2EC58 /* LXNFCMainVC.swift */,
+			);
+			path = Common;
 			sourceTree = "<group>";
 		};
 		DE275C872D2E0F27005819F8 /* LXUIKit */ = {
@@ -1776,6 +1821,7 @@
 				123614922C5CC5A7001216B4 /* LexarLinksManager.swift in Sources */,
 				125AA38B2C5889B0009B2351 /* LexarProgressView.swift in Sources */,
 				12C565422CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */,
+				DE0023962DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */,
 				122B439F2C3BBA5100D05423 /* TimeInterval+Extension.swift in Sources */,
 				E9C12DCB2C9C10210009E939 /* LXPhotosAccess.swift in Sources */,
 				12D7E6592C2E5E4C007C1E42 /* NSDate+Extension.swift in Sources */,
@@ -1909,6 +1955,7 @@
 				E98145552CE1E5DC009A9E91 /* LexarQuickBackController.swift in Sources */,
 				E98145562CE1E5DC009A9E91 /* LexarAlertController.swift in Sources */,
 				E97B0C412D01D137005DD78B /* LXSSDLostConnectView.swift in Sources */,
+				DE0023972DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */,
 				E98145572CE1E5DC009A9E91 /* LexarWebViewController.swift in Sources */,
 				E98145582CE1E5DC009A9E91 /* LexarMMKVModuleKeys.swift in Sources */,
 				E98145592CE1E5DC009A9E91 /* AppDelegate.swift in Sources */,
@@ -2042,6 +2089,7 @@
 				E98145B82CE1E5F2009A9E91 /* LexarQuickBackController.swift in Sources */,
 				E98145B92CE1E5F2009A9E91 /* LexarAlertController.swift in Sources */,
 				E97B0C422D01D137005DD78B /* LXSSDLostConnectView.swift in Sources */,
+				DE0023982DA7A03600D2EC58 /* LXNFCMainVC.swift in Sources */,
 				E98145BA2CE1E5F2009A9E91 /* LexarWebViewController.swift in Sources */,
 				E98145BB2CE1E5F2009A9E91 /* LexarMMKVModuleKeys.swift in Sources */,
 				E98145BC2CE1E5F2009A9E91 /* AppDelegate.swift in Sources */,

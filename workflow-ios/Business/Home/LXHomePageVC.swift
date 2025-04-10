@@ -33,13 +33,16 @@ extension Notification.Name {
 
 }
 
-class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
+class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate, LXNFCMainVCDelegate {
     
     var quickBack: LexarQuickBackController?
     private var isPresentingQuickBack: Bool = false
     
     var photoBack: LXAlbumBackupVC?
     private var isPresentingPhotoBack: Bool = false
+    
+    var nfcMainVC: LXNFCMainVC?
+    private var isPresentingNFC: Bool = false
     
     private let tableView = UITableView(frame: .zero, style: .plain)
     
@@ -103,7 +106,7 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
     
     // MARK: - TableView DataSource and Delegate Methods
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 2 // Two options: Photo Backup and Quick Offload
+        return 3 // Two options: Photo Backup and Quick Offload
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -112,8 +115,10 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         }
         
         if indexPath.row == 0 {
-            cell.configure(with: UIImage(named: "photo_backup"), title: "app_album_photo_backup_title".lx_localized(), description: "app_main_album_backup_desc".lx_localized())
+            cell.configure(with: UIImage(named: "nfc_enter"), title: "pSSD NFC Key".lx_localized(), description: "Unlock your Lexar NFC pSSD ".lx_localized())
         } else if indexPath.row == 1 {
+            cell.configure(with: UIImage(named: "photo_backup"), title: "app_album_photo_backup_title".lx_localized(), description: "app_main_album_backup_desc".lx_localized())
+        } else if indexPath.row == 2 {
             cell.configure(with: UIImage(named: "quick_offload"), title: "app_filemanager_quick_offload".lx_localized(), description: "app_main_function_tip".lx_localized())
         }
         
@@ -122,10 +127,30 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if indexPath.row == 0 {
-            photosBackupAction()
+            goToNFCModule()
         } else if indexPath.row == 1 {
+            photosBackupAction()
+        } else if indexPath.row == 2 {
             quickBackAction()
         }
+    }
+    
+    private func goToNFCModule () {
+        if nfcMainVC == nil {
+            nfcMainVC = LXNFCMainVC()
+            nfcMainVC?.delegate = self
+        }
+        
+        guard let nfcMainVC = nfcMainVC, !isPresentingNFC else {
+            print("nfcMainVC instance is nil or already being presented")
+            return
+        }
+        
+        isPresentingNFC = true
+        nfcMainVC.modalPresentationStyle = .fullScreen
+        self.present(nfcMainVC, animated: true, completion: {
+            self.isPresentingNFC = false
+        })
     }
     
     func quickBackAction() {
@@ -198,12 +223,22 @@ class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSou
         }
     }
     
-    // MARK:-- LexarQuickBackControllerDelegate
+    // MARK: - LexarQuickBackControllerDelegate
     func didRequestCleanupQuickBackup() {
         if let quickBack = quickBack {
             quickBack.delegate = nil
             quickBack.dismiss(animated: false, completion: {
                 self.quickBack = nil
+            })
+        }
+    }
+    
+    // MARK: - LXNFCMainVCDelegate
+    func didRequestCleanupNFCModule() {
+        if let nfcMainVC = nfcMainVC {
+            nfcMainVC.delegate = nil
+            nfcMainVC.dismiss(animated: false, completion: {
+                self.nfcMainVC = nil
             })
         }
     }
