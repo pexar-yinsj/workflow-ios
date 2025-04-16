@@ -8,6 +8,7 @@
 import UIKit
 import CoreNFC
 import SnapKit
+import MessageUI
 
 protocol LXNFCMainVCDelegate: AnyObject {
     func didRequestCleanupNFCModule()
@@ -21,6 +22,8 @@ class LXNFCMainVC: LexarViewController, NFCNDEFReaderSessionDelegate {
     
     private var nfcSession: NFCNDEFReaderSession?
     private var pendingWriteMessage: NFCNDEFMessage?
+    
+    private let emailButton = UIButton(type: .system)
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -67,6 +70,23 @@ class LXNFCMainVC: LexarViewController, NFCNDEFReaderSessionDelegate {
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleCardTapped))
         cardView.addGestureRecognizer(tap)
         cardView.isUserInteractionEnabled = true // 确保可以响应
+        
+        
+        // 添加发送邮件按钮
+        emailButton.setTitle("发送邮件", for: .normal)
+        emailButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        emailButton.addTarget(self, action: #selector(handleEmailButtonTapped), for: .touchUpInside)
+        emailButton.backgroundColor = .systemBlue
+        emailButton.setTitleColor(.white, for: .normal)
+        emailButton.layer.cornerRadius = 8
+        contentView.addSubview(emailButton)
+
+        emailButton.snp.makeConstraints { make in
+            make.top.equalTo(cardView.snp.bottom).offset(20)
+            make.centerX.equalToSuperview()
+            make.width.equalTo(120)
+            make.height.equalTo(44)
+        }
     }
     
     @objc private func handleCardTapped() {
@@ -201,6 +221,44 @@ class LXNFCMainVC: LexarViewController, NFCNDEFReaderSessionDelegate {
         guard let url = URL(string: urlString) else { return }
         DispatchQueue.main.async {
             UIApplication.shared.open(url)
+        }
+    }
+    
+    //MARK:-- Email
+    @objc private func handleEmailButtonTapped() {
+        guard MFMailComposeViewController.canSendMail() else {
+            let alert = UIAlertController(title: "无法发送邮件", message: "请在设备上配置邮件账户", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "确定", style: .default))
+            present(alert, animated: true)
+            return
+        }
+
+        let mailVC = MFMailComposeViewController()
+        mailVC.mailComposeDelegate = self
+        mailVC.setSubject("关于NFC功能的反馈")
+        mailVC.setToRecipients(["support@example.com"])
+        mailVC.setMessageBody("你好，我在使用 NFC 功能时遇到一些问题，希望可以得到帮助。", isHTML: false)
+        present(mailVC, animated: true)
+    }
+}
+
+extension LXNFCMainVC: MFMailComposeViewControllerDelegate {
+    func mailComposeController(_ controller: MFMailComposeViewController,
+                                didFinishWith result: MFMailComposeResult,
+                                error: Error?) {
+        controller.dismiss(animated: true)
+        
+        switch result {
+        case .sent:
+            print("✅ 邮件已发送")
+        case .saved:
+            print("💾 邮件已保存草稿")
+        case .cancelled:
+            print("❌ 邮件已取消")
+        case .failed:
+            print("⚠️ 邮件发送失败：\(error?.localizedDescription ?? "未知错误")")
+        @unknown default:
+            break
         }
     }
 }
