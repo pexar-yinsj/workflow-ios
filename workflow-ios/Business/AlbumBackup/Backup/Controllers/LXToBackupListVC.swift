@@ -17,7 +17,7 @@ protocol LXToBackupListVCDelegate: AnyObject {
     func didTapBackupIcon(from controller: LXToBackupListVC)
 }
 
-class LXToBackupListVC: LexarViewController, UIGestureRecognizerDelegate {
+class LXToBackupListVC: LXBaseViewController, UIGestureRecognizerDelegate {
     
     weak var delegate: LXToBackupListVCDelegate?  // 添加代理属性
 

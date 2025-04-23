@@ -7,7 +7,6 @@
 
 import UIKit
 import Photos
-import ProgressHUD
 
 // 页面来源的枚举类型
 enum PhoneMediaListPageSource {

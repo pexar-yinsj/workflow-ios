@@ -26,6 +26,16 @@ extension String {
         numberFormatter.numberStyle = .decimal
         return numberFormatter.string(from: NSNumber(value: number)) ?? ""
     }
+    
+    /// 判断字符串是否是可被 WebView 打开的 URL（仅 http / https）
+    var lx_isValidWebURL: Bool {
+        guard let url = URL(string: self),
+              let scheme = url.scheme?.lowercased(),
+              (scheme == "http" || scheme == "https") else {
+            return false
+        }
+        return true
+    }
 }
 
 extension String {

@@ -19,7 +19,7 @@ protocol LXAlbumBackupVCDelegate: AnyObject {
     func didRequestCleanupPhotosBackup()
 }
 
-class LXAlbumBackupVC: LexarViewController, LXAlbumBackupSetupViewDelegate, PHPhotoLibraryChangeObserver, LXToBackupListVCDelegate{
+class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHPhotoLibraryChangeObserver, LXToBackupListVCDelegate{
     
     // MARK: - Properties
     private var initialSetupView: LXAlbumBackupSetupView?

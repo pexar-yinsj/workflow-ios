@@ -24,6 +24,8 @@ def common_pods
   pod 'SDWebImage', '5.19.7'
   pod 'SDWebImageWebPCoder', '0.8.5'
   pod 'GRDB.swift'
+  pod 'Alamofire'
+  pod 'SwiftyBeaver' #日志工具
   
 end
 

@@ -12,7 +12,7 @@ class LXTabbarProvider: LXTabBarController {
 
         // Configure custom view controllers
         let homeVC = LXHomePageVC()
-        let moreVC = LexarUserCenterViewController()
+        let moreVC = LXMoreVC()
 
         homeVC.tabBarItem = UITabBarItem(title: "main_nav_home".lx_localized(), image: UIImage(named: "tabbar_home_nor"), tag: 0)
         moreVC.tabBarItem = UITabBarItem(title: "main_nav_more".lx_localized(), image: UIImage(named: "tabbar_more_nor"), tag: 1)

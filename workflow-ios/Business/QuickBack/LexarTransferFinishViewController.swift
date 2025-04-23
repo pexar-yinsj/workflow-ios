@@ -21,7 +21,7 @@ enum overViewErrorType {
     case error_progress_stuck //进度卡住的情况
 }
 
-class LexarTransferFinishViewController: LexarViewController, UIDocumentPickerDelegate ,UIDocumentInteractionControllerDelegate {
+class LexarTransferFinishViewController: LXBaseViewController, UIDocumentPickerDelegate ,UIDocumentInteractionControllerDelegate {
     
     var retryClosure: (() -> Void)?
         

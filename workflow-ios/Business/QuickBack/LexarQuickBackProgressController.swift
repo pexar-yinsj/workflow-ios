@@ -31,7 +31,7 @@ class transferFinishModel : NSObject {
     var file_remaining_count: Int64 = 0
 }
 
-class LexarQuickBackProgressController: LexarViewController {
+class LexarQuickBackProgressController: LXBaseViewController {
 
     public var item_from: LexarDiskInfo!
     public var item_to: LexarDiskInfo!

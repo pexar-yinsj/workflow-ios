@@ -121,4 +121,33 @@ extension MMKV {
         didInitialize = true // 更新标志位
         print("[MMKV] Successfully initialized.")
     }
+    
+    // 存储自定义对象数组到本地
+    func saveCustomModelArrayToLocal<T: Codable>(_ array: [T], forKey key: String) {
+        do {
+            let data: Data
+            if array.isEmpty {
+                // 直接编码一个空数组，使得为空时也可以保存在本地
+                data = try JSONEncoder().encode([T]())
+            } else {
+                data = try JSONEncoder().encode(array)
+            }
+            self.set(data, forKey: key)
+        } catch {
+            print("❌ Failed to encode array for key '\(key)': \(error)")
+        }
+    }
+    
+    // 从本地读取自定义对象数组
+    func readLocalCustomModelArray<T: Codable>(of type: T.Type, forKey key: String) -> [T] {
+        guard let data = self.data(forKey: key) else {
+            return []
+        }
+        do {
+            let array = try JSONDecoder().decode([T].self, from: data)
+            return array
+        } catch {
+            return []
+        }
+    }
 }

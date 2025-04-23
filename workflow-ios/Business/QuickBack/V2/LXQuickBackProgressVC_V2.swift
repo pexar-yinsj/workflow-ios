@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LXQuickBackProgressVC_V2: LexarViewController {
+class LXQuickBackProgressVC_V2: LXBaseViewController {
 
     public var item_from: LexarDiskInfo!
     public var item_to: LexarDiskInfo!

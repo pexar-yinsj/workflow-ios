@@ -33,7 +33,7 @@ extension Notification.Name {
 
 }
 
-class LXHomePageVC: LexarViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
+class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
     
     var quickBack: LexarQuickBackController?
     private var isPresentingQuickBack: Bool = false

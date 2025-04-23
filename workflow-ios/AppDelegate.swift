@@ -15,6 +15,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        
+        // 网络权限请求
+        LXNetworkPermissionManager.checkNetworkPermission()
+        
         // 启动App，beginning
         logAppStart()
         

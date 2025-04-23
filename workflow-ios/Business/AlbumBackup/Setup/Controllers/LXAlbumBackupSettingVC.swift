@@ -6,7 +6,7 @@
 //
 import UIKit
 
-class LXAlbumBackupSettingVC: LexarViewController ,LXAlbumBackupSetupViewDelegate{
+class LXAlbumBackupSettingVC: LXBaseViewController ,LXAlbumBackupSetupViewDelegate{
 
     private var initialSetupView: LXAlbumBackupSetupView?
 

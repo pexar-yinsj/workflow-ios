@@ -6,7 +6,6 @@
 //
 
 import UIKit
-import ProgressHUD
 
 private struct cellID {
     static let CellID_disk = "CellID_disk"
@@ -17,7 +16,7 @@ protocol LexarQuickBackControllerDelegate: AnyObject {
     func didRequestCleanupQuickBackup()
 }
 
-class LexarQuickBackController: LexarViewController {
+class LexarQuickBackController: LXBaseViewController {
     
     // 声明 delegate 属性，weak 以避免循环引用
     weak var delegate: LexarQuickBackControllerDelegate?

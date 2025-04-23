@@ -5,7 +5,7 @@
 //  Created by Comic Zhang on 2024/9/26.
 //
 
-class LXSelectSystemAlbumsVC: LexarViewController, LXSelectAlbumViewDelegate{
+class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
     var selectAlbumsClosure: (() -> Void)?
     // 描述文案
     private let descriptionLabel: UILabel = {

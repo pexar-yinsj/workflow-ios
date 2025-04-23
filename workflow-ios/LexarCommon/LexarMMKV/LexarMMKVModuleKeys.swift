@@ -41,10 +41,10 @@ public struct Module_FilesManager_keys {
 // UserCenter Module & Keys
 public struct Module_UserCenter_keys {
     static let module_id = "Module_UserCenter"
-    
     static let k_userModelInfo = "userModelInfo"
-    
-    
+    static let k_socialMedia_lastUpdateTs = "k_socialMedia_lastUpdateTs"
+    static let k_socialMedia_list = "k_socialMedia_list"
+    static let k_socialMedia_discord = "k_socialMedia_discord"
 }
 
 // LoginStatus Module & Keys

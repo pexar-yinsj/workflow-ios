@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LexarQuickBackGuideController: LexarViewController {
+class LexarQuickBackGuideController: LXBaseViewController {
     
     var startCompletion: (() -> ())?
     private var imageArray: Array<String> = []

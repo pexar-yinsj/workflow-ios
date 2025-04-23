@@ -21,7 +21,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private var isHorizontalSwipe = false
     private var isVerticalSwipe = false
     private let bottomBar = LXPhotoPreviewBottomBar()
-    private var titleView: LexarMiniTitleView!
+    private var titleView: LXMiniTitleView!
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
     var mediaSections: [MediaSection] = []
@@ -101,7 +101,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         let statusBarHeight = getStatusBarHeight()
         
         // 创建 titleView，注意这里的 frame 是相对于 topMaskView 的坐标
-        titleView = LexarMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))
+        titleView = LXMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
         titleView.backgroundColor = .white
