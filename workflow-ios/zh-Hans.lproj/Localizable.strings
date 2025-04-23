@@ -240,3 +240,6 @@
 "app_album_unable_to_play" = "无法播放";
 "app_album_icloud_video_unable_to_play" = "该视频存储在 iCloud，无法在应用内播放。";
 "app_album_part_fail_tip_1" = "%d个项目已完成备份，%d个项目存储在 iCloud，需先下载到本地后再备份。";
+
+"about" = "关于";
+"app_social_media_title" = "关注我们";

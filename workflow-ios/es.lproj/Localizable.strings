@@ -238,3 +238,7 @@
 "app_album_unable_to_play" = "No se puede reproducir";
 "app_album_icloud_video_unable_to_play" = "Este video está almacenado en iCloud y no se puede reproducir en la aplicación.";
 "app_album_part_fail_tip_1" = "%d elementos respaldados. %d elementos están en iCloud y deben descargarse en el almacenamiento local antes de la copia de seguridad.";
+
+
+"about" = "Acerca de";
+"app_social_media_title" = "Síguenos en redes sociales";

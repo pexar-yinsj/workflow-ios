@@ -238,3 +238,6 @@
 "app_album_unable_to_play" = "재생할 수 없습니다";
 "app_album_icloud_video_unable_to_play" = "이 비디오는 iCloud에 저장되어 있으며 앱에서 재생할 수 없습니다.";
 "app_album_part_fail_tip_1" = "%d개의 항목이 백업되었습니다. %d개의 항목이 iCloud에 있으며 백업 전에 로컬 저장소로 다운로드해야 합니다.";
+
+"about" = "정보";
+"app_social_media_title" = "소셜 미디어에서 팔로우하세요";

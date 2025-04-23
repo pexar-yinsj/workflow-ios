@@ -239,3 +239,6 @@
 "app_album_unable_to_play" = "Unable to Play";
 "app_album_icloud_video_unable_to_play" = "This video is stored in iCloud and cannot be played in the app.";
 "app_album_part_fail_tip_1" = "%d items were backed up. %d items are stored in iCloud and must be downloaded to local storage before backup.";
+
+"about" = "About";
+"app_social_media_title" = "Follow Us on Social Media";

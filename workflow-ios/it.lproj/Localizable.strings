@@ -238,3 +238,7 @@
 "app_album_unable_to_play" = "Impossibile riprodurre";
 "app_album_icloud_video_unable_to_play" = "Questo video è archiviato su iCloud e non può essere riprodotto nell'app.";
 "app_album_part_fail_tip_1" = "%d elementi salvati. %d elementi sono su iCloud e devono essere scaricati nella memoria locale prima del backup.";
+
+
+"about" = "Informazioni";
+"app_social_media_title" = "Seguici sui social media";
