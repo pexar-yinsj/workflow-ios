@@ -76,18 +76,29 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     }
     
     private func updateUIConstraints () {
+        
+#if DOMESTIC
+        tableView.snp.makeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(titleView.snp.bottom).offset(24)
+            make.bottom.equalToSuperview()
+        }
+#elseif INTERNATIONAL
         discordView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom).offset(24)
         }
-        
-        tableView.snp.makeConstraints { make in
+       self.tableView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
-            make.top.equalTo(discordView.snp.bottom).offset(24)
+            make.top.equalTo(self.discordView.snp.bottom).offset(24)
             make.bottom.equalToSuperview()
         }
+        
+        self.view.layoutIfNeeded()
+#endif
     }
     
     /// 更新 discordView
@@ -109,6 +120,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     private func sendMorePageInfoRequest () {
         LXInteractionBlockerView.shared.show()
         ProgressHUD.animate()
+        print("hide ======== 1")
         LXMoreService.shared.getMorePageInfo { [weak self] result in
             guard let self = self else { return }
             switch result {
@@ -121,11 +133,14 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
                 self.viewModel = LXMoreService.shared.getNoDiscordAndSocialMediaData()
             }
             runOnMainThread { [self] in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    // 0.5 秒后隐藏 ProgressHUD 防止过快隐藏
+                print("hide ======== 2")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    print("hide ======== 3")
+                    // 0.1 秒后隐藏 ProgressHUD 防止过快隐藏
                     LXInteractionBlockerView.shared.dismiss()
                     ProgressHUD.dismiss()
                 }
+                print("hide ======== 4")
                 self.updateDiscordViewUI()
                 self.tableView.reloadData()
             }
