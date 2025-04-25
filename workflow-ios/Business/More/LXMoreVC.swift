@@ -51,16 +51,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-#if DOMESTIC
-        self.viewModel = LXMoreService.shared.getNoDiscordAndSocialMediaData()
-        runOnMainThread { [self] in
-            self.discordView.isHidden = true
-            self.updateUIConstraints()
-            self.tableView.reloadData()
-        }
-#elseif INTERNATIONAL
         sendMorePageInfoRequest()
-#endif
     }
         
     // MARK: - Private Methods
@@ -72,33 +63,38 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         discordView.isHidden = true
                
         self.view.addSubview(tableView)
-        updateUIConstraints()
-    }
-    
-    private func updateUIConstraints () {
         
-#if DOMESTIC
-        tableView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(titleView.snp.bottom).offset(24)
-            make.bottom.equalToSuperview()
-        }
-#elseif INTERNATIONAL
         discordView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom).offset(24)
         }
+        
        self.tableView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(self.discordView.snp.bottom).offset(24)
             make.bottom.equalToSuperview()
         }
+    }
+    
+    private func updateUIConstraints () {
+        if (discordView.isHidden) {
+            discordView.snp.remakeConstraints { make in
+                make.height.equalTo(0)
+            }
+        }
         
-        self.view.layoutIfNeeded()
-#endif
+        let tableViewTopView = (discordView.isHidden) ? self.titleView : discordView
+        self.tableView.snp.remakeConstraints { make in
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.equalTo(tableViewTopView.snp.bottom).offset(24)
+            make.bottom.equalToSuperview()
+        }
+        UIView.animate(withDuration: 0.1) {
+            self.view.layoutIfNeeded()
+        }
     }
     
     /// 更新 discordView
@@ -118,9 +114,6 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     
     /// 请求数据
     private func sendMorePageInfoRequest () {
-        LXInteractionBlockerView.shared.show()
-        ProgressHUD.animate()
-        print("hide ======== 1")
         LXMoreService.shared.getMorePageInfo { [weak self] result in
             guard let self = self else { return }
             switch result {
@@ -128,19 +121,11 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
                 // 拉取信息成功，刷新界面
                 self.viewModel = morePageInfo
             case .failure(let error):
-                // 拉取信息失败，不展示 discord 和 social media 入口
+                // 拉取信息失败，从本地获取 discord 和 social media 信息
                 logInfo("sendMorePageInfoRequest fail.")
-                self.viewModel = LXMoreService.shared.getNoDiscordAndSocialMediaData()
+                self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
             }
             runOnMainThread { [self] in
-                print("hide ======== 2")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    print("hide ======== 3")
-                    // 0.1 秒后隐藏 ProgressHUD 防止过快隐藏
-                    LXInteractionBlockerView.shared.dismiss()
-                    ProgressHUD.dismiss()
-                }
-                print("hide ======== 4")
                 self.updateDiscordViewUI()
                 self.tableView.reloadData()
             }

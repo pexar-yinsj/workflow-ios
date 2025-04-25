@@ -14,7 +14,10 @@ class LXMoreService: LXBaseService {
     public func getMorePageInfo (completion: @escaping (Result<LXMorePageModel, LXNetworkError>) -> Void) {
         // 如果是国内版本直接返回
 #if DOMESTIC
-        completion(.success(getNoDiscordAndSocialMediaData()))
+        let morePageModel = LXMorePageModel()
+        morePageModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
+        morePageModel.discord = nil
+        completion(.success(morePageModel))
         return
 #endif
         
@@ -43,11 +46,22 @@ class LXMoreService: LXBaseService {
         }
     }
     
-    /// 只返回 AboutItemList 的数据
-    public func getNoDiscordAndSocialMediaData () -> LXMorePageModel {
+    /// 从本地获取数据，例如无网络时从本地获取 discord 和 social media 的数据和 AboutItemList 一起拼接返回 LXMorePageModel
+    public func getMorePageInfoFromLocal () -> LXMorePageModel {
+        let localCommunityModel = getCommunityDataFromLocal()
+        
         let morePageModel = LXMorePageModel()
-        morePageModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
-        morePageModel.discord = nil
+        morePageModel.discord = localCommunityModel.discord
+        morePageModel.dataSource = []
+        if !(localCommunityModel.socialMediaList.isEmpty) {
+            // social media 有数据数据时需要返回，无数据时不返回
+            morePageModel.dataSource.append(localCommunityModel.socialMediaList)
+        }
+        
+        if !(getAboutItemList().isEmpty) {
+            // AboutItemList 有数据数据时需要返回，无数据时不返回
+            morePageModel.dataSource.append(getAboutItemList())
+        }
         return morePageModel
     }
     
@@ -77,17 +91,39 @@ class LXMoreService: LXBaseService {
         
         return [useItem, privacyItem, versionItem]
     }
-    
+        
     /// 将 MMKV 的 key 拼接上对应的 LanguageCode，防止切换语言后传参的时间戳不变导致了数据未更新
     private func getMoreServiceMMKVKey (_ mmkvKey: String = "") -> String {
         return String(format:"%@_%@", mmkvKey, LXUtils.getLanguageCode())
+    }
+    
+    /// 获取本地存储的 discord 和 social media 数据
+    private func getCommunityDataFromLocal () -> LXCommunityModel {
+        let communityModel = LXCommunityModel()
+        
+        let kv = LexarMMKVManager.shared.MMKV_Module_UserCenter()
+        communityModel.lastUpdateTs = kv.int64(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs), defaultValue: 0)
+
+        let mediaList: [LXSocialMediaModel] = kv.readLocalCustomModelArray(of: LXSocialMediaModel.self, forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_list))
+        communityModel.socialMediaList = mediaList
+        
+        if let data = kv.data(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_discord)),
+           let localDiscord = try? JSONDecoder().decode(LXDiscordModel.self, from: data) {
+            communityModel.discord = localDiscord
+        } else {
+            communityModel.discord = nil
+        }
+        return communityModel
     }
     
     /// 将获取到的数据保存到本地
     private func saveMorePageInfoToLocal (decodedModel: LXCommunityModel?, completion: @escaping (Result<LXMorePageModel, LXNetworkError>) -> Void) {
         guard let communityModel = decodedModel else {
             // social media 没有数据时只返回 AboutItemList
-            completion(.success(getNoDiscordAndSocialMediaData()))
+            let morePageModel = LXMorePageModel()
+            morePageModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
+            morePageModel.discord = nil
+            completion(.success(morePageModel))
             return
         }
         
@@ -96,13 +132,9 @@ class LXMoreService: LXBaseService {
         
         if localLastUpdateTs == communityModel.lastUpdateTs {
             // 如果服务端存储的 lastUpdateTs 跟本地存储的 lastUpdateTs 相等，则代表未更新，直接使用本地存储的数据
-            let mediaList: [LXSocialMediaModel] = kv.readLocalCustomModelArray(of: LXSocialMediaModel.self, forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_list))
-            communityModel.socialMediaList = mediaList
-            
-            if let data = kv.data(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_discord)),
-               let localDiscord = try? JSONDecoder().decode(LXDiscordModel.self, from: data) {
-                communityModel.discord = localDiscord
-            }
+            let localCommunityModel = getCommunityDataFromLocal()
+            communityModel.socialMediaList = localCommunityModel.socialMediaList
+            communityModel.discord = localCommunityModel.discord
         } else {
             // 如果服务端存储的 lastUpdateTs 跟本地存储的 lastUpdateTs 不相等，则代表已经更新，需要使用服务端的数据，同时将本地存储的数据更新
             kv.set(communityModel.lastUpdateTs, forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs))
