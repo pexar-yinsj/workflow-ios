@@ -51,7 +51,7 @@ class LXDiscordLabel: UIView {
         label.attributedText = attrText
         imageView.image = image
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
             self.updateImagePosition()
         }
     }

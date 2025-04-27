@@ -45,6 +45,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         titleView.leftBarType = .l_back
         titleView.title = NSLocalizedString("main_nav_more", comment: "")
         titleView.font = getLexarFont(type: .font_heading3)
+//        self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
         
         createUI()
     }
@@ -61,7 +62,6 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         self.view.addSubview(discordView)
         discordView.delegate = self
         discordView.isHidden = true
-               
         self.view.addSubview(tableView)
         
         discordView.snp.makeConstraints { make in
@@ -92,7 +92,8 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
             make.top.equalTo(tableViewTopView.snp.bottom).offset(24)
             make.bottom.equalToSuperview()
         }
-        UIView.animate(withDuration: 0.1) {
+        
+        UIView.animate(withDuration: 0.05) {
             self.view.layoutIfNeeded()
         }
     }
@@ -105,7 +106,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
             return
         }
         self.discordView.configUIWithModel(model: self.viewModel.discord)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             guard let self = self else { return }
             self.discordView.isHidden = false
             self.updateUIConstraints()
@@ -125,7 +126,9 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
                 logInfo("sendMorePageInfoRequest fail.")
                 self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
             }
-            runOnMainThread { [self] in
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                guard let self = self else { return }
                 self.updateDiscordViewUI()
                 self.tableView.reloadData()
             }

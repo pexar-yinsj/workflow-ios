@@ -39,7 +39,7 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
     private let labelWithImageView: LXDiscordLabel = {
         let labelWithImageView = LXDiscordLabel()
         labelWithImageView.configure(
-            text: "",
+            text: "                    ",
             textColor: getLexarColor(type:.color_card0),
             image: UIImage(named: "more_arrow")
         )
@@ -133,7 +133,7 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
                 )
             }
             // 异步设置
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.002) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
                 guard let self = self else { return }
                 self.updateUIConstraints()
             }
