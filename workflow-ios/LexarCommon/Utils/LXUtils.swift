@@ -117,5 +117,4 @@ class LXUtils {
     static func getDeviceUUID() -> String {
         return UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
     }
-    
 }

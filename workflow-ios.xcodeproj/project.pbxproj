@@ -216,6 +216,9 @@
 		DE5F28232D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
 		DE5F28242D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
 		DE5F28252D54B0CB00758B94 /* LXAlbumBackupSetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */; };
+		DEC896272DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXEnvironmentSwitcher.swift */; };
+		DEC896282DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXEnvironmentSwitcher.swift */; };
+		DEC896292DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXEnvironmentSwitcher.swift */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -730,6 +733,7 @@
 		DE5F27EE2D41E2C100758B94 /* SanFranciscoText-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Regular.otf"; sourceTree = "<group>"; };
 		DE5F27EF2D41E2C100758B94 /* SanFranciscoText-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Semibold.otf"; sourceTree = "<group>"; };
 		DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAlbumBackupSetManager.swift; sourceTree = "<group>"; };
+		DEC896262DBE321A00FD8A93 /* LXEnvironmentSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXEnvironmentSwitcher.swift; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -1269,6 +1273,7 @@
 			children = (
 				DE0024572DB1F14000D2EC58 /* LXUtils.swift */,
 				E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */,
+				DEC896262DBE321A00FD8A93 /* LXEnvironmentSwitcher.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -1936,6 +1941,7 @@
 				125AA38B2C5889B0009B2351 /* LexarProgressView.swift in Sources */,
 				DE00246D2DB6191F00D2EC58 /* LXAboutItemModel.swift in Sources */,
 				12C565422CF712C800128D4B /* LexarEnoughPowerView.swift in Sources */,
+				DEC896292DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */,
 				122B439F2C3BBA5100D05423 /* TimeInterval+Extension.swift in Sources */,
 				E9C12DCB2C9C10210009E939 /* LXPhotosAccess.swift in Sources */,
 				DE0024832DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
@@ -2096,6 +2102,7 @@
 				E98145562CE1E5DC009A9E91 /* LexarAlertController.swift in Sources */,
 				DE00246E2DB6191F00D2EC58 /* LXAboutItemModel.swift in Sources */,
 				E97B0C412D01D137005DD78B /* LXSSDLostConnectView.swift in Sources */,
+				DEC896272DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */,
 				E98145572CE1E5DC009A9E91 /* LXWebViewController.swift in Sources */,
 				E98145582CE1E5DC009A9E91 /* LexarMMKVModuleKeys.swift in Sources */,
 				DE0024812DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
@@ -2256,6 +2263,7 @@
 				E98145B92CE1E5F2009A9E91 /* LexarAlertController.swift in Sources */,
 				DE00246F2DB6191F00D2EC58 /* LXAboutItemModel.swift in Sources */,
 				E97B0C422D01D137005DD78B /* LXSSDLostConnectView.swift in Sources */,
+				DEC896282DBE323800FD8A93 /* LXEnvironmentSwitcher.swift in Sources */,
 				E98145BA2CE1E5F2009A9E91 /* LXWebViewController.swift in Sources */,
 				E98145BB2CE1E5F2009A9E91 /* LexarMMKVModuleKeys.swift in Sources */,
 				DE0024822DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
@@ -2637,7 +2645,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2689,7 +2697,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -2740,7 +2748,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -2791,11 +2799,21 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"COCOAPODS=1",
+					"$(inherited)",
+					"SD_WEBP=1",
+					"$(inherited)",
+					"PB_FIELD_32BIT=1",
+					"PB_NO_PACKED_STRUCTS=1",
+					"PB_ENABLE_MALLOC=1",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar copy2-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
@@ -2841,7 +2859,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2890,7 +2908,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202404251840;
+				CURRENT_PROJECT_VERSION = 202504271530;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;

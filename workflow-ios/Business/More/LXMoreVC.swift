@@ -41,6 +41,10 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        /// 增加调试入口
+        LXEnvironmentSwitcher.shared.setup()
+        
         titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back
         titleView.title = NSLocalizedString("main_nav_more", comment: "")

@@ -14,6 +14,7 @@ class LXDiscordModel: LXBaseModel {
     var bgColour: String = "" // 背景的颜色
     var fontColour: String = "" // 背景的颜色
     var arrow: String = "" // 小箭头的图 url
+    var eventKey: String = "" // 数据上报的 key
 
     required init() {
         super.init()
@@ -28,6 +29,7 @@ class LXDiscordModel: LXBaseModel {
         self.bgColour = try container.decode(String.self, forKey: .bgColour)
         self.fontColour = try container.decode(String.self, forKey: .fontColour)
         self.arrow = try container.decode(String.self, forKey: .arrow)
+        self.eventKey = try container.decode(String.self, forKey: .eventKey)
         try super.init(from: decoder)
     }
     
@@ -42,6 +44,7 @@ class LXDiscordModel: LXBaseModel {
         try container.encode(bgColour, forKey: .bgColour)
         try container.encode(fontColour, forKey: .fontColour)
         try container.encode(arrow, forKey: .arrow)
+        try container.encode(eventKey, forKey: .eventKey)
         try super.encode(to: encoder)
     }
 
@@ -53,5 +56,6 @@ class LXDiscordModel: LXBaseModel {
         case bgColour
         case fontColour
         case arrow
+        case eventKey
     }
 }
