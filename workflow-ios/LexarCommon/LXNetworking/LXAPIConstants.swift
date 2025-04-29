@@ -7,8 +7,6 @@
 
 import Foundation
 
-
-
 struct LXAppBaseURL {
     static let lx_test = "https://digitalframe-test.pexar.com"
     static let lx_production = "https://m.lexar.com"

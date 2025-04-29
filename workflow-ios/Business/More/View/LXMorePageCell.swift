@@ -68,7 +68,7 @@ class LXMorePageCell: UITableViewCell {
 
         l_line.snp.makeConstraints { make in
             make.left.equalTo(24)
-            make.right.equalTo(-24)
+            make.right.equalTo(0)
             make.bottom.equalTo(0)
             make.height.equalTo(1)
         }

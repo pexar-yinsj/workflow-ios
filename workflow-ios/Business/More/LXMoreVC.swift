@@ -206,6 +206,16 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
         return footerView
     }
     
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        let sectionList = LXMoreService.shared.getSectionHeaderTitles()
+        guard self.viewModel.dataSource.count > 1,
+              (sectionList.count > section) else {
+            //  跟交互确认了，当只有一个 section 的时候不展示 header
+            return 0.01 // 不要写 0
+        }
+        return 30
+    }
+    
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let sectionList = LXMoreService.shared.getSectionHeaderTitles()
         guard let header = tableView.dequeueReusableHeaderFooterView(withIdentifier: LXMorePageSectionHeader.reuseIdentifier) as? LXMorePageSectionHeader,
@@ -213,7 +223,7 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
               (sectionList.count > section),
               let sectionTitle = sectionList[section]  else {
             //  跟交互确认了，当只有一个 section 的时候不展示 header
-            return UIView()
+            return UIView(frame: .zero)
         }
         header.configSectionHeaderWithTitle(title: sectionTitle)
         return header
