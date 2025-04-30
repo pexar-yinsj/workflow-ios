@@ -16,7 +16,8 @@ private struct MorePageCellType {
 
 class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     private lazy var discordView: LXDiscordView = {
-        return LXDiscordView()
+        let discordView = LXDiscordView()
+        return discordView
     }()
     
     private lazy var tableView: UITableView = {
@@ -49,7 +50,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         titleView.leftBarType = .l_back
         titleView.title = NSLocalizedString("main_nav_more", comment: "")
         titleView.font = getLexarFont(type: .font_heading3)
-//        self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
+        self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
         
         createUI()
     }
@@ -62,58 +63,39 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
     // MARK: - Private Methods
     private func createUI() {
         self.view.backgroundColor = getLexarColor(type: .color_background0)
-        
-        self.view.addSubview(discordView)
-        discordView.delegate = self
-        discordView.isHidden = true
         self.view.addSubview(tableView)
-        
-        discordView.snp.makeConstraints { make in
+        discordView.isHidden = true
+        discordView.delegate = self
+        tableView.tableHeaderView = discordView
+        self.tableView.snp.makeConstraints { make in
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom).offset(24)
-        }
-        
-       self.tableView.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(self.discordView.snp.bottom).offset(24)
-            make.bottom.equalToSuperview()
-        }
-    }
-    
-    private func updateUIConstraints () {
-        if (discordView.isHidden) {
-            discordView.snp.remakeConstraints { make in
-                make.height.equalTo(0)
-            }
-        }
-        
-        let tableViewTopView = (discordView.isHidden) ? self.titleView : discordView
-        self.tableView.snp.remakeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.top.equalTo(tableViewTopView.snp.bottom).offset(24)
-            make.bottom.equalToSuperview()
-        }
-        
-        UIView.animate(withDuration: 0.05) {
-            self.view.layoutIfNeeded()
+            make.bottom.equalTo(-(95 + 24))
         }
     }
     
     /// 更新 discordView
-    private func updateDiscordViewUI () {
-        guard let discord = self.viewModel.discord, !(discord.url == "") else {
-            self.discordView.isHidden = true
-            self.updateUIConstraints()
-            return
-        }
-        self.discordView.configUIWithModel(model: self.viewModel.discord)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+    private func updateUIConstraints () {
+        runOnMainThread { [weak self] in
             guard let self = self else { return }
-            self.discordView.isHidden = false
-            self.updateUIConstraints()
+            if let discord = self.viewModel.discord, !(discord.url == "") {
+                self.discordView.configUIWithModel(model: self.viewModel.discord, width: tableView.bounds.width)
+                // 自动计算 header 高度
+                let targetSize = self.discordView.systemLayoutSizeFitting(CGSize(width: tableView.bounds.width, height: 0))
+                self.discordView.frame.size.height = targetSize.height
+                self.tableView.tableHeaderView = self.discordView
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+                    self.discordView.isHidden = false
+                }
+            } else {
+                self.discordView.isHidden = true
+                self.discordView.snp.remakeConstraints { make in
+                    make.height.equalTo(0)
+                }
+                self.tableView.tableHeaderView = UIView(frame: .zero)
+                self.view.layoutIfNeeded()
+            }
         }
     }
     
@@ -131,11 +113,8 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
                 self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
             }
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                guard let self = self else { return }
-                self.updateDiscordViewUI()
-                self.tableView.reloadData()
-            }
+            self.updateUIConstraints()
+            self.tableView.reloadData()
         }
     }
     

@@ -17,6 +17,12 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
     
     weak var delegate: LXDiscordViewDelegate?
     
+    // 背景的 View
+    private let containerView: UIView = {
+        let containerView = UIView()
+        return containerView
+    }()
+    
     // lexar logo 图
     private let logoImageView: UIImageView = {
         let imageView = UIImageView()
@@ -34,16 +40,24 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
-        
-    // 文案"加入官方 discord 服务吧" 的 UILabel 和小箭头封装的 view
-    private let labelWithImageView: LXDiscordLabel = {
-        let labelWithImageView = LXDiscordLabel()
-        labelWithImageView.configure(
-            text: "                    ",
-            textColor: getLexarColor(type:.color_card0),
-            image: UIImage(named: "more_arrow")
-        )
-        return labelWithImageView
+    
+    // 文案"加入官方 discord 服务吧" 的 UILabel
+    private let contentLabel: UILabel = {
+        let contentLabel = UILabel()
+        contentLabel.numberOfLines = 5
+        contentLabel.lineBreakMode = .byTruncatingTail
+        contentLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        contentLabel.textAlignment = .left
+        contentLabel.textColor = getLexarColor(type:.color_card0)
+        return contentLabel
+    }()
+    
+    // arrow 的图
+    private let arrowImageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "more_arrow")
+        imageView.contentMode = .scaleAspectFit
+        return imageView
     }()
     
     override init(frame: CGRect) {
@@ -57,19 +71,18 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
     }
     
     private func setupUI() {
-        self.backgroundColor = getLexarColor(type:.color_text0)
-        self.addSubview(logoImageView)
-        self.addSubview(iconImageView)
-        self.addSubview(labelWithImageView)
+        self.backgroundColor = getLexarColor(type: .color_background0)
+        self.addSubview(containerView)
+        containerView.addSubview(logoImageView)
+        containerView.addSubview(iconImageView)
+        containerView.addSubview(contentLabel)
+        containerView.addSubview(arrowImageView)
         
-        updateUIConstraints()
+        containerView.snp.makeConstraints { make in
+            make.top.left.right.equalToSuperview().offset(0)
+            make.width.equalToSuperview()
+        }
         
-        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(clickedDiscord))
-        tapGesture.delegate = self
-        self.addGestureRecognizer(tapGesture)
-    }
-    
-    private func updateUIConstraints () {
         logoImageView.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(18)
             make.left.equalToSuperview().offset(22)
@@ -84,19 +97,21 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
             make.height.equalTo(41)
         }
         
-        labelWithImageView.snp.makeConstraints { make in
+        contentLabel.snp.makeConstraints { make in
             make.top.equalTo(logoImageView.snp.bottom).offset(8)
             make.left.equalToSuperview().offset(22)
             make.right.equalTo(iconImageView.snp.left).offset(-48)
         }
         
-        self.snp.makeConstraints { make in
-            make.bottom.equalTo(labelWithImageView.snp.bottom).offset(18)
+        arrowImageView.snp.makeConstraints { make in
+            make.size.equalTo(CGSize(width: 16, height: 16))
+            make.left.equalTo(contentLabel.snp.right).offset(8) // 初始挂钩，稍后动态调整
+            make.bottom.equalTo(contentLabel) // 只是临时占位
         }
         
-        // 设置圆角
-        self.layoutIfNeeded()
-        self.lx_setCornerRadius(topLeft: 10, topRight: 40, bottomLeft: 40, bottomRight: 10)
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(clickedDiscord))
+        tapGesture.delegate = self
+        self.addGestureRecognizer(tapGesture)
     }
     
     /// 点击事件
@@ -107,36 +122,93 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
     }
     
     /// 获取到数据后更新 UI
-    func configUIWithModel (model: LXDiscordModel?) {
+    func configUIWithModel (model: LXDiscordModel?, width: CGFloat) {
         guard let discordModel = model, !(discordModel.url == "") else {
             self.isHidden = true
             return
         }
-        
-        self.backgroundColor = UIColor.colorWith(hexString: discordModel.bgColour)
+
+        containerView.backgroundColor = UIColor.colorWith(hexString: discordModel.bgColour)
         logoImageView.lx_setImage(with: discordModel.logo, placeholder: "more_logo")
         iconImageView.lx_setImage(with: discordModel.icon, placeholder: "more_icon")
+        arrowImageView.lx_setImage(with: discordModel.arrow, placeholder: "more_arrow")
+        contentLabel.text = discordModel.content
+        contentLabel.textColor = UIColor.colorWith(hexString: discordModel.fontColour)
         
-        UIImage.lx_fromURL(discordModel.arrow) {[weak self] image in
-            guard let self = self else { return }
-            if let arrowImage = image {
-                self.labelWithImageView.configure(
-                    text: discordModel.content,
-                    textColor: UIColor.colorWith(hexString: discordModel.fontColour),
-                    image: arrowImage
-                )
-            } else {
-                self.labelWithImageView.configure(
-                    text: discordModel.content,
-                    textColor: UIColor.colorWith(hexString: discordModel.fontColour),
-                    image: UIImage(named: "more_arrow")
-                )
+        // 强制布局一次以便获取文本显示尺寸
+        layoutIfNeeded()
+        
+        // 计算最后一个“可见字符”的 frame（包含 `.maxX` 和 `.midY`）
+        let lastVisiblePoint = lastVisibleCharacterPosition(text: contentLabel.text ?? "", font: UIFont.systemFont(ofSize: 18, weight: .bold), width: (width - 22 - 56 - 22 - 48), maxLines: 5)
+        // 计算最后一行的位置
+        if let lastVisibleCharPoint = lastVisiblePoint {
+            arrowImageView.snp.remakeConstraints { make in
+                make.size.equalTo(CGSize(width: 16, height: 16))
+                make.left.equalTo(contentLabel.snp.left).offset(lastVisibleCharPoint.x + 8)
+                make.bottom.equalTo(contentLabel.snp.bottom).offset(-4)
             }
-            // 异步设置
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
-                guard let self = self else { return }
-                self.updateUIConstraints()
+        } else {
+            arrowImageView.snp.remakeConstraints { make in
+                make.size.equalTo(CGSize(width: 16, height: 16))
+                make.left.equalTo(contentLabel.snp.right).offset(8)
+                make.centerY.equalTo(contentLabel.snp.centerY)
             }
         }
+        
+        containerView.snp.makeConstraints { make in
+            make.width.equalToSuperview()
+            make.bottom.equalTo(contentLabel.snp.bottom).offset(18)
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
+            // 设置圆角
+            self.containerView.lx_setCornerRadius(topLeft: 10, topRight: 40, bottomLeft: 40, bottomRight: 10)
+        }
+        
+        self.snp.makeConstraints { make in
+            make.top.left.right.equalToSuperview().offset(0)
+            make.width.equalToSuperview()
+            make.bottom.equalTo(containerView.snp.bottom).offset(24)
+        }
+        self.layoutIfNeeded()
+    }
+    
+    /// 计算 UILabel 最后一个“可见字符”的 frame（包含 `.maxX` 和 `.midY`）
+    func lastVisibleCharacterPosition(
+        text: String,
+        font: UIFont,
+        width: CGFloat,
+        maxLines: Int
+    ) -> CGPoint? {
+        // 1. 构建 TextKit 组件
+        let textStorage = NSTextStorage(string: text, attributes: [.font: font])
+        
+        let textContainer = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        textContainer.maximumNumberOfLines = maxLines
+        textContainer.lineBreakMode = .byTruncatingTail
+        textContainer.lineFragmentPadding = 0
+
+        let layoutManager = NSLayoutManager()
+        layoutManager.addTextContainer(textContainer)
+        textStorage.addLayoutManager(layoutManager)
+
+        // 2. 触发布局计算
+        layoutManager.glyphRange(for: textContainer)
+
+        // 3. 获取可见字符范围
+        let visibleRange = layoutManager.characterRange(forGlyphRange: layoutManager.glyphRange(for: textContainer), actualGlyphRange: nil)
+
+        guard visibleRange.length > 0 else { return nil }
+
+        // 4. 最后一个字符索引
+        let lastCharIndex = visibleRange.location + visibleRange.length - 1
+
+        var glyphRange = NSRange(location: lastCharIndex, length: 1)
+
+        // 5. 获取该字符的 rect
+        let boundingRect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+
+        // 6. 返回 CGPoint(x: maxX, y: midY)
+        return CGPoint(x: boundingRect.maxX, y: boundingRect.midY)
     }
 }

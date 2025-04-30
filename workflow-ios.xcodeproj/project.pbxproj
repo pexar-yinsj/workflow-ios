@@ -177,9 +177,6 @@
 		DE0024912DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
 		DE0024922DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
 		DE0024932DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
-		DE0024992DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024982DB8E6A700D2EC58 /* LXDiscordLabel.swift */; };
-		DE00249A2DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024982DB8E6A700D2EC58 /* LXDiscordLabel.swift */; };
-		DE00249B2DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024982DB8E6A700D2EC58 /* LXDiscordLabel.swift */; };
 		DE275C842D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
 		DE275C852D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
 		DE275C862D2CC89F005819F8 /* LXWeakProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C832D2CC897005819F8 /* LXWeakProxy.swift */; };
@@ -720,7 +717,6 @@
 		DE0024882DB79D7400D2EC58 /* UIView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+LXExtension.swift"; sourceTree = "<group>"; };
 		DE00248C2DB7C1DB00D2EC58 /* UILabel+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UILabel+LXExtension.swift"; sourceTree = "<group>"; };
 		DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+LXExtension.swift"; sourceTree = "<group>"; };
-		DE0024982DB8E6A700D2EC58 /* LXDiscordLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDiscordLabel.swift; sourceTree = "<group>"; };
 		DE275C832D2CC897005819F8 /* LXWeakProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXWeakProxy.swift; sourceTree = "<group>"; };
 		DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+LXExtension.swift"; sourceTree = "<group>"; };
 		DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+LXExtension.swift"; sourceTree = "<group>"; };
@@ -856,7 +852,6 @@
 			isa = PBXGroup;
 			children = (
 				DE0024602DB2622500D2EC58 /* LXDiscordView.swift */,
-				DE0024982DB8E6A700D2EC58 /* LXDiscordLabel.swift */,
 				DE0024782DB73ABF00D2EC58 /* LXMorePageSectionHeader.swift */,
 				125AA2F12C523BE5009B2351 /* LXMorePageCell.swift */,
 			);
@@ -1978,7 +1973,6 @@
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,
 				E92A704C2CBD3971006851BB /* LXAlbumBackupSetupView.swift in Sources */,
 				12D4AB7A2C22C5EF00D0A5CA /* LexarDiskInfo.swift in Sources */,
-				DE0024992DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */,
 				12FB558E2C7D5EBD00C4529E /* LXSelectAlbumHeader.swift in Sources */,
 				E92A703F2CAD2E27006851BB /* LXAlbumBackupContainerView.swift in Sources */,
 				E9C12DE42CA0FF170009E939 /* LXExternalSSDMediaAccess.swift in Sources */,
@@ -2139,7 +2133,6 @@
 				E981456A2CE1E5DC009A9E91 /* LXLogRecoder.swift in Sources */,
 				E981456B2CE1E5DC009A9E91 /* LexarDiskCheckCell.swift in Sources */,
 				E981456C2CE1E5DC009A9E91 /* LexarFileHash.swift in Sources */,
-				DE00249B2DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */,
 				DE275C8B2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				E97B0C3B2D01D0D1005DD78B /* LXMediaCell.swift in Sources */,
 				E981456D2CE1E5DC009A9E91 /* LexarQuickBackProgressController.swift in Sources */,
@@ -2300,7 +2293,6 @@
 				E98145CD2CE1E5F2009A9E91 /* LXLogRecoder.swift in Sources */,
 				E98145CE2CE1E5F2009A9E91 /* LexarDiskCheckCell.swift in Sources */,
 				E98145CF2CE1E5F2009A9E91 /* LexarFileHash.swift in Sources */,
-				DE00249A2DB8E6B600D2EC58 /* LXDiscordLabel.swift in Sources */,
 				DE275C8A2D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				E97B0C3C2D01D0D1005DD78B /* LXMediaCell.swift in Sources */,
 				E98145D02CE1E5F2009A9E91 /* LexarQuickBackProgressController.swift in Sources */,
