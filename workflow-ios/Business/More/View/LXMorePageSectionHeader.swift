@@ -27,7 +27,7 @@ class LXMorePageSectionHeader: UITableViewHeaderFooterView {
 
         titleLabel.backgroundColor = getLexarColor(type: .color_background0)
         titleLabel.textColor = getLexarColor(type:.color_text3)
-        titleLabel.font = UIFont.systemFont(ofSize: 13)
+        titleLabel.font = UIFont.systemFont(ofSize: 13, weight: .medium)
         titleLabel.textAlignment = .left
         titleLabel.numberOfLines = 0
         titleLabel.lineBreakMode = .byWordWrapping

@@ -80,14 +80,13 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         runOnMainThread { [weak self] in
             guard let self = self else { return }
             if let discord = self.viewModel.discord, !(discord.url == "") {
+                self.discordView.isHidden = false
+                self.tableView.tableHeaderView = self.discordView
                 self.discordView.configUIWithModel(model: self.viewModel.discord, width: tableView.bounds.width)
                 // 自动计算 header 高度
                 let targetSize = self.discordView.systemLayoutSizeFitting(CGSize(width: tableView.bounds.width, height: 0))
                 self.discordView.frame.size.height = targetSize.height
                 self.tableView.tableHeaderView = self.discordView
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
-                    self.discordView.isHidden = false
-                }
             } else {
                 self.discordView.isHidden = true
                 self.discordView.snp.remakeConstraints { make in
@@ -110,7 +109,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
             case .failure(let error):
                 // 拉取信息失败，从本地获取 discord 和 social media 信息
                 logInfo("sendMorePageInfoRequest fail.")
-                self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal()
+                self.viewModel = LXMoreService.shared.getMorePageInfoFromLocal(true)
             }
             
             self.updateUIConstraints()

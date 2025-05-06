@@ -165,7 +165,7 @@ class LXDiscordView: UIView, UIGestureRecognizerDelegate {
             self.containerView.lx_setCornerRadius(topLeft: 10, topRight: 40, bottomLeft: 40, bottomRight: 10)
         }
         
-        self.snp.makeConstraints { make in
+        self.snp.remakeConstraints { make in
             make.top.left.right.equalToSuperview().offset(0)
             make.width.equalToSuperview()
             make.bottom.equalTo(containerView.snp.bottom).offset(24)

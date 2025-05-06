@@ -47,13 +47,21 @@ class LXMoreService: LXBaseService {
     }
     
     /// 从本地获取数据，例如无网络时从本地获取 discord 和 social media 的数据和 AboutItemList 一起拼接返回 LXMorePageModel
-    public func getMorePageInfoFromLocal () -> LXMorePageModel {
+    public func getMorePageInfoFromLocal (_ fail: Bool = false) -> LXMorePageModel {
 #if DOMESTIC
         let moreModel = LXMorePageModel()
         moreModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
         moreModel.discord = nil
         return moreModel
 #endif
+        if fail {
+            // 如果是网络失败，则直接返回 AboutItem 数据，不展示社交入口
+            let moreModel = LXMorePageModel()
+            moreModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
+            moreModel.discord = nil
+            return moreModel
+        }
+        
         let localCommunityModel = getCommunityDataFromLocal()
         
         let morePageModel = LXMorePageModel()
