@@ -154,6 +154,9 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
             return
         }
         openUrlWithSafari(discord.url)
+        if !(discord.eventKey == "") {
+            LXReportManager.shared.trackCustomEvent(eventName: discord.eventKey)
+        }
     }
 }
 
@@ -232,6 +235,9 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
             if socialMediaModel.url == "" { return }
             tableView.deselectRow(at: indexPath, animated: true)
             openUrlWithSafari(socialMediaModel.url)
+            if !(socialMediaModel.eventKey == "") {
+                LXReportManager.shared.trackCustomEvent(eventName: socialMediaModel.eventKey)
+            }
         case let aboutItemModel as LXAboutItemModel:
             // 点击了 About Item 的 cell
             if !aboutItemModel.url.lx_isValidWebURL { return }
