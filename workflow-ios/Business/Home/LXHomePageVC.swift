@@ -30,7 +30,7 @@ extension Notification.Name {
     
     // 相册数组源合并更新
     static let mergeMediaItemsIntoCachedSourceUpdated = Notification.Name("mergeMediaItemsIntoCachedSourceUpdated")
-
+    
 }
 
 class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
@@ -55,51 +55,64 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         initView()
     }
     
-    func initView() {
+    private func initView() {
         titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back
         titleView.title = ""
         view.addSubview(titleView)
-        
-        // Adding the head image view
         view.addSubview(headImageView)
         
         headImageView.snp.makeConstraints { make in
             make.top.equalTo(view.snp.top)
             make.left.right.equalToSuperview()
-            make.height.equalTo(view.snp.width).multipliedBy(332.0 / 393.0) // Keep aspect ratio
+            make.height.equalTo(view.snp.width).multipliedBy(332.0 / 393.0)
         }
         
-        // Setup table view below the head image view
-        setupTableView()
+        let containerView = UIView()
+        containerView.backgroundColor = getLexarColor(type: .color_background0)
+        
+        containerView.layer.cornerRadius = 32
+        containerView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        containerView.clipsToBounds = true
+        view.addSubview(containerView)
+        
+        let headerView = UIView()
+        headerView.backgroundColor = .clear
+        containerView.addSubview(headerView)
+        
+        let footerView = UIView()
+        footerView.backgroundColor = .clear
+        containerView.addSubview(footerView)
+        
+        tableView.delegate = self
+        tableView.dataSource = self
+        tableView.isScrollEnabled = true
+        tableView.separatorStyle = .none
+        tableView.backgroundColor = getLexarColor(type: .color_background0)
+        tableView.register(LXModuleEnterCell.self, forCellReuseIdentifier: LXModuleEnterCell.identifier)
+        containerView.addSubview(tableView)
+        
+        containerView.snp.makeConstraints { make in
+            make.top.equalTo(headImageView.snp.bottom).offset(-43)
+            make.left.right.bottom.equalToSuperview()
+        }
+        
+        headerView.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.height.equalTo(43)
+        }
+        
+        footerView.snp.makeConstraints { make in
+            make.bottom.leading.trailing.equalToSuperview()
+            make.height.equalTo(99 + 32)
+        }
+        
+        tableView.snp.makeConstraints { make in
+            make.top.equalTo(headerView.snp.bottom)
+            make.bottom.equalTo(footerView.snp.top)
+            make.leading.trailing.equalToSuperview()
+        }
     }
-    
-    private func setupTableView() {
-           // Create the tableHeaderView with a height of 43
-           let headerView = UIView()
-           headerView.frame = CGRect(x: 0, y: 0, width: view.frame.width, height: 43)
-           headerView.backgroundColor = .clear // You can change the background color if necessary
-           
-           tableView.tableHeaderView = headerView
-           
-           tableView.delegate = self
-           tableView.dataSource = self
-           tableView.isScrollEnabled = false
-           tableView.separatorStyle = .none
-           tableView.backgroundColor = getLexarColor(type: .color_background0)
-           tableView.register(LXModuleEnterCell.self, forCellReuseIdentifier: LXModuleEnterCell.identifier)
-           view.addSubview(tableView)
-           
-           tableView.snp.makeConstraints { make in
-               make.top.equalTo(headImageView.snp.bottom).offset(-43) // Adjust the position to account for header
-               make.left.right.bottom.equalToSuperview()
-           }
-           
-           // Apply rounded corners to the top-left and top-right corners of the table view
-           tableView.layer.cornerRadius = 32
-           tableView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner] // Top-left and top-right
-           tableView.clipsToBounds = true
-       }
     
     // MARK: - TableView DataSource and Delegate Methods
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -144,7 +157,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         }
     }
     
-    func backupAction() {        
+    func backupAction() {
         if quickBack == nil {
             quickBack = LexarQuickBackController()
             quickBack?.delegate = self
@@ -175,7 +188,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         }
         
         // TODO:Comic 开启备份前需要做一些reset操作,因为之前可能是从cancelling状态过来的，这里需要注意一下
-//        LXPhotoBackupManager.shared?.reset()
+        //        LXPhotoBackupManager.shared?.reset()
         LXPhotoBackupManager.releaseInstance()
         LXPhotoBackupManager.createInstance()
         

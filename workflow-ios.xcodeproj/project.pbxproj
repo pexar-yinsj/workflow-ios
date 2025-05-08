@@ -957,10 +957,11 @@
 			isa = PBXGroup;
 			children = (
 				DE43944A2DCC80A900B5898A /* LXModuleManager */,
-				12E558782C7732F8002CFB83 /* AlbumBackup */,
-				12D0EB542C2BB46100E6E84A /* QuickBack */,
 				12DC8DEC2C0DB6E700330F35 /* Home */,
 				12DC8DED2C0DB6E700330F35 /* More */,
+				12E558782C7732F8002CFB83 /* AlbumBackup */,
+				12D0EB542C2BB46100E6E84A /* QuickBack */,
+				DE43944B2DCC8D8600B5898A /* NFC */,
 			);
 			path = Business;
 			sourceTree = "<group>";
@@ -1145,6 +1146,13 @@
 				E99CD2682CC10A20002E3F53 /* LXTabbarProvider.swift */,
 			);
 			path = LXModuleManager;
+			sourceTree = "<group>";
+		};
+		DE43944B2DCC8D8600B5898A /* NFC */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = NFC;
 			sourceTree = "<group>";
 		};
 		DE5F27F02D41E2C100758B94 /* SanFranciscoText */ = {
