@@ -1,5 +1,5 @@
 //
-//  LexarActionSheetViewController.swift
+//  LXActionSheetVC.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/7/24.
@@ -18,10 +18,10 @@ enum ActionSheetContentType {
 
 typealias StringClosureCallback = (String) -> Void
 
-class LexarActionSheetViewController: UIViewController {
+class LXActionSheetVC: UIViewController {
     
-    public var item_from: LexarDiskInfo!
-    public var item_to: LexarDiskInfo!
+    public var item_from: LXDiskInfo!
+    public var item_to: LXDiskInfo!
     
     var filterData : [ContentItem] = []
     var selectedFilterData : [FilterRuleType] = []
@@ -102,7 +102,7 @@ class LexarActionSheetViewController: UIViewController {
         UIView.animate(withDuration: 0.3, delay: 0.0, options: [], animations: {
             self.view.backgroundColor = getLexarColor(type:.color_view_clear)
         }, completion: { _ in
-            print(message: "[LexarActionSheetViewController] viewDidAppear")
+            print(message: "[LXActionSheetVC] viewDidAppear")
         })
         
         switch actionSheetType {
@@ -204,7 +204,7 @@ class LexarActionSheetViewController: UIViewController {
         }
         
         setNameView.datePickerClosure = { [self] in
-            let pick = LexarActionSheetViewController()
+            let pick = LXActionSheetVC()
             pick.actionSheetType = .calendarPicker
             pick.item_from = item_from
             pick.item_to = item_to
@@ -227,10 +227,9 @@ class LexarActionSheetViewController: UIViewController {
             
             let nameValid = self.checkName(name: name)
             if nameValid {
-                LXLocalNotificationService.checkNotificationAccess { granted in
+                LXLocalNotificationService.shared.checkNotificationAccess { granted in
                     self.checkFolder(name: name)
                 }
-//                self.checkNotificationAccess(name)
             } else {
                 LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_folder_name_rules", comment: ""), buttons: [NSLocalizedString("ok", comment: "")]) { action, index in
                     // 重置标志位，允许再次点击
@@ -247,47 +246,7 @@ class LexarActionSheetViewController: UIViewController {
             print(message: "[setFolderName] show nameView animation complete")
         })
     
-    }
-    
-//    // 检查是否允许通知
-//    @objc func checkNotificationAccess (_ name: String) {
-//        DispatchQueue.main.async { [self] in
-//            let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-//            let accept = mmkv.bool(forKey: Module_private_keys.k_notificationPopupShowStatus)
-//            if accept == true {
-//                self.checkFolder(name: name)
-//            } else {
-//                self.showNotificationAccessAlert(name)
-//            }
-//        }
-//    }
-//    
-//    // 展示通知权限的弹窗
-//    private func showNotificationAccessAlert (_ name: String) {
-//        DispatchQueue.main.async { [self] in
-//            let alertView = LXAlertView()
-//            let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
-//            contentView.allowClosure = {
-//                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-//                mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
-//                alertView.dismissCustomContentAlertView()
-//                LXLocalNotificationService.requestNotificationAuthorizationWithCompletion {[self] granted in
-//                    self.checkFolder(name: name)
-//                }
-//            }
-//            contentView.cancleClosure = {[self] in
-//                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-//                mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
-//                alertView.dismissCustomContentAlertView()
-//                self.checkFolder(name: name)
-//            }
-//            
-//            alertView.showCustomContentAlertView(contentView)
-//        }
-//        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
-//        mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
-//    }
-    
+    }    
     
     func checkFolder(name: String) {
         let des = getLexarFileUrl(sourceUrl: item_to.path.absoluteString, item: name)
@@ -458,7 +417,7 @@ class LexarActionSheetViewController: UIViewController {
     
 }
 
-extension LexarActionSheetViewController {
+extension LXActionSheetVC {
     func checkName(name : String) -> Bool {
         if name.count >= 255 {
             return false

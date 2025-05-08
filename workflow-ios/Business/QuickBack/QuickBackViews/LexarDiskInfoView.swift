@@ -1,5 +1,5 @@
 //
-//  LexarDiskInfoView.swift
+//  LXDiskInfoView.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/6/26.
@@ -160,14 +160,14 @@ class LexarDiskInfoView: UIView {
     }
     
     @objc public func disconnectDisk() {
-        let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
         setDiskInfo(info: diskInfo)
         if let clear = onClearClosure {
             clear()
         }
     }
     
-    public func setDiskInfo(info : LexarDiskInfo) {
+    public func setDiskInfo(info : LXDiskInfo) {
         let name = info.name
         var capacity = ""
         if name.count > 0 {

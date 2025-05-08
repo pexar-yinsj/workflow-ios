@@ -8,13 +8,15 @@
 import UserNotifications
 
 class LXLocalNotificationService {
+    // 单例
+    static let shared = LXLocalNotificationService()
+    private init() {}
     
     // MARK: - Public Methods
-    
     // 检查是否允许通知
-    open class func checkNotificationAccess (completion: @escaping (Bool) -> Void) {
+    public func checkNotificationAccess (completion: @escaping (Bool) -> Void) {
         DispatchQueue.main.async { [self] in
-            let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+            let mmkv = LXMMKVManager.shared.MMKV_Module_private()
             let accept = mmkv.bool(forKey: Module_private_keys.k_notificationPopupShowStatus)
             if accept == true {
                 completion(true)
@@ -24,9 +26,49 @@ class LXLocalNotificationService {
         }
     }
     
+    // 清楚本地通知
+    public func clearLocalNoitifications () {
+        // 即将收到的
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        // 已经收到的
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+    
+    // 应用退到后台时发送通知
+    public func pushLocalNotificationsWhenAppEnterBackground () {
+        let model = LXLocalNotificationModel()
+        model.notTitle = "Lexar"
+        model.notBody = NSLocalizedString("app_filemanager_job_background_tip", comment: "")
+        model.scheduleTimeInterval = 0.5
+        model.isRepeat = false
+        self.scheduleLocalNotificationWithModel(model)
+    }
+    
+    // 备份完成后触发本地通知（包括备份成功、备份失败）
+    public func pushLocalNotificationsWhenBackupFinish (backupSuccess: Bool?, msg: String?) {
+        guard let sucess = backupSuccess else { return }
+        let model = LXLocalNotificationModel()
+        model.notBody = ""
+        model.notTitle = "Lexar"
+        model.scheduleTimeInterval = 0.5
+        model.isRepeat = false
+        if msg == nil {
+            if (sucess) {
+                model.notBody = NSLocalizedString("app_filemanager_offload_success_tip", comment: "")
+            } else {
+                model.notBody = NSLocalizedString("app_filemanager_offload_fail_tip", comment: "")
+            }
+        } else {
+            model.notBody = msg!
+        }
+        self.scheduleLocalNotificationWithModel(model)
+    }
+    
+    // MARK: - Private Methods
+    
     // 发送本地通知
-    open class func scheduleLocalNotificationWithModel(_ model: LXLocalNotificationModel) {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+    private func scheduleLocalNotificationWithModel(_ model: LXLocalNotificationModel) {
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         let accept = mmkv.bool(forKey: Module_private_keys.k_notificationAcceptStatus)
         if accept != true {
             return
@@ -55,23 +97,13 @@ class LXLocalNotificationService {
         }
     }
     
-    // 清楚本地通知
-    open class func clearLocalNoitifications () {
-        // 即将收到的
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-        // 已经收到的
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-    }
-    
-    // MARK: - Private Methods
-    
     // 展示通知权限的弹窗
-    private class func showNotificationAccessAlert (completion: @escaping (Bool) -> Void) {
+    private func showNotificationAccessAlert (completion: @escaping (Bool) -> Void) {
         DispatchQueue.main.async {
             let alertView = LXAlertView()
             let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
             contentView.allowClosure = {
-                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                let mmkv = LXMMKVManager.shared.MMKV_Module_private()
                 mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
                 alertView.dismissCustomContentAlertView()
                 self.requestNotificationAuthorizationWithCompletion {_ in
@@ -79,7 +111,7 @@ class LXLocalNotificationService {
                 }
             }
             contentView.cancleClosure = {
-                let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                let mmkv = LXMMKVManager.shared.MMKV_Module_private()
                 mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
                 alertView.dismissCustomContentAlertView()
                 completion(false)
@@ -87,12 +119,12 @@ class LXLocalNotificationService {
             
             alertView.showCustomContentAlertView(contentView)
         }
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
     }
     
     // 请求本地通知授权
-    private class func requestNotificationAuthorizationWithCompletion(completion: @escaping (Bool) -> Void) {
+    private func requestNotificationAuthorizationWithCompletion(completion: @escaping (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             if granted {
                 completion(true)

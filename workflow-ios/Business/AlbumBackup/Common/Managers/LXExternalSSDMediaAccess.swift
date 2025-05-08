@@ -75,7 +75,7 @@ class LXExternalSSDMediaAccess {
                                         cancleBtnTitle: cancleBtnTitle,
                                         allowCallback: allowCallBack,
                                         cancleCallBack: cancleCallBack)
-            LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
+            LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
         }
     }
     
@@ -739,7 +739,7 @@ class LXExternalSSDMediaAccess {
     }
     
     
-    // MARK: - LexarDiskInfo
+    // MARK: - LXDiskInfo
     
     // Fetch total file count from the SSD (in a background task to prevent blocking the UI), with caching.
     func getFileCount(from url: URL, completion: @escaping (Int) -> Void) {
@@ -800,7 +800,7 @@ class LXExternalSSDMediaAccess {
     }
         
     // Fetch disk info including total, used, and available sizes.
-    func getSSDDiskInfo(from url: URL) -> LexarDiskInfo? {
+    func getSSDDiskInfo(from url: URL) -> LXDiskInfo? {
         do {
             let resourceValues = try url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeNameKey, .volumeTypeNameKey, .volumeIdentifierKey,.localizedNameKey])
             
@@ -810,7 +810,7 @@ class LXExternalSSDMediaAccess {
                 return nil
             }
             
-            let diskInfo = LexarDiskInfo(
+            let diskInfo = LXDiskInfo(
                 diskId: resourceValues.volumeIdentifier as! NSObject,
                 diskName: resourceValues.volumeName ?? "Unknown",
                 name: resourceValues.localizedName ?? "Unknown",

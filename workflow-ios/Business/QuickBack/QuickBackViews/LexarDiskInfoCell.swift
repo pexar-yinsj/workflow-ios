@@ -21,7 +21,7 @@ class LexarDiskInfoCell: UITableViewCell {
         createSubViews()
     }
     
-    public func setDiskInfo(diskInfo : LexarDiskInfo) {
+    public func setDiskInfo(diskInfo : LXDiskInfo) {
         diskInfoView.setDiskInfo(info: diskInfo)
         diskInfoView.backgroundColor = getLexarColor(type: .color_card0)
     }

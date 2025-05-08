@@ -226,7 +226,7 @@ class LXDriveInfoView: UIView {
         }
     }
     
-    public func setDiskInfo(info: LexarDiskInfo) {
+    public func setDiskInfo(info: LXDiskInfo) {
         let name = info.name
         if name.count > 0 {
             diskIcon.image = UIImage(named: "select_drive_icon") // 显示磁盘图标

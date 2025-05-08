@@ -33,8 +33,8 @@ class transferFinishModel : NSObject {
 
 class LexarQuickBackProgressController: LXBaseViewController {
 
-    public var item_from: LexarDiskInfo!
-    public var item_to: LexarDiskInfo!
+    public var item_from: LXDiskInfo!
+    public var item_to: LXDiskInfo!
     
     public var folderName: String = ""
     
@@ -83,7 +83,7 @@ class LexarQuickBackProgressController: LXBaseViewController {
     }
     
     func initValues() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_local()
         check_integrity = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
         
         completeFileSize = 0
@@ -279,7 +279,7 @@ class LexarQuickBackProgressController: LXBaseViewController {
                                 transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
                             }
                             DispatchQueue.global(qos: .background).async { [self] in
-                                let same = LexarFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+                                let same = LXFileHash().areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
                                 if same == false {
                                     print(message: "[LexarQuickBackProgressController] Find \(destinationURL)")
                                     self.file_integrity_count += 1

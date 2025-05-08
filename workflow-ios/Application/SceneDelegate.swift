@@ -55,7 +55,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func selectRootViewController() {
-        let vc = LexarPrivacyViewController()
+        let vc = LXPrivacyVC()
         vc.acceptClosure = { [self] in
             // 用户点了允许才能启动上报
             // 初始化数据上报
@@ -82,7 +82,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Called when the scene has moved from an inactive state to an active state.
         // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
         // 清除本地通知
-        LXLocalNotificationService.clearLocalNoitifications()
+        LXLocalNotificationService.shared.clearLocalNoitifications()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

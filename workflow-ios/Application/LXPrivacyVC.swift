@@ -1,5 +1,5 @@
 //
-//  LexarPrivacyViewController.swift
+//  LXPrivacyVC.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/8/1.
@@ -8,7 +8,7 @@
 import UIKit
 import AttributedString
 
-class LexarPrivacyViewController: UIViewController {
+class LXPrivacyVC: UIViewController {
     
     var acceptClosure: (() -> Void)?
     var showTabbarClosure: (() -> Void)?
@@ -42,7 +42,7 @@ class LexarPrivacyViewController: UIViewController {
             make.center.equalTo(view.snp.center)
         }
         
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
         if accept == true {
             perform(#selector(showTabbar), with: nil, afterDelay: 1.5, inModes: [RunLoop.Mode.common])
@@ -185,7 +185,7 @@ class LexarPrivacyViewController: UIViewController {
     }
     
     @objc func allowAction() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_acceptStatus)
         if let acceptClosure = acceptClosure {
             acceptClosure()

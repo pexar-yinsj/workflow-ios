@@ -24,7 +24,7 @@ class LXSSDLostConnectView: UIView {
     }
     
     // 设置磁盘信息，更新 titleLabel
-    public var diskInfo: LexarDiskInfo! {
+    public var diskInfo: LXDiskInfo! {
         didSet {
 //            titleLabel.text = diskInfo.diskName + " Not Detected"
             titleLabel.text = "app_album_no_backup_drive_detected".lx_localized()

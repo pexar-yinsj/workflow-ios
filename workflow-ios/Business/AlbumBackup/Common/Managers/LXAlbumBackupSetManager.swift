@@ -7,14 +7,14 @@
 
 class LXAlbumBackupSetManager {
     static let shared = LXAlbumBackupSetManager()
-    private var selecteSsdDiskInfo: LexarDiskInfo?   // 选取的外接盘信息
+    private var selecteSsdDiskInfo: LXDiskInfo?   // 选取的外接盘信息
     private var selectedAlbums: [Album]?         // 用户选择的备份的相册
     private var isSupportAutoBackup: Bool?    // 选择是否支持自动备份
     private var selectedBackupFileType: FilterRuleType? // 用户选择的备份的文件类型
     
     // MARK: - Public Methods
     /// 设置选择的外接盘信息
-    public func setSelecteSsdDiskInfo (selecteSsdDiskInfo: LexarDiskInfo?) {
+    public func setSelecteSsdDiskInfo (selecteSsdDiskInfo: LXDiskInfo?) {
         guard let diskInfo = selecteSsdDiskInfo else { return }
         self.clearAlbumBackupLocalSet()
         self.selecteSsdDiskInfo = diskInfo
@@ -42,7 +42,7 @@ class LXAlbumBackupSetManager {
         
     /// 判断是否已经完成外接盘初始化
     func isAlbumBackupSetupFinished() -> Bool {
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let kv = LXMMKVManager.shared.MMKV_Module_Files()
         let backupDiskName = kv.string(forKey: Module_FilesManager_keys.k_album_backup_disk_name)
         return !(backupDiskName == nil)
     }
@@ -51,7 +51,7 @@ class LXAlbumBackupSetManager {
     public func getAlbumBackupDriveBookmarkData () -> Data? {
         guard let url = self.selecteSsdDiskInfo?.path else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
-            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+            let kv = LXMMKVManager.shared.MMKV_Module_Files()
             return kv.data(forKey: Module_FilesManager_keys.k_album_backup_disk_book_mark_data)
         }
         if url.startAccessingSecurityScopedResource() {
@@ -71,7 +71,7 @@ class LXAlbumBackupSetManager {
     /// 获取备份外接盘名称
     public func getAlbumBackupDriveName() -> String? {
         guard let diskName = self.selecteSsdDiskInfo?.diskName else {
-            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+            let kv = LXMMKVManager.shared.MMKV_Module_Files()
             return kv.string(forKey: Module_FilesManager_keys.k_album_backup_disk_name)
         }
         return diskName
@@ -81,7 +81,7 @@ class LXAlbumBackupSetManager {
     public func getUserSelectedAlbumBackupAlbums() -> [Album]? {
         guard let selectedBackupAlbums = selectedAlbums else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
-            let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+            let mmkv = LXMMKVManager.shared.MMKV_Module_Files()
             guard let data = mmkv.data(forKey: Module_FilesManager_keys.k_album_backup_albums) else {
                 return nil
             }
@@ -100,7 +100,7 @@ class LXAlbumBackupSetManager {
     public func isSupportAlbumAutoBackup() -> Bool {
         guard let isAutoBackup = isSupportAutoBackup else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
-            let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+            let kv = LXMMKVManager.shared.MMKV_Module_Files()
             let autoBackup = kv.bool(forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup, defaultValue: true)
             return autoBackup
         }
@@ -114,7 +114,7 @@ class LXAlbumBackupSetManager {
         }
         guard let backupFileType = selectedBackupFileType else {
             // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
-            let mmkv = LexarMMKVManager().MMKV_Module_Files()
+            let mmkv = LXMMKVManager().MMKV_Module_Files()
             let rule = mmkv.int32(forKey: Module_FilesManager_keys.k_album_backup_rules, defaultValue: FilterRuleType.rule_photo_video.rawValue)
             return FilterRuleType(rawValue: rule) ?? FilterRuleType.rule_photo_video
         }
@@ -131,7 +131,7 @@ class LXAlbumBackupSetManager {
     
     /// 清除本地存储的备份规则
     private func clearAlbumBackupLocalSet () {
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let mmkv = LXMMKVManager().MMKV_Module_Files()
         mmkv.removeValues(forKeys: [Module_FilesManager_keys.k_album_backup_disk_book_mark_data,
                                     Module_FilesManager_keys.k_album_backup_disk_root_url,
                                     Module_FilesManager_keys.k_album_backup_disk_name,
@@ -156,7 +156,7 @@ class LXAlbumBackupSetManager {
             do {
                 let backupDiskRootURL = self.selecteSsdDiskInfo!.findRootDirectory()
                 let backupDiskBookmarkData = try backupDiskRootURL.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-                let mmkv = LexarMMKVManager().MMKV_Module_Files()
+                let mmkv = LXMMKVManager().MMKV_Module_Files()
                 mmkv.set(backupDiskBookmarkData, forKey: Module_FilesManager_keys.k_album_backup_disk_book_mark_data)
                 mmkv.set(backupDiskRootURL.absoluteString, forKey: Module_FilesManager_keys.k_album_backup_disk_root_url)
                 mmkv.set(self.selecteSsdDiskInfo!.diskName, forKey: Module_FilesManager_keys.k_album_backup_disk_name)
@@ -170,7 +170,7 @@ class LXAlbumBackupSetManager {
     /// 存储用户选择备份的相册到本地
     private func saveSelectedAlbumsToLocal () {
         guard let albums = self.selectedAlbums else { return }
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_Files()
         do {
             let data = try JSONEncoder().encode(albums)
             mmkv.set(data, forKey: Module_FilesManager_keys.k_album_backup_albums)
@@ -185,7 +185,7 @@ class LXAlbumBackupSetManager {
         guard let isAutoBackup = self.isSupportAutoBackup else {
             return
         }
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let kv = LXMMKVManager.shared.MMKV_Module_Files()
         kv.set(isAutoBackup, forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup)
         self.isSupportAutoBackup = nil // 将内存中的值置空
     }
@@ -193,7 +193,7 @@ class LXAlbumBackupSetManager {
     /// 将用户设置的相册备份文件类型存储到本地
     private func saveAlbumBackupFileTypeToLocal () {
         guard let fileType = self.selectedBackupFileType else { return }
-        let mmkv = LexarMMKVManager().MMKV_Module_Files()
+        let mmkv = LXMMKVManager().MMKV_Module_Files()
         let backupFileType = FilterRuleType(rawValue: fileType.rawValue) ?? FilterRuleType.rule_photo_video
         mmkv.set(backupFileType.rawValue, forKey: Module_FilesManager_keys.k_album_backup_rules)
         selectedBackupFileType = nil // 将内存中的值置空
@@ -201,13 +201,13 @@ class LXAlbumBackupSetManager {
     
     // [缓存app 保存相册的identifer,用来做过备份] Save a single album's localIdentifier to MMKV
     func saveCachedPhoneAlbumLocalIdentifier(albumLocalIdentifier: String) {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_Files()
         mmkv.set(albumLocalIdentifier, forKey: Module_FilesManager_keys.k_album_saved_localIdentifier)
     }
     
     //  [缓存app 保存相册的identifer,用来做过备份]  Retrieve the cached album's localIdentifier from MMKV
     func getCachedPhoneAlbumLocalIdentifier() -> String? {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_Files()
         return mmkv.string(forKey:Module_FilesManager_keys.k_album_saved_localIdentifier)
     }
 }

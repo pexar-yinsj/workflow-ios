@@ -33,7 +33,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     var pageSource: PageSource
     weak var delegate: LXAlbumBackupSetupViewDelegate?
-    private var diskInfo: LexarDiskInfo?
+    private var diskInfo: LXDiskInfo?
 
     var closeClosure: (() -> Void)?
     private(set) var currentPage: PageType = .selectDrive

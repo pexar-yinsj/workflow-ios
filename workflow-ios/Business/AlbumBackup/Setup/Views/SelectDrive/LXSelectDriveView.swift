@@ -18,12 +18,12 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
 
     // MARK: - Properties
 //    var selectDriveNextClosure: ((Bool) -> Void)?
-    var selectDriveNextClosure: ((Bool, LexarDiskInfo?) -> Void)?
+    var selectDriveNextClosure: ((Bool, LXDiskInfo?) -> Void)?
     private var tableView: UITableView?
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
     private var diskCheckTimer: Timer?
-    private var diskInfo: LexarDiskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+    private var diskInfo: LXDiskInfo = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
 
     // MARK: - Life Cycle
     private lazy var videoContainerView: UIView = {
@@ -172,13 +172,13 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     
     /// 展示选择硬盘引导弹窗
     private func showSelectDriveGuideAlertView () {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_private()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         let isShowed = mmkv.bool(forKey: Module_private_keys.k_selectDriveGuideALertShowed)
         if isShowed {
             openDocumentPicker()
         } else {
             let allowCallback = { [self] () -> Void in
-                let sharedMmkv = LexarMMKVManager.shared.MMKV_Module_private()
+                let sharedMmkv = LXMMKVManager.shared.MMKV_Module_private()
                 sharedMmkv.set(true, forKey: Module_private_keys.k_selectDriveGuideALertShowed)
                 self.openDocumentPicker()
             }
@@ -221,7 +221,7 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     
     // 清除硬盘信息
     private func clearDiskInfo() {
-        let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: URL(string: "-")!, format: "", total: 0, available: 0, isSourceUrl: true)
         self.diskInfo = diskInfo
         tableView?.reloadData()
         configNextButtonStatus(enable: false)
@@ -260,8 +260,8 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     /// 选择了某个 SSD 的回调
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        // 使用用户选择的 url 创建 LexarDiskInfo 对象
-        let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: url, format: "", total: 0, available: 0, isSourceUrl: true)
+        // 使用用户选择的 url 创建 LXDiskInfo 对象
+        let diskInfo = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: url, format: "", total: 0, available: 0, isSourceUrl: true)
         // 调用 findRootDirectory 获取根目录并与 url 比较
         let rootURL = diskInfo.findRootDirectory_V2()
         if rootURL != url {

@@ -87,7 +87,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
            tableView.isScrollEnabled = false
            tableView.separatorStyle = .none
            tableView.backgroundColor = getLexarColor(type: .color_background0)
-           tableView.register(LXHomePageTableViewCell.self, forCellReuseIdentifier: LXHomePageTableViewCell.identifier)
+           tableView.register(LXModuleEnterCell.self, forCellReuseIdentifier: LXModuleEnterCell.identifier)
            view.addSubview(tableView)
            
            tableView.snp.makeConstraints { make in
@@ -107,7 +107,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: LXHomePageTableViewCell.identifier, for: indexPath) as? LXHomePageTableViewCell else {
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: LXModuleEnterCell.identifier, for: indexPath) as? LXModuleEnterCell else {
             return UITableViewCell()
         }
         
@@ -129,7 +129,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
     }
     
     func quickBackAction() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_local()
         let guide = mmkv.bool(forKey: Module_user_local_keys.k_quick_backup_guide)
         if guide == false {
             let guide = LexarQuickBackGuideController()

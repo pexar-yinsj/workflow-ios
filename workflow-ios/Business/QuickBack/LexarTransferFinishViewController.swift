@@ -227,7 +227,7 @@ class LexarTransferFinishViewController: LXBaseViewController, UIDocumentPickerD
     
     @objc func filesAction() {
         let info_key = Module_FilesManager_keys.k_last_selectDisks_DES_URL
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let kv = LXMMKVManager.shared.MMKV_Module_Files()
         if let urlstring = kv.string(forKey: info_key) {
             if var url = URL(string: urlstring)?.safeURL() {
                 if url.startAccessingSecurityScopedResource() {
@@ -297,7 +297,7 @@ class LexarTransferFinishViewController: LXBaseViewController, UIDocumentPickerD
     
     private func pushLocalNotificationsWhenQuickBackupFinished () {
         let success = ((tfModel.finishStatus == true) && (tfModel.finish_error_reason != .error_nofile))
-        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: success, msg: nil)
+        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: success, msg: nil)
     }
     
 }

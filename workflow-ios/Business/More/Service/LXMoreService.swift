@@ -21,7 +21,7 @@ class LXMoreService: LXBaseService {
         return
 #endif
         
-        let kv = LexarMMKVManager.shared.MMKV_Module_UserCenter()
+        let kv = LXMMKVManager.shared.MMKV_Module_UserCenter()
         let localLastUpdateTs = kv.int64(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs), defaultValue: 0)
         let parameters: [String: Any] = [
             "lastUpdateTs": localLastUpdateTs
@@ -115,7 +115,7 @@ class LXMoreService: LXBaseService {
     private func getCommunityDataFromLocal () -> LXCommunityModel {
         let communityModel = LXCommunityModel()
         
-        let kv = LexarMMKVManager.shared.MMKV_Module_UserCenter()
+        let kv = LXMMKVManager.shared.MMKV_Module_UserCenter()
         communityModel.lastUpdateTs = kv.int64(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs), defaultValue: 0)
 
         let mediaList: [LXSocialMediaModel] = kv.readLocalCustomModelArray(of: LXSocialMediaModel.self, forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_list))
@@ -141,7 +141,7 @@ class LXMoreService: LXBaseService {
             return
         }
         
-        let kv = LexarMMKVManager.shared.MMKV_Module_UserCenter()
+        let kv = LXMMKVManager.shared.MMKV_Module_UserCenter()
         let localLastUpdateTs = kv.int64(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs), defaultValue: 0)
         
         if localLastUpdateTs == communityModel.lastUpdateTs {

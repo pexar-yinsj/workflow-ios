@@ -77,7 +77,7 @@ extension LXSettingVC: UITableViewDelegate,UITableViewDataSource {
         if indexPath.row == 0 {
             let cell = tableView.dequeueReusableCell(withIdentifier: cellID.CellID_Check) as! LexarDiskCheckCell
             cell.selectionStyle = .none
-            let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+            let mmkv = LXMMKVManager.shared.MMKV_Module_local()
             let check = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
             let title = NSLocalizedString("file_manager_integrity_check", comment: "")
             let des = NSLocalizedString("file_manager_integrity_check_description", comment: "")

@@ -1,5 +1,5 @@
 //
-//  LexarLexarOSFileManager.h
+//  LXOSFileManager.h
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/6/21.
@@ -45,7 +45,7 @@ typedef void(^LexarOSFileCurrentOperationsFinished)(void);
 
 @end
 
-@interface LexarOSFileManager : NSObject
+@interface LXOSFileManager : NSObject
 
 @property (nonatomic, assign) NSInteger maxConcurrentOperationCount;
 @property (nonatomic, assign) NSUInteger pendingOperationCount;
@@ -55,7 +55,7 @@ typedef void(^LexarOSFileCurrentOperationsFinished)(void);
 /// 等到当前所有任务完成后，执行此回调
 @property (nonatomic, copy) LexarOSFileCurrentOperationsFinished currentOperationsFinishedBlock;
 
-+ (LexarOSFileManager *)defaultManager;
++ (LXOSFileManager *)defaultManager;
 
 - (id<LexarOSFileOperation>)copyItemAtURL:(NSURL *)srcURL toURL:(NSURL *)dstURL progress:(LexarOSFileOperationProgress)progress completionHandler:(LexarOSFileOperationCompletionHandler)handler;
 

@@ -26,8 +26,8 @@ class LexarQuickBackController: LXBaseViewController {
     private let disk_none_path = URL(string: "-")!
     
     private lazy var infoItems:Array = {
-        let diskInfo_s = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: true)
-        let diskInfo_d = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: false)
+        let diskInfo_s = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: true)
+        let diskInfo_d = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: false)
         diskInfo_d.isSourceUrl = false
         let array = [diskInfo_s, diskInfo_d]
         return array
@@ -178,7 +178,7 @@ class LexarQuickBackController: LXBaseViewController {
     }
      
     @objc func backupAction() {
-        let setname = LexarActionSheetViewController()
+        let setname = LXActionSheetVC()
         setname.actionSheetType = .setFolderName
         setname.item_from = infoItems[0]
         setname.item_to = infoItems[1]
@@ -195,11 +195,11 @@ class LexarQuickBackController: LXBaseViewController {
     }
     
     @objc func checkPowerStatus () {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_local()
         let enoughPowerTips = mmkv.bool(forKey: Module_user_local_keys.k_enough_power)
         DispatchQueue.main.async {
             if enoughPowerTips == false {
-                let enoughPower = LexarActionSheetViewController()
+                let enoughPower = LXActionSheetVC()
                 enoughPower.powerTipsClosure = { notShow in
                     self.backupAction()
                     mmkv.set(notShow, forKey: Module_user_local_keys.k_enough_power)
@@ -279,7 +279,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             }
             
             isSRC_URL = indexPath.section == 0
-            let info = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
+            let info = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: disk_none_path, format: "", total: 0, available: 0, isSourceUrl: isSRC_URL)
             replaceItem(in: &infoItems, at: indexPath.section, with: info)
             if isSRC_URL == true {
                 changeBackupButtonStatus(source: false, des: destination_setted)
@@ -336,7 +336,7 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
 //            LexarAlertController.alert("", message: NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: ""))
             let msg = NSLocalizedString("file_manager_backup_source_destination_same_disk_check", comment: "")
             LexarAlertController.alert("", message: msg, buttons: [NSLocalizedString("ok", comment: "")]) { action, idx in
-                let diskInfo = LexarDiskInfo(diskId: NSObject(), diskName: "", name: "", path: self.disk_none_path, format: "", total: 0, available: 0, isSourceUrl: self.isSRC_URL)
+                let diskInfo = LXDiskInfo(diskId: NSObject(), diskName: "", name: "", path: self.disk_none_path, format: "", total: 0, available: 0, isSourceUrl: self.isSRC_URL)
                 if self.isSRC_URL {
                     self.source_setted = false
                     self.replaceItem(in: &self.infoItems, at: 0, with: diskInfo)
@@ -419,7 +419,7 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
             return
         }
         
-        let info = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
+        let info = LXDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: isSRC_URL)
         info.isRemovable = isRemovable
         
         if isSRC_URL == true {
@@ -475,12 +475,12 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
 }
 // 暂存 disks
 extension LexarQuickBackController {
-    func storeSelectDisks(info: LexarDiskInfo, src: Bool) {
+    func storeSelectDisks(info: LXDiskInfo, src: Bool) {
         var info_key = Module_FilesManager_keys.k_last_selectDisks_DES_URL
         if src == true {
             info_key = Module_FilesManager_keys.k_last_selectDisks_SRC_URL
         }
-        let kv = LexarMMKVManager.shared.MMKV_Module_Files()
+        let kv = LXMMKVManager.shared.MMKV_Module_Files()
         kv.set(info.path.absoluteString, forKey: info_key)
     }
     

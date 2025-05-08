@@ -20,7 +20,7 @@ class LXDriveInfoCell: UITableViewCell {
         createSubViews()
     }
     
-    public func setDiskInfo(diskInfo: LexarDiskInfo) {
+    public func setDiskInfo(diskInfo: LXDiskInfo) {
         driveInfoView.setDiskInfo(info: diskInfo)
         driveInfoView.backgroundColor = getLexarColor(type: .color_card0)
         

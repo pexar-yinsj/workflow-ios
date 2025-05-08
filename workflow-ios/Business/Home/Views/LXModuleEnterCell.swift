@@ -1,5 +1,5 @@
 //
-//  LXHomePageTableViewCell.swift
+//  LXModuleEnterCell.swift
 //  workflow-ios
 //
 //  Created by Comic Zhang on 2024/10/17.
@@ -7,9 +7,9 @@
 
 import UIKit
 
-class LXHomePageTableViewCell: UITableViewCell {
+class LXModuleEnterCell: UITableViewCell {
 
-    static let identifier = "LXHomePageTableViewCell"
+    static let identifier = "LXModuleEnterCell"
     
     private let iconImageView = UIImageView()
     private let titleLabel = UILabel()

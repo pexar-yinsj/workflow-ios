@@ -1,18 +1,18 @@
 //
-//  LexarLexarOSFileManager.m
+//  LXOSFileManager.m
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/6/21.
 //
 
-#import "LexarOSFileManager.h"
+#import "LXOSFileManager.h"
 #include "copyfile.h"
 
 #define TIME_REMAINING_SMOOTHING_FACTOR 0.2f
 
 static void *FileProgressObserverContext = &FileProgressObserverContext;
 
-@interface LexarOSFileManager ()
+@interface LXOSFileManager ()
 
 @property (nonatomic, strong) NSMutableArray<id<LexarOSFileOperation>> *operations;
 @property (nonatomic, strong) NSOperationQueue *operationQueue;
@@ -44,15 +44,15 @@ static void *FileProgressObserverContext = &FileProgressObserverContext;
 
 @end
 
-@implementation LexarOSFileManager
+@implementation LXOSFileManager
 
 #pragma mark - initialized
 
-+ (LexarOSFileManager *)defaultManager {
-    static LexarOSFileManager *_instance;
++ (LXOSFileManager *)defaultManager {
+    static LXOSFileManager *_instance;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        _instance = [LexarOSFileManager new];
+        _instance = [LXOSFileManager new];
     });
     return _instance;
 }

@@ -31,7 +31,7 @@
 #import <UMCommonLog/UMCommonLogManager.h>
 #endif
 
-#import "LexarOSFileManager.h"
+#import "LXOSFileManager.h"
 #import "NSFileHandleHelper.h"
 
 #endif /* workflow_ios_Bridging_Header_h */

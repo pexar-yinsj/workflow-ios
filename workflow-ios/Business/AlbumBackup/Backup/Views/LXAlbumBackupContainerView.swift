@@ -354,7 +354,7 @@ class LXAlbumBackupContainerView: LXBaseView {
         let selectedView = listView?.currentFilterType ?? .filter_view_day
         let selectedType = listView?.currentFilterMediaType ?? .filter_type_all
         
-        let filter = LexarActionSheetViewController()
+        let filter = LXActionSheetVC()
         filter.listType = isDriveSelected ? .drive : .phone
         filter.filterData = [views, types]
         filter.selectedFilterData = [selectedView,selectedType]

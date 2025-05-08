@@ -18,7 +18,7 @@ struct byteFormatValue {
     static let format_GB = 1048576
 }
 
-class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
+class LXDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     static var supportsSecureCoding: Bool {
         return true
     }
@@ -252,7 +252,7 @@ class LexarDiskInfo: NSObject, NSSecureCoding, Encodable, Decodable {
     
 }
 
-internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
+internal func loadDiskSize(url: URL) -> LXDiskInfo? {
     var volumeId: NSObject?
     var mainVolumeName: String = "", name: String = "", format: String = "", total: Int64 = 0, available: Int64 = 0
     do {
@@ -304,7 +304,7 @@ internal func loadDiskSize(url: URL) -> LexarDiskInfo? {
         return nil
     }
     
-    let diskInfo = LexarDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
+    let diskInfo = LXDiskInfo(diskId: volumeId ?? NSObject(), diskName: mainVolumeName, name: name, path: url, format: format, total: total, available: available, isSourceUrl: false)
     print(message: diskInfo)
     
     return diskInfo

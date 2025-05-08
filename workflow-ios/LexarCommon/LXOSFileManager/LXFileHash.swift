@@ -1,5 +1,5 @@
 //
-//  LexarFileHash.swift
+//  LXFileHash.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/7/2.
@@ -9,7 +9,7 @@ import UIKit
 import CryptoKit
 import Foundation
 
-struct LexarFileHashConfig {
+struct LXFileHashConfig {
     static let eachReadLength = 4096 // 基本单位 4KB
     static let smallFileBufferSize: Int64 = 1 * 1024 * 1024 // 1 MB
     static let largeFileThreshold: Int64 = 8 * 1024 * 1024 // 8 MB
@@ -17,8 +17,8 @@ struct LexarFileHashConfig {
 }
 
 // MARK: -- [CryptoKit] Hash Implementation Begin --[Autorelease]
-class LexarFileHash: NSObject {
-    static let shared = LexarFileHash()
+class LXFileHash: NSObject {
+    static let shared = LXFileHash()
     private var shouldCancel = false
 
     /// Calculate SHA256 hash for the given file URL
@@ -33,7 +33,7 @@ class LexarFileHash: NSObject {
             let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
             let fileSize = fileAttributes[.size] as? Int64 ?? 0
 
-            if fileSize > LexarFileHashConfig.largeFileThreshold {
+            if fileSize > LXFileHashConfig.largeFileThreshold {
                 logInfo("[calculateFileHash] [Large File] -- \(fileURL.lastPathComponent), size: \(fileSize) bytes")
                 let result = calculateHashForLargeFile(fileURL: fileURL, fileSize: fileSize)
                 logInfo("[calculateFileHash] [Large File] -- Finished in \(Date().timeIntervalSince(startTime)) seconds")
@@ -147,7 +147,7 @@ class LexarFileHash: NSObject {
         
         // 初始化哈希计算
         var hasher = SHA256()
-        let chunkSize = Int(LexarFileHashConfig.hashChunkSize) // 每次读取的块大小
+        let chunkSize = Int(LXFileHashConfig.hashChunkSize) // 每次读取的块大小
         let offsets: [Int64] = [
             0,                                 // 文件开头
             fileSize / 2,                      // 文件中间

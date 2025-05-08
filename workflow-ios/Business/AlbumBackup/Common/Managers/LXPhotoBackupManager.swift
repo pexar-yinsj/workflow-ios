@@ -961,7 +961,7 @@ extension LXPhotoBackupManager {
         if isNotificationAccessGranted == true {
             let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
             if [.backuping, .checking].contains(currentStatus) {
-                LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
+                LXLocalNotificationService.shared.pushLocalNotificationsWhenAppEnterBackground()
             }
         }
     }
@@ -975,7 +975,7 @@ extension LXPhotoBackupManager {
         completion: @escaping (Bool, Error?) -> Void
     ) {
         // 每次开始备份前检查本地通知权限
-        LXLocalNotificationService.checkNotificationAccess { [self] granted in
+        LXLocalNotificationService.shared.checkNotificationAccess { [self] granted in
             if !granted { return }
             isNotificationAccessGranted = true
         }
@@ -1090,20 +1090,20 @@ extension LXPhotoBackupManager {
             if overallCompletedItems + failedItems == progressManager.totalAssets {
                 // Call the completion handler once all items are processed
                 if failedItems == 0 {
-                    LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
+                    LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
                     completion(true, nil)
                 } else {
                     if overallCompletedItems == 0 {
                         // 全部备份失败
                         let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
+                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
                         completion(false, error)
                     }
                     else
                     {
                         // 部分备份失败
                         let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                        LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized())
+                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized())
                         completion(true, error)
                     }
                 }
@@ -1111,7 +1111,7 @@ extension LXPhotoBackupManager {
                 // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
                 // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
                 let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
-                LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "Backup cancelled or incomplete".lx_localized())
+                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "Backup cancelled or incomplete".lx_localized())
                 completion(false, error)
             }
         }

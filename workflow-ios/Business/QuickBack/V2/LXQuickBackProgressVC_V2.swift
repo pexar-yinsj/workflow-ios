@@ -9,8 +9,8 @@ import UIKit
 
 class LXQuickBackProgressVC_V2: LXBaseViewController {
 
-    public var item_from: LexarDiskInfo!
-    public var item_to: LexarDiskInfo!
+    public var item_from: LXDiskInfo!
+    public var item_to: LXDiskInfo!
     
     public var folderName: String = ""
     
@@ -75,7 +75,7 @@ class LXQuickBackProgressVC_V2: LXBaseViewController {
     }
     
     @objc private func handleEnterBackground() {
-        LXBackupService.shared.pushLocalNotificationsWhenAppEnterBackground()
+        LXLocalNotificationService.shared.pushLocalNotificationsWhenAppEnterBackground()
     }
         
     @objc private func handleEnterForeground() {
@@ -127,7 +127,7 @@ class LXQuickBackProgressVC_V2: LXBaseViewController {
     }
     
     func initValues() {
-        let mmkv = LexarMMKVManager.shared.MMKV_Module_local()
+        let mmkv = LXMMKVManager.shared.MMKV_Module_local()
         check_integrity = mmkv.bool(forKey: Module_user_local_keys.k_file_integrity_check)
          
         completeFileSize = 0
@@ -1235,7 +1235,7 @@ extension LXQuickBackProgressVC_V2 {
                     self.transferStatusView.file_name = NSLocalizedString("file_manager_backup_integrity_checking", comment: "")
                 }
                 
-                let areFilesSame = LexarFileHash.shared.areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
+                let areFilesSame = LXFileHash.shared.areFilesEqual(fileURL1: sourceURL, fileURL2: destinationURL)
                 
                 DispatchQueue.main.async {
                     self.verifiedFilesCount += 1
@@ -1269,12 +1269,12 @@ extension LXQuickBackProgressVC_V2 {
     
     private func cancelVerificationTasks() {
         print("[verifyFileIntegrity]--cancelVerificationTasks")
-        LexarFileHash.shared.cancelCurrentTask() // Signal the hashing class to stop current tasks
+        LXFileHash.shared.cancelCurrentTask() // Signal the hashing class to stop current tasks
     }
     
     private func resetHashingState() {
         print("[verifyFileIntegrity]--resetHashingState")
-        LexarFileHash.shared.resetCancellation() // Reset cancellation for next task
+        LXFileHash.shared.resetCancellation() // Reset cancellation for next task
     }
     
     // Handle errors during file streaming

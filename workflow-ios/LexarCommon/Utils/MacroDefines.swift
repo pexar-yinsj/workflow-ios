@@ -217,7 +217,7 @@ public func formatFileSize(bytes: String) -> String {
         result = formatter.string(fromByteCount: Int64(bytes))
     } else {
         result = ""
-        print(message: "ERROR - LexarDiskInfo formatFileSize fail : \(bytes)")
+        print(message: "ERROR - LXDiskInfo formatFileSize fail : \(bytes)")
     }
     return result
 }

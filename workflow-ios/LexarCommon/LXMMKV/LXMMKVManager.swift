@@ -1,5 +1,5 @@
 //
-//  LexarMMKVManager.swift
+//  LXMMKVManager.swift
 //  workflow-ios
 //
 //  Created by jasper.zang on 2024/6/25.
@@ -7,8 +7,8 @@
 
 import UIKit
 
-class LexarMMKVManager: NSObject {
-    public static var shared = LexarMMKVManager()
+class LXMMKVManager: NSObject {
+    public static var shared = LXMMKVManager()
     
     var mmkvID: String = ""
     
@@ -60,9 +60,9 @@ class LexarMMKVManager: NSObject {
         }
     }
     
-    public func convertDataToModel(data: Data) -> LexarDiskInfo? {
+    public func convertDataToModel(data: Data) -> LXDiskInfo? {
         do {
-            let model = try NSKeyedUnarchiver.unarchivedObject(ofClass: LexarDiskInfo.self, from: data)
+            let model = try NSKeyedUnarchiver.unarchivedObject(ofClass: LXDiskInfo.self, from: data)
             return model
         } catch {
             print("Failed to convert Data to model: \(error)")
@@ -70,7 +70,7 @@ class LexarMMKVManager: NSObject {
         }
     }
     
-    public func convertModelToData(model: LexarDiskInfo) -> Data? {
+    public func convertModelToData(model: LXDiskInfo) -> Data? {
         do {
             let data = try NSKeyedArchiver.archivedData(withRootObject: model, requiringSecureCoding: true)
             return data
