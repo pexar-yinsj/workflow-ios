@@ -35,25 +35,45 @@ extension Notification.Name {
 
 class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {
     
+    // MARK: - UI Elements
+    
     var quickBack: LexarQuickBackController?
     private var isPresentingQuickBack: Bool = false
-    
     var photoBack: LXAlbumBackupVC?
     private var isPresentingPhotoBack: Bool = false
-    
     private let tableView = UITableView(frame: .zero, style: .plain)
-    
-    // Adding a headImageView for the top image
+    var models: [LXModuleEnterModel?] = []
     private let headImageView: UIImageView = {
         let imageView = UIImageView(image: UIImage(named: "homepage_head"))
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
     
+    // MARK: - Life Cycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         initView()
+        
+        models = [
+            LXModuleEnterModel(moduleId: LXModuleId.k_albumBackup, icon: "photo_backup",
+                               title: "app_album_photo_backup_title".lx_localized(),
+                               descriptionStr: "app_main_album_backup_desc".lx_localized(),
+                               onTappedFunc: { [weak self] in self?.photosBackupAction() }),
+            LXModuleEnterModel(moduleId: LXModuleId.k_quickBackup,
+                               icon: "quick_offload",
+                               title: "app_filemanager_quick_offload".lx_localized(),
+                               descriptionStr: "app_main_function_tip".lx_localized(),
+                               onTappedFunc: { [weak self] in self?.quickBackAction() }),
+            LXModuleEnterModel(moduleId: LXModuleId.k_nfc,
+                               icon: "nfc_enter",
+                               title: "NFC pSSD".lx_localized(),
+                               descriptionStr: "Unlock your Lexar NFC pSSD".lx_localized(),
+                               onTappedFunc: { [weak self] in self?.onClickedNFCAction() }),
+        ]
     }
+    
+    // MARK: - Private Methods
     
     private func initView() {
         titleView.rightBarType = .r_none
@@ -115,33 +135,31 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
     }
     
     // MARK: - TableView DataSource and Delegate Methods
+    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 2 // Two options: Photo Backup and Quick Offload
+        return models.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: LXModuleEnterCell.identifier, for: indexPath) as? LXModuleEnterCell else {
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: LXModuleEnterCell.identifier, for: indexPath) as? LXModuleEnterCell,
+              let model = models[indexPath.row] else {
             return UITableViewCell()
         }
         
-        if indexPath.row == 0 {
-            cell.configure(with: UIImage(named: "photo_backup"), title: "app_album_photo_backup_title".lx_localized(), description: "app_main_album_backup_desc".lx_localized())
-        } else if indexPath.row == 1 {
-            cell.configure(with: UIImage(named: "quick_offload"), title: "app_filemanager_quick_offload".lx_localized(), description: "app_main_function_tip".lx_localized())
-        }
-        
+        cell.configure(with: UIImage(named: model.icon),
+                       title: model.title,
+                       description: model.descriptionStr)
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if indexPath.row == 0 {
-            photosBackupAction()
-        } else if indexPath.row == 1 {
-            quickBackAction()
-        }
+        guard let model = models[indexPath.row], let tappedAction = model.onTappedFunc else { return }
+        tappedAction()
     }
     
-    func quickBackAction() {
+    // MARK: - Actions
+    
+    private func quickBackAction() {
         let mmkv = LXMMKVManager.shared.MMKV_Module_local()
         let guide = mmkv.bool(forKey: Module_user_local_keys.k_quick_backup_guide)
         if guide == false {
@@ -157,7 +175,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         }
     }
     
-    func backupAction() {
+    private func backupAction() {
         if quickBack == nil {
             quickBack = LexarQuickBackController()
             quickBack?.delegate = self
@@ -176,7 +194,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         
     }
     
-    func photosBackupAction() {
+    private func photosBackupAction() {
         if photoBack == nil {
             photoBack = LXAlbumBackupVC()
             photoBack?.delegate = self
@@ -188,7 +206,6 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         }
         
         // TODO:Comic 开启备份前需要做一些reset操作,因为之前可能是从cancelling状态过来的，这里需要注意一下
-        //        LXPhotoBackupManager.shared?.reset()
         LXPhotoBackupManager.releaseInstance()
         LXPhotoBackupManager.createInstance()
         
@@ -202,6 +219,15 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         })
     }
     
+    private func onClickedNFCAction () {
+        let nfcMainVC = LXNFCMainVC()
+        let navController = UINavigationController(rootViewController: nfcMainVC)
+        navController.modalPresentationStyle = .fullScreen
+        self.present(navController, animated: true, completion: {})
+    }
+    
+    // MARK: - LXAlbumBackupVCDelegate
+    
     func didRequestCleanupPhotosBackup() {
         if let photoBack = photoBack {
             photoBack.delegate = nil
@@ -211,7 +237,8 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         }
     }
     
-    // MARK:-- LexarQuickBackControllerDelegate
+    // MARK: - LexarQuickBackControllerDelegate
+    
     func didRequestCleanupQuickBackup() {
         if let quickBack = quickBack {
             quickBack.delegate = nil
