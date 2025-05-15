@@ -178,7 +178,7 @@ class LexarQuickBackController: LXBaseViewController {
     }
      
     @objc func backupAction() {
-        let setname = LXActionSheetVC()
+        let setname = LXBackupActionSheetVC()
         setname.actionSheetType = .setFolderName
         setname.item_from = infoItems[0]
         setname.item_to = infoItems[1]
@@ -199,7 +199,7 @@ class LexarQuickBackController: LXBaseViewController {
         let enoughPowerTips = mmkv.bool(forKey: Module_user_local_keys.k_enough_power)
         DispatchQueue.main.async {
             if enoughPowerTips == false {
-                let enoughPower = LXActionSheetVC()
+                let enoughPower = LXBackupActionSheetVC()
                 enoughPower.powerTipsClosure = { notShow in
                     self.backupAction()
                     mmkv.set(notShow, forKey: Module_user_local_keys.k_enough_power)

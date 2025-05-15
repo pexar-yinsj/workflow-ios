@@ -42,12 +42,12 @@ class LXModuleEnterCell: UITableViewCell {
         backgroundContainerView.addSubview(labelsContainerView)
 
         titleLabel.font = UIFont.boldSystemFont(ofSize: 20)
-        titleLabel.textColor = .black
+        titleLabel.textColor = getLexarColor(type: .color_text0)
         titleLabel.numberOfLines = 0
         labelsContainerView.addSubview(titleLabel)
 
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
-        descriptionLabel.textColor = .gray
+        descriptionLabel.textColor = getLexarColor(type: .color_text2)
         descriptionLabel.numberOfLines = 0
         labelsContainerView.addSubview(descriptionLabel)
     }
