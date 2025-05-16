@@ -1,0 +1,229 @@
+//
+//  LXNFCSetNameView.swift
+//  workflow-ios
+//
+//  Created by Lexar on 2025/5/16.
+//
+
+class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
+
+    // MARK: - UI Elements
+
+    // 标题 Label
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.text = "Name Your Device".lx_localized()
+        label.font = UIFont.systemFont(ofSize: 28, weight: .bold)
+        label.textAlignment = .left
+        label.backgroundColor = getLexarColor(type: .color_background0)
+        label.textColor = getLexarColor(type:.color_text0)
+        return label
+    }()
+    
+    // 输入框
+    private let textField = LXBorderTextField(frame: CGRect(x: 0, y: 0, width: kScreenWidth - 24 * 2, height: 56))
+    
+    // Next Button
+    private var nextButton = LXEntityButton()
+    // 展示错误提示的 label
+    private var errorTipLabel: LXErrorTipLabel?
+    // 因为展示错误提示时需要延时 2 秒后隐藏，如果在 2 秒内多次调用 addErrorTip 会造成前面的延时隐藏把后面的展示给隐藏了，避免干扰这里引入 UUID
+    private var currentErrorTaskID: UUID?
+    
+    // MARK: - Life Cycle
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+    
+    deinit {
+        textField.resignFirstResponder()
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    // MARK: - Private Methods
+    private func setupUI() {
+        self.backgroundColor = getLexarColor(type: .color_background0)
+        self.addSubview(titleLabel)
+        
+        textField.externalDelegate = self
+        textField.placeholder = "Please enter SSD name"
+        textField.text = "Lexar NFC Portable SSD" // 默认的名称
+        textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
+        textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
+        self.addSubview(textField)
+        
+        titleLabel.snp.makeConstraints { make in
+            make.top.left.equalTo(24)
+            make.right.equalTo(-24)
+        }
+        
+        textField.snp.makeConstraints { make in
+            make.top.equalTo(titleLabel.snp.bottom).offset(24)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+        }
+        
+        let button = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] in
+            guard let self = self else { return }
+            self.clickedNext()
+        })
+        self.nextButton = button
+        self.nextButton.isEnabled = true
+        self.addSubview(self.nextButton)
+        self.nextButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.trailing.equalToSuperview().inset(24)
+            make.bottom.equalToSuperview().offset(-34)
+        }
+        
+        self.layoutIfNeeded()
+        
+        // 添加通知监控键盘弹出
+        NotificationCenter.default.addObserver(self,
+                                                   selector: #selector(handleKeyboardWillChangeFrame(_:)),
+                                                   name: UIResponder.keyboardWillChangeFrameNotification,
+                                                   object: nil)
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            self.textField.becomeFirstResponder() // 让键盘弹出
+        }
+    }
+    
+    // 检查输入框的内容是否合法
+    private func isTextInputValidation (name: String?) -> (canEnter: Bool, errorMessage: String?) {
+        guard let ssdName = name, !name.isNilOrEmpty else { return (true, "Name can not be empty") }
+        if ssdName.count > 50 { return (false, "You reached the limit of 50 characters".lx_localized()) } // 长度不能大于 50
+        return (true, nil)
+    }
+    
+    // MARK: - Actions & Notifications
+    
+    // 点击了 Next
+    private func clickedNext() {
+        textField.resignFirstResponder()
+        let ssdName = textField.text?.trimmingFirstAndLastSpacesAndNewlines() // 去掉收尾的空格和换行后的 SSD 的名称
+        
+    }
+    
+    // 键盘弹出时将 nextButton 也弹出
+    @objc func handleKeyboardWillChangeFrame(_ notification: Notification) {
+        guard
+            let userInfo = notification.userInfo,
+            let endFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+            let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval,
+            let curve = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt
+        else { return }
+
+        let keyboardY = endFrame.origin.y
+        let offset = max(0, kScreenHeight - keyboardY + 0) // 如果要改变 button 在键盘上方的距离可以调整这里的 0 的值
+
+        UIView.animate(withDuration: duration,
+                       delay: 0,
+                       options: UIView.AnimationOptions(rawValue: curve << 16),
+                       animations: {
+            self.nextButton.transform = CGAffineTransform(translationX: 0, y: -offset)
+        })
+    }
+    
+    // 输入框内容发生变化时调用
+    @objc func textFieldDidChange(_ textField: UITextField) {
+        self.nextButton.isEnabled = !(textField.text.isNilOrEmpty)
+    }
+    
+    // 当输入有问题时添加提示同时输入框边框变成红色
+    private func addErrorTip (errorMsg: String?, textInput: String?) {
+        // 先取消之前已经展示了的错误提示
+        if textField.borderState == .error { textField.borderState = .normal }
+        if self.errorTipLabel?.isHidden == false {
+            self.errorTipLabel?.isHidden = true
+            self.errorTipLabel?.removeFromSuperview()
+            self.errorTipLabel = nil
+        }
+        
+        // 展示新的错误提示
+        textField.borderState = .error
+        self.errorTipLabel = LXErrorTipLabel(title: errorMsg)
+        self.addSubview(self.errorTipLabel ?? LXErrorTipLabel(title: errorMsg))
+        self.errorTipLabel!.snp.makeConstraints { make in
+            make.top.equalTo(textField.snp.bottom).offset(8)
+            make.left.equalTo(24)
+            make.right.equalTo(-24)
+        }
+        
+        // 生成新的任务 ID
+        let taskID = UUID()
+        self.currentErrorTaskID = taskID
+        
+        if !textInput.isNilOrEmpty {
+            // 当输入框中的内容不为空时需要 2.0 秒后隐藏 tip
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+                guard let self = self else { return }
+                // 只处理当前的任务，避免 2 秒内前面的延时隐藏与后面的展示冲突
+                guard self.currentErrorTaskID == taskID else { return }
+                textField.borderState = .normal // 2秒后红色提示消失
+                self.errorTipLabel?.isHidden = true
+                self.errorTipLabel?.removeFromSuperview()
+                self.errorTipLabel = nil
+            }
+        }
+    }
+        
+    // MARK: - UITextFieldDelegate
+    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+        return true
+    }
+    
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        
+    }
+    
+    func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
+        return true
+    }
+    
+    func textFieldDidEndEditing(_ textField: UITextField) {
+        
+    }
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        if let textField = textField as? LXBorderTextField,
+            let currentText = textField.text,
+            let textRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: textRange, with: string) // 获取拟更新后的整个文本
+            let (canEnter, errorMessage) = isTextInputValidation(name: updatedText)
+            if !errorMessage.isNilOrEmpty {
+                // 增加错误提示
+                self.addErrorTip(errorMsg: errorMessage, textInput: updatedText)
+            } else {
+                // 取消之前已经展示了的错误提示
+                if textField.borderState == .error { textField.borderState = .normal }
+                if self.errorTipLabel?.isHidden == false {
+                    self.errorTipLabel?.isHidden = true
+                    self.errorTipLabel?.removeFromSuperview()
+                    self.errorTipLabel = nil
+                }
+            }
+            return canEnter
+        } else {
+            return true
+        }
+    }
+    
+    func textFieldShouldClear(_ textField: UITextField) -> Bool {
+        return true
+    }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true
+    }
+}

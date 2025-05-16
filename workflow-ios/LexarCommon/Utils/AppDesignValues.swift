@@ -33,6 +33,7 @@ enum LexarColorType {
     case color_success_active
     case color_success_disabled
     
+    case color_danger_default
     case color_danger_hover
     case color_danger_active
     case color_danger_disabled
@@ -58,6 +59,7 @@ enum LexarColorType {
     
     case color_page_control
     case color_success_default
+    
     
 }
 // light brightness
@@ -111,6 +113,9 @@ func getLexarColor(type: LexarColorType) -> UIColor {
         break
     case .color_danger_hover:
         color = kHexColor("#A23B22")
+        break
+    case .color_danger_default:
+        color = kHexColor("#B24125")
         break
     case .color_danger_active:
         color = kHexColor("#7E2E1A")

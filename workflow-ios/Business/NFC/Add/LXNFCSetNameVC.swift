@@ -7,6 +7,12 @@
 
 class LXNFCSetNameVC: LXBaseVC {
     
+    // MARK: - Properties
+    
+    
+    // MARK: - UI Elements
+    
+    
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -20,5 +26,19 @@ class LXNFCSetNameVC: LXBaseVC {
         if let nav = navigationController as? LXNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
+        
+        let setNameView = LXNFCSetNameView()
+        view.addSubview(setNameView)
+        setNameView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+            make.bottom.left.right.equalToSuperview()
+        }
     }
+    
+    
+    // MARK: - Actions
+    
+    
+    
+    
 }

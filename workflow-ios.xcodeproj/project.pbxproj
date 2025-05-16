@@ -231,6 +231,15 @@
 		DE4394B32DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B22DD5EEB700B5898A /* LXNFCSetPasswordVC.swift */; };
 		DE4394B42DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B22DD5EEB700B5898A /* LXNFCSetPasswordVC.swift */; };
 		DE4394B52DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B22DD5EEB700B5898A /* LXNFCSetPasswordVC.swift */; };
+		DE4394B72DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B62DD6CADA00B5898A /* LXNFCSetNameView.swift */; };
+		DE4394B82DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B62DD6CADA00B5898A /* LXNFCSetNameView.swift */; };
+		DE4394B92DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394B62DD6CADA00B5898A /* LXNFCSetNameView.swift */; };
+		DE4394BB2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BA2DD6CEA600B5898A /* LXBorderTextField.swift */; };
+		DE4394BC2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BA2DD6CEA600B5898A /* LXBorderTextField.swift */; };
+		DE4394BD2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BA2DD6CEA600B5898A /* LXBorderTextField.swift */; };
+		DE4394BF2DD733B500B5898A /* LXErrorTipLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BE2DD733A600B5898A /* LXErrorTipLabel.swift */; };
+		DE4394C02DD733B500B5898A /* LXErrorTipLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BE2DD733A600B5898A /* LXErrorTipLabel.swift */; };
+		DE4394C12DD733B500B5898A /* LXErrorTipLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394BE2DD733A600B5898A /* LXErrorTipLabel.swift */; };
 		DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
@@ -739,6 +748,9 @@
 		DE4394AA2DD5E71600B5898A /* LXAddNFCDeviceSheetModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAddNFCDeviceSheetModel.swift; sourceTree = "<group>"; };
 		DE4394AE2DD5E88500B5898A /* LXAddNFCDeviceSheetCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAddNFCDeviceSheetCell.swift; sourceTree = "<group>"; };
 		DE4394B22DD5EEB700B5898A /* LXNFCSetPasswordVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCSetPasswordVC.swift; sourceTree = "<group>"; };
+		DE4394B62DD6CADA00B5898A /* LXNFCSetNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCSetNameView.swift; sourceTree = "<group>"; };
+		DE4394BA2DD6CEA600B5898A /* LXBorderTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXBorderTextField.swift; sourceTree = "<group>"; };
+		DE4394BE2DD733A600B5898A /* LXErrorTipLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXErrorTipLabel.swift; sourceTree = "<group>"; };
 		DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIWindow+LXExtension.swift"; sourceTree = "<group>"; };
 		DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = connect_drive_guide_new.mov; sourceTree = "<group>"; };
 		DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Bold.otf"; sourceTree = "<group>"; };
@@ -1292,6 +1304,7 @@
 				DE4394892DD442DC00B5898A /* LXAddNFCDeviceView.swift */,
 				DE4394A62DD57D4B00B5898A /* LXAddNFCDeviceActionSheet.swift */,
 				DE4394AE2DD5E88500B5898A /* LXAddNFCDeviceSheetCell.swift */,
+				DE4394B62DD6CADA00B5898A /* LXNFCSetNameView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -1510,6 +1523,8 @@
 				1236148F2C5CC47F001216B4 /* LXWebViewController.swift */,
 				DE0024442DB0DE4600D2EC58 /* LXModelButton.swift */,
 				DE43948D2DD46D2000B5898A /* LXBorderButton.swift */,
+				DE4394BA2DD6CEA600B5898A /* LXBorderTextField.swift */,
+				DE4394BE2DD733A600B5898A /* LXErrorTipLabel.swift */,
 				DE4394912DD46E8800B5898A /* LXEntityButton.swift */,
 				DE0024802DB796AA00D2EC58 /* LXInteractionBlockerView.swift */,
 				129CFA5C2C50CC7700764513 /* LXBackupActionSheetVC.swift */,
@@ -1862,6 +1877,7 @@
 				122D62EB2C4FD69000FD96C3 /* LXSettingVC.swift in Sources */,
 				DE4394902DD46D2F00B5898A /* LXBorderButton.swift in Sources */,
 				E92A703B2CA9793E006851BB /* LXSSDMediaListView.swift in Sources */,
+				DE4394B72DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */,
 				DE4394B42DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */,
 				12FB55922C7D5EBD00C4529E /* LXSelectAlbumView.swift in Sources */,
 				DE4394522DCDA94000B5898A /* LXNavigationBar.swift in Sources */,
@@ -1918,6 +1934,7 @@
 				E98146112CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */,
 				DE00247B2DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E9C50C202D229F7B0097F1DA /* LXFileRecord.swift in Sources */,
+				DE4394C02DD733B500B5898A /* LXErrorTipLabel.swift in Sources */,
 				DE0024262DB091C800D2EC58 /* LXNetworkError.swift in Sources */,
 				E92A70452CB8F40B006851BB /* MediaItem.swift in Sources */,
 				E9C12DEC2CA417910009E939 /* LXAutoBackupSetupRuleCell.swift in Sources */,
@@ -1957,6 +1974,7 @@
 				E99CD2762CC74F5D002E3F53 /* LXPhotoBackupPageControl.swift in Sources */,
 				12FB55992C80077F00C4529E /* LXBackupRuleOptionCell.swift in Sources */,
 				12FB559D2C81D73B00C4529E /* LXSSDLostConnectView.swift in Sources */,
+				DE4394BD2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */,
 				DE00243E2DB0D9B500D2EC58 /* LXBaseResponse.swift in Sources */,
 				DE275C8F2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				129CFA5F2C50E13E00764513 /* LexarSetNameView.swift in Sources */,
@@ -2026,6 +2044,7 @@
 				E98145452CE1E5DC009A9E91 /* LXMoreVC.swift in Sources */,
 				DE43948F2DD46D2F00B5898A /* LXBorderButton.swift in Sources */,
 				E97B0C012D01CC25005DD78B /* LXPhotoBackupManager.swift in Sources */,
+				DE4394B82DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */,
 				DE4394B52DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */,
 				E98145462CE1E5DC009A9E91 /* LXBackupRulesSelectView.swift in Sources */,
 				DE4394532DCDA94000B5898A /* LXNavigationBar.swift in Sources */,
@@ -2082,6 +2101,7 @@
 				E97B0C252D01CE99005DD78B /* LXCustomAlertView.swift in Sources */,
 				DE0024792DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E97B0C2F2D01D070005DD78B /* LXMediaFilterView.swift in Sources */,
+				DE4394BF2DD733B500B5898A /* LXErrorTipLabel.swift in Sources */,
 				E97B0BF92D01CBCD005DD78B /* LXAlbumBackupSettingVC.swift in Sources */,
 				DE0024282DB091C800D2EC58 /* LXNetworkError.swift in Sources */,
 				E981455D2CE1E5DC009A9E91 /* LexarTransferFinishViewController.swift in Sources */,
@@ -2121,6 +2141,7 @@
 				E9C50C2B2D22C09B0097F1DA /* LXFileRecord.swift in Sources */,
 				E97B0C232D01CE89005DD78B /* LXExternalSSDMediaAccess.swift in Sources */,
 				E98145732CE1E5DC009A9E91 /* LexarTransferOverView.swift in Sources */,
+				DE4394BC2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */,
 				DE00243D2DB0D9B500D2EC58 /* LXBaseResponse.swift in Sources */,
 				E97B0C432D01D141005DD78B /* LXAlbumAccessRestrictView.swift in Sources */,
 				E97B0C0B2D01CCAE005DD78B /* LXDriveInfoView.swift in Sources */,
@@ -2190,6 +2211,7 @@
 				E98145A82CE1E5F2009A9E91 /* LXMoreVC.swift in Sources */,
 				DE43948E2DD46D2F00B5898A /* LXBorderButton.swift in Sources */,
 				E97B0C022D01CC26005DD78B /* LXPhotoBackupManager.swift in Sources */,
+				DE4394B92DD6CAE100B5898A /* LXNFCSetNameView.swift in Sources */,
 				DE4394B32DD5EECB00B5898A /* LXNFCSetPasswordVC.swift in Sources */,
 				E98145A92CE1E5F2009A9E91 /* LXBackupRulesSelectView.swift in Sources */,
 				DE4394512DCDA94000B5898A /* LXNavigationBar.swift in Sources */,
@@ -2246,6 +2268,7 @@
 				E97B0C262D01CE9A005DD78B /* LXCustomAlertView.swift in Sources */,
 				DE00247A2DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E97B0C302D01D070005DD78B /* LXMediaFilterView.swift in Sources */,
+				DE4394C12DD733B500B5898A /* LXErrorTipLabel.swift in Sources */,
 				E97B0BFA2D01CBCD005DD78B /* LXAlbumBackupSettingVC.swift in Sources */,
 				DE0024272DB091C800D2EC58 /* LXNetworkError.swift in Sources */,
 				E98145C02CE1E5F2009A9E91 /* LexarTransferFinishViewController.swift in Sources */,
@@ -2285,6 +2308,7 @@
 				E9C50C2C2D22C09C0097F1DA /* LXFileRecord.swift in Sources */,
 				E97B0C242D01CE89005DD78B /* LXExternalSSDMediaAccess.swift in Sources */,
 				E98145D62CE1E5F2009A9E91 /* LexarTransferOverView.swift in Sources */,
+				DE4394BB2DD6CEB800B5898A /* LXBorderTextField.swift in Sources */,
 				DE00243F2DB0D9B500D2EC58 /* LXBaseResponse.swift in Sources */,
 				E97B0C442D01D141005DD78B /* LXAlbumAccessRestrictView.swift in Sources */,
 				E97B0C0C2D01CCAF005DD78B /* LXDriveInfoView.swift in Sources */,

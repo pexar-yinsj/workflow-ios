@@ -12,7 +12,7 @@
 class LXEntityButton: UIButton {
     private var actionHandler: (() -> Void)?
     
-    init(title: String, actionHandler: (() -> Void)? = nil) {
+    init(title: String? = "", actionHandler: (() -> Void)? = nil) {
         super.init(frame: .zero)
         self.actionHandler = actionHandler
         setupUI(title: title)
@@ -24,7 +24,7 @@ class LXEntityButton: UIButton {
         setupUI(title: "")
     }
     
-    private func setupUI(title: String) {
+    private func setupUI(title: String?) {
         titleLabel?.textAlignment = .center
         setTitle(title, for: .normal)
         titleLabel?.textColor = getLexarColor(type:.color_card0)

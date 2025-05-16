@@ -93,7 +93,7 @@ class LXActionSheetVC: UIViewController {
     // MARK: - Public Methods
     
     // 动画隐藏 ActionSheetVC
-    @objc public func dismissAnimate(completion: (() -> Void)? = nil) {
+    public func dismissAnimate(_ completion: (() -> Void)? = nil) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             UIView.animate(withDuration: 0.3, animations: {
@@ -171,7 +171,7 @@ class LXActionSheetVC: UIViewController {
             guard let self = self, self.topCloseButton.superview == nil else { return }
             self.topCloseButton.isHidden = false
             self.headerView.addSubview(self.topCloseButton)
-            self.topCloseButton.addTarget(self, action: #selector(self.dismissAnimate), for: .touchUpInside)
+            self.topCloseButton.addTarget(self, action: #selector(clickedCloseButton), for: .touchUpInside)
             self.topCloseButton.snp.makeConstraints { make in
                 make.top.equalTo(24)
                 make.right.equalTo(-24)
@@ -228,6 +228,11 @@ class LXActionSheetVC: UIViewController {
                 self.backgroundView.transform = CGAffineTransform(translationX: 0, y: self.view.bounds.height - self.backgroundView.height)
             }
         }
+    }
+    
+    // MARK: - Actions
+    @objc public func clickedCloseButton() {
+        dismissAnimate()
     }
 }
 

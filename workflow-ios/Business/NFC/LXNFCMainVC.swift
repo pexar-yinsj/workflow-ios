@@ -52,7 +52,7 @@ class LXNFCMainVC: LXBaseVC {
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
-                                             self.actionSheetVC?.dismissAnimate(completion: {
+                                             self.actionSheetVC?.dismissAnimate({
                                                  // 点击 Action Sheet 中的 Add New NFC Portable SSD 后跳转至 LXNFCSetNameVC
                                                  self.navigationController?.pushViewController(LXNFCSetNameVC(), animated: true)
                                              })
@@ -63,7 +63,7 @@ class LXNFCMainVC: LXBaseVC {
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
-                                             self.actionSheetVC?.dismissAnimate(completion: {
+                                             self.actionSheetVC?.dismissAnimate({
                                                  // 点击 Action Sheet 中的 Re-Add NFC Portable SSD 后跳转至 LXNFCSetPasswordVC
                                                  self.navigationController?.pushViewController(LXNFCSetPasswordVC(), animated: true)
                                              })
