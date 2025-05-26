@@ -827,6 +827,9 @@
 		DE26F9742DE465A700E90D35 /* LXNFCSettingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCSettingView.swift; sourceTree = "<group>"; };
 		DE26F9782DE4E1B300E90D35 /* LXNFCCardStateCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCardStateCenter.swift; sourceTree = "<group>"; };
 		DE26F97C2DE4E3A500E90D35 /* LXNFCSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "\bLXNFCSessionManager.swift"; sourceTree = "<group>"; };
+		DE26F9802DE4F78F00E90D35 /* Lexar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Lexar.entitlements; sourceTree = "<group>"; };
+		DE26F9812DE4F7C100E90D35 /* Lexar-Domestic.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Lexar-Domestic.entitlements"; sourceTree = "<group>"; };
+		DE26F9822DE4F7C700E90D35 /* Lexar-International.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Lexar-International.entitlements"; sourceTree = "<group>"; };
 		DE275C832D2CC897005819F8 /* LXWeakProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXWeakProxy.swift; sourceTree = "<group>"; };
 		DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+LXExtension.swift"; sourceTree = "<group>"; };
 		DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+LXExtension.swift"; sourceTree = "<group>"; };
@@ -1057,6 +1060,9 @@
 		12DC8DA82C0D97D600330F35 = {
 			isa = PBXGroup;
 			children = (
+				DE26F9822DE4F7C700E90D35 /* Lexar-International.entitlements */,
+				DE26F9812DE4F7C100E90D35 /* Lexar-Domestic.entitlements */,
+				DE26F9802DE4F78F00E90D35 /* Lexar.entitlements */,
 				12DC8DB32C0D97D600330F35 /* workflow-ios */,
 				E949D7832D9B7FAB0086340C /* InfoPlist.strings */,
 				12D4AB452C22B65B00D0A5CA /* Frameworks */,
@@ -2847,6 +2853,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Lexar.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
@@ -2897,6 +2904,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Lexar.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
@@ -2946,6 +2954,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
@@ -2998,6 +3007,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
@@ -3049,6 +3059,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
@@ -3100,6 +3111,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-International.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
@@ -3160,6 +3172,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-International.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
@@ -3209,6 +3222,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-International.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
