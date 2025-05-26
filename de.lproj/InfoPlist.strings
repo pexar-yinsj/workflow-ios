@@ -7,3 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Erlauben Sie den Zugriff auf Ihre Fotomediathek, um Ihre lokalen Fotos und Videos sicher auf einem externen Speicher zu sichern.";
+"NFCReaderUsageDescription" = "";

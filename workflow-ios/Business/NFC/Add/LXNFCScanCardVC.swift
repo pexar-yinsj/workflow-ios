@@ -29,6 +29,8 @@ class LXNFCScanCardVC: LXBaseVC {
         }
         view.layoutIfNeeded()
         
+        LXNFCSessionManager.shared.startSession(action: .nfc_bind)
+        
         // TODO: Taco 测试代码
         let tap = UITapGestureRecognizer(target: self, action: #selector(scanSuccessed))
         view.addGestureRecognizer(tap)

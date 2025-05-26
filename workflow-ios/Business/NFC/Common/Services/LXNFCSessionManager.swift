@@ -31,28 +31,36 @@ final class LXNFCSessionManager: NSObject {
     
     // 预热 NFC 会话
     func preheatSession() {
-        guard NFCNDEFReaderSession.readingAvailable else {
-            LXNFCCardStateCenter.nfc_unavailable.post()
-            return
-        }
-        
-        if !isPreheated {
-            isPreheated = true
-            nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: true)
-            nfcSession?.alertMessage = "请准备贴近 NFC 标签..."
-        }
+//        guard NFCNDEFReaderSession.readingAvailable else {
+//            LXNFCCardStateCenter.nfc_unavailable.post()
+//            return
+//        }
+//        
+//        if !isPreheated {
+//            isPreheated = true
+//            nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: true)
+//            nfcSession?.alertMessage = "请准备贴近 NFC 标签..."
+//        }
     }
     
     // 开始会话
     func startSession (action: LXNFCProcessType) {
-        currentAction = action
-        if nfcSession == nil {
-            nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: true)
+        guard NFCNDEFReaderSession.readingAvailable else {
+            LXNFCCardStateCenter.nfc_unavailable.post()
+            return
         }
-        
-        nfcSession?.alertMessage = "将设备贴近 NFC 标签进行操作..."
-        nfcSession?.begin()
-        isPreheated = false
+        // 保证在主线程启动
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.currentAction = action
+            if self.nfcSession == nil {
+                self.nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: true)
+            }
+            
+            self.nfcSession?.alertMessage = "将设备贴近 NFC 标签进行操作..."
+            self.nfcSession?.begin()
+            self.isPreheated = false
+        }
     }
     
     // 取消会话
