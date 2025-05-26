@@ -7,3 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Allow access to your Photo Library to back up your local photos and videos to external storage securely.";
+"NFCReaderUsageDescription" = "Used to unlock the SSD";

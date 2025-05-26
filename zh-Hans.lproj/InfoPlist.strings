@@ -6,3 +6,4 @@
   
 */
 "NSPhotoLibraryUsageDescription" = "允许访问您的照片库，以便将本地照片和视频安全地备份到外部存储。";
+"NFCReaderUsageDescription" = "用于解锁 SSD";

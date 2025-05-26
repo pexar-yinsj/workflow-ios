@@ -68,7 +68,7 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
     
     // MARK: - Private Methods
     private func setupUI() {
-        self.backgroundColor = getLexarColor(type:.color_card0)
+        self.backgroundColor = getLexarColor(type: .color_background0)
         self.addSubview(backScrollView)
         backScrollView.addSubview(contentView)
         contentView.addSubview(cardImageView)
@@ -106,10 +106,11 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
             make.bottom.equalTo(descriptionLabel.snp.bottom).offset(20)
         }
         
-        let addButton = LXEntityButton(title: "Add Device".lx_localized(), actionHandler: { [weak self] in
+        let addButton = LXEntityButton(title: "Add Device".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleAddDevice()
         })
+        addButton.entityButtonType = .black_gray
         self.addSubview(addButton)
         addButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)

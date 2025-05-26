@@ -8,10 +8,16 @@
 typealias LXAlertAllowCallBack = () -> Void
 typealias LXAlertCancleCallBack = () -> Void
 
+// button 的类型
+enum LXAlertButtonType {
+    case normal        // 普通黑底白字
+    case light_border          // 白底黑字带黑边框
+}
+
 class LXAlertView: UIView {
     
-    var allowCallBack: LXAlertAllowCallBack?
-    var cancleCallBack: LXAlertCancleCallBack?
+    private var allowCallBack: LXAlertAllowCallBack?
+    private var cancleCallBack: LXAlertCancleCallBack?
     
     private static var isAlertVisible = false
     
@@ -51,7 +57,7 @@ class LXAlertView: UIView {
     private lazy var descriptionLabel: UILabel = {
         let descriptionLabel = UILabel()
         descriptionLabel.font = .systemFont(ofSize: 15, weight: .regular)
-        descriptionLabel.textColor = getLexarColor(type: .color_text0)
+        descriptionLabel.textColor = getLexarColor(type: .color_text2)
         descriptionLabel.textAlignment = .center
         descriptionLabel.text = ""
         descriptionLabel.lineBreakMode = .byWordWrapping
@@ -63,24 +69,24 @@ class LXAlertView: UIView {
     
     // allow button
     private lazy var allowButton: UIButton = {
-        let allowButton = getLexarPriaryButton(title: "", sizeType: .s_large)
-        allowButton.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
-        allowButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
-        allowButton.layer.cornerRadius = 10
-        allowButton.layer.masksToBounds = true
-        allowButton.translatesAutoresizingMaskIntoConstraints = false
-        return allowButton
+        let button = UIButton(type: .custom)
+        button.titleLabel?.font = getLexarFont(type: .font_body_semibold1)
+        button.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
+        button.layer.cornerRadius = 10
+        button.layer.masksToBounds = true
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
     }()
     
     // cancle button
     private lazy var cancleButton: UIButton = {
-        let cancleButton = getLexarPriaryButton(title: "", sizeType: .s_large)
-        cancleButton.addTarget(self, action: #selector(cancleAction), for: .touchUpInside)
-        cancleButton.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
-        cancleButton.layer.cornerRadius = 10
-        cancleButton.layer.masksToBounds = true
-        cancleButton.translatesAutoresizingMaskIntoConstraints = false
-        return cancleButton
+        let button = UIButton(type: .custom)
+        button.titleLabel?.font = getLexarFont(type: .font_body_semibold1)
+        button.addTarget(self, action: #selector(cancleAction), for: .touchUpInside)
+        button.layer.cornerRadius = 10
+        button.layer.masksToBounds = true
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
     }()
     
     // MARK: - Life Cycle
@@ -99,6 +105,8 @@ class LXAlertView: UIView {
                                 attributedDescription: NSAttributedString?,
                                 allowBtnTitle: String?,
                                 cancleBtnTitle: String?,
+                                allowBtnType: LXAlertButtonType = .normal,
+                                cancleBtnType: LXAlertButtonType = .normal,
                                 allowCallback: LXAlertAllowCallBack?,
                                 cancleCallBack: LXAlertCancleCallBack?,
                                 descriptionAlignment: NSTextAlignment? = .center) {
@@ -171,11 +179,10 @@ class LXAlertView: UIView {
             previousView = descriptionLabel
         }
         
-        
-        
         if (!allowBtnTitle.isNilOrEmpty) {
             let allowButton = alertView.allowButton
             allowButton.setTitle(allowBtnTitle, for: .normal)
+            alertView.refreshButton(button: allowButton, style: allowBtnType)
             alertContainerView.addSubview(allowButton)
             allowButton.snp.makeConstraints { make in
                 if let previous = previousView {
@@ -191,6 +198,7 @@ class LXAlertView: UIView {
         
         if (!cancleBtnTitle.isNilOrEmpty) {
             let cancleButton = alertView.cancleButton
+            alertView.refreshButton(button: cancleButton, style: cancleBtnType)
             cancleButton.setTitle(cancleBtnTitle, for: .normal)
             alertContainerView.addSubview(cancleButton)
             cancleButton.snp.makeConstraints { make in
@@ -266,6 +274,20 @@ class LXAlertView: UIView {
     // 隐藏自定义弹窗
     public func dismissCustomContentAlertView () {
         self.dismissAlertView()
+    }
+    
+    // MARK: - Private Metods
+    private func refreshButton (button: UIButton, style: LXAlertButtonType) {
+        switch style {
+        case LXAlertButtonType.normal :
+            button.backgroundColor = getLexarColor(type: .color_text0)
+            button.setTitleColor(getLexarColor(type: .color_card0), for: .normal)
+        case LXAlertButtonType.light_border:
+            button.backgroundColor = getLexarColor(type: .color_card0)
+            button.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
+            button.layer.borderWidth = 1
+            button.layer.borderColor = getLexarColor(type: .color_text0).cgColor
+        }
     }
     
     // MARK: - Actions

@@ -7,6 +7,9 @@
 
 class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
 
+    // MARK: - Properties
+    var clickNextClosure: ((String?) -> Void)?
+    
     // MARK: - UI Elements
 
     // 标题 Label
@@ -15,7 +18,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.text = "Name Your Device".lx_localized()
-        label.font = UIFont.systemFont(ofSize: 28, weight: .bold)
+        label.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         label.textAlignment = .left
         label.backgroundColor = getLexarColor(type: .color_background0)
         label.textColor = getLexarColor(type:.color_text0)
@@ -23,12 +26,12 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     }()
     
     // 输入框
-    private let textField = LXBorderTextField(frame: CGRect(x: 0, y: 0, width: kScreenWidth - 24 * 2, height: 56))
+    private let textField = LXTextField(frame: CGRect(x: 0, y: 0, width: kScreenWidth - 24 * 2, height: 56))
     
     // Next Button
-    private var nextButton = LXEntityButton()
+    private var nextButton: LXEntityButton?
     // 展示错误提示的 label
-    private var errorTipLabel: LXErrorTipLabel?
+    private var errorTipLabel: LXTipLabel?
     // 因为展示错误提示时需要延时 2 秒后隐藏，如果在 2 秒内多次调用 addErrorTip 会造成前面的延时隐藏把后面的展示给隐藏了，避免干扰这里引入 UUID
     private var currentErrorTaskID: UUID?
     
@@ -53,8 +56,10 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         self.backgroundColor = getLexarColor(type: .color_background0)
         self.addSubview(titleLabel)
         
-        textField.externalDelegate = self
-        textField.placeholder = "Please enter SSD name"
+        textField.delegate = self
+        textField.setLeftPaddingPoints(leftPadding: 16.0)
+        textField.setCustomRightButtonImage(rightImageName: "textfield_clear", buttonSize: CGSize(width: 20, height: 20), rightPadding: 16)
+        textField.placeholder = "Enter device name"
         textField.text = "Lexar NFC Portable SSD" // 默认的名称
         textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
         textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
@@ -71,14 +76,14 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
             make.right.equalTo(-24)
         }
         
-        let button = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] in
+        self.nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickedNext()
         })
-        self.nextButton = button
-        self.nextButton.isEnabled = true
-        self.addSubview(self.nextButton)
-        self.nextButton.snp.makeConstraints { make in
+        self.nextButton?.entityButtonType = .black_gray
+        self.nextButton?.isEnabled = true
+        self.addSubview(self.nextButton ?? LXEntityButton())
+        self.nextButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
             make.bottom.equalToSuperview().offset(-34)
@@ -110,8 +115,12 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     // 点击了 Next
     private func clickedNext() {
         textField.resignFirstResponder()
-        let ssdName = textField.text?.trimmingFirstAndLastSpacesAndNewlines() // 去掉收尾的空格和换行后的 SSD 的名称
-        
+        if let ssdName = textField.text?.trimmingFirstAndLastSpacesAndNewlines(), let clickNextFunc = clickNextClosure { // 去掉收尾的空格和换行后的 SSD 的名称
+            clickNextFunc(ssdName)
+        } else {
+            // 增加错误提示
+            self.addErrorTip(errorMsg: "Name can not be empty", textInput: textField.text)
+        }
     }
     
     // 键盘弹出时将 nextButton 也弹出
@@ -130,19 +139,19 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
                        delay: 0,
                        options: UIView.AnimationOptions(rawValue: curve << 16),
                        animations: {
-            self.nextButton.transform = CGAffineTransform(translationX: 0, y: -offset)
+            self.nextButton?.transform = CGAffineTransform(translationX: 0, y: -offset)
         })
     }
     
     // 输入框内容发生变化时调用
     @objc func textFieldDidChange(_ textField: UITextField) {
-        self.nextButton.isEnabled = !(textField.text.isNilOrEmpty)
+        self.nextButton?.isEnabled = !(textField.text.isNilOrEmpty)
     }
     
     // 当输入有问题时添加提示同时输入框边框变成红色
     private func addErrorTip (errorMsg: String?, textInput: String?) {
         // 先取消之前已经展示了的错误提示
-        if textField.borderState == .error { textField.borderState = .normal }
+        if textField.borderState == .error { textField.borderState = .enter }
         if self.errorTipLabel?.isHidden == false {
             self.errorTipLabel?.isHidden = true
             self.errorTipLabel?.removeFromSuperview()
@@ -151,8 +160,9 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         
         // 展示新的错误提示
         textField.borderState = .error
-        self.errorTipLabel = LXErrorTipLabel(title: errorMsg)
-        self.addSubview(self.errorTipLabel ?? LXErrorTipLabel(title: errorMsg))
+        self.errorTipLabel = LXTipLabel(title: errorMsg)
+        errorTipLabel?.lx_tipType = .error
+        self.addSubview(self.errorTipLabel ?? LXTipLabel(title: errorMsg))
         self.errorTipLabel!.snp.makeConstraints { make in
             make.top.equalTo(textField.snp.bottom).offset(8)
             make.left.equalTo(24)
@@ -169,35 +179,31 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
                 guard let self = self else { return }
                 // 只处理当前的任务，避免 2 秒内前面的延时隐藏与后面的展示冲突
                 guard self.currentErrorTaskID == taskID else { return }
-                textField.borderState = .normal // 2秒后红色提示消失
+                textField.borderState = .enter // 2秒后红色提示消失
                 self.errorTipLabel?.isHidden = true
                 self.errorTipLabel?.removeFromSuperview()
                 self.errorTipLabel = nil
             }
         }
     }
-        
+}
+
+
+extension LXNFCSetNameView {
     // MARK: - UITextFieldDelegate
+    
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
         return true
-    }
-    
-    func textFieldDidBeginEditing(_ textField: UITextField) {
-        
     }
     
     func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
         return true
     }
     
-    func textFieldDidEndEditing(_ textField: UITextField) {
-        
-    }
-    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        if let textField = textField as? LXBorderTextField,
-            let currentText = textField.text,
-            let textRange = Range(range, in: currentText) {
+        if let textField = textField as? LXTextField,
+           let currentText = textField.text,
+           let textRange = Range(range, in: currentText) {
             let updatedText = currentText.replacingCharacters(in: textRange, with: string) // 获取拟更新后的整个文本
             let (canEnter, errorMessage) = isTextInputValidation(name: updatedText)
             if !errorMessage.isNilOrEmpty {
@@ -205,7 +211,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
                 self.addErrorTip(errorMsg: errorMessage, textInput: updatedText)
             } else {
                 // 取消之前已经展示了的错误提示
-                if textField.borderState == .error { textField.borderState = .normal }
+                if textField.borderState == .error { textField.borderState = .enter }
                 if self.errorTipLabel?.isHidden == false {
                     self.errorTipLabel?.isHidden = true
                     self.errorTipLabel?.removeFromSuperview()

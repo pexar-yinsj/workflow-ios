@@ -21,7 +21,6 @@ extension String {
         return self.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
-    
     /// 将数字转换成字符串，从右往左每隔三个字符添加一个逗号，如 12345 会转换为 "12,345"
     static func formatNumberWithCommas(_ number: Int?) -> String {
         guard let number = number else {

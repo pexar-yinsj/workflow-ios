@@ -1,0 +1,96 @@
+//
+//  LXNFCScanSuccessVC.swift
+//  workflow-ios
+//
+//  Created by Lexar on 2025/5/20.
+//
+
+class LXNFCScanSuccessVC: LXBaseVC, UIGestureRecognizerDelegate {
+    
+    // MARK: - Life Cycle
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupUI()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 设置手势代理
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // 恢复 delegate（避免影响其他页面）
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = nil
+    }
+    
+    // MARK: - Private Methods
+    
+    private func setupUI () {
+        view.backgroundColor = getLexarColor(type: .color_background0)
+        // 设置 NavigationBar
+        if let nav = navigationController as? LXNavigationController {
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
+        }
+        
+        let successView = LXNFCScanSuccessView()
+        view.addSubview(successView)
+        successView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+            make.bottom.left.right.equalToSuperview()
+        }
+        successView.clickedOKClosure =  { [weak self] in
+            guard let self = self else { return }
+            self.clickOKAction()
+        }
+        view.layoutIfNeeded()
+    }
+    
+    // 展示添加助记词的弹窗
+    private func presentAddRecoveryKeyAlert () {
+        let descriptionStr = "The Recovery Key allows you to restore acess to your NFC Portable SSD if you forget your password. This is your only chance to create a Recovery Key. If you skip this step, you will not be able to generate it later. We strongly recommend creating it now to ensure you can always access your data."
+        let createAction = { [weak self] in
+            guard let self = self else { return }
+            self.clickRecoveryKeyAction()
+        }
+        
+        let skipAction = { [weak self] in
+            guard let self = self else { return }
+            self.clickSkipAction()
+        }
+        
+        LXAlertView.showLXAlertView(topImageName: "nfc_alert",
+                                    title: "Create a Recovery Key",
+                                    description: descriptionStr,
+                                    attributedDescription: nil,
+                                    allowBtnTitle: "Create Now".lx_localized(),
+                                    cancleBtnTitle: "Skip".lx_localized(),
+                                    cancleBtnType: LXAlertButtonType.light_border,
+                                    allowCallback: createAction,
+                                    cancleCallBack: skipAction)
+    }
+    
+    // MARK: - Actions
+    
+    private func clickOKAction () {
+        self.presentAddRecoveryKeyAlert()
+    }
+    
+    // 点击了 “跳过” 添加助记词
+    private func clickSkipAction () {
+        // TODO: taco 生成 LXNFCCardModel 并存储
+        self.navigationController?.popToRootViewController(animated: true)
+    }
+    
+    // 点击了 “立即添加” 助记词
+    private func clickRecoveryKeyAction () {
+        // TODO: taco 设置 LXNFCAddDeviceService.shared.newNFCCardModel 的相关字段
+        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(), animated: true)
+    }
+    
+    // MARK: - UIGestureRecognizerDelegate
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return false // 禁止手势开始，在单个页面不让手势左滑返回
+    }
+}
