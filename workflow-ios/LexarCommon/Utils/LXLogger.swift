@@ -26,8 +26,17 @@ class LXLogger {
         // **设置最多保留 7 个日志文件**
         file.logFileAmount = 7
         
+        
+#if DEBUG
+        file.minLevel = .debug
+#elseif TESTFLIGHT
+        file.minLevel = .debug
+#elseif RELEASE
         // ✅ **只写入 INFO 及以上的日志**
         file.minLevel = .info
+#else
+        file.minLevel = .info
+#endif
 
         log.addDestination(console)
         log.addDestination(file)
@@ -42,7 +51,7 @@ class LXLogger {
     }
 
     /// **日志文件路径**
-    private static func getLogFileURL() -> URL {
+    static func getLogFileURL() -> URL {
         let fileManager = FileManager.default
         let logsDirectory = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("Logs")
 
@@ -53,8 +62,12 @@ class LXLogger {
                 print("⚠️ 无法创建日志目录: \(error)")
             }
         }
-
-        return logsDirectory.appendingPathComponent("pexar_app.log")
+        
+        let fileURL = logsDirectory.appendingPathComponent("lexar_app.log")
+        if !fileManager.fileExists(atPath: fileURL.path) {
+            fileManager.createFile(atPath: fileURL.path, contents: nil, attributes: nil)
+        }
+        return fileURL
     }
     
     /// **通用日志方法**
@@ -65,8 +78,7 @@ class LXLogger {
                            line: Int = #line) {
         let message = items.map { "\($0)" }.joined(separator: " ")
         let fileName = (file as NSString).lastPathComponent
-//        let formattedMessage = "[\(fileName):\(line)] \(function) -> \(message)"
-        let formattedMessage = "\(function) -> \(message)"
+        let formattedMessage = "\(fileName) -> \(function) -> \(message)"
         // **SwiftyBeaver 负责控制台和文件日志**
         log.custom(level: level, message: formattedMessage, file: file, function: function, line: line)
     }

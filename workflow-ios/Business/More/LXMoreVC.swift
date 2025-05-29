@@ -44,7 +44,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
         super.viewDidLoad()
         
         /// 增加调试入口
-        LXEnvironmentSwitcher.shared.setup()
+        LXDebugger.shared.setup()
         
         titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back

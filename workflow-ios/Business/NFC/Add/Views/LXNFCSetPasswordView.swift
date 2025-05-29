@@ -141,7 +141,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             make.height.equalTo(0)
         }
         
-        forgetButton.isHidden = !(LXNFCAddDeviceService.shared.addDrvicetype == .recovery_from_password)
+        forgetButton.isHidden = !(LXNFCAddDeviceService.shared.addDrvicetype == .nfc_unlock)
         forgetButton.snp.makeConstraints { make in
             make.top.equalTo(tipLabel?.snp.bottom ?? LXTipLabel(title: "")).offset(12)
             make.left.equalTo(24)

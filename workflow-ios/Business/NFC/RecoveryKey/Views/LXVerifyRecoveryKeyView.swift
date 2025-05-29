@@ -44,7 +44,7 @@ class LXVerifyRecoveryKeyView: LXBaseView {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Enter your recovery key to reset the password and re-add the NFC Portable SSD".lx_localized()
+        descriptionLabel.text = "Enter your recovery key to reset the password and re-add the NFC Encryption SSD".lx_localized()
         descriptionLabel.font = UIFont.systemFont(ofSize: 15)
         descriptionLabel.textAlignment = .left
         descriptionLabel.textColor = getLexarColor(type:.color_text1)

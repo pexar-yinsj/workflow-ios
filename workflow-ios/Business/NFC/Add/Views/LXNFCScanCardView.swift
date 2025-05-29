@@ -6,6 +6,10 @@
 //
 
 class LXNFCScanCardView: LXBaseView {
+    
+    // MARK: - Properties
+    var clickStartScanClosure: (() -> Void)?
+    
     // MARK: - UI Elements
 
     // 背景的 scrollview
@@ -25,7 +29,7 @@ class LXNFCScanCardView: LXBaseView {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.text = "Hold the Lexar NFC Portable SSD near your phone".lx_localized()
+        label.text = "Hold the Lexar NFC Encryption SSD near your phone".lx_localized()
         label.lineBreakMode = .byWordWrapping
         label.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         label.textAlignment = .center
@@ -71,8 +75,7 @@ class LXNFCScanCardView: LXBaseView {
         }
         
         titleLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.left.equalToSuperview().offset(24)
+            make.top.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
         }
         
@@ -84,5 +87,27 @@ class LXNFCScanCardView: LXBaseView {
         contentView.snp.makeConstraints { make in
             make.bottom.equalTo(cardImageView.snp.bottom).offset(20)
         }
+        
+        let nextButton = LXEntityButton(title: "Start Scan".lx_localized(), actionHandler: { [weak self] button in
+            guard let self = self else { return }
+            self.startScan()
+        })
+        nextButton.entityButtonType = .black_gray
+        nextButton.isEnabled = true
+        self.addSubview(nextButton)
+        nextButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.trailing.equalToSuperview().inset(24)
+            make.bottom.equalToSuperview().offset(-34)
+        }
+        
+        self.layoutIfNeeded()
+    }
+    
+    // MARK: - Actions & Notifications
+    
+    // 点击了 Start Scan
+    private func startScan() {
+        clickStartScanClosure?()
     }
 }

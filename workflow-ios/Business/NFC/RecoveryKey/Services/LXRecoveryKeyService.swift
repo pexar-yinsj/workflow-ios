@@ -20,9 +20,9 @@ class LXRecoveryKeyService {
 
       - Parameters：
          - password：用户输入的密码
-      - Returns: 生成的密钥字节数组
+      - Returns: 生成的密钥 Data
      */
-    public static func generateSecurityKeyWithPassWord (password: String) -> [UInt8]? {
+    public static func generateSecurityKeyWithPassWord (password: String) -> Data? {
         let salt = Array(LXRecoveryKeyService.SALT_KEY.utf8)
         let passwordData = Array(password.utf8)
         var derivedKey = [UInt8](repeating: 0, count: LXRecoveryKeyService.SECRET_KEY_SIZE / 8)
@@ -35,7 +35,8 @@ class LXRecoveryKeyService {
             &derivedKey, derivedKey.count
         )
         
-        return result == kCCSuccess ? derivedKey : nil
+//        let hexString = derivedKey.map { String(format: "%02X", $0) }.joined()  // 可以转成 16 进制的字符串，如：用户输入的 135790 的密码对应生成的 16 进制字符串为 D66D790794B5A3A648925FD139EFE264
+        return result == kCCSuccess ? derivedKey.data : nil
     }
     
     /**

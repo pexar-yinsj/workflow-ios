@@ -64,6 +64,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // 启动日志打印方法，待完善
     func logAppStart() {
+        // 设置本地日志
+        LXLogger.setup()
+        
         #if DEBUG
                 print("[Lexar-WorkFlow] App started in Debug mode")
         #elseif TESTFLIGHT

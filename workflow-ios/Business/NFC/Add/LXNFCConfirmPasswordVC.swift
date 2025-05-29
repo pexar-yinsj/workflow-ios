@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/19.
 //
 
-class LXNFCConfirmPasswordVC: LXBaseVC {
+class LXNFCConfirmPasswordVC: LXNFCBaseVC {
     
     // MARK: - Properties
     
@@ -53,9 +53,8 @@ class LXNFCConfirmPasswordVC: LXBaseVC {
     // MARK: - Actions
     private func clickNextAction (password: String?) {
         guard let pw = password, pw == self.toConfirmPassword else { return }
-        if let securityKey = LXRecoveryKeyService.generateSecurityKeyWithPassWord(password: pw) { // 利用用户输入的密码生成密钥
-            LXNFCAddDeviceService.shared.newNFCCardModel.secret_key = securityKey
-            self.navigationController?.pushViewController(LXNFCScanCardVC(), animated: true)
+        if LXRecoveryKeyService.generateSecurityKeyWithPassWord(password: pw) != nil { // 利用用户输入的密码生成密钥
+            self.navigationController?.pushViewController(LXNFCScanCardVC(password: pw), animated: true)
         } else {
             NSLog("Error: securityKey is nil")
         }

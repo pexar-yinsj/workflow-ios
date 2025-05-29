@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/15.
 //
 
-class LXNFCSetPasswordVC: LXBaseVC {
+class LXNFCSetPasswordVC: LXNFCBaseVC {
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -60,7 +60,7 @@ class LXNFCSetPasswordVC: LXBaseVC {
     
     // 点击了忘记密码
     private func clickForgetPasswordAction () {
-        LXNFCAddDeviceService.shared.addDrvicetype = .recovery_from_password
+        LXNFCAddDeviceService.shared.addDrvicetype = .nfc_bind
         self.navigationController?.pushViewController(LXVerifyRecoveryKeyVC(), animated: true)
     }
 }

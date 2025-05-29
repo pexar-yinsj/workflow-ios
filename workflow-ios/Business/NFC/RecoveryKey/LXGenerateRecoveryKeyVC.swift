@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/21.
 //
 
-class LXGenerateRecoveryKeyVC: LXBaseVC {
+class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     
     // MARK: - Properties
     private var retellInputsCache = LXRetellInputsCache()
@@ -14,7 +14,7 @@ class LXGenerateRecoveryKeyVC: LXBaseVC {
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.recoveryKeysModel = LXRecoveryKeyService.generateRecoveryKeyModel(secretKey: LXNFCAddDeviceService.shared.newNFCCardModel.secret_key)
+        self.recoveryKeysModel = LXRecoveryKeyService.generateRecoveryKeyModel(secretKey: LXNFCAddDeviceService.shared.newNFCCardModel.secret_key.bytes)
         setupUI()
     }
     

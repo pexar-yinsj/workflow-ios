@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/9.
 //
 
-class LXNFCMainVC: LXBaseVC {
+class LXNFCMainVC: LXNFCBaseVC {
     
     // MARK: - Properties
     private var actionSheetVC: LXActionSheetVC?
@@ -19,7 +19,7 @@ class LXNFCMainVC: LXBaseVC {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
-        
+        logDebug("Enter LXNFCMainVC")
         // 开启 NFC 会话预热
         LXNFCSessionManager.shared.preheatSession()
     }
@@ -35,7 +35,7 @@ class LXNFCMainVC: LXBaseVC {
                     guard let self = self else { return }
                     self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
                 }
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "NFC Portable SSD", rightSettingBtnTapClosure: rightSettingBtnTapClosure)
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "NFC Encryption SSD", rightSettingBtnTapClosure: rightSettingBtnTapClosure)
             }
             addCardView?.removeFromSuperview()
             addCardView = nil
@@ -43,7 +43,7 @@ class LXNFCMainVC: LXBaseVC {
         } else {
             // 设置 NavigationBar
             if let nav = navigationController as? LXNavigationController {
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Portable SSD")
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD")
             }
             cardListView?.removeFromSuperview()
             cardListView = nil
@@ -92,26 +92,26 @@ class LXNFCMainVC: LXBaseVC {
     // 展示 Add Device & Re-add Device 对应的 ActionSheet
     private func presentAddDeviceActionSheet () {
         let models = [
-            LXAddNFCDeviceSheetModel(title: "Add New NFC Portable SSD".lx_localized(),
+            LXAddNFCDeviceSheetModel(title: "Add New NFC Encryption SSD".lx_localized(),
                                      description: "Set up a new device.".lx_localized(),
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
                                              self.actionSheetVC?.dismissAnimate({
-                                                 // 点击 Action Sheet 中的 Add New NFC Portable SSD 后跳转至 LXNFCSetNameVC
-                                                 LXNFCAddDeviceService.shared.addDrvicetype = .add_new_card
+                                                 // 点击 Action Sheet 中的 Add New NFC Encryption SSD 后跳转至 LXNFCSetNameVC
+                                                 LXNFCAddDeviceService.shared.addDrvicetype = .nfc_bind
                                                  self.navigationController?.pushViewController(LXNFCSetNameVC(), animated: true)
                                              })
                                          }
                                      }),
-            LXAddNFCDeviceSheetModel(title: "Re-add NFC Portable SSD".lx_localized(),
+            LXAddNFCDeviceSheetModel(title: "Re-add NFC Encryption SSD".lx_localized(),
                                      description: "Re-add an already set up device".lx_localized(),
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
                                              self.actionSheetVC?.dismissAnimate({
-                                                 // 点击 Action Sheet 中的 Re-Add NFC Portable SSD 后跳转至 LXNFCSetPasswordVC
-                                                 LXNFCAddDeviceService.shared.addDrvicetype = .recovery_from_password
+                                                 // 点击 Action Sheet 中的 Re-Add NFC Encryption SSD 后跳转至 LXNFCSetPasswordVC
+                                                 LXNFCAddDeviceService.shared.addDrvicetype = .nfc_unlock
                                                  self.navigationController?.pushViewController(LXNFCSetPasswordVC(), animated: true)
                                              })
                                          }

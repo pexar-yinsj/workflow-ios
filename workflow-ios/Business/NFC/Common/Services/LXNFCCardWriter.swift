@@ -5,6 +5,122 @@
 //  Created by Lexar on 2025/5/14.
 //
 
+import Foundation
+import CoreNFC
+
+struct LXNFCWritePayloadCode {
+    static let bindOpCode: Data = Data([0x00])                          // 绑卡时设置密码的 opcode 操作码，值为 1，长度为 1 byte
+    static let unlockOpCode: Data = Data([0x01])                        // 解锁时的 opcode 操作码，值为 2，长度为 1 byte
+    static let modifyOpCode: Data = Data([0x02])                        // 修改密码时的 opcode 操作码，值为  3，长度为 1 byte
+    static let deleteOpCode: Data = Data([0x03])                        // 删除密码时的 opcode 操作码，值为   4，长度为 1 byte
+    static let retainCode: Data = Data(repeating: 0x00, count: 16)      // 组装写入 NFC 的数据时预留字段(在绑卡、解锁、删除密码时时其值为 0，在修改密码时其值为新设置的密码生成的密钥)，长度为 16 byte
+    static let endCode: Data = Data([0xDE, 0xAD, 0xBE, 0xEF])           // payLoad 结束标志用于标识 APP 写入 NFC 卡的数据已完毕，值为 0xDEADBEEF，长度为 4 byte
+}
+
 class LXNFCCardWriter: NSObject {
     
+    // 组装数据，将数据写入 NFC 卡
+    public static func writeNFCTag (tag: NFCNDEFTag?,
+                                    process: LXNFCProcessType,
+                                    parsedModel: LXNFCParsedNDEFMsgModel?,
+                                    securityKey: Data?,
+                                    newSecurityKey: Data? = nil,
+                                    completion: @escaping ((LXNFCParsedNDEFMsgModel?, LXNFCState?) -> Void)) {
+        guard let tag = tag, let parsedModel = parsedModel, let securityKey = securityKey else {
+            completion(nil, .nfc_invalidData)
+            return
+        }
+        
+        tag.queryNDEFStatus { status, _, error in
+            guard status == .readWrite else {
+                logInfo("===== NFC write NDEFStatus is not readWrite.")
+                completion(nil, .nfc_invalidData)
+                return
+            }
+            
+            if let error = error {
+                logInfo("===== NFC write 状态错误：\(error.localizedDescription)")
+                completion(nil, .nfc_invalidData)
+                return
+            }
+            
+            if let writeMessage = self.assembleNDEFMessageWithModel(parsedModel.lxnfcPayload, process: process, securityKey: securityKey, newSecurityKey: newSecurityKey) {
+                tag.writeNDEF(writeMessage) { error in
+                    if let error = error {
+                        logInfo("===== NFC write 数据写入失败：\(error.localizedDescription)")
+                        completion(nil, .nfc_invalidData)
+                    } else {
+                        logInfo("===== NFC write 写入成功：\(writeMessage)")
+                        completion(parsedModel, .nfc_writeTagSuccess)
+                    }
+                }
+            } else {
+                // 组装数据失败
+                logInfo("===== NFC write 组装数据失败")
+                completion(nil, .nfc_invalidData)
+            }
+        }
+    }
+    
+    // 将扫描 SSD 接收到的 NFCNDEFMessage 序列化为 LXNFCParsedNDEFMsgModel，然后通过 LXNFCCardPayloadModel 组装需要写入到 NFC card 的数据
+    private static func assembleNDEFMessageWithModel (_ model: LXNFCCardPayloadModel?,
+                                                      process: LXNFCProcessType,
+                                                      securityKey: Data,
+                                                      newSecurityKey: Data? = nil) -> NFCNDEFMessage? {
+        guard let parsedModel = model, !(process == .nfc_unknow) else {
+            logInfo("===== NFC write 数据类型不对")
+            return nil
+        }
+        // 类型字段格式必须是 "domain:type"，且这里跟硬件约定的转成 Data 后为 14 byte
+        let typeString = "type.lexar:nfc"
+        guard let typeData = typeString.data(using: .utf8) else {
+            return nil
+        }
+        
+        let headData = parsedModel.serialNumber + getProcessCode(process: process) + securityKey + (getRetainCode(process: process, newSecurityKey: securityKey) ?? LXNFCWritePayloadCode.retainCode)
+        let crcData = LXAesCipherHelper.crc16ModbusTable(data: headData.bytes).data
+        let payloadData = headData + crcData + LXNFCWritePayloadCode.endCode
+        
+        let externalPayload = NFCNDEFPayload(
+            format: .nfcExternal,
+            type: typeData,
+            identifier: Data(),  // 可选标识符，通常为空,
+            payload: payloadData
+        )
+        
+        let message = NFCNDEFMessage(records: [externalPayload])
+        return message
+    }
+    
+    // 获取操作码
+    private static func getProcessCode (process: LXNFCProcessType) -> Data {
+        switch process {
+        case .nfc_unknow:
+            return LXNFCWritePayloadCode.bindOpCode
+        case .nfc_bind:
+            return LXNFCWritePayloadCode.bindOpCode
+        case .nfc_unlock:
+            return LXNFCWritePayloadCode.unlockOpCode
+        case .nfc_modify_password:
+            return LXNFCWritePayloadCode.modifyOpCode
+        case .nfc_delete_password:
+            return LXNFCWritePayloadCode.deleteOpCode
+        }
+    }
+    
+    // 获取预留字段，在绑卡、解锁、删除密码时时其值为 0，在修改密码时其值为新设置的密码生成的密钥，长度为 16 byte
+    private static  func getRetainCode (process: LXNFCProcessType, newSecurityKey: Data? = nil) -> Data? {
+        switch process {
+        case .nfc_unknow:
+            return LXNFCWritePayloadCode.retainCode
+        case .nfc_bind:
+            return LXNFCWritePayloadCode.retainCode
+        case .nfc_unlock:
+            return LXNFCWritePayloadCode.retainCode
+        case .nfc_modify_password:
+            return newSecurityKey
+        case .nfc_delete_password:
+            return LXNFCWritePayloadCode.retainCode
+        }
+    }
 }

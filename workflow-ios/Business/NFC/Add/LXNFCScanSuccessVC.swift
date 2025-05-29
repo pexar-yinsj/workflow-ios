@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/20.
 //
 
-class LXNFCScanSuccessVC: LXBaseVC, UIGestureRecognizerDelegate {
+class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -49,7 +49,7 @@ class LXNFCScanSuccessVC: LXBaseVC, UIGestureRecognizerDelegate {
     
     // 展示添加助记词的弹窗
     private func presentAddRecoveryKeyAlert () {
-        let descriptionStr = "The Recovery Key allows you to restore acess to your NFC Portable SSD if you forget your password. This is your only chance to create a Recovery Key. If you skip this step, you will not be able to generate it later. We strongly recommend creating it now to ensure you can always access your data."
+        let descriptionStr = "The Recovery Key allows you to restore acess to your NFC Encryption SSD if you forget your password. This is your only chance to create a Recovery Key. If you skip this step, you will not be able to generate it later. We strongly recommend creating it now to ensure you can always access your data."
         let createAction = { [weak self] in
             guard let self = self else { return }
             self.clickRecoveryKeyAction()

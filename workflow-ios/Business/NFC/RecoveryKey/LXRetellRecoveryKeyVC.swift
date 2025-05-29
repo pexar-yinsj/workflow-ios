@@ -11,7 +11,7 @@ class LXRetellInputsCache {
     var wrongWords: [(index: Int, word: String?)] = []
 }
 
-class LXRetellRecoveryKeyVC: LXBaseVC {
+class LXRetellRecoveryKeyVC: LXNFCBaseVC {
     
     // MARK: - Properties
     var recoveryKeysModel: LXRecoveryKeyModel?
@@ -79,7 +79,7 @@ class LXRetellRecoveryKeyVC: LXBaseVC {
         }
         LXAlertView.showLXAlertView(topImageName: "backup_alert_success",
                                     title: "Completed",
-                                    description: "Your Recovery Key has been successfully verified. Your NFC Portable SSD is now securely ready to use.",
+                                    description: "Your Recovery Key has been successfully verified. Your NFC Encryption SSD is now securely ready to use.",
                                     attributedDescription: nil,
                                     allowBtnTitle: "ok".lx_localized(),
                                     cancleBtnTitle: nil,

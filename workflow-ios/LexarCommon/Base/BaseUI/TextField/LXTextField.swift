@@ -48,7 +48,7 @@ class LXTextField: UITextField, UITextFieldDelegate {
     }
     
     // 自定义协议方法的代理
-    public var lxDelegate: LXTextFieldDelegate?
+    public weak var lxDelegate: LXTextFieldDelegate?
     // 控制是否能弹出键盘（默认允许）
     var canPresentKeyboard: Bool = true
     // 控制是否展示输入光标（默认允许）

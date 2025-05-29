@@ -60,7 +60,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         textField.setLeftPaddingPoints(leftPadding: 16.0)
         textField.setCustomRightButtonImage(rightImageName: "textfield_clear", buttonSize: CGSize(width: 20, height: 20), rightPadding: 16)
         textField.placeholder = "Enter device name"
-        textField.text = "Lexar NFC Portable SSD" // 默认的名称
+        textField.text = "Lexar NFC Encryption SSD" // 默认的名称
         textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
         textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
         self.addSubview(textField)

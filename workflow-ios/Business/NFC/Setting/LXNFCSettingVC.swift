@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/26.
 //
 
-class LXNFCSettingVC: LXBaseVC {
+class LXNFCSettingVC: LXNFCBaseVC {
     
     // MARK: - Life Cycle
     override func viewDidLoad() {

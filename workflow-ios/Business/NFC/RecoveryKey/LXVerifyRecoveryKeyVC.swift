@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/21.
 //
 
-class LXVerifyRecoveryKeyVC: LXBaseVC {
+class LXVerifyRecoveryKeyVC: LXNFCBaseVC {
     // MARK: - Properties
     private var enterView: LXVerifyRecoveryKeyView?
     
@@ -22,7 +22,7 @@ class LXVerifyRecoveryKeyVC: LXBaseVC {
             let onClickLeftBack = { [weak self] in
                 guard let self = self else { return }
                 // 点击左上角返回时，将添加新卡的类型设置回去
-                LXNFCAddDeviceService.shared.addDrvicetype = .recovery_from_password
+                LXNFCAddDeviceService.shared.addDrvicetype = .nfc_unlock
                 self.navigationController?.popViewController(animated: true)
             }
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close, leftBackBtnTapClosure: onClickLeftBack)

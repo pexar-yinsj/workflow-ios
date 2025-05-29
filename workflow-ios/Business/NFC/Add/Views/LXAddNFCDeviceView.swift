@@ -36,7 +36,7 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "NFC Portable SSD".lx_localized()
+        contentLabel.text = "NFC Encryption SSD".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .bold)
         contentLabel.textAlignment = .center
         contentLabel.textColor = getLexarColor(type:.color_text0)
