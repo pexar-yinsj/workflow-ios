@@ -9,10 +9,10 @@ import Foundation
 import CoreNFC
 
 struct LXNFCWritePayloadCode {
-    static let bindOpCode: Data = Data([0x00])                          // 绑卡时设置密码的 opcode 操作码，值为 1，长度为 1 byte
-    static let unlockOpCode: Data = Data([0x01])                        // 解锁时的 opcode 操作码，值为 2，长度为 1 byte
-    static let modifyOpCode: Data = Data([0x02])                        // 修改密码时的 opcode 操作码，值为  3，长度为 1 byte
-    static let deleteOpCode: Data = Data([0x03])                        // 删除密码时的 opcode 操作码，值为   4，长度为 1 byte
+    static let bindOpCode: Data = Data([0x00])                          // 绑卡时设置密码的 opcode 操作码，值为 0，长度为 1 byte
+    static let unlockOpCode: Data = Data([0x01])                        // 解锁时的 opcode 操作码，值为 1，长度为 1 byte
+    static let modifyOpCode: Data = Data([0x02])                        // 修改密码时的 opcode 操作码，值为  2，长度为 1 byte
+    static let deleteOpCode: Data = Data([0x03])                        // 删除密码时的 opcode 操作码，值为   3，长度为 1 byte
     static let retainCode: Data = Data(repeating: 0x00, count: 16)      // 组装写入 NFC 的数据时预留字段(在绑卡、解锁、删除密码时时其值为 0，在修改密码时其值为新设置的密码生成的密钥)，长度为 16 byte
     static let endCode: Data = Data([0xDE, 0xAD, 0xBE, 0xEF])           // payLoad 结束标志用于标识 APP 写入 NFC 卡的数据已完毕，值为 0xDEADBEEF，长度为 4 byte
 }
@@ -48,7 +48,8 @@ class LXNFCCardWriter: NSObject {
                 tag.writeNDEF(writeMessage) { error in
                     if let error = error {
                         logInfo("===== NFC write 数据写入失败：\(error.localizedDescription)")
-                        completion(nil, .nfc_invalidData)
+                        // !!!: - 特别强调，请注意：这里实际测试出来的，经常 error 报错 NFCError Code=401 "Stack Error"，但是实际上盘成功了（代表实际写入成功了），所以这里 error 不为空时统一不处理，也认为是写入成功了。是否写入成功请统一以第二次读取的结果为准
+                        completion(parsedModel, .nfc_writeTagSuccess)
                     } else {
                         logInfo("===== NFC write 写入成功：\(writeMessage)")
                         completion(parsedModel, .nfc_writeTagSuccess)
@@ -72,7 +73,7 @@ class LXNFCCardWriter: NSObject {
             return nil
         }
         // 类型字段格式必须是 "domain:type"，且这里跟硬件约定的转成 Data 后为 14 byte
-        let typeString = "type.lexar:nfc"
+        let typeString = "lexar:nfc"
         guard let typeData = typeString.data(using: .utf8) else {
             return nil
         }

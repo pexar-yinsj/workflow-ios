@@ -63,8 +63,8 @@ class LXNFCCardReader: NSObject {
                         logInfo("===== NFC read 字符串转 Data 失败")
                     }
                     let state = (payloadModel.encryptStatus[0] == 1) ? LXNFCState.nfc_encrypted : LXNFCState.nfc_unencrypted
-                    let errorCode = payloadModel.errorCode
-                    logInfo("===== NFC read 成功！！！！，加密状态：\(payloadModel.encryptStatus[0])，错误码：\(errorCode)")
+                    let errorCodeStr = payloadModel.errorCode.hexString
+                    logInfo("===== NFC read 成功！！！！，加密状态：\(payloadModel.encryptStatus[0])，错误码：\(errorCodeStr)")
                     completion(parsedModel, state)
                 } else {
                     completion(nil, .nfc_invalidData)

@@ -20,11 +20,14 @@ import CoreNFC
 // NFC 读取或写入结果的状态
 @objc enum LXNFCState: Int {
     case nfc_stateUnknow = 0     // 未知状态
+    case nfc_lastSessionExist    // 上一次的会话还未结束
     case nfc_unavailable         // NFC 开关未开启
+    case nfc_userCancle          // NFC 用户取消
     case nfc_invalidData         // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
     case nfc_encrypted           // NFC SSD 已经设置密码
     case nfc_unencrypted         // NFC SSD 未设置密码
     case nfc_writeTagSuccess     // NFC 写入数据成功
+    case nfc_writeTagFail        // NFC 写入数据失败
     case nfc_bindSuccess
     case nfc_unlockSuccess
     case nfc_unlockFailed
@@ -32,11 +35,14 @@ import CoreNFC
     var notificationName: Notification.Name {
         switch self {
         case .nfc_stateUnknow: return Notification.Name("LXNFCEvent_nfc_stateUnknow")
+        case .nfc_lastSessionExist: return Notification.Name("LXNFCEvent_nfc_lastSessionExist")
         case .nfc_unavailable: return Notification.Name("LXNFCEvent_nfc_unavailable")
+        case .nfc_userCancle: return Notification.Name("LXNFCEvent_nfc_unavailable")
         case .nfc_invalidData: return Notification.Name("LXNFCEvent_nfc_invalidData")
         case .nfc_encrypted: return Notification.Name("LXNFCEvent_nfc_encrypted")
         case .nfc_unencrypted: return Notification.Name("LXNFCEvent_nfc_unencrypted")
         case .nfc_writeTagSuccess: return Notification.Name("LXNFCEvent_nfc_writeTagSuccess")
+        case .nfc_writeTagFail: return Notification.Name("LXNFCEvent_nfc_writeTagFail")
         case .nfc_bindSuccess: return Notification.Name("LXNFCEvent_nfc_bindSuccess")
         case .nfc_unlockSuccess: return Notification.Name("LXNFCEvent_nfc_unlockSuccess")
         case .nfc_unlockFailed: return Notification.Name("LXNFCEvent_nfc_unlockFailed")

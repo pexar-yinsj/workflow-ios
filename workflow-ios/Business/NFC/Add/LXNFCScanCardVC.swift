@@ -103,15 +103,21 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // MARK: - LXNFCSessionDelegate
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCState, serialNumber: String?) {
-        if process == .nfc_bind, resultState == .nfc_bindSuccess, !(serialNumber.isNilOrEmpty) {
+        guard process == .nfc_bind else { return }
+        
+        if resultState == .nfc_userCancle {
+            // 用户取消等操作啥也不干
+            return
+        }
+        
+        if resultState == .nfc_bindSuccess, !(serialNumber.isNilOrEmpty) {
             // 绑定成功
             // TODO: taco 生成新的 newNFCCardModel 并保存，同时发出通知让设备列表页面更新
-            
             self.navigationController?.pushViewController(LXNFCScanSuccessVC(), animated: true)
             return
         }
         
-        if process == .nfc_bind, resultState == .nfc_encrypted, !(serialNumber.isNilOrEmpty) {
+        if resultState == .nfc_encrypted, !(serialNumber.isNilOrEmpty) {
             // 已经加密了
             presentEncryptedAlert(serialNumber: serialNumber)
             return

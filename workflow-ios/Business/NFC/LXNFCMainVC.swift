@@ -20,8 +20,6 @@ class LXNFCMainVC: LXNFCBaseVC {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
         logDebug("Enter LXNFCMainVC")
-        // 开启 NFC 会话预热
-        LXNFCSessionManager.shared.preheatSession()
     }
     
     override func viewWillAppear(_ animated: Bool) {
