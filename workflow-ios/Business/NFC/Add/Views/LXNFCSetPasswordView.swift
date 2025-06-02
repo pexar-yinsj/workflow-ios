@@ -192,9 +192,9 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     }
     
     // 更新 Next Button 的可点击状态
-    private func updateNextButtonStatus () {
+    private func updateNextButtonStatus (isPasswordValid: Bool = true) {
         let allTextFieldEntered = codeTextFields.allSatisfy { $0.text?.count == 1 }
-        nextButton?.isEnabled = allTextFieldEntered
+        nextButton?.isEnabled = allTextFieldEntered && isPasswordValid
     }
     
     // 检查输入的密码是否合格
@@ -339,7 +339,7 @@ extension LXNFCSetPasswordView {
     }
     
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        guard let lxTextField = textField as? LXTextField, let index = codeTextFields.firstIndex(of: lxTextField) else { return true }
+        guard let lxTextField = textField as? LXTextField, var index = codeTextFields.firstIndex(of: lxTextField) else { return true }
         if string.isEmpty {
             // 处理删除的操作
             if range.length == 1 && range.location == 0 {
@@ -371,13 +371,24 @@ extension LXNFCSetPasswordView {
                 } else {
                     // 当前输入框中有值了，则将键盘输入的内容填写到下一个输入框中
                     nextTextField.text = string
+                    index = index + 1 // 同时将 index + 1
                  }
                 nextTextField.isUserInteractionEnabled = true
                 nextTextField.becomeFirstResponder()
                 lxTextField.borderState = .normal
                 nextTextField.borderState = .enter
                 lxTextField.isUserInteractionEnabled = false
-                hideTipLabel()
+                
+                if index == codeTextFields.count - 1 {
+                    // 光标移动到下一个输入框，同时下一个输入框为最后一个输入框
+                    let password = codeTextFields.compactMap { $0.text }.joined()
+                    let (valid, msg) = isPasswordValidation(password: password)
+                    self.addTipLabel(msg: msg, isError: !valid)
+                    updateNextButtonStatus(isPasswordValid: valid)
+                } else {
+                    hideTipLabel()
+                    updateNextButtonStatus()
+                }
             } else {
                 // 最后一个输入框
                 if lxTextField.text!.count > 0 { return false } // 最多只允许输入一个字符，多余的不允许输入
@@ -385,8 +396,8 @@ extension LXNFCSetPasswordView {
                 let password = codeTextFields.compactMap { $0.text }.joined()
                 let (valid, msg) = isPasswordValidation(password: password)
                 self.addTipLabel(msg: msg, isError: !valid)
+                updateNextButtonStatus(isPasswordValid: valid)
             }
-            updateNextButtonStatus()
             return false
         }
         return false // 每个输入框最多只允许输入一个字符，多余的不允许输入

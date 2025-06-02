@@ -23,10 +23,10 @@ class LXNFCCardWriter: NSObject {
     public static func writeNFCTag (tag: NFCNDEFTag?,
                                     process: LXNFCProcessType,
                                     parsedModel: LXNFCParsedNDEFMsgModel?,
-                                    securityKey: Data?,
-                                    newSecurityKey: Data? = nil,
-                                    completion: @escaping ((LXNFCParsedNDEFMsgModel?, LXNFCState?) -> Void)) {
-        guard let tag = tag, let parsedModel = parsedModel, let securityKey = securityKey else {
+                                    secretKey: Data?,
+                                    newSecretKey: Data? = nil,
+                                    completion: @escaping ((LXNFCParsedNDEFMsgModel?, LXNFCSessionResultState?) -> Void)) {
+        guard let tag = tag, let parsedModel = parsedModel, let secretKey = secretKey else {
             completion(nil, .nfc_invalidData)
             return
         }
@@ -39,12 +39,13 @@ class LXNFCCardWriter: NSObject {
             }
             
             if let error = error {
+                // 如果 tag 对应的 session 断开了，这里会有 error
                 logInfo("===== NFC write 状态错误：\(error.localizedDescription)")
                 completion(nil, .nfc_invalidData)
                 return
             }
             
-            if let writeMessage = self.assembleNDEFMessageWithModel(parsedModel.lxnfcPayload, process: process, securityKey: securityKey, newSecurityKey: newSecurityKey) {
+            if let writeMessage = self.assembleNDEFMessageWithModel(parsedModel.lxnfcPayload, process: process, secretKey: secretKey, newSecretKey: newSecretKey) {
                 tag.writeNDEF(writeMessage) { error in
                     if let error = error {
                         logInfo("===== NFC write 数据写入失败：\(error.localizedDescription)")
@@ -66,8 +67,8 @@ class LXNFCCardWriter: NSObject {
     // 将扫描 SSD 接收到的 NFCNDEFMessage 序列化为 LXNFCParsedNDEFMsgModel，然后通过 LXNFCCardPayloadModel 组装需要写入到 NFC card 的数据
     private static func assembleNDEFMessageWithModel (_ model: LXNFCCardPayloadModel?,
                                                       process: LXNFCProcessType,
-                                                      securityKey: Data,
-                                                      newSecurityKey: Data? = nil) -> NFCNDEFMessage? {
+                                                      secretKey: Data,
+                                                      newSecretKey: Data? = nil) -> NFCNDEFMessage? {
         guard let parsedModel = model, !(process == .nfc_unknow) else {
             logInfo("===== NFC write 数据类型不对")
             return nil
@@ -78,7 +79,7 @@ class LXNFCCardWriter: NSObject {
             return nil
         }
         
-        let headData = parsedModel.serialNumber + getProcessCode(process: process) + securityKey + (getRetainCode(process: process, newSecurityKey: securityKey) ?? LXNFCWritePayloadCode.retainCode)
+        let headData = parsedModel.serialNumber + getProcessCode(process: process) + secretKey + (getRetainCode(process: process, newSecretKey: newSecretKey) ?? LXNFCWritePayloadCode.retainCode)
         let crcData = LXAesCipherHelper.crc16ModbusTable(data: headData.bytes).data
         let payloadData = headData + crcData + LXNFCWritePayloadCode.endCode
         
@@ -110,7 +111,7 @@ class LXNFCCardWriter: NSObject {
     }
     
     // 获取预留字段，在绑卡、解锁、删除密码时时其值为 0，在修改密码时其值为新设置的密码生成的密钥，长度为 16 byte
-    private static  func getRetainCode (process: LXNFCProcessType, newSecurityKey: Data? = nil) -> Data? {
+    private static  func getRetainCode (process: LXNFCProcessType, newSecretKey: Data? = nil) -> Data? {
         switch process {
         case .nfc_unknow:
             return LXNFCWritePayloadCode.retainCode
@@ -119,7 +120,7 @@ class LXNFCCardWriter: NSObject {
         case .nfc_unlock:
             return LXNFCWritePayloadCode.retainCode
         case .nfc_modify_password:
-            return newSecurityKey
+            return newSecretKey
         case .nfc_delete_password:
             return LXNFCWritePayloadCode.retainCode
         }

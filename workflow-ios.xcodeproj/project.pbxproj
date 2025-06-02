@@ -162,6 +162,9 @@
 		DE0024912DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
 		DE0024922DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
 		DE0024932DB8DC7700D2EC58 /* UIImage+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */; };
+		DE1FF0902DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */; };
+		DE1FF0912DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */; };
+		DE1FF0922DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */; };
 		DE26F9102DDCBF4C00E90D35 /* LXNFCScanCardVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE26F90F2DDCBF3B00E90D35 /* LXNFCScanCardVC.swift */; };
 		DE26F9112DDCBF4C00E90D35 /* LXNFCScanCardVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE26F90F2DDCBF3B00E90D35 /* LXNFCScanCardVC.swift */; };
 		DE26F9122DDCBF4C00E90D35 /* LXNFCScanCardVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE26F90F2DDCBF3B00E90D35 /* LXNFCScanCardVC.swift */; };
@@ -821,6 +824,7 @@
 		DE0024882DB79D7400D2EC58 /* UIView+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+LXExtension.swift"; sourceTree = "<group>"; };
 		DE00248C2DB7C1DB00D2EC58 /* UILabel+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UILabel+LXExtension.swift"; sourceTree = "<group>"; };
 		DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+LXExtension.swift"; sourceTree = "<group>"; };
+		DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCardKeychainStore.swift; sourceTree = "<group>"; };
 		DE26F90F2DDCBF3B00E90D35 /* LXNFCScanCardVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCScanCardVC.swift; sourceTree = "<group>"; };
 		DE26F9132DDCBFFD00E90D35 /* LXNFCScanCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCScanCardView.swift; sourceTree = "<group>"; };
 		DE26F9172DDCC68300E90D35 /* LXNFCScanSuccessVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCScanSuccessVC.swift; sourceTree = "<group>"; };
@@ -1602,6 +1606,7 @@
 				DE43949A2DD49FBE00B5898A /* LXNFCCardReader.swift */,
 				DE43949E2DD49FDD00B5898A /* LXNFCCardWriter.swift */,
 				DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */,
+				DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -2226,6 +2231,7 @@
 				E9C12DD82C9EECFE0009E939 /* LXMediaPreviewCell.swift in Sources */,
 				E98146112CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift in Sources */,
 				DE26F95A2DDF1D5F00E90D35 /* SecureRandom.swift in Sources */,
+				DE1FF0922DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */,
 				DE00247B2DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E9C50C202D229F7B0097F1DA /* LXFileRecord.swift in Sources */,
 				DE4394C02DD733B500B5898A /* LXTipLabel.swift in Sources */,
@@ -2425,6 +2431,7 @@
 				E97B0C452D01D157005DD78B /* LXListEmptyView.swift in Sources */,
 				E97B0C252D01CE99005DD78B /* LXCustomAlertView.swift in Sources */,
 				DE26F9592DDF1D5F00E90D35 /* SecureRandom.swift in Sources */,
+				DE1FF0912DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */,
 				DE0024792DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E97B0C2F2D01D070005DD78B /* LXMediaFilterView.swift in Sources */,
 				DE4394BF2DD733B500B5898A /* LXTipLabel.swift in Sources */,
@@ -2624,6 +2631,7 @@
 				E97B0C462D01D158005DD78B /* LXListEmptyView.swift in Sources */,
 				E97B0C262D01CE9A005DD78B /* LXCustomAlertView.swift in Sources */,
 				DE26F9582DDF1D5F00E90D35 /* SecureRandom.swift in Sources */,
+				DE1FF0902DED402800BE6B63 /* LXNFCCardKeychainStore.swift in Sources */,
 				DE00247A2DB73ADB00D2EC58 /* LXMorePageSectionHeader.swift in Sources */,
 				E97B0C302D01D070005DD78B /* LXMediaFilterView.swift in Sources */,
 				DE4394C12DD733B500B5898A /* LXTipLabel.swift in Sources */,

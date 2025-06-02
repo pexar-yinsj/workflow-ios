@@ -22,7 +22,7 @@ class LXRecoveryKeyService {
          - password：用户输入的密码
       - Returns: 生成的密钥 Data
      */
-    public static func generateSecurityKeyWithPassWord (password: String) -> Data? {
+    public static func generateSecretKeyWithPassWord (password: String) -> Data? {
         let salt = Array(LXRecoveryKeyService.SALT_KEY.utf8)
         let passwordData = Array(password.utf8)
         var derivedKey = [UInt8](repeating: 0, count: LXRecoveryKeyService.SECRET_KEY_SIZE / 8)
@@ -47,7 +47,7 @@ class LXRecoveryKeyService {
     public static func generateRecoveryKeyModel (secretKey: [UInt8] = [] ) -> LXRecoveryKeyModel? {
         guard secretKey.count > 0 else { return nil }
         do {
-            let mnemonicWords = try MnemonicTool.generateRecoveryKeyWithSecurityKey(secretKey)
+            let mnemonicWords = try MnemonicTool.generateRecoveryKeyWithSecretKey(secretKey)
             return LXRecoveryKeyModel(items: mnemonicWords)
         } catch {
             print("生成助记词出错: \(error)")

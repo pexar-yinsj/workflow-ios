@@ -8,8 +8,23 @@
 import Foundation
 import CoreNFC
 
+// NFC session 读取或写入结果的状态
+@objc enum LXNFCSessionResultState: Int {
+    case nfc_stateUnknow = 0     // 未知状态
+    case nfc_lastSessionExist    // 上一次的会话还未结束
+    case nfc_userCancle          // NFC 用户取消
+    case nfc_invalidData         // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
+    case nfc_encrypted           // NFC SSD 已经设置密码
+    case nfc_unencrypted         // NFC SSD 未设置密码
+    case nfc_writeTagSuccess     // NFC 写入数据成功
+    case nfc_writeTagFail        // NFC 写入数据失败
+    case nfc_bindSuccess         // 绑卡成功
+    case nfc_unlockSuccess       // 解锁成功
+    case nfc_unlockFailed        // 解锁失败
+}
+
 @objc protocol LXNFCSessionDelegate: AnyObject {
-    @objc optional func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCState, serialNumber: String?)
+    @objc optional func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?)
 }
 
 class LXNFCSessionManager: NSObject {
@@ -22,8 +37,8 @@ class LXNFCSessionManager: NSObject {
     private var nfcSession: NFCNDEFReaderSession?
     private var currentProcess: LXNFCProcessType = .nfc_unknow
     private var readNFCMsgModel: LXNFCParsedNDEFMsgModel? // 记录从 SSD 中读取出来的 model 数据
-    private var sessionResultState: LXNFCState? // session 流程的结果，包括成功或错误等等
-    private var securityKey: Data?
+    private var sessionResultState: LXNFCSessionResultState? // session 流程的结果，包括成功或错误等等
+    private var secretKey: Data?
     
     // MARK: - Init
     
@@ -32,16 +47,15 @@ class LXNFCSessionManager: NSObject {
     // MARK: - Public Methods
     
     // 开始会话
-    func startSession (process: LXNFCProcessType, securityKey: Data) {
-        guard LXNFCStateCenter.shared.isNFCEnable() else {
-            LXNFCStateCenter.shared.post(LXNFCState.nfc_unavailable)
+    func startSession (process: LXNFCProcessType, secretKey: Data) {
+        guard NFCNDEFReaderSession.readingAvailable else {
             return
         }
         // 保证在主线程启动
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.currentProcess = process
-            self.securityKey = securityKey
+            self.secretKey = secretKey
             if isSessionActive || nfcSession != nil  {
                 // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                 clearSession(.nfc_lastSessionExist)
@@ -52,7 +66,7 @@ class LXNFCSessionManager: NSObject {
     }
     
     // 清除会话
-    func clearSession (_ resultState: LXNFCState, msg: String? = nil) {
+    func clearSession (_ resultState: LXNFCSessionResultState, msg: String? = nil) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.isInvalidateCancelled = true
@@ -122,7 +136,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             LXNFCCardReader.readNFCTag(tag: tag) { model, state in
                 self.readNFCMsgModel = model
                 guard let msgModel = model,
-                      !(state == .nfc_stateUnknow || state == .nfc_unavailable || state == .nfc_invalidData || state == .nfc_unlockFailed) else {
+                      !(state == .nfc_stateUnknow || state == .nfc_invalidData || state == .nfc_unlockFailed) else {
                     self.clearSession(state ?? .nfc_stateUnknow)
                     return
                 }
@@ -140,7 +154,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                         return
                     } else {
                         // 未设置密码，将 tag 写入到 SSD
-                        LXNFCCardWriter.writeNFCTag(tag: tag, process: self.currentProcess, parsedModel: msgModel, securityKey: self.securityKey, newSecurityKey: nil) { writeModel, writeState in
+                        LXNFCCardWriter.writeNFCTag(tag: tag, process: self.currentProcess, parsedModel: msgModel, secretKey: self.secretKey, newSecretKey: nil) { writeModel, writeState in
                             guard let writeState = writeState else {
                                 self.clearSession(.nfc_invalidData)
                                 return
@@ -192,12 +206,17 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         }
         
         if !isInvalidateCancelled {
+            // 如果在调用了 session.invalidate() 到未调用 didInvalidateWithError 期间用户手动点击了取消，这期间触发的两次 didInvalidateWithError 都以调用 session.invalidate() 触发时的 sessionResultState 为准
             self.sessionResultState = .nfc_userCancle
             var msg = ""
             if let readerError = error as? NFCReaderError {
                 switch readerError.code {
                 case .readerSessionInvalidationErrorUserCanceled:
                     msg = "===== NFC 会话结束：用户取消"
+                case .readerErrorUnsupportedFeature:
+                    msg = "===== NFC 会话结束：用户手机不支持 NFC 功能"
+                case .readerErrorRadioDisabled:
+                    msg = "===== NFC 会话结束：设置里 NFC 开关未打开或当前处于飞行模式"
                 case .readerSessionInvalidationErrorSessionTimeout:
                     msg = "===== NFC 会话结束：会话超时"
                 case .readerTransceiveErrorTagConnectionLost:
@@ -218,7 +237,8 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             if let lxNFCDelegate = self.lxNFCDelegate,
-               let lxNFCSessionFinish = lxNFCDelegate.lxNFCSessionFinish {
+               let lxNFCSessionFinish = lxNFCDelegate.lxNFCSessionFinish,
+               secretKey != nil {  // secretKey != nil 保证了一次 session 会话只会回调一次 lxNFCSessionFinish。如调用了 session.invalidate() 到未调用 didInvalidateWithError 期间用户手动点击了取消，这时会多次调用 didInvalidateWithError。这里能避免这种情况下多次回调代理方法 lxNFCSessionFinish
                 var serialNumber = ""
                 if let msgModel = self.readNFCMsgModel,
                    let lxnfcPayload = msgModel.lxnfcPayload {
@@ -227,7 +247,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 lxNFCSessionFinish(self.currentProcess, self.sessionResultState ?? .nfc_stateUnknow, serialNumber)
             }
             currentProcess = .nfc_unknow
-            securityKey = nil
+            secretKey = nil
             readNFCMsgModel = nil
             sessionResultState = .nfc_stateUnknow
         }

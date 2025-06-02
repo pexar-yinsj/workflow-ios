@@ -17,35 +17,21 @@ import CoreNFC
     case nfc_delete_password   // 删除密码
 }
 
-// NFC 读取或写入结果的状态
-@objc enum LXNFCState: Int {
+// NFC 卡发生变化的枚举，如：新增、删除、更新卡名、更新默认卡
+@objc enum LXNFCCardEvent: Int {
     case nfc_stateUnknow = 0     // 未知状态
-    case nfc_lastSessionExist    // 上一次的会话还未结束
     case nfc_unavailable         // NFC 开关未开启
-    case nfc_userCancle          // NFC 用户取消
-    case nfc_invalidData         // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
-    case nfc_encrypted           // NFC SSD 已经设置密码
-    case nfc_unencrypted         // NFC SSD 未设置密码
-    case nfc_writeTagSuccess     // NFC 写入数据成功
-    case nfc_writeTagFail        // NFC 写入数据失败
-    case nfc_bindSuccess
-    case nfc_unlockSuccess
-    case nfc_unlockFailed
+    case nfc_cardAddSuccess      // 在新增成功时调用
+    case nfc_cardNameExist       // 卡的名称已经存在
+    case nfc_cardIdExist         // 卡的 id 已经存在
     
     var notificationName: Notification.Name {
         switch self {
-        case .nfc_stateUnknow: return Notification.Name("LXNFCEvent_nfc_stateUnknow")
-        case .nfc_lastSessionExist: return Notification.Name("LXNFCEvent_nfc_lastSessionExist")
-        case .nfc_unavailable: return Notification.Name("LXNFCEvent_nfc_unavailable")
-        case .nfc_userCancle: return Notification.Name("LXNFCEvent_nfc_unavailable")
-        case .nfc_invalidData: return Notification.Name("LXNFCEvent_nfc_invalidData")
-        case .nfc_encrypted: return Notification.Name("LXNFCEvent_nfc_encrypted")
-        case .nfc_unencrypted: return Notification.Name("LXNFCEvent_nfc_unencrypted")
-        case .nfc_writeTagSuccess: return Notification.Name("LXNFCEvent_nfc_writeTagSuccess")
-        case .nfc_writeTagFail: return Notification.Name("LXNFCEvent_nfc_writeTagFail")
-        case .nfc_bindSuccess: return Notification.Name("LXNFCEvent_nfc_bindSuccess")
-        case .nfc_unlockSuccess: return Notification.Name("LXNFCEvent_nfc_unlockSuccess")
-        case .nfc_unlockFailed: return Notification.Name("LXNFCEvent_nfc_unlockFailed")
+        case .nfc_stateUnknow: return Notification.Name("LXNFCCardEvent_nfc_stateUnknow")
+        case .nfc_cardAddSuccess: return Notification.Name("LXNFCCardEvent_nfc_cardAddSuccess")
+        case .nfc_unavailable: return Notification.Name("LXNFCCardEvent_nfc_unavailable")
+        case .nfc_cardNameExist: return Notification.Name("LXNFCCardEvent_nfc_cardNameExist")
+        case .nfc_cardIdExist: return Notification.Name("LXNFCCardEvent_nfc_cardIdExist")
         }
     }
 }
@@ -78,12 +64,12 @@ class LXNFCStateCenter: NSObject {
     }
     
     // 发送某个 NFC 事件
-    public func post(_ state: LXNFCState, object: Any? = nil) {
+    public func post(_ state: LXNFCCardEvent, object: Any? = nil) {
         NotificationCenter.default.post(name: state.notificationName, object: object)
     }
     
     // 添加监听器
-    public func addObserve(_ state: LXNFCState, observer: Any, selector: Selector) {
+    public func addObserve(_ state: LXNFCCardEvent, observer: Any, selector: Selector) {
         NotificationCenter.default.addObserver(observer, selector: selector, name: state.notificationName, object: nil)
     }
     
@@ -99,7 +85,7 @@ class LXNFCStateCenter: NSObject {
     
     @objc func checkNFCStatus() {
         if !NFCNDEFReaderSession.readingAvailable {
-            NotificationCenter.default.post(name: LXNFCState.nfc_unavailable.notificationName, object: nil)
+            NotificationCenter.default.post(name: LXNFCCardEvent.nfc_unavailable.notificationName, object: nil)
         }
     }
 }

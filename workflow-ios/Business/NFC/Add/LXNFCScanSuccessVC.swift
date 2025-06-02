@@ -7,6 +7,19 @@
 
 class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
+    // MARK: - Properties
+    private var secretKey: Data  // 上一步生成的 secretKey
+    
+    // MARK: - Init
+    init(secretKey: Data) {
+        self.secretKey = secretKey
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -79,14 +92,12 @@ class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // 点击了 “跳过” 添加助记词
     private func clickSkipAction () {
-        // TODO: taco 生成 LXNFCCardModel 并存储
         self.navigationController?.popToRootViewController(animated: true)
     }
     
     // 点击了 “立即添加” 助记词
     private func clickRecoveryKeyAction () {
-        // TODO: taco 设置 LXNFCAddDeviceService.shared.newNFCCardModel 的相关字段
-        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(), animated: true)
+        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(secretKey: self.secretKey), animated: true)
     }
     
     // MARK: - UIGestureRecognizerDelegate

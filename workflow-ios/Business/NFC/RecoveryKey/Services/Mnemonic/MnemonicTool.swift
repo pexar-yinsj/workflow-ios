@@ -43,7 +43,7 @@ public struct MnemonicTool: Equatable, Hashable {
     
     // Generate Mnemonic Phrase
     public func mnemonic(wordlist: MnemonicWordList = .english) -> [String] {
-        return try! Self.generateRecoveryKeyWithSecurityKey(entropy, wordlist: wordlist)
+        return try! Self.generateRecoveryKeyWithSecretKey(entropy, wordlist: wordlist)
     }
     
     // Generate BIP39 Seed
@@ -70,11 +70,11 @@ public struct MnemonicTool: Equatable, Hashable {
          - entropy: 密钥字节数组
       - Returns: 生成的助记词
      */
-    public static func generateRecoveryKeyWithSecurityKey(_ securityKey: [UInt8], wordlist: MnemonicWordList = .english) throws -> [String] {
-        let (checksum, csBits) = try Self.calculateChecksumBits(securityKey)
+    public static func generateRecoveryKeyWithSecretKey(_ secretKey: [UInt8], wordlist: MnemonicWordList = .english) throws -> [String] {
+        let (checksum, csBits) = try Self.calculateChecksumBits(secretKey)
         var bytes = [UInt8]()
-        bytes.reserveCapacity(securityKey.count + 1)
-        bytes.append(contentsOf: securityKey)
+        bytes.reserveCapacity(secretKey.count + 1)
+        bytes.append(contentsOf: secretKey)
         bytes.append(checksum << (8 - csBits))
         
         var phrase = [String]()

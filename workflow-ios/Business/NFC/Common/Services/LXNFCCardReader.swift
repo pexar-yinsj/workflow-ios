@@ -14,7 +14,7 @@ class LXNFCCardReader: NSObject {
     
     // 从 NFCNDEFTag 读取出 LXNFCParsedNDEFMsgModel
     public static func readNFCTag (tag: NFCNDEFTag?,
-                                   completion: @escaping ((LXNFCParsedNDEFMsgModel?, LXNFCState?) -> Void)){
+                                   completion: @escaping ((LXNFCParsedNDEFMsgModel?, LXNFCSessionResultState?) -> Void)){
         guard let tag = tag else {
             completion(nil, .nfc_invalidData)
             return
@@ -27,6 +27,7 @@ class LXNFCCardReader: NSObject {
             }
             
             if let error = error {
+                // 如果 tag 对应的 session 断开了，这里会有 error
                 logInfo("===== NFC read 状态错误：\(error.localizedDescription)")
                 completion(nil, .nfc_invalidData)
                 return
@@ -62,7 +63,7 @@ class LXNFCCardReader: NSObject {
                     } else {
                         logInfo("===== NFC read 字符串转 Data 失败")
                     }
-                    let state = (payloadModel.encryptStatus[0] == 1) ? LXNFCState.nfc_encrypted : LXNFCState.nfc_unencrypted
+                    let state = (payloadModel.encryptStatus[0] == 1) ? LXNFCSessionResultState.nfc_encrypted : LXNFCSessionResultState.nfc_unencrypted
                     let errorCodeStr = payloadModel.errorCode.hexString
                     logInfo("===== NFC read 成功！！！！，加密状态：\(payloadModel.encryptStatus[0])，错误码：\(errorCodeStr)")
                     completion(parsedModel, state)

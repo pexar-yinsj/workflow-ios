@@ -8,10 +8,9 @@
 class LXNFCConfirmPasswordVC: LXNFCBaseVC {
     
     // MARK: - Properties
-    
-    // 上一步传入的密码
-    private var toConfirmPassword: String
-    
+    var cardName: String?  // SSD 的名称，如在绑定的流程里，前一步起的名称
+    private var toConfirmPassword: String // 上一步传入的密码
+
     // MARK: - Init
     init(toConfirmPassword: String) {
         self.toConfirmPassword = toConfirmPassword
@@ -53,10 +52,10 @@ class LXNFCConfirmPasswordVC: LXNFCBaseVC {
     // MARK: - Actions
     private func clickNextAction (password: String?) {
         guard let pw = password, pw == self.toConfirmPassword else { return }
-        if LXRecoveryKeyService.generateSecurityKeyWithPassWord(password: pw) != nil { // 利用用户输入的密码生成密钥
-            self.navigationController?.pushViewController(LXNFCScanCardVC(password: pw), animated: true)
+        if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: pw) { // 利用用户输入的密码生成密钥
+            self.navigationController?.pushViewController(LXNFCScanCardVC(cardName: self.cardName, secretKey: secretKey), animated: true)
         } else {
-            NSLog("Error: securityKey is nil")
+            NSLog("Error: secretKey is nil")
         }
     }
 }

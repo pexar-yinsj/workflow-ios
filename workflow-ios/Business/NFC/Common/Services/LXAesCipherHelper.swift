@@ -10,7 +10,6 @@ import CommonCrypto
 
 class LXAesCipherHelper: NSObject {
     
-    
     // MARK: - CRC16 (Modbus) 计算
 
     // 获取crc16的值

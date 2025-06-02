@@ -7,6 +7,9 @@
 
 class LXNFCSetPasswordVC: LXNFCBaseVC {
     
+    // MARK: - Properties
+    var cardName: String?  // SSD 的名称，如在绑定的流程里，前一步起的名称
+    
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -54,8 +57,9 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     // 点击了下一步
     private func clickNextAction (password: String?) {
         guard let toConfirmPassword = password else { return }
-        let confirm = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword)
-        self.navigationController?.pushViewController(confirm, animated: true)
+        let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword)
+        confirmVC.cardName = self.cardName
+        self.navigationController?.pushViewController(confirmVC, animated: true)
     }
     
     // 点击了忘记密码

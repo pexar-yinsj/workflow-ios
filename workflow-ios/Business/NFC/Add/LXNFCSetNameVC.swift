@@ -65,7 +65,7 @@ class LXNFCSetNameVC: LXNFCBaseVC {
     // 判断 SSD name 是否重复
     private func isNameRepeted (ssdName: String) -> Bool {
         let allSSDModels = LXNFCCardManager.shared.getAllNFCCardModels()
-        if let repeated = allSSDModels.first(where: {$0.card_name == ssdName}) {
+        if allSSDModels.first(where: {$0.card_name == ssdName}) != nil {
             return true
         }
         return false
@@ -79,7 +79,8 @@ class LXNFCSetNameVC: LXNFCBaseVC {
             return
         }
         
-        LXNFCAddDeviceService.shared.newNFCCardModel.card_name = name // 设置准备添加的 card 的名称
-        self.navigationController?.pushViewController(LXNFCSetPasswordVC(), animated: true)
+        let setPwVC = LXNFCSetPasswordVC()
+        setPwVC.cardName = name
+        self.navigationController?.pushViewController(setPwVC, animated: true)
     }
 }
