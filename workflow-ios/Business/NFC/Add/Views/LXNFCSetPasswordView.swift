@@ -8,9 +8,11 @@
 class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
 
     // MARK: - Properties
-    var clickNextClosure: ((String?) -> Void)?           // 点击 Next 后的回调
-    var clickForgetClosure: (() -> Void)?                // 点击忘记密码后的回调
-    var toVerifyPassword: String?                        // 外部传入的待验证的密码，如在确认密码的时候要传入上一步输入的密码
+    var clickNextClosure: ((String?) -> Void)?                 // 点击 Next 后的回调
+    var clickForgetClosure: (() -> Void)?                      // 点击忘记密码后的回调
+    var toVerifyPassword: String? = nil                        // 外部传入的待验证的密码，如在确认密码的时候要传入上一步输入的密码
+    var toVerifySecretKey: Data?  = nil                        // 外部传入的待验证的密钥，如在修改密码时输入密码解锁后需要传入本地存储的设备密钥
+    private var currentProccess: LXNFCProcessType = .nfc_bind  // 当前对应的流程（绑卡、解密、更改密码、删除密码等）
     private var codeTextFields: [LXTextField] = []
     // 因为展示错误提示时需要延时 2 秒后隐藏，如果在 2 秒内多次调用 addErrorTip 会造成前面的延时隐藏把后面的展示给隐藏了，避免干扰这里引入 UUID
     private var currentErrorTaskID: UUID?
@@ -61,8 +63,9 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     
     // MARK: - Life Cycle
     
-    init(frame: CGRect, title: String?, subTitle: String?) {
+    init(frame: CGRect, proccess: LXNFCProcessType, title: String?, subTitle: String?) {
         super.init(frame: frame)
+        self.currentProccess = proccess
         setupUI(title: title, subTitle: subTitle)
     }
     
@@ -92,10 +95,16 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             make.right.equalTo(-24)
         }
         
-        subTitleLabel.snp.makeConstraints { make in
-            make.top.equalTo(titleLabel.snp.bottom).offset(12)
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
+        let subTitleHidden = (subTitle == nil)
+        if subTitleHidden {
+            subTitleLabel.isHidden = subTitleHidden
+        } else {
+            subTitleLabel.isHidden = subTitleHidden
+            subTitleLabel.snp.makeConstraints { make in
+                make.top.equalTo(titleLabel.snp.bottom).offset(12)
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+            }
         }
         
         // 密码输入框
@@ -124,7 +133,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         }
         
         codeStackView.snp.makeConstraints { make in
-            make.top.equalTo(subTitleLabel.snp.bottom).offset(24)
+            make.top.equalTo(subTitleHidden ? titleLabel.snp.bottom : subTitleLabel.snp.bottom).offset(24)
             make.centerX.equalToSuperview()
             make.width.equalToSuperview().offset(-48) // 屏幕宽度减去左右各24的间距
             make.height.equalTo(56)
@@ -141,7 +150,9 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             make.height.equalTo(0)
         }
         
-        forgetButton.isHidden = !(LXNFCAddDeviceService.shared.addDrvicetype == .nfc_unlock)
+        forgetButton.isHidden = (self.currentProccess == .nfc_bind ||
+                                 self.currentProccess == .nfc_recoveryKey_recover ||
+                                 self.currentProccess == .nfc_modify_password)
         forgetButton.snp.makeConstraints { make in
             make.top.equalTo(tipLabel?.snp.bottom ?? LXTipLabel(title: "")).offset(12)
             make.left.equalTo(24)
@@ -200,10 +211,12 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     // 检查输入的密码是否合格
     private func isPasswordValidation (password: String?) -> (isValid: Bool, msg: String?) {
         guard let newPassword = password, newPassword.count == 6 else { return (false, "Password can not be empty") }
-        if self.toVerifyPassword.isNilOrEmpty {
+        if self.toVerifyPassword.isNilOrEmpty && self.toVerifySecretKey == nil {
             // 不需要校验
             return (true, "")
-        } else {
+        }
+        
+        if !self.toVerifyPassword.isNilOrEmpty {
             // 需要校验跟上一步输入的密码是否一致
             if self.toVerifyPassword == newPassword {
                 return (true, "Password Verified")
@@ -212,6 +225,18 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
                 return (false, "Password do not match")
             }
         }
+        
+        if self.toVerifySecretKey != nil {
+            //  需要将输入的密码生成密钥并跟上一步传入的密钥做对比
+            if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: newPassword), (self.toVerifySecretKey == secretKey) {
+                return (true, "Password Verified")
+            } else {
+                clearAllCodeTextFields()
+                return (false, "Password do not match")
+            }
+        }
+        
+        return (true, "")
     }
     
     // 当用户点击了输入框将时强制将光标移动到该输入框最后一个字符后面（如果输入框为空就不移动）

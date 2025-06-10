@@ -11,7 +11,7 @@ typealias LXAlertCancleCallBack = () -> Void
 // button 的类型
 enum LXAlertButtonType {
     case normal        // 普通黑底白字
-    case light_border          // 白底黑字带黑边框
+    case light_border  // 白底黑字带黑边框
 }
 
 class LXAlertView: UIView {

@@ -1,11 +1,11 @@
 //
-//  LXNFCScanSuccessView.swift
+//  LXNFCBindSuccessView.swift
 //  workflow-ios
 //
 //  Created by Lexar on 2025/5/20.
 //
 
-class LXNFCScanSuccessView: LXBaseView {
+class LXNFCBindSuccessView: LXBaseView {
     
     // MARK: - Properties
     var clickedOKClosure: (() -> Void)?

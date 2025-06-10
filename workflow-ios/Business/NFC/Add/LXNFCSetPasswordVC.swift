@@ -5,10 +5,62 @@
 //  Created by Lexar on 2025/5/15.
 //
 
+/**
+ * 进入 LXNFCSetPasswordVC 的情况梳理：
+ * 1、绑定流程（nfc_bind）：
+ *   * 不展示忘记密码；
+ *   * 点击下一步进入密码确认流程；
+ *   * 密码确认流程也不展示忘记密码；
+ *   * 密码确认流程点击下一步进入扫盘流程；
+ *   * 扫盘成功进入绑定成功的页面 LXNFCBindSuccessVC ，然后弹窗生成助记词界面 LXGenerateRecoveryKeyVC ；
+ *   * 在 LXGenerateRecoveryKeyVC 点击 Next 后进入 LXRetellRecoveryKeyVC；
+ *   * 在 LXRetellRecoveryKeyVC 点击 Next 后展示 Complete 弹窗并回到 NFC 首页
+ * 2、密码恢复（nfc_password_recover）：
+ *   * 展示忘记密码，点击忘记密码进入助记词恢复流程（nfc_recoveryKey_recover）LXVerifyRecoveryKeyVC，在 LXVerifyRecoveryKeyVC 点击 Next 只校验助记词是否在词库内；
+ *   * 点击下一步生成密钥进入扫盘流程，不进入密码确认流程；
+ *   * 扫盘成功进入扫盘成功灯指示界面 LXNFCLightGuideVC；
+ *   * 在 LXNFCLightGuideVC 点击 Finish 后进入 NFC 首页；
+ * 3、先进密码恢复流程（nfc_password_recover），点击忘记密码后进入助记词恢复流程（nfc_recoveryKey_recover）：
+ *   * 不展示忘记密码；
+ *   * 点击下一步进入密码确认流程；
+ *   * 密码确认流程也不展示忘记密码；
+ *   * 密码确认流程点击下一步进入扫盘流程；
+ *   * 扫盘成功进入扫盘成功灯指示界面 LXNFCLightGuideVC；
+ *   * 在 LXNFCLightGuideVC 点击 Finish 后弹窗生成助记词界面 LXGenerateRecoveryKeyVC ；
+ *   * 在 LXGenerateRecoveryKeyVC 点击 OK 后回到 NFC 首页；
+ * 4、更改密码流程（nfc_modify_password）：
+ *   * 先进入解锁的流程 （nfc_unlock），展示忘记密码，点击忘记密码进入 nfc_modify_password 流程 LXVerifyRecoveryKeyVC；
+ *   * 在 LXVerifyRecoveryKeyVC 点击 Next 后需要判断助记词与密钥生成的助记词是否匹配，匹配则进入 LXNFCSetPasswordVC 的 nfc_modify_password 流程；
+ *   * 进入解锁的流程 （nfc_unlock）点击 Next 后需要验证密钥是否匹配，解锁成功后，进入 nfc_modify_password 流程 LXNFCSetPasswordVC；
+ *   * 更改密码的 nfc_modify_password 流程 LXNFCSetPasswordVC 不展示忘记密码；
+ *   * nfc_modify_password 流程 LXNFCSetPasswordVC 点击下一进入密码确认流程，密码确认流程也不展示忘记密码；
+ *   * 密码确认流程点击下一步进入扫盘流程；
+ *   * 扫盘成功进入扫盘成功灯指示界面 LXNFCLightGuideVC；
+ *   * 在 LXNFCLightGuideVC 点击 Finish 后进入 LXGenerateRecoveryKeyVC；
+ *   * 在 LXGenerateRecoveryKeyVC 点击 OK 后回到 LXNFCSettingCardInfoVC；
+ */
+
+
+
 class LXNFCSetPasswordVC: LXNFCBaseVC {
     
     // MARK: - Properties
     var cardName: String?  // SSD 的名称，如在绑定的流程里，前一步起的名称
+    private var currentProccess: LXNFCProcessType // 当前对应的流程（绑卡、解密、更改密码、删除密码等）
+    private var cardModel: LXNFCCardModel? = nil  // 上一步传入的 LXNFCCardModel
+    private var oldSecretKey: Data? = nil        // 上一步传入的密钥，如助记词恢复和修改密码步骤里上一步需要将就的密码或助记词生成的密钥传入
+    
+    // MARK: - Init
+    init(proccess: LXNFCProcessType, model: LXNFCCardModel? = nil, oldSecretKey: Data? = nil) {
+        self.currentProccess = proccess
+        self.cardModel = model
+        self.oldSecretKey = oldSecretKey
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -32,7 +84,22 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
         
-        let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), title: "Set a Password".lx_localized(), subTitle: "set a 6-digit password for your device.".lx_localized())
+        var title = "Set a Password".lx_localized()
+        var subTitle = "Set 6-digit password for your device.".lx_localized()
+        if self.currentProccess == .nfc_unlock {
+            title = "Enter Curent Password".lx_localized()
+            subTitle = ""
+        }
+        
+        if self.currentProccess == .nfc_modify_password {
+            title = "Set New Password".lx_localized()
+        }
+        
+        if self.currentProccess == .nfc_password_recover  {
+            title = "Enter Password".lx_localized()
+            subTitle = "Enter the password for the NFC Encryption SSD to re-add it."
+        }
+        let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: title, subTitle: subTitle)
         view.addSubview(setPwView)
         setPwView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
@@ -56,15 +123,64 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     
     // 点击了下一步
     private func clickNextAction (password: String?) {
-        guard let toConfirmPassword = password else { return }
-        let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword)
-        confirmVC.cardName = self.cardName
-        self.navigationController?.pushViewController(confirmVC, animated: true)
+        if self.currentProccess == .nfc_bind {
+            // 绑定流程点击下一步进入密码确认流程
+            guard let toConfirmPassword = password else { return }
+            let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword, proccess: self.currentProccess)
+            confirmVC.cardName = self.cardName
+            self.navigationController?.pushViewController(confirmVC, animated: true)
+            return
+        }
+        
+        if self.currentProccess == .nfc_recoveryKey_recover {
+            // 助记词恢复流程点击下一步进入密码确认流程
+            guard let toConfirmPassword = password else { return }
+            let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword, proccess: self.currentProccess, oldSecretKey: self.oldSecretKey)
+            self.navigationController?.pushViewController(confirmVC, animated: true)
+            return
+        }
+        
+        if self.currentProccess == .nfc_unlock {
+           // 解锁流程（修改密码流程第一次展示 LXNFCSetPasswordVC，先解锁后进修改密码流程）点击下一步
+            //能点击说明验证密钥成功，进入 nfc_modify_password 流程 LXNFCSetPasswordVC
+           let vc = LXNFCSetPasswordVC(proccess: .nfc_modify_password, model: self.cardModel)
+            vc.cardName = self.cardModel?.card_name
+           self.navigationController?.pushViewController(vc, animated: true)
+            return
+        }
+        
+        if self.currentProccess == .nfc_modify_password {
+            // 修改密码流程第二次展示 LXNFCSetPasswordVC 点击下一步进入密码确认流程
+            guard let toConfirmPassword = password else { return }
+            let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword, proccess: self.currentProccess, oldSecretKey: self.cardModel?.secret_key, selectedCardModel: self.cardModel)
+            self.navigationController?.pushViewController(confirmVC, animated: true)
+            return
+        }
+        
+        if self.currentProccess == .nfc_password_recover {
+            // 密码恢复的流程点击下一步进入扫盘的流程
+            guard let pw = password else { return }
+            if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: pw) { // 利用用户输入的密码生成密钥
+                self.navigationController?.pushViewController(LXNFCScanCardVC(cardName: nil, toVerifySecretKey: secretKey, proccess: self.currentProccess), animated: true)
+            } else {
+                logInfo("Error: nfc_password_recover secretKey is nil")
+            }
+            return
+        }
     }
     
     // 点击了忘记密码
     private func clickForgetPasswordAction () {
-        LXNFCAddDeviceService.shared.addDrvicetype = .nfc_bind
-        self.navigationController?.pushViewController(LXVerifyRecoveryKeyVC(), animated: true)
+        if self.currentProccess == .nfc_password_recover {
+            // 密码恢复流程 nfc_password_recover，点击忘记密码进入 LXVerifyRecoveryKeyVC，转变为助记词灰度流程 nfc_recoveryKey_recover
+            self.navigationController?.pushViewController(LXVerifyRecoveryKeyVC(proccess: LXNFCProcessType.nfc_recoveryKey_recover), animated: true)
+            return
+        }
+        
+        if self.currentProccess == .nfc_unlock {
+            // 解锁流程 nfc_unlock（先解锁后进修改密码流程），点击忘记密码进入 LXVerifyRecoveryKeyVC，，转变为修改密码流程
+            self.navigationController?.pushViewController(LXVerifyRecoveryKeyVC(proccess: LXNFCProcessType.nfc_modify_password, model: self.cardModel), animated: true)
+            return
+        }
     }
 }

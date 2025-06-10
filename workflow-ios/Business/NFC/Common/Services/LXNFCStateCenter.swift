@@ -10,28 +10,30 @@ import CoreNFC
 
 // NFC 的流程类型
 @objc enum LXNFCProcessType: Int {
-    case nfc_unknow            // 未知
-    case nfc_bind              // 绑定
-    case nfc_unlock            // 解锁上盘
-    case nfc_modify_password   // 修改密码
-    case nfc_delete_password   // 删除密码
+    case nfc_unknow = 0                    // 未知
+    case nfc_bind                          // 绑定
+    case nfc_password_recover              // 密码恢复
+    case nfc_recoveryKey_recover           // 助记词恢复
+    case nfc_unlock                        // 解锁
+    case nfc_modify_password               // 修改密码
+    case nfc_delete_card                   // 删除 SSD
 }
 
 // NFC 卡发生变化的枚举，如：新增、删除、更新卡名、更新默认卡
 @objc enum LXNFCCardEvent: Int {
-    case nfc_stateUnknow = 0     // 未知状态
+    case nfc_event_Unknow = 0     // 未知状态
     case nfc_unavailable         // NFC 开关未开启
     case nfc_cardAddSuccess      // 在新增成功时调用
     case nfc_cardNameExist       // 卡的名称已经存在
-    case nfc_cardIdExist         // 卡的 id 已经存在
+    case nfc_cardSNExist         // 卡的序列号已经存在
     
     var notificationName: Notification.Name {
         switch self {
-        case .nfc_stateUnknow: return Notification.Name("LXNFCCardEvent_nfc_stateUnknow")
+        case .nfc_event_Unknow: return Notification.Name("LXNFCCardEvent_nfc_event_Unknow")
         case .nfc_cardAddSuccess: return Notification.Name("LXNFCCardEvent_nfc_cardAddSuccess")
         case .nfc_unavailable: return Notification.Name("LXNFCCardEvent_nfc_unavailable")
         case .nfc_cardNameExist: return Notification.Name("LXNFCCardEvent_nfc_cardNameExist")
-        case .nfc_cardIdExist: return Notification.Name("LXNFCCardEvent_nfc_cardIdExist")
+        case .nfc_cardSNExist: return Notification.Name("LXNFCCardEvent_nfc_cardSNExist")
         }
     }
 }

@@ -8,6 +8,9 @@
 class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
 
     // MARK: - Properties
+    private var oldCardName: String?  // 旧的卡名称，只有更改卡名称时才有，给新卡设置名称时其值为空
+    
+    // MARK: - Properties
     var clickNextClosure: ((String?) -> Void)?
     
     // MARK: - UI Elements
@@ -35,15 +38,16 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     // 因为展示错误提示时需要延时 2 秒后隐藏，如果在 2 秒内多次调用 addErrorTip 会造成前面的延时隐藏把后面的展示给隐藏了，避免干扰这里引入 UUID
     private var currentErrorTaskID: UUID?
     
-    // MARK: - Life Cycle
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    // MARK: - Init
+    
+    init(oldCardName: String? = nil) {
+        super.init(frame: .zero)
+        self.oldCardName = oldCardName
         setupUI()
     }
     
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setupUI()
+        fatalError("init(coder:) has not been implemented")
     }
     
     deinit {
@@ -60,7 +64,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         textField.setLeftPaddingPoints(leftPadding: 16.0)
         textField.setCustomRightButtonImage(rightImageName: "textfield_clear", buttonSize: CGSize(width: 20, height: 20), rightPadding: 16)
         textField.placeholder = "Enter device name"
-        textField.text = "Lexar NFC Encryption SSD" // 默认的名称
+        textField.text = (self.oldCardName.isNilOrEmpty) ? "Lexar NFC Encryption SSD" : self.oldCardName  // 默认的名称
         textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
         textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
         self.addSubview(textField)
@@ -81,7 +85,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
             self.clickedNext()
         })
         self.nextButton?.entityButtonType = .black_gray
-        self.nextButton?.isEnabled = true
+        self.nextButton?.isEnabled = self.oldCardName.isNilOrEmpty // 更改名称时默认不能点击，起新名称时默认可以点击
         self.addSubview(self.nextButton ?? LXEntityButton())
         self.nextButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)

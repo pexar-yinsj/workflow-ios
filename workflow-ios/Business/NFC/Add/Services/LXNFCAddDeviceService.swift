@@ -11,12 +11,6 @@ class LXNFCAddDeviceService: LXBaseService {
     
     static let shared = LXNFCAddDeviceService()
     
-    // 供外部设置添加新卡的方式
-    var addDrvicetype: LXNFCProcessType = .nfc_unknow {
-        didSet {
-        }
-    }
-    
     // MARK: - Init
     
     private override init() {}

@@ -31,7 +31,7 @@ public struct MnemonicTool: Equatable, Hashable {
     }
     
     public init(mnemonic: [String], wordlist: MnemonicWordList = .english) throws {
-        try self.init(entropy: Self.toEntropy(mnemonic, wordlist: wordlist))
+        try self.init(entropy: Self.generateSecretKeyWithRecoveryKey(mnemonic, wordlist: wordlist))
     }
     
     public init(entropy: [UInt8]) throws {
@@ -56,7 +56,7 @@ public struct MnemonicTool: Equatable, Hashable {
     // Check is mnemonic phrase valid
     public static func isValid(phrase: [String], wordlist: MnemonicWordList = .english) -> Bool {
         do {
-            let _ = try Self.toEntropy(phrase, wordlist: wordlist)
+            let _ = try Self.generateSecretKeyWithRecoveryKey(phrase, wordlist: wordlist)
             return true
         } catch {
             return false
@@ -100,7 +100,14 @@ public struct MnemonicTool: Equatable, Hashable {
     }
     
     // Mnemonic Phrase -> Entropy Bytes
-    public static func toEntropy(_ phrase: [String], wordlist: MnemonicWordList = .english) throws -> [UInt8] {
+    /**
+     利用助记词生成密钥字节数组
+
+      - Parameters:
+         - phrase: 助记词数组
+      - Returns: 密钥字节数组
+     */
+    public static func generateSecretKeyWithRecoveryKey (_ phrase: [String], wordlist: MnemonicWordList = .english) throws -> [UInt8] {
         guard phrase.count > 0, phrase.count <= 24, phrase.count % 3 == 0 else {
             throw Error.invalidMnemonic
         }

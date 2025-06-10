@@ -9,8 +9,10 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     
     // MARK: - Properties
     var clickNextClosure: (() -> Void)?
+    var clickSaveKeyClosure: (() -> Void)?
     private var recoveryKeyModel: LXRecoveryKeyModel?
     private var wordsInputView = LXWordsInputView(lxViewType: .present)
+    private var currentProccess: LXNFCProcessType = .nfc_bind // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
     
     // MARK: - UI Elements
     private let backScrollView: UIScrollView = {
@@ -50,15 +52,15 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     }()
     
     // MARK: - Life Cycle
-    init(recoveryKeyModel: LXRecoveryKeyModel) {
+    init(recoveryKeyModel: LXRecoveryKeyModel, proccess: LXNFCProcessType) {
         super.init(frame: .zero)
         self.recoveryKeyModel = recoveryKeyModel
+        self.currentProccess = proccess
         setupUI()
     }
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupUI()
     }
     
     // MARK: - Private Methods
@@ -119,7 +121,13 @@ class LXGenerateRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(saveButton.snp.bottom).offset(20)
         }
         
-        let nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
+        var nextBtnText = "Next".lx_localized()
+        if self.currentProccess == .nfc_recoveryKey_recover ||
+            self.currentProccess == .nfc_modify_password {
+            nextBtnText = "ok".lx_localized()
+        }
+        
+        let nextButton = LXEntityButton(title: nextBtnText, actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickNextAction()
         })
@@ -143,6 +151,6 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     
     // 点击 Save Key 的事件
     private func clickSaveKeyAction () {
-        
+        clickSaveKeyClosure?()
     }
 }

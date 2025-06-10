@@ -6,28 +6,37 @@
 //
 
 class LXNFCDeviceListView: LXBaseView {
+    
     // MARK: - Properties
+    
     var clickedAddDeviceClosure: (() -> Void)?
+    var clickedCardClosure: ((LXNFCCardModel) -> Void)?
     private var allNFCCards: [LXNFCCardModel]?
     
     // MARK: - UI Elements
-    private let backScrollView: UIScrollView = {
-        let scrollView = UIScrollView()
-        scrollView.isScrollEnabled = true
-        return scrollView
-    }()
     
-    // content view
-    private let contentView: UIView = {
-        let contentView = UIView()
-        return contentView
+    // card list tableview
+    private lazy var tableView: UITableView = {
+        let tableView = UITableView(frame: CGRectZero, style: .plain)
+        tableView.register(LXNFCCardCell.self, forCellReuseIdentifier: LXNFCCardCell.k_identifier)
+        tableView.sectionHeaderTopPadding = 0
+        tableView.backgroundColor = getLexarColor(type: .color_background0)
+        tableView.delegate = self
+        tableView.dataSource = self
+        tableView.separatorStyle = .none
+        tableView.isScrollEnabled = true
+        tableView.separatorInset = .zero
+        tableView.estimatedRowHeight = 401; // 预估高度
+        tableView.rowHeight = UITableView.automaticDimension;
+        return tableView
     }()
         
     // MARK: - Life Cycle
+    
     init(allNFCCards: [LXNFCCardModel]?) {
         super.init(frame: .zero)
-        setupUI()
         self.allNFCCards = allNFCCards
+        setupUI()
     }
     
     required init?(coder: NSCoder) {
@@ -36,23 +45,15 @@ class LXNFCDeviceListView: LXBaseView {
     }
     
     // MARK: - Private Methods
+    
     private func setupUI() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        self.addSubview(backScrollView)
-        backScrollView.addSubview(contentView)
+        self.addSubview(tableView)
         
-        backScrollView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+        tableView.snp.makeConstraints { make in
+            make.top.left.right.equalToSuperview()
+            make.bottom.equalToSuperview().offset(-34)
         }
-        
-        contentView.snp.makeConstraints { make in
-            make.edges.equalTo(backScrollView.contentLayoutGuide)
-            make.width.equalTo(backScrollView.frameLayoutGuide) // 横向不滚动
-        }
-        
-//        contentView.snp.makeConstraints { make in
-//            make.bottom.equalTo(descriptionLabel.snp.bottom).offset(20)
-//        }
         
         let addButton = LXEntityButton(title: "".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
@@ -69,7 +70,41 @@ class LXNFCDeviceListView: LXBaseView {
     }
     
     // MARK: - Actions
+    
     private func handleAddDevice() {
         clickedAddDeviceClosure?()
+    }
+}
+
+extension LXNFCDeviceListView: UITableViewDelegate, UITableViewDataSource {
+    
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 1
+    }
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        guard let cardList = self.allNFCCards else {
+            return 0
+        }
+        return cardList.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: LXNFCCardCell.k_identifier, for: indexPath) as! LXNFCCardCell
+        cell.selectionStyle = .none
+        if let cardList = self.allNFCCards,
+           (cardList.count > indexPath.row) {
+            let item = cardList[indexPath.row]
+            cell.configureCellWithModel(cellModel: item)
+        }
+        return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard let cardList = self.allNFCCards, (cardList.count > indexPath.row) else {
+            return
+        }
+        let item = cardList[indexPath.row]
+        clickedCardClosure?(item)
     }
 }

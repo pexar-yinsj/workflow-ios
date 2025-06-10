@@ -5,103 +5,133 @@
 //  Created by Lexar on 2025/6/2.
 //
 
+/**
+ LXNFCCardKeychainStore 的设计思路：
+ 1. 通过 Keychain Sharing （对应 Keychain  Group）在  App 与 App Clip 共享 LXNFCCardModel 单个对象的增删改查
+ 2. 因为 Keychain 不支持枚举所有键，即不支持一次性获取所有的对象，所以这里还需要使用 App Group 的 UserDefaults(suiteName: "group.xxx") 来记录保存过的卡片列表，即 使用 UserDefaults(suiteName:) 共享一个 keyListKey，这样我们就可以：
+        # 在每次添加/删除单个卡片时，同步更新这份 sn 序列号列表；
+        # 读取所有卡片时，先遍历获取 sn 序列号列表，再从 Keychain 中读取每张卡片；
+ */
+
+
 import Foundation
 import Security
 
 class LXNFCCardKeychainStore {
     static let shared = LXNFCCardKeychainStore()
-    private let service = "com.example.myapp.nfccard"
-    private let keychainGroup = "group.com.example.myapp.sharedkeychain"
-    private let userDefaults = UserDefaults(suiteName: "group.com.example.myapp.sharedkeychain")!
-    private let keyListKey = "lxnfccard_id_list"
+    private let service = "lexar.workflow-ios.nfccard"
+    private let keychainGroup = "Y8HM6WR2DV.lexar.workflow-ios.sharedkeychain"  // TODO: - taco 确认这里是否要区分测试环境和生产环境。主 App 和 App Clip 需使用同一个 App Group ID
+    private let userDefaults = UserDefaults(suiteName: "group.lexar.workflow-ios")! // 通过 App Group 来维护一个存储过的卡片 sn 序列号列表（因为 Keychain 本身 不支持枚举所有键）
+    private let keyListKey = "lxnfccard_sn_list"
     private let defaultKey = "lxnfccard_default"
 
     private init() {}
 
-    private func key(for id: Int64) -> String {
-        return "lxnfccard_\(id)"
+    private func key(for sn: String) -> String {
+        return "lxnfccard_\(sn)"
     }
 
-    // MARK: - Save
+    // MARK: - 单个 LXNFCCardModel 对应到 keychain 的增删查
+    
+    // TODO: - 考虑本地存储密钥的安全性，本地不能存储用户的密钥
+    
+    
+    // 保存单个 LXNFCCardModel
     func save(_ card: LXNFCCardModel) -> Bool {
         do {
             let data = try JSONEncoder().encode(card)
-            let key = key(for: card.id)
+            let key = key(for: card.serialNumber)
             let saved = saveToKeychain(data: data, forKey: key)
             if saved {
-                addIDToList(card.id)
+                addSNToList(card.serialNumber) // 保存到 keychain 后将序列号同步到 UserDefaults 序列号列表
             }
             return saved
         } catch {
-            print("Encoding error: \(error)")
+            logInfo("NFC save error: \(error)")
             return false
         }
     }
 
-    // MARK: - Load
-    func load(id: Int64) -> LXNFCCardModel? {
-        let key = key(for: id)
-        guard let data = loadFromKeychain(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(LXNFCCardModel.self, from: data)
-    }
-
-    // MARK: - Delete
-    func delete(id: Int64) -> Bool {
-        let key = key(for: id)
+    // 通过序列号删除 keychain 中某个 LXNFCCardModel
+    func delete(sn: String) -> Bool {
+        let key = key(for: sn)
         let deleted = deleteFromKeychain(forKey: key)
         if deleted {
-            removeIDFromList(id)
+            removeSNFromList(sn)
         }
         return deleted
     }
+    
+    // 通过 sn 序列号更新某个 LXNFCCardModel
+    /**
+     调用举例：
+     LXNFCCardKeychainStore.shared.update(sn: "1234567890") { card in
+         card.card_name = "新名字"
+         card.secret_key = Data([0x01, 0x02, 0x03])
+     }
+     */
+    func update(sn: String, modify: (inout LXNFCCardModel) -> Void) -> Bool {
+        guard var card = load(sn: sn) else { return false }
+        modify(&card)
+        return save(card)
+    }
 
+    // 通过序列号获取保存在 keychain 中的 LXNFCCardModel
+    func load(sn: String) -> LXNFCCardModel? {
+        let key = key(for: sn)
+        guard let data = loadFromKeychain(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(LXNFCCardModel.self, from: data)
+    }
+    
     // MARK: - Load All
+    
     func loadAll() -> [LXNFCCardModel] {
-        getIDList().compactMap { load(id: $0) }
+        getSNList().compactMap { load(sn: $0) }
     }
 
     // MARK: - Default Card
-    func setDefault(id: Int64) -> Bool {
-        let idString = String(id)
-        return saveToKeychain(data: Data(idString.utf8), forKey: defaultKey)
+    
+    func setDefault(sn: String) -> Bool {
+        return saveToKeychain(data: Data(sn.utf8), forKey: defaultKey)
     }
 
     func getDefault() -> LXNFCCardModel? {
         guard let data = loadFromKeychain(forKey: defaultKey),
-              let idString = String(data: data, encoding: .utf8),
-              let id = Int64(idString)
+              let snString = String(data: data, encoding: .utf8)
         else {
             return nil
         }
-        return load(id: id)
+        return load(sn: snString)
     }
 
-    // MARK: - Private: ID List Handling
-    private func getIDList() -> [Int64] {
-        return userDefaults.array(forKey: keyListKey) as? [Int64] ?? []
+    // MARK: - Private: SN List Handling
+    
+    private func getSNList() -> [String] {
+        return userDefaults.array(forKey: keyListKey) as? [String] ?? []
     }
 
-    private func saveIDList(_ list: [Int64]) {
+    private func saveSNList(_ list: [String]) {
         userDefaults.set(list, forKey: keyListKey)
     }
 
-    private func addIDToList(_ id: Int64) {
-        var list = getIDList()
-        if !list.contains(id) {
-            list.append(id)
-            saveIDList(list)
+    private func addSNToList(_ sn: String) {
+        var list = getSNList()
+        if !list.contains(sn) {
+            list.append(sn)
+            saveSNList(list)
         }
     }
 
-    private func removeIDFromList(_ id: Int64) {
-        var list = getIDList()
-        if let index = list.firstIndex(of: id) {
+    private func removeSNFromList(_ sn: String) {
+        var list = getSNList()
+        if let index = list.firstIndex(of: sn) {
             list.remove(at: index)
-            saveIDList(list)
+            saveSNList(list)
         }
     }
 
     // MARK: - Keychain Helpers
+    
     private func saveToKeychain(data: Data, forKey key: String) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -109,7 +139,7 @@ class LXNFCCardKeychainStore {
             kSecAttrAccount as String: key,
             kSecAttrAccessGroup as String: keychainGroup
         ]
-        SecItemDelete(query as CFDictionary)
+        SecItemDelete(query as CFDictionary) // 避免重复插入
 
         var attributes = query
         attributes[kSecValueData as String] = data

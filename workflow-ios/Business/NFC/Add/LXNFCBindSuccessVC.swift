@@ -1,18 +1,20 @@
 //
-//  LXNFCScanSuccessVC.swift
+//  LXNFCBindSuccessVC.swift
 //  workflow-ios
 //
 //  Created by Lexar on 2025/5/20.
 //
 
-class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
+class LXNFCBindSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // MARK: - Properties
-    private var secretKey: Data  // 上一步生成的 secretKey
+    private var currentModel: LXNFCCardModel?  // 上一步传入的 model
+    private var currentProccess: LXNFCProcessType // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
     
     // MARK: - Init
-    init(secretKey: Data) {
-        self.secretKey = secretKey
+    init(model: LXNFCCardModel, proccess: LXNFCProcessType) {
+        self.currentModel = model
+        self.currentProccess = proccess
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -47,7 +49,7 @@ class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
         }
         
-        let successView = LXNFCScanSuccessView()
+        let successView = LXNFCBindSuccessView()
         view.addSubview(successView)
         successView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
@@ -87,7 +89,20 @@ class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     // MARK: - Actions
     
     private func clickOKAction () {
-        self.presentAddRecoveryKeyAlert()
+        guard let model  = self.currentModel else {
+            logInfo("NFC clickOKAction model is nil")
+            return
+        }
+        let (success, msg) = LXNFCCardManager.shared.saveNewNFCCardModel(model: model)
+        if success {
+            // 保存到本地成功
+            self.presentAddRecoveryKeyAlert()
+        } else {
+            // 保存本地失败
+            LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
+                                                 description: msg ?? "Add Fail",
+                                                 allowCallback: nil)
+        }
     }
     
     // 点击了 “跳过” 添加助记词
@@ -97,7 +112,11 @@ class LXNFCScanSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // 点击了 “立即添加” 助记词
     private func clickRecoveryKeyAction () {
-        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(secretKey: self.secretKey), animated: true)
+        guard let secretKey = self.currentModel?.secret_key else {
+            logInfo("NFC clickRecoveryKeyAction secretKey is nil")
+            return
+        }
+        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(secretKey: secretKey, proccess: self.currentProccess), animated: true)
     }
     
     // MARK: - UIGestureRecognizerDelegate

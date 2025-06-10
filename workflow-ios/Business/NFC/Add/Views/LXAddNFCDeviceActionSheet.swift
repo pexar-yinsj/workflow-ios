@@ -2,7 +2,7 @@
 //  LXAddNFCDeviceActionSheet.swift
 //  workflow-ios
 //
-//  Created by taco yan on 2025/5/15.
+//  Created by Lexar on 2025/5/15.
 //
 
 class LXAddNFCDeviceActionSheet: UIView, UITableViewDelegate, UITableViewDataSource {

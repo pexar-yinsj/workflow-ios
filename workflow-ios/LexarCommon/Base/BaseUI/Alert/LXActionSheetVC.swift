@@ -14,16 +14,17 @@ enum LXActionSheetTopViewType {
     case k_title_close           // 头部 TopView 左侧为 title 右侧为 close Button
 }
 
-class LXActionSheetVC: UIViewController {
+class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
 
     // MARK: - Properties
-    
+    var clickedTopCloseButtonClosure: (() -> Void)?    // 可选，供外部设置点击了头部右侧 close button 的回调
+    var clickedBackTransparentViewClosure: (() -> Void)?    // 可选，供外部设置点击了背景蒙层的回调
     private let topViewType: LXActionSheetTopViewType
     private let topTitleText: String
     private let customContentView: UIView
 
     // MARK: - UI Components
-
+    private let transparentView = UIView()  // 背景蒙层
     private let backgroundView = UIView()
     private let containerView = UIView()
     
@@ -111,10 +112,11 @@ class LXActionSheetVC: UIViewController {
     private func setupUI() {
         view.backgroundColor = .clear
         
-        // 背景蒙层
-        let transparentView = UIView()
         transparentView.backgroundColor = UIColor.black.withAlphaComponent(0.4)
         view.addSubview(transparentView)
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(tapTransparentView))
+        tapGesture.delegate = self
+        transparentView.addGestureRecognizer(tapGesture)
         transparentView.snp.makeConstraints { $0.edges.equalToSuperview() }
         
         // backgroundView 与 containerView 区别仅在于 containerView 距离 backgroundView 底部高度为安全距离
@@ -231,8 +233,30 @@ class LXActionSheetVC: UIViewController {
     }
     
     // MARK: - Actions
+    
+    // 点击了头部右侧的 close button
     @objc public func clickedCloseButton() {
-        dismissAnimate()
+        guard let closure = clickedTopCloseButtonClosure else {
+            // 如果没有设置点击头部的回调，默认就是将 action sheet 收起
+            self.dismissAnimate()
+            return
+        }
+        closure()
+    }
+    
+    // 点击了背景蒙层
+    @objc private func tapTransparentView() {
+        clickedBackTransparentViewClosure?()
+    }
+    
+    // MARK: - UIGestureRecognizerDelegate
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        // 如果点击发生在 transparentView 子视图上，返回 false 表示不响应
+        if let view = touch.view,
+           view != transparentView,
+           transparentView.subviews.contains(view) || view.isDescendant(of: transparentView) {
+            return false
+        }
+        return true
     }
 }
-

@@ -50,7 +50,23 @@ class LXRecoveryKeyService {
             let mnemonicWords = try MnemonicTool.generateRecoveryKeyWithSecretKey(secretKey)
             return LXRecoveryKeyModel(items: mnemonicWords)
         } catch {
-            print("生成助记词出错: \(error)")
+            logInfo("生成助记词出错: \(error)")
+            return nil
+        }
+    }
+    
+    /**
+     利用用户输入的 12 个助记词的 LXRecoveryKeyModel 生成密钥
+
+      - Returns：生成的 12 个助记词 LXRecoveryKeyModel
+     */
+    public static func generateSecretKeyWithRecoveryModel (model: LXRecoveryKeyModel?) -> Data? {
+        guard let wordsArray: [String] = model?.items, wordsArray.count > 0 else { return nil }
+        do {
+            let secretArr = try MnemonicTool.generateSecretKeyWithRecoveryKey(wordsArray)
+            return secretArr.data
+        } catch {
+            logInfo("生成密钥出错: \(error)")
             return nil
         }
     }
