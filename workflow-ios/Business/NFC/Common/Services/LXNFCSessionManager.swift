@@ -139,17 +139,23 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     
     // NFC 会话开始并且设备准备好进行读取时被调用。可以在这里更新 UI，如显示“正在扫描”提示
     func readerSessionDidBecomeActive(_ session: NFCNDEFReaderSession) {
+#if !APPCLIP
         logInfo("===== NFC read 会话激活")
+#endif
     }
     
     // （在 Lexar 的场景下这个方法不会调用到）检测到标签并读取成功，当成功读取一个 NDEF 标签并获取到 NDEF 消息时调用
     func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
+#if !APPCLIP
         logInfo("===== NFC read 会话成功读取到 messages 信息")
+#endif
     }
     
     // 检测到标签并读取成功
     func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [NFCNDEFTag]) {
+#if !APPCLIP
         logInfo("===== NFC read 会话成功读取到 tag 信息")
+#endif
         if tags.count > 1 {
             // 读取到多个 tag 时，500 毫秒后自动重试
             let retryInterval = DispatchTimeInterval.milliseconds(500)
@@ -169,7 +175,9 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         session.connect(to: tag, completionHandler: { [weak self] (error: Error?) in
             guard let self = self else { return }
             if nil != error {
+#if !APPCLIP
                 logInfo("===== NFC read Unable to connect to tag.")
+#endif
                 self.clearSession(.nfc_session_invalidData)
                 return
             }
@@ -218,7 +226,9 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     msg = "===== NFC 会话结束：其他错误：\(readerError)"
                 }
             }
+#if !APPCLIP
             logInfo(msg)
+#endif
         }
         self.handleSessionFinish()
     }
@@ -251,7 +261,9 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                                       currentProcess: LXNFCProcessType,
                                       msgModel: LXNFCParsedNDEFMsgModel,
                                       readState: LXNFCReadResultCode?) {
+#if !APPCLIP
         logInfo("===== NFC process \(currentProcess)")
+#endif
         guard let session = session, let tag = tag else {
             self.clearSession(.nfc_session_invalidData)
             return
@@ -267,13 +279,17 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         }
         
         if self.isAlreadyWritedData == true {
+#if !APPCLIP
             logInfo("===== NFC 再次读取成功")
+#endif
             // 说明再次读取时读到了数据，这里要取消定时器
             self.readTimeoutTimer?.invalidate()
             if let lxnfcPayload = msgModel.lxnfcPayload {
                 // 再次读取数据时，如果读读取到了数据，则代表有错误
                 let errorCode = lxnfcPayload.errorCode
+#if !APPCLIP
                 logInfo("===== NFC read again 成功！！！！，错误码：\(errorCode)")
+#endif
             }
         }
         
@@ -300,7 +316,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         
         if (currentProcess == .nfc_unlock ||
             currentProcess == .nfc_modify_password) {
-            if msgModel.lxnfcPayload?.serialNumber.hexString != self.selectedCardModel?.serialNumber {
+            if msgModel.lxnfcPayload?.serialNumber.asciiString != self.selectedCardModel?.serialNumber {
                 // 判断读取出来的序列号是否跟用户点击的盘的序列号匹配
                 self.clearSession(.nfc_session_serialNumber_verify_fail)
                 return
@@ -309,7 +325,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         
         if (currentProcess == .nfc_password_recover ||
             currentProcess == .nfc_recoveryKey_recover) {
-            let msgModelSn = msgModel.lxnfcPayload?.serialNumber.hexString
+            let msgModelSn = msgModel.lxnfcPayload?.serialNumber.asciiString
             let allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
             for card in allNFCCards {
                 if card.serialNumber == msgModelSn {
@@ -360,13 +376,17 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                         self.readTimeoutTimer?.invalidate() // 确保旧定时器清除
                         self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] _ in
                             guard let self = self else { return }
+#if !APPCLIP
                             logInfo("===== NFC 开启轮询后 2.0 秒未检测到标签，视为成功")
+#endif
                             session.alertMessage = "LED off indicates the device is unlocked. If it's still on, please try again. The device will auto-lock when disconnected."
                             self.clearSession(.nfc_session_success)
                             self.impactFeedbackNotify(.success)
                         }
                     }
+#if !APPCLIP
                     logInfo("===== NFC 开启再次读取轮询")
+#endif
                     session.restartPolling()
                 }
             }
@@ -384,11 +404,11 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             guard let self = self else { return }
             if let lxNFCDelegate = self.lxNFCDelegate,
                let lxNFCSessionFinish = lxNFCDelegate.lxNFCSessionFinish,
-               toVerifySecretKey != nil {  // toVerifySecretKey != nil 保证了一次 session 会话只会回调一次 lxNFCSessionFinish。如调用了 session.invalidate() 到未调用 didInvalidateWithError 期间用户手动点击了取消，这时会多次调用 didInvalidateWithError。这里能避免这种情况下多次回调代理方法 lxNFCSessionFinish
+               toVerifySecretKey != nil {  // toVerifySecretKey != nil 保证了一次 session 会话只会回调一次 lxNFCS essionFinish。如调用了 session.invalidate() 到未调用 didInvalidateWithError 期间用户手动点击了取消，这时会多次调用 didInvalidateWithError。这里能避免这种情况下多次回调代理方法 lxNFCSessionFinish
                 var serialNumber = ""
                 if let msgModel = self.readNFCMsgModel,
                    let lxnfcPayload = msgModel.lxnfcPayload {
-                    serialNumber = lxnfcPayload.serialNumber.hexString // 将 Data 类型的 serialNumber 转换成字符串
+                    serialNumber = lxnfcPayload.serialNumber.asciiString // 将 Data 类型的 serialNumber 转换成字符串
                 }
                 lxNFCSessionFinish(self.currentProcess, self.sessionResultState ?? .nfc_session_stateUnknow, serialNumber)
             }

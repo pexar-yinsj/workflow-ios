@@ -7,6 +7,7 @@
 
 import Foundation
 import CoreNFC
+import UIKit
 
 // NFC 的流程类型
 @objc enum LXNFCProcessType: Int {

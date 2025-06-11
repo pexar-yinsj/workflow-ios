@@ -43,14 +43,18 @@ class LXNFCCardWriter: NSObject {
         
         tag.queryNDEFStatus { status, _, error in
             guard status == .readWrite else {
+#if !APPCLIP
                 logInfo("===== NFC write NDEFStatus is not readWrite.")
+#endif
                 completion(nil, .nfc_write_fail_no_access, nil)
                 return
             }
             
             if let error = error {
                 // 如果 tag 对应的 session 断开了，这里会有 error
+#if !APPCLIP
                 logInfo("===== NFC write 状态错误：\(error.localizedDescription)")
+#endif
                 completion(nil, .nfc_write_fail_lost_connect, nil)
                 return
             }
@@ -58,17 +62,23 @@ class LXNFCCardWriter: NSObject {
             if let writeMessage = self.assembleNDEFMessageWithModel(parsedModel.lxnfcPayload, process: process, toVerifySecretKey: toVerifySecretKey, toUpdateSecretKey: toUpdateSecretKey) {
                 tag.writeNDEF(writeMessage) { error in
                     if let error = error {
+#if !APPCLIP
                         logInfo("===== NFC write 数据写入失败：\(error.localizedDescription)")
+#endif
                         // !!!: - 特别强调，请注意：这里实际测试出来的，经常 error 报错 NFCError Code=401 "Stack Error"，但是实际上盘成功了（代表实际写入成功了），所以这里 error 不为空时统一不处理，也认为是写入成功了。是否写入成功请统一以第二次读取的结果为准
                         completion(parsedModel, .nfc_write_success, writeMessage)
                     } else {
+#if !APPCLIP
                         logInfo("===== NFC write 写入成功：\(writeMessage)")
+#endif
                         completion(parsedModel, .nfc_write_success, writeMessage)
                     }
                 }
             } else {
                 // 组装数据失败
+#if !APPCLIP
                 logInfo("===== NFC write 组装数据失败")
+#endif
                 completion(nil, .nfc_write_fail_invalid_data, nil)
             }
         }
@@ -80,7 +90,9 @@ class LXNFCCardWriter: NSObject {
                                                       toVerifySecretKey: Data,
                                                       toUpdateSecretKey: Data? = nil) -> NFCNDEFMessage? {
         guard let parsedModel = model, !(process == .nfc_unknow) else {
+#if !APPCLIP
             logInfo("===== NFC write 数据类型不对")
+#endif
             return nil
         }
         // 类型字段格式必须是 "domain:type"，且这里跟硬件约定的转成 Data 后为 14 byte

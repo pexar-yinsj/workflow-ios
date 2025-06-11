@@ -131,7 +131,7 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
     // 开始解锁
     private func startUnlockNFCCard (cardModel: LXNFCCardModel?) {
         guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
-        let secretKey = model.secret_key
+        let secretKey = model.secret_key_value
         LXNFCSessionManager.shared.lxNFCDelegate = self
         LXNFCSessionManager.shared.startSession(process: .nfc_unlock, toVerifySecretKey: secretKey, selectedCardModel: model)
     }

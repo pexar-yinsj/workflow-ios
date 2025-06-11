@@ -21,7 +21,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     // MARK: - Init
     init(currentModel: LXNFCCardModel, proccess: LXNFCProcessType) {
         self.currentModel = currentModel
-        let secretKey = currentModel.secret_key
+        let secretKey = currentModel.secret_key_value
         self.recoveryKeysModel = LXRecoveryKeyService.generateRecoveryKeyModel(secretKey: secretKey.bytes)
         self.currentProccess = proccess
         super.init(nibName: nil, bundle: nil)

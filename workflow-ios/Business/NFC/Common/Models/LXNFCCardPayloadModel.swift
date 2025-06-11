@@ -5,6 +5,8 @@
 //  Created by Lexar on 2025/5/27.
 //
 
+import Foundation
+
 /**
  * 将扫盘读取到的 NFCNDEFMessage 的第二个 record 转换成 LXNFCCardPayloadModel
  */

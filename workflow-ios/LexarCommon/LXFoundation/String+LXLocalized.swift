@@ -5,6 +5,8 @@
 //  Created by Lexar on 2024/12/24.
 //
 
+import Foundation
+
 extension String {
     /// 加载国际化语言的通用方法
     /// - Parameters:

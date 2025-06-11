@@ -5,6 +5,10 @@
 //  Created by Lexar on 2024/12/23.
 //
 
+import CoreFoundation
+import Foundation
+import UIKit
+
 extension Optional where Wrapped == String {
     /// 判断字符串是否为 nil 或为空白字符
     var isNilOrEmpty: Bool {

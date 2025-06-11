@@ -5,6 +5,8 @@
 //  Created by Lexar on 2025/6/4.
 //
 
+import UIKit
+
 enum LXHaptic {
     static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
         let generator = UIImpactFeedbackGenerator(style: style)

@@ -65,6 +65,12 @@ target 'Lexar-International' do
   data_reporting_pods('Lexar-International')
 end
 
+target 'Lexar-Domestic-Appclips' do
+#  use_frameworks! :linkage => :static
+  pod 'SnapKit', '5.7.1'
+  pod 'ProgressHUD', '14.1.1'
+end
+
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|

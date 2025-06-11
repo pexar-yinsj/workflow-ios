@@ -232,7 +232,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             let newNFCCardModel = LXNFCCardModel()
             newNFCCardModel.serialNumber = serialNumber
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
-            newNFCCardModel.card_name = self.cardName ?? serialNumber
+            newNFCCardModel.card_name = self.selectedCardModel?.card_name ?? serialNumber
             newNFCCardModel.secret_key = self.toUpdateSecretKey ?? Data()
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return

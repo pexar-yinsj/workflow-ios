@@ -74,14 +74,18 @@ class LXNFCCardReader: NSObject {
         }
         tag.queryNDEFStatus(completionHandler: { (ndefStatus: NFCNDEFStatus, capacity: Int, error: Error?) in
             guard ndefStatus == .readWrite else {
+#if !APPCLIP
                 logInfo("===== NFC read NDEFStatus is not readWrite.")
+#endif
                 completion(nil, .nfc_read_fail(.no_access))
                 return
             }
             
             if let error = error {
                 // 如果 tag 对应的 session 断开了，这里会有 error
+#if !APPCLIP
                 logInfo("===== NFC read 状态错误：\(error.localizedDescription)")
+#endif
                 completion(nil, .nfc_read_fail(.lost_connect))
                 return
             }
@@ -89,14 +93,18 @@ class LXNFCCardReader: NSObject {
             tag.readNDEF(completionHandler: { (message: NFCNDEFMessage?, error: Error?) in
                 if nil != error ||
                     !isLexarSSD(message) {
+#if !APPCLIP
                     logInfo("===== NFC read Fail to read NDEF from tag：\(nil != error), \(!isLexarSSD(message))")
+#endif
                     completion(nil, .nfc_read_fail(.data_formart_error))
                     return
                 }
                 
                 guard let message = message else {
                     // 如果读取不到内容则代表成功
+#if !APPCLIP
                     logInfo("===== NFC read Fail to read NDEF from tag")
+#endif
                     completion(nil, .nfc_read_fail(.data_message_nil))
                     return
                 }
@@ -107,7 +115,9 @@ class LXNFCCardReader: NSObject {
                     writeReadLogToLocal(parsedModel)
                     if !isCRCCodeValid(model: payloadModel) {
                         // 校验读出来的 CRC 是否合法
+#if !APPCLIP
                         logInfo("===== NFC read parseLXNFCPayload fail CRCCode invalid : \(parsedModel)")
+#endif
                         completion(nil, .nfc_read_fail(.crc_invalid))
                         return
                     }
@@ -124,7 +134,9 @@ class LXNFCCardReader: NSObject {
     // 判断是否为 Lexar 的 SSD
     public static func isLexarSSD(_ msg: NFCNDEFMessage?) -> Bool {
         guard let message = msg, message.records.count == 3 else {
+#if !APPCLIP
             logInfo("===== NFC read is not lexar SSD 1")
+#endif
             return false
         }
         let record = message.records[2]
@@ -132,10 +144,14 @@ class LXNFCCardReader: NSObject {
         if record.typeNameFormat == .nfcExternal,
            let identifier = String(data: record.payload, encoding: .utf8),
            identifier == lexarSSDIdntifier  {
+#if !APPCLIP
             logInfo("===== NFC read is lexar SSD")
+#endif
             return true
         } else {
+#if !APPCLIP
             logInfo("===== NFC read is not lexar SSD 2")
+#endif
             return false
         }
     }
@@ -168,12 +184,16 @@ class LXNFCCardReader: NSObject {
         if let uriRecord = firstRecord,
            let lxnfcPayload = secondPayload,
            let androidPackage = thirdPayload {
+#if !APPCLIP
             logInfo("===== NFC read parseNDEFMessage success")
+#endif
             return LXNFCParsedNDEFMsgModel(uriRecord: uriRecord,
                                            lxnfcPayload: lxnfcPayload,
                                            androidPackage: androidPackage)
         } else {
+#if !APPCLIP
             logInfo("===== NFC read parseNDEFMessage fail")
+#endif
             return nil
         }
     }
@@ -192,7 +212,9 @@ class LXNFCCardReader: NSObject {
         let uriBody = record.payload.dropFirst()
         let prefix = prefixMap[prefixCode] ?? ""
         let uri = prefix + (String(data: uriBody, encoding: .utf8) ?? "")
+#if !APPCLIP
         logInfo("===== NFC read parseURI success: \(uri)")
+#endif
         return uri
     }
     
@@ -200,7 +222,9 @@ class LXNFCCardReader: NSObject {
     private static func parseLXNFCPayload(from record: NFCNDEFPayload) -> LXNFCCardPayloadModel? {
         guard record.typeNameFormat == .nfcExternal,
               record.payload.count >= 36 else {
+#if !APPCLIP
             logInfo("===== NFC read parseLXNFCPayload fail data invalid")
+#endif
             return nil
         }
         let data = record.payload
@@ -216,8 +240,9 @@ class LXNFCCardReader: NSObject {
             randomCode: randomCode,
             crcCode: crcCode
         )
-        
+#if !APPCLIP
         logInfo("===== NFC read parseLXNFCPayload success: \(model)")
+#endif
         return model
     }
     
@@ -233,7 +258,9 @@ class LXNFCCardReader: NSObject {
     private static func getReadResultCode (_ model: LXNFCCardPayloadModel) -> LXNFCReadResultCode {
         let errorCode = model.errorCode
         let errorCodeStr = errorCode.hexString
+#if !APPCLIP
         logInfo("===== NFC read 成功！！！！，加密状态：\(model.encryptStatus[0])，错误码：\(errorCodeStr)")
+#endif
         
         switch errorCode {
         case LXNFCReadErrorData.no_error :
@@ -259,7 +286,9 @@ class LXNFCCardReader: NSObject {
         var jsonString = ""
         if let jsonData = try? JSONEncoder().encode(parsedModel),
            let jsonStr = String(data: jsonData, encoding: .utf8) {
+#if !APPCLIP
             logInfo("===== NFC read JSON: \(jsonString)")
+#endif
             jsonString = jsonStr
         }
         
@@ -268,10 +297,14 @@ class LXNFCCardReader: NSObject {
             do {
                 _ = try JSONDecoder().decode(LXNFCParsedNDEFMsgModel.self, from: jsonData)
             } catch {
+#if !APPCLIP
                 logInfo("===== NFC read 解析失败: \(error)")
+#endif
             }
         } else {
+#if !APPCLIP
             logInfo("===== NFC read 字符串转 Data 失败")
+#endif
         }
     }
 }

@@ -5,6 +5,8 @@
 //  Created by Lexar on 2025/6/5.
 //
 
+import ObjectiveC
+
 class LXNFCResultHandler: NSObject {
     
     // NFC 流程结束后展示结果错误的各种弹窗

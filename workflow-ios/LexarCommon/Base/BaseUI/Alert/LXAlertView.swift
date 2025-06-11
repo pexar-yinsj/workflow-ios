@@ -5,6 +5,9 @@
 //  Created by Lexar on 2024/12/12.
 //
 
+import UIKit
+import SnapKit
+
 typealias LXAlertAllowCallBack = () -> Void
 typealias LXAlertCancleCallBack = () -> Void
 
