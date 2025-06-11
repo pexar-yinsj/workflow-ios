@@ -9,7 +9,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     
     // MARK: - Properties
     var clickNextClosure: (() -> Void)?
-    var clickSaveKeyClosure: (() -> Void)?
+    var clickSaveKeyClosure: ((CGFloat) -> Void)?
     private var recoveryKeyModel: LXRecoveryKeyModel?
     private var wordsInputView = LXWordsInputView(lxViewType: .present)
     private var currentProccess: LXNFCProcessType = .nfc_bind // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
@@ -151,6 +151,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     
     // 点击 Save Key 的事件
     private func clickSaveKeyAction () {
-        clickSaveKeyClosure?()
+        let screenShotViewHeight = wordsInputView.frame.origin.y + wordsInputView.frame.height + 24 + 36 + 24 // 生成保存截图的高度
+        clickSaveKeyClosure?(screenShotViewHeight)
     }
 }

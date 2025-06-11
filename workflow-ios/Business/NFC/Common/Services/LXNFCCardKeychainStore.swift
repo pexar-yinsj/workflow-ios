@@ -33,9 +33,6 @@ class LXNFCCardKeychainStore {
 
     // MARK: - 单个 LXNFCCardModel 对应到 keychain 的增删查
     
-    // TODO: - 考虑本地存储密钥的安全性，本地不能存储用户的密钥
-    
-    
     // 保存单个 LXNFCCardModel
     func save(_ card: LXNFCCardModel) -> Bool {
         do {

@@ -112,11 +112,11 @@ class LXNFCBindSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // 点击了 “立即添加” 助记词
     private func clickRecoveryKeyAction () {
-        guard let secretKey = self.currentModel?.secret_key else {
-            logInfo("NFC clickRecoveryKeyAction secretKey is nil")
+        guard let model = self.currentModel else {
+            logInfo("NFC clickRecoveryKeyAction currentModel is nil")
             return
         }
-        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(secretKey: secretKey, proccess: self.currentProccess), animated: true)
+        self.navigationController?.pushViewController(LXGenerateRecoveryKeyVC(currentModel: model, proccess: self.currentProccess), animated: true)
     }
     
     // MARK: - UIGestureRecognizerDelegate

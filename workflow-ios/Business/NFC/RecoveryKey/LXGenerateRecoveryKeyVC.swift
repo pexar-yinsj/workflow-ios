@@ -5,16 +5,23 @@
 //  Created by Lexar on 2025/5/21.
 //
 
+import Photos
+import UIKit
+
 class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     
     // MARK: - Properties
+    private var keyView: LXGenerateRecoveryKeyView?
     private var actionSheetVC: LXActionSheetVC?
     private var retellInputsCache = LXRetellInputsCache()
     private var recoveryKeysModel: LXRecoveryKeyModel?
     private var currentProccess: LXNFCProcessType // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
+    private var currentModel: LXNFCCardModel?  // 上一步传入的 model
     
     // MARK: - Init
-    init(secretKey: Data, proccess: LXNFCProcessType) {
+    init(currentModel: LXNFCCardModel, proccess: LXNFCProcessType) {
+        self.currentModel = currentModel
+        let secretKey = currentModel.secret_key
         self.recoveryKeysModel = LXRecoveryKeyService.generateRecoveryKeyModel(secretKey: secretKey.bytes)
         self.currentProccess = proccess
         super.init(nibName: nil, bundle: nil)
@@ -44,6 +51,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
         view.backgroundColor = getLexarColor(type: .color_background0)
         if let recoveryKeysModel = self.recoveryKeysModel {
             let keyView = LXGenerateRecoveryKeyView(recoveryKeyModel: recoveryKeysModel, proccess: self.currentProccess)
+            self.keyView = keyView
             view.addSubview(keyView)
             keyView.snp.makeConstraints { make in
                 make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
@@ -53,9 +61,9 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                 guard let self = self else { return }
                 self.clickNextAction()
             }
-            keyView.clickSaveKeyClosure = { [weak self] in
+            keyView.clickSaveKeyClosure = { [weak self] screenShotViewHeight in
                 guard let self = self else { return }
-                self.clickSaveKeyAction()
+                self.clickSaveKeyAction(height: screenShotViewHeight)
             }
         }
         
@@ -97,7 +105,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     }
     
     // 点击保存助记词
-    private func clickSaveKeyAction () {
+    private func clickSaveKeyAction (height: CGFloat) {
         let models = [
             LXNFCSaveKeySheetModel(iconName: "nfc_key_copy",
                                    title: "Copy".lx_localized(),
@@ -119,7 +127,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                        DispatchQueue.main.async {
                                            self.actionSheetVC?.dismissAnimate({
                                                // 点击 Action Sheet 中的 Save as photo，将助记词内容生成图片保存至系统相册
-                                               self.saveRecoveryKeyToAlbum()
+                                               self.clickSaveToAlbum(view: self.keyView, height: height)
                                            })
                                        }
                                    }),
@@ -160,22 +168,117 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     }
     
     // 将助记词生成图片保存至本地相册
-    private func saveRecoveryKeyToAlbum () {
+    private func clickSaveToAlbum (view: UIView?, height: CGFloat) {
         // 需要先判断相册权限
-        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
-            guard let self = self else { return }
-            if status == .authorized {
-                // 允许完全访问
-                runOnMainThread {
-                    // TODO: taco 待实现生成截图并保存到相册
-                }
-            } else {
-                // 受限访问或无权限
-                // 引导用户去开启权限
-                runOnMainThread {
-                    // TODO: taco 待实现非首次询问权限引导去设置开启权限，首次询问相册权限时则弹窗报错保存失败
+        let authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        switch authorizationStatus {
+        case .notDetermined:
+            // 首次请求权限
+            PHPhotoLibrary.requestAuthorization(for: .readWrite) { newStatus in
+                if newStatus == .authorized {
+                    // 允许完全访问
+                    self.generatePhotoAndSaveToAlbum(view: view, height: height)
+                } else {
+                    // 用户选择了受限访问或不允许访问时不保存
+                    self.showCustomToastWithText(text: "Save Failed. Please enable photo access in your settings.")
                 }
             }
+        case .authorized:
+            // 已授权，生成截图并保存到相册
+            self.generatePhotoAndSaveToAlbum(view: view, height: height)
+        case .denied, .limited, .restricted:
+            // 弹出提示引导去设置
+            DispatchQueue.main.async {
+                let alert = UIAlertController(
+                    title: nil,
+                    message: "请打开系统设置中“隐私 -> 照片”，允许“Lexar“访问您的照片。",
+                    preferredStyle: .alert
+                )
+                
+                alert.addAction(UIAlertAction(title: "取消", style: .default, handler: { _ in
+                }))
+                
+                alert.addAction(UIAlertAction(title: "设置", style: .default, handler: { _ in
+                    if let appSettings = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(appSettings)
+                    }
+                }))
+                self.present(alert, animated: true, completion: nil)
+            }
+            
+        @unknown default:
+            logInfo("PHPhotoLibrary status unknow")
+        }
+    }
+    
+    // 生成图片保存到本地相册
+    private func generatePhotoAndSaveToAlbum(view: UIView?, height: CGFloat) {
+        guard let view = view else { return }
+
+        DispatchQueue.main.async {
+            let targetSize = CGSize(width: view.bounds.width, height: height)
+            let renderer = UIGraphicsImageRenderer(size: targetSize)
+
+            let image = renderer.image { context in
+                // 圆角裁剪路径
+                let path = UIBezierPath(roundedRect: CGRect(origin: .zero, size: targetSize), cornerRadius: 10)
+                path.addClip()
+
+                // 绘制原始 view 内容
+                view.drawHierarchy(in: CGRect(x: 0, y: 0, width: view.bounds.width, height: view.bounds.height), afterScreenUpdates: true)
+
+                // 1. 绘制底部 container 区域
+                let containerHeight: CGFloat = 36
+                let containerBottomOffset: CGFloat = 24
+                let containerY = targetSize.height - containerBottomOffset - containerHeight
+                let containerRect = CGRect(x: 24, y: containerY, width: targetSize.width - 48, height: containerHeight)
+
+                let contextRef = context.cgContext
+                contextRef.setFillColor(getLexarColor(type: .color_background0).cgColor)
+                contextRef.fill(containerRect)
+
+                // 2. 绘制左侧 ImageView
+                let imageSize: CGFloat = 36
+                let imageX = containerRect.origin.x
+                let imageY = containerRect.origin.y
+                let imageRect = CGRect(x: imageX, y: imageY, width: imageSize, height: imageSize)
+
+                if let logoImage = UIImage(named: "nfc_save_logo") {
+                    logoImage.draw(in: imageRect)
+                }
+
+                // 3. 绘制 Lexar（文字）
+                let labelAHeight: CGFloat = 20
+                let labelAX = imageRect.maxX + 8
+                let labelAY = containerRect.origin.y
+                let labelAWidth = containerRect.maxX - labelAX
+                let labelARect = CGRect(x: labelAX, y: labelAY, width: labelAWidth, height: labelAHeight)
+
+                let labelAAttributes: [NSAttributedString.Key: Any] = [
+                    .font: getLexarFont(type: .font_body_semibold3),
+                    .foregroundColor: getLexarColor(type: .color_text0)
+                ]
+                let labelAText = "Lexar"
+                labelAText.draw(in: labelARect, withAttributes: labelAAttributes)
+
+                // 4. 绘制序列号（文字）
+                let labelBHeight: CGFloat = 16
+                let labelBY = labelARect.maxY
+                let labelBRect = CGRect(x: labelAX, y: labelBY, width: labelAWidth, height: labelBHeight)
+
+                let labelBAttributes: [NSAttributedString.Key: Any] = [
+                    .font: getLexarFont(type: .font_body_regular4),
+                    .foregroundColor: getLexarColor(type: .color_text3)
+                ]
+                var labelBText = "NFC Encryption SSD "
+                if let serialNumberStr = self.currentModel?.serialNumber {
+                    labelBText = labelBText + serialNumberStr
+                }
+                labelBText.draw(in: labelBRect, withAttributes: labelBAttributes)
+            }
+
+            // 保存截图到相册
+            UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
         }
     }
     
