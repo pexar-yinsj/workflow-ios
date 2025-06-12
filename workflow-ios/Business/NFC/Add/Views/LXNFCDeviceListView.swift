@@ -44,6 +44,12 @@ class LXNFCDeviceListView: LXBaseView {
         setupUI()
     }
     
+    // MARK: - Public Methods
+    public func updateDeviceListView (_ allNFCCards: [LXNFCCardModel]?) {
+        self.allNFCCards = allNFCCards
+        tableView.reloadData()
+    }
+    
     // MARK: - Private Methods
     
     private func setupUI() {

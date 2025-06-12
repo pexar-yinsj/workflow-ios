@@ -21,40 +21,50 @@ class LXClipNFCMainVC: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
+        // 设置 NavigationBar
+        if let nav = navigationController as? LXNavigationController {
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_none, leftTitle: "NFC Encryption SSD")
+        }
+        
+        // 监控从后台回到前台
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        updateView()
+    }
+    
+    // MARK: - Private Methods
+    
+    @objc private func appWillEnterForeground() {
+        updateView()
+    }
+    
+    private func updateView () {
         self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         if let cards = self.allNFCCards, cards.count > 0 {
-            // 设置 NavigationBar
-            if let nav = navigationController as? LXNavigationController {
-                let rightSettingBtnTapClosure = {
-                    // 回到操作系统桌面
-                    UIApplication.shared.perform(#selector(NSXPCConnection.suspend))
-                    return
-                }
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD", rightSettingBtnTapClosure: rightSettingBtnTapClosure)
-            }
             guideView?.removeFromSuperview()
             guideView = nil
             presentCardListView()
         } else {
-            // 设置 NavigationBar
-            if let nav = navigationController as? LXNavigationController {
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD")
-            }
             cardListView?.removeFromSuperview()
             cardListView = nil
             presentGuideView()
         }
     }
     
-    // MARK: - Private Methods
-    
     // 展示 guide View
     private func presentGuideView () {
-        guard self.guideView == nil else { return }
+        guard self.guideView == nil else {
+            self.guideView?.updateWithAppInstallStatus(isMainAppInstalled())
+            return
+        }
         let guideView = LXClipNFCGuideView(isAppInstalled: isMainAppInstalled())
         self.guideView = guideView
         view.addSubview(guideView)
@@ -65,17 +75,16 @@ class LXClipNFCMainVC: UIViewController {
         }
         guideView.clickedClosure = { [weak self] in
             guard let self = self else { return }
-            if self.isMainAppInstalled() {
-                self.clickOpenAppAction()
-            } else {
-                self.clickDownloadAppAction()
-            }
+            self.clickBottomBtnAction()
         }
     }
     
     // 展示设备列表的页面
     private func presentCardListView () {
-        guard self.cardListView == nil else { return }
+        guard self.cardListView == nil else {
+            self.cardListView?.updateDeviceListView(self.allNFCCards)
+            return
+        }
         let cardListView = LXClipNFCDeviceListView(allNFCCards: self.allNFCCards)
         self.cardListView = cardListView
         view.addSubview(cardListView)
@@ -83,6 +92,10 @@ class LXClipNFCMainVC: UIViewController {
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.left.right.equalToSuperview()
             make.bottom.equalToSuperview()
+        }
+        cardListView.clickedOpenClosure = { [weak self] in
+            guard let self = self else { return }
+            self.clickBottomBtnAction()
         }
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
@@ -94,18 +107,19 @@ class LXClipNFCMainVC: UIViewController {
     
     // 判断主 App 是否下载安装了
     private func isMainAppInstalled () -> Bool {
-        // TODO: - taco 这里要实现判断主 App 是否安装的方法，并更新 LXClipNFCGuideView 里的 View 界面代码
-        return false
+        return UIApplication.shared.canOpenURL(LXNFCConst.domestic_appURL)
     }
     
-    // 点击下载 App 事件
-    private func clickDownloadAppAction () {
-        
-    }
     
-    // 点击打开 App 事件
-    private func clickOpenAppAction () {
-        
+    private func clickBottomBtnAction () {
+        if isMainAppInstalled() {
+            // 打开 App 事件，跳转到 NFC 首页
+            UIApplication.shared.open(LXNFCConst.domestic_nfcMainVCURL)
+        } else {
+            // 下载 App
+            let appStoreURL = LXNFCConst.domestic_appStoreURL
+            UIApplication.shared.open(appStoreURL)
+        }
     }
 }
 

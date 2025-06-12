@@ -62,6 +62,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         print("Memory cache cleared")
     }
 
+    func application(_ app: UIApplication,
+                     open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+#if DOMESTIC
+        guard url.scheme == LXNFCConst.domestic_appURLScheme else { return false }
+#elseif INTERNATIONAL
+        guard url.scheme == LXNFCConst.international_appURLScheme else { return false }
+#endif
+        LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+        return true
+    }
+    
     // 启动日志打印方法，待完善
     func logAppStart() {
         // 设置本地日志

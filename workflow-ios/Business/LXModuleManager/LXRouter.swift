@@ -1,0 +1,81 @@
+//
+//  LXRouter.swift
+//  workflow-ios
+//
+//  Created by Lexar on 2025/6/12.
+//
+
+import Foundation
+import UIKit
+
+struct LXRouterConst {
+    static let jumpPath = "jumpPath"
+    static let id = "id"
+    // 在这里配置多个需要跳转到 App 内的二级页面的 VC 相关 URL
+    static let nfcMainVCURL = "LXNFCMainVC"
+}
+
+/**
+ * 统一封装的业务跳转 router
+ */
+class LXRouter: NSObject {
+    
+    // MARK: - Properties
+    static let shared = LXRouter()
+    
+    // MARK: - Init
+    private override init() {}
+    
+    // MARK: - Public Methods
+    
+    // 通过 App 外部链接跳转到固定的 VC
+    public func navigateToVCWithExternalUrl (url: URL) {
+        DispatchQueue.main.async {
+            let host = url.host ?? ""
+            let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+            if host == LXRouterConst.jumpPath,
+               let vcClassName = queryItems?.first(where: { $0.name == LXRouterConst.id })?.value,
+               (vcClassName == LXRouterConst.nfcMainVCURL) {
+                // 跳转到 NFC 首页
+                guard let rootVC = self.getWindowRootVC(), let nfcMainVC = self.instantiateVC(named: vcClassName) else {
+                    return
+                }
+                let navController = LXNavigationController(rootViewController: nfcMainVC)
+                navController.modalPresentationStyle = .fullScreen
+                navController.modalTransitionStyle = .coverVertical
+                rootVC.present(navController, animated: true, completion: {})
+                return
+            }
+        }
+    }
+    
+    // MARK: - Private Methods
+    private func getWindowRootVC () -> UIViewController? {
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }?.rootViewController
+    }
+}
+
+extension LXRouter {
+    // 通过 class 的类目字符串生成对应的实例 VC
+    func instantiateVC(named name: String) -> UIViewController? {
+        // 方式一：先尝试无模块前缀（需要类使用 @objc 导出）
+        if let cls = NSClassFromString(name) as? UIViewController.Type {
+            return cls.init()
+        }
+
+        // 方式二：带模块名前缀
+        guard let moduleName = Bundle.main.infoDictionary?["CFBundleName"] as? String else {
+            print("❌ 无法获取模块名")
+            return nil
+        }
+        let fullName = "\(moduleName).\(name)"
+        guard let cls = NSClassFromString(fullName) as? UIViewController.Type else {
+            print("❌ 找不到类：\(fullName)")
+            return nil
+        }
+        return cls.init()
+    }
+}

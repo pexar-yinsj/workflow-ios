@@ -47,6 +47,12 @@ class LXEntityButton: UIButton {
     
     var actionHandler: ((LXEntityButton) -> Void)?
     
+    var title: String = "" {
+        didSet {
+            setTitle(title, for: .normal)
+        }
+    }
+    
     init(title: String? = "", titleFont: UIFont = UIFont.systemFont(ofSize: 17, weight: .medium), actionHandler: ((LXEntityButton) -> Void)? = nil) {
         self.actionHandler = actionHandler
         super.init(frame: .zero)

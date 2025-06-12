@@ -7,6 +7,7 @@
 
 import CoreNFC
 
+@objc(LXNFCMainVC)
 class LXNFCMainVC: LXNFCBaseVC {
     
     // MARK: - Properties
@@ -71,7 +72,10 @@ class LXNFCMainVC: LXNFCBaseVC {
     
     // 展示设备列表的页面
     private func presentCardListView () {
-        guard self.cardListView == nil else { return }
+        guard self.cardListView == nil else {
+            self.cardListView?.updateDeviceListView(self.allNFCCards)
+            return
+        }
         let cardListView = LXNFCDeviceListView(allNFCCards: self.allNFCCards)
         self.cardListView = cardListView
         view.addSubview(cardListView)

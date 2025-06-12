@@ -11,6 +11,7 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
     
     // MARK: - Properties
     var clickedClosure: (() -> Void)?
+    private var addButton = LXEntityButton()
     
     // MARK: - UI Elements
     private let backScrollView: UIScrollView = {
@@ -38,7 +39,6 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "NFC Encryption SSD".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .bold)
         contentLabel.textAlignment = .center
         contentLabel.textColor = getLexarColor(type:.color_text0)
@@ -50,12 +50,18 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Please tap 'Add Device' and follow the instructions to add the device before use."
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
         descriptionLabel.textAlignment = .center
         descriptionLabel.textColor = getLexarColor(type:.color_text2)
         return descriptionLabel
     }()
+    
+    // MARK: - Public Methods
+    public func updateWithAppInstallStatus (_ isAppInstalled: Bool) {
+        titleLabel.text = isAppInstalled ? "Complete Setup in App" : "App Required for NFC Unlock"
+        descriptionLabel.text = isAppInstalled ? "Please add the device in the app before using the NFC unlocking feature." : "Please download the app complete the setup to use the Lexar NFC Encryption SSD unlocking feature."
+        self.addButton.title = isAppInstalled ? "Open App" : "Download App"
+    }
     
     // MARK: - Life Cycle
     init(isAppInstalled: Bool) {
@@ -107,14 +113,18 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
             make.bottom.equalTo(descriptionLabel.snp.bottom).offset(20)
         }
         
+        
+        titleLabel.text = isAppInstalled ? "Complete Setup in App" : "App Required for NFC Unlock"
+        descriptionLabel.text = isAppInstalled ? "Please add the device in the app before using the NFC unlocking feature." : "Please download the app complete the setup to use the Lexar NFC Encryption SSD unlocking feature."
         let buttonText = isAppInstalled ? "Open App" : "Download App"
         let addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleClickAction()
         })
-        addButton.entityButtonType = .black_gray
-        self.addSubview(addButton)
-        addButton.snp.makeConstraints { make in
+        self.addButton = addButton
+        self.addButton.entityButtonType = .black_gray
+        self.addSubview(self.addButton)
+        self.addButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
             make.bottom.equalToSuperview().offset(-34)

@@ -10,6 +10,7 @@ import UIKit
 class LXClipNFCDeviceListView: UIView {
     
     // MARK: - Properties
+    var clickedOpenClosure: (() -> Void)?
     var clickedCardClosure: ((LXNFCCardModel) -> Void)?
     private var allNFCCards: [LXNFCCardModel]?
     
@@ -44,6 +45,12 @@ class LXClipNFCDeviceListView: UIView {
         setupUI()
     }
     
+    // MARK: - Public Methods
+    public func updateDeviceListView (_ allNFCCards: [LXNFCCardModel]?) {
+        self.allNFCCards = allNFCCards
+        tableView.reloadData()
+    }
+    
     // MARK: - Private Methods
     
     private func setupUI() {
@@ -54,6 +61,24 @@ class LXClipNFCDeviceListView: UIView {
             make.top.left.right.equalToSuperview()
             make.bottom.equalToSuperview().offset(-34)
         }
+        
+        let buttonText = "Open App"
+        let addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
+            guard let self = self else { return }
+            self.handleClickAction()
+        })
+        addButton.entityButtonType = .black_gray
+        self.addSubview(addButton)
+        addButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.trailing.equalToSuperview().inset(24)
+            make.bottom.equalToSuperview().offset(-34)
+        }
+    }
+    
+    // MARK: - Actions
+    private func handleClickAction() {
+        clickedOpenClosure?()
     }
 }
 

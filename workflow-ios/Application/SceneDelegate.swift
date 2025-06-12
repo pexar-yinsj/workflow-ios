@@ -38,39 +38,29 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         // 初始化数据库
         initializeDatabase()
-
+        
         
         MMKV.initialize()
-
+        
         window = UIWindow(windowScene: windowScene)
         
         selectRootViewController()
         
         window?.makeKeyAndVisible()
-}
-    
-    func initalizeData() {
-        // 文件校验 默认开启
-      
     }
     
-    func selectRootViewController() {
-        let vc = LXPrivacyVC()
-        vc.acceptClosure = { [self] in
-            // 用户点了允许才能启动上报
-            // 初始化数据上报
-            showDataReportingConfirmationAlert(pendingRootViewController: LXTabbarProvider())
-        }
-        vc.showTabbarClosure = { [self] in
-            window?.rootViewController = LXTabbarProvider()
-            if isNetworkAvailable() {
-                print("Network is Available,  LXReportManager is starting")
-                LXReportManager.shared.initialize()
-            }
-        }
-        window?.rootViewController = vc
-    }
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url else { return }
 
+    #if DOMESTIC
+        guard url.scheme == LXNFCConst.domestic_appURLScheme else { return }
+    #elseif INTERNATIONAL
+        guard url.scheme == LXNFCConst.international_appURLScheme else { return }
+    #endif
+
+        LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+    }
+    
     func sceneDidDisconnect(_ scene: UIScene) {
         // Called as the scene is being released by the system.
         // This occurs shortly after the scene enters the background, or when its session is discarded.
@@ -99,6 +89,28 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Called as the scene transitions from the foreground to the background.
         // Use this method to save data, release shared resources, and store enough scene-specific state information
         // to restore the scene back to its current state.
+    }
+
+    
+    func initalizeData() {
+        // 文件校验 默认开启
+    }
+    
+    func selectRootViewController() {
+        let vc = LXPrivacyVC()
+        vc.acceptClosure = { [self] in
+            // 用户点了允许才能启动上报
+            // 初始化数据上报
+            showDataReportingConfirmationAlert(pendingRootViewController: LXTabbarProvider())
+        }
+        vc.showTabbarClosure = { [self] in
+            window?.rootViewController = LXTabbarProvider()
+            if isNetworkAvailable() {
+                print("Network is Available,  LXReportManager is starting")
+                LXReportManager.shared.initialize()
+            }
+        }
+        window?.rootViewController = vc
     }
 
     func showDataReportingConfirmationAlert(pendingRootViewController vc: UIViewController) {
