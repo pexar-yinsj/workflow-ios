@@ -366,7 +366,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 
                 if writeState != .nfc_write_success {
                     //  TODO: - taco 在这里对不同的写入错误码做不同的处理
-                    self.clearSession(.nfc_session_invalidData)
+                    self.clearSession(.nfc_session_overtime_lost_connect)
                     return
                 }
                 
@@ -392,7 +392,16 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             }
         } else {
             //  TODO: - taco 在这里对不同的读取错误码做不同的处理
-            self.clearSession(.nfc_session_invalidData)
+            if (readState == .nfc_read_fail(.tag_invalid) ||
+                readState == .nfc_read_fail(.no_access) ||
+                readState == .nfc_read_fail(.data_formart_error) ||
+                readState == .nfc_read_fail(.data_message_nil) ||
+                readState == .nfc_read_fail(.crc_invalid)) {
+                self.clearSession(.nfc_session_invalidData)
+            } else {
+                // 读取流程报错，统一报错读取错误超时
+                self.clearSession(.nfc_session_overtime_lost_connect)
+            }
             return
         }
 

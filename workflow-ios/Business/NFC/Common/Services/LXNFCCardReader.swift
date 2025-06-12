@@ -20,6 +20,7 @@ enum LXNFCReadResultCode: Equatable {
         case tag_invalid                      // tag 非法
         case no_access                        // 无权限
         case lost_connect                     // session 已经断开了
+        case read_error                       // 读取的数据返回报错
         case data_formart_error               // 读取的数据错误（包括非 Lexar 的产品）
         case data_message_nil                 // 读取出来的数据为空
         case crc_invalid                      // CRC 校验不通过
@@ -91,10 +92,17 @@ class LXNFCCardReader: NSObject {
             }
             
             tag.readNDEF(completionHandler: { (message: NFCNDEFMessage?, error: Error?) in
-                if nil != error ||
-                    !isLexarSSD(message) {
+                if nil != error  {
 #if !APPCLIP
-                    logInfo("===== NFC read Fail to read NDEF from tag：\(nil != error), \(!isLexarSSD(message))")
+                    logInfo("===== NFC read NDEF from tag error：\(error?.localizedDescription ?? "")")
+#endif
+                    completion(nil, .nfc_read_fail(.read_error))
+                    return
+                }
+                
+                if !isLexarSSD(message) {
+#if !APPCLIP
+                    logInfo("===== NFC read Fail to read NDEF from tag：\(!isLexarSSD(message))")
 #endif
                     completion(nil, .nfc_read_fail(.data_formart_error))
                     return

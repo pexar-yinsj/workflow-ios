@@ -31,9 +31,7 @@ class LXNFCCardManager: NSObject {
         guard let newCard = model else { return (false, "Model is nil")}
         let allNFCCards = getAllNFCCardModels()
         for card in allNFCCards {
-            if card.serialNumber == newCard.serialNumber ||
-               card.card_name == newCard.card_name ||
-               card.secret_key == newCard.secret_key {
+            if card.serialNumber == newCard.serialNumber {
                 return (false, "Device Already in The App. Check it on the homepage.")
             }
         }
@@ -141,8 +139,7 @@ class LXNFCCardManager: NSObject {
          let allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
          for card in allNFCCards {
              if card.serialNumber == newCard.serialNumber ||
-                 card.card_name == newCard.card_name ||
-                 card.secret_key == newCard.secret_key  {
+                 card.card_name == newCard.card_name  {
                  return (false, "Device Already in The App. Check it on the homepage.")
              }
          }

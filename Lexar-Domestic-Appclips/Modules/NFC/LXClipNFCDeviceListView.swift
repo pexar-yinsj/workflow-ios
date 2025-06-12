@@ -59,7 +59,7 @@ class LXClipNFCDeviceListView: UIView {
         
         tableView.snp.makeConstraints { make in
             make.top.left.right.equalToSuperview()
-            make.bottom.equalToSuperview().offset(-34)
+            make.bottom.equalToSuperview().offset(-86 - 24)
         }
         
         let buttonText = "Open App"

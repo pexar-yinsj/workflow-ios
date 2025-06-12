@@ -113,11 +113,7 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
             make.bottom.equalTo(descriptionLabel.snp.bottom).offset(20)
         }
         
-        
-        titleLabel.text = isAppInstalled ? "Complete Setup in App" : "App Required for NFC Unlock"
-        descriptionLabel.text = isAppInstalled ? "Please add the device in the app before using the NFC unlocking feature." : "Please download the app complete the setup to use the Lexar NFC Encryption SSD unlocking feature."
-        let buttonText = isAppInstalled ? "Open App" : "Download App"
-        let addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
+        let addButton = LXEntityButton(title: "", actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleClickAction()
         })
@@ -129,6 +125,7 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
             make.trailing.equalToSuperview().inset(24)
             make.bottom.equalToSuperview().offset(-34)
         }
+        updateWithAppInstallStatus(isAppInstalled)
     }
     
     // MARK: - Actions
