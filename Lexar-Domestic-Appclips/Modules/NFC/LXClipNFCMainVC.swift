@@ -1,0 +1,168 @@
+//
+//  LXClipNFCMainVC.swift
+//  workflow-ios
+//
+//  Created by Lexar on 2025/6/12.
+//
+
+import CoreNFC
+import UIKit
+
+class LXClipNFCMainVC: UIViewController {
+    
+    // MARK: - Properties
+    private var allNFCCards: [LXNFCCardModel]?
+    
+    // MARK: - UI Elements
+    private var guideView: LXClipNFCGuideView?
+    private var cardListView: LXClipNFCDeviceListView?
+    
+    // MARK: - Life Cycle
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = getLexarColor(type: .color_background0)
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
+        if let cards = self.allNFCCards, cards.count > 0 {
+            // 设置 NavigationBar
+            if let nav = navigationController as? LXNavigationController {
+                let rightSettingBtnTapClosure = {
+                    // 回到操作系统桌面
+                    UIApplication.shared.perform(#selector(NSXPCConnection.suspend))
+                    return
+                }
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD", rightSettingBtnTapClosure: rightSettingBtnTapClosure)
+            }
+            guideView?.removeFromSuperview()
+            guideView = nil
+            presentCardListView()
+        } else {
+            // 设置 NavigationBar
+            if let nav = navigationController as? LXNavigationController {
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD")
+            }
+            cardListView?.removeFromSuperview()
+            cardListView = nil
+            presentGuideView()
+        }
+    }
+    
+    // MARK: - Private Methods
+    
+    // 展示 guide View
+    private func presentGuideView () {
+        guard self.guideView == nil else { return }
+        let guideView = LXClipNFCGuideView(isAppInstalled: isMainAppInstalled())
+        self.guideView = guideView
+        view.addSubview(guideView)
+        guideView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+            make.left.right.equalToSuperview()
+            make.bottom.equalToSuperview()
+        }
+        guideView.clickedClosure = { [weak self] in
+            guard let self = self else { return }
+            if self.isMainAppInstalled() {
+                self.clickOpenAppAction()
+            } else {
+                self.clickDownloadAppAction()
+            }
+        }
+    }
+    
+    // 展示设备列表的页面
+    private func presentCardListView () {
+        guard self.cardListView == nil else { return }
+        let cardListView = LXClipNFCDeviceListView(allNFCCards: self.allNFCCards)
+        self.cardListView = cardListView
+        view.addSubview(cardListView)
+        cardListView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+            make.left.right.equalToSuperview()
+            make.bottom.equalToSuperview()
+        }
+        cardListView.clickedCardClosure = { [weak self] cardModel in
+            guard let self = self else { return }
+            self.startUnlockNFCCard(cardModel: cardModel)
+        }
+    }
+    
+    // MARK: - Actions
+    
+    // 判断主 App 是否下载安装了
+    private func isMainAppInstalled () -> Bool {
+        // TODO: - taco 这里要实现判断主 App 是否安装的方法，并更新 LXClipNFCGuideView 里的 View 界面代码
+        return false
+    }
+    
+    // 点击下载 App 事件
+    private func clickDownloadAppAction () {
+        
+    }
+    
+    // 点击打开 App 事件
+    private func clickOpenAppAction () {
+        
+    }
+}
+
+extension LXClipNFCMainVC: LXNFCSessionDelegate {
+    // MARK: - Handle NFC Unlock Related
+    
+    // 开始解锁
+    private func startUnlockNFCCard (cardModel: LXNFCCardModel?) {
+        guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
+        let secretKey = model.secret_key_value
+        LXNFCSessionManager.shared.lxNFCDelegate = self
+        LXNFCSessionManager.shared.startSession(process: .nfc_unlock, toVerifySecretKey: secretKey, selectedCardModel: model)
+    }
+    
+    // MARK: - LXNFCSessionDelegate
+    
+    func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+        guard process == .nfc_unlock else { return }
+        
+        if resultState == .nfc_session_userCancle {
+            // 用户取消等操作啥也不干
+            return
+        }
+        
+        if resultState == .nfc_session_overtime_lost_connect {
+            // 连接超时或连接中断
+            LXNFCResultHandler.presentErrorAlert(title: "Failed to Read",
+                                                 description: "Hold the NFC PSSD near your phone's scan area for a few seconds.",
+                                                 allowCallback: nil)
+            return
+        }
+        
+        if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
+            // 解锁成功
+            return
+        }
+        
+        if resultState == .nfc_session_unencrypted, !(serialNumber.isNilOrEmpty) {
+            // 该卡还未加密
+            let descriptionStr = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD' to add the device."
+            LXNFCResultHandler.presentErrorAlert(title: "Device Not Setup",
+                                                 description: descriptionStr,
+                                                 allowCallback: nil)
+            return
+        }
+        
+        if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
+            // 设置过密码，且密码校验或序列号不通过
+            LXNFCResultHandler.presentErrorAlert(title: "Failed to Unlock",
+                                                 description: "Please verify that the device you have matches your app selection.",
+                                                 allowCallback: nil)
+            return
+        }
+        
+        // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
+        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
+                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+                                             allowCallback: nil)
+    }
+}

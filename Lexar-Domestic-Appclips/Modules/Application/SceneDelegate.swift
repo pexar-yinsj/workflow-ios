@@ -19,10 +19,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         window = UIWindow(windowScene: windowScene)
-        let rootVC = LXClipsNFCReaderVC()
-        window?.rootViewController = UINavigationController(rootViewController: rootVC)
-        window?.makeKeyAndVisible()
         
+        let nfcMainVC = LXClipNFCMainVC()
+        let navController = LXNavigationController(rootViewController: nfcMainVC)
+        window?.rootViewController = navController
+        window?.makeKeyAndVisible()
         // 处理启动选项
         handleLaunchOptions(connectionOptions)
     }

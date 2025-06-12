@@ -5,6 +5,8 @@
 //  Created by Lexar on 2025/5/14.
 //
 
+import UIKit
+
 /**
  * 统一封装的带圆角的实心 Button，
  */
@@ -20,7 +22,7 @@ class LXEntityButton: UIButton {
     private var hasCustomCornerRadius = false
     private var highlightImage = UIImage(color: getLexarColor(type:.color_text0))
     private var disabledImage = UIImage(color: getLexarColor(type:.color_disabled0))
-    private var normalImage = UIImage(color: getLexarColor(type:.color_text0))
+    private var normalImage = UIImage(color: getLexarColor(type:.color_text0))    
     
     // 供外部设置类型，更新 button 的颜色
     var entityButtonType: LXEntityButtonType = .black_gray {

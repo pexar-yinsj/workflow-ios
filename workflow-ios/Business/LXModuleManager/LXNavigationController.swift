@@ -5,6 +5,8 @@
 //  Created by Lexar on 2025/5/9.
 //
 
+import UIKit
+
 class LXNavigationController: UINavigationController, UIGestureRecognizerDelegate {
 
     override init(rootViewController: UIViewController) {
@@ -108,6 +110,7 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
             navBar.onRightSettingBtnTapped = {
 #if DEBUG
                 // 在 debug 环境给用户弹出错误提示
+#if !APPCLIP
                 LXCustomToast.shared.show(
                     message: "!!!! 请添加点击设置 button 的回调",
                     icon: nil,
@@ -116,6 +119,7 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
                     interaction: false,
                     bottomOffset: 352
                 )
+#endif
 #endif
             }
         }

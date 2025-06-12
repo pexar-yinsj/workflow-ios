@@ -284,6 +284,15 @@
 		DE4242E02DFA06C000E853CD /* LXNFCCardReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43949A2DD49FBE00B5898A /* LXNFCCardReader.swift */; };
 		DE4242E12DFA06C600E853CD /* LXNFCCardWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43949E2DD49FDD00B5898A /* LXNFCCardWriter.swift */; };
 		DE4242E22DFA077A00E853CD /* Array+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4C36C32DE7432B00C070D8 /* Array+LXExtension.swift */; };
+		DE4242EC2DFA0C0A00E853CD /* LXEntityButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394912DD46E8800B5898A /* LXEntityButton.swift */; };
+		DE4242EF2DFA0EA100E853CD /* UIImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */; };
+		DE4242F02DFA0EA100E853CD /* UIImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */; };
+		DE4242F12DFA0EA100E853CD /* UIImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */; };
+		DE4242F22DFA0EBF00E853CD /* UIImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */; };
+		DE4242F32DFA10FD00E853CD /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
+		DE4242F42DFA110300E853CD /* LXNavigationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394502DCDA93800B5898A /* LXNavigationBar.swift */; };
+		DE4242F52DFA111B00E853CD /* UIButton+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */; };
+		DE4242F62DFA116300E853CD /* UIView+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0024882DB79D7400D2EC58 /* UIView+LXExtension.swift */; };
 		DE43944D2DCDA87700B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
 		DE43944E2DCDA87700B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
 		DE43944F2DCDA87800B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
@@ -958,6 +967,7 @@
 		DE3F16472D19611B001FA3C0 /* String+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXExtension.swift"; sourceTree = "<group>"; };
 		DE3F164B2D1A8494001FA3C0 /* String+LXLocalized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+LXLocalized.swift"; sourceTree = "<group>"; };
 		DE4242052DF9F26800E853CD /* AESGCMHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMHelper.swift; sourceTree = "<group>"; };
+		DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+Extension.swift"; sourceTree = "<group>"; };
 		DE43944C2DCDA86600B5898A /* LXNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNavigationController.swift; sourceTree = "<group>"; };
 		DE4394502DCDA93800B5898A /* LXNavigationBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNavigationBar.swift; sourceTree = "<group>"; };
 		DE4394602DCDAAB300B5898A /* LXNFCMainVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCMainVC.swift; sourceTree = "<group>"; };
@@ -1595,6 +1605,7 @@
 				DE00247C2DB76FBF00D2EC58 /* UITableViewCell+LXExtension.swift */,
 				DE0024842DB79B7200D2EC58 /* UIImageView+LXExtension.swift */,
 				DE0024902DB8DC6100D2EC58 /* UIImage+LXExtension.swift */,
+				DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */,
 				DE0024882DB79D7400D2EC58 /* UIView+LXExtension.swift */,
 				DE00248C2DB7C1DB00D2EC58 /* UILabel+LXExtension.swift */,
 				12DC8DD92C0DACD800330F35 /* UIColor+LXUIKit.swift */,
@@ -2448,6 +2459,7 @@
 				DE0024832DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
 				12D7E6592C2E5E4C007C1E42 /* NSDate+Extension.swift in Sources */,
 				E9C50C262D22A07E0097F1DA /* LXDatabaseCleanupService.swift in Sources */,
+				DE4242F12DFA0EA100E853CD /* UIImage+Extension.swift in Sources */,
 				E92A70412CAD351A006851BB /* LXStorageSummaryView.swift in Sources */,
 				DE00243A2DB0D9A600D2EC58 /* LXBaseRequest.swift in Sources */,
 				E99CD2622CC0FA09002E3F53 /* LXHomePageVC.swift in Sources */,
@@ -2546,17 +2558,23 @@
 				DE42420B2DF9FA3D00E853CD /* LXNFCCardModel.swift in Sources */,
 				DE42420E2DF9FA9000E853CD /* LXNFCCardStore.swift in Sources */,
 				DE4242152DF9FC3F00E853CD /* UIWindow+LXExtension.swift in Sources */,
+				DE4242F32DFA10FD00E853CD /* LXNavigationController.swift in Sources */,
 				DE4242E02DFA06C000E853CD /* LXNFCCardReader.swift in Sources */,
 				DE4242E12DFA06C600E853CD /* LXNFCCardWriter.swift in Sources */,
 				DE4242622DFA029B00E853CD /* UIColor+LXUIKit.swift in Sources */,
 				DE4242132DF9FC1900E853CD /* String+LXExtension.swift in Sources */,
+				DE4242EC2DFA0C0A00E853CD /* LXEntityButton.swift in Sources */,
 				DE4242E22DFA077A00E853CD /* Array+LXExtension.swift in Sources */,
 				DE4242CD2DFA065200E853CD /* LXNFCSessionManager.swift in Sources */,
 				DE42420C2DF9FA5500E853CD /* LXNFCParsedNDEFMsgModel.swift in Sources */,
+				DE4242F52DFA111B00E853CD /* UIButton+LXExtension.swift in Sources */,
 				DE4242122DF9FBE400E853CD /* MacroDefines.swift in Sources */,
+				DE4242F42DFA110300E853CD /* LXNavigationBar.swift in Sources */,
 				DE42420D2DF9FA5A00E853CD /* LXNFCCardPayloadModel.swift in Sources */,
 				DE4242612DFA026700E853CD /* String+LXLocalized.swift in Sources */,
 				DE4242102DF9FB2F00E853CD /* LXNFCCardManager.swift in Sources */,
+				DE4242F62DFA116300E853CD /* UIView+LXExtension.swift in Sources */,
+				DE4242F22DFA0EBF00E853CD /* UIImage+Extension.swift in Sources */,
 				DE4242112DF9FB9100E853CD /* LXAlertView.swift in Sources */,
 				DE4242DF2DFA06AF00E853CD /* Data+LXExtension.swift in Sources */,
 			);
@@ -2694,6 +2712,7 @@
 				DE0024812DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
 				E98145592CE1E5DC009A9E91 /* AppDelegate.swift in Sources */,
 				E97B0C052D01CC41005DD78B /* MediaItem.swift in Sources */,
+				DE4242EF2DFA0EA100E853CD /* UIImage+Extension.swift in Sources */,
 				E97B0BFF2D01CC15005DD78B /* LXBaseView.swift in Sources */,
 				DE0024392DB0D9A600D2EC58 /* LXBaseRequest.swift in Sources */,
 				E981455A2CE1E5DC009A9E91 /* LXBaseViewController.swift in Sources */,
@@ -2911,6 +2930,7 @@
 				DE0024822DB796B700D2EC58 /* LXInteractionBlockerView.swift in Sources */,
 				E98145BC2CE1E5F2009A9E91 /* AppDelegate.swift in Sources */,
 				E97B0C062D01CC41005DD78B /* MediaItem.swift in Sources */,
+				DE4242F02DFA0EA100E853CD /* UIImage+Extension.swift in Sources */,
 				E97B0C002D01CC16005DD78B /* LXBaseView.swift in Sources */,
 				DE00243B2DB0D9A600D2EC58 /* LXBaseRequest.swift in Sources */,
 				E98145BD2CE1E5F2009A9E91 /* LXBaseViewController.swift in Sources */,
