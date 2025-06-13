@@ -266,9 +266,9 @@
 "app_nfc_unsupported_title" = "Función no disponible";
 "app_nfc_unsupported_desc" = "Tu dispositivo no es compatible con NFC.";
 "app_nfc_card_added_title" = "Dispositivo ya configurado";
-"app_nfc_card_added_desc" = "Ve a "Agregar dispositivo" y haz clic en "Volver a agregar" para intentarlo nuevamente.";
+"app_nfc_card_added_desc" = "Ve a “Agregar dispositivo” y haz clic en “Volver a agregar” para intentarlo nuevamente.";
 "app_nfc_card_not_added_title" = "Dispositivo no configurado";
-"app_nfc_card_not_added_desc" = "El dispositivo no está configurado. Vuelve a la página de inicio y selecciona "Agregar nuevo SSD con cifrado NFC" para agregar el dispositivo.";
+"app_nfc_card_not_added_desc" = "El dispositivo no está configurado. Vuelve a la página de inicio y selecciona “Agregar nuevo SSD con cifrado NFC” para agregar el dispositivo.";
 "app_nfc_card_password_wrong_title" = "Error de contraseña o dispositivo";
 "app_nfc_card_password_wrong_desc" = "Verifica el dispositivo y vuelve a ingresar la contraseña.";
 "app_nfc_card_recovery_wrong_title" = "Error de clave de recuperación o dispositivo";
@@ -284,7 +284,7 @@
 "app_nfc_emulation_pssd_nfc_key" = "SSD con cifrado NFC";
 "app_nfc_emulation_pssd_nfc_key_desc" = "Desbloquea tu SSD con cifrado NFC de Lexar";
 "app_nfc_reader_add_device" = "Agregar dispositivo";
-"app_nfc_add_card_tip" = "Pulsa "Agregar dispositivo" y sigue las instrucciones para agregar el dispositivo antes de usarlo.";
+"app_nfc_add_card_tip" = "Pulsa “Agregar dispositivo” y sigue las instrucciones para agregar el dispositivo antes de usarlo.";
 "app_nfc_reader_add_new_pssd" = "Agregar nuevo SSD con cifrado NFC";
 "app_nfc_name_nfc_card" = "Nombra tu dispositivo";
 "app_nfc_set_password_nfc_card" = "Establecer una contraseña";
