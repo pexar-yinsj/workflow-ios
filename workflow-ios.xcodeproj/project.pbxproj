@@ -301,6 +301,7 @@
 		DE42430B2DFA76D900E853CD /* LXRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4243082DFA76D100E853CD /* LXRouter.swift */; };
 		DE42430C2DFA76D900E853CD /* LXRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4243082DFA76D100E853CD /* LXRouter.swift */; };
 		DE42430D2DFA7E4B00E853CD /* LXRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4243082DFA76D100E853CD /* LXRouter.swift */; };
+		DE4243212DFACD0000E853CD /* Lexar-International-Appclips.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = DE4243122DFACCFF00E853CD /* Lexar-International-Appclips.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DE43944D2DCDA87700B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
 		DE43944E2DCDA87700B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
 		DE43944F2DCDA87800B5898A /* LXNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE43944C2DCDA86600B5898A /* LXNavigationController.swift */; };
@@ -723,6 +724,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		DE42431F2DFACD0000E853CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 12DC8DA92C0D97D600330F35 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DE4243112DFACCFF00E853CD;
+			remoteInfo = "Lexar-International-Appclips";
+		};
 		DE76A3C02DF957A90033FA44 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 12DC8DA92C0D97D600330F35 /* Project object */;
@@ -751,6 +759,17 @@
 			files = (
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE4243262DFACD0000E853CD /* Embed App Clips */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/AppClips";
+			dstSubfolderSpec = 16;
+			files = (
+				DE4243212DFACD0000E853CD /* Lexar-International-Appclips.app in Embed App Clips */,
+			);
+			name = "Embed App Clips";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		DE76A3C72DF957A90033FA44 /* Embed App Clips */ = {
@@ -978,6 +997,7 @@
 		DE4242EE2DFA0E8600E853CD /* UIImage+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+Extension.swift"; sourceTree = "<group>"; };
 		DE4243032DFA695200E853CD /* LXNFCConst.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCConst.swift; sourceTree = "<group>"; };
 		DE4243082DFA76D100E853CD /* LXRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXRouter.swift; sourceTree = "<group>"; };
+		DE4243122DFACCFF00E853CD /* Lexar-International-Appclips.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-International-Appclips.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DE43944C2DCDA86600B5898A /* LXNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNavigationController.swift; sourceTree = "<group>"; };
 		DE4394502DCDA93800B5898A /* LXNavigationBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNavigationBar.swift; sourceTree = "<group>"; };
 		DE4394602DCDAAB300B5898A /* LXNFCMainVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCMainVC.swift; sourceTree = "<group>"; };
@@ -1107,6 +1127,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DE4243222DFACD0000E853CD /* Exceptions for "Lexar-International-Appclips" folder in "Lexar-International-Appclips" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DE4243112DFACCFF00E853CD /* Lexar-International-Appclips */;
+		};
 		DE76A3C32DF957A90033FA44 /* Exceptions for "Lexar-Domestic-Appclips" folder in "Lexar-Domestic-Appclips" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -1117,6 +1144,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		DE4243132DFACCFF00E853CD /* Lexar-International-Appclips */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DE4243222DFACD0000E853CD /* Exceptions for "Lexar-International-Appclips" folder in "Lexar-International-Appclips" target */,
+			);
+			path = "Lexar-International-Appclips";
+			sourceTree = "<group>";
+		};
 		DE76A3B42DF957A80033FA44 /* Lexar-Domestic-Appclips */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -1135,6 +1170,13 @@
 				12C41FD02C47C8420014F72B /* WebKit.framework in Frameworks */,
 				12C41FD22C47C84F0014F72B /* QuickLook.framework in Frameworks */,
 				D82ADFE8D0732F29E9FAE31A /* libPods-Lexar.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE42430F2DFACCFF00E853CD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1261,6 +1303,7 @@
 				DE26F9802DE4F78F00E90D35 /* Lexar.entitlements */,
 				12DC8DB32C0D97D600330F35 /* workflow-ios */,
 				E949D7832D9B7FAB0086340C /* InfoPlist.strings */,
+				DE4243132DFACCFF00E853CD /* Lexar-International-Appclips */,
 				12D4AB452C22B65B00D0A5CA /* Frameworks */,
 				12DC8DB22C0D97D600330F35 /* Products */,
 				5CD768DD74EB22F49BBE3448 /* Pods */,
@@ -1276,6 +1319,7 @@
 				E98145942CE1E5DC009A9E91 /* Lexar-Domestic.app */,
 				E98145F72CE1E5F2009A9E91 /* Lexar-International.app */,
 				DE76A3B32DF957A80033FA44 /* Lexar-Domestic-Appclips.app */,
+				DE4243122DFACCFF00E853CD /* Lexar-International-Appclips.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1999,6 +2043,28 @@
 			productReference = 12DC8DB12C0D97D600330F35 /* Lexar.app */;
 			productType = "com.apple.product-type.application";
 		};
+		DE4243112DFACCFF00E853CD /* Lexar-International-Appclips */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE4243232DFACD0000E853CD /* Build configuration list for PBXNativeTarget "Lexar-International-Appclips" */;
+			buildPhases = (
+				DE42430E2DFACCFF00E853CD /* Sources */,
+				DE42430F2DFACCFF00E853CD /* Frameworks */,
+				DE4243102DFACCFF00E853CD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DE4243132DFACCFF00E853CD /* Lexar-International-Appclips */,
+			);
+			name = "Lexar-International-Appclips";
+			packageProductDependencies = (
+			);
+			productName = "Lexar-International-Appclips";
+			productReference = DE4243122DFACCFF00E853CD /* Lexar-International-Appclips.app */;
+			productType = "com.apple.product-type.application.on-demand-install-capable";
+		};
 		DE76A3B22DF957A80033FA44 /* Lexar-Domestic-Appclips */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DE76A3C42DF957A90033FA44 /* Build configuration list for PBXNativeTarget "Lexar-Domestic-Appclips" */;
@@ -2055,10 +2121,12 @@
 				E98145F02CE1E5F2009A9E91 /* Embed Foundation Extensions */,
 				E98145F22CE1E5F2009A9E91 /* Embed Frameworks */,
 				D25220D5921F9C459800991A /* [CP] Copy Pods Resources */,
+				DE4243262DFACD0000E853CD /* Embed App Clips */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				DE4243202DFACD0000E853CD /* PBXTargetDependency */,
 			);
 			name = "Lexar-International";
 			productName = "workflow-ios";
@@ -2078,6 +2146,9 @@
 					12DC8DB02C0D97D600330F35 = {
 						CreatedOnToolsVersion = 15.4;
 						LastSwiftMigration = 1540;
+					};
+					DE4243112DFACCFF00E853CD = {
+						CreatedOnToolsVersion = 16.2;
 					};
 					DE76A3B22DF957A80033FA44 = {
 						CreatedOnToolsVersion = 16.2;
@@ -2111,6 +2182,7 @@
 				E98145332CE1E5DC009A9E91 /* Lexar-Domestic */,
 				E98145962CE1E5F2009A9E91 /* Lexar-International */,
 				DE76A3B22DF957A80033FA44 /* Lexar-Domestic-Appclips */,
+				DE4243112DFACCFF00E853CD /* Lexar-International-Appclips */,
 			);
 		};
 /* End PBXProject section */
@@ -2131,6 +2203,13 @@
 				12DC8DBC2C0D97D600330F35 /* Base in Resources */,
 				E949D78F2D9B81FC0086340C /* InfoPlist.strings in Resources */,
 				DE5F27E92D41E2A500758B94 /* connect_drive_guide_new.mov in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE4243102DFACCFF00E853CD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2556,6 +2635,13 @@
 				E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */,
 				DE26FA0A2DE5F9EC00E90D35 /* LXNFCCardPayloadModel.swift in Sources */,
 				125AA38D2C589066009B2351 /* LexarTransferringView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE42430E2DFACCFF00E853CD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3039,6 +3125,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		DE4243202DFACD0000E853CD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DE4243112DFACCFF00E853CD /* Lexar-International-Appclips */;
+			targetProxy = DE42431F2DFACD0000E853CD /* PBXContainerItemProxy */;
+		};
 		DE76A3C12DF957A90033FA44 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = DE76A3B22DF957A80033FA44 /* Lexar-Domestic-Appclips */;
@@ -3349,17 +3440,95 @@
 			};
 			name = Release;
 		};
+		DE4243242DFACD0000E853CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-International-Appclips/Lexar_International_Appclips_Debug.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Lexar-International-Appclips/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Lexar-International";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl.clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflowintl_clip_dev_20250613;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) INTERNATIONAL_APPCLIP APPCLIP";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DE4243252DFACD0000E853CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Lexar-International-Appclips/Lexar_International_Appclips_Release.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Lexar-International-Appclips/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Lexar-International";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl.clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflow_clip_release_20250613;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "INTERNATIONAL_APPCLIP APPCLIP";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		DE76A3C52DF957A90033FA44 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 3020A7245111DAF3A298E3BF /* Pods-Lexar-Domestic-Appclips.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic-Appclips/Lexar_Domestic_Appclips.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic-Appclips/Lexar_Domestic_Appclips_Debug.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202505071800;
+				CURRENT_PROJECT_VERSION = 202506121900;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3372,19 +3541,19 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios.clip";
+				MARKETING_VERSION = 2.1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = lexar_domestic_dev_clip_20250602;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) APPCLIP";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = membership_clip_dev_20250613;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) DOMESTIC_APPCLIP APPCLIP";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -3397,13 +3566,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic-Appclips/Lexar_Domestic_Appclips.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Lexar-Domestic-Appclips/Lexar_Domestic_Appclips_Release.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202505071800;
+				CURRENT_PROJECT_VERSION = 202506121900;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -3413,18 +3583,19 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios.clip";
+				MARKETING_VERSION = 2.1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APPCLIP;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = membership_clip_release_20250612;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DOMESTIC_APPCLIP APPCLIP";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -3442,7 +3613,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202505071800;
+				CURRENT_PROJECT_VERSION = 202506121900;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3467,12 +3638,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.7;
+				MARKETING_VERSION = 2.1.8;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
-				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflow_iosprofile_dev_20250611;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = membership_dev_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3496,7 +3667,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202505071800;
+				CURRENT_PROJECT_VERSION = 202506121900;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3521,12 +3692,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.7;
+				MARKETING_VERSION = 2.1.8;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = Lexar_workflow_cn;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = membership_release_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3549,10 +3720,10 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202505071800;
+				CURRENT_PROJECT_VERSION = 202506121900;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -3574,12 +3745,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.7;
+				MARKETING_VERSION = 2.1.8;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
-				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = Lexar_Internationl_release_profile;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = membership_release_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3604,7 +3775,7 @@
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 202505071800;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = "";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -3622,7 +3793,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "$(NSPhotoLibraryUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -3637,10 +3808,10 @@
 				);
 				MARKETING_VERSION = 2.1.7;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D INTERNATIONAL";
-				PRODUCT_BUNDLE_IDENTIFIER = "lexar.workflow-ios";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "workflow-iosprofile_dev";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflowintl_dev_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3674,7 +3845,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "$(NSPhotoLibraryUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -3692,7 +3863,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = Lexar_Internationl_release_profile;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflowintl_release_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3725,7 +3896,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Lexar;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "$(NSPhotoLibraryUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -3743,7 +3914,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = Lexar_Internationl_release_profile;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = workflowintl_release_20250613;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -3772,6 +3943,15 @@
 			buildConfigurations = (
 				12DC8DC62C0D97D600330F35 /* Debug */,
 				12DC8DC72C0D97D600330F35 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DE4243232DFACD0000E853CD /* Build configuration list for PBXNativeTarget "Lexar-International-Appclips" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE4243242DFACD0000E853CD /* Debug */,
+				DE4243252DFACD0000E853CD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -6,13 +6,6 @@
 	<array>
 		<string>lexarDomestic</string>
 	</array>
-	<key>UIAppFonts</key>
-	<array>
-		<string>SanFranciscoText-Regular.otf</string>
-		<string>SanFranciscoText-Medium.otf</string>
-		<string>SanFranciscoText-Semibold.otf</string>
-		<string>SanFranciscoText-Bold.otf</string>
-	</array>
 	<key>NSAppClip</key>
 	<dict>
 		<key>NSAppClipRequestEphemeralUserNotification</key>
@@ -20,5 +13,12 @@
 		<key>NSAppClipRequestLocationConfirmation</key>
 		<false/>
 	</dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>SanFranciscoText-Regular.otf</string>
+		<string>SanFranciscoText-Medium.otf</string>
+		<string>SanFranciscoText-Semibold.otf</string>
+		<string>SanFranciscoText-Bold.otf</string>
+	</array>
 </dict>
 </plist>

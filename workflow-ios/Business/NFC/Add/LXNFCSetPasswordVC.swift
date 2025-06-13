@@ -142,17 +142,22 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         
         if self.currentProccess == .nfc_unlock {
            // 解锁流程（修改密码流程第一次展示 LXNFCSetPasswordVC，先解锁后进修改密码流程）点击下一步
-            //能点击说明验证密钥成功，进入 nfc_modify_password 流程 LXNFCSetPasswordVC
-           let vc = LXNFCSetPasswordVC(proccess: .nfc_modify_password, model: self.cardModel)
-            vc.cardName = self.cardModel?.card_name
-           self.navigationController?.pushViewController(vc, animated: true)
+            // 进入 nfc_modify_password 流程 LXNFCSetPasswordVC
+            guard let pw = password else { return }
+            if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: pw) {
+                let vc = LXNFCSetPasswordVC(proccess: .nfc_modify_password, model: self.cardModel, oldSecretKey: secretKey)
+                vc.cardName = self.cardModel?.card_name
+                self.navigationController?.pushViewController(vc, animated: true)
+            } else {
+                logInfo("Error: nfc_modify_password secretKey is nil")
+            }
             return
         }
         
         if self.currentProccess == .nfc_modify_password {
             // 修改密码流程第二次展示 LXNFCSetPasswordVC 点击下一步进入密码确认流程
             guard let toConfirmPassword = password else { return }
-            let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword, proccess: self.currentProccess, oldSecretKey: self.cardModel?.secret_key, selectedCardModel: self.cardModel)
+            let confirmVC = LXNFCConfirmPasswordVC(toConfirmPassword: toConfirmPassword, proccess: self.currentProccess, oldSecretKey: self.oldSecretKey, selectedCardModel: self.cardModel)
             self.navigationController?.pushViewController(confirmVC, animated: true)
             return
         }

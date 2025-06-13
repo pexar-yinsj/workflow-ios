@@ -9,13 +9,12 @@ import Foundation
 
 class LXNFCCardStore {
     static let shared = LXNFCCardStore()
-    private let appGroupID = "group.lexar.workflow-ios"
     private let cardsKey = "lxnfccard_sn_list"
     private let defaultCardKey = "lxnfccard_default"
     private let secretKeyPrefix = "secret_key_"  // 存储 secret_key 的前缀
 
     private var userDefaults: UserDefaults? {
-        UserDefaults(suiteName: appGroupID)
+        UserDefaults(suiteName: LXNFCConst.appGroupID)
     }
 
     // MARK: - 单个 LXNFCCardModel 的增删改查

@@ -65,11 +65,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ app: UIApplication,
                      open url: URL,
                      options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-#if DOMESTIC
-        guard url.scheme == LXNFCConst.domestic_appURLScheme else { return false }
-#elseif INTERNATIONAL
-        guard url.scheme == LXNFCConst.international_appURLScheme else { return false }
-#endif
+        guard url.scheme == LXNFCConst.appURLScheme else { return false }
         LXRouter.shared.navigateToVCWithExternalUrl(url: url)
         return true
     }

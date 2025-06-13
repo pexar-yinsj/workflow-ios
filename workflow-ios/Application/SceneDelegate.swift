@@ -51,12 +51,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
-
-    #if DOMESTIC
-        guard url.scheme == LXNFCConst.domestic_appURLScheme else { return }
-    #elseif INTERNATIONAL
-        guard url.scheme == LXNFCConst.international_appURLScheme else { return }
-    #endif
+        guard url.scheme == LXNFCConst.appURLScheme else { return }
 
         LXRouter.shared.navigateToVCWithExternalUrl(url: url)
     }

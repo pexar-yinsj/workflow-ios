@@ -7,6 +7,7 @@
 
 import CoreNFC
 import UIKit
+import StoreKit
 
 class LXClipNFCMainVC: UIViewController {
     
@@ -16,6 +17,8 @@ class LXClipNFCMainVC: UIViewController {
     // MARK: - UI Elements
     private var guideView: LXClipNFCGuideView?
     private var cardListView: LXClipNFCDeviceListView?
+    private var overlay: SKOverlay?
+    private var isOverlayPresented = false
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -38,6 +41,12 @@ class LXClipNFCMainVC: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateView()
+        
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        showAppDownloadOverlay()
     }
     
     // MARK: - Private Methods
@@ -102,28 +111,51 @@ class LXClipNFCMainVC: UIViewController {
             self.startUnlockNFCCard(cardModel: cardModel)
         }
     }
+    // 展示下载 App 的弹窗
+    private func showAppDownloadOverlay() {
+        guard !isMainAppInstalled(),
+              let windowScene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else {
+            return
+        }
+        let config = SKOverlay.AppConfiguration(appIdentifier: LXNFCConst.appId, position: .bottom)
+        let overlay = SKOverlay(configuration: config)
+        overlay.delegate = self
+        overlay.present(in: windowScene)
+        self.overlay = overlay
+    }
+    
+    private func hideDownloadOverlay() {
+        guard let windowScene = self.view.window?.windowScene else {
+            return
+        }
+        SKOverlay.dismiss(in: windowScene)
+    }
     
     // MARK: - Actions
     
     // 判断主 App 是否下载安装了
     private func isMainAppInstalled () -> Bool {
-        return UIApplication.shared.canOpenURL(LXNFCConst.domestic_appURL)
+        return UIApplication.shared.canOpenURL(LXNFCConst.appURL)
     }
     
     
     private func clickBottomBtnAction () {
         if isMainAppInstalled() {
             // 打开 App 事件，跳转到 NFC 首页
-            UIApplication.shared.open(LXNFCConst.domestic_nfcMainVCURL)
+            UIApplication.shared.open(LXNFCConst.nfcMainVCURL)
         } else {
             // 下载 App
-            let appStoreURL = LXNFCConst.domestic_appStoreURL
-            UIApplication.shared.open(appStoreURL)
+            if isOverlayPresented {
+                hideDownloadOverlay()
+            } else {
+                let appStoreURL = LXNFCConst.appStoreURL
+                UIApplication.shared.open(appStoreURL)
+            }
         }
     }
 }
 
-extension LXClipNFCMainVC: LXNFCSessionDelegate {
+extension LXClipNFCMainVC: LXNFCSessionDelegate, SKOverlayDelegate {
     // MARK: - Handle NFC Unlock Related
     
     // 开始解锁
@@ -178,5 +210,25 @@ extension LXClipNFCMainVC: LXNFCSessionDelegate {
         LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
                                              description: "Please use a Lexar NFC Encryption SSD and try again.",
                                              allowCallback: nil)
+    }
+    
+    
+    // MARK: - SKOverlayDelegate
+    func storeOverlayWillStartPresentation(_ overlay: SKOverlay) {
+        print("SKOverlay 开始显示")
+    }
+    
+    func storeOverlayDidFinishPresentation(_ overlay: SKOverlay) {
+        print("SKOverlay 显示完成")
+        isOverlayPresented = true
+    }
+    
+    func storeOverlayWillStartDismissal(_ overlay: SKOverlay) {
+        print("SKOverlay 将关闭")
+    }
+    
+    func storeOverlayDidFinishDismissal(_ overlay: SKOverlay) {
+        print("SKOverlay 已关闭")
+        isOverlayPresented = false
     }
 }

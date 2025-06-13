@@ -37,6 +37,7 @@ class LXRouter: NSObject {
                let vcClassName = queryItems?.first(where: { $0.name == LXRouterConst.id })?.value,
                (vcClassName == LXRouterConst.nfcMainVCURL) {
                 // 跳转到 NFC 首页
+                // TODO: - 需要判断如果当前在 NFC 的二级页面，就不能跳转解锁页
                 guard let rootVC = self.getWindowRootVC(), let nfcMainVC = self.instantiateVC(named: vcClassName) else {
                     return
                 }
