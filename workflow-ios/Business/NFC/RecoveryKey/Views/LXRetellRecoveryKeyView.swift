@@ -34,7 +34,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "Enter Recovery Key".lx_localized()
+        contentLabel.text = "app_nfc_enter_recovery_key".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         contentLabel.textAlignment = .left
         contentLabel.textColor = getLexarColor(type:.color_text0)
@@ -46,7 +46,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Tap the 12 words to verify your Recovery Key.".lx_localized()
+        descriptionLabel.text = "app_nfc_enter_recovery_key_tip".lx_localized()
         descriptionLabel.font = UIFont.systemFont(ofSize: 15)
         descriptionLabel.textAlignment = .left
         descriptionLabel.textColor = getLexarColor(type:.color_text1)
@@ -129,7 +129,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(wordsInputView.snp.bottom).offset(20)
         }
         
-        self.nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
+        self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             if let userModel = self.userEnterModel {
                 // 输入有改动过

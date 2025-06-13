@@ -53,10 +53,10 @@ class LXNFCSettingView: LXBaseView {
         sectionHeaderData.removeAll()
         for (actionType, _) in dataSource.compactMap({ $0 }) {
             if actionType == .nfc_setting_modify {
-                sectionHeaderData.append(("Device Management", nil))
+                sectionHeaderData.append(("app_nfc_device_management_title".lx_localized(), nil))
             }
             if actionType == .nfc_setting_set_default {
-                sectionHeaderData.append(("Set as Default Device", "The Device will be automatically selected when accessing the NFC Encryption SSD function."))
+                sectionHeaderData.append(("app_nfc_set_default_device".lx_localized(), "app_nfc_set_default_device_desc".lx_localized()))
             }
         }
         tableView.reloadData()

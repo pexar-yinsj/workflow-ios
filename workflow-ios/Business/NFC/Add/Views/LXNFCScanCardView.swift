@@ -29,7 +29,7 @@ class LXNFCScanCardView: LXBaseView {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.text = "Hold the Lexar NFC Encryption SSD near your phone".lx_localized()
+        label.text = "app_nfc_fail_to_read_desc".lx_localized()
         label.lineBreakMode = .byWordWrapping
         label.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         label.textAlignment = .center
@@ -88,7 +88,7 @@ class LXNFCScanCardView: LXBaseView {
             make.bottom.equalTo(cardImageView.snp.bottom).offset(20)
         }
         
-        let nextButton = LXEntityButton(title: "Start Scan".lx_localized(), actionHandler: { [weak self] button in
+        let nextButton = LXEntityButton(title: "app_nfc_start_scan".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.startScan()
         })

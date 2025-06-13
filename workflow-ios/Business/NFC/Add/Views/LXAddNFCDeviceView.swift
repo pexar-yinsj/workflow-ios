@@ -36,7 +36,7 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "NFC Encryption SSD".lx_localized()
+        contentLabel.text = "app_lexar_nfc_pssd_default_name".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .bold)
         contentLabel.textAlignment = .center
         contentLabel.textColor = getLexarColor(type:.color_text0)
@@ -48,7 +48,7 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Please tap 'Add Device' and follow the instructions to add the device before use.".lx_localized()
+        descriptionLabel.text = "app_nfc_add_card_tip".lx_localized()
         descriptionLabel.font = UIFont.systemFont(ofSize: 13)
         descriptionLabel.textAlignment = .center
         descriptionLabel.textColor = getLexarColor(type:.color_text2)
@@ -106,7 +106,7 @@ class LXAddNFCDeviceView: LXBaseView, UIGestureRecognizerDelegate {
             make.bottom.equalTo(descriptionLabel.snp.bottom).offset(20)
         }
         
-        let addButton = LXEntityButton(title: "Add Device".lx_localized(), actionHandler: { [weak self] button in
+        let addButton = LXEntityButton(title: "app_nfc_reader_add_device".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleAddDevice()
         })

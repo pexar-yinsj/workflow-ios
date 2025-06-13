@@ -242,3 +242,110 @@
 
 "about" = "Informazioni";
 "app_social_media_title" = "Seguici sui social media";
+
+
+
+
+
+
+
+
+"app_nfc_reader_ready_to_scan" = "Pronto per la scansione";
+"app_nfc_reader_ready_to_scan_desc" = "Tieni il dispositivo vicino al retro del telefono per %@ secondi.";
+"app_nfc_scan_holding_desc" = "Continua a tenere premuto per %@ secondi.";
+"app_nfc_scan_wait_desc" = "Attendere altri %1$s secondi.";
+"app_nfc_reader_verifying_card" = "Verifica in corso, non muovere.";
+"app_nfc_set_default_device" = "Imposta come dispositivo predefinito";
+"app_nfc_set_default_device_desc" = "Il dispositivo verrà selezionato automaticamente durante l'accesso alla funzione NFC Encryption SSD.";
+"app_nfc_remove_device" = "Rimuovere";
+"app_sure_to_exit_tip" = "Sei sicuro di voler uscire?";
+"app_lexar_nfc_pssd_default_name" = "SSD portatile con crittografia NFC";
+"app_remove_nfc_card_dialog_tip" = "Sei sicuro di voler rimuovere questo dispositivo?";
+"app_nfc_worng_card_title" = "Dispositivo incompatibile";
+"app_nfc_worng_card_desc" = "Utilizza un SSD con crittografia NFC di Lexar e riprova.";
+"app_nfc_fail_to_read_title" = "Lettura fallita";
+"app_nfc_fail_to_read_desc" = "Tieni l’NFC PSSD vicino all’area di scansione del telefono per alcuni secondi.";
+"app_nfc_closed_title" = "NFC è disattivato";
+"app_nfc_closed_desc" = "Per utilizzare questa funzione, abilita NFC nelle impostazioni del telefono.";
+"app_nfc_unsupported_title" = "Funzione non disponibile";
+"app_nfc_unsupported_desc" = "Il tuo dispositivo non supporta NFC.";
+"app_nfc_card_added_title" = "Dispositivo già configurato";
+"app_nfc_card_added_desc" = "Vai su "Aggiungi dispositivo" e fai clic su "Riaggiungi" per riprovare.";
+"app_nfc_card_not_added_title" = "Dispositivo non configurato";
+"app_nfc_card_not_added_desc" = "Il dispositivo non è configurato. Torna alla homepage e seleziona "Aggiungi nuovo SSD con crittografia NFC" per aggiungere il dispositivo.";
+"app_nfc_card_password_wrong_title" = "Errore di password o dispositivo";
+"app_nfc_card_password_wrong_desc" = "Verifica il dispositivo e reinserisci la password.";
+"app_nfc_card_recovery_wrong_title" = "Errore della chiave di ripristino o del dispositivo";
+"app_nfc_card_recovery_wrong_desc" = "Verifica il dispositivo e la chiave di ripristino.";
+"app_nfc_card_fail_to_unlock_title" = "Sblocco fallito";
+"app_nfc_card_fail_to_unlock_desc" = "Verifica che il dispositivo in tuo possesso corrisponda alla selezione dell'app.";
+"app_nfc_card_device_name_conflict_title" = "Conflitto di nome del dispositivo";
+"app_nfc_card_device_name_conflict_desc" = "Esiste già un dispositivo con lo stesso nome. Riprova.";
+"app_nfc_card_device_exist_title" = "Dispositivo già presente nell'app";
+"app_nfc_card_device_exist_desc" = "Controllalo nella homepage NFC.";
+"app_nfc_card_name_not_empty" = "Il nome non può essere vuoto";
+"app_nfc_card_enter_device_name" = "Dai un nome al tuo dispositivo";
+"app_nfc_emulation_pssd_nfc_key" = "SSD con crittografia NFC";
+"app_nfc_emulation_pssd_nfc_key_desc" = "Sblocca il tuo SSD con crittografia NFC Lexar";
+"app_nfc_reader_add_device" = "Aggiungi dispositivo";
+"app_nfc_add_card_tip" = "Tocca "Aggiungi dispositivo" e segui le istruzioni per aggiungere il dispositivo prima di utilizzarlo.";
+"app_nfc_reader_add_new_pssd" = "Aggiungi un nuovo SSD con crittografia NFC";
+"app_nfc_name_nfc_card" = "Dai un nome al tuo dispositivo";
+"app_nfc_set_password_nfc_card" = "Imposta una password";
+"app_nfc_set_new_password_nfc_card" = "Imposta una nuova password";
+"app_nfc_set_password_nfc_card_desc" = "Imposta una password a 6 cifre per il tuo dispositivo.";
+"app_nfc_confirm_password_nfc_card" = "Conferma la tua password";
+"app_nfc_confirm_password_nfc_card_desc" = "Reinserisci la password a 6 cifre per confermarla.";
+"app_nfc_enter_password_nfc_card" = "Inserisci la password";
+"app_nfc_enter_password_nfc_card_desc" = "Inserisci la password per l'SSD con crittografia NFC per riaggiungerlo.";
+"app_reached_input_limit" = "Hai raggiunto il limite di 50 caratteri.";
+"app_password_do_not_match" = "Le password non corrispondono";
+"app_forget_password" = "Password dimenticata";
+"app_nfc_check_led_change_pwd_tip" = "Il LED spento indica che la password è stata cambiata con successo. Se è ancora acceso, riprova.";
+"app_nfc_check_led_decrypt_tip" = "Il LED spento indica che il dispositivo è sbloccato. Se è ancora acceso, riprova. Il dispositivo si bloccherà automaticamente quando scollegato.";
+"app_nfc_check_led_re_added_tip" = "Il LED spento indica che il dispositivo è stato riaggiunto. Se è ancora acceso, riprova.";
+"app_nfc_reader_add_new_pssd_tip" = "Configura un nuovo dispositivo";
+"app_nfc_reader_add_exist_pssd" = "Riaggiungi SSD con crittografia NFC";
+"app_nfc_reader_add_exist_pssd_tip" = "Riaggiungi un dispositivo già configurato";
+"app_nfc_password_recovery_key" = "La tua chiave di ripristino";
+"app_nfc_password_recovery_key_desc" = "Salva in modo sicuro queste 12 parole. Sono l'unico modo per reimpostare il tuo PIN. Non condividerle mai.";
+"app_nfc_enter_recovery_key_desc" = "Inserisci la tua chiave di ripristino per reimpostare la password e riaggiungere l'SSD con crittografia NFC.";
+"app_nfc_save_my_recovery_key" = "Salva chiave";
+"app_nfc_device_management_title" = "Gestione dispositivi";
+"app_nfc_change_password" = "Cambia password";
+"app_nfc_check_recovery_key" = "Controlla la chiave di ripristino";
+"app_nfc_share_recovery_key_tip" = "Assicurati di salvare queste parole nell'ordine corretto e di tenerle al sicuro. Se perse, potresti non essere in grado di reimpostare la password o accedere al tuo NFC PSSD. Basta incollare la frase completa nella tabella per compilare automaticamente le tue parole di recupero.";
+"app_nfc_copied" = "Copiato";
+"app_nfc_saved_to_photos" = "Immagine salvata in %@";
+"app_nfc_share_recovery_key_title" = "Chiave di ripristino per Lexar NFC Encryption SSD con SN: %@";
+"app_nfc_copy" = "Copia";
+"app_nfc_save_to_clipboard" = "Copia la chiave negli appunti e incollala ovunque ti serva";
+"app_nfc_save_as_photo" = "Salva come foto";
+"app_nfc_save_to_your_device_album" = "Salva la chiave come foto nei tuoi album";
+"app_nfc_send_to" = "Invia a";
+"app_nfc_send_to_tip" = "Condividi la chiave via e-mail, SMS o altri strumenti";
+"app_nfc_bind_complete_tip" = "Il Lexar NFC Encryption SSD è pronto per l'uso!";
+"app_nfc_create_recovery_key" = "Crea una chiave di ripristino";
+"app_nfc_create_now" = "Crea ora";
+"app_nfc_enter_recovery_key" = "Inserisci la chiave di ripristino";
+"app_nfc_enter_recovery_key_tip" = "Tocca le 12 parole per verificare la tua chiave di ripristino.";
+"app_nfc_learn_recovery_key_complete_tip" = "La tua chiave di ripristino è stata verificata con successo. Il tuo NFC Encryption SSD è ora pronto per l'uso sicuro.";
+"app_nfc_reader_ready_to_scan_tip" = "*Guarda l'immagine per trovare l'area di rilevamento";
+"app_nfc_create_recovery_key_dialog_tip" = "La chiave di ripristino consente di ripristinare l'accesso al tuo NFC Encryption SSD in caso di dimenticanza della password. Questa è la tua unica possibilità per creare una chiave di ripristino. Se salti questo passaggio, non sarai in grado di generarla in seguito. Ti consigliamo vivamente di crearla ora per garantire sempre l'accesso ai tuoi dati.";
+"app_nfc_password_changed" = "Password modificata";
+"app_nfc_device_re_added" = "Dispositivo riaggiunto";
+"app_nfc_device_re_added_and_password_change" = "Dispositivo riaggiunto e password modificata";
+"app_nfc_device_re_added_and_password_change_tip" = "Il LED si spegne quando il dispositivo viene riaggiunto e la password viene modificata con successo. Se rimane acceso, riprova.";
+"app_nfc_device_unlocked" = "Dispositivo sbloccato";
+"app_nfc_incorrect_password_tip" = "Password errata";
+"app_nfc_incorrect_recovery_key_tip" = "Chiave di ripristino errata";
+"app_nfc_hold_device_tip" = "Tieni il dispositivo vicino al retro del telefono";
+"app_nfc_setup_password" = "Configurazione in corso, non muovere";
+"try_again" = "Riprova";
+"completed" = "Completato";
+"name" = "Nome";
+"setting" = "Impostazione";
+"app_go_to_setting" = "Vai alle impostazioni";
+"app_nfc_unlocking_tip" = "Sblocco in corso… Non muovere il dispositivo";
+"app_password_verified" = "Password verificata";
+

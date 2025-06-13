@@ -45,7 +45,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     
     private lazy var forgetButton: UIButton = {
         let button = UIButton(type: .custom)
-        button.setTitle("Forget Password", for: .normal)
+        button.setTitle("app_forget_password".lx_localized(), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 13)
         button.contentHorizontalAlignment = .right
         button.setTitleColor(getLexarColor(type: .color_link_default), for: .normal)
@@ -160,7 +160,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             make.height.equalTo(18)
         }
         
-        self.nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
+        self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickedNext()
         })
@@ -210,7 +210,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     
     // 检查输入的密码是否合格
     private func isPasswordValidation (password: String?) -> (isValid: Bool, msg: String?) {
-        guard let newPassword = password, newPassword.count == 6 else { return (false, "Password can not be empty") }
+        guard let newPassword = password, newPassword.count == 6 else { return (false, "app_nfc_password_empty_tip".lx_localized()) }
         if self.toVerifyPassword.isNilOrEmpty && self.toVerifySecretKey == nil {
             // 不需要校验
             return (true, "")
@@ -219,20 +219,20 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         if !self.toVerifyPassword.isNilOrEmpty {
             // 需要校验跟上一步输入的密码是否一致
             if self.toVerifyPassword == newPassword {
-                return (true, "Password Verified")
+                return (true, "app_password_verified".lx_localized())
             } else {
                 clearAllCodeTextFields()
-                return (false, "Password do not match")
+                return (false, "app_password_do_not_match".lx_localized())
             }
         }
         
         if self.toVerifySecretKey != nil {
             //  需要将输入的密码生成密钥并跟上一步传入的密钥做对比
             if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: newPassword), (self.toVerifySecretKey == secretKey) {
-                return (true, "Password Verified")
+                return (true, "app_password_verified".lx_localized())
             } else {
                 clearAllCodeTextFields()
-                return (false, "Password do not match")
+                return (false, "app_password_do_not_match".lx_localized())
             }
         }
         

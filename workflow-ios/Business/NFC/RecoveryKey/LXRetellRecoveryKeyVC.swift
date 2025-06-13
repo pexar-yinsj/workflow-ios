@@ -78,8 +78,8 @@ class LXRetellRecoveryKeyVC: LXNFCBaseVC {
             self.navigationController?.popToRootViewController(animated: true)
         }
         LXAlertView.showLXAlertView(topImageName: "backup_alert_success",
-                                    title: "Completed",
-                                    description: "Your Recovery Key has been successfully verified. Your NFC Encryption SSD is now securely ready to use.",
+                                    title: "completed".lx_localized(),
+                                    description: "app_nfc_learn_recovery_key_complete_tip".lx_localized(),
                                     attributedDescription: nil,
                                     allowBtnTitle: "ok".lx_localized(),
                                     cancleBtnTitle: nil,

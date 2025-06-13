@@ -35,7 +35,7 @@ class LXNFCSetNameVC: LXNFCBaseVC {
             let navBar = nav.navigationBar as? LXNavigationBar
             navBar?.onRightCloseBtnTapped = { [weak self] in
                 guard let self = self else { return }
-                let alert = UIAlertController(title: "", message: "Are you sure you want to exit?".lx_localized(), preferredStyle: .alert)
+                let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
                 let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
                     // 停留在当前页面
                 }
@@ -70,8 +70,8 @@ class LXNFCSetNameVC: LXNFCBaseVC {
     // 展示名称重复的弹窗
     private func showNameRepetedAlert () {
         LXAlertView.showLXAlertView(topImageName: "common_error",
-                                    title: "Device Name Conflict",
-                                    description: "A device with the same name already exists. please try again.",
+                                    title: "app_nfc_card_device_name_conflict_title".lx_localized(),
+                                    description: "app_nfc_card_device_name_conflict_desc".lx_localized(),
                                     attributedDescription: nil,
                                     allowBtnTitle: "ok".lx_localized(),
                                     cancleBtnTitle: nil,
@@ -105,7 +105,7 @@ class LXNFCSetNameVC: LXNFCBaseVC {
                 self.navigationController?.popViewController(animated: true)
             } else {
                 LXCustomToast.shared.show(
-                    message: "Change name fail, please try again.",
+                    message: "app_nfc_change_name_fail".lx_localized(),
                     icon: nil,
                     isLoading: false,
                     duration: 1.0,

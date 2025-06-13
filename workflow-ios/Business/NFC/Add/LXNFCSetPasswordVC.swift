@@ -84,20 +84,20 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
         
-        var title = "Set a Password".lx_localized()
-        var subTitle = "Set 6-digit password for your device.".lx_localized()
+        var title = "app_nfc_set_password_nfc_card".lx_localized()
+        var subTitle = "app_nfc_set_password_nfc_card_desc".lx_localized()
         if self.currentProccess == .nfc_unlock {
             title = "Enter Curent Password".lx_localized()
             subTitle = ""
         }
         
         if self.currentProccess == .nfc_modify_password {
-            title = "Set New Password".lx_localized()
+            title = "app_nfc_set_new_password_nfc_card".lx_localized()
         }
         
         if self.currentProccess == .nfc_password_recover  {
-            title = "Enter Password".lx_localized()
-            subTitle = "Enter the password for the NFC Encryption SSD to re-add it."
+            title = "app_nfc_enter_password_nfc_card".lx_localized()
+            subTitle = "app_nfc_enter_password_nfc_card_desc".lx_localized()
         }
         let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: title, subTitle: subTitle)
         view.addSubview(setPwView)

@@ -32,7 +32,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "Your Recovery Key".lx_localized()
+        contentLabel.text = "app_nfc_password_recovery_key".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         contentLabel.textAlignment = .left
         contentLabel.textColor = getLexarColor(type:.color_text0)
@@ -44,7 +44,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Save these 12 words securely. They are your only way to reset your PIN. Never share them.".lx_localized()
+        descriptionLabel.text = "app_nfc_password_recovery_key_desc".lx_localized()
         descriptionLabel.font = UIFont.systemFont(ofSize: 15)
         descriptionLabel.textAlignment = .left
         descriptionLabel.textColor = getLexarColor(type:.color_text1)
@@ -103,7 +103,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         }
         wordsInputView.textFieldsRecoveryKeyModel = self.recoveryKeyModel ?? LXRecoveryKeyModel(items: Array(repeating: "", count: 12))
         
-        let saveButton = LXEntityButton(title: "Save Key".lx_localized(), titleFont: UIFont.systemFont(ofSize: 15, weight: .semibold), actionHandler: { [weak self] button in
+        let saveButton = LXEntityButton(title: "app_nfc_save_my_recovery_key".lx_localized(), titleFont: UIFont.systemFont(ofSize: 15, weight: .semibold), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickSaveKeyAction()
         })

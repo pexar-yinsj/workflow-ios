@@ -42,7 +42,7 @@ class LXNFCBaseVC: LXBaseVC {
     // 展示 NFC 关闭的弹窗
     @objc private func presentNFCClosedAlert () {
         DispatchQueue.main.async {
-            let descriptionStr = "To use this feature, please enable NFC in your phone settings."
+            let descriptionStr = "app_nfc_closed_desc".lx_localized()
             let settingAction = {
                 // 跳转到系统设置
                 if let settingsURL = URL(string: UIApplication.openSettingsURLString),
@@ -58,11 +58,11 @@ class LXNFCBaseVC: LXBaseVC {
             }
             
             LXAlertView.showLXAlertView(topImageName: "common_error",
-                                        title: "NFC is Turned Off",
+                                        title: "app_nfc_closed_title".lx_localized(),
                                         description: descriptionStr,
                                         attributedDescription: nil,
-                                        allowBtnTitle: "Go To Setting".lx_localized(),
-                                        cancleBtnTitle: "Cancle".lx_localized(),
+                                        allowBtnTitle: "app_go_to_setting".lx_localized(),
+                                        cancleBtnTitle: "cancel".lx_localized(),
                                         cancleBtnType: LXAlertButtonType.light_border,
                                         allowCallback: settingAction,
                                         cancleCallBack: cancleAction)

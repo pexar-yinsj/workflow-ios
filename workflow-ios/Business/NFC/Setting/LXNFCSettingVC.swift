@@ -27,7 +27,7 @@ class LXNFCSettingVC: LXNFCBaseVC {
         view.backgroundColor = getLexarColor(type: .color_background0)
         // 设置 NavigationBar
         if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back_title, rightItemsType: .r_none, leftTitle: "Settings")
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back_title, rightItemsType: .r_none, leftTitle: "settings".lx_localized())
         }
         
         view.addSubview(settingView)
@@ -84,7 +84,7 @@ class LXNFCSettingVC: LXNFCBaseVC {
             self.selectedDefaultCard = model
         }
         
-        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "Set as Default Device".lx_localized())
+        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_set_default_device".lx_localized())
         actionSheetVC.clickedBackTransparentViewClosure = { [weak actionSheetVC] in
             if let card = self.selectedDefaultCard,
                LXNFCCardManager.shared.setDefaultCard(model: card) {

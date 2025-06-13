@@ -32,7 +32,7 @@ class LXVerifyRecoveryKeyView: LXBaseView {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "Enter Recovery Key".lx_localized()
+        contentLabel.text = "app_nfc_enter_recovery_key".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         contentLabel.textAlignment = .left
         contentLabel.textColor = getLexarColor(type:.color_text0)
@@ -44,7 +44,7 @@ class LXVerifyRecoveryKeyView: LXBaseView {
         let descriptionLabel = UILabel()
         descriptionLabel.numberOfLines = 0
         descriptionLabel.lineBreakMode = .byWordWrapping
-        descriptionLabel.text = "Enter your recovery key to reset the password and re-add the NFC Encryption SSD".lx_localized()
+        descriptionLabel.text = "app_nfc_enter_recovery_key_desc".lx_localized()
         descriptionLabel.font = UIFont.systemFont(ofSize: 15)
         descriptionLabel.textAlignment = .left
         descriptionLabel.textColor = getLexarColor(type:.color_text1)
@@ -121,7 +121,7 @@ class LXVerifyRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(wordsInputView.snp.bottom).offset(20)
         }
         
-        self.nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
+        self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickNextAction()
         })

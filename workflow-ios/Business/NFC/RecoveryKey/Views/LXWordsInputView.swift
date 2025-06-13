@@ -176,17 +176,17 @@ class LXWordsInputView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
         // previousView 用来记录弹窗上最下面的一个子控件
         var previousView = inputView
         
-        tipLabel = LXTipLabel(title: "Invalid Recovery Key")
+        tipLabel = LXTipLabel(title: "app_nfc_recoverykey_invalid".lx_localized())
         tipLabel?.lx_tipType = .error
         tipLabel?.isHidden = true
         tipLabel?.textInsets = UIEdgeInsets(top: 8, left: 0, bottom: 0, right: 0) // 设置顶部内边距为 8
-        contentView.addSubview(tipLabel ?? LXTipLabel(title: "Invalid Recovery Key"))
+        contentView.addSubview(tipLabel ?? LXTipLabel(title: "Iapp_nfc_recoverykey_invalid".lx_localized()))
         tipLabel?.snp.makeConstraints { make in
             make.top.equalTo(previousView.snp.bottom).offset(0) // 举例上面输入框的举例用内边距实现
             make.left.right.equalTo(0)
             make.height.equalTo(0)
         }
-        previousView = tipLabel ?? LXTipLabel(title: "Invalid Recovery Key")
+        previousView = tipLabel ?? LXTipLabel(title: "app_nfc_recoverykey_invalid".lx_localized())
         
         if let buttonsEnterView = setupButtonsEnterView() {
             // 当类型为 tocuch_enter 时需要在输入框底部添加 12 个 button
@@ -358,7 +358,7 @@ class LXWordsInputView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
             rowStackView.distribution = .fillEqually
             
             for i in 0..<4 {
-                let button = LXEntityButton(title: "".lx_localized(), titleFont: UIFont.systemFont(ofSize: 13), actionHandler: { [weak self] button in
+                let button = LXEntityButton(title: "", titleFont: UIFont.systemFont(ofSize: 13), actionHandler: { [weak self] button in
                     guard let self = self else { return }
                     let title = button.currentTitle ?? ""
                     self.clickRecoveryKeyBtn(button: button, index: (j * 4 + i + 1), word: title)

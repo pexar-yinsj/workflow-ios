@@ -77,8 +77,8 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back_title, rightItemsType: .r_none, leftTitle: model.card_name)
         }
         self.cardModel = model
-        let nameItem: LXNFCChangeCardInfoItem = ("Name", model.card_name, LXNFCChangeCardInfoActionType.nfc_change_card_info_name)
-        let pwItem: LXNFCChangeCardInfoItem = ("Change Password", "", LXNFCChangeCardInfoActionType.nfc_change_card_info_pw)
+        let nameItem: LXNFCChangeCardInfoItem = ("name".lx_localized(), model.card_name, LXNFCChangeCardInfoActionType.nfc_change_card_info_name)
+        let pwItem: LXNFCChangeCardInfoItem = ("app_nfc_change_password".lx_localized(), "", LXNFCChangeCardInfoActionType.nfc_change_card_info_pw)
         let dataSource = [nameItem, pwItem]
         infoView.configViewWithDataSource(dataSource: dataSource, cardModel: self.cardModel)
     }
@@ -103,7 +103,7 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
     private func deleteDeviceAction (_ model: LXNFCCardModel?) {
         guard let cardModel = model else { return }
         
-        let alert = UIAlertController(title: "", message: "Are you sure you want to rmove this device?".lx_localized(), preferredStyle: .alert)
+        let alert = UIAlertController(title: "", message: "app_remove_nfc_card_dialog_tip".lx_localized(), preferredStyle: .alert)
         let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
             // 停留在当前页面
         }
@@ -112,7 +112,7 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
             // 从本地移除设备
             let (success, msg) = LXNFCCardManager.shared.deleteNFCCardModel(serialNumber: cardModel.serialNumber, model: cardModel)
             if success {
-                let title = String(format:"%@ %@", cardModel.card_name,"is removed".lx_localized())
+                let title = String(format:"%@ %@", cardModel.card_name,"app_nfc_delete_alert".lx_localized())
                 
                 let allowCallback = { [weak self] in
                     guard let self = self else { return }

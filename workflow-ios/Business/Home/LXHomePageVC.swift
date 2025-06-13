@@ -67,8 +67,8 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
                                onTappedFunc: { [weak self] in self?.quickBackAction() }),
             LXModuleEnterModel(moduleId: LXModuleId.k_nfc,
                                icon: "nfc_enter",
-                               title: "NFC pSSD".lx_localized(),
-                               descriptionStr: "Unlock your Lexar NFC pSSD".lx_localized(),
+                               title: "app_nfc_emulation_pssd_nfc_key".lx_localized(),
+                               descriptionStr: "app_nfc_emulation_pssd_nfc_key_desc".lx_localized(),
                                onTappedFunc: { [weak self] in self?.onClickedNFCAction() }),
         ]
     }

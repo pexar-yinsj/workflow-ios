@@ -68,7 +68,7 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // 展示添加助记词的弹窗
     private func presentAddRecoveryKeyAlert () {
-        let descriptionStr = "The Recovery Key allows you to restore acess to your NFC Encryption SSD if you forget your password. This is your only chance to create a Recovery Key. If you skip this step, you will not be able to generate it later. We strongly recommend creating it now to ensure you can always access your data."
+        let descriptionStr = "app_nfc_create_recovery_key_dialog_tip".lx_localized()
         let createAction = { [weak self] in
             guard let self = self else { return }
             self.clickRecoveryKeyAction()
@@ -80,11 +80,11 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
         }
         
         LXAlertView.showLXAlertView(topImageName: "nfc_alert",
-                                    title: "Create a Recovery Key",
+                                    title: "app_nfc_create_recovery_key".lx_localized(),
                                     description: descriptionStr,
                                     attributedDescription: nil,
-                                    allowBtnTitle: "Create Now".lx_localized(),
-                                    cancleBtnTitle: "Skip".lx_localized(),
+                                    allowBtnTitle: "app_nfc_create_now".lx_localized(),
+                                    cancleBtnTitle: "skip".lx_localized(),
                                     cancleBtnType: LXAlertButtonType.light_border,
                                     allowCallback: createAction,
                                     cancleCallBack: skipAction)
@@ -102,8 +102,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.saveNewNFCCardModel(model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                                     description: msg ?? "Add Fail",
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
                                                      allowCallback: nil)
                 return
             }
@@ -118,8 +118,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.saveNewNFCCardModel(model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                                     description: msg ?? "Add Fail",
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
                                                      allowCallback: nil)
                 return
             }
@@ -132,8 +132,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.updateNFCCardModel(serialNumber: model.serialNumber, model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                                     description: msg ?? "Add Fail",
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
                                                      allowCallback: nil)
                 return
             }

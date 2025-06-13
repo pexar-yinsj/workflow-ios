@@ -32,7 +32,7 @@ class LXNFCCardManager: NSObject {
         let allNFCCards = getAllNFCCardModels()
         for card in allNFCCards {
             if card.serialNumber == newCard.serialNumber {
-                return (false, "Device Already in The App. Check it on the homepage.")
+                return (false, "app_nfc_card_device_exist_title".lx_localized())
             }
         }
         let saveResult = LXNFCCardStore.shared.saveCard(newCard)
@@ -44,7 +44,7 @@ class LXNFCCardManager: NSObject {
 #endif
             }
         }
-        return (saveResult, "Save Complete")
+        return (saveResult, "saved".lx_localized())
     }
 
     public func deleteNFCCardModel(serialNumber: String?, model: LXNFCCardModel?) -> (deleteSuccess: Bool, msg: String?) {
@@ -63,7 +63,7 @@ class LXNFCCardManager: NSObject {
 #endif
             }
         }
-        return (deleteResult, "Delete Complete")
+        return (deleteResult, "deleted".lx_localized())
     }
 
     public func updateNFCCardModel(serialNumber: String?, model: LXNFCCardModel?) -> (deleteSuccess: Bool, msg: String?) {

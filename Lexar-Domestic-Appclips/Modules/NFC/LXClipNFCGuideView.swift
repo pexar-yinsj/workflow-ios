@@ -58,9 +58,9 @@ class LXClipNFCGuideView: UIView, UIGestureRecognizerDelegate {
     
     // MARK: - Public Methods
     public func updateWithAppInstallStatus (_ isAppInstalled: Bool) {
-        titleLabel.text = isAppInstalled ? "Complete Setup in App" : "App Required for NFC Unlock"
-        descriptionLabel.text = isAppInstalled ? "Please add the device in the app before using the NFC unlocking feature." : "Please download the app complete the setup to use the Lexar NFC Encryption SSD unlocking feature."
-        self.addButton.title = isAppInstalled ? "Open App" : "Download App"
+        titleLabel.text = isAppInstalled ? "app_nfc_clip_complete_setup".lx_localized() : "app_nfc_clip_require_app".lx_localized()
+        descriptionLabel.text = isAppInstalled ? "app_nfc_clip_add_device_before_use".lx_localized() : "app_nfc_clip_download_before_use".lx_localized()
+        self.addButton.title = isAppInstalled ? "app_nfc_clip_open_app".lx_localized() : "app_nfc_clip_download_app".lx_localized()
     }
     
     // MARK: - Life Cycle

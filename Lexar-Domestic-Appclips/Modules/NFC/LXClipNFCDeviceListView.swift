@@ -62,7 +62,7 @@ class LXClipNFCDeviceListView: UIView {
             make.bottom.equalToSuperview().offset(-86 - 24)
         }
         
-        let buttonText = "Open App"
+        let buttonText = "app_nfc_clip_open_app".lx_localized()
         let addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleClickAction()

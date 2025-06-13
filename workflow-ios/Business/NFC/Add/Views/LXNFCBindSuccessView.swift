@@ -37,7 +37,7 @@ class LXNFCBindSuccessView: LXBaseView {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.text = "Completed".lx_localized()
+        label.text = "completed".lx_localized()
         label.lineBreakMode = .byWordWrapping
         label.font = UIFont.systemFont(ofSize: 22, weight: .semibold)
         label.textAlignment = .center
@@ -49,7 +49,7 @@ class LXNFCBindSuccessView: LXBaseView {
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.text = "The Lexar NFC Portacble SSD is ready to use now!".lx_localized()
+        label.text = "app_nfc_bind_complete_tip".lx_localized()
         label.lineBreakMode = .byWordWrapping
         label.font = UIFont.systemFont(ofSize: 15)
         label.textAlignment = .center

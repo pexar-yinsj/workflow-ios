@@ -3457,6 +3457,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar-International-Appclips/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Lexar-International";
+				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to Unlock the SSD";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3496,6 +3497,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Lexar-International-Appclips/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Lexar-International";
+				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to Unlock the SSD";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -35,7 +35,7 @@ class LXNFCMainVC: LXNFCBaseVC {
                     guard let self = self else { return }
                     self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
                 }
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "NFC Encryption SSD", rightSettingBtnTapClosure: rightSettingBtnTapClosure)
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized(), rightSettingBtnTapClosure: rightSettingBtnTapClosure)
             }
             addCardView?.removeFromSuperview()
             addCardView = nil
@@ -43,7 +43,7 @@ class LXNFCMainVC: LXNFCBaseVC {
         } else {
             // 设置 NavigationBar
             if let nav = navigationController as? LXNavigationController {
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "NFC Encryption SSD")
+                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized())
             }
             cardListView?.removeFromSuperview()
             cardListView = nil
@@ -99,8 +99,8 @@ class LXNFCMainVC: LXNFCBaseVC {
     // 展示 Add Device & Re-add Device 对应的 ActionSheet
     private func presentAddDeviceActionSheet () {
         let models = [
-            LXAddNFCDeviceSheetModel(title: "Add New NFC Encryption SSD".lx_localized(),
-                                     description: "Set up a new device.".lx_localized(),
+            LXAddNFCDeviceSheetModel(title: "app_nfc_reader_add_new_pssd".lx_localized(),
+                                     description: "app_nfc_reader_add_new_pssd_tip".lx_localized(),
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
@@ -110,8 +110,8 @@ class LXNFCMainVC: LXNFCBaseVC {
                                              })
                                          }
                                      }),
-            LXAddNFCDeviceSheetModel(title: "Re-add NFC Encryption SSD".lx_localized(),
-                                     description: "Re-add an already set up device".lx_localized(),
+            LXAddNFCDeviceSheetModel(title: "app_nfc_reader_add_exist_pssd".lx_localized(),
+                                     description: "app_nfc_reader_add_exist_pssd_tip".lx_localized(),
                                      clickedClosure: { [weak self] in
                                          guard let self = self else { return }
                                          DispatchQueue.main.async {
@@ -123,7 +123,7 @@ class LXNFCMainVC: LXNFCBaseVC {
                                      })
         ]
         let actionSheet = LXAddNFCDeviceActionSheet(models: models)
-        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "Add Device".lx_localized())
+        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_reader_add_device".lx_localized())
         self.actionSheetVC = actionSheetVC
         self.present(actionSheetVC, animated: false)
     }
@@ -154,8 +154,8 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
         if resultState == .nfc_session_overtime_lost_connect {
             // 连接超时或连接中断
             logInfo("===== NFC unlock overtime")
-            LXNFCResultHandler.presentErrorAlert(title: "Failed to Read",
-                                                 description: "Hold the NFC PSSD near your phone's scan area for a few seconds.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_title".lx_localized(),
+                                                 description: "app_nfc_fail_to_read_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
@@ -168,8 +168,8 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
         
         if resultState == .nfc_session_unencrypted, !(serialNumber.isNilOrEmpty) {
             // 该卡还未加密
-            let descriptionStr = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD' to add the device."
-            LXNFCResultHandler.presentErrorAlert(title: "Device Not Setup",
+            let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
                                                  description: descriptionStr,
                                                  allowCallback: nil)
             return
@@ -177,15 +177,15 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
         
         if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
             // 设置过密码，且密码校验或序列号不通过
-            LXNFCResultHandler.presentErrorAlert(title: "Failed to Unlock",
-                                                 description: "Please verify that the device you have matches your app selection.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_fail_to_unlock_title".lx_localized(),
+                                                 description: "app_nfc_card_fail_to_unlock_desc".lx_localized() ,
                                                  allowCallback: nil)
             return
         }
         
         // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                             description: "app_nfc_worng_card_desc".lx_localized(),
                                              allowCallback: nil)
     }
 }

@@ -103,17 +103,17 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 guard let self = self else { return }
                 self.navigationController?.popToRootViewController(animated: true)
             }
-            let descriptionStr = isSSDAlreadyInHomePageList(serialNumber: serialNumber) ? "Check it on the NFC homepage." : "Please go to 'Add Device' and click  'Re-add' to try again."
+            let descriptionStr = isSSDAlreadyInHomePageList(serialNumber: serialNumber) ? "app_nfc_card_device_exist_desc".lx_localized() : "app_nfc_card_added_desc".lx_localized()
             
-            LXNFCResultHandler.presentErrorAlert(title: "Device Already Set Up",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
                                                  description: descriptionStr,
                                                  allowCallback: okAction)
             return
         }
         
         // 来到这里说明绑卡失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                             description: "app_nfc_worng_card_desc".lx_localized(),
                                              allowCallback: nil)
     }
     
@@ -143,8 +143,8 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 guard let self = self else { return }
                 self.navigationController?.popToRootViewController(animated: true)
             }
-            let descriptionStr = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD' to add the device."
-            LXNFCResultHandler.presentErrorAlert(title: "Device Not Setup",
+            let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
                                                  description: descriptionStr,
                                                  allowCallback: okAction)
             return
@@ -152,23 +152,23 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_encrypted_inList, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，且在 App 首页列表中
-            LXNFCResultHandler.presentErrorAlert(title: "Device already in The App",
-                                                 description: "Check it on the NFC homepage.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_device_exist_title".lx_localized(),
+                                                 description: "app_nfc_card_device_exist_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
         
         if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 首页列表中，且密码校验不通过
-            LXNFCResultHandler.presentErrorAlert(title: "Password or Device Error",
-                                                 description: "Please verify the device and re-enter the password.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_password_wrong_title".lx_localized(),
+                                                 description: "app_nfc_card_password_wrong_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
         
         // 来到这里说明失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                             description: "app_nfc_worng_card_desc".lx_localized(),
                                              allowCallback: nil)
     }
     
@@ -192,8 +192,8 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 guard let self = self else { return }
                 self.navigationController?.popToRootViewController(animated: true)
             }
-            let descriptionStr = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD' to add the device."
-            LXNFCResultHandler.presentErrorAlert(title: "Device Not Setup",
+            let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
                                                  description: descriptionStr,
                                                  allowCallback: okAction)
             return
@@ -201,8 +201,8 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_encrypted_inList, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，且在 App 首页列表中
-            LXNFCResultHandler.presentErrorAlert(title: "Device already in The App",
-                                                 description: "Check it on the NFC homepage.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_device_exist_title".lx_localized(),
+                                                 description: "app_nfc_card_device_exist_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
@@ -212,15 +212,15 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 列表，且密码校验不通过
-            LXNFCResultHandler.presentErrorAlert(title: "Recovery Key or Device Error",
-                                                 description: "Please verify the device and recovery key.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_recovery_wrong_title".lx_localized(),
+                                                 description: "app_nfc_card_recovery_wrong_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
         
         // 来到这里说明失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                             description: "app_nfc_worng_card_desc".lx_localized(),
                                              allowCallback: nil)
     }
     
@@ -244,8 +244,8 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 guard let self = self else { return }
                 self.navigationController?.popToRootViewController(animated: true)
             }
-            let descriptionStr = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD' to add the device."
-            LXNFCResultHandler.presentErrorAlert(title: "Device Not Setup",
+            let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
                                                  description: descriptionStr,
                                                  allowCallback: okAction)
             return
@@ -256,22 +256,22 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             // 如果 LXVerifyRecoveryKeyVC 在导航栈内，则代表前面的步骤用户输入的是助记词
             if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) as? LXVerifyRecoveryKeyVC {
                 // 如果前面步骤用户输入的是助记词则报错 "Recovery Key or Device Error"
-                LXNFCResultHandler.presentErrorAlert(title: "Recovery Key or Device Error",
-                                                     description: "Please verify the device and recovery key.",
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_recovery_wrong_title".lx_localized(),
+                                                     description: "app_nfc_card_recovery_wrong_desc".lx_localized(),
                                                      allowCallback: nil)
                 return
             }
             
             // 如果前面步骤用户输入的是密码，则报错 "Password or Device Error"
-            LXNFCResultHandler.presentErrorAlert(title: "Password or Device Error",
-                                                 description: "Please verify the device and re-enter the password.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_password_wrong_title".lx_localized(),
+                                                 description: "app_nfc_card_password_wrong_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }
         
         // 来到这里说明失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "Incompatible Device",
-                                             description: "Please use a Lexar NFC Encryption SSD and try again.",
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                             description: "app_nfc_worng_card_desc".lx_localized(),
                                              allowCallback: nil)
     }
         
@@ -285,8 +285,8 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         if resultState == .nfc_session_overtime_lost_connect {
             // 连接超时或连接中断
             logInfo("===== NFC scan overtime")
-            LXNFCResultHandler.presentErrorAlert(title: "Failed to Read",
-                                                 description: "Hold the NFC PSSD near your phone's scan area for a few seconds.",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_title".lx_localized(),
+                                                 description: "app_nfc_fail_to_read_desc".lx_localized(),
                                                  allowCallback: nil)
             return
         }

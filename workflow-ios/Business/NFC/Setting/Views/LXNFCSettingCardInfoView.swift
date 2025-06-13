@@ -70,7 +70,7 @@ class LXNFCSettingCardInfoView: LXBaseView {
         }
         
         let removeButton = LXBorderButton()
-        removeButton.title = "Remove".lx_localized()
+        removeButton.title = "app_nfc_remove_device".lx_localized()
         removeButton.font = UIFont.systemFont(ofSize: 17.0, weight: .medium)
         removeButton.cornerRadius = 10.0
         removeButton.borderButtonTyp = .light_border

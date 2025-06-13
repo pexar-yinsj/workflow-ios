@@ -41,7 +41,7 @@ class LXNFCConfirmPasswordVC: LXNFCBaseVC {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
         
-        let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: "Confirm Your Password".lx_localized(), subTitle: "Re-enter the 6-digit password to confirm".lx_localized())
+        let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: "app_nfc_confirm_password_nfc_card".lx_localized(), subTitle: "app_nfc_confirm_password_nfc_card_desc".lx_localized())
         setPwView.toVerifyPassword = self.toConfirmPassword
         view.addSubview(setPwView)
         setPwView.snp.makeConstraints { make in

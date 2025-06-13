@@ -108,8 +108,8 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     private func clickSaveKeyAction (height: CGFloat) {
         let models = [
             LXNFCSaveKeySheetModel(iconName: "nfc_key_copy",
-                                   title: "Copy".lx_localized(),
-                                   description: "Copy the Key to your clipboard and paste it wherever you need".lx_localized(),
+                                   title: "app_nfc_copy".lx_localized(),
+                                   description: "app_nfc_save_to_clipboard".lx_localized(),
                                    clickedClosure: { [weak self] in
                                        guard let self = self else { return }
                                        DispatchQueue.main.async {
@@ -120,8 +120,8 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                        }
                                    }),
             LXNFCSaveKeySheetModel(iconName: "nfc_key_photo",
-                                   title: "Save as photo".lx_localized(),
-                                   description: "Save the Key as a photo in your albums".lx_localized(),
+                                   title: "app_nfc_save_as_photo".lx_localized(),
+                                   description: "app_nfc_save_to_your_device_album".lx_localized(),
                                    clickedClosure: { [weak self] in
                                        guard let self = self else { return }
                                        DispatchQueue.main.async {
@@ -132,8 +132,8 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                        }
                                    }),
             LXNFCSaveKeySheetModel(iconName: "nfc_key_share",
-                                   title: "Send to".lx_localized(),
-                                   description: "Share the key via email, SMS, or other tools".lx_localized(),
+                                   title: "app_nfc_send_to".lx_localized(),
+                                   description: "app_nfc_send_to_tip".lx_localized(),
                                    clickedClosure: { [weak self] in
                                        guard let self = self else { return }
                                        DispatchQueue.main.async {
@@ -145,7 +145,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                    })
         ]
         let actionSheet = LXNFCSaveKeySheet(models: models)
-        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "Save Key".lx_localized())
+        let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_save_my_recovery_key".lx_localized())
         self.actionSheetVC = actionSheetVC
         self.present(actionSheetVC, animated: false)
     }
@@ -154,16 +154,16 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     private func copyRecoveryKeyToClipboard () {
         guard self.recoveryKeysModel != nil,
               let copyStr = generateRecoveryKeyTextModel() else {
-            self.showCustomToastWithText(text: "Failed to copy".lx_localized(), isSuccess: false)
+            self.showCustomToastWithText(text: "app_nfc_failed_copy".lx_localized(), isSuccess: false)
             return
         }
         UIPasteboard.general.string = copyStr
         if UIPasteboard.general.string != nil {
             // 拷贝成功
-            self.showCustomToastWithText(text: "Copied".lx_localized(), isSuccess: true)
+            self.showCustomToastWithText(text: "app_nfc_copied".lx_localized(), isSuccess: true)
         } else {
             // 拷贝失败
-            self.showCustomToastWithText(text: "Failed to copy".lx_localized(), isSuccess: false)
+            self.showCustomToastWithText(text: "app_nfc_failed_copy".lx_localized(), isSuccess: false)
         }
     }
     
@@ -180,7 +180,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                     self.generatePhotoAndSaveToAlbum(view: view, height: height)
                 } else {
                     // 用户选择了受限访问或不允许访问时不保存
-                    self.showCustomToastWithText(text: "Save Failed. Please enable photo access in your settings.")
+                    self.showCustomToastWithText(text: "app_nfc_save_fail_no_access".lx_localized())
                 }
             }
         case .authorized:
@@ -191,14 +191,14 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
             DispatchQueue.main.async {
                 let alert = UIAlertController(
                     title: nil,
-                    message: "请打开系统设置中“隐私 -> 照片”，允许“Lexar“访问您的照片。",
+                    message: "app_nfc_open_photo_access_in_setting".lx_localized(),
                     preferredStyle: .alert
                 )
                 
-                alert.addAction(UIAlertAction(title: "取消", style: .default, handler: { _ in
+                alert.addAction(UIAlertAction(title: "cancle".lx_localized(), style: .default, handler: { _ in
                 }))
                 
-                alert.addAction(UIAlertAction(title: "设置", style: .default, handler: { _ in
+                alert.addAction(UIAlertAction(title: "settings".lx_localized(), style: .default, handler: { _ in
                     if let appSettings = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(appSettings)
                     }
@@ -270,7 +270,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                     .font: getLexarFont(type: .font_body_regular4),
                     .foregroundColor: getLexarColor(type: .color_text3)
                 ]
-                var labelBText = "NFC Encryption SSD "
+                var labelBText = "app_lexar_nfc_pssd_default_name ".lx_localized()
                 if let serialNumberStr = self.currentModel?.serialNumber {
                     labelBText = labelBText + serialNumberStr
                 }
@@ -278,7 +278,19 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
             }
 
             // 保存截图到相册
+            UIImageWriteToSavedPhotosAlbum(image, self, #selector(self.image(_:didFinishSavingWithError:contextInfo:)), nil)
             UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+        }
+    }
+    
+    // 将生成的照片保存到本地后的回调
+    @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
+        if let error = error {
+            logInfo("保存助记词图片失败: \(error.localizedDescription)")
+            self.showCustomToastWithText(text: "app_nfc_save_to_photo_success".lx_localized(), isSuccess: true)
+        } else {
+            logInfo("保存助记词图片成功")
+            self.showCustomToastWithText(text: "app_nfc_save_to_photo_fail".lx_localized(), isSuccess: false)
         }
     }
     
@@ -286,7 +298,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     private func shareRecoveryKeyToThirdApp () {
         guard self.recoveryKeysModel != nil,
               let shareStr = generateRecoveryKeyTextModel() else {
-            self.showCustomToastWithText(text: "Failed to share".lx_localized(), isSuccess: false)
+            self.showCustomToastWithText(text: "app_nfc_share_fail".lx_localized(), isSuccess: false)
             return
         }
         let activityVC = UIActivityViewController(activityItems: [shareStr], applicationActivities: nil)
@@ -306,7 +318,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     // 生成助记词文本
     private func generateRecoveryKeyTextModel () -> String? {
         guard let model = self.recoveryKeysModel else { return nil }
-        let tip = "Make sure to save these words in order and keep them secure. If lost, you may be unable to reset your password or access your NFC Encryption SSD. Just paste the full phrase into the table to fill in your recovery words automatically."
+        let tip = "app_nfc_share_recovery_key_tip".lx_localized()
         let words = model.items.compactMap { $0 }.joined(separator: " ")
         let result = "\(tip)\n\n【\(words)】"
         return result

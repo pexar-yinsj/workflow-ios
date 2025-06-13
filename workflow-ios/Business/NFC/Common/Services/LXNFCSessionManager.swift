@@ -123,7 +123,7 @@ class LXNFCSessionManager: NSObject {
             self.readNFCMsgModel = nil
             self.sessionResultState = .nfc_session_stateUnknow
             self.nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
-            self.nfcSession?.alertMessage = "Bring your device close to the top area on the back of your phone and hold for a few seconds."
+            self.nfcSession?.alertMessage = "app_nfc_scan_alert_bring_device_close".lx_localized()
             self.nfcSession?.begin()
             self.isSessionActive = true
             self.isInvalidateCancelled = false
@@ -379,7 +379,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
 #if !APPCLIP
                             logInfo("===== NFC 开启轮询后 2.0 秒未检测到标签，视为成功")
 #endif
-                            session.alertMessage = "LED off indicates the device is unlocked. If it's still on, please try again. The device will auto-lock when disconnected."
+                            session.alertMessage = "app_nfc_check_led_decrypt_tip".lx_localized()
                             self.clearSession(.nfc_session_success)
                             self.impactFeedbackNotify(.success)
                         }

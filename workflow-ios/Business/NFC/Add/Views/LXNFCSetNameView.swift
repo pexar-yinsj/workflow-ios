@@ -20,7 +20,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         let label = UILabel()
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
-        label.text = "Name Your Device".lx_localized()
+        label.text = "app_nfc_card_enter_device_name".lx_localized()
         label.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         label.textAlignment = .left
         label.backgroundColor = getLexarColor(type: .color_background0)
@@ -63,8 +63,8 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         textField.delegate = self
         textField.setLeftPaddingPoints(leftPadding: 16.0)
         textField.setCustomRightButtonImage(rightImageName: "textfield_clear", buttonSize: CGSize(width: 20, height: 20), rightPadding: 16)
-        textField.placeholder = "Enter device name"
-        textField.text = (self.oldCardName.isNilOrEmpty) ? "Lexar NFC Encryption SSD" : self.oldCardName  // 默认的名称
+        textField.placeholder = "app_nfc_enter_name_placeholder".lx_localized()
+        textField.text = (self.oldCardName.isNilOrEmpty) ? "app_lexar_nfc_pssd_default_name".lx_localized() : self.oldCardName  // 默认的名称
         textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
         textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
         self.addSubview(textField)
@@ -80,7 +80,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
             make.right.equalTo(-24)
         }
         
-        self.nextButton = LXEntityButton(title: "Next".lx_localized(), actionHandler: { [weak self] button in
+        self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.clickedNext()
         })
@@ -109,8 +109,8 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     
     // 检查输入框的内容是否合法
     private func isTextInputValidation (name: String?) -> (canEnter: Bool, errorMessage: String?) {
-        guard let ssdName = name, !name.isNilOrEmpty else { return (true, "Name can not be empty") }
-        if ssdName.count > 50 { return (false, "You reached the limit of 50 characters".lx_localized()) } // 长度不能大于 50
+        guard let ssdName = name, !name.isNilOrEmpty else { return (true, "app_nfc_card_name_not_empty".lx_localized()) }
+        if ssdName.count > 50 { return (false, "app_reached_input_limit".lx_localized()) } // 长度不能大于 50
         return (true, nil)
     }
     
@@ -123,7 +123,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
             clickNextFunc(ssdName)
         } else {
             // 增加错误提示
-            self.addErrorTip(errorMsg: "Name can not be empty", textInput: textField.text)
+            self.addErrorTip(errorMsg: "app_nfc_card_name_not_empty".lx_localized(), textInput: textField.text)
         }
     }
     

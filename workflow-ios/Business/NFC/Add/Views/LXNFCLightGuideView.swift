@@ -120,7 +120,7 @@ class LXNFCLightGuideView: LXBaseView {
             make.bottom.equalTo(lightImageView.snp.bottom).offset(20)
         }
         
-        let finishButton = LXEntityButton(title: "Finish".lx_localized(), actionHandler: { [weak self] button in
+        let finishButton = LXEntityButton(title: "finish".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleClickedFinishAction()
         })
@@ -133,7 +133,7 @@ class LXNFCLightGuideView: LXBaseView {
         }
         
         let tryButton = LXBorderButton()
-        tryButton.title = "Try Again".lx_localized()
+        tryButton.title = "try_again".lx_localized()
         tryButton.font = UIFont.systemFont(ofSize: 17.0, weight: .medium)
         tryButton.cornerRadius = 10.0
         tryButton.borderButtonTyp = .light_border
@@ -149,22 +149,22 @@ class LXNFCLightGuideView: LXBaseView {
         }
         
         // 默认文案
-        titleLabel.text = "Device Re-added".lx_localized()
-        descriptionLabel.text = "LED off indicates the device is re-added. If it's still on, please try again."
+        titleLabel.text = "app_nfc_device_re_added".lx_localized()
+        descriptionLabel.text = "app_nfc_check_led_re_added_tip".lx_localized()
         
         if proccess == .nfc_password_recover {
-            titleLabel.text = "Device Re-added".lx_localized()
-            descriptionLabel.text = "LED off indicates the device is re-added. If it's still on, please try again."
+            titleLabel.text = "app_nfc_device_re_added".lx_localized()
+            descriptionLabel.text = "app_nfc_check_led_re_added_tip".lx_localized()
         }
         
         if proccess == .nfc_recoveryKey_recover {
-            titleLabel.text = "Device Re-added and Password Changed".lx_localized()
-            descriptionLabel.text = "LED off indicates the device is re-added and the password is changed successfully. If it's still on, please try again."
+            titleLabel.text = "app_nfc_device_re_added_and_password_change".lx_localized()
+            descriptionLabel.text = "app_nfc_device_re_added_and_password_change_tip".lx_localized()
         }
         
         if proccess == .nfc_modify_password {
-            titleLabel.text = "Password Changed".lx_localized()
-            descriptionLabel.text = "LED off indicates the password is changed successfully. If it's still on, please try again."
+            titleLabel.text = "app_nfc_password_changed".lx_localized()
+            descriptionLabel.text = "app_nfc_check_led_change_pwd_tip".lx_localized()
         }
     }
     
