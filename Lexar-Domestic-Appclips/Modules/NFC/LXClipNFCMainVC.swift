@@ -40,8 +40,7 @@ class LXClipNFCMainVC: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        updateView()
-        
+        updateView(needUnlock: true)
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -52,15 +51,15 @@ class LXClipNFCMainVC: UIViewController {
     // MARK: - Private Methods
     
     @objc private func appWillEnterForeground() {
-        updateView()
+        updateView(needUnlock: false)
     }
     
-    private func updateView () {
+    private func updateView (needUnlock: Bool) {
         self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         if let cards = self.allNFCCards, cards.count > 0 {
             guideView?.removeFromSuperview()
             guideView = nil
-            presentCardListView()
+            presentCardListView(needUnlock: needUnlock)
         } else {
             cardListView?.removeFromSuperview()
             cardListView = nil
@@ -89,9 +88,10 @@ class LXClipNFCMainVC: UIViewController {
     }
     
     // 展示设备列表的页面
-    private func presentCardListView () {
+    private func presentCardListView (needUnlock: Bool = false) {
         guard self.cardListView == nil else {
             self.cardListView?.updateDeviceListView(self.allNFCCards)
+            unlockDefaultCard(needUnlock: needUnlock)
             return
         }
         let cardListView = LXClipNFCDeviceListView(allNFCCards: self.allNFCCards)
@@ -110,7 +110,20 @@ class LXClipNFCMainVC: UIViewController {
             guard let self = self else { return }
             self.startUnlockNFCCard(cardModel: cardModel)
         }
+        unlockDefaultCard(needUnlock: needUnlock)
     }
+    
+    // 默认卡解锁
+    private func unlockDefaultCard (needUnlock: Bool = false) {
+        guard needUnlock == true,
+              let defaultCard = LXNFCCardManager.shared.getDefaultCard() else {
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.startUnlockNFCCard(cardModel: defaultCard)
+        }
+    }
+    
     // 展示下载 App 的弹窗
     private func showAppDownloadOverlay() {
         guard !isMainAppInstalled(),
