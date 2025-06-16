@@ -16,7 +16,7 @@ struct LXNFCConst {
     static let appURLScheme = "lexarDomestic"              // 只 scheme 名
     static let appURL = URL(string: "lexarDomestic://")!   // 完整 URL
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id\(appId)")!  // App 在 App store 的下载页
-    static let nfcMainVCURL = URL(string: "lexarDomestic://jumpPath?\(LXRouterConst.id)=\(LXRouterConst.nfcMainVCURL)")! // 从外部跳转到 NFC 首页的地址
+    static let nfcMainVCURL = URL(string: "lexarDomestic://jumpPath?\(LXRouterConst.id)=\(LXRouterConst.nfcMainVCClassString)")! // 从外部跳转到 NFC 首页的地址
 #elseif INTERNATIONAL || INTERNATIONAL_APPCLIP
     // 国际版本 Lexar-International 及国际版 clip  相关的 const
     static let appId = "6670745871"
@@ -24,6 +24,6 @@ struct LXNFCConst {
     static let appURLScheme = "lexarInternational"              // 只 scheme 名
     static let appURL = URL(string: "lexarInternational://")!   // 完整 URL
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id\(appId)")!  // App 在 App store 的下载页
-    static let nfcMainVCURL = URL(string: "lexarInternational://jumpPath?\(LXRouterConst.id)=\(LXRouterConst.nfcMainVCURL)")! // 从外部跳转到 NFC 首页的地址
+    static let nfcMainVCURL = URL(string: "lexarInternational://jumpPath?\(LXRouterConst.id)=\(LXRouterConst.nfcMainVCClassString)")! // 从外部跳转到 NFC 首页的地址
 #endif
 }

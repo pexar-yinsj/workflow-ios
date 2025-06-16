@@ -23,10 +23,29 @@ class LXNFCMainVC: LXNFCBaseVC {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
         logDebug("Enter LXNFCMainVC")
+        
+        // 监控从后台回到前台
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        updateView(needUnlock: true)
+    }
+    
+    // MARK: - Private Methods
+    
+    @objc private func appWillEnterForeground() {
+        updateView(needUnlock: false)
+    }
+    
+    // 根据数据更新 view
+    private func updateView(needUnlock: Bool) {
         self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         if let cards = self.allNFCCards, cards.count > 0 {
             // 设置 NavigationBar
@@ -39,7 +58,7 @@ class LXNFCMainVC: LXNFCBaseVC {
             }
             addCardView?.removeFromSuperview()
             addCardView = nil
-            presentCardListView()
+            presentCardListView(needUnlock: needUnlock)
         } else {
             // 设置 NavigationBar
             if let nav = navigationController as? LXNavigationController {
@@ -50,8 +69,6 @@ class LXNFCMainVC: LXNFCBaseVC {
             presentAddNFCCardView()
         }
     }
-    
-    // MARK: - Private Methods
     
     // 展示添加 NFC card 的 View
     private func presentAddNFCCardView () {
@@ -71,9 +88,10 @@ class LXNFCMainVC: LXNFCBaseVC {
     }
     
     // 展示设备列表的页面
-    private func presentCardListView () {
+    private func presentCardListView (needUnlock: Bool = false) {
         guard self.cardListView == nil else {
             self.cardListView?.updateDeviceListView(self.allNFCCards)
+            unlockDefaultCard(needUnlock: needUnlock)
             return
         }
         let cardListView = LXNFCDeviceListView(allNFCCards: self.allNFCCards)
@@ -91,6 +109,18 @@ class LXNFCMainVC: LXNFCBaseVC {
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
             self.startUnlockNFCCard(cardModel: cardModel)
+        }
+        unlockDefaultCard(needUnlock: needUnlock)
+    }
+    
+    // 默认卡解锁
+    private func unlockDefaultCard (needUnlock: Bool = false) {
+        guard needUnlock == true,
+              let defaultCard = LXNFCCardManager.shared.getDefaultCard() else {
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.startUnlockNFCCard(cardModel: defaultCard)
         }
     }
     

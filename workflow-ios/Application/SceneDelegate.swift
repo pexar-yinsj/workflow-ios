@@ -61,7 +61,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               components != nil else {
             return
         }
-        LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCURL)
+        LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCClassString)
     }
     
     func sceneDidDisconnect(_ scene: UIScene) {

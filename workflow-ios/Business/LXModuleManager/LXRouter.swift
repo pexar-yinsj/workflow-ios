@@ -12,7 +12,7 @@ struct LXRouterConst {
     static let jumpPath = "jumpPath"
     static let id = "id"
     // 在这里配置多个需要跳转到 App 内的二级页面的 VC 相关 URL
-    static let nfcMainVCURL = "LXNFCMainVC"
+    static let nfcMainVCClassString = "LXNFCMainVC"
 }
 
 /**
@@ -35,7 +35,7 @@ class LXRouter: NSObject {
             let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
             if host == LXRouterConst.jumpPath,
                let vcClassName = queryItems?.first(where: { $0.name == LXRouterConst.id })?.value,
-               (vcClassName == LXRouterConst.nfcMainVCURL) {
+               (vcClassName == LXRouterConst.nfcMainVCClassString) {
                 self.jumpToNFCMainVC(vcClassName)
                 return
             }
@@ -44,9 +44,22 @@ class LXRouter: NSObject {
     
     // 跳转到 NFC 首页
     public func jumpToNFCMainVC (_ vcClassName: String) {
-        guard vcClassName == LXRouterConst.nfcMainVCURL else {
+        guard vcClassName == LXRouterConst.nfcMainVCClassString else {
             return
         }
+        
+        if let currentVC = UIViewController.topMostViewController,
+           String(describing: type(of: currentVC)) == LXRouterConst.nfcMainVCClassString,
+           let nav = currentVC.navigationController,
+           let nfcMainVC = self.instantiateVC(named: vcClassName) {
+            // 当前正处在 LXNFCMainVC 页面，先移除，然后再 push 一个新的
+            var vcs = nav.viewControllers
+            vcs.removeLast()
+            vcs.append(nfcMainVC)
+            nav.setViewControllers(vcs, animated: false)
+            return
+        }
+        
         // 需要判断如果当前在 NFC 的二级页面，就不能跳转解锁页
         guard let rootVC = self.getWindowRootVC(),
               let topMostVC = UIViewController.topMostViewController,
