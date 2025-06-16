@@ -347,3 +347,24 @@
 "app_go_to_setting" = "설정으로 이동";
 "app_nfc_unlocking_tip" = "잠금 해제 중... 장치를 움직이지 마세요.";
 "app_password_verified" = "비밀번호가 확인되었습니다";
+
+"app_nfc_clip_open_app" = "앱 열기";
+"app_nfc_clip_complete_setup" = "앱에서 설정 완료";
+"app_nfc_clip_require_app" = "NFC 잠금 해제에 앱이 필요합니다.";
+"app_nfc_clip_add_device_before_use" = "NFC 잠금 해제 기능을 사용하기 전에 앱에서 장치를 추가하세요.";
+"app_nfc_clip_download_before_use" = "Lexar NFC 암호화 SSD 잠금 해제 기능을 사용하려면 앱을 다운로드하고 설정을 완료하세요.";
+"app_nfc_clip_download_app" = "앱 다운로드";
+"app_nfc_scan_alert_bring_device_close" = "장치를 전화 뒷면 상단 영역에 가까이 대고 몇 초 동안 유지하세요.";
+"app_nfc_delete_alert" = "제거되었습니다";
+"app_nfc_change_name_fail" = "이름 변경에 실패했습니다. 다시 시도하세요.";
+"app_nfc_add_fail" = "추가 실패";
+"app_nfc_enter_name_placeholder" = "장치 이름을 입력하세요.";
+"app_nfc_password_empty_tip" = "비밀번호는 비워둘 수 없습니다.";
+"app_nfc_start_scan" = "스캔 시작";
+"app_nfc_failed_copy" = "복사 실패";
+"app_nfc_save_fail_no_access" = "저장 실패. 설정에서 사진 액세스를 활성화하세요.";
+"app_nfc_open_photo_access_in_setting" = "시스템 설정에서 “개인 정보 -> 사진”으로 이동하여 “Lexar”가 사진에 액세스하도록 허용하세요.";
+"app_nfc_save_to_photo_success" = "사진에 저장됨";
+"app_nfc_save_to_photo_fail" = "저장 실패";
+"app_nfc_share_fail" = "공유 실패";
+"app_nfc_recoverykey_invalid" = "유효하지 않은 복구 키입니다.";

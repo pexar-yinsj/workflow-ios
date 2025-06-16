@@ -346,3 +346,23 @@
 "app_nfc_unlocking_tip" = "正在解锁… 请勿移动您的设备";
 "app_password_verified" = "验证成功";
 
+"app_nfc_clip_open_app" = "打开应用";
+"app_nfc_clip_complete_setup" = "在应用中完成设置";
+"app_nfc_clip_require_app" = "NFC 解锁需要应用";
+"app_nfc_clip_add_device_before_use" = "请在使用 NFC 解锁功能前在应用中添加设备。";
+"app_nfc_clip_download_before_use" = "请下载应用并完成设置以使用 Lexar NFC 加密 SSD 解锁功能。";
+"app_nfc_clip_download_app" = "下载应用";
+"app_nfc_scan_alert_bring_device_close" = "将设备靠近手机背面顶部区域并保持几秒钟。";
+"app_nfc_delete_alert" = "已移除";
+"app_nfc_change_name_fail" = "更改名称失败，请重试。";
+"app_nfc_add_fail" = "添加失败";
+"app_nfc_enter_name_placeholder" = "输入设备名称";
+"app_nfc_password_empty_tip" = "密码不能为空";
+"app_nfc_start_scan" = "开始扫描";
+"app_nfc_failed_copy" = "复制失败";
+"app_nfc_save_fail_no_access" = "保存失败。请在设置中启用照片访问权限。";
+"app_nfc_open_photo_access_in_setting" = "前往系统设置中的“隐私 -> 照片”，允许“Lexar”访问您的照片。";
+"app_nfc_save_to_photo_success" = "已保存到照片";
+"app_nfc_save_to_photo_fail" = "保存失败";
+"app_nfc_share_fail" = "分享失败";
+"app_nfc_recoverykey_invalid" = "恢复密钥无效";

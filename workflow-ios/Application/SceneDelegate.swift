@@ -30,22 +30,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-        // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
+        // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).、
+        logInfo("NFC ============ openURLContexts111")
+        
         // 替换主Bundle以使用自定义Bundle
         object_setClass(Bundle.main, Bundle.self)
-        
         guard let windowScene = (scene as? UIWindowScene) else { return }
-        
         // 初始化数据库
         initializeDatabase()
-        
-        
         MMKV.initialize()
-        
         window = UIWindow(windowScene: windowScene)
-        
-        selectRootViewController()
-        
+        selectRootViewController(scene, connectionOptions: connectionOptions)
         window?.makeKeyAndVisible()
     }
     
@@ -54,6 +49,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard url.scheme == LXNFCConst.appURLScheme else { return }
 
         LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+    }
+    
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        let url = userActivity.webpageURL
+        let components = NSURLComponents(url: LXNFCConst.nfcJumpEnterUrl,
+                                         resolvingAgainstBaseURL: true)
+        
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              url != nil,
+              components != nil else {
+            return
+        }
+        LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCURL)
     }
     
     func sceneDidDisconnect(_ scene: UIScene) {
@@ -91,7 +99,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // 文件校验 默认开启
     }
     
-    func selectRootViewController() {
+    func selectRootViewController(_ scene: UIScene, connectionOptions: UIScene.ConnectionOptions) {
         let vc = LXPrivacyVC()
         vc.acceptClosure = { [self] in
             // 用户点了允许才能启动上报
@@ -106,6 +114,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
         }
         window?.rootViewController = vc
+        
+        // 延迟处理 NFC 启动传入的 URL（确保 UI 已加载）
+        if let userActivity = connectionOptions.userActivities.first {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                self.scene(scene, continue: userActivity)
+            }
+        }
     }
 
     func showDataReportingConfirmationAlert(pendingRootViewController vc: UIViewController) {

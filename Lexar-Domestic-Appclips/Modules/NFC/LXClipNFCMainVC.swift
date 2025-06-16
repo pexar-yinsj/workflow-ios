@@ -142,7 +142,7 @@ class LXClipNFCMainVC: UIViewController {
     private func clickBottomBtnAction () {
         if isMainAppInstalled() {
             // 打开 App 事件，跳转到 NFC 首页
-            UIApplication.shared.open(LXNFCConst.nfcMainVCURL)
+            UIApplication.shared.open(LXNFCConst.nfcMainVCURL) 
         } else {
             // 下载 App
             if isOverlayPresented {

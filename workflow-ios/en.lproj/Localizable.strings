@@ -346,3 +346,24 @@
 "app_nfc_unlocking_tip" = "Unlocking… Please don't move your device";
 "app_password_verified" = "Password Verified";
 
+"app_nfc_clip_open_app" = "Open App";
+"app_nfc_clip_complete_setup" = "Complete Setup in App";
+"app_nfc_clip_require_app" = "App Required for NFC Unlock";
+"app_nfc_clip_add_device_before_use" = "Please add the device in the app before using the NFC unlocking feature.";
+"app_nfc_clip_download_before_use" = "Please download the app complete the setup to use the Lexar NFC Encryption SSD unlocking feature.";
+"app_nfc_clip_download_app" = "Download App";
+"app_nfc_scan_alert_bring_device_close" = "Bring your device close to the top area on the back of your phone and hold for a few seconds.";
+"app_nfc_delete_alert" = "is removed";
+"app_nfc_change_name_fail" = "Change name fail, please try again.";
+"app_nfc_add_fail" = "Add Fail";
+"app_nfc_enter_name_placeholder" = "Enter device name";
+"app_nfc_password_empty_tip" = "Password can not be empty";
+"app_nfc_start_scan" = "Start Scan";
+"app_nfc_failed_copy" = "Failed to copy";
+"app_nfc_save_fail_no_access" = "Save Failed. Please enable photo access in your settings.";
+"app_nfc_open_photo_access_in_setting" = "Go to “Privacy -> Photos“ in system settings and allow “Lexar“ to access your photos.";
+"app_nfc_save_to_photo_success" = "Saved to Photos";
+"app_nfc_save_to_photo_fail" = "Failed to save";
+"app_nfc_share_fail" = "Failed to share";
+"app_nfc_recoverykey_invalid" = "Invalid Recovery Key";
+

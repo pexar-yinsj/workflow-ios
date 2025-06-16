@@ -19,13 +19,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         window = UIWindow(windowScene: windowScene)
-        
+        setClipRootVC()
+    }
+    
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        // 处理 App Clip 调用
+        handleUserActivity(userActivity)
+    }
+    
+    private func setClipRootVC () {
         let nfcMainVC = LXClipNFCMainVC()
         let navController = LXNavigationController(rootViewController: nfcMainVC)
         window?.rootViewController = navController
         window?.makeKeyAndVisible()
-        // 处理启动选项
-        handleLaunchOptions(connectionOptions)
     }
     
     // 处理启动参数和 Universal Links
@@ -34,24 +40,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let userActivity = connectionOptions.userActivities.first {
             handleUserActivity(userActivity)
         } else {
-            print("[Lexar_Domestic_Appclips]--handleLaunchOptions 没有 userActivity，可能不是通过 Universal Link/NFC 进入")
+            print("[========== Lexar_Domestic_Appclips]--handleLaunchOptions 没有 userActivity，可能不是通过 Universal Link/NFC 进入")
         }
     }
     
-    // 处理用户活动（如 Universal Links）
+    // 处理 URL
     private func handleUserActivity(_ userActivity: NSUserActivity) {
-        // 可以根据 userActivity 执行特定操作
-        if let url = userActivity.webpageURL {
-            // 处理 URL
-            print("[Lexar_Domestic_Appclips]--App Clip 启动 URL: \(url)")
-        } else {
-            print("[Lexar_Domestic_Appclips]--App Clip ⚠️ userActivity 无 URL")
+        let url = userActivity.webpageURL
+        let components = NSURLComponents(url: LXNFCConst.nfcJumpEnterUrl, resolvingAgainstBaseURL: true)
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              url != nil,
+              components != nil else {
+            print("[========== Lexar_Domestic_Appclips]--handleUserActivity 可能不是通过 Universal Link/NFC 进入")
+            return
         }
-    }
-    
-    // 处理持续的用户活动
-    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-        // 处理 App Clip 调用
-        handleUserActivity(userActivity)
+        // 当用户升级或下载了主 App 以后，App Clip 会直接打开主 App。因此也需要处理通用链接（Universal Links）的网址
+        setClipRootVC()
     }
 }

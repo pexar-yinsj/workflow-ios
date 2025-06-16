@@ -346,3 +346,23 @@
 "app_nfc_unlocking_tip" = "Entsperren… Bitte bewegen Sie Ihr Gerät nicht";
 "app_password_verified" = "Passwort überprüft";
 
+"app_nfc_clip_open_app" = "App öffnen";
+"app_nfc_clip_complete_setup" = "Einrichtung in der App abschließen";
+"app_nfc_clip_require_app" = "App für NFC-Entsperrung erforderlich";
+"app_nfc_clip_add_device_before_use" = "Bitte fügen Sie das Gerät in der App hinzu, bevor Sie die NFC-Entsperrfunktion verwenden.";
+"app_nfc_clip_download_before_use" = "Bitte laden Sie die App herunter und schließen Sie die Einrichtung ab, um die Lexar NFC Encryption SSD-Entsperrfunktion zu nutzen.";
+"app_nfc_clip_download_app" = "App herunterladen";
+"app_nfc_scan_alert_bring_device_close" = "Halten Sie Ihr Gerät nahe an den oberen Bereich auf der Rückseite Ihres Telefons und halten Sie es einige Sekunden lang.";
+"app_nfc_delete_alert" = "wurde entfernt";
+"app_nfc_change_name_fail" = "Namensänderung fehlgeschlagen, bitte versuchen Sie es erneut.";
+"app_nfc_add_fail" = "Hinzufügen fehlgeschlagen";
+"app_nfc_enter_name_placeholder" = "Geben Sie den Gerätenamen ein";
+"app_nfc_password_empty_tip" = "Passwort darf nicht leer sein";
+"app_nfc_start_scan" = "Scan starten";
+"app_nfc_failed_copy" = "Kopieren fehlgeschlagen";
+"app_nfc_save_fail_no_access" = "Speichern fehlgeschlagen. Bitte aktivieren Sie den Fotozugriff in Ihren Einstellungen.";
+"app_nfc_open_photo_access_in_setting" = "Gehen Sie zu “Datenschutz -> Fotos“ in den Systemeinstellungen und erlauben Sie “Lexar“, auf Ihre Fotos zuzugreifen.";
+"app_nfc_save_to_photo_success" = "In Fotos gespeichert";
+"app_nfc_save_to_photo_fail" = "Speichern fehlgeschlagen";
+"app_nfc_share_fail" = "Teilen fehlgeschlagen";
+"app_nfc_recoverykey_invalid" = "Ungültiger Wiederherstellungsschlüssel";

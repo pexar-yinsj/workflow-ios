@@ -349,3 +349,23 @@
 "app_nfc_unlocking_tip" = "Sblocco in corso… Non muovere il dispositivo";
 "app_password_verified" = "Password verificata";
 
+"app_nfc_clip_open_app" = "Apri l'app";
+"app_nfc_clip_complete_setup" = "Completa la configurazione nell'app";
+"app_nfc_clip_require_app" = "App necessaria per lo sblocco NFC";
+"app_nfc_clip_add_device_before_use" = "Aggiungi il dispositivo nell'app prima di utilizzare la funzione di sblocco NFC.";
+"app_nfc_clip_download_before_use" = "Scarica l'app e completa la configurazione per utilizzare la funzione di sblocco del Lexar NFC Encryption SSD.";
+"app_nfc_clip_download_app" = "Scarica l'app";
+"app_nfc_scan_alert_bring_device_close" = "Avvicina il dispositivo all'area superiore sul retro del telefono e tienilo fermo per alcuni secondi.";
+"app_nfc_delete_alert" = "è stato rimosso";
+"app_nfc_change_name_fail" = "Cambio del nome non riuscito, riprova.";
+"app_nfc_add_fail" = "Aggiunta non riuscita";
+"app_nfc_enter_name_placeholder" = "Inserisci il nome del dispositivo";
+"app_nfc_password_empty_tip" = "La password non può essere vuota";
+"app_nfc_start_scan" = "Avvia scansione";
+"app_nfc_failed_copy" = "Copia non riuscita";
+"app_nfc_save_fail_no_access" = "Salvataggio non riuscito. Abilita l'accesso alle foto nelle impostazioni.";
+"app_nfc_open_photo_access_in_setting" = "Vai su ”Privacy -> Foto“ nelle impostazioni di sistema e consenti a ”Lexar“ di accedere alle tue foto.";
+"app_nfc_save_to_photo_success" = "Salvato nelle foto";
+"app_nfc_save_to_photo_fail" = "Salvataggio non riuscito";
+"app_nfc_share_fail" = "Condivisione non riuscita";
+"app_nfc_recoverykey_invalid" = "Chiave di ripristino non valida";

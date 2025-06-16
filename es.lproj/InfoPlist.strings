@@ -7,4 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Permita el acceso a su biblioteca de fotos para respaldar de forma segura sus fotos y videos locales en un almacenamiento externo.";
-"NFCReaderUsageDescription" = "";
+"NFCReaderUsageDescription" = "Usado para desbloquear el SSD";

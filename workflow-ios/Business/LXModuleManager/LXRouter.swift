@@ -36,18 +36,29 @@ class LXRouter: NSObject {
             if host == LXRouterConst.jumpPath,
                let vcClassName = queryItems?.first(where: { $0.name == LXRouterConst.id })?.value,
                (vcClassName == LXRouterConst.nfcMainVCURL) {
-                // 跳转到 NFC 首页
-                // TODO: - 需要判断如果当前在 NFC 的二级页面，就不能跳转解锁页
-                guard let rootVC = self.getWindowRootVC(), let nfcMainVC = self.instantiateVC(named: vcClassName) else {
-                    return
-                }
-                let navController = LXNavigationController(rootViewController: nfcMainVC)
-                navController.modalPresentationStyle = .fullScreen
-                navController.modalTransitionStyle = .coverVertical
-                rootVC.present(navController, animated: true, completion: {})
+                self.jumpToNFCMainVC(vcClassName)
                 return
             }
         }
+    }
+    
+    // 跳转到 NFC 首页
+    public func jumpToNFCMainVC (_ vcClassName: String) {
+        guard vcClassName == LXRouterConst.nfcMainVCURL else {
+            return
+        }
+        // 需要判断如果当前在 NFC 的二级页面，就不能跳转解锁页
+        guard let rootVC = self.getWindowRootVC(),
+              let topMostVC = UIViewController.topMostViewController,
+              !topMostVC.isUnderNavigationController(navigationControllerType: LXNavigationController.self,
+                                                     rootViewControllerType: NSClassFromString(vcClassName).self as! UIViewController.Type),
+              let nfcMainVC = self.instantiateVC(named: vcClassName) else {
+            return
+        }
+        let navController = LXNavigationController(rootViewController: nfcMainVC)
+        navController.modalPresentationStyle = .fullScreen
+        navController.modalTransitionStyle = .coverVertical
+        rootVC.present(navController, animated: true, completion: {})
     }
     
     // MARK: - Private Methods
