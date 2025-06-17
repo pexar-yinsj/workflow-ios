@@ -6,5 +6,5 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "Permita o acesso à sua biblioteca de fotos para fazer backup de suas fotos e vídeos locais com segurança em um armazenamento externo.";
+"NSPhotoLibraryUsageDescription" = "Permita o acesso à sua Biblioteca de Fotos para habilitar o backup, restauração e importação de fotos.";
 "NFCReaderUsageDescription" = "Usado para desbloquear o SSD";

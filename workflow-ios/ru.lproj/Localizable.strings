@@ -317,11 +317,11 @@
 "app_nfc_copied" = "Скопировано";
 "app_nfc_saved_to_photos" = "Изображение сохранено в %@";
 "app_nfc_share_recovery_key_title" = "Ключ восстановления для Lexar NFC Encryption SSD с SN: %@";
-"app_nfc_copy" = "Копировать";
+"app_nfc_copy" = "Копировать (Рекомендуется)";
 "app_nfc_save_to_clipboard" = "Скопируйте ключ в буфер обмена и вставьте его туда, где он вам нужен";
 "app_nfc_save_as_photo" = "Сохранить как фото";
 "app_nfc_save_to_your_device_album" = "Сохраните ключ как фото в ваших альбомах";
-"app_nfc_send_to" = "Отправить в";
+"app_nfc_send_to" = "Отправить в (Рекомендуется)";
 "app_nfc_send_to_tip" = "Поделитесь ключом через электронную почту, SMS или другие инструменты";
 "app_nfc_bind_complete_tip" = "Lexar NFC Encryption SSD готов к использованию!";
 "app_nfc_create_recovery_key" = "Создать ключ восстановления";
@@ -355,7 +355,7 @@
 "app_nfc_clip_download_before_use" = "Загрузите приложение и завершите настройку, чтобы использовать функцию разблокировки Lexar NFC Encryption SSD.";
 "app_nfc_clip_download_app" = "Скачать приложение";
 "app_nfc_scan_alert_bring_device_close" = "Поднесите устройство к верхней части задней стороны телефона и удерживайте несколько секунд.";
-"app_nfc_delete_alert" = "удалено";
+"app_nfc_delete_alert" = "Устройство удалено";
 "app_nfc_change_name_fail" = "Не удалось изменить имя, попробуйте снова.";
 "app_nfc_add_fail" = "Не удалось добавить";
 "app_nfc_enter_name_placeholder" = "Введите имя устройства";

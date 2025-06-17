@@ -318,11 +318,11 @@
 "app_nfc_copied" = "已複製";
 "app_nfc_saved_to_photos" = "圖像已保存到 %@";
 "app_nfc_share_recovery_key_title" = "Lexar NFC 加密 SSD 的恢復密鑰，序列號：%@";
-"app_nfc_copy" = "複製";
+"app_nfc_copy" = "複製（推薦）";
 "app_nfc_save_to_clipboard" = "將密鑰複製到剪貼板並粘貼到您需要的地方";
 "app_nfc_save_as_photo" = "保存為照片";
 "app_nfc_save_to_your_device_album" = "將密鑰保存為照片到您的相冊中";
-"app_nfc_send_to" = "發送到";
+"app_nfc_send_to" = "發送到（推薦）";
 "app_nfc_send_to_tip" = "通過電子郵件、短信或其他工具共享密鑰";
 "app_nfc_bind_complete_tip" = "Lexar NFC 加密 SSD 現在可以使用了！";
 "app_nfc_create_recovery_key" = "創建恢復密鑰";
@@ -356,7 +356,7 @@
 "app_nfc_clip_download_before_use" = "請下載應用並完成設置以使用 Lexar NFC 加密 SSD 解鎖功能。";
 "app_nfc_clip_download_app" = "下載應用";
 "app_nfc_scan_alert_bring_device_close" = "將設備靠近手機背面頂部區域並保持幾秒鐘。";
-"app_nfc_delete_alert" = "已移除";
+"app_nfc_delete_alert" = "裝置已移除";
 "app_nfc_change_name_fail" = "更改名稱失敗，請重試。";
 "app_nfc_add_fail" = "添加失敗";
 "app_nfc_enter_name_placeholder" = "輸入設備名稱";

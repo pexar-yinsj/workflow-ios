@@ -112,7 +112,8 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
             // 从本地移除设备
             let (success, msg) = LXNFCCardManager.shared.deleteNFCCardModel(serialNumber: cardModel.serialNumber, model: cardModel)
             if success {
-                let title = String(format:"%@ %@", cardModel.card_name,"app_nfc_delete_alert".lx_localized())
+//                let title = String(format:"%@ %@", cardModel.card_name,"app_nfc_delete_alert".lx_localized())
+                let title = "app_nfc_delete_alert".lx_localized()
                 
                 let allowCallback = { [weak self] in
                     guard let self = self else { return }

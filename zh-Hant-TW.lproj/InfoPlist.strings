@@ -6,5 +6,5 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "允許存取您的照片圖庫，以將本機的照片和影片安全地備份到外部儲存空間。";
+"NSPhotoLibraryUsageDescription" = "允許訪問您的照片庫以啟用備份、恢復和照片導入。";
 "NFCReaderUsageDescription" = "用於解鎖 SSD";

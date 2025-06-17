@@ -6,5 +6,5 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "外部ストレージにローカルの写真やビデオを安全にバックアップするために、フォトライブラリへのアクセスを許可してください。";
+"NSPhotoLibraryUsageDescription" = "バックアップ、復元、および写真のインポートを有効にするためにフォトライブラリへのアクセスを許可してください。";
 "NFCReaderUsageDescription" = "SSD を解除するために使用されます";

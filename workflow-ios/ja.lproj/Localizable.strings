@@ -317,11 +317,11 @@
 "app_nfc_copied" = "コピー済み";
 "app_nfc_saved_to_photos" = "画像が %@ に保存されました。";
 "app_nfc_share_recovery_key_title" = "Lexar NFC 暗号化 SSD の復旧キー（SN：%@）";
-"app_nfc_copy" = "コピー";
+"app_nfc_copy" = "コピー（推奨）";
 "app_nfc_save_to_clipboard" = "キーをクリップボードにコピーして必要な場所に貼り付けてください";
 "app_nfc_save_as_photo" = "写真として保存";
 "app_nfc_save_to_your_device_album" = "キーを写真としてアルバムに保存してください";
-"app_nfc_send_to" = "送信先";
+"app_nfc_send_to" = "送信先（推奨）";
 "app_nfc_send_to_tip" = "キーをメール、SMS、その他のツールで共有してください";
 "app_nfc_bind_complete_tip" = "Lexar NFC 暗号化 SSD は今すぐ使用できます！";
 "app_nfc_create_recovery_key" = "復旧キーを作成";
@@ -355,7 +355,7 @@
 "app_nfc_clip_download_before_use" = "Lexar NFC 暗号化 SSD の解除機能を使用するには、アプリをダウンロードしてセットアップを完了してください。";
 "app_nfc_clip_download_app" = "アプリをダウンロード";
 "app_nfc_scan_alert_bring_device_close" = "デバイスを電話の背面上部に近づけ、数秒間そのまま保持してください。";
-"app_nfc_delete_alert" = "削除されました";
+"app_nfc_delete_alert" = "デバイスが削除されました";
 "app_nfc_change_name_fail" = "名前の変更に失敗しました。もう一度お試しください。";
 "app_nfc_add_fail" = "追加に失敗しました";
 "app_nfc_enter_name_placeholder" = "デバイス名を入力してください";

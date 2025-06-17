@@ -318,11 +318,11 @@
 "app_nfc_copied" = "Copiato";
 "app_nfc_saved_to_photos" = "Immagine salvata in %@";
 "app_nfc_share_recovery_key_title" = "Chiave di ripristino per Lexar NFC Encryption SSD con SN: %@";
-"app_nfc_copy" = "Copia";
+"app_nfc_copy" = "Copia (Consigliato)";
 "app_nfc_save_to_clipboard" = "Copia la chiave negli appunti e incollala ovunque ti serva";
 "app_nfc_save_as_photo" = "Salva come foto";
 "app_nfc_save_to_your_device_album" = "Salva la chiave come foto nei tuoi album";
-"app_nfc_send_to" = "Invia a";
+"app_nfc_send_to" = "Invia a (Consigliato)";
 "app_nfc_send_to_tip" = "Condividi la chiave via e-mail, SMS o altri strumenti";
 "app_nfc_bind_complete_tip" = "Il Lexar NFC Encryption SSD è pronto per l'uso!";
 "app_nfc_create_recovery_key" = "Crea una chiave di ripristino";
@@ -356,7 +356,7 @@
 "app_nfc_clip_download_before_use" = "Scarica l'app e completa la configurazione per utilizzare la funzione di sblocco del Lexar NFC Encryption SSD.";
 "app_nfc_clip_download_app" = "Scarica l'app";
 "app_nfc_scan_alert_bring_device_close" = "Avvicina il dispositivo all'area superiore sul retro del telefono e tienilo fermo per alcuni secondi.";
-"app_nfc_delete_alert" = "è stato rimosso";
+"app_nfc_delete_alert" = "Il dispositivo è stato rimosso";
 "app_nfc_change_name_fail" = "Cambio del nome non riuscito, riprova.";
 "app_nfc_add_fail" = "Aggiunta non riuscita";
 "app_nfc_enter_name_placeholder" = "Inserisci il nome del dispositivo";

@@ -119,18 +119,6 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                            })
                                        }
                                    }),
-            LXNFCSaveKeySheetModel(iconName: "nfc_key_photo",
-                                   title: "app_nfc_save_as_photo".lx_localized(),
-                                   description: "app_nfc_save_to_your_device_album".lx_localized(),
-                                   clickedClosure: { [weak self] in
-                                       guard let self = self else { return }
-                                       DispatchQueue.main.async {
-                                           self.actionSheetVC?.dismissAnimate({
-                                               // 点击 Action Sheet 中的 Save as photo，将助记词内容生成图片保存至系统相册
-                                               self.clickSaveToAlbum(view: self.keyView, height: height)
-                                           })
-                                       }
-                                   }),
             LXNFCSaveKeySheetModel(iconName: "nfc_key_share",
                                    title: "app_nfc_send_to".lx_localized(),
                                    description: "app_nfc_send_to_tip".lx_localized(),
@@ -140,6 +128,18 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                                            self.actionSheetVC?.dismissAnimate({
                                                // 点击 Action Sheet 中的 send to，将助记词分享至第三方应用
                                                self.shareRecoveryKeyToThirdApp()
+                                           })
+                                       }
+                                   }),
+            LXNFCSaveKeySheetModel(iconName: "nfc_key_photo",
+                                   title: "app_nfc_save_as_photo".lx_localized(),
+                                   description: "app_nfc_save_to_your_device_album".lx_localized(),
+                                   clickedClosure: { [weak self] in
+                                       guard let self = self else { return }
+                                       DispatchQueue.main.async {
+                                           self.actionSheetVC?.dismissAnimate({
+                                               // 点击 Action Sheet 中的 Save as photo，将助记词内容生成图片保存至系统相册
+                                               self.clickSaveToAlbum(view: self.keyView, height: height)
                                            })
                                        }
                                    })

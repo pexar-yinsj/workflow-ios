@@ -6,5 +6,5 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "Consenti l'accesso alla tua libreria foto per eseguire in modo sicuro il backup di foto e video locali su un'unità di archiviazione esterna.";
+"NSPhotoLibraryUsageDescription" = "Consenti l'accesso alla tua libreria fotografica per abilitare il backup, il ripristino e l'importazione di foto.";
 "NFCReaderUsageDescription" = "Utilizzato per sbloccare l'SSD";

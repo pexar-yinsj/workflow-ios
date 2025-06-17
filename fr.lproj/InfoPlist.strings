@@ -6,5 +6,5 @@
   
 */
 
-"NSPhotoLibraryUsageDescription" = "Autorisez l'accès à votre photothèque pour sauvegarder en toute sécurité vos photos et vidéos locales sur un stockage externe.";
+"NSPhotoLibraryUsageDescription" = "Autorisez l'accès à votre photothèque pour activer la sauvegarde, la restauration et l'importation de photos.";
 "NFCReaderUsageDescription" = "Utilisé pour déverrouiller le SSD";

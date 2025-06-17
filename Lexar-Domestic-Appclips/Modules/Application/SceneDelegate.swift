@@ -43,7 +43,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             print("[========== Lexar_Domestic_Appclips]--handleLaunchOptions 没有 userActivity，可能不是通过 Universal Link/NFC 进入")
         }
     }
-    
+        
     // 处理 URL
     private func handleUserActivity(_ userActivity: NSUserActivity) {
         let url = userActivity.webpageURL
