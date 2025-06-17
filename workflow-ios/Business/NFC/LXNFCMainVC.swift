@@ -35,7 +35,13 @@ class LXNFCMainVC: LXNFCBaseVC {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        updateView(needUnlock: true)
+        if isMovingToParent {
+            // 第一次 push 到 LXNFCMainVC
+            updateView(needUnlock: true)
+        } else {
+            // 从其他页面返回 LXNFCMainVC
+            updateView(needUnlock: false)
+        }
     }
     
     // MARK: - Private Methods
