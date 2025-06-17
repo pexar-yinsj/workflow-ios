@@ -299,7 +299,7 @@
 "app_password_do_not_match" = "Passwörter stimmen nicht überein";
 "app_forget_password" = "Passwort vergessen";
 "app_nfc_check_led_change_pwd_tip" = "LED aus zeigt an, dass das Passwort erfolgreich geändert wurde. Wenn es noch an ist, versuchen Sie es erneut.";
-"app_nfc_check_led_decrypt_tip" = "LED aus zeigt an, dass das Gerät entsperrt ist. Wenn es noch an ist, versuchen Sie es erneut. Das Gerät wird automatisch gesperrt, wenn es getrennt wird.";
+"app_nfc_check_led_decrypt_tip" = "LED aus bedeutet entsperrt. Wenn an,\n versuchen Sie es erneut. Sperrt\n automatisch bei Trennung.";
 "app_nfc_check_led_re_added_tip" = "LED aus zeigt an, dass das Gerät erneut hinzugefügt wurde. Wenn es noch an ist, versuchen Sie es erneut.";
 "app_nfc_reader_add_new_pssd_tip" = "Ein neues Gerät einrichten";
 "app_nfc_reader_add_exist_pssd" = "NFC-Verschlüsselung SSD erneut hinzufügen";
@@ -352,7 +352,7 @@
 "app_nfc_clip_add_device_before_use" = "Bitte fügen Sie das Gerät in der App hinzu, bevor Sie die NFC-Entsperrfunktion verwenden.";
 "app_nfc_clip_download_before_use" = "Bitte laden Sie die App herunter und schließen Sie die Einrichtung ab, um die Lexar NFC Encryption SSD-Entsperrfunktion zu nutzen.";
 "app_nfc_clip_download_app" = "App herunterladen";
-"app_nfc_scan_alert_bring_device_close" = "Halten Sie Ihr Gerät nahe an den oberen Bereich auf der Rückseite Ihres Telefons und halten Sie es einige Sekunden lang.";
+"app_nfc_scan_alert_bring_device_close" = "Halten Sie Ihr Gerät an die obere\n Rückseite Ihres Telefons und warten\n Sie kurz.";
 "app_nfc_delete_alert" = "Gerät wurde entfernt";
 "app_nfc_change_name_fail" = "Namensänderung fehlgeschlagen, bitte versuchen Sie es erneut.";
 "app_nfc_add_fail" = "Hinzufügen fehlgeschlagen";
