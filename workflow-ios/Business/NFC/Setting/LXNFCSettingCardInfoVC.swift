@@ -34,9 +34,10 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
     
     // MARK: - Private Methods
     private func setupUI () {
-        view.backgroundColor = getLexarColor(type: .color_background0)
+        view.backgroundColor = getLexarColor(type: .color_background0)        
         // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController, let cardName = self.cardModel?.card_name {
+        if let nav = navigationController as? LXNavigationController,
+           let cardName = self.cardModel?.card_name {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back_title, rightItemsType: .r_none, leftTitle: cardName)
         }
         

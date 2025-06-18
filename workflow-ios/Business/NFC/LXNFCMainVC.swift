@@ -55,10 +55,38 @@ class LXNFCMainVC: LXNFCBaseVC {
         self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         if let cards = self.allNFCCards, cards.count > 0 {
             // 设置 NavigationBar
-            if let nav = navigationController as? LXNavigationController {
+            if let nav = navigationController as? LXNavigationController,
+               let navBar = nav.navigationBar as? LXNavigationBar {
                 let rightSettingBtnTapClosure = { [weak self] in
                     guard let self = self else { return }
                     self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
+                    
+                    navBar.onRightCloseBtnTapped = { [weak self] in
+                        guard let self = self else { return }
+                        if let topController = getTopMostViewController() {
+                            topController.view.endEditing(true)
+                        }
+                        // 弹窗前稍作延迟，确保系统完成收起键盘动画
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
+                            let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+                                // 停留在当前页面
+                            }
+                            alert.addAction(noAction)
+                            let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+                                if let targetVC = self.navigationController?.viewControllers.first(where: { $0 is LXNFCSettingCardInfoVC }) as? LXNFCSettingCardInfoVC {
+                                    self.navigationController?.popToViewController(targetVC, animated: true)
+                                } else {
+                                    // 兜底
+                                    self.navigationController?.popToRootViewController(animated: true)
+                                }
+                            }
+                            alert.addAction(yesAction)
+                            noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                            yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                            self.present(alert, animated: true, completion: nil)
+                        }
+                    }
                 }
                 nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized(), rightSettingBtnTapClosure: rightSettingBtnTapClosure)
             }
@@ -134,6 +162,33 @@ class LXNFCMainVC: LXNFCBaseVC {
     
     // 展示 Add Device & Re-add Device 对应的 ActionSheet
     private func presentAddDeviceActionSheet () {
+        if let nav = navigationController as? LXNavigationController,
+           let navBar = nav.navigationBar as? LXNavigationBar {
+            // 在这里重新设置导航栏上右上角 X 的点击回调
+            navBar.onRightCloseBtnTapped = { [weak self] in
+                guard let self = self else { return }
+                self.view.endEditing(true)
+                if let topController = getTopMostViewController() {
+                    topController.view.endEditing(true)
+                }
+                // 弹窗前稍作延迟，确保系统完成收起键盘动画
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
+                    let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+                        // 停留在当前页面
+                    }
+                    alert.addAction(noAction)
+                    let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+                        self.navigationController?.popToRootViewController(animated: true)
+                    }
+                    alert.addAction(yesAction)
+                    noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                    yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                    self.present(alert, animated: true, completion: nil)
+                }
+            }
+        }
+        
         let models = [
             LXAddNFCDeviceSheetModel(title: "app_nfc_reader_add_new_pssd".lx_localized(),
                                      description: "app_nfc_reader_add_new_pssd_tip".lx_localized(),

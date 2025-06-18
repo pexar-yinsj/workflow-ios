@@ -76,8 +76,9 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         if (leftBackBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onLeftBackBtnTapped = leftBackBtnTapClosure
-        } else {
-            // 兜底，点击了 backButton 后的回调，回到上一级
+        } else if navBar.onLeftBackBtnTapped == nil {
+            // 如果已经设置了回调则延续上一个 UIViewController 设置的回调
+            // 如果没有设置回调则走兜底，点击了 backButton 后的回调，回到上一级
             navBar.onLeftBackBtnTapped = { [weak self] in
                 self?.popViewController(animated: true)
             }
@@ -85,8 +86,9 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         if (rightCloseBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onRightCloseBtnTapped = rightCloseBtnTapClosure
-        } else {
-            // 兜底，回到 NavigationController 的 rootVC
+        } else if navBar.onRightCloseBtnTapped == nil {
+            // 如果已经设置了回调则延续上一个 UIViewController 设置的回调
+            // 如果没有设置回调则走兜底，回到 NavigationController 的 rootVC
             navBar.onRightCloseBtnTapped = { [weak self] in
                 self?.popToRootViewController(animated: true)
             }
@@ -95,8 +97,9 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         if (rightDismissBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onRightDismissBtnTapped = rightDismissBtnTapClosure
-        } else {
-            // 兜底，直接退出整个 UINavigationController
+        } else if navBar.onRightDismissBtnTapped == nil {
+            // 如果已经设置了回调则延续上一个 UIViewController 设置的回调
+            // 如果没有设置回调则走兜底，点击了 backButton 后的回调，回到上一级
             navBar.onRightDismissBtnTapped = { [weak self] in
                 self?.dismiss(animated: true, completion: nil)
             }
@@ -105,12 +108,12 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         if (rightSettingBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onRightSettingBtnTapped = rightSettingBtnTapClosure
-        } else {
-            // 兜底
+        } else if navBar.onRightSettingBtnTapped == nil {
+            // 如果已经设置了回调则延续上一个 UIViewController 设置的回调
+            // 如果没有设置回调则走兜底
             navBar.onRightSettingBtnTapped = {
-#if DEBUG
+#if DEBUG && !APPCLIP
                 // 在 debug 环境给用户弹出错误提示
-#if !APPCLIP
                 LXCustomToast.shared.show(
                     message: "!!!! 请添加点击设置 button 的回调",
                     icon: nil,
@@ -119,7 +122,6 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
                     interaction: false,
                     bottomOffset: 352
                 )
-#endif
 #endif
             }
         }

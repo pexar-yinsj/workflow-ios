@@ -6,7 +6,7 @@
 //
 
 class LXNFCBaseVC: LXBaseVC {
-    
+
     // 在系统设置里 NFC 开关未开启时需要在拉起 NFC 功能时弹窗提示
     // 如果需要新增只需要将 LXNFCBaseVC 的子类 class 配置到这里就可以了，不需要在子类实现展示 NFC 开关关闭的逻辑
     static let needNotifySubclasses: [AnyClass] = [

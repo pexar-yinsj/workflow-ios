@@ -9,6 +9,7 @@ class LXNFCSetNameVC: LXNFCBaseVC {
     
     // MARK: - Properties
     private var oldCardModel: LXNFCCardModel?  // 旧的卡，只有更改卡名称时才有，给新卡设置名称时其值为空
+    private var setNameView: LXNFCSetNameView?
     
     // MARK: - Init
     init(oldCardModel: LXNFCCardModel? = nil) {
@@ -26,42 +27,33 @@ class LXNFCSetNameVC: LXNFCBaseVC {
         setupUI()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let setNameView = self.setNameView {
+            self.setNameView?.setTextFieldFirstResponder()
+        }
+    }
+    
     // MARK: - Private Methods
     private func setupUI () {
         view.backgroundColor = getLexarColor(type: .color_background0)
         // 设置 NavigationBar
         if let nav = navigationController as? LXNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
-            let navBar = nav.navigationBar as? LXNavigationBar
-            navBar?.onRightCloseBtnTapped = { [weak self] in
-                guard let self = self else { return }
-                let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
-                let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
-                    // 停留在当前页面
-                }
-                alert.addAction(noAction)
-                let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
-                    self.navigationController?.popToRootViewController(animated: true)
-                }
-                alert.addAction(yesAction)
-                noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
-                yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
-                self.present(alert, animated: true, completion: nil)
-            }
         }
         
         var oldCardName: String? = nil
         if let oldModel = self.oldCardModel {
             oldCardName = oldModel.card_name
         }
-        let setNameView = LXNFCSetNameView(oldCardName: oldCardName)
-        view.addSubview(setNameView)
-        setNameView.snp.makeConstraints { make in
+        self.setNameView = LXNFCSetNameView(oldCardName: oldCardName)
+        view.addSubview(self.setNameView ?? LXNFCSetNameView(oldCardName: oldCardName))
+        self.setNameView?.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.bottom.left.right.equalToSuperview()
         }
         
-        setNameView.clickNextClosure = { [weak self] name -> Void in
+        self.setNameView?.clickNextClosure = { [weak self] name -> Void in
             guard let self = self else { return }
             self.clickNextAction(ssdName: name)
         }

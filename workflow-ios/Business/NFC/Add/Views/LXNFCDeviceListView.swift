@@ -58,7 +58,7 @@ class LXNFCDeviceListView: LXBaseView {
         
         tableView.snp.makeConstraints { make in
             make.top.left.right.equalToSuperview()
-            make.bottom.equalToSuperview().offset(-34)
+            make.bottom.equalToSuperview().offset(-36)
         }
         
         let addButton = LXEntityButton(title: "".lx_localized(), actionHandler: { [weak self] button in

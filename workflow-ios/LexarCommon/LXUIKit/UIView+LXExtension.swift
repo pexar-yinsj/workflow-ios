@@ -81,6 +81,16 @@ extension UIView {
 }
 
 extension UIView {
+    // 递归遍历 View 上的子控件
+    func traverseAllSubviews(_ visit: (UIView) -> Void) {
+        visit(self)
+        for subview in subviews {
+            subview.traverseAllSubviews(visit)
+        }
+    }
+}
+
+extension UIView {
     
     /// 给 UIView 添加四个角的不同圆角
     /// - Parameters:

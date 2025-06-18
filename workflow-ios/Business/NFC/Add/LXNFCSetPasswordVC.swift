@@ -49,6 +49,7 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     private var currentProccess: LXNFCProcessType // 当前对应的流程（绑卡、解密、更改密码、删除密码等）
     private var cardModel: LXNFCCardModel? = nil  // 上一步传入的 LXNFCCardModel
     private var oldSecretKey: Data? = nil        // 上一步传入的密钥，如助记词恢复和修改密码步骤里上一步需要将就的密码或助记词生成的密钥传入
+    private var setPwView: LXNFCSetPasswordView?
     
     // MARK: - Init
     init(proccess: LXNFCProcessType, model: LXNFCCardModel? = nil, oldSecretKey: Data? = nil) {
@@ -76,6 +77,13 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         }
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let setPwView = self.setPwView {
+            self.setPwView?.setTextFieldFirstResponder()
+        }
+    }
+    
     // MARK: - Private Methods
     private func setupUI () {
         view.backgroundColor = getLexarColor(type: .color_background0)
@@ -99,19 +107,19 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
             title = "app_nfc_enter_password_nfc_card".lx_localized()
             subTitle = "app_nfc_enter_password_nfc_card_desc".lx_localized()
         }
-        let setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: title, subTitle: subTitle)
-        view.addSubview(setPwView)
-        setPwView.snp.makeConstraints { make in
+        self.setPwView = LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: title, subTitle: subTitle)
+        view.addSubview(self.setPwView ?? LXNFCSetPasswordView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), proccess: self.currentProccess, title: title, subTitle: subTitle))
+        self.setPwView?.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.bottom.left.right.equalToSuperview()
         }
         
-        setPwView.clickNextClosure = { [weak self] password -> Void in
+        self.setPwView?.clickNextClosure = { [weak self] password -> Void in
             guard let self = self else { return }
             self.clickNextAction(password: password)
         }
         
-        setPwView.clickForgetClosure = { [weak self] in
+        setPwView?.clickForgetClosure = { [weak self] in
             guard let self = self else { return }
             self.clickForgetPasswordAction()
         }

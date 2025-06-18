@@ -80,6 +80,15 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         NotificationCenter.default.removeObserver(self)
     }
     
+    // MARK: - Public Methods
+    public func setTextFieldFirstResponder () {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, codeTextFields.count > 0 else { return }
+            let firstTextField = codeTextFields[0]
+            firstTextField.becomeFirstResponder() // 让键盘弹出
+        }
+    }
+    
     // MARK: - Private Methods
     private func setupUI(title: String?, subTitle: String?) {
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -181,11 +190,11 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
                                                    name: UIResponder.keyboardWillChangeFrameNotification,
                                                    object: nil)
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self = self else { return }
-            let firstTextField = codeTextFields[0]
-            firstTextField.becomeFirstResponder() // 让键盘弹出
-        }
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+//            guard let self = self else { return }
+//            let firstTextField = codeTextFields[0]
+//            firstTextField.becomeFirstResponder() // 让键盘弹出
+//        }
     }
         
     // 清除所有输入

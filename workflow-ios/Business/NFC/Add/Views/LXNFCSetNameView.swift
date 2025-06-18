@@ -55,6 +55,19 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         NotificationCenter.default.removeObserver(self)
     }
     
+    // MARK: - Public Methods
+    public func setTextFieldFirstResponder () {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.textField.becomeFirstResponder() // 让键盘弹出
+            
+        }
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+//            guard let self = self else { return }
+//            self.textField.becomeFirstResponder() // 让键盘弹出
+//        }
+    }
+    
     // MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -100,11 +113,6 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
                                                    selector: #selector(handleKeyboardWillChangeFrame(_:)),
                                                    name: UIResponder.keyboardWillChangeFrameNotification,
                                                    object: nil)
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self else { return }
-            self.textField.becomeFirstResponder() // 让键盘弹出
-        }
     }
     
     // 检查输入框的内容是否合法
