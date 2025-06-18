@@ -558,7 +558,7 @@ extension LXWordsInputView {
                 currentEditTextField?.borderState = .normal // 旧的输入框取消高亮
                 currentEditTextField = textField as? LXTextField
                 currentEditTextField?.borderState = (lxViewType == .tocuch_enter || lxViewType == .keyboard_enter) ? .enter : .normal
-                currentEditTextField?.becomeFirstResponder()
+                _ = currentEditTextField?.becomeFirstResponder()
             }
             let texts: [String] = wordTextFields.map { $0.text?.trimmingFirstAndLastSpacesAndNewlines() ?? "" } // 将 12 个输入框中内容去掉首尾空格拼接一个数组，如果未输入就默认为 ""
             let retellInputsCache = LXRetellInputsCache()

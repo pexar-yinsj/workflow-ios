@@ -85,7 +85,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         DispatchQueue.main.async { [weak self] in
             guard let self = self, codeTextFields.count > 0 else { return }
             let firstTextField = codeTextFields[0]
-            firstTextField.becomeFirstResponder() // 让键盘弹出
+            _ = firstTextField.becomeFirstResponder() // 让键盘弹出
         }
     }
     
@@ -189,12 +189,6 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
                                                    selector: #selector(handleKeyboardWillChangeFrame(_:)),
                                                    name: UIResponder.keyboardWillChangeFrameNotification,
                                                    object: nil)
-        
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-//            guard let self = self else { return }
-//            let firstTextField = codeTextFields[0]
-//            firstTextField.becomeFirstResponder() // 让键盘弹出
-//        }
     }
         
     // 清除所有输入
@@ -205,7 +199,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             codeTextField.isUserInteractionEnabled = isFirstTextField
             codeTextField.borderState = isFirstTextField ? .enter : .normal
             if isFirstTextField {
-                codeTextField.becomeFirstResponder() // 将光标移动到第一个输入框
+                _ = codeTextField.becomeFirstResponder() // 将光标移动到第一个输入框
             }
         }
         nextButton?.isEnabled = false
@@ -350,7 +344,7 @@ extension LXNFCSetPasswordView {
             let previousTextField = codeTextFields[index - 1]
             previousTextField.text = ""
             previousTextField.isUserInteractionEnabled = true
-            previousTextField.becomeFirstResponder()
+            _ = previousTextField.becomeFirstResponder()
             lxTextField.borderState = .normal
             previousTextField.borderState = .enter
             lxTextField.isUserInteractionEnabled = false
@@ -381,7 +375,7 @@ extension LXNFCSetPasswordView {
                 if index > 0 { // 如果不是首个输入框则将标签移动到上一个输入框
                     let previousTextField = codeTextFields[index - 1]
                     previousTextField.isUserInteractionEnabled = true
-                    previousTextField.becomeFirstResponder()
+                    _ = previousTextField.becomeFirstResponder()
                     lxTextField.borderState = .normal
                     previousTextField.borderState = .enter
                     lxTextField.isUserInteractionEnabled = false
@@ -408,7 +402,7 @@ extension LXNFCSetPasswordView {
                     index = index + 1 // 同时将 index + 1
                  }
                 nextTextField.isUserInteractionEnabled = true
-                nextTextField.becomeFirstResponder()
+                _ = nextTextField.becomeFirstResponder()
                 lxTextField.borderState = .normal
                 nextTextField.borderState = .enter
                 lxTextField.isUserInteractionEnabled = false

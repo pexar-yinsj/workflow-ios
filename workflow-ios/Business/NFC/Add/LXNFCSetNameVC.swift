@@ -30,7 +30,7 @@ class LXNFCSetNameVC: LXNFCBaseVC {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if let setNameView = self.setNameView {
-            self.setNameView?.setTextFieldFirstResponder()
+            setNameView.setTextFieldFirstResponder()
         }
     }
     

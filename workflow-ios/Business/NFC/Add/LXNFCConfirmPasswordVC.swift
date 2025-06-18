@@ -37,7 +37,7 @@ class LXNFCConfirmPasswordVC: LXNFCBaseVC {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if let setPwView = self.setPwView {
-            self.setPwView?.setTextFieldFirstResponder()
+            setPwView.setTextFieldFirstResponder()
         }
     }
     

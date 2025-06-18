@@ -59,13 +59,8 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     public func setTextFieldFirstResponder () {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.textField.becomeFirstResponder() // 让键盘弹出
-            
+            _ = self.textField.becomeFirstResponder() // 让键盘弹出
         }
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-//            guard let self = self else { return }
-//            self.textField.becomeFirstResponder() // 让键盘弹出
-//        }
     }
     
     // MARK: - Private Methods
