@@ -46,7 +46,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let url = URLContexts.first?.url else { return }
         guard url.scheme == LXNFCConst.appURLScheme else { return }
 
-        LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+        }
     }
     
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -59,8 +61,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               components != nil else {
             return
         }
-        
-        LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCClassString)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCClassString)
+        }
     }
     
     func sceneDidDisconnect(_ scene: UIScene) {
@@ -116,14 +119,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         // 1. 处理 Universal Link
         if let userActivity = connectionOptions.userActivities.first {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 self.scene(scene, continue: userActivity)
             }
         }
         
         // 2. 处理自定义 URL Scheme
         if let url = connectionOptions.urlContexts.first?.url {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 self.scene(scene, openURLContexts: connectionOptions.urlContexts)
             }
         }
