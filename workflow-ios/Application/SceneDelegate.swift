@@ -114,22 +114,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 print("Network is Available,  LXReportManager is starting")
                 LXReportManager.shared.initialize()
             }
+            // 1. 处理 Universal Link
+            if let userActivity = connectionOptions.userActivities.first {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.scene(scene, continue: userActivity)
+                }
+            }
+            
+            // 2. 处理自定义 URL Scheme
+            if let url = connectionOptions.urlContexts.first?.url {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.scene(scene, openURLContexts: connectionOptions.urlContexts)
+                }
+            }
         }
         window?.rootViewController = vc
-        
-        // 1. 处理 Universal Link
-        if let userActivity = connectionOptions.userActivities.first {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                self.scene(scene, continue: userActivity)
-            }
-        }
-        
-        // 2. 处理自定义 URL Scheme
-        if let url = connectionOptions.urlContexts.first?.url {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                self.scene(scene, openURLContexts: connectionOptions.urlContexts)
-            }
-        }
     }
 
     func showDataReportingConfirmationAlert(pendingRootViewController vc: UIViewController) {

@@ -279,7 +279,6 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
 
             // 保存截图到相册
             UIImageWriteToSavedPhotosAlbum(image, self, #selector(self.image(_:didFinishSavingWithError:contextInfo:)), nil)
-            UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
         }
     }
     
