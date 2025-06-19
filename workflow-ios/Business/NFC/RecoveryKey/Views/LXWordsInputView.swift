@@ -592,6 +592,27 @@ extension LXWordsInputView {
     }
     
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        if let customField = textField as? LXTextField,
+           lxViewType == .keyboard_enter,
+           let pasteText = customField.justPastedText {
+            let cleanedPasted = pasteText.replacingOccurrences(of: "\r", with: " ").replacingOccurrences(of: "\n", with: " ") // 去除换行符等
+            guard cleanedPasted == string else { return true }
+            // 粘贴行为
+            let (isValid, words) = LXRecoveryKeyService.isUserPasteTextContainRecoveryKeyModel(toPateText: cleanedPasted)
+            if isValid,
+               let keys = words?.items,
+               keys.count == 12 {
+                // 一次性粘贴 12 个字符串
+                for (index, key) in keys.enumerated() {
+                    let input = wordTextFields[index]
+                    input.text = key
+                    input.textDidChange()
+                    _ = self.textFieldShouldBeginEditing(input)
+                    _ = input.resignFirstResponder()
+                }
+                return false
+            }
+        }
         return true
     }
     

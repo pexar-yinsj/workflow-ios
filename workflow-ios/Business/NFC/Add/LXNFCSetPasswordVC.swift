@@ -71,10 +71,6 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
-        }
     }
     
     override func viewDidAppear(_ animated: Bool) {

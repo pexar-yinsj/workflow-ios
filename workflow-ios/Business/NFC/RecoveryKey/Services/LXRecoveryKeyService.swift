@@ -116,4 +116,43 @@ class LXRecoveryKeyService {
         }
         return allValid
     }
+    
+    
+    /**
+     判断用户准备粘贴的文案里是否包含 12 个助记词
+      - Parameters:
+         - userInputModel：用户输入的助记词 model
+      - Returns：用户输入的12 个助记词是否都存在于助记词词库中，都存在则为 true，只要有一个不存在于词库中则为 false
+     */
+    public static func isUserPasteTextContainRecoveryKeyModel (toPateText: String?) -> (isValid: Bool, words: LXRecoveryKeyModel?) {
+        guard let toPateText = toPateText else { return (false, nil) }
+        // 找到中括号的范围
+        guard let startRange = toPateText.range(of: "【"),
+              let endRange = toPateText.range(of: "】"),
+              startRange.upperBound < endRange.lowerBound else {
+            return (false, nil)
+        }
+        
+        // 确保只有一个【和一个】
+        let leftCount = toPateText.components(separatedBy: "【").count - 1
+        let rightCount = toPateText.components(separatedBy: "】").count - 1
+        guard leftCount == 1, rightCount == 1 else {
+            return (false, nil)
+        }
+        
+        // 获取中括号内的内容
+        let inner = toPateText[startRange.upperBound..<endRange.lowerBound]
+        let tokens = inner.split(separator: " ")
+        guard tokens.count == 12 else {
+            return (false, nil)
+        }
+        
+        let strings = tokens.map(String.init)
+        let model = LXRecoveryKeyModel(items: strings)
+        let mnemonicList = MnemonicWordList.english
+        let allValid = model.items.allSatisfy { word in
+            mnemonicList[word] != nil
+        }
+        return (allValid, (allValid ? model : nil))
+    }
 }

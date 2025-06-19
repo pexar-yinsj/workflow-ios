@@ -32,12 +32,7 @@ class LXVerifyRecoveryKeyVC: LXNFCBaseVC {
         super.viewWillAppear(animated)
         // 设置 NavigationBar
         if let nav = navigationController as? LXNavigationController {
-            let onClickLeftBack = { [weak self] in
-                guard let self = self else { return }
-                // 点击左上角返回时，将添加新卡的类型设置回去
-                self.navigationController?.popViewController(animated: true)
-            }
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close, leftBackBtnTapClosure: onClickLeftBack)
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
     }
     

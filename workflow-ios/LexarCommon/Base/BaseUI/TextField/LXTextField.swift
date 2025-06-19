@@ -48,6 +48,8 @@ class LXTextField: UITextField, UITextFieldDelegate {
     
     // 自定义协议方法的代理
     public weak var lxDelegate: LXTextFieldDelegate?
+    // 记录粘贴操作时剪切板里的字符串内容
+    var justPastedText: String?
     // 控制是否能弹出键盘（默认允许）
     var canPresentKeyboard: Bool = true
     // 控制是否展示输入光标（默认允许）
@@ -130,6 +132,21 @@ class LXTextField: UITextField, UITextFieldDelegate {
         return super.canPerformAction(action, withSender: sender)
     }
     
+    override func paste(_ sender: Any?) {
+        if let pasted = UIPasteboard.general.string {
+            justPastedText = pasted
+        }
+        super.paste(sender)
+    }
+    
+    // 输入内容变化后调用
+    @objc public func textDidChange() {
+        self.rightViewMode = (self.text?.isEmpty == false) ? .always : .never  // 更新 clear btton 的可见状态
+        if let lxDelegate = self.lxDelegate, let textDidChange = lxDelegate.textDidChange {
+            textDidChange(self, self.beforeChangeText, self.text)
+        }
+    }
+    
     // MARK: - Private Methods
     
     private func setupView() {
@@ -172,14 +189,6 @@ class LXTextField: UITextField, UITextFieldDelegate {
         self.beforeChangeText = self.text
         if let lxDelegate = self.lxDelegate, let textDidBeginEditing = lxDelegate.textDidBeginEditing {
             textDidBeginEditing(self, self.text)
-        }
-    }
-    
-    // 输入内容变化后调用
-    @objc private func textDidChange() {
-        self.rightViewMode = (self.text?.isEmpty == false) ? .always : .never  // 更新 clear btton 的可见状态
-        if let lxDelegate = self.lxDelegate, let textDidChange = lxDelegate.textDidChange {
-            textDidChange(self, self.beforeChangeText, self.text)
         }
     }
     
