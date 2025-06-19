@@ -31,8 +31,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).、
-        logInfo("NFC ============ openURLContexts111")
-        
         // 替换主Bundle以使用自定义Bundle
         object_setClass(Bundle.main, Bundle.self)
         guard let windowScene = (scene as? UIWindowScene) else { return }
@@ -48,7 +46,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let url = URLContexts.first?.url else { return }
         guard url.scheme == LXNFCConst.appURLScheme else { return }
 
-        LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            LXRouter.shared.navigateToVCWithExternalUrl(url: url)
+        }
     }
     
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -61,7 +61,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               components != nil else {
             return
         }
-        LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCClassString)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            LXRouter.shared.jumpToNFCMainVC(LXRouterConst.nfcMainVCClassString)
+        }
     }
     
     func sceneDidDisconnect(_ scene: UIScene) {
@@ -115,11 +117,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         window?.rootViewController = vc
         
-        // 延迟处理 NFC 启动传入的 URL（确保 UI 已加载）
+        // 1. 处理 Universal Link
         if let userActivity = connectionOptions.userActivities.first {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                self.scene(scene, continue: userActivity)
-            }
+            self.scene(scene, continue: userActivity)
+        }
+        
+        // 2. 处理自定义 URL Scheme
+        if let url = connectionOptions.urlContexts.first?.url {
+            self.scene(scene, openURLContexts: connectionOptions.urlContexts)
         }
     }
 
