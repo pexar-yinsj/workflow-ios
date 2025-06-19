@@ -43,7 +43,6 @@ class LexarSetNameView: UIView {
     
     private lazy var nameTextfield: UITextField = {
         let name = UITextField()
-//        name.placeholder = "Input your name here"
         name.font = getLexarFont(type: .font_body_regular1)
         name.textColor = getLexarColor(type: .color_text0)
         name.delegate = self

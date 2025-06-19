@@ -137,6 +137,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             textField.allowPaste = false
             textField.allowCopy = false
             textField.allowCut = false
+            textField.type = .passward
             codeTextFields.append(textField)
             codeStackView.addArrangedSubview(textField)
         }

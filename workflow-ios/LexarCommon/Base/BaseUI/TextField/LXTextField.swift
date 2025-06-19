@@ -35,7 +35,6 @@ class LXTextField: UITextField, UITextFieldDelegate {
             if type == .passward {
                 self.isSecureTextEntry = true
                 self.autocorrectionType = .no
-                self.keyboardType = .alphabet
             }
         }
     }
