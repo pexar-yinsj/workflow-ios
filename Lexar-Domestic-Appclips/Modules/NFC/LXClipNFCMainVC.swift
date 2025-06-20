@@ -99,11 +99,11 @@ class LXClipNFCMainVC: UIViewController {
     // 展示设备列表的页面
     private func presentCardListView (needUnlock: Bool = false) {
         guard self.cardListView == nil else {
-            self.cardListView?.updateDeviceListView(self.allNFCCards)
+            self.cardListView?.updateDeviceListView(self.allNFCCards, isMainAppInstalled())
             unlockDefaultCard(needUnlock: needUnlock)
             return
         }
-        let cardListView = LXClipNFCDeviceListView(allNFCCards: self.allNFCCards)
+        let cardListView = LXClipNFCDeviceListView(allNFCCards: self.allNFCCards, isAppInstalled: isMainAppInstalled())
         self.cardListView = cardListView
         view.addSubview(cardListView)
         cardListView.snp.makeConstraints { make in

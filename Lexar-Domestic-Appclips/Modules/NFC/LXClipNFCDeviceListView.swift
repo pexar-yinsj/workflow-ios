@@ -13,6 +13,7 @@ class LXClipNFCDeviceListView: UIView {
     var clickedOpenClosure: (() -> Void)?
     var clickedCardClosure: ((LXNFCCardModel) -> Void)?
     private var allNFCCards: [LXNFCCardModel]?
+    private var addButton: LXEntityButton?
     
     // MARK: - UI Elements
     
@@ -34,26 +35,26 @@ class LXClipNFCDeviceListView: UIView {
         
     // MARK: - Life Cycle
     
-    init(allNFCCards: [LXNFCCardModel]?) {
+    init(allNFCCards: [LXNFCCardModel]?, isAppInstalled: Bool) {
         super.init(frame: .zero)
         self.allNFCCards = allNFCCards
-        setupUI()
+        setupUI(isAppInstalled: isAppInstalled)
     }
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupUI()
     }
     
     // MARK: - Public Methods
-    public func updateDeviceListView (_ allNFCCards: [LXNFCCardModel]?) {
+    public func updateDeviceListView (_ allNFCCards: [LXNFCCardModel]?, _ isAppInstalled: Bool) {
         self.allNFCCards = allNFCCards
         tableView.reloadData()
+        self.addButton?.title = isAppInstalled ? "app_nfc_clip_open_app".lx_localized() : "app_nfc_clip_download_app".lx_localized()
     }
     
     // MARK: - Private Methods
     
-    private func setupUI() {
+    private func setupUI(isAppInstalled: Bool) {
         self.backgroundColor = getLexarColor(type: .color_background0)
         self.addSubview(tableView)
         
@@ -62,14 +63,14 @@ class LXClipNFCDeviceListView: UIView {
             make.bottom.equalToSuperview().offset(-86 - 24)
         }
         
-        let buttonText = "app_nfc_clip_open_app".lx_localized()
-        let addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
+        let buttonText = isAppInstalled ? "app_nfc_clip_open_app".lx_localized() : "app_nfc_clip_download_app".lx_localized()
+        self.addButton = LXEntityButton(title: buttonText, actionHandler: { [weak self] button in
             guard let self = self else { return }
             self.handleClickAction()
         })
-        addButton.entityButtonType = .black_gray
-        self.addSubview(addButton)
-        addButton.snp.makeConstraints { make in
+        self.addButton?.entityButtonType = .black_gray
+        self.addSubview(self.addButton ??  LXEntityButton())
+        self.addButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
             make.bottom.equalToSuperview().offset(-34)

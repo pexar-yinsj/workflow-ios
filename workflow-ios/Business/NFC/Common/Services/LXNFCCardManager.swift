@@ -51,10 +51,12 @@ class LXNFCCardManager: NSObject {
         guard let sn = serialNumber else {
             return (false, "serialNumber is nil")
         }
+        let isDefaultCard = isDefaultCard(sn)
+        
         let deleteResult = LXNFCCardStore.shared.deleteCard(sn: sn)
         if deleteResult {
             let allNFCCards = getAllNFCCardModels()
-            if isDefaultCard(sn),
+            if isDefaultCard,
                allNFCCards.count > 0,
                let minTimeCard = allNFCCards.min(by: { $0.create_time < $1.create_time }) {
                 let newDefaultCard = setDefaultCard(model: minTimeCard)

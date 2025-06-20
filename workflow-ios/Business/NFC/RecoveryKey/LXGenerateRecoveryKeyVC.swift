@@ -286,10 +286,10 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
     @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
         if let error = error {
             logInfo("保存助记词图片失败: \(error.localizedDescription)")
-            self.showCustomToastWithText(text: "app_nfc_save_to_photo_success".lx_localized(), isSuccess: true)
+            self.showCustomToastWithText(text: "app_nfc_save_to_photo_fail".lx_localized(), isSuccess: true)
         } else {
             logInfo("保存助记词图片成功")
-            self.showCustomToastWithText(text: "app_nfc_save_to_photo_fail".lx_localized(), isSuccess: false)
+            self.showCustomToastWithText(text: "app_nfc_save_to_photo_success".lx_localized(), isSuccess: false)
         }
     }
     
