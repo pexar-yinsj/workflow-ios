@@ -214,6 +214,10 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 switch readerError.code {
                 case .readerSessionInvalidationErrorUserCanceled:
                     msg = "===== NFC 会话结束：用户取消"
+                    self.sessionResultState = .nfc_session_userCancle
+                case .readerSessionInvalidationErrorSystemIsBusy:
+                    msg = "===== NFC 会话结束：读取到的内容不支持，如读取了公交卡"
+                    self.sessionResultState = .nfc_session_invalidData
                 case .readerErrorUnsupportedFeature:
                     msg = "===== NFC 会话结束：用户手机不支持 NFC 功能"
                 case .readerErrorRadioDisabled:
@@ -226,6 +230,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.sessionResultState = .nfc_session_overtime_lost_connect
                 default:
                     msg = "===== NFC 会话结束：其他错误：\(readerError)"
+                    self.sessionResultState = .nfc_session_stateUnknow
                 }
             }
 #if !APPCLIP

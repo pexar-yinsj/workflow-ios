@@ -86,6 +86,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // 处理绑定流程 NFC 会话返回
     private func handleBindProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_bind else { return }
+
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 绑定成功
             let newNFCCardModel = LXNFCCardModel()
@@ -282,6 +283,15 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             // 用户取消等操作啥也不干
             return
         }
+        
+        if resultState == .nfc_session_stateUnknow {
+            // 未知错误
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                 description: "app_nfc_fail_to_read_default_desc".lx_localized(),
+                                                 allowCallback: nil)
+            return
+        }
+        
         if resultState == .nfc_session_overtime_lost_connect {
             // 连接超时或连接中断
             logInfo("===== NFC scan overtime")

@@ -242,6 +242,14 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
             return
         }
         
+        if resultState == .nfc_session_stateUnknow {
+            // 未知错误
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                 description: "app_nfc_fail_to_read_default_desc".lx_localized(),
+                                                 allowCallback: nil)
+            return
+        }
+        
         if resultState == .nfc_session_overtime_lost_connect {
             // 连接超时或连接中断
             logInfo("===== NFC unlock overtime")

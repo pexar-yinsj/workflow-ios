@@ -134,6 +134,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             textField.borderState = (i == 0) ? .enter : .normal
             textField.isUserInteractionEnabled = (i == 0) // 不允许手动点击唤起键盘
             textField.text = ""
+            textField.allowShowMenu = false
             textField.allowPaste = false
             textField.allowCopy = false
             textField.allowCut = false

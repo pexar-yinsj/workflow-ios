@@ -91,7 +91,7 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         var title = "app_nfc_set_password_nfc_card".lx_localized()
         var subTitle = "app_nfc_set_password_nfc_card_desc".lx_localized()
         if self.currentProccess == .nfc_unlock {
-            title = "Enter Curent Password".lx_localized()
+            title = "app_nfc_recovery_enter_current_pw".lx_localized()
             subTitle = ""
         }
         
