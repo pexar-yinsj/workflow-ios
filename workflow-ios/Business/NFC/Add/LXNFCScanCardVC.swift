@@ -153,17 +153,29 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_encrypted_inList, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，且在 App 首页列表中
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                self.navigationController?.popToRootViewController(animated: true)
+            }
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_device_exist_title".lx_localized(),
                                                  description: "app_nfc_card_device_exist_desc".lx_localized(),
-                                                 allowCallback: nil)
+                                                 allowCallback: okAction)
             return
         }
         
         if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 首页列表中，且密码校验不通过
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async {
+                    // 通知密码设置页面
+                    NotificationCenter.default.post(name: LXNFCConst.lxNFCPwErrorNotification, object: nil)
+                }
+                self.navigationController?.popViewController(animated: true)
+            }
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_password_wrong_title".lx_localized(),
                                                  description: "app_nfc_card_password_wrong_desc".lx_localized(),
-                                                 allowCallback: nil)
+                                                 allowCallback: okAction)
             return
         }
         
@@ -202,9 +214,13 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_encrypted_inList, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，且在 App 首页列表中
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                self.navigationController?.popToRootViewController(animated: true)
+            }
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_device_exist_title".lx_localized(),
                                                  description: "app_nfc_card_device_exist_desc".lx_localized(),
-                                                 allowCallback: nil)
+                                                 allowCallback: okAction)
             return
         }
         
@@ -213,9 +229,16 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 列表，且密码校验不通过
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                // 回到助记词输入页面
+                if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) {
+                    navigationController?.popToViewController(targetVC, animated: true)
+                }
+            }
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_recovery_wrong_title".lx_localized(),
                                                  description: "app_nfc_card_recovery_wrong_desc".lx_localized(),
-                                                 allowCallback: nil)
+                                                 allowCallback: okAction)
             return
         }
         
@@ -255,19 +278,33 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
             // 设置过密码，密码校验或者序列号校验不通过
             // 如果 LXVerifyRecoveryKeyVC 在导航栈内，则代表前面的步骤用户输入的是助记词
-            if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) as? LXVerifyRecoveryKeyVC {
+            if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) {
                 // 如果前面步骤用户输入的是助记词则报错 "Recovery Key or Device Error"
+                let okAction = { [weak self] in
+                    guard let self = self else { return }
+                    navigationController?.popToViewController(targetVC, animated: true)
+                }
                 LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_recovery_wrong_title".lx_localized(),
                                                      description: "app_nfc_card_recovery_wrong_desc".lx_localized(),
-                                                     allowCallback: nil)
+                                                     allowCallback: okAction)
                 return
             }
             
-            // 如果前面步骤用户输入的是密码，则报错 "Password or Device Error"
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_password_wrong_title".lx_localized(),
-                                                 description: "app_nfc_card_password_wrong_desc".lx_localized(),
-                                                 allowCallback: nil)
-            return
+            if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXNFCSetPasswordVC }) {
+                // 如果前面步骤用户输入的是密码，则报错 "Password or Device Error"
+                let okAction = { [weak self] in
+                    guard let self = self else { return }
+                    DispatchQueue.main.async {
+                        // 通知密码设置页面
+                        NotificationCenter.default.post(name: LXNFCConst.lxNFCPwErrorNotification, object: nil)
+                    }
+                    navigationController?.popToViewController(targetVC, animated: true)
+                }
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_password_wrong_title".lx_localized(),
+                                                     description: "app_nfc_card_password_wrong_desc".lx_localized(),
+                                                     allowCallback: okAction)
+                return
+            }
         }
         
         // 来到这里说明失败，产品规定统一展示非 Lexar SSD 的弹窗

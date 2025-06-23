@@ -63,10 +63,15 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         fatalError("init(coder:) has not been implemented")
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: LXNFCConst.lxNFCPwErrorNotification, object: nil)
+   }
+    
     // MARK: - Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
+        NotificationCenter.default.addObserver(self, selector: #selector(scanResultPwError), name: LXNFCConst.lxNFCPwErrorNotification, object: nil)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -123,6 +128,14 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         view.layoutIfNeeded()
     }
     
+    // MARK: - Notifications
+    
+    @objc private func scanResultPwError () {
+        // 扫盘结果出现密码错误，则清除输入框内的内容
+        guard let setPwView = self.setPwView else { return }
+        setPwView.clearAllCodeTextFields()
+    }
+    
     // MARK: - Actions
     
     // 点击了下一步
@@ -170,7 +183,8 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
             // 密码恢复的流程点击下一步进入扫盘的流程
             guard let pw = password else { return }
             if let secretKey = LXRecoveryKeyService.generateSecretKeyWithPassWord(password: pw) { // 利用用户输入的密码生成密钥
-                self.navigationController?.pushViewController(LXNFCScanCardVC(cardName: nil, toVerifySecretKey: secretKey, proccess: self.currentProccess), animated: true)
+                let scanVC = LXNFCScanCardVC(cardName: nil, toVerifySecretKey: secretKey, proccess: self.currentProccess)
+                self.navigationController?.pushViewController(scanVC, animated: true)
             } else {
                 logInfo("Error: nfc_password_recover secretKey is nil")
             }

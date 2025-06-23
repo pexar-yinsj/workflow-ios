@@ -8,6 +8,9 @@
 import Foundation
 
 struct LXNFCConst {
+    
+    static let lxNFCPwErrorNotification = Notification.Name("lxNFCPwErrorNotification")
+    
     static let nfcJumpEnterUrl = URL(string: "https://m.lexar.com/nfc/clip/jumpenter")!
 #if DOMESTIC || DOMESTIC_APPCLIP
     // 国内版本 Lexar-Domestic 及国内版 clip 相关的 const

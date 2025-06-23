@@ -89,6 +89,20 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         }
     }
     
+    // 清除所有输入
+    public func clearAllCodeTextFields(){
+        for (index, codeTextField) in codeTextFields.enumerated().reversed()  {
+            codeTextField.text = ""
+            let isFirstTextField = (index == 0)
+            codeTextField.isUserInteractionEnabled = isFirstTextField
+            codeTextField.borderState = isFirstTextField ? .enter : .normal
+            if isFirstTextField {
+                _ = codeTextField.becomeFirstResponder() // 将光标移动到第一个输入框
+            }
+        }
+        nextButton?.isEnabled = false
+    }
+    
     // MARK: - Private Methods
     private func setupUI(title: String?, subTitle: String?) {
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -191,20 +205,6 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
                                                    selector: #selector(handleKeyboardWillChangeFrame(_:)),
                                                    name: UIResponder.keyboardWillChangeFrameNotification,
                                                    object: nil)
-    }
-        
-    // 清除所有输入
-    private func clearAllCodeTextFields(){
-        for (index, codeTextField) in codeTextFields.enumerated().reversed()  {
-            codeTextField.text = ""
-            let isFirstTextField = (index == 0)
-            codeTextField.isUserInteractionEnabled = isFirstTextField
-            codeTextField.borderState = isFirstTextField ? .enter : .normal
-            if isFirstTextField {
-                _ = codeTextField.becomeFirstResponder() // 将光标移动到第一个输入框
-            }
-        }
-        nextButton?.isEnabled = false
     }
     
     // 更新 Next Button 的可点击状态
