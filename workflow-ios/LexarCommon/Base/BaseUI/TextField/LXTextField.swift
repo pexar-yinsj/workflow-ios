@@ -54,8 +54,8 @@ class LXTextField: UITextField, UITextFieldDelegate {
     var canPresentKeyboard: Bool = true
     // 控制是否展示输入光标（默认允许）
     var canPresentCursor: Bool = true
-    // 控制长按时是否能弹出复制等的 UIMenuController（默认允许）
-    var allowShowMenu: Bool = true
+    // 控制是否允许自动填充（默认允许）
+    var allowAutoFill: Bool = true
     // 控制是否允许粘贴（默认允许）
     var allowPaste: Bool = true
     // 控制是否允许复制（默认允许）
@@ -134,11 +134,16 @@ class LXTextField: UITextField, UITextFieldDelegate {
         return super.canPerformAction(action, withSender: sender)
     }
     
-    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        if !allowShowMenu {
-            // 如果不允许复制等的 Menu 弹出，直接禁用长按
-            return false
+    
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        // 移除“自动填充”菜单
+        if !allowAutoFill {
+            builder.remove(menu: .autoFill)
         }
+    }
+    
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         return super.gestureRecognizerShouldBegin(gestureRecognizer)
     }
     

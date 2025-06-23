@@ -148,7 +148,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             textField.borderState = (i == 0) ? .enter : .normal
             textField.isUserInteractionEnabled = (i == 0) // 不允许手动点击唤起键盘
             textField.text = ""
-            textField.allowShowMenu = false
+            textField.allowAutoFill = false
             textField.allowPaste = false
             textField.allowCopy = false
             textField.allowCut = false
@@ -342,9 +342,10 @@ extension LXNFCSetPasswordView {
         guard textField.text != nil else { return }
         guard let lxTextField = textField as? LXTextField, let index = codeTextFields.firstIndex(of: lxTextField) else { return }
         print("Clear previous text")
-        if index > 0 { // 当不为首个字符输入框时光标移动到前一个
+        if index > 0 && (lxTextField.text == "" || lxTextField.text == nil) {
+            // 当不为首个字符输入框，且当前输入框中的内容为空时，自动将光标移动到前一个
             let previousTextField = codeTextFields[index - 1]
-            previousTextField.text = ""
+//            previousTextField.text = ""
             previousTextField.isUserInteractionEnabled = true
             _ = previousTextField.becomeFirstResponder()
             lxTextField.borderState = .normal
@@ -374,14 +375,14 @@ extension LXNFCSetPasswordView {
             // 处理删除的操作
             if range.length == 1 && range.location == 0 {
                 lxTextField.text = ""
-                if index > 0 { // 如果不是首个输入框则将标签移动到上一个输入框
-                    let previousTextField = codeTextFields[index - 1]
-                    previousTextField.isUserInteractionEnabled = true
-                    _ = previousTextField.becomeFirstResponder()
-                    lxTextField.borderState = .normal
-                    previousTextField.borderState = .enter
-                    lxTextField.isUserInteractionEnabled = false
-                }
+//                if index > 0 { // 如果不是首个输入框则将标签移动到上一个输入框
+//                    let previousTextField = codeTextFields[index - 1]
+//                    previousTextField.isUserInteractionEnabled = true
+//                    _ = previousTextField.becomeFirstResponder()
+//                    lxTextField.borderState = .normal
+//                    previousTextField.borderState = .enter
+//                    lxTextField.isUserInteractionEnabled = false
+//                }
                 updateNextButtonStatus()
                 hideTipLabel()
                 return false

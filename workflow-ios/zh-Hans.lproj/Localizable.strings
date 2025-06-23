@@ -366,6 +366,6 @@
 "app_nfc_save_to_photo_fail" = "保存失败";
 "app_nfc_share_fail" = "分享失败";
 "app_nfc_recoverykey_invalid" = "恢复密钥无效";
-"app_nfc_recovery_enter_current_pw" = "输入当前密码",
-"app_nfc_fail_to_read_default_title" = "失败",
-"app_nfc_fail_to_read_default_desc" = "请重试。",
+"app_nfc_recovery_enter_current_pw" = "输入当前密码";
+"app_nfc_fail_to_read_default_title" = "失败";
+"app_nfc_fail_to_read_default_desc" = "请重试。";

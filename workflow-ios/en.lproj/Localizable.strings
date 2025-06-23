@@ -366,6 +366,6 @@
 "app_nfc_save_to_photo_fail" = "Failed to save";
 "app_nfc_share_fail" = "Failed to share";
 "app_nfc_recoverykey_invalid" = "Invalid Recovery Key";
-"app_nfc_recovery_enter_current_pw" = "Enter Current Password",
-"app_nfc_fail_to_read_default_title" = "Failed",
-"app_nfc_fail_to_read_default_desc" = "Please try again.",
+"app_nfc_recovery_enter_current_pw" = "Enter Current Password";
+"app_nfc_fail_to_read_default_title" = "Failed";
+"app_nfc_fail_to_read_default_desc" = "Please try again.";

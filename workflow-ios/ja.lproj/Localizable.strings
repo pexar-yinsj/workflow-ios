@@ -368,6 +368,6 @@
 "app_nfc_save_to_photo_fail" = "保存に失敗しました";
 "app_nfc_share_fail" = "共有に失敗しました";
 "app_nfc_recoverykey_invalid" = "無効な復旧キーです";
-"app_nfc_recovery_enter_current_pw" = "現在のパスワードを入力してください",
-"app_nfc_fail_to_read_default_title" = "失敗しました",
-"app_nfc_fail_to_read_default_desc" = "もう一度お試しください。",
+"app_nfc_recovery_enter_current_pw" = "現在のパスワードを入力してください";
+"app_nfc_fail_to_read_default_title" = "失敗しました";
+"app_nfc_fail_to_read_default_desc" = "もう一度お試しください。";

@@ -368,6 +368,6 @@
 "app_nfc_save_to_photo_fail" = "Échec de l'enregistrement";
 "app_nfc_share_fail" = "Échec du partage";
 "app_nfc_recoverykey_invalid" = "Clé de récupération invalide";
-"app_nfc_recovery_enter_current_pw" = "Entrez le mot de passe actuel",
-"app_nfc_fail_to_read_default_title" = "Échec",
-"app_nfc_fail_to_read_default_desc" = "Veuillez réessayer.",
+"app_nfc_recovery_enter_current_pw" = "Entrez le mot de passe actuel";
+"app_nfc_fail_to_read_default_title" = "Échec";
+"app_nfc_fail_to_read_default_desc" = "Veuillez réessayer.";
