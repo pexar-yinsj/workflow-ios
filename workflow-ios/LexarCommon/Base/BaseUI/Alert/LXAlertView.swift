@@ -22,7 +22,7 @@ class LXAlertView: UIView {
     private var allowCallBack: LXAlertAllowCallBack?
     private var cancleCallBack: LXAlertCancleCallBack?
     
-    private static var isAlertVisible = false
+    private static var shared: LXAlertView = LXAlertView()
     
     // MARK: - UI Elements
     // container View
@@ -113,17 +113,27 @@ class LXAlertView: UIView {
                                 allowCallback: LXAlertAllowCallBack?,
                                 cancleCallBack: LXAlertCancleCallBack?,
                                 descriptionAlignment: NSTextAlignment? = .center) {
-        guard !isAlertVisible, let window = UIWindow.getTopMostWindow() else {
-            return
+        guard let window = UIWindow.getTopMostWindow() else { return }
+        
+        // 先移除已有弹窗
+        shared.dismissAlertView()
+        
+        let alertView = LXAlertView.shared
+        alertView.resetState()
+        
+        alertView.allowCallBack = allowCallback
+        alertView.cancleCallBack = cancleCallBack
+        
+        alertView.isUserInteractionEnabled = true
+        alertView.backgroundColor = .black.withAlphaComponent(0.7)
+        window.addSubview(alertView)
+        alertView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
         
         // 用来记录弹窗上最下面的一个子控件
         var previousView: UIView? = nil
-        
-        let alertView = LXAlertView()
-        alertView.isUserInteractionEnabled = true
-        alertView.backgroundColor = .black.withAlphaComponent(0.7)
-        
+                
         let alertContainerView = alertView.containerView
         alertView.addSubview(alertContainerView)
         
@@ -219,7 +229,6 @@ class LXAlertView: UIView {
         if let lastView = previousView {
             alertView.allowCallBack = allowCallback
             alertView.cancleCallBack = cancleCallBack
-            isAlertVisible = true
             
             window.addSubview(alertView)
             alertView.snp.makeConstraints{ make in
@@ -243,34 +252,43 @@ class LXAlertView: UIView {
         }
     }
     
+    // 重置状态，清除旧内容
+    private func resetState() {
+        subviews.forEach { $0.removeFromSuperview() }
+        containerView.subviews.forEach { $0.removeFromSuperview() }
+        allowCallBack = nil
+        cancleCallBack = nil
+    }
     // 隐藏弹窗
     func dismissAlertView() {
-        runOnMainThread { [self] in
-            self.isUserInteractionEnabled = false
-            self.endEditing(true)
-            self.removeFromSuperview()
-            LXAlertView.isAlertVisible = false
+        runOnMainThread { [weak self] in
+            self?.endEditing(true)
+            self?.removeFromSuperview()
         }
     }
     
     // 展示自定弹窗
-    public func showCustomContentAlertView (_ customContentView: UIView) {
-        guard !LXAlertView.isAlertVisible, let window = UIWindow.getTopMostWindow() else {
-            return
-        }
-        runOnMainThread { [self] in
-            self.isUserInteractionEnabled = true
-            self.backgroundColor = .black.withAlphaComponent(0.7)
-            UIWindow.getTopMostWindow()?.addSubview(self)
-            self.snp.makeConstraints{ make in
+    public static func showCustomContentAlertView(_ customContentView: UIView) {
+        guard let window = UIWindow.getTopMostWindow() else { return }
+
+        // 统一管理：隐藏已有弹窗
+        let alertView = LXAlertView.shared
+        alertView.dismissAlertView()
+        alertView.resetState()
+
+        runOnMainThread {
+            alertView.isUserInteractionEnabled = true
+            alertView.backgroundColor = .black.withAlphaComponent(0.7)
+
+            window.addSubview(alertView)
+            alertView.snp.makeConstraints { make in
                 make.edges.equalToSuperview()
             }
-            
-            self.addSubview(customContentView)
+
+            alertView.addSubview(customContentView)
             customContentView.snp.makeConstraints { make in
-                make.center.equalTo(self.snp.center)
+                make.center.equalTo(alertView.snp.center)
             }
-            LXAlertView.isAlertVisible = true
         }
     }
     

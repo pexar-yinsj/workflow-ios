@@ -117,7 +117,7 @@ class LXLocalNotificationService {
                 completion(false)
             }
             
-            alertView.showCustomContentAlertView(contentView)
+            LXAlertView.showCustomContentAlertView(contentView)
         }
         let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_notificationPopupShowStatus)
