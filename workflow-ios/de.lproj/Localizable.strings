@@ -366,3 +366,6 @@
 "app_nfc_save_to_photo_fail" = "Speichern fehlgeschlagen";
 "app_nfc_share_fail" = "Teilen fehlgeschlagen";
 "app_nfc_recoverykey_invalid" = "Ungültiger Wiederherstellungsschlüssel";
+"app_nfc_recovery_enter_current_pw" = "Aktuelles Passwort eingeben",
+"app_nfc_fail_to_read_default_title" = "Fehlgeschlagen",
+"app_nfc_fail_to_read_default_desc" = "Bitte versuchen Sie es erneut.",

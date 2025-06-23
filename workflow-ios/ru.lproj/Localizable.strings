@@ -368,3 +368,6 @@
 "app_nfc_save_to_photo_fail" = "Не удалось сохранить";
 "app_nfc_share_fail" = "Не удалось поделиться";
 "app_nfc_recoverykey_invalid" = "Неверный ключ восстановления";
+"app_nfc_recovery_enter_current_pw" = "Введите текущий пароль",
+"app_nfc_fail_to_read_default_title" = "Ошибка",
+"app_nfc_fail_to_read_default_desc" = "Пожалуйста, попробуйте еще раз.",

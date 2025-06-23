@@ -368,3 +368,6 @@
 "app_nfc_save_to_photo_fail" = "저장 실패";
 "app_nfc_share_fail" = "공유 실패";
 "app_nfc_recoverykey_invalid" = "유효하지 않은 복구 키입니다.";
+"app_nfc_recovery_enter_current_pw" = "현재 비밀번호를 입력하세요",
+"app_nfc_fail_to_read_default_title" = "실패",
+"app_nfc_fail_to_read_default_desc" = "다시 시도해 주세요.",

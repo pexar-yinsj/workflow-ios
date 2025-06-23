@@ -369,3 +369,6 @@
 "app_nfc_save_to_photo_fail" = "Salvataggio non riuscito";
 "app_nfc_share_fail" = "Condivisione non riuscita";
 "app_nfc_recoverykey_invalid" = "Chiave di ripristino non valida";
+"app_nfc_recovery_enter_current_pw" = "Inserisci la password corrente",
+"app_nfc_fail_to_read_default_title" = "Fallito",
+"app_nfc_fail_to_read_default_desc" = "Riprova.",

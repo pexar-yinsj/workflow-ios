@@ -360,3 +360,6 @@
 "app_nfc_save_to_photo_fail" = "Falha ao salvar";
 "app_nfc_share_fail" = "Falha ao compartilhar";
 "app_nfc_recoverykey_invalid" = "Chave de recuperação inválida";
+"app_nfc_recovery_enter_current_pw" = "Digite a senha atual",
+"app_nfc_fail_to_read_default_title" = "Falha",
+"app_nfc_fail_to_read_default_desc" = "Por favor, tente novamente.",

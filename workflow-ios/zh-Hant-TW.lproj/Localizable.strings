@@ -369,3 +369,6 @@
 "app_nfc_save_to_photo_fail" = "保存失敗";
 "app_nfc_share_fail" = "分享失敗";
 "app_nfc_recoverykey_invalid" = "恢復密鑰無效";
+"app_nfc_recovery_enter_current_pw" = "輸入目前密碼",
+"app_nfc_fail_to_read_default_title" = "失敗",
+"app_nfc_fail_to_read_default_desc" = "請重試。",
