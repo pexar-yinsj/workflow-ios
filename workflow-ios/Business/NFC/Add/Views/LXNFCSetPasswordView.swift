@@ -244,12 +244,6 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         return (true, "")
     }
     
-    // 当用户点击了输入框将时强制将光标移动到该输入框最后一个字符后面（如果输入框为空就不移动）
-    func moveCursorToEnd(of textField: UITextField) {
-        let end = textField.endOfDocument
-        textField.selectedTextRange = textField.textRange(from: end, to: end)
-    }
-    
     // MARK: - Actions & Notifications
     
     // 点击了 Next
@@ -444,6 +438,8 @@ extension LXNFCSetPasswordView {
     }
     
     func textFieldDidChangeSelection(_ textField: UITextField) {
-        moveCursorToEnd(of: textField)
+        // 当用户点击了输入框将时强制将光标移动到该输入框最后一个字符后面（如果输入框为空就不移动）
+        guard let lxTextField = textField as? LXTextField else { return }
+        lxTextField.moveCursorToEnd()
     }
 }

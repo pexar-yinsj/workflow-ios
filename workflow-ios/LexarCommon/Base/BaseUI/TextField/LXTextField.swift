@@ -225,6 +225,17 @@ class LXTextField: UITextField, UITextFieldDelegate {
 }
 
 extension LXTextField {
+    
+    /**
+     将光标移动到该输入框最后一个字符后面
+     */
+    func moveCursorToEnd() {
+        DispatchQueue.main.async {
+            let end = self.endOfDocument
+            self.selectedTextRange = self.textRange(from: end, to: end)
+        }
+    }
+    
     /**
      供外部设置输入框左侧的间距
 

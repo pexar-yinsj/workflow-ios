@@ -111,10 +111,10 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
     }
     
     // 检查输入框的内容是否合法
-    private func isTextInputValidation (name: String?) -> (canEnter: Bool, errorMessage: String?) {
-        guard let ssdName = name, !name.isNilOrEmpty else { return (true, "app_nfc_card_name_not_empty".lx_localized()) }
-        if ssdName.count > 50 { return (false, "app_reached_input_limit".lx_localized()) } // 长度不能大于 50
-        return (true, nil)
+    private func isTextInputValidation (name: String?) -> (canEnter: Bool, finalText: String?, errorMessage: String?) {
+        guard let ssdName = name, !name.isNilOrEmpty else { return (true, nil, "app_nfc_card_name_not_empty".lx_localized()) }
+        if ssdName.count > 50 { return (false, String(ssdName.prefix(50)),"app_reached_input_limit".lx_localized()) } // 长度不能大于 50
+        return (true, nil, nil)
     }
     
     // MARK: - Actions & Notifications
@@ -212,7 +212,7 @@ extension LXNFCSetNameView {
            let currentText = textField.text,
            let textRange = Range(range, in: currentText) {
             let updatedText = currentText.replacingCharacters(in: textRange, with: string) // 获取拟更新后的整个文本
-            let (canEnter, errorMessage) = isTextInputValidation(name: updatedText)
+            let (canEnter, finalText, errorMessage) = isTextInputValidation(name: updatedText)
             if !errorMessage.isNilOrEmpty {
                 // 增加错误提示
                 self.addErrorTip(errorMsg: errorMessage, textInput: updatedText)
@@ -224,6 +224,13 @@ extension LXNFCSetNameView {
                     self.errorTipLabel?.removeFromSuperview()
                     self.errorTipLabel = nil
                 }
+            }
+            if finalText != nil {
+                // 最多只允许 50 个字符
+                textField.text = finalText
+                _ = textField.becomeFirstResponder()
+                textField.moveCursorToEnd()
+                return false
             }
             return canEnter
         } else {
