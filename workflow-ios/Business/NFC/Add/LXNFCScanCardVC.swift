@@ -264,14 +264,10 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_unencrypted, !(serialNumber.isNilOrEmpty) {
             // 该卡还未加密
-            let okAction = { [weak self] in
-                guard let self = self else { return }
-                self.navigationController?.popToRootViewController(animated: true)
-            }
             let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
                                                  description: descriptionStr,
-                                                 allowCallback: okAction)
+                                                 allowCallback: nil)
             return
         }
         

@@ -41,7 +41,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
         super.viewWillAppear(animated)
         // 设置 NavigationBar
         if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_close)
         }
     }
     

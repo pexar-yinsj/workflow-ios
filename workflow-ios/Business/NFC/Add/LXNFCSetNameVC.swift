@@ -73,6 +73,11 @@ class LXNFCSetNameVC: LXNFCBaseVC {
     
     // 判断 SSD name 是否重复
     private func isNameRepeted (ssdName: String) -> Bool {
+        if let oldModel = self.oldCardModel, oldModel.card_name == ssdName {
+            // 如果名称与用户更改前的名称一致则认为不重复
+            return false
+        }
+        
         let allSSDModels = LXNFCCardManager.shared.getAllNFCCardModels()
         if allSSDModels.first(where: {$0.card_name == ssdName}) != nil {
             return true

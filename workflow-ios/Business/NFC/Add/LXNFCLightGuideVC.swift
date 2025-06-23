@@ -160,7 +160,12 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // 点击了 “跳过” 添加助记词
     private func clickSkipAction () {
-        self.navigationController?.popToRootViewController(animated: true)
+        if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXNFCSettingCardInfoVC }) {
+            // 跳转到 LXNFCSettingCardInfoVC
+            navigationController?.popToViewController(targetVC, animated: true)
+        } else {
+            self.navigationController?.popToRootViewController(animated: true)
+        }
     }
     
     // 点击了 “立即添加” 助记词
