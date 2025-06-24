@@ -299,7 +299,7 @@
 "app_password_do_not_match" = "Passwords do not match";
 "app_forget_password" = "Forget Password";
 "app_nfc_check_led_change_pwd_tip" = "LED off indicates the password is changed successfully. If it's still on, please try again.";
-"app_nfc_check_led_decrypt_tip" = "LED off means the device is unlocked.\n If on, try again. It auto-locks when\n disconnected.";
+"app_nfc_check_led_decrypt_tip" = "LED off means the device is unlocked. If on, try again. It auto-locks when disconnected.";
 "app_nfc_check_led_re_added_tip" = "LED off indicates the device is re-added. If it's still on, please try again.";
 "app_nfc_reader_add_new_pssd_tip" = "Set up a new device.";
 "app_nfc_reader_add_exist_pssd" = "Re-add NFC Encryption SSD";
@@ -336,7 +336,10 @@
 "app_nfc_device_unlocked" = "Device Unlocked";
 "app_nfc_incorrect_password_tip" = "Incorrect password";
 "app_nfc_incorrect_recovery_key_tip" = "Incorrect Recovery key";
-"app_nfc_hold_device_tip" = "Hold your device close to the back of your phone";
+"app_nfc_hold_device_tip" = "Hold your device close to the NFC area on your\n phone's back.";
+"app_nfc_unlocking_not_move_tip" = "Unlocking, please wait 2 seconds";
+"app_nfc_readd_not_move_tip" = "Re-adding the device, please wait 2 seconds";
+"app_nfc_modifypw_not_move_tip" = "Changing the password, please wait 2 seconds";
 "app_nfc_setup_password" = "Setting Up, Don’t Move";
 "try_again" = "Try Again";
 "completed" = "Completed";

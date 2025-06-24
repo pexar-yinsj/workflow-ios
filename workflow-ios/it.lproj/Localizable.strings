@@ -302,7 +302,7 @@
 "app_password_do_not_match" = "Le password non corrispondono";
 "app_forget_password" = "Password dimenticata";
 "app_nfc_check_led_change_pwd_tip" = "Il LED spento indica che la password è stata cambiata con successo. Se è ancora acceso, riprova.";
-"app_nfc_check_led_decrypt_tip" = "LED spento: dispositivo sbloccato. Se\n acceso, riprova. Blocco automatico\n quando scollegato.";
+"app_nfc_check_led_decrypt_tip" = "LED spento: dispositivo sbloccato. Se acceso, riprova. Blocco automatico quando scollegato.";
 "app_nfc_check_led_re_added_tip" = "Il LED spento indica che il dispositivo è stato riaggiunto. Se è ancora acceso, riprova.";
 "app_nfc_reader_add_new_pssd_tip" = "Configura un nuovo dispositivo";
 "app_nfc_reader_add_exist_pssd" = "Riaggiungi SSD con crittografia NFC";
@@ -339,7 +339,10 @@
 "app_nfc_device_unlocked" = "Dispositivo sbloccato";
 "app_nfc_incorrect_password_tip" = "Password errata";
 "app_nfc_incorrect_recovery_key_tip" = "Chiave di ripristino errata";
-"app_nfc_hold_device_tip" = "Tieni il dispositivo vicino al retro del telefono";
+"app_nfc_hold_device_tip" = "Tieni il tuo dispositivo vicino all'area NFC sul\n retro del telefono.";
+"app_nfc_unlocking_not_move_tip" = "Sblocco in corso, attendere 2 secondi";
+"app_nfc_readd_not_move_tip" = "Riaggiungendo il dispositivo, attendere 2\n secondi";
+"app_nfc_modifypw_not_move_tip" = "Cambio della password in corso, attendere 2\n secondi";
 "app_nfc_setup_password" = "Configurazione in corso, non muovere";
 "try_again" = "Riprova";
 "completed" = "Completato";

@@ -301,7 +301,7 @@
 "app_password_do_not_match" = "비밀번호가 일치하지 않습니다.";
 "app_forget_password" = "비밀번호를 잊으셨나요?";
 "app_nfc_check_led_change_pwd_tip" = "LED가 꺼져 있으면 비밀번호가 성공적으로 변경되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
-"app_nfc_check_led_decrypt_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음\n을 나타냅니다. 여전히 켜져 있다면 다시 시\n도하세요.";
+"app_nfc_check_led_decrypt_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_check_led_re_added_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_reader_add_new_pssd_tip" = "새 장치를 설정하세요.";
 "app_nfc_reader_add_exist_pssd" = "NFC 암호화 SSD를 다시 추가하세요.";
@@ -338,7 +338,10 @@
 "app_nfc_device_unlocked" = "장치가 잠금 해제되었습니다.";
 "app_nfc_incorrect_password_tip" = "비밀번호가 잘못되었습니다.";
 "app_nfc_incorrect_recovery_key_tip" = "복구 키가 잘못되었습니다.";
-"app_nfc_hold_device_tip" = "장치를 전화 뒷면에 가까이 대세요.";
+"app_nfc_hold_device_tip" = "기기를 휴대폰 뒷면의 NFC 영역에 가까이 대세요.";
+"app_nfc_unlocking_not_move_tip" = "잠금 해제 중입니다. 2초 기다려 주세요.";
+"app_nfc_readd_not_move_tip" = "장치를 다시 추가 중입니다. 2초 기다려 주세요.";
+"app_nfc_modifypw_not_move_tip" = "비밀번호를 변경 중입니다. 2초 기다려 주세요.";
 "app_nfc_setup_password" = "설정 중입니다. 움직이지 마세요.";
 "try_again" = "다시 시도하세요";
 "completed" = "완료되었습니다";

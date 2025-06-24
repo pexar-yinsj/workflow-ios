@@ -299,7 +299,7 @@
 "app_password_do_not_match" = "Passwörter stimmen nicht überein";
 "app_forget_password" = "Passwort vergessen";
 "app_nfc_check_led_change_pwd_tip" = "LED aus zeigt an, dass das Passwort erfolgreich geändert wurde. Wenn es noch an ist, versuchen Sie es erneut.";
-"app_nfc_check_led_decrypt_tip" = "LED aus bedeutet entsperrt. Wenn an,\n versuchen Sie es erneut. Sperrt\n automatisch bei Trennung.";
+"app_nfc_check_led_decrypt_tip" = "LED aus bedeutet entsperrt. Wenn an, versuchen Sie es erneut. Sperrt automatisch bei Trennung.";
 "app_nfc_check_led_re_added_tip" = "LED aus zeigt an, dass das Gerät erneut hinzugefügt wurde. Wenn es noch an ist, versuchen Sie es erneut.";
 "app_nfc_reader_add_new_pssd_tip" = "Ein neues Gerät einrichten";
 "app_nfc_reader_add_exist_pssd" = "NFC-Verschlüsselung SSD erneut hinzufügen";
@@ -336,7 +336,10 @@
 "app_nfc_device_unlocked" = "Gerät entsperrt";
 "app_nfc_incorrect_password_tip" = "Falsches Passwort";
 "app_nfc_incorrect_recovery_key_tip" = "Falscher Wiederherstellungsschlüssel";
-"app_nfc_hold_device_tip" = "Halten Sie Ihr Gerät nahe an die Rückseite Ihres Telefons";
+"app_nfc_hold_device_tip" = "Halten Sie Ihr Gerät nahe an den NFC-Bereich\n auf der Rückseite Ihres Telefons.";
+"app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie 2 Sekunden";
+"app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n 2 Sekunden";
+"app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie 2\n Sekunden";
 "app_nfc_setup_password" = "Einrichtung läuft, bitte nicht bewegen";
 "try_again" = "Erneut versuchen";
 "completed" = "Abgeschlossen";

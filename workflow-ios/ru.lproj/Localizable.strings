@@ -301,7 +301,7 @@
 "app_password_do_not_match" = "Пароли не совпадают";
 "app_forget_password" = "Забыли пароль?";
 "app_nfc_check_led_change_pwd_tip" = "Выключенный индикатор LED указывает на успешное изменение пароля. Если он все еще горит, попробуйте еще раз.";
-"app_nfc_check_led_decrypt_tip" = "LED выключен: устройство\n повторно добавлено. Если горит,\n попробуйте снова.";
+"app_nfc_check_led_decrypt_tip" = "LED выключен: устройство повторно добавлено. Если горит, попробуйте снова.";
 "app_nfc_check_led_re_added_tip" = "Выключенный индикатор LED указывает на повторное добавление устройства. Если он все еще горит, попробуйте еще раз.";
 "app_nfc_reader_add_new_pssd_tip" = "Настройте новое устройство.";
 "app_nfc_reader_add_exist_pssd" = "Повторно добавьте NFC Encryption SSD";
@@ -338,7 +338,10 @@
 "app_nfc_device_unlocked" = "Устройство разблокировано";
 "app_nfc_incorrect_password_tip" = "Неверный пароль";
 "app_nfc_incorrect_recovery_key_tip" = "Неверный ключ восстановления";
-"app_nfc_hold_device_tip" = "Поднесите устройство к задней части телефона";
+"app_nfc_hold_device_tip" = "Поднесите устройство близко к NFC-области\n на задней панели вашего телефона.";
+"app_nfc_unlocking_not_move_tip" = "Разблокировка, пожалуйста, подождите 2\n секунды";
+"app_nfc_readd_not_move_tip" = "Повторное добавление устройства,\n пожалуйста, подождите 2 секунды";
+"app_nfc_modifypw_not_move_tip" = "Изменение пароля, пожалуйста, подождите 2\n секунды";
 "app_nfc_setup_password" = "Настройка в процессе, не двигайтесь";
 "try_again" = "Попробуйте снова";
 "completed" = "Завершено";

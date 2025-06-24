@@ -125,7 +125,7 @@ class LXNFCSessionManager: NSObject {
             self.readNFCMsgModel = nil
             self.sessionResultState = .nfc_session_stateUnknow
             self.nfcSession = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
-            self.nfcSession?.alertMessage = "app_nfc_scan_alert_bring_device_close".lx_localized()
+            self.nfcSession?.alertMessage = "app_nfc_hold_device_tip".lx_localized()
             self.nfcSession?.begin()
             self.isSessionActive = true
             self.isInvalidateCancelled = false
@@ -381,12 +381,23 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.isAlreadyWritedData = true
                     DispatchQueue.main.async {
                         self.readTimeoutTimer?.invalidate() // 确保旧定时器清除
-                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] _ in
+                        
+                        var msg = "app_nfc_hold_device_tip".lx_localized()
+                        if self.currentProcess == .nfc_bind {
+                            msg = "app_nfc_hold_device_tip".lx_localized()
+                        } else if self.currentProcess == .nfc_password_recover || self.currentProcess == .nfc_recoveryKey_recover {
+                            msg = "app_nfc_readd_not_move_tip".lx_localized()
+                        } else if self.currentProcess == .nfc_unlock {
+                            msg = "app_nfc_unlocking_not_move_tip".lx_localized()
+                        } else if self.currentProcess == .nfc_modify_password {
+                            msg = "app_nfc_modifypw_not_move_tip".lx_localized()
+                        }
+                        session.alertMessage = msg
+                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { [weak self] _ in
                             guard let self = self else { return }
 #if !APPCLIP
-                            logInfo("===== NFC 开启轮询后 2.0 秒未检测到标签，视为成功")
+                            logInfo("===== NFC 开启轮询后 3.0 秒未检测到标签，视为成功")
 #endif
-                            session.alertMessage = "app_nfc_check_led_decrypt_tip".lx_localized()
                             self.clearSession(.nfc_session_success)
                             self.impactFeedbackNotify(.success)
                         }

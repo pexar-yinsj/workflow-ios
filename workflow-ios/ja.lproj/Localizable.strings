@@ -301,7 +301,7 @@
 "app_password_do_not_match" = "パスワードが一致しません";
 "app_forget_password" = "パスワードを忘れました";
 "app_nfc_check_led_change_pwd_tip" = "LEDがオフになっている場合、パスワードが正常に変更されたことを示します。まだオンの場合、もう一度お試しください。";
-"app_nfc_check_led_decrypt_tip" = "LEDがオフの場合、デバイスが再追加さ\nれています。オンの場合、再試行してく\nださい。";
+"app_nfc_check_led_decrypt_tip" = "LEDがオフの場合、デバイスが再追加されています。オンの場合、再試行してください。";
 "app_nfc_check_led_re_added_tip" = "LEDがオフになっている場合、デバイスが再追加されたことを示します。まだオンの場合、もう一度お試しください。";
 "app_nfc_reader_add_new_pssd_tip" = "新しいデバイスを設定してください。";
 "app_nfc_reader_add_exist_pssd" = "NFC暗号化SSDを再追加してください。";
@@ -338,7 +338,10 @@
 "app_nfc_device_unlocked" = "デバイスがロック解除されました";
 "app_nfc_incorrect_password_tip" = "パスワードが正しくありません";
 "app_nfc_incorrect_recovery_key_tip" = "復旧キーが正しくありません";
-"app_nfc_hold_device_tip" = "デバイスを電話の背面に近づけてください";
+"app_nfc_hold_device_tip" = "デバイスをスマートフォンの背面のNFC領域に近づ\nけてください。";
+"app_nfc_unlocking_not_move_tip" = "ロック解除中です。2秒お待ちください。";
+"app_nfc_readd_not_move_tip" = "デバイスを再追加しています。2秒お待ちくださ\nい。";
+"app_nfc_modifypw_not_move_tip" = "パスワードを変更しています。2秒お待ちくださ\nい。";
 "app_nfc_setup_password" = "設定中です。動かさないでください。";
 "try_again" = "もう一度お試しください";
 "completed" = "完了しました";

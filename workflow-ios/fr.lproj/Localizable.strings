@@ -301,7 +301,7 @@
 "app_password_do_not_match" = "Les mots de passe ne correspondent pas";
 "app_forget_password" = "Mot de passe oublié";
 "app_nfc_check_led_change_pwd_tip" = "Le voyant LED éteint indique que le mot de passe a été changé avec succès. S'il est toujours allumé, veuillez réessayer.";
-"app_nfc_check_led_decrypt_tip" = "LED éteint: appareil déverrouillé. Si\n allumé, réessayez. Verrouillage auto à\n la déconnexion.";
+"app_nfc_check_led_decrypt_tip" = "LED éteint: appareil déverrouillé. Si allumé, réessayez. Verrouillage auto à la déconnexion.";
 "app_nfc_check_led_re_added_tip" = "Le voyant LED éteint indique que l'appareil a été réajouté. S'il est toujours allumé, veuillez réessayer.";
 "app_nfc_reader_add_new_pssd_tip" = "Configurer un nouvel appareil";
 "app_nfc_reader_add_exist_pssd" = "Réajouter le SSD avec chiffrement NFC";
@@ -338,7 +338,10 @@
 "app_nfc_device_unlocked" = "Appareil déverrouillé";
 "app_nfc_incorrect_password_tip" = "Mot de passe incorrect";
 "app_nfc_incorrect_recovery_key_tip" = "Clé de récupération incorrecte";
-"app_nfc_hold_device_tip" = "Tenez votre appareil près du dos de votre téléphone";
+"app_nfc_hold_device_tip" = "Tenez votre appareil près de la zone NFC à\n l'arrière de votre téléphone.";
+"app_nfc_unlocking_not_move_tip" = "Déverrouillage, veuillez patienter 2 secondes";
+"app_nfc_readd_not_move_tip" = "Ré-ajout de l'appareil, veuillez patienter 2\n secondes";
+"app_nfc_modifypw_not_move_tip" = "Changement du mot de passe, veuillez patienter\n 2 secondes";
 "app_nfc_setup_password" = "Configuration en cours, ne bougez pas";
 "try_again" = "Réessayez";
 "completed" = "Terminé";

@@ -70,8 +70,8 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
         isSelected = true
         let cell = tableView.cellForRow(at: indexPath) as? LXNFCSaveKeySheetCell
         cell?.doClickedCell()
-        // 展示 0.2 秒后再退出
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+        // 展示 0.1 秒后再退出
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             tappedAction()
         }
     }
