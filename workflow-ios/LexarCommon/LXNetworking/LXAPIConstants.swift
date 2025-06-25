@@ -8,8 +8,13 @@
 import Foundation
 
 struct LXAppBaseURL {
+    #if DOMESTIC
+    static let lx_test = "https://rmac-test.lexar.com"
+    static let lx_production = "https://rmac.lexar.com"
+    #else // INTERNATIONAL
     static let lx_test = "https://digitalframe-test.pexar.com"
     static let lx_production = "https://m.lexar.com"
+    #endif
 }
 
 /// API 环境定义
