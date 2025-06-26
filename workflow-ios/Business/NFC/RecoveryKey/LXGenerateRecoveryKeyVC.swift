@@ -8,7 +8,7 @@
 import Photos
 import UIKit
 
-class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
+class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // MARK: - Properties
     private var keyView: LXGenerateRecoveryKeyView?
@@ -43,6 +43,14 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
         if let nav = navigationController as? LXNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_close)
         }
+        // 设置手势代理
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // 恢复 delegate（避免影响其他页面）
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = nil
     }
     
     // MARK: - Private Methods
@@ -336,5 +344,10 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC {
                 bottomOffset: 170
             )
         }
+    }
+    
+    // MARK: - UIGestureRecognizerDelegate
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return false // 禁止手势开始，在单个页面不让手势左滑返回
     }
 }
