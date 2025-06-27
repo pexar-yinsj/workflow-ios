@@ -112,7 +112,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         contentView.addSubview(saveButton)
         saveButton.snp.makeConstraints { make in
             make.top.equalTo(wordsInputView.snp.bottom).offset(24)
-            make.height.equalTo(36)
+            make.height.equalTo(44)
             make.width.equalTo(200)
             make.centerX.equalToSuperview()
         }

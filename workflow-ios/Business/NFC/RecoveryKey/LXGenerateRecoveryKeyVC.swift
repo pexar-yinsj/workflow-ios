@@ -226,19 +226,22 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
 
         DispatchQueue.main.async {
             let targetSize = CGSize(width: view.bounds.width, height: height)
-            let renderer = UIGraphicsImageRenderer(size: targetSize)
+            let rendererFormat = UIGraphicsImageRendererFormat.default()
+            rendererFormat.opaque = false // 设置不透明为 false，允许透明背景
+            
+            let renderer = UIGraphicsImageRenderer(size: targetSize, format: rendererFormat)
 
             let image = renderer.image { context in
                 // 圆角裁剪路径
-                let path = UIBezierPath(roundedRect: CGRect(origin: .zero, size: targetSize), cornerRadius: 10)
+                let path = UIBezierPath(roundedRect: CGRect(origin: .zero, size: targetSize), cornerRadius: 12)
                 path.addClip()
 
                 // 绘制原始 view 内容
                 view.drawHierarchy(in: CGRect(x: 0, y: 0, width: view.bounds.width, height: view.bounds.height), afterScreenUpdates: true)
 
                 // 1. 绘制底部 container 区域
-                let containerHeight: CGFloat = 36
-                let containerBottomOffset: CGFloat = 24
+                let containerHeight: CGFloat = 36 + 24
+                let containerBottomOffset: CGFloat = 0
                 let containerY = targetSize.height - containerBottomOffset - containerHeight
                 let containerRect = CGRect(x: 24, y: containerY, width: targetSize.width - 48, height: containerHeight)
 
@@ -279,7 +282,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                     .font: getLexarFont(type: .font_body_regular4),
                     .foregroundColor: getLexarColor(type: .color_text3)
                 ]
-                var labelBText = "app_lexar_nfc_pssd_default_name ".lx_localized()
+                var labelBText = "app_lexar_nfc_pssd_default_name".lx_localized()
                 if let serialNumberStr = self.currentModel?.serialNumber {
                     labelBText = labelBText + serialNumberStr
                 }
@@ -287,18 +290,25 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             }
 
             // 保存截图到相册
-            UIImageWriteToSavedPhotosAlbum(image, self, #selector(self.image(_:didFinishSavingWithError:contextInfo:)), nil)
-        }
-    }
-    
-    // 将生成的照片保存到本地后的回调
-    @objc func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
-        if let error = error {
-            logInfo("保存助记词图片失败: \(error.localizedDescription)")
-            self.showCustomToastWithText(text: "app_nfc_save_to_photo_fail".lx_localized(), isSuccess: true)
-        } else {
-            logInfo("保存助记词图片成功")
-            self.showCustomToastWithText(text: "app_nfc_save_to_photo_success".lx_localized(), isSuccess: false)
+            let pngData = image.pngData()
+            if let data = pngData {
+                let timestamp = Date().timeIntervalSince1970
+                let fileName = String(Int(timestamp)) + ".png"
+                let tmpURL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+                try? data.write(to: tmpURL)
+                // 保存到相册（通过 Photos 框架保存透明 PNG）
+                PHPhotoLibrary.shared().performChanges({
+                    PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: tmpURL)
+                }, completionHandler: { success, error in
+                    if let error = error {
+                        logInfo("保存助记词图片失败: \(error.localizedDescription)")
+                        self.showCustomToastWithText(text: "app_nfc_save_to_photo_fail".lx_localized(), isSuccess: true)
+                    } else {
+                        logInfo("保存助记词图片成功")
+                        self.showCustomToastWithText(text: "app_nfc_save_to_photo_success".lx_localized(), isSuccess: false)
+                    }
+                })
+            }
         }
     }
     
