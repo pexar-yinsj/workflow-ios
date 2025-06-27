@@ -121,7 +121,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(saveButton.snp.bottom).offset(20)
         }
         
-        var nextBtnText = "Next".lx_localized()
+        var nextBtnText = "next".lx_localized()
         if self.currentProccess == .nfc_recoveryKey_recover ||
             self.currentProccess == .nfc_modify_password {
             nextBtnText = "ok".lx_localized()

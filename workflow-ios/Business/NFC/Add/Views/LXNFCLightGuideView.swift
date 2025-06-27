@@ -135,8 +135,7 @@ class LXNFCLightGuideView: LXBaseView {
         let tryButton = LXBorderButton()
         tryButton.title = "try_again".lx_localized()
         tryButton.font = UIFont.systemFont(ofSize: 17.0, weight: .medium)
-        tryButton.cornerRadius = 10.0
-        tryButton.borderButtonTyp = .light_border
+        tryButton.borderButtonTyp = .light_no_border
         tryButton.actionHandler = { [weak self] button in
             guard let self = self else { return }
             self.handleTryAgainAction()

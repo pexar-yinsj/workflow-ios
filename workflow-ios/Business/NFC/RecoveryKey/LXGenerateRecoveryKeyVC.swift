@@ -204,7 +204,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                     preferredStyle: .alert
                 )
                 
-                alert.addAction(UIAlertAction(title: "cancle".lx_localized(), style: .default, handler: { _ in
+                alert.addAction(UIAlertAction(title: "cancel".lx_localized(), style: .default, handler: { _ in
                 }))
                 
                 alert.addAction(UIAlertAction(title: "settings".lx_localized(), style: .default, handler: { _ in

@@ -60,10 +60,10 @@ class LXModuleEnterCell: UITableViewCell {
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
+            backgroundContainerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 80), // 最小高度为 80
             backgroundContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
             backgroundContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
             backgroundContainerView.topAnchor.constraint(equalTo: contentView.topAnchor), // Adjusted top padding to 0
-            backgroundContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20), // Bottom padding 20
             
             iconImageView.leadingAnchor.constraint(equalTo: backgroundContainerView.leadingAnchor, constant: 20),
             iconImageView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor),
@@ -73,7 +73,6 @@ class LXModuleEnterCell: UITableViewCell {
             labelsContainerView.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
             labelsContainerView.trailingAnchor.constraint(equalTo: backgroundContainerView.trailingAnchor, constant: -15),
             labelsContainerView.topAnchor.constraint(equalTo: backgroundContainerView.topAnchor, constant: 20),
-            labelsContainerView.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -20),
 
             titleLabel.topAnchor.constraint(equalTo: labelsContainerView.topAnchor),
             titleLabel.leadingAnchor.constraint(equalTo: labelsContainerView.leadingAnchor),
@@ -83,7 +82,9 @@ class LXModuleEnterCell: UITableViewCell {
             descriptionLabel.leadingAnchor.constraint(equalTo: labelsContainerView.leadingAnchor),
             descriptionLabel.trailingAnchor.constraint(equalTo: labelsContainerView.trailingAnchor),
             descriptionLabel.bottomAnchor.constraint(equalTo: labelsContainerView.bottomAnchor),
-            labelsContainerView.centerYAnchor.constraint(equalTo: backgroundContainerView.centerYAnchor)
+            
+            labelsContainerView.bottomAnchor.constraint(equalTo: backgroundContainerView.bottomAnchor, constant: -20),
+            backgroundContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20) // Bottom padding 20
         ])
     }
 
