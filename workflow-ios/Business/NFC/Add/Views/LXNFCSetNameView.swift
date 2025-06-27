@@ -137,8 +137,8 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
             let userInfo = notification.userInfo,
             let endFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
             let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval,
-            let curve = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt
-        else { return }
+            let curve = userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt,
+            let nextButton = self.nextButton else { return }
 
         let keyboardY = endFrame.origin.y
         let offset = max(0, kScreenHeight - keyboardY + 0) // 如果要改变 button 在键盘上方的距离可以调整这里的 0 的值
@@ -147,7 +147,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
                        delay: 0,
                        options: UIView.AnimationOptions(rawValue: curve << 16),
                        animations: {
-            self.nextButton?.transform = CGAffineTransform(translationX: 0, y: -offset)
+            nextButton.transform = CGAffineTransform(translationX: 0, y: -offset)
         })
     }
     

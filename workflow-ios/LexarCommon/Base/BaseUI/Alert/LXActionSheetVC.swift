@@ -252,7 +252,12 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
     
     // 点击了背景蒙层
     @objc private func tapTransparentView() {
-        clickedBackTransparentViewClosure?()
+        if let clickedBackTransparentViewClosure = clickedBackTransparentViewClosure {
+            clickedBackTransparentViewClosure()
+        } else {
+            // 如果外部没有设置点击蒙层的回调则默认隐藏整个弹窗
+            self.dismissAnimate()
+        }
     }
     
     // MARK: - UIGestureRecognizerDelegate
