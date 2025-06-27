@@ -5,7 +5,7 @@
 //  Created by Lexar on 2025/5/16.
 //
 
-class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
+class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
 
     // MARK: - Properties
     private var oldCardName: String?  // 旧的卡名称，只有更改卡名称时才有，给新卡设置名称时其值为空
@@ -69,6 +69,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
         self.addSubview(titleLabel)
         
         textField.delegate = self
+        textField.lxDelegate = self
         textField.setLeftPaddingPoints(leftPadding: 16.0)
         textField.setCustomRightButtonImage(rightImageName: "textfield_clear", buttonSize: CGSize(width: 20, height: 20), rightPadding: 16)
         textField.placeholder = "app_nfc_enter_name_placeholder".lx_localized()
@@ -197,6 +198,14 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate {
 
 
 extension LXNFCSetNameView {
+    
+    // MARK: - LXTextFieldDelegate
+    func textDidChange(_ textField: UITextField, beforeChangeText: String?, afterChangeText: String?) {
+        if afterChangeText.isNilOrEmpty {
+            self.addErrorTip(errorMsg: "app_nfc_card_name_not_empty".lx_localized(), textInput: nil)
+        }
+    }
+    
     // MARK: - UITextFieldDelegate
     
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
