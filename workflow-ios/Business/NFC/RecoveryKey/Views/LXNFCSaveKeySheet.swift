@@ -38,6 +38,8 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
         tableView.dataSource = self
         tableView.isScrollEnabled = true
         tableView.separatorStyle = .none
+        tableView.tableHeaderView = UIView(frame: .zero)
+        tableView.sectionHeaderTopPadding = 0
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.register(LXNFCSaveKeySheetCell.self, forCellReuseIdentifier: LXNFCSaveKeySheetCell.identifier)
         self.addSubview(tableView)
@@ -51,13 +53,27 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
     
     // MARK: - TableView DataSource and Delegate Methods
     
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func numberOfSections(in tableView: UITableView) -> Int {
         return self.models.count
+    }
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 1
+    }
+    
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let view = UIView()
+        view.backgroundColor = getLexarColor(type:.color_background0)
+        return view
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return 24
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: LXNFCSaveKeySheetCell.identifier, for: indexPath) as? LXNFCSaveKeySheetCell,
-              let model = self.models[indexPath.row] else {
+              let model = self.models[indexPath.section] else {
             return UITableViewCell()
         }
         
@@ -66,7 +82,7 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard (isSelected == false), let model = self.models[indexPath.row], let tappedAction = model.clickedClosure else { return }
+        guard (isSelected == false), let model = self.models[indexPath.section], let tappedAction = model.clickedClosure else { return }
         isSelected = true
         let cell = tableView.cellForRow(at: indexPath) as? LXNFCSaveKeySheetCell
         cell?.doClickedCell()
