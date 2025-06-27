@@ -11,7 +11,6 @@ private struct cellID {
     static let CellID_disk = "CellID_disk"
 }
 
-
 protocol LexarQuickBackControllerDelegate: AnyObject {
     func didRequestCleanupQuickBackup()
 }
@@ -232,6 +231,44 @@ class LexarQuickBackController: LXBaseViewController {
         NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
         NotificationCenter.default.removeObserver(self, name: UIApplication.willEnterForegroundNotification, object: nil)
     }
+    
+    // MARK: - DocumentPickerTipView
+    // 显示 TipView
+    private func showTipViewOnDocumentPicker() {
+        guard let window = UIWindow.getTopMostWindow() else { return }
+
+        // 避免重复添加
+        if window.viewWithTag(kDocumentPickerTipTag) != nil {
+            return
+        }
+
+        let tipView = LXDocumentPickerTipView()
+        tipView.tag = kDocumentPickerTipTag
+        window.addSubview(tipView)
+
+        // 屏幕宽度，左右间距 17
+        let maxWidth = UIScreen.main.bounds.width - 34
+
+        // 获取底部安全区域
+        let bottomSafeInset = window.safeAreaInsets.bottom
+        let barHeight: CGFloat = 42 // Document Picker 工具栏估算高度
+        let bottomOffset: CGFloat = 24 + bottomSafeInset + barHeight
+
+        tipView.snp.makeConstraints { make in
+            make.right.equalToSuperview().inset(17)
+            make.left.greaterThanOrEqualToSuperview().inset(17)
+            make.bottom.equalToSuperview().inset(bottomOffset)
+            make.width.lessThanOrEqualTo(maxWidth)
+        }
+    }
+
+    // 移除 TipView
+    private func removeTipViewOnDocumentPicker() {
+        if let window = UIWindow.getTopMostWindow(),
+           let tipView = window.viewWithTag(kDocumentPickerTipTag) {
+            tipView.removeFromSuperview()
+        }
+    }
 }
 
 extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
@@ -268,6 +305,9 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             self.present(documentPicker, animated: true) { [weak self] in
                 self?.tableView?.reloadData()
                 print("[UIDocumentPickerViewController] begin.........")
+                
+                // 拉起TipView
+                self?.showTipViewOnDocumentPicker()
             }
             
         }
@@ -361,6 +401,8 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
        
         // [UIDocumentPickerViewController] End.........
         tableView?.reloadData()
+        
+        self.removeTipViewOnDocumentPicker()
     }
     
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -368,6 +410,8 @@ extension LexarQuickBackController: UIDocumentPickerDelegate ,UIAdaptivePresenta
         
         // [UIDocumentPickerViewController] End.........
         tableView?.reloadData()
+        
+        self.removeTipViewOnDocumentPicker()
     }
     
     func fixItemsSize(url: URL) {

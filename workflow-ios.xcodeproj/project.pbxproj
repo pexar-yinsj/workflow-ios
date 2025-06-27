@@ -687,6 +687,9 @@
 		E98146302CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
 		E98146312CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
 		E98146322CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */; };
+		E990C7192E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
+		E990C71A2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
+		E990C71B2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
 		E99CD2622CC0FA09002E3F53 /* LXHomePageVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */; };
 		E99CD2642CC0FA47002E3F53 /* LXModuleEnterCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */; };
 		E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */; };
@@ -1099,6 +1102,7 @@
 		E98146272CE4981A009A9E91 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E981462E2CE6281C009A9E91 /* NSFileHandleHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NSFileHandleHelper.h; sourceTree = "<group>"; };
 		E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSFileHandleHelper.m; sourceTree = "<group>"; };
+		E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDocumentPickerTipView.swift; sourceTree = "<group>"; };
 		E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXHomePageVC.swift; sourceTree = "<group>"; };
 		E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXModuleEnterCell.swift; sourceTree = "<group>"; };
 		E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabBarController.swift; sourceTree = "<group>"; };
@@ -1865,6 +1869,7 @@
 				12FB558A2C7D5EBD00C4529E /* LXSelectDriveView.swift */,
 				E99CD27D2CCA3795002E3F53 /* LXDriveInfoCell.swift */,
 				E99CD27F2CCA383E002E3F53 /* LXDriveInfoView.swift */,
+				E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */,
 			);
 			path = SelectDrive;
 			sourceTree = "<group>";
@@ -2297,9 +2302,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic-Appclips/Pods-Lexar-Domestic-Appclips-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic-Appclips/Pods-Lexar-Domestic-Appclips-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2336,9 +2345,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2397,9 +2410,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2414,9 +2431,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2461,6 +2482,7 @@
 				DE43946A2DCDAD8700B5898A /* LXModuleEnterModel.swift in Sources */,
 				DE0024612DB2622D00D2EC58 /* LXDiscordView.swift in Sources */,
 				DE4394A52DD4A14600B5898A /* LXActionSheetVC.swift in Sources */,
+				E990C7192E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */,
 				E99CD2642CC0FA47002E3F53 /* LXModuleEnterCell.swift in Sources */,
 				DE275C892D2E0F6A005819F8 /* UICollectionView+LXExtension.swift in Sources */,
 				12D4ABD92C2511FA00D0A5CA /* LXOSFileManager.m in Sources */,
@@ -2731,6 +2753,7 @@
 				DE43946B2DCDAD8700B5898A /* LXModuleEnterModel.swift in Sources */,
 				E97B0C2B2D01D056005DD78B /* LXSSDMediaListView.swift in Sources */,
 				DE4394A32DD4A14600B5898A /* LXActionSheetVC.swift in Sources */,
+				E990C71B2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */,
 				DE0024622DB2622D00D2EC58 /* LXDiscordView.swift in Sources */,
 				E97B0C152D01CE3D005DD78B /* LXBackupSetupAlbumsCell.swift in Sources */,
 				E98145382CE1E5DC009A9E91 /* LXOSFileManager.m in Sources */,
@@ -2953,6 +2976,7 @@
 				DE43946C2DCDAD8700B5898A /* LXModuleEnterModel.swift in Sources */,
 				E97B0C2C2D01D056005DD78B /* LXSSDMediaListView.swift in Sources */,
 				DE4394A42DD4A14600B5898A /* LXActionSheetVC.swift in Sources */,
+				E990C71A2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */,
 				DE0024632DB2622D00D2EC58 /* LXDiscordView.swift in Sources */,
 				E97B0C162D01CE3E005DD78B /* LXBackupSetupAlbumsCell.swift in Sources */,
 				E981459B2CE1E5F2009A9E91 /* LXOSFileManager.m in Sources */,
