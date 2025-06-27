@@ -338,7 +338,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
         guard let model = self.recoveryKeysModel else { return nil }
         let tip = "app_nfc_share_recovery_key_tip".lx_localized()
         let words = model.items.compactMap { $0 }.joined(separator: " ")
-        let result = "\(tip)\n\n【\(words)】"
+        let result = "\(tip)\n\n[\(words)]"
         return result
     }
     

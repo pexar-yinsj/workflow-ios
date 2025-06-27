@@ -236,7 +236,8 @@ class LXAlertView: UIView {
             }
             
             alertContainerView.snp.makeConstraints{ make in
-                make.width.equalTo(328)
+                make.left.equalTo(32)
+                make.right.equalTo(-32)
                 make.bottom.equalTo(lastView.snp.bottom).offset(24)
                 make.center.equalToSuperview()
             }

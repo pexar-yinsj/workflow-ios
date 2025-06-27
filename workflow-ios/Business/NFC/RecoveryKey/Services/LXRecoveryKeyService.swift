@@ -127,15 +127,15 @@ class LXRecoveryKeyService {
     public static func isUserPasteTextContainRecoveryKeyModel (toPateText: String?) -> (isValid: Bool, words: LXRecoveryKeyModel?) {
         guard let toPateText = toPateText else { return (false, nil) }
         // 找到中括号的范围
-        guard let startRange = toPateText.range(of: "【"),
-              let endRange = toPateText.range(of: "】"),
+        guard let startRange = toPateText.range(of: "["),
+              let endRange = toPateText.range(of: "]"),
               startRange.upperBound < endRange.lowerBound else {
             return (false, nil)
         }
         
-        // 确保只有一个【和一个】
-        let leftCount = toPateText.components(separatedBy: "【").count - 1
-        let rightCount = toPateText.components(separatedBy: "】").count - 1
+        // 确保只有一个[和一个]
+        let leftCount = toPateText.components(separatedBy: "[").count - 1
+        let rightCount = toPateText.components(separatedBy: "]").count - 1
         guard leftCount == 1, rightCount == 1 else {
             return (false, nil)
         }
