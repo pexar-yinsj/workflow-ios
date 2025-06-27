@@ -154,6 +154,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
         ]
         let actionSheet = LXNFCSaveKeySheet(models: models)
         let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_save_my_recovery_key".lx_localized())
+        actionSheetVC.backgroundColor = getLexarColor(type:.color_background0)
         self.actionSheetVC = actionSheetVC
         self.present(actionSheetVC, animated: false)
     }

@@ -339,9 +339,9 @@
 "app_nfc_incorrect_password_tip" = "パスワードが正しくありません";
 "app_nfc_incorrect_recovery_key_tip" = "復旧キーが正しくありません";
 "app_nfc_hold_device_tip" = "デバイスをスマートフォンの背面のNFC領域に近づ\nけてください。";
-"app_nfc_unlocking_not_move_tip" = "ロック解除中です。2秒お待ちください。";
-"app_nfc_readd_not_move_tip" = "デバイスを再追加しています。2秒お待ちくださ\nい。";
-"app_nfc_modifypw_not_move_tip" = "パスワードを変更しています。2秒お待ちくださ\nい。";
+"app_nfc_unlocking_not_move_tip" = "ロック解除中です。%@秒お待ちください。";
+"app_nfc_readd_not_move_tip" = "デバイスを再追加しています。%@秒お待ちくださ\nい。";
+"app_nfc_modifypw_not_move_tip" = "パスワードを変更しています。%@秒お待ちくださ\nい。";
 "app_nfc_setup_password" = "設定中です。動かさないでください。";
 "try_again" = "もう一度お試しください";
 "completed" = "完了しました";

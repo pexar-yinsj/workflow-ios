@@ -337,9 +337,9 @@
 "app_nfc_incorrect_password_tip" = "Incorrect password";
 "app_nfc_incorrect_recovery_key_tip" = "Incorrect Recovery key";
 "app_nfc_hold_device_tip" = "Hold your device close to the NFC area on your\n phone's back.";
-"app_nfc_unlocking_not_move_tip" = "Unlocking, please wait 2 seconds";
-"app_nfc_readd_not_move_tip" = "Re-adding the device, please wait 2 seconds";
-"app_nfc_modifypw_not_move_tip" = "Changing the password, please wait 2 seconds";
+"app_nfc_unlocking_not_move_tip" = "Unlocking, please wait %@ seconds";
+"app_nfc_readd_not_move_tip" = "Re-adding the device, please wait %@ seconds";
+"app_nfc_modifypw_not_move_tip" = "Changing the password, please wait %@ seconds";
 "app_nfc_setup_password" = "Setting Up, Don’t Move";
 "try_again" = "Try Again";
 "completed" = "Completed";

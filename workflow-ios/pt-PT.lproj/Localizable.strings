@@ -331,9 +331,9 @@
 "app_nfc_incorrect_password_tip" = "Senha incorreta";
 "app_nfc_incorrect_recovery_key_tip" = "Chave de recuperação incorreta";
 "app_nfc_hold_device_tip" = "Mantenha seu dispositivo próximo à área NFC na\n parte traseira do seu telefone.";
-"app_nfc_unlocking_not_move_tip" = "Desbloqueando, aguarde 2 segundos";
-"app_nfc_readd_not_move_tip" = "Re-adicionando o dispositivo, aguarde 2\n segundos";
-"app_nfc_modifypw_not_move_tip" = "Alterando a senha, aguarde 2 segundos";
+"app_nfc_unlocking_not_move_tip" = "Desbloqueando, aguarde %@ segundos";
+"app_nfc_readd_not_move_tip" = "Re-adicionando o dispositivo, aguarde %@\n segundos";
+"app_nfc_modifypw_not_move_tip" = "Alterando a senha, aguarde %@ segundos";
 "app_nfc_setup_password" = "Configurando, não se mova";
 "try_again" = "Tente novamente";
 "completed" = "Concluído";

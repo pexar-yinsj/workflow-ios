@@ -337,9 +337,9 @@
 "app_nfc_incorrect_password_tip" = "Falsches Passwort";
 "app_nfc_incorrect_recovery_key_tip" = "Falscher Wiederherstellungsschlüssel";
 "app_nfc_hold_device_tip" = "Halten Sie Ihr Gerät nahe an den NFC-Bereich\n auf der Rückseite Ihres Telefons.";
-"app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie 2 Sekunden";
-"app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n 2 Sekunden";
-"app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie 2\n Sekunden";
+"app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie %@ Sekunden";
+"app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n %@ Sekunden";
+"app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie %@\n Sekunden";
 "app_nfc_setup_password" = "Einrichtung läuft, bitte nicht bewegen";
 "try_again" = "Erneut versuchen";
 "completed" = "Abgeschlossen";

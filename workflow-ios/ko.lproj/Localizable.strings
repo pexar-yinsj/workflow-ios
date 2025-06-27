@@ -339,9 +339,9 @@
 "app_nfc_incorrect_password_tip" = "비밀번호가 잘못되었습니다.";
 "app_nfc_incorrect_recovery_key_tip" = "복구 키가 잘못되었습니다.";
 "app_nfc_hold_device_tip" = "기기를 휴대폰 뒷면의 NFC 영역에 가까이 대세요.";
-"app_nfc_unlocking_not_move_tip" = "잠금 해제 중입니다. 2초 기다려 주세요.";
-"app_nfc_readd_not_move_tip" = "장치를 다시 추가 중입니다. 2초 기다려 주세요.";
-"app_nfc_modifypw_not_move_tip" = "비밀번호를 변경 중입니다. 2초 기다려 주세요.";
+"app_nfc_unlocking_not_move_tip" = "잠금 해제 중입니다. %@초 기다려 주세요.";
+"app_nfc_readd_not_move_tip" = "장치를 다시 추가 중입니다. %@초 기다려 주세요.";
+"app_nfc_modifypw_not_move_tip" = "비밀번호를 변경 중입니다. %@초 기다려 주세요.";
 "app_nfc_setup_password" = "설정 중입니다. 움직이지 마세요.";
 "try_again" = "다시 시도하세요";
 "completed" = "완료되었습니다";

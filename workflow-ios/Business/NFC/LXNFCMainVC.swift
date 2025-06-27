@@ -215,6 +215,7 @@ class LXNFCMainVC: LXNFCBaseVC {
         ]
         let actionSheet = LXAddNFCDeviceActionSheet(models: models)
         let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_reader_add_device".lx_localized())
+        actionSheetVC.backgroundColor = getLexarColor(type:.color_background0)
         self.actionSheetVC = actionSheetVC
         self.present(actionSheetVC, animated: false)
     }
@@ -262,6 +263,8 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 解锁成功
             logInfo("===== NFC unlock sucess")
+            // 如果是解锁流程，需要弹出灯灭的指示
+            LXNFCResultHandler.presentLightGuideActionSheet(title: "app_nfc_device_unlocked".lx_localized(), description: "app_nfc_check_led_decrypt_tip".lx_localized())
             return
         }
         
