@@ -459,4 +459,11 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     {
 //        self.nextButton.isEnabled = albumCount > 0 ? true : false
     }
+    
+    /// 通知是否可以进行下一步（至少选择了一个相册）
+    func albumSelectionDidChange(canProceed: Bool)
+    {
+        print(message: "[albumSelectionDidChange]-- canProceed:\(canProceed)")
+        self.nextButton.isEnabled = canProceed
+    }
 }

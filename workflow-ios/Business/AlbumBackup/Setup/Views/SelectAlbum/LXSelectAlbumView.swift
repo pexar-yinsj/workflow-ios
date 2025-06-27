@@ -12,6 +12,9 @@ protocol LXSelectAlbumViewDelegate: AnyObject {
     func didGrantPhotoLibraryAccess()
     func didDenyPhotoLibraryAccess()
     func didLimitedPhotoLibraryAccess(albumCount: Int) // Updated with albumCount parameter
+    
+    /// 通知是否可以进行下一步（至少选择了一个相册）
+    func albumSelectionDidChange(canProceed: Bool)
 }
 
 class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
@@ -20,7 +23,9 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     weak var delegate: LXSelectAlbumViewDelegate?
     private var pageSource: PageSource = .initialSetup
     // 存储所有选中的相册对应的 index
-    private var indexesOfSelectedAlbum: Set = [0]
+//    private var indexesOfSelectedAlbum: Set = [0]
+    // [Remove First Required]
+    private var indexesOfSelectedAlbum: Set<Int> = []
     // 存储相册数据源
     private var albumsWithAssets: [Album] = []
     private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
@@ -99,7 +104,15 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         else
         {
             //非首次 只插入最近一个
-            indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
+//            indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
+        }
+        
+//        // 判断下一步按钮能不能点
+//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
+        
+        // 判断下一步按钮能不能点
+        DispatchQueue.main.async {
+            self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
         }
     }
     
@@ -256,8 +269,17 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
                 indexesOfSelectedAlbum.insert(idx)
             }
         } else {
-            indexesOfSelectedAlbum = [0]
+//            indexesOfSelectedAlbum = [0]
+            indexesOfSelectedAlbum = []
         }
+        
+        // 判断下一步按钮能不能点
+        DispatchQueue.main.async {
+            self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
+        }
+        
+//        // 判断下一步按钮能不能点
+//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
     }
     
     private func createSubViews() {
@@ -313,26 +335,34 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     }
     
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-        if indexPath.item != 0 {
-            toggleSelection(at: indexPath.item)
-        } else {
-            // Re-select the first item if it's the mandatory album
-            collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
-        }
+//        if indexPath.item != 0 {
+//            toggleSelection(at: indexPath.item)
+//        } else {
+//            // Re-select the first item if it's the mandatory album
+//            collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
+//        }
+        toggleSelection(at: indexPath.item)
     }
     
     private func toggleSelection(at index: Int) {
         // Prevent deselection of the first album (assumed to be "Recents")
-        if index == 0 {
-            // Ensure it remains selected, even if the user tries to deselect
-            indexesOfSelectedAlbum.insert(index)
+//        if index == 0 {
+//            // Ensure it remains selected, even if the user tries to deselect
+//            indexesOfSelectedAlbum.insert(index)
+//        } else {
+//            // Toggle selection for other items
+//            if indexesOfSelectedAlbum.contains(index) {
+//                indexesOfSelectedAlbum.remove(index)
+//            } else {
+//                indexesOfSelectedAlbum.insert(index)
+//            }
+//        }
+//        
+        // Toggle selection for other items
+        if indexesOfSelectedAlbum.contains(index) {
+            indexesOfSelectedAlbum.remove(index)
         } else {
-            // Toggle selection for other items
-            if indexesOfSelectedAlbum.contains(index) {
-                indexesOfSelectedAlbum.remove(index)
-            } else {
-                indexesOfSelectedAlbum.insert(index)
-            }
+            indexesOfSelectedAlbum.insert(index)
         }
         
         // Update the selection state of the specific cell
@@ -343,6 +373,13 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         
         // Update header and any other UI as necessary
         updateAlbumHeaderSelectionState()
+        
+//        // 判断下一步按钮能不能点
+//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
+        // 判断下一步按钮能不能点
+        DispatchQueue.main.async {
+            self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
+        }
     }
     
     private func updateAlbumHeaderSelectionState() {
