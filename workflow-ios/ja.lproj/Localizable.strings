@@ -271,7 +271,7 @@
 "app_nfc_card_added_title" = "デバイスはすでに設定されています";
 "app_nfc_card_added_desc" = "「デバイスを追加」に移動し、「再追加」をクリックして再試行してください。";
 "app_nfc_card_not_added_title" = "デバイスが設定されていません";
-"app_nfc_card_not_added_desc" = "デバイスが設定されていません。ホームページに戻り、「新しいNFC暗号化SSDを追加」を選択してデバイスを追加してください。";
+"app_nfc_card_not_added_desc" = "デバイスが設定されていません。Lexarアプリを開き、「NFC Encryption PSSD」に移動し、「新しいNFC暗号化SSDを追加」を選択して設定してください。";
 "app_nfc_card_password_wrong_title" = "パスワードまたはデバイスエラー";
 "app_nfc_card_password_wrong_desc" = "デバイスを確認してパスワードを再入力してください。";
 "app_nfc_card_recovery_wrong_title" = "復旧キーまたはデバイスエラー";
@@ -303,9 +303,9 @@
 "app_nfc_check_led_change_pwd_tip" = "LEDがオフになっている場合、パスワードが正常に変更されたことを示します。まだオンの場合、もう一度お試しください。";
 "app_nfc_check_led_decrypt_tip" = "LEDがオフの場合、デバイスが再追加されています。オンの場合、再試行してください。";
 "app_nfc_check_led_re_added_tip" = "LEDがオフになっている場合、デバイスが再追加されたことを示します。まだオンの場合、もう一度お試しください。";
-"app_nfc_reader_add_new_pssd_tip" = "新しいデバイスを設定してください。";
+"app_nfc_reader_add_new_pssd_tip" = "新しいデバイスを設定してください";
 "app_nfc_reader_add_exist_pssd" = "NFC暗号化SSDを再追加してください。";
-"app_nfc_reader_add_exist_pssd_tip" = "すでに設定済みのデバイスを再追加してください。";
+"app_nfc_reader_add_exist_pssd_tip" = "すでに設定済みのデバイスを再追加してください";
 "app_nfc_password_recovery_key" = "復旧キー";
 "app_nfc_password_recovery_key_desc" = "これらの12単語を安全に保管してください。これがPINをリセットする唯一の方法です。他人と共有しないでください。";
 "app_nfc_enter_recovery_key_desc" = "復旧キーを入力してパスワードをリセットし、NFC暗号化SSDを再追加してください。";

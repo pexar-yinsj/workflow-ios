@@ -269,7 +269,7 @@
 "app_nfc_card_added_title" = "Gerät bereits eingerichtet";
 "app_nfc_card_added_desc" = "Gehen Sie zu „Gerät hinzufügen“ und klicken Sie auf „Erneut hinzufügen“, um es erneut zu versuchen.";
 "app_nfc_card_not_added_title" = "Gerät nicht eingerichtet";
-"app_nfc_card_not_added_desc" = "Das Gerät ist nicht eingerichtet. Bitte kehren Sie zur Startseite zurück und wählen Sie „Neue NFC-Verschlüsselungs-SSD hinzufügen“, um das Gerät hinzuzufügen.";
+"app_nfc_card_not_added_desc" = "Das Gerät ist nicht eingerichtet. Öffnen Sie die Lexar-App, gehen Sie zu „NFC Encryption PSSD“ und wählen Sie „Neues NFC Encryption SSD hinzufügen“, um es einzurichten.";
 "app_nfc_card_password_wrong_title" = "Passwort- oder Gerätefehler";
 "app_nfc_card_password_wrong_desc" = "Bitte überprüfen Sie das Gerät und geben Sie das Passwort erneut ein.";
 "app_nfc_card_recovery_wrong_title" = "Wiederherstellungsschlüssel- oder Gerätefehler";

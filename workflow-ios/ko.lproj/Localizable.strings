@@ -271,7 +271,7 @@
 "app_nfc_card_added_title" = "장치가 이미 설정되었습니다.";
 "app_nfc_card_added_desc" = "'장치 추가'로 이동하여 '다시 추가'를 클릭하여 다시 시도하세요.";
 "app_nfc_card_not_added_title" = "장치가 설정되지 않았습니다.";
-"app_nfc_card_not_added_desc" = "장치가 설정되지 않았습니다. 홈 페이지로 돌아가 '새 NFC 암호화 SSD 추가'를 선택하여 장치를 추가하세요.";
+"app_nfc_card_not_added_desc" = "장치가 설정되지 않았습니다. Lexar 앱을 열고 'NFC Encryption PSSD'로 이동하여 '새 NFC 암호화 SSD 추가'를 선택하여 설정하세요.";
 "app_nfc_card_password_wrong_title" = "비밀번호 또는 장치 오류";
 "app_nfc_card_password_wrong_desc" = "장치를 확인하고 비밀번호를 다시 입력하세요.";
 "app_nfc_card_recovery_wrong_title" = "복구 키 또는 장치 오류";
@@ -303,9 +303,9 @@
 "app_nfc_check_led_change_pwd_tip" = "LED가 꺼져 있으면 비밀번호가 성공적으로 변경되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_check_led_decrypt_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_check_led_re_added_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음을 나타냅니다. 여전히 켜져 있다면 다시 시도하세요.";
-"app_nfc_reader_add_new_pssd_tip" = "새 장치를 설정하세요.";
+"app_nfc_reader_add_new_pssd_tip" = "새 장치를 설정하세요";
 "app_nfc_reader_add_exist_pssd" = "NFC 암호화 SSD를 다시 추가하세요.";
-"app_nfc_reader_add_exist_pssd_tip" = "이미 설정된 장치를 다시 추가하세요.";
+"app_nfc_reader_add_exist_pssd_tip" = "이미 설정된 장치를 다시 추가하세요";
 "app_nfc_password_recovery_key" = "복구 키";
 "app_nfc_password_recovery_key_desc" = "이 12개의 단어를 안전하게 보관하세요. 이는 PIN을 재설정하는 유일한 방법입니다. 절대 다른 사람과 공유하지 마세요.";
 "app_nfc_enter_recovery_key_desc" = "복구 키를 입력하여 비밀번호를 재설정하고 NFC 암호화 SSD를 다시 추가하세요.";

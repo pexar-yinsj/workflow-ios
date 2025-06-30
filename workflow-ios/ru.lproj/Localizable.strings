@@ -271,7 +271,7 @@
 "app_nfc_card_added_title" = "Устройство уже настроено";
 "app_nfc_card_added_desc" = "Перейдите в раздел «Добавить устройство» и нажмите «Добавить снова», чтобы повторить попытку.";
 "app_nfc_card_not_added_title" = "Устройство не настроено";
-"app_nfc_card_not_added_desc" = "Устройство не настроено. Вернитесь на главную страницу и выберите «Добавить новый NFC Encryption SSD», чтобы добавить устройство.";
+"app_nfc_card_not_added_desc" = "Устройство не настроено. Откройте приложение Lexar, перейдите в «NFC Encryption PSSD» и выберите «Добавить новый NFC Encryption SSD», чтобы настроить его.";
 "app_nfc_card_password_wrong_title" = "Ошибка пароля или устройства";
 "app_nfc_card_password_wrong_desc" = "Проверьте устройство и введите пароль повторно.";
 "app_nfc_card_recovery_wrong_title" = "Ошибка ключа восстановления или устройства";
@@ -303,9 +303,9 @@
 "app_nfc_check_led_change_pwd_tip" = "Выключенный индикатор LED указывает на успешное изменение пароля. Если он все еще горит, попробуйте еще раз.";
 "app_nfc_check_led_decrypt_tip" = "LED выключен: устройство повторно добавлено. Если горит, попробуйте снова.";
 "app_nfc_check_led_re_added_tip" = "Выключенный индикатор LED указывает на повторное добавление устройства. Если он все еще горит, попробуйте еще раз.";
-"app_nfc_reader_add_new_pssd_tip" = "Настройте новое устройство.";
+"app_nfc_reader_add_new_pssd_tip" = "Настройте новое устройство";
 "app_nfc_reader_add_exist_pssd" = "Повторно добавьте NFC Encryption SSD";
-"app_nfc_reader_add_exist_pssd_tip" = "Повторно добавьте уже настроенное устройство.";
+"app_nfc_reader_add_exist_pssd_tip" = "Повторно добавьте уже настроенное устройство";
 "app_nfc_password_recovery_key" = "Ваш ключ восстановления";
 "app_nfc_password_recovery_key_desc" = "Сохраните эти 12 слов в надежном месте. Это единственный способ сбросить PIN. Никогда не делитесь ими с другими.";
 "app_nfc_enter_recovery_key_desc" = "Введите ваш ключ восстановления, чтобы сбросить пароль и повторно добавить NFC Encryption SSD.";
