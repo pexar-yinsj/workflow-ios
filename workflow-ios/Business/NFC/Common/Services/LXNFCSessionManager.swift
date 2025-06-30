@@ -217,7 +217,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.sessionResultState = .nfc_session_userCancle
                 case .readerSessionInvalidationErrorSystemIsBusy:
                     msg = "===== NFC 会话结束：读取到的内容不支持，如读取了公交卡"
-                    self.sessionResultState = .nfc_session_invalidData
+                    self.sessionResultState = .nfc_session_overtime_lost_connect
                 case .readerErrorUnsupportedFeature:
                     msg = "===== NFC 会话结束：用户手机不支持 NFC 功能"
                 case .readerErrorRadioDisabled:
