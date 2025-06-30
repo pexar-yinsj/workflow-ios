@@ -230,7 +230,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.sessionResultState = .nfc_session_overtime_lost_connect
                 default:
                     msg = "===== NFC 会话结束：其他错误：\(readerError)"
-                    self.sessionResultState = .nfc_session_stateUnknow
+                    self.sessionResultState = .nfc_session_overtime_lost_connect
                 }
             }
 #if !APPCLIP
