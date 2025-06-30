@@ -1284,16 +1284,10 @@ extension LXPhotoBackupManager {
             let assetResources = PHAssetResource.assetResources(for: asset)
             let originalFilename = generateUniqueFilename(for: asset) ?? safeFileName(asset: asset)
             
-            // 获取图片和视频资源
-//            guard let imageResource = assetResources.first(where: { $0.type == .photo }),
-//                  let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
-//                mediaItem.updateBackupStatus(.backupFailed)
-//                completion(false)
-//                return
-//            }
             let imageResource: PHAssetResource
             let videoResource: PHAssetResource
-
+            
+            // 获取图片和视频资源 先去获取livephoto的分辨率比例的用户设定(如4:3,square,1:1)，如果没有使用默认4:3
             if let fullImage = assetResources.first(where: { $0.type == .fullSizePhoto }),
                let fullVideo = assetResources.first(where: { $0.type == .fullSizePairedVideo }) {
                 imageResource = fullImage

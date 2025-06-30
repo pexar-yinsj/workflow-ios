@@ -161,20 +161,6 @@ class LXPhotosAccess {
         for album in albums {
             if let coverAsset = fetchCoverAsset(in: album) { // 获取封面资源
                 let photoCount = fetchPhotoCount(in: album) // 获取相册照片数量
-//                let albumData = Album(
-//                    title: album.localizedTitle ?? "-",
-//                    localIdentifier: album.localIdentifier,
-//                    select: isRecentsAlbum(album), // 最近相册默认选中
-//                    coverAssetIdentifier: coverAsset.localIdentifier,
-//                    photoCount: photoCount
-//                )
-//                if albumData.select {
-//                    albumsWithAssets.insert(albumData, at: 0) // 最近项目放在首位
-//                } else {
-//                    albumsWithAssets.append(albumData)
-//                }
-                
-                
                 let albumData = Album(
                     title: album.localizedTitle ?? "-",
                     localIdentifier: album.localIdentifier,

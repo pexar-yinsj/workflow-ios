@@ -106,10 +106,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
             //非首次 只插入最近一个
 //            indexesOfSelectedAlbum.insert(0) // Assuming the first album is "Recents"
         }
-        
-//        // 判断下一步按钮能不能点
-//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
-        
+                
         // 判断下一步按钮能不能点
         DispatchQueue.main.async {
             self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
@@ -269,7 +266,6 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
                 indexesOfSelectedAlbum.insert(idx)
             }
         } else {
-//            indexesOfSelectedAlbum = [0]
             indexesOfSelectedAlbum = []
         }
         
@@ -277,9 +273,6 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         DispatchQueue.main.async {
             self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
         }
-        
-//        // 判断下一步按钮能不能点
-//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
     }
     
     private func createSubViews() {
@@ -335,29 +328,10 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     }
     
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-//        if indexPath.item != 0 {
-//            toggleSelection(at: indexPath.item)
-//        } else {
-//            // Re-select the first item if it's the mandatory album
-//            collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
-//        }
         toggleSelection(at: indexPath.item)
     }
     
     private func toggleSelection(at index: Int) {
-        // Prevent deselection of the first album (assumed to be "Recents")
-//        if index == 0 {
-//            // Ensure it remains selected, even if the user tries to deselect
-//            indexesOfSelectedAlbum.insert(index)
-//        } else {
-//            // Toggle selection for other items
-//            if indexesOfSelectedAlbum.contains(index) {
-//                indexesOfSelectedAlbum.remove(index)
-//            } else {
-//                indexesOfSelectedAlbum.insert(index)
-//            }
-//        }
-//        
         // Toggle selection for other items
         if indexesOfSelectedAlbum.contains(index) {
             indexesOfSelectedAlbum.remove(index)
@@ -373,9 +347,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         
         // Update header and any other UI as necessary
         updateAlbumHeaderSelectionState()
-        
-//        // 判断下一步按钮能不能点
-//        self.delegate?.albumSelectionDidChange(canProceed: !indexesOfSelectedAlbum.isEmpty)
+
         // 判断下一步按钮能不能点
         DispatchQueue.main.async {
             self.delegate?.albumSelectionDidChange(canProceed: !self.indexesOfSelectedAlbum.isEmpty)
