@@ -690,6 +690,12 @@
 		E990C7192E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
 		E990C71A2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
 		E990C71B2E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */; };
+		E99C9B922E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9B912E126CE300D0BBEB /* LXLocalHTTPTransferService.swift */; };
+		E99C9B932E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9B912E126CE300D0BBEB /* LXLocalHTTPTransferService.swift */; };
+		E99C9B942E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9B912E126CE300D0BBEB /* LXLocalHTTPTransferService.swift */; };
+		E99C9BC42E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9BC32E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift */; };
+		E99C9BC52E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9BC32E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift */; };
+		E99C9BC62E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99C9BC32E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift */; };
 		E99CD2622CC0FA09002E3F53 /* LXHomePageVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */; };
 		E99CD2642CC0FA47002E3F53 /* LXModuleEnterCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */; };
 		E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */; };
@@ -1103,6 +1109,8 @@
 		E981462E2CE6281C009A9E91 /* NSFileHandleHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NSFileHandleHelper.h; sourceTree = "<group>"; };
 		E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSFileHandleHelper.m; sourceTree = "<group>"; };
 		E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDocumentPickerTipView.swift; sourceTree = "<group>"; };
+		E99C9B912E126CE300D0BBEB /* LXLocalHTTPTransferService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalHTTPTransferService.swift; sourceTree = "<group>"; };
+		E99C9BC32E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLocalHTTPTransferVC.swift; sourceTree = "<group>"; };
 		E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXHomePageVC.swift; sourceTree = "<group>"; };
 		E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXModuleEnterCell.swift; sourceTree = "<group>"; };
 		E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabBarController.swift; sourceTree = "<group>"; };
@@ -1364,6 +1372,7 @@
 		12DC8DC92C0D992E00330F35 /* LexarCommon */ = {
 			isa = PBXGroup;
 			children = (
+				E99C9B8F2E12673E00D0BBEB /* WirelessConnections */,
 				12DC8DE12C0DB3B500330F35 /* Base */,
 				E9E8DEEA2CA577EE00EB71FA /* CommonUI */,
 				DE0024562DB1EFAE00D2EC58 /* Utils */,
@@ -2002,6 +2011,23 @@
 			path = V2;
 			sourceTree = "<group>";
 		};
+		E99C9B8F2E12673E00D0BBEB /* WirelessConnections */ = {
+			isa = PBXGroup;
+			children = (
+				E99C9B902E12691000D0BBEB /* WebShare */,
+			);
+			path = WirelessConnections;
+			sourceTree = "<group>";
+		};
+		E99C9B902E12691000D0BBEB /* WebShare */ = {
+			isa = PBXGroup;
+			children = (
+				E99C9B912E126CE300D0BBEB /* LXLocalHTTPTransferService.swift */,
+				E99C9BC32E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift */,
+			);
+			path = WebShare;
+			sourceTree = "<group>";
+		};
 		E99CD26F2CC63127002E3F53 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -2090,8 +2116,6 @@
 				DE4243132DFACCFF00E853CD /* Lexar-International-Appclips */,
 			);
 			name = "Lexar-International-Appclips";
-			packageProductDependencies = (
-			);
 			productName = "Lexar-International-Appclips";
 			productReference = DE4243122DFACCFF00E853CD /* Lexar-International-Appclips.app */;
 			productType = "com.apple.product-type.application.on-demand-install-capable";
@@ -2567,6 +2591,7 @@
 				12FB55912C7D5EBD00C4529E /* LXSelectDriveView.swift in Sources */,
 				DE76A36D2DEF208C0033FA44 /* LXNFCLightGuideView.swift in Sources */,
 				DE00245F2DB1F93300D2EC58 /* LXCommunityModel.swift in Sources */,
+				E99C9B942E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */,
 				DE26F9482DDDF79500E90D35 /* LXWordsInputView.swift in Sources */,
 				DE00242F2DB0AB1300D2EC58 /* LXBaseService.swift in Sources */,
 				DE0024502DB1E4F000D2EC58 /* LXNetworkPermissionManager.swift in Sources */,
@@ -2577,6 +2602,7 @@
 				DE4394802DD375E700B5898A /* LXBaseVC.swift in Sources */,
 				12D0EB582C2BB4F100E6E84A /* LexarQuickBackController.swift in Sources */,
 				12D0EB682C2D5BDD00E6E84A /* LexarAlertController.swift in Sources */,
+				E99C9BC42E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */,
 				123614902C5CC47F001216B4 /* LXWebViewController.swift in Sources */,
 				E9C50C222D229F9B0097F1DA /* LXFileDAO.swift in Sources */,
 				E9C12DDE2C9F17F20009E939 /* LXVideoPlayController.swift in Sources */,
@@ -2838,6 +2864,7 @@
 				E97B0C272D01CF80005DD78B /* LXCrescentActivityIndicator.swift in Sources */,
 				DE76A36C2DEF208C0033FA44 /* LXNFCLightGuideView.swift in Sources */,
 				E97B0C172D01CE4B005DD78B /* LXAlbumBackupStatusView.swift in Sources */,
+				E99C9B922E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */,
 				DE26F9492DDDF79500E90D35 /* LXWordsInputView.swift in Sources */,
 				E981454F2CE1E5DC009A9E91 /* LXMMKVManager.swift in Sources */,
 				DE00245D2DB1F93300D2EC58 /* LXCommunityModel.swift in Sources */,
@@ -2848,6 +2875,7 @@
 				DE4394812DD375E700B5898A /* LXBaseVC.swift in Sources */,
 				DE00246B2DB6184400D2EC58 /* LXSocialMediaModel.swift in Sources */,
 				DE0024772DB6223300D2EC58 /* LXMorePageModel.swift in Sources */,
+				E99C9BC52E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */,
 				E97B0C342D01D086005DD78B /* LXPhotoPreviewBottomBar.swift in Sources */,
 				E97B0C092D01CC82005DD78B /* LXDriveInfoCell.swift in Sources */,
 				E98145502CE1E5DC009A9E91 /* LexarDiskInfoView.swift in Sources */,
@@ -3061,6 +3089,7 @@
 				E97B0C282D01CF81005DD78B /* LXCrescentActivityIndicator.swift in Sources */,
 				DE76A36E2DEF208C0033FA44 /* LXNFCLightGuideView.swift in Sources */,
 				E97B0C182D01CE4B005DD78B /* LXAlbumBackupStatusView.swift in Sources */,
+				E99C9B932E126CE300D0BBEB /* LXLocalHTTPTransferService.swift in Sources */,
 				DE26F94A2DDDF79500E90D35 /* LXWordsInputView.swift in Sources */,
 				E98145B22CE1E5F2009A9E91 /* LXMMKVManager.swift in Sources */,
 				DE00245E2DB1F93300D2EC58 /* LXCommunityModel.swift in Sources */,
@@ -3071,6 +3100,7 @@
 				DE43947F2DD375E700B5898A /* LXBaseVC.swift in Sources */,
 				DE0024692DB6184400D2EC58 /* LXSocialMediaModel.swift in Sources */,
 				DE0024762DB6223300D2EC58 /* LXMorePageModel.swift in Sources */,
+				E99C9BC62E1276C600D0BBEB /* LXLocalHTTPTransferVC.swift in Sources */,
 				E97B0C332D01D085005DD78B /* LXPhotoPreviewBottomBar.swift in Sources */,
 				E97B0C0A2D01CC83005DD78B /* LXDriveInfoCell.swift in Sources */,
 				E98145B32CE1E5F2009A9E91 /* LexarDiskInfoView.swift in Sources */,
@@ -3691,6 +3721,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "App需要在局域网内传输文件";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -3745,6 +3776,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "App需要在局域网内传输文件";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -3798,6 +3830,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Used to unlock the SSD";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "App需要在局域网内传输文件";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;

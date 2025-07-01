@@ -117,4 +117,21 @@ class LXUtils {
     static func getDeviceUUID() -> String {
         return UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
     }
+    
+    /// 判断当前设备是不是比 iPhone 15 更旧的机型
+    public static func isOlderThanIPhone15() -> Bool {
+        let modelIdentifier = getDeviceModel() // 如 "iPhone14,5"
+        
+        if modelIdentifier.hasPrefix("iPhone") {
+            let versionString = modelIdentifier
+                .replacingOccurrences(of: "iPhone", with: "")
+                .split(separator: ",")
+                .first
+            if let versionString = versionString, let majorVersion = Int(versionString) {
+                return majorVersion < 15
+            }
+        }
+        
+        return true  // 无法识别则保守认为是旧设备
+    }
 }

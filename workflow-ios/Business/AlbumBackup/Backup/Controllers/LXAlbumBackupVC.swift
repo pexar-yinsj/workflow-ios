@@ -185,6 +185,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         statusContainerView.addSubview(statusView)
         statusView.statusViewActionClosure = { [weak self] status in
             guard let self = self else { return }
+            
+            // X-project test
+            if status == .noDetectedDrives {
+                print(message: "[X-project]-- test statusViewActionClosure")
+                let transferVC = LXLocalHTTPTransferVC()
+                transferVC.modalPresentationStyle = .fullScreen
+                self.present(transferVC, animated: true, completion: nil)
+                return
+            }
+            
+            
             // 备份过程中始终允许点击
             // 打开备份列表视图控制器
             if self.backListVC == nil {
@@ -428,7 +439,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     @objc private func getCurrentExternalSSDDetectedStatus() {
         DispatchQueue.global(qos: .background).async { [weak self] in
             guard let self = self else { return }
-            let currentStatus = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
+            var currentStatus = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
             
             DispatchQueue.main.async {
                 let preStatus = self.isSSDConnected

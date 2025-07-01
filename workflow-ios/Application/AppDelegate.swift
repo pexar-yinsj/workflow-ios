@@ -27,6 +27,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // SDWebImageCache缓存设置
         configureSDWebImageCacheSettings()
+        
+        // X-project test
+        LXLocalHTTPTransferService.shared.startServer()
        
 #if DOMESTIC
         print("Running Domestic Version with Umeng SDK")

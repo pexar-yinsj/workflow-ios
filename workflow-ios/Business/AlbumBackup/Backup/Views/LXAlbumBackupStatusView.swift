@@ -327,6 +327,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             return remainBackup > 0  // Only tappable if there are items to back up
         case .backingUp:
             return true  // Tappable while backing up
+        case .noDetectedDrives:
+            return true  // X-projcet demo test
         default:
             return false  // All other statuses are not tappable
         }

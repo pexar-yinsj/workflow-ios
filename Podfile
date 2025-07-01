@@ -26,7 +26,7 @@ def common_pods
   pod 'GRDB.swift'
   pod 'Alamofire'
   pod 'SwiftyBeaver' #日志工具
-  
+  pod 'GCDWebServer'
 end
 
 
