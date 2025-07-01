@@ -66,7 +66,6 @@ target 'Lexar-International' do
 end
 
 target 'Lexar-Domestic-Appclips' do
-#  use_frameworks! :linkage => :static
   pod 'SnapKit', '5.7.1'
   pod 'ProgressHUD', '14.1.1'
 end

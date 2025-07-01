@@ -30,6 +30,9 @@ class LXRouter: NSObject {
     
     // 通过 App 外部链接跳转到固定的 VC
     public func navigateToVCWithExternalUrl (url: URL) {
+        guard isAcceptedPrivacyProtocol() else {
+            return
+        }
         DispatchQueue.main.async {
             let host = url.host ?? ""
             let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
@@ -44,7 +47,7 @@ class LXRouter: NSObject {
     
     // 跳转到 NFC 首页
     public func jumpToNFCMainVC (_ vcClassName: String) {
-        guard vcClassName == LXRouterConst.nfcMainVCClassString else {
+        guard vcClassName == LXRouterConst.nfcMainVCClassString, isAcceptedPrivacyProtocol() else {
             return
         }
         
@@ -80,6 +83,17 @@ class LXRouter: NSObject {
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
             .first { $0.isKeyWindow }?.rootViewController
+    }
+    
+    // 跳转前判断是否已经接受了隐私协议
+    private func isAcceptedPrivacyProtocol () -> Bool {
+#if !APPCLIP
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
+        let accept = mmkv.bool(forKey: Module_private_keys.k_acceptStatus)
+        return accept
+#else
+        return false
+#endif
     }
 }
 

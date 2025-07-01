@@ -399,6 +399,8 @@
 		DE57B6EF2E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */; };
 		DE57B6F02E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */; };
 		DE57B6F12E0D3D17001E1398 /* LXActionSheetVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394A22DD4A13C00B5898A /* LXActionSheetVC.swift */; };
+		DE57B6F22E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LXMMKVModuleKeys.swift */; };
+		DE57B6F32E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LXMMKVModuleKeys.swift */; };
 		DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
@@ -2691,6 +2693,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DE0D20902E03E6AE006C83B6 /* UIWindow+LXExtension.swift in Sources */,
+				DE57B6F32E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */,
 				DE0D20922E03E6B7006C83B6 /* LXActivityIndicator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2702,6 +2705,7 @@
 				DE4242CB2DFA062800E853CD /* LXNFCResultHandler.swift in Sources */,
 				DE42420A2DF9FA1600E853CD /* LXHaptic.swift in Sources */,
 				DE4243062DFA696300E853CD /* LXNFCConst.swift in Sources */,
+				DE57B6F22E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */,
 				DE4242CC2DFA063A00E853CD /* LXNFCStateCenter.swift in Sources */,
 				DE57B6F12E0D3D17001E1398 /* LXActionSheetVC.swift in Sources */,
 				DE42420F2DF9FB2400E853CD /* LXAesCipherHelper.swift in Sources */,
@@ -3590,7 +3594,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202506301000;
+				CURRENT_PROJECT_VERSION = 202507010930;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3632,7 +3636,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202506301000;
+				CURRENT_PROJECT_VERSION = 202507010930;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3675,7 +3679,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202506301000;
+				CURRENT_PROJECT_VERSION = 202507010930;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3729,7 +3733,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202506301000;
+				CURRENT_PROJECT_VERSION = 202507010930;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3782,7 +3786,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202506301000;
+				CURRENT_PROJECT_VERSION = 202507010930;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
