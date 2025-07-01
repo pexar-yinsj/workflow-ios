@@ -7,8 +7,8 @@
 
 import UIKit
 
-public class LXCustomToast: UIView {
-
+public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
+    
     static let shared = LXCustomToast()
 
     private var messageLabel: UILabel!
@@ -19,7 +19,9 @@ public class LXCustomToast: UIView {
     private var shouldPassThroughTouches = false // 标记 toast 下方的控件是否可以交互
 
     private var isShowing = false
-
+    // 供外部设置点击了背景蒙层后是否移除整个 toast
+    private var isHideWhenTapped: Bool = false
+    
     private override init(frame: CGRect) {
         super.init(frame: frame)
         setupToastView()
@@ -98,6 +100,12 @@ public class LXCustomToast: UIView {
     /// 重写 hitTest 方法确保部分场景手势可以穿透
     public override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if shouldPassThroughTouches {
+            if isHideWhenTapped {
+                // 点击了背景蒙层，移除整个 toast
+                DispatchQueue.main.async {
+                    self.dismissToast()
+                }
+            }
             return nil // 返回 nil 表示触摸事件传递到下层视图
         } else {
             return super.hitTest(point, with: event)
@@ -110,11 +118,14 @@ public class LXCustomToast: UIView {
         isLoading: Bool = false,
         duration: TimeInterval = 2.0,
         interaction: Bool = true,
+        isHideWhenTapped: Bool = false,
         bottomOffset: CGFloat? = nil  // Optional parameter; nil means centered
     ) {
         guard let window = UIWindow.getTopMostWindow() else {
             return
         }
+        
+        self.isHideWhenTapped = isHideWhenTapped
 
         // Dismiss any current toast if showing
         if isShowing {
@@ -179,8 +190,7 @@ public class LXCustomToast: UIView {
 
         if icon == nil && !isLoading {
             NSLayoutConstraint.activate([
-                messageLabel.leadingAnchor.constraint(equalTo: iconImageView.leadingAnchor, constant: 8),
-                messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8),
+                messageLabel.centerXAnchor.constraint(equalTo: backgroundView.centerXAnchor),
                 messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
             ])
         }

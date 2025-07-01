@@ -352,6 +352,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                 isLoading: false,
                 duration: 1.5,
                 interaction: true,
+                isHideWhenTapped: true,
                 bottomOffset: 170
             )
         }

@@ -23,7 +23,7 @@ class LXNFCMainVC: LXNFCBaseVC {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
         logDebug("Enter LXNFCMainVC")
-        
+
         // 监控从后台回到前台
         NotificationCenter.default.addObserver(
             self,
