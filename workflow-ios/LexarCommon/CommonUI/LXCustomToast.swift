@@ -17,6 +17,8 @@ public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
     private var interactionBlockedView: UIView?
     private var customIndicatorView: UIImageView?
     private var shouldPassThroughTouches = false // 标记 toast 下方的控件是否可以交互
+    // 记录当前激活的messageLabel水平约束
+    private var currentMessageLabelConstraints: [NSLayoutConstraint] = []
 
     private var isShowing = false
     // 供外部设置点击了背景蒙层后是否移除整个 toast
@@ -43,16 +45,15 @@ public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
         backgroundView.clipsToBounds = true
         addSubview(backgroundView)
 
-        // Icon Image View (for success/error)
+        // iconImageView
         iconImageView = UIImageView()
         iconImageView.contentMode = .scaleAspectFit
-        iconImageView.isHidden = true // Hide initially; only show for static icons
+        iconImageView.isHidden = true
         backgroundView.addSubview(iconImageView)
 
-        // Custom Indicator View (for loading animation)
-        customIndicatorView = UIImageView() //LXCrescentActivityIndicator()
-//        customIndicatorView?.configure(size: 32, color: .white)
-        customIndicatorView?.isHidden = true // Hide initially; only show when loading
+        // customIndicatorView
+        customIndicatorView = UIImageView()
+        customIndicatorView?.isHidden = true
         customIndicatorView?.contentMode = .scaleAspectFit
         backgroundView.addSubview(customIndicatorView!)
         setupLoadingAnimation()
@@ -90,10 +91,7 @@ public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
             customIndicatorView!.heightAnchor.constraint(equalToConstant: 32),
 
             // Message label constraints
-            messageLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 8),
-            messageLabel.leadingAnchor.constraint(equalTo: customIndicatorView!.trailingAnchor, constant: 8),
-            messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8),
-            messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
+            messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor),
         ])
     }
     
@@ -171,17 +169,26 @@ public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
         bottomOffset: CGFloat?
     ) {
         guard let window = UIWindow.getTopMostWindow() else { return }
-
+        // 首先移除之前已激活的 messageLabel 水平方向约束（如果有）
+        NSLayoutConstraint.deactivate(currentMessageLabelConstraints)
+        currentMessageLabelConstraints.removeAll()
+        
         messageLabel.text = message
         if icon == nil {
             iconImageView.isHidden = true
         } else {
             iconImageView.image = icon
             iconImageView.isHidden = false
+            let leading = messageLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 8)
+            let trailing = messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8)
+            currentMessageLabelConstraints.append(contentsOf: [leading, trailing])
         }
         
         if isLoading {
             customIndicatorView?.isHidden = false
+            let leading = messageLabel.leadingAnchor.constraint(equalTo: customIndicatorView?.trailingAnchor ?? backgroundView.leadingAnchor, constant: 8)
+            let trailing = messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8)
+            currentMessageLabelConstraints.append(contentsOf: [leading, trailing])
             self.startLoading()
         } else {
             customIndicatorView?.isHidden = true
@@ -189,11 +196,11 @@ public class LXCustomToast: UIView, UIGestureRecognizerDelegate {
         }
 
         if icon == nil && !isLoading {
-            NSLayoutConstraint.activate([
-                messageLabel.centerXAnchor.constraint(equalTo: backgroundView.centerXAnchor),
-                messageLabel.centerYAnchor.constraint(equalTo: backgroundView.centerYAnchor)
-            ])
+            let leading = messageLabel.leadingAnchor.constraint(equalTo: backgroundView.leadingAnchor, constant: 8)
+            let trailing = messageLabel.trailingAnchor.constraint(equalTo: backgroundView.trailingAnchor, constant: -8)
+            currentMessageLabelConstraints.append(contentsOf: [leading, trailing])
         }
+        NSLayoutConstraint.activate(currentMessageLabelConstraints)
         
         if !interaction {
             setupInteractionBlocker(in: window)
