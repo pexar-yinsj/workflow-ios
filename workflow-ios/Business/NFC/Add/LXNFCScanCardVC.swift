@@ -80,6 +80,34 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         let allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         return allNFCCards.contains { $0.serialNumber == serialNumber }
     }
+    
+    // 密码恢复和助记词恢复时生成默认的卡名称
+    private func generateUniqueCardName () -> String {
+        let baseName = "app_lexar_nfc_pssd_default_name".lx_localized()
+        // 找出所有以 baseName 开头的 card_name，并提取出末尾数字
+        var existingNumbers = Set<Int>()
+        
+        let allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
+        for card in allNFCCards {
+            let name = card.card_name
+            if name == baseName {
+                existingNumbers.insert(0)
+            } else if name.hasPrefix(baseName + " ") {
+                let suffix = name.dropFirst((baseName + " ").count)
+                if let number = Int(suffix) {
+                    existingNumbers.insert(number)
+                }
+            }
+        }
+        
+        // 找到最小的未使用的编号
+        var index = 0
+        while existingNumbers.contains(index) {
+            index += 1
+        }
+        
+        return index == 0 ? baseName : "\(baseName) \(index)"
+    }
         
     // MARK: - Private: Handle Session Finish
     
@@ -132,7 +160,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             let newNFCCardModel = LXNFCCardModel()
             newNFCCardModel.serialNumber = serialNumber
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
-            newNFCCardModel.card_name = self.cardName ?? serialNumber
+            newNFCCardModel.card_name = self.cardName ?? generateUniqueCardName()
             newNFCCardModel.secret_key = self.toVerifySecretKey
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return
@@ -193,7 +221,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             let newNFCCardModel = LXNFCCardModel()
             newNFCCardModel.serialNumber = serialNumber
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
-            newNFCCardModel.card_name = self.cardName ?? serialNumber
+            newNFCCardModel.card_name = self.cardName ?? generateUniqueCardName()
             newNFCCardModel.secret_key = self.toUpdateSecretKey ?? Data()
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return
