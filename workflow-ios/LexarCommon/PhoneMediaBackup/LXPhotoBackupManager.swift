@@ -1111,7 +1111,7 @@ extension LXPhotoBackupManager {
                 // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
                 // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
                 let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
-                LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "Backup cancelled or incomplete".lx_localized())
+                LXBackupService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
                 completion(false, error)
             }
         }
