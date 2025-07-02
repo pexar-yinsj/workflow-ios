@@ -133,6 +133,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         })
         nextButton.entityButtonType = .black_gray
         self.addSubview(nextButton)
+        nextButton.layer.zPosition = 1000
         nextButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)

@@ -143,6 +143,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
         self.nextButton?.isEnabled = wordsInputView.textFieldsRecoveryKeyModel.items.allSatisfy { !($0.isEmpty || $0 == "") }
         self.nextButton?.entityButtonType = .black_gray
         self.addSubview(self.nextButton ?? LXEntityButton())
+        self.nextButton?.layer.zPosition = 1000
         self.nextButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)

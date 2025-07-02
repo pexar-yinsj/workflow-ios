@@ -192,6 +192,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         self.nextButton?.entityButtonType = .black_gray
         self.nextButton?.isEnabled = false
         self.addSubview(self.nextButton ?? LXEntityButton())
+        self.nextButton?.layer.zPosition = 1000
         self.nextButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
@@ -339,7 +340,7 @@ extension LXNFCSetPasswordView {
         if index > 0 && (lxTextField.text == "" || lxTextField.text == nil) {
             // 当不为首个字符输入框，且当前输入框中的内容为空时，自动将光标移动到前一个
             let previousTextField = codeTextFields[index - 1]
-//            previousTextField.text = ""
+            previousTextField.text = ""
             previousTextField.isUserInteractionEnabled = true
             _ = previousTextField.becomeFirstResponder()
             lxTextField.borderState = .normal
@@ -371,6 +372,7 @@ extension LXNFCSetPasswordView {
                 lxTextField.text = ""
 //                if index > 0 { // 如果不是首个输入框则将标签移动到上一个输入框
 //                    let previousTextField = codeTextFields[index - 1]
+//                    previousTextField.text = ""
 //                    previousTextField.isUserInteractionEnabled = true
 //                    _ = previousTextField.becomeFirstResponder()
 //                    lxTextField.borderState = .normal

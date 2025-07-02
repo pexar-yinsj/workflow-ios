@@ -94,6 +94,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
             self.clickedNext()
         })
         self.nextButton?.entityButtonType = .black_gray
+        self.nextButton?.layer.zPosition = 1000
         self.nextButton?.isEnabled = self.oldCardName.isNilOrEmpty // 更改名称时默认不能点击，起新名称时默认可以点击
         self.addSubview(self.nextButton ?? LXEntityButton())
         self.nextButton?.snp.makeConstraints { make in

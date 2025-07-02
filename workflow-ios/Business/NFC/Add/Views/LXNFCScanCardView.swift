@@ -95,6 +95,7 @@ class LXNFCScanCardView: LXBaseView {
         nextButton.entityButtonType = .black_gray
         nextButton.isEnabled = true
         self.addSubview(nextButton)
+        nextButton.layer.zPosition = 1000
         nextButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
