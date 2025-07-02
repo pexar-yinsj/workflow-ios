@@ -85,6 +85,7 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     
     // Method to load media from the phone's photo library
     private func loadPhoneMedias(animated: Bool = false) {
+        print(message:"[Bug-Test]--[loadPhoneMedias] loadPhoneMedias is being called")
         if self.mediaItems.isEmpty {
             DispatchQueue.main.async {
                 self.startLoading()
@@ -109,10 +110,19 @@ class LXPhoneMediaListView: LXMediaListBaseView {
     // 重新刷新 ，适用于局部刷新的场景
     func reloadPhoneMedias(animated: Bool = false, completion: (([MediaItem]) -> Void)? = nil) {
         if self.pageSource == .backupMainPhotoListView {
+            print(message:"[Bug-Test]--[reloadPhoneMedias] reloadPhoneMedias is being called")
             // 清空现有数据
             self.mediaItems.removeAll()
             refreshFilterViewStatus()
             let needToUpdateCache = LXPhotosAccess.shared?.needToUpdateCache
+            
+            // 重新启动loading动画
+            if self.mediaItems.isEmpty {
+                DispatchQueue.main.async {
+                    self.startLoading()
+                }
+            }
+            
             loadMediaItems(animated: false, newMediaItemsCallback: completion)
         }
     }
@@ -421,10 +431,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }) { [weak self] finished in
             self?.isAnimating = false
         }
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-            }
+        
+        // 关闭loading动画,不再判断
+        DispatchQueue.main.async {
+            self.stopLoading()
         }
     }
     

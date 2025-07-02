@@ -25,7 +25,8 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     // 存储所有选中的相册对应的 index
 //    private var indexesOfSelectedAlbum: Set = [0]
     // [Remove First Required]
-    private var indexesOfSelectedAlbum: Set<Int> = []
+    private var
+    indexesOfSelectedAlbum: Set<Int> = []
     // 存储相册数据源
     private var albumsWithAssets: [Album] = []
     private let itemSize = floor((kScreenWidth - (24 + 6) * 2 ) / 3)
@@ -266,7 +267,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
                 indexesOfSelectedAlbum.insert(idx)
             }
         } else {
-            indexesOfSelectedAlbum = []
+            indexesOfSelectedAlbum.removeAll()   // ✅ 避免类型变化
         }
         
         // 判断下一步按钮能不能点

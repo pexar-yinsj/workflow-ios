@@ -34,23 +34,12 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
         selectPhotos.delegate = self
         return selectPhotos
     }()
-    
-//    // 确认按钮
-//    private lazy var confirmButton: UIButton = {
-//        let button = UIButton()
-//        button.setTitle("confirm".lx_localized(), for: .normal)
-//        button.setTitleColor(.white, for: .normal)
-//        button.backgroundColor = .black // 设置按钮颜色
-//        button.layer.cornerRadius = 10 // 按钮圆角
-//        button.addTarget(self, action: #selector(confirmButtonTapped), for: .touchUpInside)
-//        return button
-//    }()
-    
+        
     // 确认按钮
     private lazy var confirmButton: UIButton = {
         let btnTitle = "confirm".lx_localized()
         let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
-        btn.isEnabled = true
+        btn.isEnabled = false // ✅ 默认不可点击
         btn.addTarget(self, action: #selector(confirmButtonTapped), for: .touchUpInside)
         return btn
     }()

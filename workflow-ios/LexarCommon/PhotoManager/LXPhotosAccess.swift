@@ -275,6 +275,8 @@ class LXPhotosAccess {
         // 调用共享逻辑来加载相册数据，并按状态过滤
 //        fetchMediaItems(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
         
+        print(message: "[Bug-Test]--[fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus]-- cachedMediaItems:\(cachedMediaItems.count)")
+        
         // 只从本地拉
         fetchMediaItemsFromlocal(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
         
@@ -305,7 +307,14 @@ class LXPhotosAccess {
                 }
             }
             return
+        }else{
+            // cachedMediaItems 为空当前用户备份相册为空
+            // 回到主线程完成数据返回
+            DispatchQueue.main.async {
+                completion([],[])
+            }
         }
+        
     }
      
     
