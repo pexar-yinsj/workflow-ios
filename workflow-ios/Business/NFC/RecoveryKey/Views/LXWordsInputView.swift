@@ -592,11 +592,12 @@ extension LXWordsInputView {
     }
     
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+         let clearStr = string.trimmingFirstAndLastSpacesAndNewlines() // 去掉收尾的空格和换行符
         if let customField = textField as? LXTextField,
            lxViewType == .keyboard_enter,
            let pasteText = customField.justPastedText {
             let cleanedPasted = pasteText.replacingOccurrences(of: "\r", with: " ").replacingOccurrences(of: "\n", with: " ") // 去除换行符等
-            guard cleanedPasted == string else { return true }
+            guard cleanedPasted == clearStr else { return true }
             // 粘贴行为
             let (isValid, words) = LXRecoveryKeyService.isUserPasteTextContainRecoveryKeyModel(toPateText: cleanedPasted)
             if isValid,
