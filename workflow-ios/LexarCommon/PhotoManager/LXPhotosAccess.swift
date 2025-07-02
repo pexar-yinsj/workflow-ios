@@ -274,9 +274,7 @@ class LXPhotosAccess {
         // TODO:Comic
         // 调用共享逻辑来加载相册数据，并按状态过滤
 //        fetchMediaItems(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
-        
-        print(message: "[Bug-Test]--[fetchAlbumsWithSelectedAlbumsFilteredByBackupStatus]-- cachedMediaItems:\(cachedMediaItems.count)")
-        
+                
         // 只从本地拉
         fetchMediaItemsFromlocal(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
         
