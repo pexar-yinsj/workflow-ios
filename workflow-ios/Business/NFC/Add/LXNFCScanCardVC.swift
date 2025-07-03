@@ -100,13 +100,18 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             }
         }
         
-        // 找到最小的未使用的编号
-        var index = 0
+        // 特殊处理 index == 0，保留 baseName 本体
+        if !existingNumbers.contains(0) {
+            return baseName
+        }
+        
+        // 从 2 开始查找未使用的编号，跳过 1
+        var index = 2
         while existingNumbers.contains(index) {
             index += 1
         }
         
-        return index == 0 ? baseName : "\(baseName) \(index)"
+        return "\(baseName) \(index)"
     }
         
     // MARK: - Private: Handle Session Finish
