@@ -583,6 +583,15 @@ class LXExternalSSDMediaAccess {
     
     
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
+        // 防止磁盘被拔掉导致文件不存在
+        guard FileManager.default.fileExists(atPath: videoUrl.path) else {
+            print("[loadVideoThumbnail]--视频文件不存在，可能是磁盘已拔出: \(videoUrl.path)")
+            DispatchQueue.main.async {
+                completion(nil)
+            }
+            return
+        }
+        
         let asset = AVAsset(url: videoUrl)
         let imageGenerator = AVAssetImageGenerator(asset: asset)
         imageGenerator.appliesPreferredTrackTransform = true
