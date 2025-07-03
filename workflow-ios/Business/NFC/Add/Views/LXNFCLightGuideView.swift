@@ -136,6 +136,7 @@ class LXNFCLightGuideView: LXBaseView {
         tryButton.title = "try_again".lx_localized()
         tryButton.font = UIFont.systemFont(ofSize: 17.0, weight: .medium)
         tryButton.borderButtonTyp = (proccess == .nfc_modify_password) ? .light_no_border : .light_border
+        tryButton.cornerRadius = 10.0
         tryButton.actionHandler = { [weak self] button in
             guard let self = self else { return }
             self.handleTryAgainAction()
