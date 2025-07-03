@@ -144,54 +144,30 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
             guard let self = self else { return }
             if status == .authorized {
                 // 允许完全访问
-//                if self.pageSource == .initialSetup {
-//                    self.albumsWithAssets = LXPhotosAccess.shared?.loadAlbums() ?? []
-//                } else {
-//                    self.albumsWithAssets = self.loadSavedAlbums() ?? []
-//                }
-//                self.initializeSelection()
-                
-                let oldAlbums = self.albumsWithAssets
-                
-//                // 加载新的 albums
-//                let newAlbums: [Album]
-//                if self.pageSource == .initialSetup {
-//                    newAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
-//                } else {
-//                    newAlbums = self.loadSavedAlbums() ?? []
-//                }
-//                
-//                // 比较是否和之前一样
-//                let isSame = oldAlbums.count == newAlbums.count &&
-//                zip(oldAlbums, newAlbums).allSatisfy { $0.localIdentifier == $1.localIdentifier }
-//                
-//                self.albumsWithAssets = newAlbums
-//                
-//                if !isSame {
-//                    self.initializeSelection()
-//                }
-                
-                // 新的获取逻辑（不影响 self.albumsWithAssets）
-                let (newAlbums, savedAlbums) = self.pageSource == .initialSetup
-                ? (LXPhotosAccess.shared?.loadAlbums() ?? [], nil)
-                : self.getSavedAlbumsMerged()
-                
-                // 比较是否完全一致
-                let isSame = oldAlbums.count == newAlbums.count &&
-                zip(oldAlbums, newAlbums).allSatisfy { $0.localIdentifier == $1.localIdentifier }
-                
-                self.albumsWithAssets = newAlbums
-                
-                if !isSame {
-                    self.initializeSelection()
-                    if let saved = savedAlbums {
-                        self.setIndexesForSavedAlbums(savedAlbums: saved)
-                    } else {
-                        self.setIndexes(select: true)
-                    }
-                }
-                
                 DispatchQueue.main.async {
+                    let oldAlbums = self.albumsWithAssets
+                    
+                    // 新的获取逻辑（不影响 self.albumsWithAssets）
+                    let (newAlbums, savedAlbums) = self.pageSource == .initialSetup
+                    ? (LXPhotosAccess.shared?.loadAlbums() ?? [], nil)
+                    : self.getSavedAlbumsMerged()
+                    
+                    // 比较是否完全一致
+                    let isSame = oldAlbums.count == newAlbums.count &&
+                    zip(oldAlbums, newAlbums).allSatisfy { $0.localIdentifier == $1.localIdentifier }
+                    
+                    self.albumsWithAssets = newAlbums
+                    
+                    if !isSame {
+                        self.initializeSelection()
+                        if let saved = savedAlbums {
+                            self.setIndexesForSavedAlbums(savedAlbums: saved)
+                        } else {
+                            self.setIndexes(select: true)
+                        }
+                    }
+                    
+                    
                     self.delegate?.didGrantPhotoLibraryAccess()
                     self.cleanupRestrictedAccessView()
                     self.collection.reloadData()
@@ -207,19 +183,6 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
                 }
             }
         }
-    }
-    
-    // 加载存储在本地的选中的相册数据 --deprected
-    private func loadSavedAlbums() -> [Album] {
-        if let savedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
-            let allAlbums = LXPhotosAccess.shared?.loadAlbums() ?? []
-            self.albumsWithAssets = self.markSavedAlbumsAsSelected(allAlbums: allAlbums, savedAlbums: savedAlbums)
-            self.setIndexesForSavedAlbums(savedAlbums: savedAlbums)
-        } else {
-            self.albumsWithAssets = LXPhotosAccess.shared?.loadAlbums() ?? []
-            self.setIndexes(select: true)
-        }
-        return self.albumsWithAssets
     }
     
     private func getSavedAlbumsMerged() -> (albums: [Album], savedAlbums: [Album]?) {
@@ -321,6 +284,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
     }
     
     deinit {
+       print(message: "[deinit]--LXSelectAlbumView")
         NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     

@@ -121,6 +121,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+    
+    deinit {
+       print(message: "[deinit]--LXAlbumBackupSetupView")
+    }
 
     private func setupViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
