@@ -85,7 +85,7 @@ class LXNFCSettingVC: LXNFCBaseVC {
         }
         
         let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_title_close, topTitleText: "app_nfc_set_default_device".lx_localized())
-        actionSheetVC.backgroundColor = getLexarColor(type:.color_card0)
+        actionSheetVC.backgroundColor = getLexarColor(type:.color_background0)
         actionSheetVC.clickedBackTransparentViewClosure = { [weak actionSheetVC] in
             if let card = self.selectedDefaultCard,
                LXNFCCardManager.shared.setDefaultCard(model: card) {
