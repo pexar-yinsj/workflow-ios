@@ -15,6 +15,19 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
     
     // MARK: - UI Elements
 
+    // 背景的 scrollview
+    private let backScrollView: UIScrollView = {
+        let scrollView = UIScrollView()
+        scrollView.isScrollEnabled = true
+        return scrollView
+    }()
+    
+    // content view
+    private let contentView: UIView = {
+        let contentView = UIView()
+        return contentView
+    }()
+        
     // 标题 Label
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -66,7 +79,9 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
     // MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        self.addSubview(titleLabel)
+        self.addSubview(backScrollView)
+        backScrollView.addSubview(contentView)
+        contentView.addSubview(titleLabel)
         
         textField.delegate = self
         textField.lxDelegate = self
@@ -76,7 +91,17 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
         textField.text = (self.oldCardName.isNilOrEmpty) ? "app_lexar_nfc_pssd_default_name".lx_localized() : self.oldCardName  // 默认的名称
         textField.sendActions(for: .editingChanged) // 因为有默认输入，这里可以让右侧清除 button 展示
         textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
-        self.addSubview(textField)
+        contentView.addSubview(textField)
+        
+        backScrollView.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().inset(100)
+        }
+        
+        contentView.snp.makeConstraints { make in
+            make.edges.equalTo(backScrollView.contentLayoutGuide)
+            make.width.equalTo(backScrollView.frameLayoutGuide) // 横向不滚动
+        }
         
         titleLabel.snp.makeConstraints { make in
             make.top.left.equalTo(24)
@@ -87,6 +112,16 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
             make.top.equalTo(titleLabel.snp.bottom).offset(24)
             make.left.equalTo(24)
             make.right.equalTo(-24)
+        }
+        
+        if UIScreen.main.isZoomedMode {
+            contentView.snp.makeConstraints { make in
+                make.height.equalTo(kScreenHeight - kUINavigationBarHeight - 350)
+            }
+        } else {
+            contentView.snp.makeConstraints { make in
+                make.bottom.equalTo(textField.snp.bottom).offset(60)
+            }
         }
         
         self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
@@ -117,6 +152,12 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
         guard let ssdName = name, !name.isNilOrEmpty else { return (true, nil, "app_nfc_card_name_not_empty".lx_localized()) }
         if ssdName.count > 50 { return (false, String(ssdName.prefix(50)),"app_reached_input_limit".lx_localized()) } // 长度不能大于 50
         return (true, nil, nil)
+    }
+    
+    // 当增加 titleLabel 或移除时移动 backScrollView 以便放大模式下能显示错误提示
+    private func moveScrollView (yPoint: CGFloat) {
+        guard UIScreen.main.isZoomedMode else { return }
+        backScrollView.setContentOffset(CGPoint(x: 0, y: yPoint), animated: true)
     }
     
     // MARK: - Actions & Notifications
@@ -178,6 +219,8 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
             make.right.equalTo(-24)
         }
         
+        moveScrollView(yPoint: 60)
+        
         // 生成新的任务 ID
         let taskID = UUID()
         self.currentErrorTaskID = taskID
@@ -192,6 +235,7 @@ class LXNFCSetNameView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate {
                 self.errorTipLabel?.isHidden = true
                 self.errorTipLabel?.removeFromSuperview()
                 self.errorTipLabel = nil
+                self.moveScrollView(yPoint: 0)
             }
         }
     }
@@ -233,6 +277,7 @@ extension LXNFCSetNameView {
                     self.errorTipLabel?.isHidden = true
                     self.errorTipLabel?.removeFromSuperview()
                     self.errorTipLabel = nil
+                    self.moveScrollView(yPoint: 0)
                 }
             }
             if finalText != nil {

@@ -401,6 +401,11 @@
 		DE57B6F12E0D3D17001E1398 /* LXActionSheetVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4394A22DD4A13C00B5898A /* LXActionSheetVC.swift */; };
 		DE57B6F22E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LXMMKVModuleKeys.swift */; };
 		DE57B6F32E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D0EB482C2ABB9E00E6E84A /* LXMMKVModuleKeys.swift */; };
+		DE59D0B42E165AA80094873B /* UIScreen+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */; };
+		DE59D0B52E165AA80094873B /* UIScreen+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */; };
+		DE59D0B62E165AA80094873B /* UIScreen+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */; };
+		DE59D0B72E165ABE0094873B /* UIScreen+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */; };
+		DE59D0B82E165ABE0094873B /* UIScreen+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */; };
 		DE5F27E52D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E62D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
 		DE5F27E72D364D1A00758B94 /* UIWindow+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */; };
@@ -1048,6 +1053,7 @@
 		DE4C36C32DE7432B00C070D8 /* Array+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Array+LXExtension.swift"; sourceTree = "<group>"; };
 		DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAesCipherHelper.swift; sourceTree = "<group>"; };
 		DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCLightGuideActionSheet.swift; sourceTree = "<group>"; };
+		DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIScreen+LXExtension.swift"; sourceTree = "<group>"; };
 		DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIWindow+LXExtension.swift"; sourceTree = "<group>"; };
 		DE5F27E82D41E2A500758B94 /* connect_drive_guide_new.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = connect_drive_guide_new.mov; sourceTree = "<group>"; };
 		DE5F27EC2D41E2C100758B94 /* SanFranciscoText-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SanFranciscoText-Bold.otf"; sourceTree = "<group>"; };
@@ -1687,6 +1693,7 @@
 			isa = PBXGroup;
 			children = (
 				DE275C882D2E0F4E005819F8 /* UICollectionView+LXExtension.swift */,
+				DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */,
 				DE0D20822DFFBC42006C83B6 /* UIViewController+LXExtension.swift */,
 				DE275C8C2D30FF36005819F8 /* UIButton+LXExtension.swift */,
 				DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */,
@@ -2506,6 +2513,7 @@
 				DE4394A12DD49FEB00B5898A /* LXNFCCardWriter.swift in Sources */,
 				E99CD2802CCA383E002E3F53 /* LXDriveInfoView.swift in Sources */,
 				DE43948B2DD442F500B5898A /* LXAddNFCDeviceView.swift in Sources */,
+				DE59D0B42E165AA80094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE76A3D62DF9C57D0033FA44 /* LXNFCCardStore.swift in Sources */,
 				12E54C662C734A8700B1CBF0 /* LexarAccessibilityAlertController.swift in Sources */,
 				12D0EB5B2C2BB5C900E6E84A /* LXMiniTitleView.swift in Sources */,
@@ -2693,6 +2701,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DE0D20902E03E6AE006C83B6 /* UIWindow+LXExtension.swift in Sources */,
+				DE59D0B82E165ABE0094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE57B6F32E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */,
 				DE0D20922E03E6B7006C83B6 /* LXActivityIndicator.swift in Sources */,
 			);
@@ -2710,6 +2719,7 @@
 				DE57B6F12E0D3D17001E1398 /* LXActionSheetVC.swift in Sources */,
 				DE42420F2DF9FB2400E853CD /* LXAesCipherHelper.swift in Sources */,
 				DE4242142DF9FC3100E853CD /* AppDesignValues.swift in Sources */,
+				DE59D0B72E165ABE0094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE4242092DF9F93100E853CD /* AESGCMHelper.swift in Sources */,
 				DE42420B2DF9FA3D00E853CD /* LXNFCCardModel.swift in Sources */,
 				DE42420E2DF9FA9000E853CD /* LXNFCCardStore.swift in Sources */,
@@ -2781,6 +2791,7 @@
 				DE4394A02DD49FEB00B5898A /* LXNFCCardWriter.swift in Sources */,
 				E981453E2CE1E5DC009A9E91 /* LexarNetworkAccessibility.swift in Sources */,
 				DE43948A2DD442F500B5898A /* LXAddNFCDeviceView.swift in Sources */,
+				DE59D0B62E165AA80094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE76A3D52DF9C57D0033FA44 /* LXNFCCardStore.swift in Sources */,
 				E97B0C072D01CC68005DD78B /* LXPhotoBackupPageControl.swift in Sources */,
 				E981453F2CE1E5DC009A9E91 /* LexarTransferFinish.swift in Sources */,
@@ -3004,6 +3015,7 @@
 				DE43949F2DD49FEB00B5898A /* LXNFCCardWriter.swift in Sources */,
 				E98145A12CE1E5F2009A9E91 /* LexarNetworkAccessibility.swift in Sources */,
 				DE43948C2DD442F500B5898A /* LXAddNFCDeviceView.swift in Sources */,
+				DE59D0B52E165AA80094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE76A3D72DF9C57D0033FA44 /* LXNFCCardStore.swift in Sources */,
 				E97B0C082D01CC69005DD78B /* LXPhotoBackupPageControl.swift in Sources */,
 				E98145A22CE1E5F2009A9E91 /* LexarTransferFinish.swift in Sources */,

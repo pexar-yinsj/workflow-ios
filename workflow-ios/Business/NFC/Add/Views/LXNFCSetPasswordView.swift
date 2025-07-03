@@ -19,6 +19,19 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     
     // MARK: - UI Elements
 
+    // 背景的 scrollview
+    private let backScrollView: UIScrollView = {
+        let scrollView = UIScrollView()
+        scrollView.isScrollEnabled = true
+        return scrollView
+    }()
+    
+    // content view
+    private let contentView: UIView = {
+        let contentView = UIView()
+        return contentView
+    }()
+    
     // 标题 Label
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -106,12 +119,24 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     // MARK: - Private Methods
     private func setupUI(title: String?, subTitle: String?) {
         self.backgroundColor = getLexarColor(type: .color_background0)
+        self.addSubview(backScrollView)
+        backScrollView.addSubview(contentView)
         
         titleLabel.text = title
         subTitleLabel.text = subTitle
-        self.addSubview(titleLabel)
-        self.addSubview(subTitleLabel)
-        self.addSubview(forgetButton)
+        contentView.addSubview(titleLabel)
+        contentView.addSubview(subTitleLabel)
+        contentView.addSubview(forgetButton)
+        
+        backScrollView.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().inset(100)
+        }
+        
+        contentView.snp.makeConstraints { make in
+            make.edges.equalTo(backScrollView.contentLayoutGuide)
+            make.width.equalTo(backScrollView.frameLayoutGuide) // 横向不滚动
+        }
         
         titleLabel.snp.makeConstraints { make in
             make.top.left.equalTo(24)
@@ -134,7 +159,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         codeStackView.axis = .horizontal
         codeStackView.distribution = .fillEqually
         codeStackView.spacing = 12
-        addSubview(codeStackView)
+        contentView.addSubview(codeStackView)
         for i in 0..<6 {
             let textField = LXTextField()
             textField.backgroundColor = getLexarColor(type: .color_card0)
@@ -167,7 +192,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         tipLabel = LXTipLabel(title: "")
         tipLabel?.isHidden = true
         tipLabel?.textInsets = UIEdgeInsets(top: 8, left: 0, bottom: 0, right: 0) // 设置顶部内边距为 8
-        self.addSubview(self.tipLabel ?? LXTipLabel(title: ""))
+        contentView.addSubview(self.tipLabel ?? LXTipLabel(title: ""))
         self.tipLabel!.snp.makeConstraints { make in
             make.top.equalTo(codeStackView.snp.bottom).offset(0) // 举例上面输入框的举例用内边距实现
             make.left.equalTo(24)
@@ -183,6 +208,16 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.height.equalTo(18)
+        }
+        
+        if UIScreen.main.isZoomedMode {
+            contentView.snp.makeConstraints { make in
+                make.height.equalTo(kScreenHeight - kUINavigationBarHeight - 290)
+            }
+        } else {
+            contentView.snp.makeConstraints { make in
+                make.bottom.equalTo(forgetButton.snp.bottom).offset(60)
+            }
         }
         
         self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
@@ -212,6 +247,12 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
     private func updateNextButtonStatus (isPasswordValid: Bool = true) {
         let allTextFieldEntered = codeTextFields.allSatisfy { $0.text?.count == 1 }
         nextButton?.isEnabled = allTextFieldEntered && isPasswordValid
+    }
+    
+    // 当增加 titleLabel 或移除时移动 backScrollView 以便放大模式下能显示错误提示
+    private func moveScrollView (yPoint: CGFloat) {
+        guard UIScreen.main.isZoomedMode else { return }
+        backScrollView.setContentOffset(CGPoint(x: 0, y: yPoint), animated: true)
     }
     
     // 检查输入的密码是否合格
@@ -293,6 +334,7 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         self.tipLabel!.snp.updateConstraints { make in
             make.height.equalTo(0)
         }
+        moveScrollView(yPoint: 0)
         self.layoutIfNeeded()
     }
     
@@ -306,10 +348,12 @@ class LXNFCSetPasswordView: LXBaseView, UITextFieldDelegate, LXTextFieldDelegate
         tipLabel?.isHidden = false
         tipLabel?.text = msg
         tipLabel?.lx_tipType = isError ? .error : .sucess
-        self.addSubview(self.tipLabel ?? LXTipLabel(title: msg))
+        contentView.addSubview(self.tipLabel ?? LXTipLabel(title: msg))
         self.tipLabel!.snp.updateConstraints { make in
             make.height.equalTo(26)
         }
+        
+        moveScrollView(yPoint: 100)
         
         self.layoutIfNeeded()
         
