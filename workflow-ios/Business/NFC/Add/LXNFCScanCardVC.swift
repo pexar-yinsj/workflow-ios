@@ -154,7 +154,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // 处理解锁流程 NFC 会话返回
     private func handleUnlockProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_unlock else { return }
-        // TODO: taco 在这里判断读取出来的内容是否跟用户选中的盘序列号是否匹配
+        // 现在解锁流程的不会走到这里
     }
     
     // 处理通过密码恢复流程 NFC 会话返回

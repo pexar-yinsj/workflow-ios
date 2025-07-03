@@ -41,11 +41,9 @@ import UIKit
 
 class LXNFCSessionManager: NSObject {
     
-    static private var NFC_CARD_ID = "LEXA"
-    
     // MARK: - Properties
     weak var lxNFCDelegate: LXNFCSessionDelegate?
-    static let shared = LXNFCSessionManager()                         // TODO: - taco 确认下这里是否需要做成单例，不做成单例是否能避免上一次的代理回调影响下一次的 session.begin()
+    static let shared = LXNFCSessionManager()                         
     private var isSessionActive: Bool = false                         // 标记 session 是否已经调用了 begin 方法，如果已经调用了 begin 且还未将其 invalidate 时，需要先将其 invalidate 才能再次调用 begin 否则会出现系统错误
     private var isInvalidateCancelled = false                         // 因为用户点击取消与读取到 tag 调用 invalidate() 方法都会触发 didInvalidateWithError，且 error.code 都为 readerSessionInvalidationErrorUserCanceled，为了区分这两种情况用 isInvalidateCancelled 标记是调用 invalidate() 触发的 didInvalidateWithError
     private var nfcSession: NFCNDEFReaderSession?
@@ -168,11 +166,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         }
         
         let tag = tags.first!
-        // TODO: - taco 下面这段代码重新烧制 NFC 卡后要放开
-//        guard isTagIdValid(tag: tag) else {
-//            self.clearSession(.nfc_session_invalidData)
-//            return
-//        }
         
         session.connect(to: tag, completionHandler: { [weak self] (error: Error?) in
             guard let self = self else { return }
@@ -241,27 +234,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     }
     
     // MARK: - Private Methods
-    
-    // 通过 tag identifier 判断读取到的数据是否为 lexar 的设备
-    private func isTagIdValid (tag: NFCNDEFTag?) -> Bool {
-        guard let tag = tag else { return false}
-        var uid: Data? = nil
-        if let mifareTag = tag as? NFCMiFareTag {
-            uid = mifareTag.identifier
-        } else if let iso15693Tag = tag as? NFCISO15693Tag {
-            uid = iso15693Tag.identifier
-        } else if let iso7816Tag = tag as? NFCISO7816Tag {
-            uid = iso7816Tag.identifier
-        }
-        
-        if let uid = uid {
-            let uidStr = String(data: uid, encoding: .ascii) ?? ""
-            return (uidStr == LXNFCSessionManager.NFC_CARD_ID)
-        } else {
-            return false
-        }
-    }
-    
     // 处理 NFC 读取成功的流程
     private func handleNFCReadResult (session: NFCNDEFReaderSession?,
                                       tag: NFCNDEFTag?,
@@ -372,7 +344,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
                 
                 if writeState != .nfc_write_success {
-                    //  TODO: - taco 在这里对不同的写入错误码做不同的处理
                     self.clearSession(.nfc_session_overtime_lost_connect)
                     return
                 }
@@ -415,7 +386,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
             }
         } else {
-            //  TODO: - taco 在这里对不同的读取错误码做不同的处理
             if (readState == .nfc_read_fail(.tag_invalid) ||
                 readState == .nfc_read_fail(.no_access) ||
                 readState == .nfc_read_fail(.data_formart_error) ||

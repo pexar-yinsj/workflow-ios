@@ -2,7 +2,7 @@
 //  Lexar_International_AppclipsApp.swift
 //  Lexar-International-Appclips
 //
-//  Created by taco yan on 2025/6/12.
+//  Created by Lexar on 2025/6/12.
 //
 
 import SwiftUI
