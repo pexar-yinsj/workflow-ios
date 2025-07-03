@@ -27,6 +27,7 @@ class LXSelectAlbumHeader: UICollectionReusableView {
         label.textColor = getLexarColor(type: .color_text2)
         label.font = UIFont.systemFont(ofSize: 15)
         label.textAlignment = .left
+        label.numberOfLines = 0
         return label
     }()
     
@@ -100,21 +101,36 @@ class LXSelectAlbumHeader: UICollectionReusableView {
             make.right.equalToSuperview().offset(0)
             make.top.equalTo(titleLabel.snp.top) // Align with the titleLabel's top
             make.width.equalTo(168) // Limit button width to 100 points
+            make.height.equalTo(20) // 添加固定高度
         }
         
         descriptionLabel.snp.makeConstraints { make in
             make.left.equalToSuperview().offset(0)
             make.top.equalTo(selectButton.snp.bottom).offset(8)
             make.right.equalToSuperview().offset(0)
-            make.height.equalTo(20)
+//            make.height.equalTo(20)
+            make.bottom.equalToSuperview() // 让最下面的 view 撑起整个 header
         }
     }
     
     // Provide a method to update description label text
     public func updateDescriptionLabelText(with text: NSMutableAttributedString) {
         descriptionLabel.attributedText = text
-        self.snp.makeConstraints { make in
-            make.height.equalTo(selectButton.height + 8 + descriptionLabel.height)
+        // 强制计算 label 的真实高度
+        descriptionLabel.setNeedsLayout()
+        descriptionLabel.layoutIfNeeded()
+        
+        let totalHeight = (selectButton.height > 1 ? selectButton.height : 20)
+                       + 8
+                       + (descriptionLabel.height > 1 ? descriptionLabel.height : 23)
+        
+        self.snp.remakeConstraints { make in
+            make.top.left.right.equalToSuperview()
+            make.height.equalTo(totalHeight)
         }
+        
+        self.setNeedsLayout()
+        self.layoutIfNeeded()
     }
+    
 }
