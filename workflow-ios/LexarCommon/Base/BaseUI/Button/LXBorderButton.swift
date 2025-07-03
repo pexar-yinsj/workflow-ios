@@ -29,7 +29,7 @@ class LXBorderButton: UIButton {
                 self.backgroundColor = getLexarColor(type: .color_background0)
                 self.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
             case .light_border :
-                self.backgroundColor = getLexarColor(type: .color_card0)
+                self.backgroundColor = getLexarColor(type: .color_background0)
                 self.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
                 self.layer.borderWidth = 1
                 self.layer.borderColor = getLexarColor(type: .color_text0).cgColor
