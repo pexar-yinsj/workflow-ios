@@ -152,7 +152,10 @@ class LXTextField: UITextField, UITextFieldDelegate {
             justPastedText = pasted
         }
         super.paste(sender)
-        sendActions(for: .editingChanged) // 手动触发，保证复制粘贴也能触发 textDidChange
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.sendActions(for: .editingChanged) // 手动触发，保证复制粘贴也能触发 textDidChange
+        }
     }
     
     // 输入内容变化后调用
