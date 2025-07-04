@@ -15,7 +15,7 @@ import UIKit
  *  第一步：读取标签数据
  *  第二步：写入数据
  *  第三步：重新轮询读取：调用 restartpolling
- *        * 如果 1.5 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
+ *        * 如果 3 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
  *        * 如果再次读取到了数据 → 代表失败或异常
  */
 
@@ -77,11 +77,9 @@ class LXNFCSessionManager: NSObject {
             if isSessionActive || nfcSession != nil  {
                 // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                 // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
-//                ProgressHUD.animate("", interaction: false)
                 LXActivityIndicator.shared.show()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                     guard let self = self else { return }
-//                    ProgressHUD.dismiss()
                     LXActivityIndicator.shared.hide()
                     if isSessionActive || nfcSession != nil  {
                         // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
