@@ -100,12 +100,11 @@ class LXLocalNotificationService {
     // 展示通知权限的弹窗
     private func showNotificationAccessAlert (completion: @escaping (Bool) -> Void) {
         DispatchQueue.main.async {
-            let alertView = LXAlertView()
             let contentView = LXNotificationAlertView.init(frame:CGRect(x: 0, y: 0, width: 328, height: 370))
             contentView.allowClosure = {
                 let mmkv = LXMMKVManager.shared.MMKV_Module_private()
                 mmkv.set(true, forKey: Module_private_keys.k_notificationAcceptStatus)
-                alertView.dismissCustomContentAlertView()
+                LXAlertView.dismissCustomContentAlertView()
                 self.requestNotificationAuthorizationWithCompletion {_ in
                     completion(true)
                 }
@@ -113,7 +112,7 @@ class LXLocalNotificationService {
             contentView.cancleClosure = {
                 let mmkv = LXMMKVManager.shared.MMKV_Module_private()
                 mmkv.set(false, forKey: Module_private_keys.k_notificationAcceptStatus)
-                alertView.dismissCustomContentAlertView()
+                LXAlertView.dismissCustomContentAlertView()
                 completion(false)
             }
             
