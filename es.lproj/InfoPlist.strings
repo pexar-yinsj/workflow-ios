@@ -7,4 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Permita el acceso a su Biblioteca de Fotos para habilitar la copia de seguridad, restauración e importación de fotos.";
-"NFCReaderUsageDescription" = "Usado para desbloquear el SSD";
+"NFCReaderUsageDescription" = "Se utiliza para desbloquear TouchLock SSD.";

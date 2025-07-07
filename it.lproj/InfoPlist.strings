@@ -7,4 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Consenti l'accesso alla tua libreria fotografica per abilitare il backup, il ripristino e l'importazione di foto.";
-"NFCReaderUsageDescription" = "Utilizzato per sbloccare l'SSD";
+"NFCReaderUsageDescription" = "Usato per sbloccare TouchLock SSD.";
