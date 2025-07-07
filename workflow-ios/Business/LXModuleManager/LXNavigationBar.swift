@@ -179,7 +179,7 @@ class LXNavigationBar: UINavigationBar {
     // 创建左侧的返回 button
     private func createLeftBackBtn() -> UIButton {
         let button = UIButton()
-        button.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 20, left: 40, bottom: 20, right: 20)
         button.addTarget(self, action: #selector(backAction), for: .touchUpInside)
         button.setImage(UIImage(named: "lx_back"), for: .normal)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -256,7 +256,23 @@ class LXNavigationBar: UINavigationBar {
     // MARK: - Actions
     
     @objc private func backAction() {
-        onLeftBackBtnTapped?()
+#if !APPCLIP
+        logInfo("LXNavigationBar ======== left back click begin")
+#endif
+        if let backAction = onLeftBackBtnTapped {
+#if !APPCLIP
+            logInfo("LXNavigationBar ======== do backAction")
+#endif
+            backAction()
+        } else if let nav = viewController?.navigationController, nav.viewControllers.count > 1  {
+#if !APPCLIP
+            logInfo("LXNavigationBar ======== do pop")
+#endif
+            nav.popViewController(animated: true)
+        }
+#if !APPCLIP
+        logInfo("LXNavigationBar ======== left back click end")
+#endif
     }
     
     @objc private func dismissAction() {

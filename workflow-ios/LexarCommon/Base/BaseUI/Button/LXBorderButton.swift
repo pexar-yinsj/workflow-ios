@@ -11,7 +11,8 @@
 
 // button 的类型
 enum LXBorderButtonType {
-    case light_border  // 白底黑字带黑边框
+    case light_no_border  // 白底黑字无边框
+    case light_border     // 白底黑字带黑边框
 }
 
 class LXBorderButton: UIButton {
@@ -24,8 +25,11 @@ class LXBorderButton: UIButton {
     var borderButtonTyp: LXBorderButtonType = .light_border {
         didSet {
             switch borderButtonTyp {
+            case .light_no_border :
+                self.backgroundColor = getLexarColor(type: .color_background0)
+                self.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
             case .light_border :
-                self.backgroundColor = getLexarColor(type: .color_card0)
+                self.backgroundColor = getLexarColor(type: .color_background0)
                 self.setTitleColor(getLexarColor(type: .color_text0), for: .normal)
                 self.layer.borderWidth = 1
                 self.layer.borderColor = getLexarColor(type: .color_text0).cgColor

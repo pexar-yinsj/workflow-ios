@@ -263,7 +263,7 @@
 "app_nfc_card_added_title" = "Dispositivo já configurado";
 "app_nfc_card_added_desc" = "Vá para “Adicionar dispositivo” e clique em “Re-adicionar” para tentar novamente.";
 "app_nfc_card_not_added_title" = "Dispositivo não configurado";
-"app_nfc_card_not_added_desc" = "O dispositivo não está configurado. Retorne à página inicial e selecione “Adicionar novo SSD com criptografia NFC” para adicionar o dispositivo.";
+"app_nfc_card_not_added_desc" = "O dispositivo não está configurado. Abra o aplicativo Lexar, vá para 'NFC Encryption PSSD' e selecione 'Adicionar novo SSD de criptografia NFC' para configurá-lo.";
 "app_nfc_card_password_wrong_title" = "Erro de senha ou dispositivo";
 "app_nfc_card_password_wrong_desc" = "Verifique o dispositivo e insira a senha novamente.";
 "app_nfc_card_recovery_wrong_title" = "Erro de chave de recuperação ou dispositivo";
@@ -295,9 +295,9 @@
 "app_nfc_check_led_change_pwd_tip" = "O LED apagado indica que a senha foi alterada com sucesso. Se ainda estiver aceso, tente novamente.";
 "app_nfc_check_led_decrypt_tip" = "LED apagado: desbloqueado. Se aceso, tente novamente. Bloqueio ao desconectar.";
 "app_nfc_check_led_re_added_tip" = "O LED apagado indica que o dispositivo foi readicionado. Se ainda estiver aceso, tente novamente.";
-"app_nfc_reader_add_new_pssd_tip" = "Configure um novo dispositivo.";
+"app_nfc_reader_add_new_pssd_tip" = "Configure um novo dispositivo";
 "app_nfc_reader_add_exist_pssd" = "Readicione o SSD com criptografia NFC.";
-"app_nfc_reader_add_exist_pssd_tip" = "Readicione um dispositivo já configurado.";
+"app_nfc_reader_add_exist_pssd_tip" = "Readicione um dispositivo já configurado";
 "app_nfc_password_recovery_key" = "Sua chave de recuperação";
 "app_nfc_password_recovery_key_desc" = "Salve essas 12 palavras com segurança. Elas são sua única forma de redefinir seu PIN. Nunca as compartilhe.";
 "app_nfc_enter_recovery_key_desc" = "Insira sua chave de recuperação para redefinir a senha e readicionar o SSD com criptografia NFC.";
@@ -331,9 +331,9 @@
 "app_nfc_incorrect_password_tip" = "Senha incorreta";
 "app_nfc_incorrect_recovery_key_tip" = "Chave de recuperação incorreta";
 "app_nfc_hold_device_tip" = "Mantenha seu dispositivo próximo à área NFC na\n parte traseira do seu telefone.";
-"app_nfc_unlocking_not_move_tip" = "Desbloqueando, aguarde 2 segundos";
-"app_nfc_readd_not_move_tip" = "Re-adicionando o dispositivo, aguarde 2\n segundos";
-"app_nfc_modifypw_not_move_tip" = "Alterando a senha, aguarde 2 segundos";
+"app_nfc_unlocking_not_move_tip" = "Desbloqueando, aguarde %@ segundos";
+"app_nfc_readd_not_move_tip" = "Re-adicionando o dispositivo, aguarde %@\n segundos";
+"app_nfc_modifypw_not_move_tip" = "Alterando a senha, aguarde %@ segundos";
 "app_nfc_setup_password" = "Configurando, não se mova";
 "try_again" = "Tente novamente";
 "completed" = "Concluído";

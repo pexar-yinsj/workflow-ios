@@ -216,7 +216,7 @@ class LXAlertView: UIView {
             alertContainerView.addSubview(cancleButton)
             cancleButton.snp.makeConstraints { make in
                 if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(24)
+                    make.top.equalTo(previous.snp.bottom).offset(16)
                 } else {
                     make.top.equalToSuperview().offset(24)
                 }
@@ -236,7 +236,8 @@ class LXAlertView: UIView {
             }
             
             alertContainerView.snp.makeConstraints{ make in
-                make.width.equalTo(328)
+                make.left.equalTo(32)
+                make.right.equalTo(-32)
                 make.bottom.equalTo(lastView.snp.bottom).offset(24)
                 make.center.equalToSuperview()
             }

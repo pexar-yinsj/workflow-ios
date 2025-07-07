@@ -269,7 +269,7 @@
 "app_nfc_card_added_title" = "设备已设置";
 "app_nfc_card_added_desc" = "请转到“添加设备”并单击“重新添加”以重试。";
 "app_nfc_card_not_added_title" = "设备未设置";
-"app_nfc_card_not_added_desc" = "设备未设置。请返回主页并选择“添加新的 NFC 加密 SSD”以添加设备。";
+"app_nfc_card_not_added_desc" = "设备尚未设置。打开Lexar应用程序，进入“NFC加密PSSD”，并选择“添加新的NFC加密SSD”进行设置。";
 "app_nfc_card_password_wrong_title" = "密码或设备错误";
 "app_nfc_card_password_wrong_desc" = "请验证设备并重新输入密码。";
 "app_nfc_card_recovery_wrong_title" = "恢复密钥或设备错误";
@@ -301,9 +301,9 @@
 "app_nfc_check_led_change_pwd_tip" = "LED 熄灭表示密码已成功更改。如果它仍然亮着，请重试。";
 "app_nfc_check_led_decrypt_tip" = "LED 熄灭表示设备已解锁。如果它仍然亮着，请重试。设备断开连接时将自动锁定。";
 "app_nfc_check_led_re_added_tip" = "LED 熄灭表示设备已重新添加。如果它仍然亮着，请重试。";
-"app_nfc_reader_add_new_pssd_tip" = "设置一个新设备。";
+"app_nfc_reader_add_new_pssd_tip" = "设置一个新设备";
 "app_nfc_reader_add_exist_pssd" = "重新添加 NFC 加密 SSD";
-"app_nfc_reader_add_exist_pssd_tip" = "重新添加已设置的设备。";
+"app_nfc_reader_add_exist_pssd_tip" = "重新添加已设置的设备";
 "app_nfc_password_recovery_key" = "您的恢复密钥";
 "app_nfc_password_recovery_key_desc" = "请妥善保存这 12 个单词。它们是重置 PIN 的唯一方式。切勿与他人分享。";
 "app_nfc_enter_recovery_key_desc" = "输入您的恢复密钥以重置密码并重新添加 NFC 加密 SSD。";
@@ -337,9 +337,9 @@
 "app_nfc_incorrect_password_tip" = "密码错误";
 "app_nfc_incorrect_recovery_key_tip" = "恢复密钥错误";
 "app_nfc_hold_device_tip" = "将设备靠近手机背面的NFC区域。";
-"app_nfc_unlocking_not_move_tip" = "正在解锁，请等待2秒";
-"app_nfc_readd_not_move_tip" = "正在重新添加设备，请等待2秒";
-"app_nfc_modifypw_not_move_tip" = "正在更改密码，请等待2秒";
+"app_nfc_unlocking_not_move_tip" = "正在解锁，请等待%@秒";
+"app_nfc_readd_not_move_tip" = "正在重新添加设备，请等待%@秒";
+"app_nfc_modifypw_not_move_tip" = "正在更改密码，请等待%@秒";
 "app_nfc_setup_password" = "正在设置，请勿移动";
 "try_again" = "请重试";
 "completed" = "已完成";

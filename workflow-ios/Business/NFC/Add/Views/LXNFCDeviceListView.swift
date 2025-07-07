@@ -67,11 +67,13 @@ class LXNFCDeviceListView: LXBaseView {
         })
         addButton.isEnabled = true
         addButton.setImage(UIImage(named: "nfc_add"))
+        addButton.imageView?.contentMode = UIView.ContentMode.center;
+        addButton.imageView?.clipsToBounds = true;
         self.addSubview(addButton)
-        addButton.snp.makeConstraints { make in
+        addButton.snp.remakeConstraints { make in
             make.right.equalToSuperview().offset(-29)
             make.bottom.equalToSuperview().offset(-58)
-            make.width.height.equalTo(52)
+            make.width.height.equalTo(100)
         }
     }
     

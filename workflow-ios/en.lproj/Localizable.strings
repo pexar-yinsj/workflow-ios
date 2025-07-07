@@ -269,7 +269,7 @@
 "app_nfc_card_added_title" = "Device Already Set Up";
 "app_nfc_card_added_desc" = "Please go to 'Add Device' and click 'Re-add' to try again.";
 "app_nfc_card_not_added_title" = "Device Not Setup";
-"app_nfc_card_not_added_desc" = "The device is not set up. Please return to the homepage and select 'Add New NFC Encryption SSD ' to add the device.";
+"app_nfc_card_not_added_desc" = "The device is not set up. Open the Lexar app, go to 'NFC Encryption PSSD,' and select 'Add New NFC Encryption SSD' to set it up.";
 "app_nfc_card_password_wrong_title" = "Password or Device Error";
 "app_nfc_card_password_wrong_desc" = "Please verify the device and re-enter the password.";
 "app_nfc_card_recovery_wrong_title" = "Recovery Key or Device Error";
@@ -301,9 +301,9 @@
 "app_nfc_check_led_change_pwd_tip" = "LED off indicates the password is changed successfully. If it's still on, please try again.";
 "app_nfc_check_led_decrypt_tip" = "LED off means the device is unlocked. If on, try again. It auto-locks when disconnected.";
 "app_nfc_check_led_re_added_tip" = "LED off indicates the device is re-added. If it's still on, please try again.";
-"app_nfc_reader_add_new_pssd_tip" = "Set up a new device.";
+"app_nfc_reader_add_new_pssd_tip" = "Set up a new device";
 "app_nfc_reader_add_exist_pssd" = "Re-add NFC Encryption SSD";
-"app_nfc_reader_add_exist_pssd_tip" = "Re-add an already set up device.";
+"app_nfc_reader_add_exist_pssd_tip" = "Re-add an already set up device";
 "app_nfc_password_recovery_key" = "Your Recovery Key";
 "app_nfc_password_recovery_key_desc" = "Save these 12 words securely. They are your only way to reset your PIN. Never share them.";
 "app_nfc_enter_recovery_key_desc" = "Enter your recovery key to reset the password and re-add the NFC Encryption SSD";
@@ -337,9 +337,9 @@
 "app_nfc_incorrect_password_tip" = "Incorrect password";
 "app_nfc_incorrect_recovery_key_tip" = "Incorrect Recovery key";
 "app_nfc_hold_device_tip" = "Hold your device close to the NFC area on your\n phone's back.";
-"app_nfc_unlocking_not_move_tip" = "Unlocking, please wait 2 seconds";
-"app_nfc_readd_not_move_tip" = "Re-adding the device, please wait 2 seconds";
-"app_nfc_modifypw_not_move_tip" = "Changing the password, please wait 2 seconds";
+"app_nfc_unlocking_not_move_tip" = "Unlocking, please wait %@ seconds";
+"app_nfc_readd_not_move_tip" = "Re-adding the device, please wait %@ seconds";
+"app_nfc_modifypw_not_move_tip" = "Changing the password, please wait %@ seconds";
 "app_nfc_setup_password" = "Setting Up, Don’t Move";
 "try_again" = "Try Again";
 "completed" = "Completed";

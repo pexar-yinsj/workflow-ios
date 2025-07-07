@@ -15,7 +15,7 @@ import UIKit
  *  第一步：读取标签数据
  *  第二步：写入数据
  *  第三步：重新轮询读取：调用 restartpolling
- *        * 如果 1.5 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
+ *        * 如果 3 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
  *        * 如果再次读取到了数据 → 代表失败或异常
  */
 
@@ -41,11 +41,9 @@ import UIKit
 
 class LXNFCSessionManager: NSObject {
     
-    static private var NFC_CARD_ID = "LEXA"
-    
     // MARK: - Properties
     weak var lxNFCDelegate: LXNFCSessionDelegate?
-    static let shared = LXNFCSessionManager()                         // TODO: - taco 确认下这里是否需要做成单例，不做成单例是否能避免上一次的代理回调影响下一次的 session.begin()
+    static let shared = LXNFCSessionManager()                         
     private var isSessionActive: Bool = false                         // 标记 session 是否已经调用了 begin 方法，如果已经调用了 begin 且还未将其 invalidate 时，需要先将其 invalidate 才能再次调用 begin 否则会出现系统错误
     private var isInvalidateCancelled = false                         // 因为用户点击取消与读取到 tag 调用 invalidate() 方法都会触发 didInvalidateWithError，且 error.code 都为 readerSessionInvalidationErrorUserCanceled，为了区分这两种情况用 isInvalidateCancelled 标记是调用 invalidate() 触发的 didInvalidateWithError
     private var nfcSession: NFCNDEFReaderSession?
@@ -79,11 +77,9 @@ class LXNFCSessionManager: NSObject {
             if isSessionActive || nfcSession != nil  {
                 // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                 // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
-//                ProgressHUD.animate("", interaction: false)
                 LXActivityIndicator.shared.show()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                     guard let self = self else { return }
-//                    ProgressHUD.dismiss()
                     LXActivityIndicator.shared.hide()
                     if isSessionActive || nfcSession != nil  {
                         // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
@@ -168,11 +164,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         }
         
         let tag = tags.first!
-        // TODO: - taco 下面这段代码重新烧制 NFC 卡后要放开
-//        guard isTagIdValid(tag: tag) else {
-//            self.clearSession(.nfc_session_invalidData)
-//            return
-//        }
         
         session.connect(to: tag, completionHandler: { [weak self] (error: Error?) in
             guard let self = self else { return }
@@ -217,7 +208,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.sessionResultState = .nfc_session_userCancle
                 case .readerSessionInvalidationErrorSystemIsBusy:
                     msg = "===== NFC 会话结束：读取到的内容不支持，如读取了公交卡"
-                    self.sessionResultState = .nfc_session_invalidData
+                    self.sessionResultState = .nfc_session_overtime_lost_connect
                 case .readerErrorUnsupportedFeature:
                     msg = "===== NFC 会话结束：用户手机不支持 NFC 功能"
                 case .readerErrorRadioDisabled:
@@ -230,7 +221,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.sessionResultState = .nfc_session_overtime_lost_connect
                 default:
                     msg = "===== NFC 会话结束：其他错误：\(readerError)"
-                    self.sessionResultState = .nfc_session_stateUnknow
+                    self.sessionResultState = .nfc_session_overtime_lost_connect
                 }
             }
 #if !APPCLIP
@@ -241,27 +232,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     }
     
     // MARK: - Private Methods
-    
-    // 通过 tag identifier 判断读取到的数据是否为 lexar 的设备
-    private func isTagIdValid (tag: NFCNDEFTag?) -> Bool {
-        guard let tag = tag else { return false}
-        var uid: Data? = nil
-        if let mifareTag = tag as? NFCMiFareTag {
-            uid = mifareTag.identifier
-        } else if let iso15693Tag = tag as? NFCISO15693Tag {
-            uid = iso15693Tag.identifier
-        } else if let iso7816Tag = tag as? NFCISO7816Tag {
-            uid = iso7816Tag.identifier
-        }
-        
-        if let uid = uid {
-            let uidStr = String(data: uid, encoding: .ascii) ?? ""
-            return (uidStr == LXNFCSessionManager.NFC_CARD_ID)
-        } else {
-            return false
-        }
-    }
-    
     // 处理 NFC 读取成功的流程
     private func handleNFCReadResult (session: NFCNDEFReaderSession?,
                                       tag: NFCNDEFTag?,
@@ -372,7 +342,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
                 
                 if writeState != .nfc_write_success {
-                    //  TODO: - taco 在这里对不同的写入错误码做不同的处理
                     self.clearSession(.nfc_session_overtime_lost_connect)
                     return
                 }
@@ -381,25 +350,31 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.isAlreadyWritedData = true
                     DispatchQueue.main.async {
                         self.readTimeoutTimer?.invalidate() // 确保旧定时器清除
-                        
-                        var msg = "app_nfc_hold_device_tip".lx_localized()
-                        if self.currentProcess == .nfc_bind {
-                            msg = "app_nfc_hold_device_tip".lx_localized()
-                        } else if self.currentProcess == .nfc_password_recover || self.currentProcess == .nfc_recoveryKey_recover {
-                            msg = "app_nfc_readd_not_move_tip".lx_localized()
-                        } else if self.currentProcess == .nfc_unlock {
-                            msg = "app_nfc_unlocking_not_move_tip".lx_localized()
-                        } else if self.currentProcess == .nfc_modify_password {
-                            msg = "app_nfc_modifypw_not_move_tip".lx_localized()
-                        }
-                        session.alertMessage = msg
-                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { [weak self] _ in
+                        var leftSeconds = 3
+                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
                             guard let self = self else { return }
+#if !APPCLIP
+                            logInfo("===== NFC 开启轮询")
+#endif
+                            var msg = "app_nfc_hold_device_tip".lx_localized()
+                            if self.currentProcess == .nfc_password_recover || self.currentProcess == .nfc_recoveryKey_recover {
+                                msg = String(format: "app_nfc_readd_not_move_tip".lx_localized(), String(leftSeconds))
+                            } else if self.currentProcess == .nfc_unlock {
+                                msg = String(format: "app_nfc_unlocking_not_move_tip".lx_localized(), String(leftSeconds))
+                            } else if self.currentProcess == .nfc_modify_password {
+                                msg = String(format: "app_nfc_modifypw_not_move_tip".lx_localized(), String(leftSeconds))
+                            }
+                            session.alertMessage = msg
+                            
+                            leftSeconds -= 1
+                            if leftSeconds <= 0 {
 #if !APPCLIP
                             logInfo("===== NFC 开启轮询后 3.0 秒未检测到标签，视为成功")
 #endif
-                            self.clearSession(.nfc_session_success)
-                            self.impactFeedbackNotify(.success)
+                                timer.invalidate()
+                                self.clearSession(.nfc_session_success)
+                                self.impactFeedbackNotify(.success)
+                            }
                         }
                     }
 #if !APPCLIP
@@ -409,7 +384,6 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
             }
         } else {
-            //  TODO: - taco 在这里对不同的读取错误码做不同的处理
             if (readState == .nfc_read_fail(.tag_invalid) ||
                 readState == .nfc_read_fail(.no_access) ||
                 readState == .nfc_read_fail(.data_formart_error) ||

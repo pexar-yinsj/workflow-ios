@@ -268,7 +268,7 @@
 "app_nfc_card_added_title" = "Dispositivo ya configurado";
 "app_nfc_card_added_desc" = "Ve a “Agregar dispositivo” y haz clic en “Volver a agregar” para intentarlo nuevamente.";
 "app_nfc_card_not_added_title" = "Dispositivo no configurado";
-"app_nfc_card_not_added_desc" = "El dispositivo no está configurado. Vuelve a la página de inicio y selecciona “Agregar nuevo SSD con cifrado NFC” para agregar el dispositivo.";
+"app_nfc_card_not_added_desc" = "El dispositivo no está configurado. Abra la aplicación Lexar, vaya a 'NFC Encryption PSSD' y seleccione 'Agregar nuevo SSD de cifrado NFC' para configurarlo.";
 "app_nfc_card_password_wrong_title" = "Error de contraseña o dispositivo";
 "app_nfc_card_password_wrong_desc" = "Verifica el dispositivo y vuelve a ingresar la contraseña.";
 "app_nfc_card_recovery_wrong_title" = "Error de clave de recuperación o dispositivo";
@@ -336,9 +336,9 @@
 "app_nfc_incorrect_password_tip" = "Contraseña incorrecta";
 "app_nfc_incorrect_recovery_key_tip" = "Clave de recuperación incorrecta";
 "app_nfc_hold_device_tip" = "Mantenga su dispositivo cerca del área NFC en\n la parte posterior de su teléfono.";
-"app_nfc_unlocking_not_move_tip" = "Desbloqueando, por favor espere 2 segundos";
-"app_nfc_readd_not_move_tip" = "Volviendo a añadir el dispositivo, por favor\n espere 2 segundos";
-"app_nfc_modifypw_not_move_tip" = "Cambiando la contraseña, por favor espere 2\n segundos";
+"app_nfc_unlocking_not_move_tip" = "Desbloqueando, por favor espere %@ segundos";
+"app_nfc_readd_not_move_tip" = "Volviendo a añadir el dispositivo, por favor\n espere %@ segundos";
+"app_nfc_modifypw_not_move_tip" = "Cambiando la contraseña, por favor espere %@\n segundos";
 "app_nfc_setup_password" = "Configurando, no te muevas";
 "try_again" = "Inténtalo de nuevo";
 "completed" = "Completado";

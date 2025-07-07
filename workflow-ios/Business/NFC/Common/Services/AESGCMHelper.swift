@@ -9,11 +9,14 @@ import Foundation
 import CryptoKit
 
 class AESGCMHelper {
-
-    private static let keyUserDefaultsKey = "com.yourapp.nfc.aesgcm.key"
-    static let appGroupID = "group.lexar.workflow-ios"
+#if DOMESTIC || DOMESTIC_APPCLIP
+    private static let keyUserDefaultsKey = "com.lexar.membership.aesgcm.key"
+#elseif INTERNATIONAL || INTERNATIONAL_APPCLIP
+    private static let keyUserDefaultsKey = "com.lexar.workflowintl.aesgcm.key"
+#endif
+    
     private static var userDefaults: UserDefaults? {
-        UserDefaults(suiteName: appGroupID)
+        UserDefaults(suiteName: LXNFCConst.appGroupID)
     }
 
     // 读取或生成 AES key，存储在 App Group UserDefaults 中，64 字节的 base64 字符串

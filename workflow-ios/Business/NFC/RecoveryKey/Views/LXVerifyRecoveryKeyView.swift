@@ -128,6 +128,7 @@ class LXVerifyRecoveryKeyView: LXBaseView {
         self.nextButton?.entityButtonType = .black_gray
         self.nextButton?.isEnabled = false
         self.addSubview(self.nextButton ?? LXEntityButton())
+        self.nextButton?.layer.zPosition = 1000
         self.nextButton?.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)

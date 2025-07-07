@@ -39,6 +39,8 @@ class LXAddNFCDeviceActionSheet: UIView, UITableViewDelegate, UITableViewDataSou
         tableView.isScrollEnabled = true
         tableView.separatorStyle = .none
         tableView.backgroundColor = getLexarColor(type: .color_background0)
+        tableView.tableHeaderView = UIView(frame: .zero)
+        tableView.sectionHeaderTopPadding = 0
         tableView.register(LXAddNFCDeviceSheetCell.self, forCellReuseIdentifier: LXAddNFCDeviceSheetCell.identifier)
         self.addSubview(tableView)
         tableView.snp.makeConstraints { make in
@@ -51,13 +53,27 @@ class LXAddNFCDeviceActionSheet: UIView, UITableViewDelegate, UITableViewDataSou
     
     // MARK: - TableView DataSource and Delegate Methods
     
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func numberOfSections(in tableView: UITableView) -> Int {
         return self.models.count
+    }
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 1
+    }
+    
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let view = UIView()
+        view.backgroundColor = getLexarColor(type:.color_background0)
+        return view
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return 24
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: LXAddNFCDeviceSheetCell.identifier, for: indexPath) as? LXAddNFCDeviceSheetCell,
-              let model = self.models[indexPath.row] else {
+              let model = self.models[indexPath.section] else {
             return UITableViewCell()
         }
         
@@ -66,7 +82,7 @@ class LXAddNFCDeviceActionSheet: UIView, UITableViewDelegate, UITableViewDataSou
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard (isSelected == false), let model = self.models[indexPath.row], let tappedAction = model.clickedClosure else { return }
+        guard (isSelected == false), let model = self.models[indexPath.section], let tappedAction = model.clickedClosure else { return }
         isSelected = true
         let cell = tableView.cellForRow(at: indexPath) as? LXAddNFCDeviceSheetCell
         cell?.doClickedCell()

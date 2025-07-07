@@ -22,7 +22,16 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
     private let topViewType: LXActionSheetTopViewType
     private let topTitleText: String
     private let customContentView: UIView
-
+    
+    // 供外部更新边框
+    var backgroundColor: UIColor = getLexarColor(type:.color_card0) {
+        didSet {
+            headerView.backgroundColor = backgroundColor
+            backgroundView.backgroundColor = backgroundColor
+            containerView.backgroundColor = backgroundColor
+        }
+    }
+    
     // MARK: - UI Components
     private let transparentView = UIView()  // 背景蒙层
     private let backgroundView = UIView()
@@ -31,7 +40,6 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
     // headerView
     private let headerView: UIView = {
         let headerView = UIView(frame: .zero)
-        headerView.backgroundColor = getLexarColor(type:.color_background0)
         return headerView
     }()
     
@@ -120,7 +128,6 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
         transparentView.snp.makeConstraints { $0.edges.equalToSuperview() }
         
         // backgroundView 与 containerView 区别仅在于 containerView 距离 backgroundView 底部高度为安全距离
-        backgroundView.backgroundColor = getLexarColor(type:.color_background0)
         backgroundView.layer.cornerRadius = 16
         backgroundView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         backgroundView.clipsToBounds = true
@@ -130,7 +137,6 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
         }
         
         // containerView 用来展示 sheet 的 container view
-        containerView.backgroundColor = getLexarColor(type:.color_background0)
         containerView.layer.cornerRadius = 16
         containerView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         containerView.clipsToBounds = true
@@ -246,7 +252,12 @@ class LXActionSheetVC: UIViewController, UIGestureRecognizerDelegate {
     
     // 点击了背景蒙层
     @objc private func tapTransparentView() {
-        clickedBackTransparentViewClosure?()
+        if let clickedBackTransparentViewClosure = clickedBackTransparentViewClosure {
+            clickedBackTransparentViewClosure()
+        } else {
+            // 如果外部没有设置点击蒙层的回调则默认隐藏整个弹窗
+            self.dismissAnimate()
+        }
     }
     
     // MARK: - UIGestureRecognizerDelegate

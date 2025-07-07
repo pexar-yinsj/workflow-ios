@@ -269,7 +269,7 @@
 "app_nfc_card_added_title" = "Gerät bereits eingerichtet";
 "app_nfc_card_added_desc" = "Gehen Sie zu „Gerät hinzufügen“ und klicken Sie auf „Erneut hinzufügen“, um es erneut zu versuchen.";
 "app_nfc_card_not_added_title" = "Gerät nicht eingerichtet";
-"app_nfc_card_not_added_desc" = "Das Gerät ist nicht eingerichtet. Bitte kehren Sie zur Startseite zurück und wählen Sie „Neue NFC-Verschlüsselungs-SSD hinzufügen“, um das Gerät hinzuzufügen.";
+"app_nfc_card_not_added_desc" = "Das Gerät ist nicht eingerichtet. Öffnen Sie die Lexar-App, gehen Sie zu „NFC Encryption PSSD“ und wählen Sie „Neues NFC Encryption SSD hinzufügen“, um es einzurichten.";
 "app_nfc_card_password_wrong_title" = "Passwort- oder Gerätefehler";
 "app_nfc_card_password_wrong_desc" = "Bitte überprüfen Sie das Gerät und geben Sie das Passwort erneut ein.";
 "app_nfc_card_recovery_wrong_title" = "Wiederherstellungsschlüssel- oder Gerätefehler";
@@ -337,9 +337,9 @@
 "app_nfc_incorrect_password_tip" = "Falsches Passwort";
 "app_nfc_incorrect_recovery_key_tip" = "Falscher Wiederherstellungsschlüssel";
 "app_nfc_hold_device_tip" = "Halten Sie Ihr Gerät nahe an den NFC-Bereich\n auf der Rückseite Ihres Telefons.";
-"app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie 2 Sekunden";
-"app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n 2 Sekunden";
-"app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie 2\n Sekunden";
+"app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie %@ Sekunden";
+"app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n %@ Sekunden";
+"app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie %@\n Sekunden";
 "app_nfc_setup_password" = "Einrichtung läuft, bitte nicht bewegen";
 "try_again" = "Erneut versuchen";
 "completed" = "Abgeschlossen";

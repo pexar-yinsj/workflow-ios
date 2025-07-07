@@ -63,7 +63,8 @@ class LXAddNFCDeviceSheetCell: UITableViewCell {
         labelsContainerView.addSubview(descriptionLabel)
         
         labelsContainerView.snp.makeConstraints { make in
-            make.top.left.equalTo(24)
+            make.top.equalTo(0)
+            make.left.equalTo(24)
             make.right.equalTo(-24)
         }
         titleLabel.snp.makeConstraints { make in

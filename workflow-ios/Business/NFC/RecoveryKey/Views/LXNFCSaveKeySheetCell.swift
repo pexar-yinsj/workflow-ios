@@ -68,7 +68,8 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
         containerView.addSubview(descriptionLabel)
         
         containerView.snp.makeConstraints { make in
-            make.top.left.equalTo(24)
+            make.top.equalTo(0)
+            make.left.equalTo(24)
             make.right.equalTo(-24)
         }
         iconImageView.snp.makeConstraints { make in

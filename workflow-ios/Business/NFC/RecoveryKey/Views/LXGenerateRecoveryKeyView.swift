@@ -112,7 +112,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         contentView.addSubview(saveButton)
         saveButton.snp.makeConstraints { make in
             make.top.equalTo(wordsInputView.snp.bottom).offset(24)
-            make.height.equalTo(36)
+            make.height.equalTo(44)
             make.width.equalTo(200)
             make.centerX.equalToSuperview()
         }
@@ -121,7 +121,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(saveButton.snp.bottom).offset(20)
         }
         
-        var nextBtnText = "Next".lx_localized()
+        var nextBtnText = "next".lx_localized()
         if self.currentProccess == .nfc_recoveryKey_recover ||
             self.currentProccess == .nfc_modify_password {
             nextBtnText = "ok".lx_localized()
@@ -133,6 +133,7 @@ class LXGenerateRecoveryKeyView: LXBaseView {
         })
         nextButton.entityButtonType = .black_gray
         self.addSubview(nextButton)
+        nextButton.layer.zPosition = 1000
         nextButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
             make.trailing.equalToSuperview().inset(24)
