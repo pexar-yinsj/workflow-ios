@@ -121,6 +121,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+    
+    deinit {
+       print(message: "[deinit]--LXAlbumBackupSetupView")
+    }
 
     private func setupViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
@@ -458,5 +462,12 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     func didLimitedPhotoLibraryAccess(albumCount: Int)
     {
 //        self.nextButton.isEnabled = albumCount > 0 ? true : false
+    }
+    
+    /// 通知是否可以进行下一步（至少选择了一个相册）
+    func albumSelectionDidChange(canProceed: Bool)
+    {
+        print(message: "[albumSelectionDidChange]-- canProceed:\(canProceed)")
+        self.nextButton.isEnabled = canProceed
     }
 }

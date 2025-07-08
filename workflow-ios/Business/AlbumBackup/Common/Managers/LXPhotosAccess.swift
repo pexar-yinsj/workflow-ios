@@ -164,15 +164,11 @@ class LXPhotosAccess {
                 let albumData = Album(
                     title: album.localizedTitle ?? "-",
                     localIdentifier: album.localIdentifier,
-                    select: isRecentsAlbum(album), // 最近相册默认选中
+                    select: false, // 取消最近相册默认选中
                     coverAssetIdentifier: coverAsset.localIdentifier,
                     photoCount: photoCount
                 )
-                if albumData.select {
-                    albumsWithAssets.insert(albumData, at: 0) // 最近项目放在首位
-                } else {
-                    albumsWithAssets.append(albumData)
-                }
+                albumsWithAssets.append(albumData)
             }
         }
         
@@ -278,7 +274,7 @@ class LXPhotosAccess {
         // TODO:Comic
         // 调用共享逻辑来加载相册数据，并按状态过滤
 //        fetchMediaItems(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
-        
+                
         // 只从本地拉
         fetchMediaItemsFromlocal(albums: albums, withBackupStatuses: backupStatuses, completion: completion)
         
@@ -309,7 +305,14 @@ class LXPhotosAccess {
                 }
             }
             return
+        }else{
+            // cachedMediaItems 为空当前用户备份相册为空
+            // 回到主线程完成数据返回
+            DispatchQueue.main.async {
+                completion([],[])
+            }
         }
+        
     }
      
     
