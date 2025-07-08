@@ -256,23 +256,11 @@ class LXNavigationBar: UINavigationBar {
     // MARK: - Actions
     
     @objc private func backAction() {
-#if !APPCLIP
-        logInfo("LXNavigationBar ======== left back click begin")
-#endif
         if let backAction = onLeftBackBtnTapped {
-#if !APPCLIP
-            logInfo("LXNavigationBar ======== do backAction")
-#endif
             backAction()
         } else if let nav = viewController?.navigationController, nav.viewControllers.count > 1  {
-#if !APPCLIP
-            logInfo("LXNavigationBar ======== do pop")
-#endif
             nav.popViewController(animated: true)
         }
-#if !APPCLIP
-        logInfo("LXNavigationBar ======== left back click end")
-#endif
     }
     
     @objc private func dismissAction() {
