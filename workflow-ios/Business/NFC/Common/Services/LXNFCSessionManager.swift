@@ -15,7 +15,7 @@ import UIKit
  *  第一步：读取标签数据
  *  第二步：写入数据
  *  第三步：重新轮询读取：调用 restartpolling
- *        * 如果 3 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
+ *        * 如果 5 秒内没有再次读取到数据 → 判定为成功，调用 session.invalidate()
  *        * 如果再次读取到了数据 → 代表失败或异常
  */
 
@@ -350,8 +350,8 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.isAlreadyWritedData = true
                     DispatchQueue.main.async {
                         self.readTimeoutTimer?.invalidate() // 确保旧定时器清除
-                        var leftSeconds = 3
-                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+                        var leftSeconds = 5
+                        self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { [weak self] timer in
                             guard let self = self else { return }
 #if !APPCLIP
                             logInfo("===== NFC 开启轮询")
@@ -369,7 +369,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                             leftSeconds -= 1
                             if leftSeconds <= 0 {
 #if !APPCLIP
-                            logInfo("===== NFC 开启轮询后 3.0 秒未检测到标签，视为成功")
+                            logInfo("===== NFC 开启轮询后 5.0 秒未检测到标签，视为成功")
 #endif
                                 timer.invalidate()
                                 self.clearSession(.nfc_session_success)
