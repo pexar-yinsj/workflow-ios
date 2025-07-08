@@ -40,15 +40,12 @@ class LXClipNFCMainVC: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        let userDefaults = UserDefaults.standard
-        if !userDefaults.bool(forKey: hasLaunchedKey) {
-            // 首次启动
-            updateView(needUnlock: false)
-            userDefaults.set(true, forKey: hasLaunchedKey)
-            userDefaults.synchronize()
-        } else {
-            // 非首次启动
+        if isMovingToParent {
+            // 第一次 push 到 LXNFCMainVC
             updateView(needUnlock: true)
+        } else {
+            // 从其他页面返回 LXNFCMainVC
+            updateView(needUnlock: false)
         }
     }
     
