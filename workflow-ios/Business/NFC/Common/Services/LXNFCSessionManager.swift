@@ -55,6 +55,7 @@ class LXNFCSessionManager: NSObject {
     private var selectedCardModel: LXNFCCardModel? = nil              // 前一步传入的卡 model，如解锁和修改密码等流程，需要校验从 SSD 里读取出的序列号和传入的 model 的序列号是否一致
     private var isAlreadyWritedData: Bool = false                     // 单次 session 中是否写入数据成功
     private var readTimeoutTimer: Timer?                              // 写如成功后利用 restartpolling 发起第二次读取并启动定时器，如果在 1 秒内没有接收到返回数据则代表第二次读不到数据
+    private let sessionDebouncer = LXDebouncer(delay: 1.0)            // 防抖，防止短时间内多次调用 startSession
     
     // MARK: - Init
     
@@ -67,35 +68,37 @@ class LXNFCSessionManager: NSObject {
         guard NFCNDEFReaderSession.readingAvailable else {
             return
         }
-        // 保证在主线程启动
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            
-            if isSessionActive || nfcSession != nil  {
-                // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
-                // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
-                LXActivityIndicator.shared.show()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
-                    guard let self = self else { return }
-                    LXActivityIndicator.shared.hide()
+        sessionDebouncer.call {
+            // 保证在主线程启动
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                
+                if isSessionActive || nfcSession != nil  {
+                    // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
+                    // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
+                    LXActivityIndicator.shared.show()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+                        guard let self = self else { return }
+                        LXActivityIndicator.shared.hide()
+                        self.currentProcess = process
+                        self.toVerifySecretKey = toVerifySecretKey
+                        self.toUpdateSecretKey = toUpdateSecretKey
+                        self.selectedCardModel = selectedCardModel
+                        if isSessionActive || nfcSession != nil  {
+                            // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
+                            self.clearSession(.nfc_session_lastSessionExist)
+                        } else {
+                            // 3.0 秒后如果被 clear 了，则自动重新再次 startANewSession
+                            self.startANewSession()
+                        }
+                    }
+                } else {
                     self.currentProcess = process
                     self.toVerifySecretKey = toVerifySecretKey
                     self.toUpdateSecretKey = toUpdateSecretKey
                     self.selectedCardModel = selectedCardModel
-                    if isSessionActive || nfcSession != nil  {
-                        // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
-                        self.clearSession(.nfc_session_lastSessionExist)
-                    } else {
-                        // 3.0 秒后如果被 clear 了，则自动重新再次 startANewSession
-                        self.startANewSession()
-                    }
+                    startANewSession()
                 }
-            } else {
-                self.currentProcess = process
-                self.toVerifySecretKey = toVerifySecretKey
-                self.toUpdateSecretKey = toUpdateSecretKey
-                self.selectedCardModel = selectedCardModel
-                startANewSession()
             }
         }
     }
