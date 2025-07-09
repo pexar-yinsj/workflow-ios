@@ -61,17 +61,22 @@ class LXNFCDeviceListView: LXBaseView {
             make.bottom.equalToSuperview().offset(-36)
         }
         
-        let addButton = LXEntityButton(title: "".lx_localized(), actionHandler: { [weak self] button in
-            guard let self = self else { return }
-            self.handleAddDevice()
-        })
-        addButton.isEnabled = true
-        addButton.setImage(UIImage(named: "nfc_add"))
-        addButton.imageView?.contentMode = UIView.ContentMode.center;
-        addButton.imageView?.clipsToBounds = true;
-        self.addSubview(addButton)
-        addButton.snp.remakeConstraints { make in
-            make.right.equalToSuperview().offset(-29)
+        var config = UIButton.Configuration.plain()
+        config.title = ""
+        config.image = UIImage(named: "nfc_add")
+        config.imagePlacement = .trailing
+        config.imagePadding = 0
+        config.background.backgroundColor = .clear
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+
+        let button = UIButton(configuration: config)
+        button.setImage(UIImage(named: "nfc_add"), for: .normal)
+        button.contentHorizontalAlignment = .right
+        button.contentVerticalAlignment = .center
+        button.addTarget(self, action: #selector(handleAddDevice), for: .touchUpInside)
+        self.addSubview(button)
+        button.snp.remakeConstraints { make in
+            make.right.equalToSuperview().offset(-24)
             make.bottom.equalToSuperview().offset(-58)
             make.width.height.equalTo(100)
         }
@@ -79,7 +84,7 @@ class LXNFCDeviceListView: LXBaseView {
     
     // MARK: - Actions
     
-    private func handleAddDevice() {
+    @objc private func handleAddDevice() {
         clickedAddDeviceClosure?()
     }
 }
