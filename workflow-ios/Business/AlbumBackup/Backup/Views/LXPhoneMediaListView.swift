@@ -113,6 +113,14 @@ class LXPhoneMediaListView: LXMediaListBaseView {
             self.mediaItems.removeAll()
             refreshFilterViewStatus()
             let needToUpdateCache = LXPhotosAccess.shared?.needToUpdateCache
+            
+            // 重新启动loading动画
+            if self.mediaItems.isEmpty {
+                DispatchQueue.main.async {
+                    self.startLoading()
+                }
+            }
+            
             loadMediaItems(animated: false, newMediaItemsCallback: completion)
         }
     }
@@ -421,10 +429,10 @@ class LXPhoneMediaListView: LXMediaListBaseView {
         }) { [weak self] finished in
             self?.isAnimating = false
         }
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
-            }
+        
+        // 关闭loading动画,不再判断
+        DispatchQueue.main.async {
+            self.stopLoading()
         }
     }
     

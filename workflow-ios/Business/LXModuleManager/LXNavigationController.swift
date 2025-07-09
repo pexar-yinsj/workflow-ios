@@ -76,13 +76,14 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         if (leftBackBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onLeftBackBtnTapped = leftBackBtnTapClosure
-        } else if navBar.onLeftBackBtnTapped == nil {
+        } else {
             // 如果已经设置了回调则延续上一个 UIViewController 设置的回调
             // 如果没有设置回调则走兜底，点击了 backButton 后的回调，回到上一级
             navBar.onLeftBackBtnTapped = { [weak self] in
                 self?.popViewController(animated: true)
             }
         }
+        
         if (rightCloseBtnTapClosure != nil) {
             // 允许每个 UIViewController 单独设置点击后的回调
             navBar.onRightCloseBtnTapped = rightCloseBtnTapClosure

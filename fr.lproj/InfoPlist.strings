@@ -7,4 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "Autorisez l'accès à votre photothèque pour activer la sauvegarde, la restauration et l'importation de photos.";
-"NFCReaderUsageDescription" = "Utilisé pour déverrouiller le SSD";
+"NFCReaderUsageDescription" = "Utilisé pour déverrouiller le TouchLock SSD.";

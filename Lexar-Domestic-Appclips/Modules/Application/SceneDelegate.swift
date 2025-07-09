@@ -7,8 +7,6 @@
 
 import UIKit
 
-let hasLaunchedKey = "hasLaunchedAppClip" // 判断是否是首次打开 Clip
-
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     

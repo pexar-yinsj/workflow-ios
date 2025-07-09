@@ -34,16 +34,14 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
         selectPhotos.delegate = self
         return selectPhotos
     }()
-    
+        
     // 确认按钮
     private lazy var confirmButton: UIButton = {
-        let button = UIButton()
-        button.setTitle("confirm".lx_localized(), for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black // 设置按钮颜色
-        button.layer.cornerRadius = 10 // 按钮圆角
-        button.addTarget(self, action: #selector(confirmButtonTapped), for: .touchUpInside)
-        return button
+        let btnTitle = "confirm".lx_localized()
+        let btn = getLexarPriaryButton(title: btnTitle, sizeType: .s_large)
+        btn.isEnabled = false // ✅ 默认不可点击
+        btn.addTarget(self, action: #selector(confirmButtonTapped), for: .touchUpInside)
+        return btn
     }()
     
     override func viewDidLoad() {
@@ -130,5 +128,11 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
     func didLimitedPhotoLibraryAccess(albumCount: Int)
     {
         self.confirmButton.isHidden = albumCount > 0 ? false : true
+    }
+    
+    /// 通知是否可以进行下一步（至少选择了一个相册）
+    func albumSelectionDidChange(canProceed: Bool)
+    {
+        self.confirmButton.isEnabled = canProceed
     }
 }

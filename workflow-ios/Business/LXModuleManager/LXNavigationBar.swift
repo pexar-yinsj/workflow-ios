@@ -89,7 +89,7 @@ class LXNavigationBar: UINavigationBar {
             NSLayoutConstraint.activate([
                 container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
-                button.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                button.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 button.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
             ])
             break
@@ -99,7 +99,7 @@ class LXNavigationBar: UINavigationBar {
             NSLayoutConstraint.activate([
                 container.widthAnchor.constraint(equalToConstant: label.width + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
-                label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: 0),
+                label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
                 label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
@@ -113,10 +113,10 @@ class LXNavigationBar: UINavigationBar {
                 container.widthAnchor.constraint(equalToConstant: label.width + LXNavigationBar.lx_navBtnWitdh + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
                
-                button.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                button.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 button.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
                 
-                label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: 0),
+                label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 0),
                 label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
@@ -140,7 +140,7 @@ class LXNavigationBar: UINavigationBar {
             NSLayoutConstraint.activate([
                 container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
-                dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 dismissBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
             ])
             break
@@ -150,7 +150,7 @@ class LXNavigationBar: UINavigationBar {
             NSLayoutConstraint.activate([
                 container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
-                closeBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                closeBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 closeBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
             ])
             break
@@ -163,10 +163,10 @@ class LXNavigationBar: UINavigationBar {
                 container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh * 2 + 6 + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
                 
-                dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 dismissBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
                 
-                settingBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                settingBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 settingBtn.trailingAnchor.constraint(equalTo: dismissBtn.leadingAnchor, constant: -6)
             ])
             break
@@ -256,23 +256,11 @@ class LXNavigationBar: UINavigationBar {
     // MARK: - Actions
     
     @objc private func backAction() {
-#if !APPCLIP
-        logInfo("LXNavigationBar ======== left back click begin")
-#endif
         if let backAction = onLeftBackBtnTapped {
-#if !APPCLIP
-            logInfo("LXNavigationBar ======== do backAction")
-#endif
             backAction()
         } else if let nav = viewController?.navigationController, nav.viewControllers.count > 1  {
-#if !APPCLIP
-            logInfo("LXNavigationBar ======== do pop")
-#endif
             nav.popViewController(animated: true)
         }
-#if !APPCLIP
-        logInfo("LXNavigationBar ======== left back click end")
-#endif
     }
     
     @objc private func dismissAction() {

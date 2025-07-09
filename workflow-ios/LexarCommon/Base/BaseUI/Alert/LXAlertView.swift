@@ -226,15 +226,7 @@ class LXAlertView: UIView {
             previousView = cancleButton
         }
         
-        if let lastView = previousView {
-            alertView.allowCallBack = allowCallback
-            alertView.cancleCallBack = cancleCallBack
-            
-            window.addSubview(alertView)
-            alertView.snp.makeConstraints{ make in
-                make.edges.equalToSuperview()
-            }
-            
+        if let lastView = previousView {            
             alertContainerView.snp.makeConstraints{ make in
                 make.left.equalTo(32)
                 make.right.equalTo(-32)
@@ -294,8 +286,8 @@ class LXAlertView: UIView {
     }
     
     // 隐藏自定义弹窗
-    public func dismissCustomContentAlertView () {
-        self.dismissAlertView()
+    public static func dismissCustomContentAlertView () {
+        LXAlertView.shared.dismissAlertView()
     }
     
     // MARK: - Private Metods

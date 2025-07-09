@@ -1111,7 +1111,7 @@ extension LXPhotoBackupManager {
                 // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
                 // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
                 let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
-                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "Backup cancelled or incomplete".lx_localized())
+                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
                 completion(false, error)
             }
         }
@@ -1284,9 +1284,21 @@ extension LXPhotoBackupManager {
             let assetResources = PHAssetResource.assetResources(for: asset)
             let originalFilename = generateUniqueFilename(for: asset) ?? safeFileName(asset: asset)
             
-            // 获取图片和视频资源
-            guard let imageResource = assetResources.first(where: { $0.type == .photo }),
-                  let videoResource = assetResources.first(where: { $0.type == .pairedVideo }) else {
+            let imageResource: PHAssetResource
+            let videoResource: PHAssetResource
+            
+            // 获取图片和视频资源 先去获取livephoto的分辨率比例的用户设定(如4:3,square,1:1)，如果没有使用默认4:3
+            if let fullImage = assetResources.first(where: { $0.type == .fullSizePhoto }),
+               let fullVideo = assetResources.first(where: { $0.type == .fullSizePairedVideo }) {
+                imageResource = fullImage
+                videoResource = fullVideo
+
+            } else if let stdImage = assetResources.first(where: { $0.type == .photo }),
+                      let stdVideo = assetResources.first(where: { $0.type == .pairedVideo }) {
+                imageResource = stdImage
+                videoResource = stdVideo
+
+            } else {
                 mediaItem.updateBackupStatus(.backupFailed)
                 completion(false)
                 return

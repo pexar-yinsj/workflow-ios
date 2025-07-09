@@ -7,4 +7,4 @@
 */
 
 "NSPhotoLibraryUsageDescription" = "백업, 복원 및 사진 가져오기를 활성화하려면 사진 라이브러리에 대한 액세스를 허용하세요.";
-"NFCReaderUsageDescription" = "SSD 잠금을 해제하는 데 사용됩니다.";
+"NFCReaderUsageDescription" = "TouchLock SSD 잠금 해제에 사용됩니다.";

@@ -49,6 +49,11 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         createSubViews()
     }
     
+    deinit {
+       print(message: "[deinit]--LXSelectBackupRuleView")
+       NotificationCenter.default.removeObserver(self)
+    }
+    
     public func refreshBackupRuleView () {
         self.tableView.reloadData()
     }

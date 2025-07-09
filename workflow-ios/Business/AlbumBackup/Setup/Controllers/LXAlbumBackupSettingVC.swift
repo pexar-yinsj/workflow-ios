@@ -25,6 +25,10 @@ class LXAlbumBackupSettingVC: LXBaseViewController ,LXAlbumBackupSetupViewDelega
         // Set up the LXAlbumBackupSetupView below the titleView
         setupInitialSetupView()
     }
+    
+    deinit {
+       print(message: "[deinit]--LXAlbumBackupSettingVC")
+    }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)

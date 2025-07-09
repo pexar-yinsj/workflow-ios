@@ -288,7 +288,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             // 修改密码成功，成功直接跳转展示灯只有页面
             let newNFCCardModel = LXNFCCardModel()
             newNFCCardModel.serialNumber = serialNumber
-            newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
+            newNFCCardModel.create_time = self.selectedCardModel?.create_time ?? Int64(Int(Date().timeIntervalSince1970))
             newNFCCardModel.card_name = self.selectedCardModel?.card_name ?? serialNumber
             newNFCCardModel.secret_key = self.toUpdateSecretKey ?? Data()
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
