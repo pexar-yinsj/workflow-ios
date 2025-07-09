@@ -70,10 +70,7 @@ class LXNFCSessionManager: NSObject {
         // 保证在主线程启动
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.currentProcess = process
-            self.toVerifySecretKey = toVerifySecretKey
-            self.toUpdateSecretKey = toUpdateSecretKey
-            self.selectedCardModel = selectedCardModel
+            
             if isSessionActive || nfcSession != nil  {
                 // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                 // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
@@ -81,6 +78,10 @@ class LXNFCSessionManager: NSObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                     guard let self = self else { return }
                     LXActivityIndicator.shared.hide()
+                    self.currentProcess = process
+                    self.toVerifySecretKey = toVerifySecretKey
+                    self.toUpdateSecretKey = toUpdateSecretKey
+                    self.selectedCardModel = selectedCardModel
                     if isSessionActive || nfcSession != nil  {
                         // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
                         self.clearSession(.nfc_session_lastSessionExist)
@@ -90,6 +91,10 @@ class LXNFCSessionManager: NSObject {
                     }
                 }
             } else {
+                self.currentProcess = process
+                self.toVerifySecretKey = toVerifySecretKey
+                self.toUpdateSecretKey = toUpdateSecretKey
+                self.selectedCardModel = selectedCardModel
                 startANewSession()
             }
         }
