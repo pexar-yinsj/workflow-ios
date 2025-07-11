@@ -32,12 +32,12 @@ class LXDocumentPickerTipView: UIView {
         self.clipsToBounds = true
 
         // Title
-        titleLabel.text = "操作指引"
+        titleLabel.text = "app_album_select_drives_guide_tipView_title".lx_localized()
         titleLabel.textColor = UIColor.colorWith(hexString: "#ADADAD")
         titleLabel.font = UIFont.systemFont(ofSize: 13)
 
         // Content
-        contentLabel.text = "1. 轻触两下【浏览】\n2. 选择【外部存储设备】\n3. 轻触右上角的【选择/打开】"
+        contentLabel.text = "app_album_select_drives_guide_tipView_detail".lx_localized()
         contentLabel.textColor = .white
         contentLabel.font = UIFont.systemFont(ofSize: 13)
         contentLabel.numberOfLines = 0

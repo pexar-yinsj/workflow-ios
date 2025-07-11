@@ -74,7 +74,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
+//        let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
+        let autoBackupSupport  = 1
         switch self.pageSource {
         case .settingPage:
             return 4 + autoBackupSupport
@@ -83,6 +84,21 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         default:
             return 0
         }
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        if self.pageSource == .settingPage && indexPath.row == 3 {
+            if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                return 0
+            }
+        }
+        
+        if self.pageSource == .initialSetup && indexPath.row == 1 {
+            if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                return 0
+            }
+        }
+        return UITableView.automaticDimension
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -109,6 +125,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 }
                 return cell
             case 3:
+                // 空白页cell 不展示
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    // 返回空白 cell，避免崩溃
+                    let cell = UITableViewCell()
+                    cell.isHidden = true
+                    cell.contentView.isHidden = true
+                    return cell
+                }
+                
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
@@ -138,7 +163,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
                 cell.selectionStyle = .none
                 // TODO:Comic[多语言]
-                cell.configContainView(title: "Format Conversion".lx_localized(), des: "Enable format conversion to automatically convert native formats to JPEG, making it easier to view on other operating systems like Windows or Android.".lx_localized())
+                cell.configContainView(title: "app_album_backup_format_conversion_title".lx_localized(), des: "app_album_backup_format_conversion_detail".lx_localized())
                 cell.switchFormatConversionClosure = {
                     self.switchFormatConversion()
                 }
@@ -158,6 +183,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 }
                 return cell
             case 1:
+                // 空白页cell 不展示
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    // 返回空白 cell，避免崩溃
+                    let cell = UITableViewCell()
+                    cell.isHidden = true
+                    cell.contentView.isHidden = true
+                    return cell
+                }
+                
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
@@ -184,7 +218,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
                 cell.selectionStyle = .none
                 // TODO:Comic[多语言]
-                cell.configContainView(title: "Format Conversion".lx_localized(), des: "Enable format conversion to automatically convert native formats to JPEG, making it easier to view on other operating systems like Windows or Android.".lx_localized())
+                cell.configContainView(title: "app_album_backup_format_conversion_title".lx_localized(), des: "app_album_backup_format_conversion_detail".lx_localized())
                 cell.switchFormatConversionClosure = {
                     self.switchFormatConversion()
                 }
@@ -211,6 +245,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 print("Backup Albums selected")
             case 3:
                 print("Tap Backup rule cell")
+            case 4:
+                print("Tap Format Conversion cell")
             default:
                 break
             }
@@ -221,6 +257,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 print("Automatically Backup option selected")
             case 1:
                 print("Tap Backup rule cell")
+            case 2:
+                print("Tap Format Conversion cell")
             default:
                 break
             }

@@ -53,8 +53,6 @@ class LXBackupSetupFormatConversionCell: UITableViewCell {
         containView.addSubview(formatDes)
         containView.addSubview(sw)
         containView.addSubview(line)
-        
-        line.isHidden = sw.isOn
     }
     
     private func updateUIConstraints() {
@@ -91,7 +89,6 @@ class LXBackupSetupFormatConversionCell: UITableViewCell {
         formatTitle.text = title
         formatDes.text = des
         sw.isOn = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
-        line.isHidden = sw.isOn
         
         updateUIConstraints()
     }

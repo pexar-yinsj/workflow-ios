@@ -373,3 +373,11 @@
 "app_nfc_card_fail_to_unlock_desc" = "请验证您拥有的设备是否与您的应用选择匹配";
 "app_nfc_card_device_name_conflict_desc" = "已存在具有相同名称的设备，请重试";
 "app_nfc_card_device_exist_desc" = "请在 NFC 主页上查看";
+
+
+
+// TODO:Comic[多语言]
+"app_album_select_drives_guide_tipView_title" = "操作指引";
+"app_album_select_drives_guide_tipView_detail" = "1.轻触两下【浏览】 \n2.选择【外部存储设备】 \n3.轻触右上角的【选择/打开】";
+"app_album_backup_format_conversion_title" = "格式转换";
+"app_album_backup_format_conversion_detail" = "Enable format conversion to automatically convert native formats to JPEG, making it easier to view on other operating systems like Windows or Android.";
