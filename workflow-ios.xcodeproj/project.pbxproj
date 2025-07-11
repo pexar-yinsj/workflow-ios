@@ -1154,6 +1154,10 @@
 		E981462E2CE6281C009A9E91 /* NSFileHandleHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NSFileHandleHelper.h; sourceTree = "<group>"; };
 		E981462F2CE6281C009A9E91 /* NSFileHandleHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSFileHandleHelper.m; sourceTree = "<group>"; };
 		E990C7182E0BF5A200ADBFB6 /* LXDocumentPickerTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDocumentPickerTipView.swift; sourceTree = "<group>"; };
+		E993267D2E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/Main.strings"; sourceTree = "<group>"; };
+		E993267E2E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
+		E993267F2E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		E99326802E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXHomePageVC.swift; sourceTree = "<group>"; };
 		E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXModuleEnterCell.swift; sourceTree = "<group>"; };
 		E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabBarController.swift; sourceTree = "<group>"; };
@@ -2277,6 +2281,7 @@
 				ko,
 				ru,
 				"pt-PT",
+				"zh-HK",
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
 			preferredProjectObjectVersion = 77;
@@ -2377,9 +2382,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2394,9 +2403,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2411,9 +2424,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -3366,6 +3383,7 @@
 				1288790A2C6C9CAC00195726 /* ko */,
 				1288790D2C6C9CB500195726 /* ru */,
 				E981461A2CE44B8F009A9E91 /* pt-PT */,
+				E993267F2E1FDC9600843EC8 /* zh-HK */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -3385,6 +3403,7 @@
 				1288790B2C6C9CB500195726 /* ru */,
 				12E558702C76CEFE002CFB83 /* en */,
 				E98146182CE44B8F009A9E91 /* pt-PT */,
+				E993267D2E1FDC9600843EC8 /* zh-HK */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
@@ -3404,6 +3423,7 @@
 				1288790C2C6C9CB500195726 /* ru */,
 				12E558722C76CF0E002CFB83 /* en */,
 				E98146192CE44B8F009A9E91 /* pt-PT */,
+				E993267E2E1FDC9600843EC8 /* zh-HK */,
 			);
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
@@ -3422,6 +3442,7 @@
 				E949D78C2D9B7FC60086340C /* pt-PT */,
 				E949D78D2D9B7FC70086340C /* ru */,
 				E949D78E2D9B7FC80086340C /* es */,
+				E99326802E1FDC9600843EC8 /* zh-HK */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

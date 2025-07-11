@@ -12,6 +12,7 @@ let supportedLanguages = [
     "zh-Hans", // Simplified Chinese
     "en", // English
     "zh-Hant-TW", // Traditional Chinese (Taiwan)
+    "zh-Hant-HK", // Traditional Chinese (HK)
     "de", // German
     "es", // Spanish
     "fr", // French
