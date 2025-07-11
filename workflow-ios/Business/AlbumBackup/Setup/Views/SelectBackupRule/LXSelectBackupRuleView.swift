@@ -22,6 +22,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         tableView.register(LXAutoBackupSetupRuleCell.self, forCellReuseIdentifier: "LXAutoBackupSetupRuleCell")
         tableView.register(LXBackupSetupDriveCell.self, forCellReuseIdentifier: "LXBackupSetupDriveCell")
         tableView.register(LXBackupSetupAlbumsCell.self, forCellReuseIdentifier: "LXBackupSetupAlbumsCell")
+        tableView.register(LXBackupSetupFormatConversionCell.self, forCellReuseIdentifier: "LXBackupSetupFormatConversionCell")
         
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
@@ -76,42 +77,13 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
         switch self.pageSource {
         case .settingPage:
-            return 3 + autoBackupSupport
+            return 4 + autoBackupSupport
         case .initialSetup:
-            return 1 + autoBackupSupport
+            return 2 + autoBackupSupport
         default:
             return 0
         }
     }
-    
-//    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-//        var cellHeight: CGFloat = 0.0
-//        if self.pageSource == .settingPage {
-//            switch indexPath.row {
-//            case 0:
-//                cellHeight = 78
-//            case 1:
-//                // Handle Backup Albums selection
-//                cellHeight = 104
-//            case 2:
-//                cellHeight = 78
-//            case 3:
-//                cellHeight = 84 + 22
-//            default:
-//                break
-//            }
-//        } else if self.pageSource == .initialSetup {
-//            switch indexPath.row {
-//            case 0:
-//                cellHeight = 78
-//            case 1:
-//                cellHeight = 84 + 22
-//            default:
-//                break
-//            }
-//        }
-//        return cellHeight
-//    }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if self.pageSource == .settingPage {
@@ -162,6 +134,16 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                     }
                 }
                 return cell
+            case 4:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
+                cell.selectionStyle = .none
+                // TODO:Comic[多语言]
+                cell.configContainView(title: "Format Conversion".lx_localized(), des: "Enable format conversion to automatically convert native formats to JPEG, making it easier to view on other operating systems like Windows or Android.".lx_localized())
+                cell.switchFormatConversionClosure = {
+                    self.switchFormatConversion()
+                }
+                return cell
+                
             default:
                 fatalError("Invalid row in Initial Setup")
             }
@@ -196,6 +178,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                             self.tableView.reloadData()
                         }
                     }
+                }
+                return cell
+            case 2:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
+                cell.selectionStyle = .none
+                // TODO:Comic[多语言]
+                cell.configContainView(title: "Format Conversion".lx_localized(), des: "Enable format conversion to automatically convert native formats to JPEG, making it easier to view on other operating systems like Windows or Android.".lx_localized())
+                cell.switchFormatConversionClosure = {
+                    self.switchFormatConversion()
                 }
                 return cell
             default:
@@ -258,6 +249,13 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         }
     }
     
+    /// 格式转化开关改变时调用
+    func switchFormatConversion() {
+        self.tableView.reloadData()
+        // 弹框提示
+        self.showBackupRuleChangeConfirmAlert()
+    }
+    
     /// 请求相册权限后更新页面
     @objc private func checkSystemAlbumAccess() {
         LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
@@ -294,11 +292,6 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     
     /// 点击了 Finish Button
     func finishAction() {
-//        if let finish = finishClosure {
-//            finish()
-//        }
-
-        // TODO:[国际化]
         LXAlertView.showLXAlertView(
             topImageName: nil,
             title: "app_album_icloud_unsupported".lx_localized(),

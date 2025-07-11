@@ -11,6 +11,7 @@ class LXAlbumBackupSetManager {
     private var selectedAlbums: [Album]?         // 用户选择的备份的相册
     private var isSupportAutoBackup: Bool?    // 选择是否支持自动备份
     private var selectedBackupFileType: FilterRuleType? // 用户选择的备份的文件类型
+    private var isSupportFormatConversion: Bool?    // 选择打开格式转化开关
     
     // MARK: - Public Methods
     /// 设置选择的外接盘信息
@@ -39,7 +40,15 @@ class LXAlbumBackupSetManager {
         guard let fileType = fileType else { return }
         self.selectedBackupFileType = fileType
     }
-        
+    
+    /// 设置是否打开格式转化
+    public func setFormatConversionSwitch (isSupportFormatConversion: Bool?) {
+        guard let isSupportFormatConversion = isSupportFormatConversion else {
+            return
+        }
+        self.isSupportFormatConversion = isSupportFormatConversion
+    }
+    
     /// 判断是否已经完成外接盘初始化
     func isAlbumBackupSetupFinished() -> Bool {
         let kv = LXMMKVManager.shared.MMKV_Module_Files()
@@ -121,12 +130,24 @@ class LXAlbumBackupSetManager {
         return backupFileType
     }
     
+    /// 获取格式转化开关状态
+    public func isFormatConversionOpen() -> Bool {
+        guard let isOpen = isSupportFormatConversion else {
+            // 优先取内存中存的值，如果没有才取 MMKV 中存储的值
+            let kv = LXMMKVManager.shared.MMKV_Module_Files()
+            let isConversionOpen = kv.bool(forKey: Module_FilesManager_keys.k_album_backup_rules_formatConversion, defaultValue: true)
+            return isConversionOpen
+        }
+        return isOpen
+    }
+    
     /// 设置完备份规则后，将规则存到本地
     public func saveAlbumBackupSetToLocal () {
         saveSelectedSsdDiskInfoToLocal()
         saveSelectedAlbumsToLocal()
         saveAlbumAutoBackupStatusToLocal()
         saveAlbumBackupFileTypeToLocal()
+        saveFormatConversionBackupStatusToLocal()
     }
     
     /// 清除本地存储的备份规则
@@ -137,12 +158,14 @@ class LXAlbumBackupSetManager {
                                     Module_FilesManager_keys.k_album_backup_disk_name,
                                     Module_FilesManager_keys.k_album_backup_albums,
                                     Module_FilesManager_keys.k_album_backup_rules_autobackup,
-                                    Module_FilesManager_keys.k_album_backup_rules])
+                                    Module_FilesManager_keys.k_album_backup_rules,
+                                    Module_FilesManager_keys.k_album_backup_rules_formatConversion])
         
         selecteSsdDiskInfo = nil
         selectedAlbums = nil
         isSupportAutoBackup = nil
         selectedBackupFileType = nil
+        isSupportFormatConversion = nil
     }
     
     // MARK: - Private Methods
@@ -188,6 +211,16 @@ class LXAlbumBackupSetManager {
         let kv = LXMMKVManager.shared.MMKV_Module_Files()
         kv.set(isAutoBackup, forKey: Module_FilesManager_keys.k_album_backup_rules_autobackup)
         self.isSupportAutoBackup = nil // 将内存中的值置空
+    }
+    
+    /// 将用户设置的格式转化开关状态存储到本地
+    private func saveFormatConversionBackupStatusToLocal () {
+        guard let isOpen = self.isSupportFormatConversion else {
+            return
+        }
+        let kv = LXMMKVManager.shared.MMKV_Module_Files()
+        kv.set(isOpen, forKey: Module_FilesManager_keys.k_album_backup_rules_formatConversion)
+        self.isSupportFormatConversion = nil // 将内存中的值置空
     }
     
     /// 将用户设置的相册备份文件类型存储到本地

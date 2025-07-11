@@ -21,6 +21,7 @@ public struct Module_FilesManager_keys {
     static let k_album_backup_albums = "album_backup_albums"
     static let k_album_backup_rules_autobackup = "album_backup_rules_autobackup"
     static let k_album_backup_rules = "album_backup_rules"
+    static let k_album_backup_rules_formatConversion = "k_album_backup_rules_formatConversion"
     
     // lexar保存照片到手机里的相册 localIdentifier， 现在"Lexar"
     static let k_album_saved_localIdentifier = "album_cached_localIdentifier"
