@@ -395,6 +395,11 @@
 		DE4C36C82DE750B100C070D8 /* LXAesCipherHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */; };
 		DE4C36C92DE750B100C070D8 /* LXAesCipherHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */; };
 		DE4C36CA2DE750B100C070D8 /* LXAesCipherHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */; };
+		DE51574D2E1E72DC0048E175 /* LXDebouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE51574C2E1E72A80048E175 /* LXDebouncer.swift */; };
+		DE51574E2E1E72DC0048E175 /* LXDebouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE51574C2E1E72A80048E175 /* LXDebouncer.swift */; };
+		DE51574F2E1E72DC0048E175 /* LXDebouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE51574C2E1E72A80048E175 /* LXDebouncer.swift */; };
+		DE5157502E1E73C70048E175 /* LXDebouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE51574C2E1E72A80048E175 /* LXDebouncer.swift */; };
+		DE5157512E1E73C70048E175 /* LXDebouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE51574C2E1E72A80048E175 /* LXDebouncer.swift */; };
 		DE57B6ED2E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */; };
 		DE57B6EE2E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */; };
 		DE57B6EF2E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */; };
@@ -1091,6 +1096,7 @@
 		DE4C36BB2DE6B9BF00C070D8 /* LXNFCBaseVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCBaseVC.swift; sourceTree = "<group>"; };
 		DE4C36C32DE7432B00C070D8 /* Array+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Array+LXExtension.swift"; sourceTree = "<group>"; };
 		DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAesCipherHelper.swift; sourceTree = "<group>"; };
+		DE51574C2E1E72A80048E175 /* LXDebouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDebouncer.swift; sourceTree = "<group>"; };
 		DE57B6EC2E0CE7CD001E1398 /* LXNFCLightGuideActionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCLightGuideActionSheet.swift; sourceTree = "<group>"; };
 		DE59D0B32E165A940094873B /* UIScreen+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIScreen+LXExtension.swift"; sourceTree = "<group>"; };
 		DE5F27E42D364D1A00758B94 /* UIWindow+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIWindow+LXExtension.swift"; sourceTree = "<group>"; };
@@ -1618,6 +1624,7 @@
 				DE275C832D2CC897005819F8 /* LXWeakProxy.swift */,
 				123614912C5CC5A7001216B4 /* LXLinksManager.swift */,
 				12D4AB792C22C5EF00D0A5CA /* LXDiskInfo.swift */,
+				DE51574C2E1E72A80048E175 /* LXDebouncer.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -2770,6 +2777,7 @@
 				DE26F9402DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9502DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
 				12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */,
+				DE51574D2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,
 				E92A704C2CBD3971006851BB /* LXAlbumBackupSetupView.swift in Sources */,
 				DE26F96B2DE45F2000E90D35 /* LXNFCDeviceListView.swift in Sources */,
@@ -2841,6 +2849,7 @@
 				DE59D1062E1771FB0094873B /* LXNFCLightGuideActionSheet.swift in Sources */,
 				DE59D1052E1771E80094873B /* UIColor+LXUIKit.swift in Sources */,
 				DE59D1042E1771DA0094873B /* LXNFCCardWriter.swift in Sources */,
+				DE5157512E1E73C70048E175 /* LXDebouncer.swift in Sources */,
 				DE59D1032E1771CA0094873B /* LXNFCCardReader.swift in Sources */,
 				DE59D1022E1771150094873B /* LXNavigationController.swift in Sources */,
 				DE59D1012E1770F90094873B /* LXNFCCardStore.swift in Sources */,
@@ -2878,6 +2887,7 @@
 				DE42420E2DF9FA9000E853CD /* LXNFCCardStore.swift in Sources */,
 				DE4242152DF9FC3F00E853CD /* UIWindow+LXExtension.swift in Sources */,
 				DE4242F32DFA10FD00E853CD /* LXNavigationController.swift in Sources */,
+				DE5157502E1E73C70048E175 /* LXDebouncer.swift in Sources */,
 				DE4242E02DFA06C000E853CD /* LXNFCCardReader.swift in Sources */,
 				DE4242E12DFA06C600E853CD /* LXNFCCardWriter.swift in Sources */,
 				DE4242622DFA029B00E853CD /* UIColor+LXUIKit.swift in Sources */,
@@ -3081,6 +3091,7 @@
 				DE26F9422DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9522DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
 				E97B0C3D2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
+				DE51574F2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				E98145692CE1E5DC009A9E91 /* LXAlbumBackupVC.swift in Sources */,
 				E981456B2CE1E5DC009A9E91 /* LexarDiskCheckCell.swift in Sources */,
 				DE26F96C2DE45F2000E90D35 /* LXNFCDeviceListView.swift in Sources */,
@@ -3306,6 +3317,7 @@
 				DE26F9412DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9512DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
 				E97B0C3E2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
+				DE51574E2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				E98145CC2CE1E5F2009A9E91 /* LXAlbumBackupVC.swift in Sources */,
 				E98145CE2CE1E5F2009A9E91 /* LexarDiskCheckCell.swift in Sources */,
 				DE26F96A2DE45F2000E90D35 /* LXNFCDeviceListView.swift in Sources */,
@@ -3685,7 +3697,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081800;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -3731,7 +3743,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081800;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -3777,7 +3789,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081430;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3819,7 +3831,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081430;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3862,7 +3874,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081430;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3916,7 +3928,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081430;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3969,7 +3981,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081430;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -4022,7 +4034,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081800;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -4084,7 +4096,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081800;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -4135,7 +4147,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 202507081800;
+				CURRENT_PROJECT_VERSION = 202507091700;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
