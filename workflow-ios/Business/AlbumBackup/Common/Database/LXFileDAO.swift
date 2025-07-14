@@ -501,9 +501,10 @@ extension LXFileDAO {
         var fileName = mediaItem.getFileName()
         
         if mediaItem.mediaItemType == .MediaItem_livephoto {
-             let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
-             fileName = "\(fileNameWithoutExtension).livephoto" // 统一改为 `.livephoto`
-         }
+            let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+            let extensionName = LXAlbumBackupSetManager.shared.isFormatConversionOpen() ? "livephoto" : "livephotoOrginal"
+            fileName = "\(fileNameWithoutExtension).\(extensionName)"
+        }
 
         // 创建 FileRecord
         let record = FileRecord(
