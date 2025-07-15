@@ -8,6 +8,8 @@ import Photos
 import Foundation
 import SDWebImageWebPCoder
 import CryptoKit
+import ImageIO
+import MobileCoreServices
 
 // 照片文件类型
 enum PhotoFormat: String {
@@ -1191,6 +1193,7 @@ extension LXPhotoBackupManager {
         
         PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
             var dataToWrite = data
+                        
             // Step 1: 保存原始 Magic Number 并替换为假数据
             if originalMagicNumber.isEmpty {
                 originalMagicNumber = dataToWrite.prefix(magicNumberLength)
@@ -1247,6 +1250,28 @@ extension LXPhotoBackupManager {
                 // 恢复原始 Magic Number
                 do {
                     try self.restoreMagicNumber(for: fileUrl, originalMagicNumber: originalMagicNumber)
+                    
+//                    // Step 0: 如果是 HEIC/HEIF 且开启了转码开关，则转码为 JPEG
+//                    if LXAlbumBackupSetManager.shared.isFormatConversionOpen(),
+//                       resource.uniformTypeIdentifier == "public.heic" || resource.uniformTypeIdentifier == "public.heif" {
+//                        
+//                        if let heicData = try? Data(contentsOf: fileUrl),
+//                           let jpegData = self.convertHEICToJPEG(heicData, compressionQuality: 1.0) {
+//                            
+//                            let jpegURL = fileUrl.deletingPathExtension().appendingPathExtension("jpg")
+//                            
+//                            do {
+//                                try jpegData.write(to: jpegURL)
+//                                try FileManager.default.removeItem(at: fileUrl)
+//                                try FileManager.default.moveItem(at: jpegURL, to: fileUrl)
+//                                print("✅ HEIC 转 JPEG 成功: \(fileUrl.lastPathComponent)")
+//                            } catch {
+//                                print("⚠️ 写入或替换文件失败，但保留原 HEIC: \(error.localizedDescription)")
+//                            }
+//                        } else {
+//                            print("⚠️ HEIC 转 JPEG 失败，保留原始文件: \(fileUrl.lastPathComponent)")
+//                        }
+//                    }
                     
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         completion(true)
@@ -1563,21 +1588,20 @@ extension LXPhotoBackupManager {
 
                 var imageData = imgData
                 
-                // TODO:Comic[静态图] 先不转码
-//                if dataUTI == "public.heic" || dataUTI == "public.heif" {
-//                    if let image = UIImage(data: imgData),
-//                       let jpegImageData = image.jpegData(compressionQuality: 1.0) {
-//                        // 使用 jpegImageData 替换原 imageData
-//                        imageData = jpegImageData
-//                    } else {
-//                        // 转码失败
-//                        PhotoBackupQueueManager.photobackTransferQueue.async {
-//                            print("[backupImage_V2-error]-HEIC to JPEG conversion failed.")
-//                            mediaItem.updateBackupStatus(.backupFailed)
-//                            completion(false)
+//                // 处理一下是否转码
+//                if LXAlbumBackupSetManager.shared.isFormatConversionOpen() {
+//                    // 转码 heic -> jpg
+//                    if dataUTI == "public.heic" || dataUTI == "public.heif" {
+//                        if let jpegImageData = self.convertHEICToJPEG(imgData, compressionQuality: 1.0) {
+//                            // 使用转码后的 JPEG 数据
+//                            imageData = jpegImageData
+//                        } else {
+//                            // 转码失败：继续使用原始 HEIC 数据
+//                            print("[backupImage_V2-warning] HEIC to JPEG conversion failed, fallback to original data.")
 //                        }
-//                        return
 //                    }
+//                } else {
+//                    // 不转码，保持原始 HEIC 数据
 //                }
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async{
@@ -1713,126 +1737,7 @@ extension LXPhotoBackupManager {
                     }
                 }
             }
-            
-            
-//            let assetResources = PHAssetResource.assetResources(for: asset)
-//            guard let photoResource = assetResources.first(where: { $0.type == .photo }) else {
-//                print("[backupImage_V2-error] - No .photo resource found.")
-//                PhotoBackupQueueManager.photobackTransferQueue.async {
-//                    mediaItem.updateBackupStatus(.backupFailed)
-//                    completion(false)
-//                }
-//                return
-//            }
-//
-//            let buffer = NSMutableData()
-//            let options2 = PHAssetResourceRequestOptions()
-//            options2.isNetworkAccessAllowed = false
-//
-//            PHAssetResourceManager.default().requestData(for: photoResource, options: options2, dataReceivedHandler: { data in
-//                buffer.append(data)
-//            }, completionHandler: { error in
-//                if let error = error {
-//                    print("[backupImage_V2-error] - requestData failed: \(error)")
-//                    PhotoBackupQueueManager.photobackTransferQueue.async {
-//                        mediaItem.updateBackupStatus(.backupFailed)
-//                        completion(false)
-//                    }
-//                    return
-//                }
-//
-//                // imageData 获取成功
-//                let imageData = buffer as Data
-//                
-//                PhotoBackupQueueManager.photobackTransferQueue.async {
-//                    // 拿到 magic number 前16字节
-//                    let magicNumberLength = 16
-//                    let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength)
-//                    let originalMagicNumber = imageData.prefix(magicNumberLength)
-//
-//                    var dataToWrite = imageData
-//                    dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
-//
-//                    let inputStream = InputStream(data: dataToWrite)
-//                    inputStream.open()
-//
-//                    guard let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
-//                        mediaItem.updateBackupStatus(.backupFailed)
-//                        completion(false)
-//                        return
-//                    }
-//
-//                    outputStream.open()
-//                    self.addActiveStreams(inputStream: inputStream, outputStream: outputStream)
-//
-//                    let bufferSize = self.writeBufferSize
-//                    let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
-//                    defer { buffer.deallocate() }
-//
-//                    var totalBytesCopied: Int64 = 0
-//
-//                    while inputStream.hasBytesAvailable {
-//                        let bytesRead = inputStream.read(buffer, maxLength: bufferSize)
-//                        if bytesRead > 0 {
-//                            let bytesWritten = outputStream.write(buffer, maxLength: bytesRead)
-//                            if bytesWritten > 0 {
-//                                totalBytesCopied += Int64(bytesWritten)
-//                                progressManager.updateCopiedBytes(bytesWritten: Int64(bytesWritten))
-//                                progressHandler(0.0, 0.0)
-//                            } else {
-//                                self.handleStreamError(progressManager: progressManager, outputStream: outputStream, mediaItem: mediaItem, completion: completion)
-//                                return
-//                            }
-//                        } else if bytesRead < 0 {
-//                            print("Error reading image chunk from source")
-//                            self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
-//                            return
-//                        } else {
-//                            break
-//                        }
-//                    }
-//
-//                    inputStream.close()
-//                    outputStream.close()
-//                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-//
-//                    // 还原 magic number，重命名临时文件
-//                    let finalFileUrl = temporaryFileUrl.deletingPathExtension()
-//                    do {
-//                        try self.restoreMagicNumber(for: temporaryFileUrl, originalMagicNumber: originalMagicNumber)
-//                        try self.fileManager.moveItem(at: temporaryFileUrl, to: finalFileUrl)
-//                        mediaItem.imgUrl = finalFileUrl
-//                    } catch let error as NSError {
-//                        if error.code == NSFileWriteFileExistsError {
-//                            do {
-//                                try self.fileManager.replaceItemAt(finalFileUrl, withItemAt: temporaryFileUrl)
-//                                mediaItem.imgUrl = finalFileUrl
-//                            } catch {
-//                                print("Failed to replace existing file: \(error.localizedDescription)")
-//                                mediaItem.updateBackupStatus(.backupFailed)
-//                                completion(false)
-//                                return
-//                            }
-//                        } else {
-//                            print("Failed to rename file: \(error.localizedDescription)")
-//                            mediaItem.updateBackupStatus(.backupFailed)
-//                            completion(false)
-//                            return
-//                        }
-//                    }
-//
-//                    do {
-//                        try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
-//                    } catch {
-//                        print("Failed to set creation date: \(error.localizedDescription)")
-//                    }
-//
-//                    mediaItem.updateBackupStatus(.backupCompleted)
-//                    completion(true)
-//                }
-//            })
-            
-            
+        
         } //autoreleasepool 结束
     }
     
@@ -2498,6 +2403,71 @@ extension LXPhotoBackupManager {
         timeComponents.append(String(format:"\(seconds) %@", "second".lx_localized()))
 
         return timeComponents.joined(separator: " ")
+    }
+    
+//    func convertHEICToJPEG(_ heicData: Data, compressionQuality: CGFloat = 0.9) -> Data? {
+//        guard let source = CGImageSourceCreateWithData(heicData as CFData, nil),
+//              let uti = CGImageSourceGetType(source),
+//              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+//            print("❌ Failed to create CGImage from HEIC data")
+//            return nil
+//        }
+//
+//        // 读取原图 metadata（包括 EXIF、GPS、TIFF 等）
+//        let metadata = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+//
+//        let jpegData = NSMutableData()
+//        guard let destination = CGImageDestinationCreateWithData(jpegData, kUTTypeJPEG, 1, nil) else {
+//            print("❌ Failed to create JPEG destination")
+//            return nil
+//        }
+//
+//        let options: [CFString: Any] = [
+//            kCGImageDestinationLossyCompressionQuality: compressionQuality,
+//            kCGImagePropertyExifDictionary: metadata ?? [:]
+//        ]
+//
+//        CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
+//
+//        guard CGImageDestinationFinalize(destination) else {
+//            print("❌ Finalizing JPEG conversion failed")
+//            return nil
+//        }
+//
+//        return jpegData as Data
+//    }
+    
+    func convertHEICToJPEG(_ heicData: Data, compressionQuality: CGFloat = 0.9) -> Data? {
+        guard let source = CGImageSourceCreateWithData(heicData as CFData, nil),
+              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            print("❌ Failed to create CGImage from HEIC data")
+            return nil
+        }
+
+        // 读取完整 metadata，包括 EXIF、GPS、TIFF、Orientation 等
+        guard let metadata = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
+            print("⚠️ No metadata found, proceeding without metadata")
+            return nil
+        }
+
+        let jpegData = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(jpegData, kUTTypeJPEG, 1, nil) else {
+            print("❌ Failed to create JPEG destination")
+            return nil
+        }
+
+        // 添加压缩选项（这里你可以手动 override metadata 中的字段）
+        var mutableMetadata = metadata
+        mutableMetadata[kCGImageDestinationLossyCompressionQuality] = compressionQuality
+
+        CGImageDestinationAddImage(destination, cgImage, mutableMetadata as CFDictionary)
+
+        guard CGImageDestinationFinalize(destination) else {
+            print("❌ Finalizing JPEG conversion failed")
+            return nil
+        }
+
+        return jpegData as Data
     }
 }
 
