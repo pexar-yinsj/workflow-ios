@@ -1145,9 +1145,7 @@
 		E949D78D2D9B7FC70086340C /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E949D78E2D9B7FC80086340C /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E98145942CE1E5DC009A9E91 /* Lexar-Domestic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-Domestic.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E98145952CE1E5DC009A9E91 /* Lexar copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Lexar copy-Info.plist"; path = "/Users/comiczhang/Documents/workspace/workflow/Publish/quickback/offshore/Lexar copy-Info.plist"; sourceTree = "<absolute>"; };
 		E98145F72CE1E5F2009A9E91 /* Lexar-International.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lexar-International.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E98145F82CE1E5F2009A9E91 /* Lexar copy2-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Lexar copy2-Info.plist"; path = "/Users/comiczhang/Documents/workspace/workflow/Publish/quickback/offshore/Lexar copy2-Info.plist"; sourceTree = "<absolute>"; };
 		E98145FC2CE20A71009A9E91 /* LXReportManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXReportManager.swift; sourceTree = "<group>"; };
 		E98146102CE33F2A009A9E91 /* LXQuickBackProgressVC_V2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXQuickBackProgressVC_V2.swift; sourceTree = "<group>"; };
 		E98146182CE44B8F009A9E91 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Main.strings"; sourceTree = "<group>"; };
@@ -1393,8 +1391,6 @@
 				12D4AB452C22B65B00D0A5CA /* Frameworks */,
 				12DC8DB22C0D97D600330F35 /* Products */,
 				5CD768DD74EB22F49BBE3448 /* Pods */,
-				E98145952CE1E5DC009A9E91 /* Lexar copy-Info.plist */,
-				E98145F82CE1E5F2009A9E91 /* Lexar copy2-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
