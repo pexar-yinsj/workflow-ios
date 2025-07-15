@@ -11,9 +11,10 @@ struct LXNFCConst {
     
     static let lxNFCPwErrorNotification = Notification.Name("lxNFCPwErrorNotification")
     
-    static let nfcJumpEnterUrl = URL(string: "https://m.lexar.com/nfc/clip/jumpenter")!
+    
 #if DOMESTIC || DOMESTIC_APPCLIP
     // 国内版本 Lexar-Domestic 及国内版 clip 相关的 const
+    static let nfcJumpEnterUrl = URL(string: "https://m.lexar.com/nfc/clip/jumpenter")!
     static let appId = "6470340588"
     static let appGroupID = "group.lexar.workflow-ios"
     static let appURLScheme = "lexarDomestic"              // 只 scheme 名
@@ -22,6 +23,7 @@ struct LXNFCConst {
     static let nfcMainVCURL = URL(string: "lexarDomestic://jumpPath?\(LXRouterConst.id)=\(LXRouterConst.nfcMainVCClassString)")! // 从外部跳转到 NFC 首页的地址
 #elseif INTERNATIONAL || INTERNATIONAL_APPCLIP
     // 国际版本 Lexar-International 及国际版 clip  相关的 const
+    static let nfcJumpEnterUrl = URL(string: "https://m.lexar.com/nfc/clip")!
     static let appId = "6670745871"
     static let appGroupID = "group.lexar.workflowintl"
     static let appURLScheme = "lexarInternational"              // 只 scheme 名
