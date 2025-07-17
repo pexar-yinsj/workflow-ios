@@ -265,7 +265,7 @@
 "app_nfc_card_recovery_wrong_title" = "恢復密鑰或設備錯誤";
 "app_nfc_card_fail_to_unlock_title" = "解鎖失敗";
 "app_nfc_card_device_name_conflict_title" = "設備名稱衝突";
-"app_nfc_card_device_exist_title" = "設備已在應用中";
+"app_nfc_card_device_exist_title" = "設備已添加，請直接使用";
 "app_nfc_card_name_not_empty" = "名稱不能為空";
 "app_nfc_card_enter_device_name" = "為您的設備命名";
 "app_nfc_emulation_pssd_nfc_key" = "Lexar TouchLock SSD";
@@ -312,7 +312,7 @@
 "app_nfc_create_now" = "立即創建";
 "app_nfc_enter_recovery_key" = "輸入恢復密鑰";
 "app_nfc_enter_recovery_key_tip" = "點擊這 12 個單詞以驗證您的恢復密鑰";
-"app_nfc_learn_recovery_key_complete_tip" = "恢復密鑰已成功驗證。您的Lexar TouchLock SSD現已安全可用";
+"app_nfc_learn_recovery_key_complete_tip" = "復原密鑰已成功驗證，您的 Lexar TouchLock SSD 已可安全使用";
 "app_nfc_reader_ready_to_scan_tip" = "*查看圖像以找到感應區域";
 "app_nfc_create_recovery_key_dialog_tip" = "恢復密鑰允許您在忘記密碼時恢復對Lexar TouchLock SSD的訪問。這是您唯一一次創建恢復密鑰的機會。如果跳過此步驟，您將無法稍後生成恢復密鑰。我們強烈建議您立即創建它，以確保您始終可以訪問您的數據";
 "app_nfc_password_changed" = "密碼已更改";
@@ -370,9 +370,9 @@
 "app_nfc_closed_desc" = "要使用此功能，請在手機設置中啟用 NFC";
 "app_nfc_unsupported_desc" = "您的設備不支持 NFC";
 "app_nfc_card_added_desc" = "請轉到“添加設備”並單擊“重新添加”以重試";
-"app_nfc_card_not_added_desc" = "裝置尚未設定 請返回主頁並選擇「添加裝置」以添加裝置";
+"app_nfc_card_not_added_desc" = "設備尚未設定，請返回主頁並選擇「添加設備」以添加設備";
 "app_nfc_card_password_wrong_desc" = "請驗證設備並重新輸入密碼";
 "app_nfc_card_recovery_wrong_desc" = "請驗證設備和恢復密鑰";
-"app_nfc_card_fail_to_unlock_desc" = "請驗證您擁有的設備是否與您的應用選擇匹配";
-"app_nfc_card_device_name_conflict_desc" = "已存在具有相同名稱的設備，請重試";
+"app_nfc_card_fail_to_unlock_desc" = "目前使用的裝置與選擇的裝置不一致，請確認後重試";
+"app_nfc_card_device_name_conflict_desc" = "已存在相同名稱的設備，請重試";
 "app_nfc_card_device_exist_desc" = "請在 NFC 主頁上查看";
