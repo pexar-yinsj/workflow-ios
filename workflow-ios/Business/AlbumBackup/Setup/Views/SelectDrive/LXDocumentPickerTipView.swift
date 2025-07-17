@@ -61,6 +61,7 @@ class LXDocumentPickerTipView: UIView {
         // Close button
         closeButton.setImage(UIImage(named: "tip_on_documentpicker_close"), for: .normal)
         closeButton.tintColor = .white
+        closeButton.enlargeEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
 
         self.addSubview(titleLabel)
