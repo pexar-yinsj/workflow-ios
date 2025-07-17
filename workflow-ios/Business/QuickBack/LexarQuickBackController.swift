@@ -46,6 +46,8 @@ class LexarQuickBackController: LXBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        // 禁止滑动手势
+        cancelEdge = true
 
         // Do any additional setup after loading the view.
         createUI()
