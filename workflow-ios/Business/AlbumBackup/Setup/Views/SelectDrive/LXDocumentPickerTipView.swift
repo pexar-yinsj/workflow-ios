@@ -37,10 +37,26 @@ class LXDocumentPickerTipView: UIView {
         titleLabel.font = UIFont.systemFont(ofSize: 13)
 
         // Content
-        contentLabel.text = "app_album_select_drives_guide_tipView_detail".lx_localized()
-        contentLabel.textColor = .white
-        contentLabel.font = UIFont.systemFont(ofSize: 13)
+//        contentLabel.text = "app_album_select_drives_guide_tipView_detail".lx_localized()
+//        contentLabel.textColor = .white
+//        contentLabel.font = .systemFont(ofSize: 13, weight: .regular)
+//        contentLabel.numberOfLines = 0
+        
+        let text = "app_album_select_drives_guide_tipView_detail".lx_localized()
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineSpacing = 3  // 👈 你可以调这个值，比如 4~6 更明显
+
+        let attributedString = NSAttributedString(
+            string: text,
+            attributes: [
+                .font: UIFont.systemFont(ofSize: 13, weight: .regular),
+                .foregroundColor: UIColor.white,
+                .paragraphStyle: paragraphStyle
+            ]
+        )
         contentLabel.numberOfLines = 0
+        contentLabel.lineBreakMode = .byWordWrapping
+        contentLabel.attributedText = attributedString
 
         // Close button
         closeButton.setImage(UIImage(named: "tip_on_documentpicker_close"), for: .normal)
@@ -67,6 +83,7 @@ class LXDocumentPickerTipView: UIView {
         contentLabel.snp.makeConstraints { make in
             make.top.equalTo(titleLabel.snp.bottom).offset(8)
             make.left.right.bottom.equalToSuperview().inset(12)
+            make.height.equalTo(54) // 固定高度
         }
 
         // 设置最大宽度不超过屏幕 - 40（例如边距为 20）

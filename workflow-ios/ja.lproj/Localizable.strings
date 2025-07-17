@@ -375,3 +375,10 @@
 "app_nfc_card_fail_to_unlock_desc" = "お持ちのデバイスがアプリの選択と一致しているか確認してください。";
 "app_nfc_card_device_name_conflict_desc" = "同じ名前のデバイスが既に存在します。もう一度お試しください。";
 "app_nfc_card_device_exist_desc" = "NFC ホームページで確認してください。";
+
+"app_album_select_drives_guide_tipView_title" = "使用說明";
+"app_album_select_drives_guide_tipView_detail" = "1.[ブラウズ]をダブルタップ \n2.[外部ストレージ]をタップ \n3.[選択/開く]をタップ";
+"app_album_backup_format_conversion_title" = "フォーマット変換";
+"app_album_backup_format_conversion_detail" = "フォーマット変換を有効にして、ネイティブフォーマットを自動的にJPEG/JPGに変換し、WindowsやAndroidなどの他のオペレーティングシステムで簡単に表示できるようにします";
+"restore" = "復元";
+"app_hangout_with_us_title" = "私たちと交流しましょう";

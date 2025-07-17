@@ -376,3 +376,10 @@
 "app_nfc_card_fail_to_unlock_desc" = "Verifica che il dispositivo in tuo possesso corrisponda alla selezione dell'app.";
 "app_nfc_card_device_name_conflict_desc" = "Esiste già un dispositivo con lo stesso nome. Riprova.";
 "app_nfc_card_device_exist_desc" = "Controllalo nella homepage NFC.";
+
+"app_album_select_drives_guide_tipView_title" = "Istruzioni";
+"app_album_select_drives_guide_tipView_detail" = "1.Tocca due volte su [Browse] \n2.Tocca su [External Storage] \n3.Tocca su [Select/Open]";
+"app_album_backup_format_conversion_title" = "Conversione formato";
+"app_album_backup_format_conversion_detail" = "Abilita la conversione del formato per convertire automaticamente i formati nativi in JPEG/JPG, rendendoli più facili da visualizzare su altri sistemi operativi come Windows o Android.";
+"restore" = "Ripristina";
+"app_hangout_with_us_title" = "Interagisci con noi";

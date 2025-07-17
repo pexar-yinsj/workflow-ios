@@ -81,7 +81,7 @@ class LXMoreService: LXBaseService {
     
     /// 获取 section header 的标题
     public func getSectionHeaderTitles () -> [String?] {
-        return ["app_social_media_title", "about"]
+        return ["app_hangout_with_us_title", "about"]
     }
     
     // MARK: - Private Methods
