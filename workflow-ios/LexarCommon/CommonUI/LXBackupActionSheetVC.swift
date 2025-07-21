@@ -99,7 +99,7 @@ class LXBackupActionSheetVC: UIViewController {
     }
         
     override func viewDidAppear(_ animated: Bool) {
-        UIView.animate(withDuration: 0.3, delay: 0.0, options: [], animations: {
+        UIView.animate(withDuration: 0.1, delay: 0.0, options: [], animations: {
             self.view.backgroundColor = getLexarColor(type:.color_view_clear)
         }, completion: { _ in
             print(message: "[LXBackupActionSheetVC] viewDidAppear")
@@ -390,7 +390,7 @@ class LXBackupActionSheetVC: UIViewController {
         }
         // 动画显示日期选择器
         backupRules.y = self.view.height;
-        UIView.animate(withDuration: 0.3, delay: 0, options: [], animations: {
+        UIView.animate(withDuration: 0.1, delay: 0, options: [], animations: {
             self.backupRules.y = (self.view.height - self.backupRules.height)/2
         }, completion: { _ in
             print(message: "[BackupRules] show BackupRules animation complete")

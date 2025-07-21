@@ -227,7 +227,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     private func setupBottomView() {
         albumBackupListContainerView.presentControllerClosure = { [weak self] viewController in
             guard let self = self else { return }
-            self.present(viewController, animated: true) {
+            self.present(viewController, animated: false) {
                 UIView.animate(withDuration: 0.1) {
                     viewController.view.alpha = 1.0
                 }
