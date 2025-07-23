@@ -8,3 +8,4 @@
 
 "NSPhotoLibraryUsageDescription" = "バックアップ、復元、および写真のインポートを有効にするためにフォトライブラリへのアクセスを許可してください。";
 "NFCReaderUsageDescription" = "TouchLock SSDを解除するために使用されます。";
+"NSUserTrackingUsageDescription" = "安心してください。この許可を許可しても、個人情報は収集されません。ユーザー体験を向上させるために、非個人データ（例：ダウンロードや日常の活動）のみが収集されます。";

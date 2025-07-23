@@ -7,11 +7,13 @@
 
 import UIKit
 import AttributedString
+import AppTrackingTransparency
+import AdSupport
 
 class LXPrivacyVC: UIViewController {
     
-    var acceptClosure: (() -> Void)?
-    var showTabbarClosure: (() -> Void)?
+    var acceptClosure: ((Bool) -> Void)?
+    var showTabbarClosure: ((Bool) -> Void)?
 
     private var terms = ""
     private var privacy = ""
@@ -30,8 +32,10 @@ class LXPrivacyVC: UIViewController {
     }
     
     @objc private func showTabbar () {
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
+        let accept = mmkv.bool(forKey: Module_private_keys.k_allowReport)
         if let showTabbarClosure = showTabbarClosure {
-            showTabbarClosure()
+            showTabbarClosure(accept == true)
         }
     }
     
@@ -187,13 +191,37 @@ class LXPrivacyVC: UIViewController {
     @objc func allowAction() {
         let mmkv = LXMMKVManager.shared.MMKV_Module_private()
         mmkv.set(true, forKey: Module_private_keys.k_acceptStatus)
-        if let acceptClosure = acceptClosure {
-            acceptClosure()
-            alertShadowView.removeFromSuperview()
-        }
+        alertShadowView.removeFromSuperview()
+        requestTrackingAuthorization()
+//        if let acceptClosure = acceptClosure {
+//            // 已授权
+//            acceptClosure()
+//            alertShadowView.removeFromSuperview()
+//        }
     }
     
     @objc func exitAction() {
         exit(0)
+    }
+    
+    private func requestTrackingAuthorization () {
+        guard let acceptClosure = acceptClosure else { return }
+        let mmkv = LXMMKVManager.shared.MMKV_Module_private()
+        if ATTrackingManager.trackingAuthorizationStatus == .authorized {
+            // 已授权
+            mmkv.set(true, forKey: Module_private_keys.k_allowReport)
+            DispatchQueue.main.async {
+                acceptClosure(true)
+            }
+            return
+        }
+        
+        ATTrackingManager.requestTrackingAuthorization { status in
+            let allowtrack = (status == .authorized)
+            mmkv.set(allowtrack, forKey: Module_private_keys.k_allowReport)
+            DispatchQueue.main.async {
+                acceptClosure(allowtrack)
+            }
+        }
     }
 }

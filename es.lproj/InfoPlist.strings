@@ -8,3 +8,4 @@
 
 "NSPhotoLibraryUsageDescription" = "Permita el acceso a su Biblioteca de Fotos para habilitar la copia de seguridad, restauración e importación de fotos.";
 "NFCReaderUsageDescription" = "Se utiliza para desbloquear TouchLock SSD.";
+"NSUserTrackingUsageDescription" = "Tenga la seguridad de que permitir este permiso no recopilará su información personal. Solo recopila datos no personales (por ejemplo, descargas o actividad diaria) para mejorar la experiencia del usuario.";

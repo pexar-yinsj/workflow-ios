@@ -8,3 +8,4 @@
 
 "NSPhotoLibraryUsageDescription" = "Consenti l'accesso alla tua libreria fotografica per abilitare il backup, il ripristino e l'importazione di foto.";
 "NFCReaderUsageDescription" = "Usato per sbloccare TouchLock SSD.";
+"NSUserTrackingUsageDescription" = "Stai tranquillo, consentire questa autorizzazione non raccoglierà le tue informazioni personali. Raccoglie solo dati non personali (ad esempio, download o attività quotidiane) per migliorare l'esperienza utente.";

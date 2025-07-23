@@ -25,7 +25,6 @@ let supportedLanguages = [
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-    var isAlertPresenting: Bool = false
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
@@ -103,14 +102,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func selectRootViewController(_ scene: UIScene, connectionOptions: UIScene.ConnectionOptions) {
         let vc = LXPrivacyVC()
-        vc.acceptClosure = { [self] in
-            // 用户点了允许才能启动上报
-            // 初始化数据上报
-            showDataReportingConfirmationAlert(pendingRootViewController: LXTabbarProvider())
+        vc.acceptClosure = { [weak self] allowReport in
+            guard let self = self else { return }
+            if allowReport {
+                LXReportManager.shared.initialize()
+            }
+            self.window?.rootViewController = LXTabbarProvider()
         }
-        vc.showTabbarClosure = { [self] in
+        vc.showTabbarClosure = { [weak self] allowReport in
+            guard let self = self else { return }
             window?.rootViewController = LXTabbarProvider()
-            if isNetworkAvailable() {
+            if allowReport && isNetworkAvailable() {
                 print("Network is Available,  LXReportManager is starting")
                 LXReportManager.shared.initialize()
             }
@@ -130,35 +132,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         window?.rootViewController = vc
     }
-
-    func showDataReportingConfirmationAlert(pendingRootViewController vc: UIViewController) {
-        guard !isAlertPresenting else { return }
-
-        let alert = UIAlertController(
-            title: NSLocalizedString("data_reporting_confirm_title", comment: "Confirm Data Reporting"),
-            message: NSLocalizedString("data_reporting_confirm_message", comment: "Do you want to enable data reporting?"),
-            preferredStyle: .alert
-        )
-        
-        alert.addAction(UIAlertAction(title: NSLocalizedString("not_now", comment: "Cancel"), style: .cancel) { _ in
-            self.isAlertPresenting = false
-            self.window?.rootViewController = vc  // Set root view controller after cancel
-        })
-        
-        alert.addAction(UIAlertAction(title: NSLocalizedString("btn_agree", comment: "Confirm"), style: .default) { _ in
-            // Initialize data reporting on confirmation
-            LXReportManager.shared.initialize()
-            self.isAlertPresenting = false
-            self.window?.rootViewController = vc  // Set root view controller after confirmation
-        })
-
-        isAlertPresenting = true
-        // Display alert on the current root view controller
-        if let currentRootVC = window?.rootViewController {
-            currentRootVC.present(alert, animated: true, completion: nil)
-        }
-    }
-    
+  
     func isNetworkAvailable() -> Bool {
         var zeroAddress = sockaddr_in()
         zeroAddress.sin_len = UInt8(MemoryLayout.size(ofValue: zeroAddress))
