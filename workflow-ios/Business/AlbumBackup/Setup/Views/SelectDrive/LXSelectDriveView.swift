@@ -53,45 +53,41 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     override func layoutSubviews() {
         super.layoutSubviews()
         playerLayer?.frame = videoContainerView.bounds
+        
+        // 更新 tableView 的滚动开关（前提是 tableView 不为空）
+        tableView?.layoutIfNeeded()
+        let shouldScroll = tableView?.contentSize.height ?? 0 > tableView?.frame.height ?? 0
+        tableView?.isScrollEnabled = shouldScroll
     }
     
     // MARK: - Creat UI
     // 初始化子视图
     private func createSubviews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        // 添加视频视图
-        videoContainerView.backgroundColor = .clear
-        addSubview(videoContainerView)
-        videoContainerView.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(0)
-            make.centerX.equalToSuperview()
-            make.width.equalTo(345)
-            make.height.equalTo(222)
-        }
 
-        // 初始化并添加tableView
-        tableView = UITableView(frame: .zero, style: .grouped)
-        tableView?.register(LXDriveInfoCell.self, forCellReuseIdentifier: LXDriveInfoCellID.LXDriveInfoCellID_disk)
-        tableView?.backgroundColor = .clear//getLexarColor(type: .color_background0)
-        tableView?.delegate = self
-        tableView?.dataSource = self
-        tableView?.separatorStyle = .none
-        tableView?.estimatedRowHeight = 90
-        tableView?.rowHeight = UITableView.automaticDimension
-        tableView?.isScrollEnabled = false
-        
-        let isZoomMode = UIScreen.main.nativeScale > UIScreen.main.scale
-        if let tableView = tableView {
-            addSubview(tableView)
-            tableView.snp.makeConstraints { make in
-                if isZoomMode {
-                    make.top.equalTo(videoContainerView.snp.bottom).offset(-30)
-                } else {
-                    make.top.equalTo(videoContainerView.snp.bottom).offset(32)
-                }
-                make.left.right.equalToSuperview().inset(24)
-                make.bottom.equalToSuperview()
-            }
+        // 初始化 tableView
+        let tableView = UITableView(frame: .zero, style: .grouped)
+        self.tableView = tableView
+        tableView.register(LXDriveInfoCell.self, forCellReuseIdentifier: LXDriveInfoCellID.LXDriveInfoCellID_disk)
+        tableView.backgroundColor = .clear
+        tableView.delegate = self
+        tableView.dataSource = self
+        tableView.separatorStyle = .none
+        tableView.estimatedRowHeight = 90
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.showsVerticalScrollIndicator = false
+        tableView.isScrollEnabled = true // 必须开启滚动
+        tableView.contentInset = .zero
+        tableView.sectionFooterHeight = 0
+        tableView.sectionHeaderHeight = 0
+
+        // 把 videoContainerView 作为 tableHeaderView 添加进去
+        videoContainerView.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 222)
+        tableView.tableHeaderView = videoContainerView
+
+        addSubview(tableView)
+        tableView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
     }
 
