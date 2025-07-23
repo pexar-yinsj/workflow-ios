@@ -502,7 +502,7 @@ extension LXFileDAO {
         
         if mediaItem.mediaItemType == .MediaItem_livephoto {
             let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
-            let extensionName = LXAlbumBackupSetManager.shared.isFormatConversionOpen() ? "livephoto" : "livephotoOrginal"
+            let extensionName = LXPhotoBackupManager.isFormatConversionNeeded() ? "livephoto" : "livephotoOrginal"
             fileName = "\(fileNameWithoutExtension).\(extensionName)"
         }
 

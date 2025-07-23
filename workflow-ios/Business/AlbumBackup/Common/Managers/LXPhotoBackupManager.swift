@@ -83,6 +83,24 @@ class LXPhotoBackupManager {
     var ignorePhotoLibraryChanges = false
     private var resetIgnoreWorkItem: DispatchWorkItem?
     private var isNotificationAccessGranted = false // 是否允许发送本地通知
+    
+    private var _needFormatConversion: Bool = true
+
+    //  文件格式转码开关
+    var needFormatConversion: Bool {
+        get {
+            return PhotoBackupQueueManager.photobackTransferQueue.sync {
+                print("[needFormatConversion--GET] Changed from \(_needFormatConversion)")
+                return _needFormatConversion
+            }
+        }
+        set {
+            PhotoBackupQueueManager.photobackTransferQueue.sync {
+                print("[needFormatConversion--SET] Changed from \(_needFormatConversion) to \(newValue)")
+                _needFormatConversion = newValue
+            }
+        }
+    }
 
     func setIgnorePhotoLibraryChanges(_ value: Bool) {
         if value {
@@ -187,6 +205,10 @@ class LXPhotoBackupManager {
         shared?.cancel() // 先取消所有任务
         shared = nil // 彻底释放实例
         print("[LXPhotoBackupManager] Instance released.")
+    }
+    
+    static func isFormatConversionNeeded() -> Bool {
+        return LXPhotoBackupManager.shared?.shouldConvertFormat() ?? true
     }
 
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
@@ -330,7 +352,7 @@ class LXPhotoBackupManager {
                 return PhotoFormat.gif.rawValue
             } else if uti == "public.heic" || uti == "public.heif" {
 //                return PhotoFormat.jpg.rawValue
-                if LXAlbumBackupSetManager.shared.isFormatConversionOpen() {
+                if LXPhotoBackupManager.isFormatConversionNeeded() {
                     return PhotoFormat.jpg.rawValue // ✅ 转码后的格式
                 } else {
                     return PhotoFormat.heic.rawValue // ✅ 保留原始格式
@@ -342,7 +364,7 @@ class LXPhotoBackupManager {
                 return PhotoFormat.jpeg.rawValue
             } else if uti == "org.webmproject.webp" {
 //                return PhotoFormat.jpg.rawValue
-                if LXAlbumBackupSetManager.shared.isFormatConversionOpen() {
+                if LXPhotoBackupManager.isFormatConversionNeeded() {
                     return PhotoFormat.jpg.rawValue
                 } else {
                     return PhotoFormat.webp.rawValue
@@ -376,6 +398,10 @@ class LXPhotoBackupManager {
         return PhotoFormat.jpeg.rawValue // 默认返回 JPEG
     }
     
+    // 是否需要转码
+    func shouldConvertFormat() -> Bool {
+        return needFormatConversion
+    }
     
     // Helper to get video file extension
 //    private func getVideoExtension(asset: PHAsset) -> String {
@@ -994,6 +1020,9 @@ extension LXPhotoBackupManager {
             isNotificationAccessGranted = true
         }
         
+        // 每次开始备份关设置转码开关，保证当前备份中，保持设置不变，修改设置下次生效
+        self.needFormatConversion = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
+        
         var overallCompletedItems = 0
         var failedItems = 0
         
@@ -1342,7 +1371,7 @@ extension LXPhotoBackupManager {
             }
             
             // **3️⃣ 直接替换 `.heic` 为 `.jpg`**
-            let imgExtension = LXAlbumBackupSetManager.shared.isFormatConversionOpen() ? ".jpg" : ".heic"
+            let imgExtension = LXPhotoBackupManager.isFormatConversionNeeded() ? ".jpg" : ".heic"
             let imageFilename = (originalFilename as NSString).deletingPathExtension + imgExtension
             let videoFilename = (originalFilename as NSString).deletingPathExtension + ".mov"
             
