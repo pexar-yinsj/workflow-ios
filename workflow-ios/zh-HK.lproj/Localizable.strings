@@ -378,7 +378,7 @@
 "app_nfc_card_device_exist_desc" = "請在 NFC 主頁上查看";
 
 "app_album_select_drives_guide_tipView_title" = "使用說明";
-"app_album_select_drives_guide_tipView_detail" = "1.雙擊 [瀏覽] \n2.點擊 [外部存儲] \n3.點擊 [選擇/打開]";
+"app_album_select_drives_guide_tipView_detail" = "1. 輕觸右下角的[瀏覽]兩下 \n2. 選擇[外部存儲] \n3. 輕觸右上角的[選擇/打開]";
 "app_album_backup_format_conversion_title" = "格式轉換";
 "app_album_backup_format_conversion_detail" = "啟用格式轉換後，將自動將原生格式轉換為JPEG/JPG，以便於在Windows或Android上檢視";
 "restore" = "還原";

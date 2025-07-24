@@ -30,17 +30,16 @@ class LXDocumentPickerTipView: UIView {
         self.backgroundColor = UIColor.black.withAlphaComponent(0.75)
         self.layer.cornerRadius = 12
         self.clipsToBounds = true
+        
+        let font = getLexarFont(type: .font_body_regular3)
 
         // Title
         titleLabel.text = "app_album_select_drives_guide_tipView_title".lx_localized()
         titleLabel.textColor = UIColor.colorWith(hexString: "#ADADAD")
-        titleLabel.font = UIFont.systemFont(ofSize: 13)
-
-        // Content
-//        contentLabel.text = "app_album_select_drives_guide_tipView_detail".lx_localized()
-//        contentLabel.textColor = .white
-//        contentLabel.font = .systemFont(ofSize: 13, weight: .regular)
-//        contentLabel.numberOfLines = 0
+        titleLabel.font = font
+//        titleLabel.adjustsFontForContentSizeCategory = false
+//        titleLabel.adjustsFontSizeToFitWidth = false
+//        titleLabel.minimumScaleFactor = 1.0 // 禁止缩放
         
         let text = "app_album_select_drives_guide_tipView_detail".lx_localized()
         let paragraphStyle = NSMutableParagraphStyle()
@@ -49,7 +48,7 @@ class LXDocumentPickerTipView: UIView {
         let attributedString = NSAttributedString(
             string: text,
             attributes: [
-                .font: UIFont.systemFont(ofSize: 13, weight: .regular),
+                .font: font,
                 .foregroundColor: UIColor.white,
                 .paragraphStyle: paragraphStyle
             ]
@@ -57,6 +56,9 @@ class LXDocumentPickerTipView: UIView {
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
         contentLabel.attributedText = attributedString
+//        contentLabel.adjustsFontForContentSizeCategory = false
+//        contentLabel.adjustsFontSizeToFitWidth = false
+//        contentLabel.minimumScaleFactor = 1.0 // 禁止缩放
 
         // Close button
         closeButton.setImage(UIImage(named: "tip_on_documentpicker_close"), for: .normal)
@@ -84,13 +86,16 @@ class LXDocumentPickerTipView: UIView {
         contentLabel.snp.makeConstraints { make in
             make.top.equalTo(titleLabel.snp.bottom).offset(8)
             make.left.right.bottom.equalToSuperview().inset(12)
-            make.height.equalTo(54) // 固定高度
+//            make.height.equalTo(54) // 固定高度
+            make.bottom.equalToSuperview().inset(12)
+            make.height.greaterThanOrEqualTo(54) // 保证最小高度为一行时撑到104
         }
 
         // 设置最大宽度不超过屏幕 - 40（例如边距为 20）
         self.snp.makeConstraints { make in
-            make.width.lessThanOrEqualTo(UIScreen.main.bounds.width - 40)
+            make.width.lessThanOrEqualTo(UIScreen.main.bounds.width - 20)
         }
+        
     }
 
     @objc private func closeTapped() {

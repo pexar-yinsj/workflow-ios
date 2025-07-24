@@ -304,14 +304,14 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         picker.view.addSubview(tipView)
 
         // 估算宽度和偏移
-        let maxWidth = UIScreen.main.bounds.width - 34
+        let maxWidth = UIScreen.main.bounds.width - 24
         let barHeight: CGFloat = 42
         let safeBottom = AppDelegate.getSafeAreaInsets()?.bottom ?? 0
         let bottomOffset: CGFloat = 24 + safeBottom + barHeight
 
         tipView.snp.makeConstraints { make in
             make.right.equalToSuperview().inset(17)
-            make.left.greaterThanOrEqualToSuperview().inset(17)
+            make.left.greaterThanOrEqualToSuperview().inset(7)
             make.bottom.equalToSuperview().inset(bottomOffset)
             make.width.lessThanOrEqualTo(maxWidth)
         }

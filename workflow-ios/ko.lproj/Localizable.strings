@@ -377,7 +377,7 @@
 "app_nfc_card_device_exist_desc" = "NFC 홈페이지에서 확인하세요.";
 
 "app_album_select_drives_guide_tipView_title" = "지침";
-"app_album_select_drives_guide_tipView_detail" = "1.[탐색]을 두 번 탭 \n2.[외부 저장소]를 탭 \n3.[선택/열기]를 탭";
+"app_album_select_drives_guide_tipView_detail" = "1. 오른쪽 하단의 [둘러보기]을 가볍게 두 번 터치하세요 \n2. [외부 저장소]를 선택하세요 \n3. 가볍게 터치 오른쪽 상단의 [열기]";
 "app_album_backup_format_conversion_title" = "형식 변환";
 "app_album_backup_format_conversion_detail" = "형식 변환을 활성화하여 기본 형식을 JPEG/JPG로 자동 변환하여 Windows 또는 Android와 같은 다른 운영 체제에서 더 쉽게 볼 수 있도록 합니다。";
 "restore" = "복원";
