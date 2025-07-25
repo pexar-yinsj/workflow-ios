@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Rest assured, allowing this permission won&apos;t collect your personal information. It only gathers non-personal data (e.g., downloads or daily activity) to improve user experience.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

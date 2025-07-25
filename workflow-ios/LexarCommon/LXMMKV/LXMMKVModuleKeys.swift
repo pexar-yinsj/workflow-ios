@@ -67,6 +67,7 @@ public struct Module_private_keys {
     static let module_id = "Module_private"
     
     static let k_acceptStatus = "acceptStatus"
+    static let k_allowReport = "k_allowReport"
     static let k_notificationPopupShowStatus = "k_notificationPopupShowStatus"
     static let k_notificationAcceptStatus = "k_notificationAcceptStatus"
     static let k_selectDriveGuideALertShowed = "k_selectDriveGuideALertShowed"
