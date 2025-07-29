@@ -65,11 +65,11 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
                                title: "app_filemanager_quick_offload".lx_localized(),
                                descriptionStr: "app_main_function_tip".lx_localized(),
                                onTappedFunc: { [weak self] in self?.quickBackAction() }),
-            LXModuleEnterModel(moduleId: LXModuleId.k_nfc,
-                               icon: "nfc_enter",
-                               title: "app_nfc_emulation_pssd_nfc_key".lx_localized(),
-                               descriptionStr: "app_nfc_emulation_pssd_nfc_key_desc".lx_localized(),
-                               onTappedFunc: { [weak self] in self?.onClickedNFCAction() }),
+//            LXModuleEnterModel(moduleId: LXModuleId.k_nfc,
+//                               icon: "nfc_enter",
+//                               title: "app_nfc_emulation_pssd_nfc_key".lx_localized(),
+//                               descriptionStr: "app_nfc_emulation_pssd_nfc_key_desc".lx_localized(),
+//                               onTappedFunc: { [weak self] in self?.onClickedNFCAction() }),
         ]
     }
     
@@ -106,7 +106,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
         
         tableView.delegate = self
         tableView.dataSource = self
-        tableView.isScrollEnabled = true
+        tableView.isScrollEnabled = false
         tableView.separatorStyle = .none
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.register(LXModuleEnterCell.self, forCellReuseIdentifier: LXModuleEnterCell.identifier)
