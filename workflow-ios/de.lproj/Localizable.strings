@@ -2,8 +2,8 @@
 "main_nav_more" = "Mehr";
 // "login_dialog_pricacy_tip" = "Gemäß den geltenden Gesetzen und Vorschriften erheben und verwenden wir Ihre personenbezogenen Daten nur, nachdem Sie über Ihre Rechte informiert wurden und Ihre ausdrückliche Zustimmung erteilt haben.";
 "login_dialog_pricacy" = "Durch die Fortsetzung stimmen Sie der Lexar-Lizenzvereinbarung und der Datenschutzerklärung zu.";
-"login_dialog_terms_of_user" = "Lexar-Lizenzvereinbarung";
-"login_dialog_terms_of_user_highlight" = "";
+"login_dialog_terms_of_user" = "Lizenzvereinbarung";
+"login_dialog_terms_of_user_highlight" = "Lexar-Lizenzvereinbarung";
 "login_dialog_privacy_policy" = "Datenschutzerklärung";
 "splash_using_the_lexar_app_tip" = "Danke, dass Sie die Lexar-App verwenden.";
 "btn_disagree" = "Ablehnen und Beenden";
