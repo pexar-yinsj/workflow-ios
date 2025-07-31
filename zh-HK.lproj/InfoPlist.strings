@@ -1,0 +1,10 @@
+/* 
+  InfoPlist.strings
+  workflow-ios
+
+  Created by Comic Zhang on 2025/4/1.
+  
+*/
+
+"NSPhotoLibraryUsageDescription" = "允許訪問您的照片庫以啟用備份、恢復和照片導入";
+"NFCReaderUsageDescription" = "用於解鎖TouchLock SSD";

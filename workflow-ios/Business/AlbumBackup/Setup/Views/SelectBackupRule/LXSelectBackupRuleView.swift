@@ -22,12 +22,13 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         tableView.register(LXAutoBackupSetupRuleCell.self, forCellReuseIdentifier: "LXAutoBackupSetupRuleCell")
         tableView.register(LXBackupSetupDriveCell.self, forCellReuseIdentifier: "LXBackupSetupDriveCell")
         tableView.register(LXBackupSetupAlbumsCell.self, forCellReuseIdentifier: "LXBackupSetupAlbumsCell")
+        tableView.register(LXBackupSetupFormatConversionCell.self, forCellReuseIdentifier: "LXBackupSetupFormatConversionCell")
         
         tableView.backgroundColor = getLexarColor(type: .color_background0)
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
-        tableView.isScrollEnabled = false
+        tableView.isScrollEnabled = true
         tableView.separatorInset = .zero
         tableView.estimatedRowHeight = 78; // 预估高度
         tableView.rowHeight = UITableView.automaticDimension;
@@ -55,7 +56,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     }
     
     public func refreshBackupRuleView () {
-        self.tableView.reloadData()
+//        self.tableView.reloadData()
+        self.reloadTableViewAndAdjustScrollBehavior()
     }
     
     private func createSubViews() {
@@ -73,45 +75,32 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
+//        let autoBackupSupport = LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() ? 1 : 0
+        let autoBackupSupport  = 1
         switch self.pageSource {
         case .settingPage:
-            return 3 + autoBackupSupport
+            return 4 + autoBackupSupport
         case .initialSetup:
-            return 1 + autoBackupSupport
+            return 2 + autoBackupSupport
         default:
             return 0
         }
     }
     
-//    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-//        var cellHeight: CGFloat = 0.0
-//        if self.pageSource == .settingPage {
-//            switch indexPath.row {
-//            case 0:
-//                cellHeight = 78
-//            case 1:
-//                // Handle Backup Albums selection
-//                cellHeight = 104
-//            case 2:
-//                cellHeight = 78
-//            case 3:
-//                cellHeight = 84 + 22
-//            default:
-//                break
-//            }
-//        } else if self.pageSource == .initialSetup {
-//            switch indexPath.row {
-//            case 0:
-//                cellHeight = 78
-//            case 1:
-//                cellHeight = 84 + 22
-//            default:
-//                break
-//            }
-//        }
-//        return cellHeight
-//    }
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        if self.pageSource == .settingPage && indexPath.row == 3 {
+            if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                return 0
+            }
+        }
+        
+        if self.pageSource == .initialSetup && indexPath.row == 1 {
+            if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                return 0
+            }
+        }
+        return UITableView.automaticDimension
+    }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if self.pageSource == .settingPage {
@@ -137,6 +126,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 }
                 return cell
             case 3:
+                // 空白页cell 不展示
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    // 返回空白 cell，避免崩溃
+                    let cell = UITableViewCell()
+                    cell.isHidden = true
+                    cell.contentView.isHidden = true
+                    return cell
+                }
+                
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
@@ -155,13 +153,23 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                             } else {
                                 LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: fileType)
                             }
-                            self.tableView.reloadData()
+//                            self.tableView.reloadData()
+                            self.reloadTableViewAndAdjustScrollBehavior()
                         }
                     } else {
                         self.showBackupRuleChangeConfirmAlert()
                     }
                 }
                 return cell
+            case 4:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "app_album_backup_format_conversion_title".lx_localized(), des: "app_album_backup_format_conversion_detail".lx_localized())
+                cell.switchFormatConversionClosure = {
+                    self.switchFormatConversion()
+                }
+                return cell
+                
             default:
                 fatalError("Invalid row in Initial Setup")
             }
@@ -176,6 +184,15 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 }
                 return cell
             case 1:
+                // 空白页cell 不展示
+                if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() {
+                    // 返回空白 cell，避免崩溃
+                    let cell = UITableViewCell()
+                    cell.isHidden = true
+                    cell.contentView.isHidden = true
+                    return cell
+                }
+                
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXAutoBackupSetupRuleCell", for: indexPath) as! LXAutoBackupSetupRuleCell
                 cell.selectionStyle = .none
                 let backupRule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
@@ -193,9 +210,18 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                             } else {
                                 LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: fileType)
                             }
-                            self.tableView.reloadData()
+//                            self.tableView.reloadData()
+                            self.reloadTableViewAndAdjustScrollBehavior()
                         }
                     }
+                }
+                return cell
+            case 2:
+                let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupFormatConversionCell", for: indexPath) as! LXBackupSetupFormatConversionCell
+                cell.selectionStyle = .none
+                cell.configContainView(title: "app_album_backup_format_conversion_title".lx_localized(), des: "app_album_backup_format_conversion_detail".lx_localized())
+                cell.switchFormatConversionClosure = {
+                    self.switchFormatConversion()
                 }
                 return cell
             default:
@@ -220,6 +246,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 print("Backup Albums selected")
             case 3:
                 print("Tap Backup rule cell")
+            case 4:
+                print("Tap Format Conversion cell")
             default:
                 break
             }
@@ -230,6 +258,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 print("Automatically Backup option selected")
             case 1:
                 print("Tap Backup rule cell")
+            case 2:
+                print("Tap Format Conversion cell")
             default:
                 break
             }
@@ -241,7 +271,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         if (LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()) {
             // 打开自动备份
             LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_photo_video)
-            self.tableView.reloadData()
+//            self.tableView.reloadData()
+            self.reloadTableViewAndAdjustScrollBehavior()
             self.showBackupRuleChangeConfirmAlert()
             return
         } else {
@@ -253,9 +284,18 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 } else {
                     self.showBackupRuleChangeConfirmAlert()
                 }
-                self.tableView.reloadData()
+//                self.tableView.reloadData()
+                self.reloadTableViewAndAdjustScrollBehavior()
             }
         }
+    }
+    
+    /// 格式转化开关改变时调用
+    func switchFormatConversion() {
+//        self.tableView.reloadData()
+        self.reloadTableViewAndAdjustScrollBehavior()
+        // 弹框提示
+        self.showBackupRuleChangeConfirmAlert()
     }
     
     /// 请求相册权限后更新页面
@@ -271,7 +311,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                     // 受限访问或无权限
                     self.selectAlbumCount = 0
                 }
-                self.tableView.reloadData()
+//                self.tableView.reloadData()
+                self.reloadTableViewAndAdjustScrollBehavior()
             }
         }
     }
@@ -294,11 +335,6 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     
     /// 点击了 Finish Button
     func finishAction() {
-//        if let finish = finishClosure {
-//            finish()
-//        }
-
-        // TODO:[国际化]
         LXAlertView.showLXAlertView(
             topImageName: nil,
             title: "app_album_icloud_unsupported".lx_localized(),
@@ -320,7 +356,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         selectPhotoVC.selectAlbumsClosure = {
             let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums()
             self.selectAlbumCount = selectedAlbums?.count ?? 0
-            self.tableView.reloadData()
+//            self.tableView.reloadData()
+            self.reloadTableViewAndAdjustScrollBehavior()
             self.finishClosure?()
         }
         
@@ -392,6 +429,14 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
         if let topController = getTopMostViewController() {
             topController.present(alert, animated: true, completion: nil)
         }
+    }
+    
+    // 收归方法，统一刷新table view
+    private func reloadTableViewAndAdjustScrollBehavior() {
+        tableView.reloadData()
+        self.tableView.layoutIfNeeded()
+        let shouldScroll = self.tableView.contentSize.height > self.tableView.frame.height
+        self.tableView.isScrollEnabled = shouldScroll
     }
 }
 

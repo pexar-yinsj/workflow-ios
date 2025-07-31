@@ -375,3 +375,10 @@
 "app_nfc_card_fail_to_unlock_desc" = "Убедитесь, что устройство, которое у вас есть, соответствует выбору в приложении.";
 "app_nfc_card_device_name_conflict_desc" = "Устройство с таким же именем уже существует. Попробуйте еще раз.";
 "app_nfc_card_device_exist_desc" = "Проверьте это на главной странице NFC.";
+
+"app_album_select_drives_guide_tipView_title" = "Инструкции";
+"app_album_select_drives_guide_tipView_detail" = "1. Дважды нажмите на [Обзор] внизу справа \n2. Выберите [Внешнее хранилище] \n3. Легко нажмите в верхнем правом углу [Открыть]";
+"app_album_backup_format_conversion_title" = "Конвертация формата";
+"app_album_backup_format_conversion_detail" = "Включите преобразование форматов, чтобы автоматически преобразовывать собственные форматы в JPEG/JPG, что облегчит их просмотр на других операционных системах, таких как Windows или Android.";
+"restore" = "Восстановить";
+"app_hangout_with_us_title" = "Взаимодействуйте с нами";

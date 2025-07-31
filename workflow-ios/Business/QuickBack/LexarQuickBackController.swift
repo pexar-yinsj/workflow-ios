@@ -11,7 +11,6 @@ private struct cellID {
     static let CellID_disk = "CellID_disk"
 }
 
-
 protocol LexarQuickBackControllerDelegate: AnyObject {
     func didRequestCleanupQuickBackup()
 }
@@ -234,6 +233,32 @@ class LexarQuickBackController: LXBaseViewController {
         NotificationCenter.default.removeObserver(self, name: Notification.Name("LexarQuickBackNotification"), object: nil)
         NotificationCenter.default.removeObserver(self, name: UIApplication.willEnterForegroundNotification, object: nil)
     }
+    
+    // MARK: - DocumentPickerTipView    
+    // 显示 TipView
+    private func showTipView(on picker: UIDocumentPickerViewController) {
+        // 避免重复添加
+        if picker.view.viewWithTag(kDocumentPickerTipTag) != nil {
+            return
+        }
+
+        let tipView = LXDocumentPickerTipView()
+        tipView.tag = kDocumentPickerTipTag
+        picker.view.addSubview(tipView)
+
+        // 估算宽度和偏移
+        let maxWidth = UIScreen.main.bounds.width - 24
+        let barHeight: CGFloat = 42
+        let safeBottom = AppDelegate.getSafeAreaInsets()?.bottom ?? 0
+        let bottomOffset: CGFloat = 24 + safeBottom + barHeight
+
+        tipView.snp.makeConstraints { make in
+            make.right.equalToSuperview().inset(17)
+            make.left.greaterThanOrEqualToSuperview().inset(7)
+            make.bottom.equalToSuperview().inset(bottomOffset)
+            make.width.lessThanOrEqualTo(maxWidth)
+        }
+    }
 }
 
 extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
@@ -262,7 +287,8 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             documentPicker.isModalInPresentation = true
             documentPicker.presentationController?.delegate = self
             documentPicker.delegate = self
-            
+            // 添加TipView
+            showTipView(on: documentPicker)
             // 设置loading 状态
             print(message: "[LexarQuickBackController] -- onOpenFilesClosure: isSRC_URL:\(isSRC_URL)")
             
@@ -270,6 +296,9 @@ extension LexarQuickBackController: UITableViewDelegate,UITableViewDataSource {
             self.present(documentPicker, animated: true) { [weak self] in
                 self?.tableView?.reloadData()
                 print("[UIDocumentPickerViewController] begin.........")
+                
+//                // 拉起TipView
+//                self?.showTipViewOnDocumentPicker()
             }
             
         }

@@ -174,7 +174,8 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 52
+//        return 52
+        return UITableView.automaticDimension
     }
     
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
@@ -216,9 +217,10 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
         if let sectionList = self.viewModel.dataSource[indexPath.section] as? [LXBaseModel?],
               (sectionList.count > indexPath.row),
               let item = sectionList[indexPath.row] {
-            cell.configureCellWithModel(cellModel: item, isShowLine: (indexPath.row == (sectionList.count - 1))) // 最后一行不显示下划线
+            cell.configureCellWithModel(cellModel: item, isShowLine: !(indexPath.row == (sectionList.count - 1))) // 最后一行不显示下划线
         }
-        cell.lx_applySectionCorners(rowIndex: indexPath.row, rowCount: tableView.numberOfRows(inSection: indexPath.section), cornerRadius: 10)
+//        cell.lx_applySectionCorners(rowIndex: indexPath.row, rowCount: tableView.numberOfRows(inSection: indexPath.section), cornerRadius: 10)
+        cell.applyCorner(by: indexPath.row, count: tableView.numberOfRows(inSection: indexPath.section))
         return cell
     }
     

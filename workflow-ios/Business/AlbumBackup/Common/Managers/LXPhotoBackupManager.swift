@@ -8,6 +8,8 @@ import Photos
 import Foundation
 import SDWebImageWebPCoder
 import CryptoKit
+import ImageIO
+import MobileCoreServices
 
 // 照片文件类型
 enum PhotoFormat: String {
@@ -18,6 +20,7 @@ enum PhotoFormat: String {
     case png = "png"
     case gif = "gif"
     case livePhotos = "livephoto"
+    case webp = "webp"
 
     // ✅ 统一 RAW 格式为 `dng`，并兼容其他 RAW 格式
     case dng = "dng"  // Apple ProRAW & Adobe DNG
@@ -80,6 +83,24 @@ class LXPhotoBackupManager {
     var ignorePhotoLibraryChanges = false
     private var resetIgnoreWorkItem: DispatchWorkItem?
     private var isNotificationAccessGranted = false // 是否允许发送本地通知
+    
+    private var _needFormatConversion: Bool = true
+
+    //  文件格式转码开关
+    var needFormatConversion: Bool {
+        get {
+            return PhotoBackupQueueManager.photobackTransferQueue.sync {
+                print("[needFormatConversion--GET] Changed from \(_needFormatConversion)")
+                return _needFormatConversion
+            }
+        }
+        set {
+            PhotoBackupQueueManager.photobackTransferQueue.sync {
+                print("[needFormatConversion--SET] Changed from \(_needFormatConversion) to \(newValue)")
+                _needFormatConversion = newValue
+            }
+        }
+    }
 
     func setIgnorePhotoLibraryChanges(_ value: Bool) {
         if value {
@@ -184,6 +205,10 @@ class LXPhotoBackupManager {
         shared?.cancel() // 先取消所有任务
         shared = nil // 彻底释放实例
         print("[LXPhotoBackupManager] Instance released.")
+    }
+    
+    static func isFormatConversionNeeded() -> Bool {
+        return LXPhotoBackupManager.shared?.shouldConvertFormat() ?? true
     }
 
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
@@ -326,13 +351,24 @@ class LXPhotoBackupManager {
             if uti == "com.compuserve.gif" {
                 return PhotoFormat.gif.rawValue
             } else if uti == "public.heic" || uti == "public.heif" {
-                return PhotoFormat.jpg.rawValue
+//                return PhotoFormat.jpg.rawValue
+                if LXPhotoBackupManager.isFormatConversionNeeded() {
+                    return PhotoFormat.jpg.rawValue // ✅ 转码后的格式
+                } else {
+                    return PhotoFormat.heic.rawValue // ✅ 保留原始格式
+                }
+                
             } else if uti == "public.png" {
                 return PhotoFormat.png.rawValue
             } else if uti == "public.jpeg" {
                 return PhotoFormat.jpeg.rawValue
             } else if uti == "org.webmproject.webp" {
-                return PhotoFormat.jpg.rawValue
+//                return PhotoFormat.jpg.rawValue
+                if LXPhotoBackupManager.isFormatConversionNeeded() {
+                    return PhotoFormat.jpg.rawValue
+                } else {
+                    return PhotoFormat.webp.rawValue
+                }
             } else if uti == "public.camera-raw-image" {
                 return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 格式
             }
@@ -362,6 +398,10 @@ class LXPhotoBackupManager {
         return PhotoFormat.jpeg.rawValue // 默认返回 JPEG
     }
     
+    // 是否需要转码
+    func shouldConvertFormat() -> Bool {
+        return needFormatConversion
+    }
     
     // Helper to get video file extension
 //    private func getVideoExtension(asset: PHAsset) -> String {
@@ -980,6 +1020,9 @@ extension LXPhotoBackupManager {
             isNotificationAccessGranted = true
         }
         
+        // 每次开始备份关设置转码开关，保证当前备份中，保持设置不变，修改设置下次生效
+        self.needFormatConversion = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
+        
         var overallCompletedItems = 0
         var failedItems = 0
         
@@ -1179,6 +1222,7 @@ extension LXPhotoBackupManager {
         
         PHAssetResourceManager.default().requestData(for: resource, options: nil, dataReceivedHandler: { (data) in
             var dataToWrite = data
+                        
             // Step 1: 保存原始 Magic Number 并替换为假数据
             if originalMagicNumber.isEmpty {
                 originalMagicNumber = dataToWrite.prefix(magicNumberLength)
@@ -1235,6 +1279,28 @@ extension LXPhotoBackupManager {
                 // 恢复原始 Magic Number
                 do {
                     try self.restoreMagicNumber(for: fileUrl, originalMagicNumber: originalMagicNumber)
+                    
+//                    // Step 0: 如果是 HEIC/HEIF 且开启了转码开关，则转码为 JPEG
+//                    if LXAlbumBackupSetManager.shared.isFormatConversionOpen(),
+//                       resource.uniformTypeIdentifier == "public.heic" || resource.uniformTypeIdentifier == "public.heif" {
+//                        
+//                        if let heicData = try? Data(contentsOf: fileUrl),
+//                           let jpegData = self.convertHEICToJPEG(heicData, compressionQuality: 1.0) {
+//                            
+//                            let jpegURL = fileUrl.deletingPathExtension().appendingPathExtension("jpg")
+//                            
+//                            do {
+//                                try jpegData.write(to: jpegURL)
+//                                try FileManager.default.removeItem(at: fileUrl)
+//                                try FileManager.default.moveItem(at: jpegURL, to: fileUrl)
+//                                print("✅ HEIC 转 JPEG 成功: \(fileUrl.lastPathComponent)")
+//                            } catch {
+//                                print("⚠️ 写入或替换文件失败，但保留原 HEIC: \(error.localizedDescription)")
+//                            }
+//                        } else {
+//                            print("⚠️ HEIC 转 JPEG 失败，保留原始文件: \(fileUrl.lastPathComponent)")
+//                        }
+//                    }
                     
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         completion(true)
@@ -1305,7 +1371,8 @@ extension LXPhotoBackupManager {
             }
             
             // **3️⃣ 直接替换 `.heic` 为 `.jpg`**
-            let imageFilename = (originalFilename as NSString).deletingPathExtension + ".jpg"
+            let imgExtension = LXPhotoBackupManager.isFormatConversionNeeded() ? ".jpg" : ".heic"
+            let imageFilename = (originalFilename as NSString).deletingPathExtension + imgExtension
             let videoFilename = (originalFilename as NSString).deletingPathExtension + ".mov"
             
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
@@ -1535,16 +1602,36 @@ extension LXPhotoBackupManager {
             
             mediaItem.updateBackupStatus(.waitingForBackup) // 更新状态为等待备份
   
-            imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
-                guard let imageData = data else {
+            imageManager.requestImageDataAndOrientation(for: asset, options: options) { data, dataUTI, _, info in
+                
+                guard let imgData = data else {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         print("[backupImage_V2-error]-imageData is nil.")
-                        mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                        mediaItem.updateBackupStatus(.backupFailed)
                         completion(false)
                     }
                     return
                 }
+
+                print("[requestImageDataAndOrientation]--Returned dataUTI: \(dataUTI)")
+
+                var imageData = imgData
                 
+//                // 处理一下是否转码
+//                if LXAlbumBackupSetManager.shared.isFormatConversionOpen() {
+//                    // 转码 heic -> jpg
+//                    if dataUTI == "public.heic" || dataUTI == "public.heif" {
+//                        if let jpegImageData = self.convertHEICToJPEG(imgData, compressionQuality: 1.0) {
+//                            // 使用转码后的 JPEG 数据
+//                            imageData = jpegImageData
+//                        } else {
+//                            // 转码失败：继续使用原始 HEIC 数据
+//                            print("[backupImage_V2-warning] HEIC to JPEG conversion failed, fallback to original data.")
+//                        }
+//                    }
+//                } else {
+//                    // 不转码，保持原始 HEIC 数据
+//                }
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async{
                     
@@ -1679,6 +1766,7 @@ extension LXPhotoBackupManager {
                     }
                 }
             }
+        
         } //autoreleasepool 结束
     }
     
@@ -2344,6 +2432,71 @@ extension LXPhotoBackupManager {
         timeComponents.append(String(format:"\(seconds) %@", "second".lx_localized()))
 
         return timeComponents.joined(separator: " ")
+    }
+    
+//    func convertHEICToJPEG(_ heicData: Data, compressionQuality: CGFloat = 0.9) -> Data? {
+//        guard let source = CGImageSourceCreateWithData(heicData as CFData, nil),
+//              let uti = CGImageSourceGetType(source),
+//              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+//            print("❌ Failed to create CGImage from HEIC data")
+//            return nil
+//        }
+//
+//        // 读取原图 metadata（包括 EXIF、GPS、TIFF 等）
+//        let metadata = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+//
+//        let jpegData = NSMutableData()
+//        guard let destination = CGImageDestinationCreateWithData(jpegData, kUTTypeJPEG, 1, nil) else {
+//            print("❌ Failed to create JPEG destination")
+//            return nil
+//        }
+//
+//        let options: [CFString: Any] = [
+//            kCGImageDestinationLossyCompressionQuality: compressionQuality,
+//            kCGImagePropertyExifDictionary: metadata ?? [:]
+//        ]
+//
+//        CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
+//
+//        guard CGImageDestinationFinalize(destination) else {
+//            print("❌ Finalizing JPEG conversion failed")
+//            return nil
+//        }
+//
+//        return jpegData as Data
+//    }
+    
+    func convertHEICToJPEG(_ heicData: Data, compressionQuality: CGFloat = 0.9) -> Data? {
+        guard let source = CGImageSourceCreateWithData(heicData as CFData, nil),
+              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            print("❌ Failed to create CGImage from HEIC data")
+            return nil
+        }
+
+        // 读取完整 metadata，包括 EXIF、GPS、TIFF、Orientation 等
+        guard let metadata = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
+            print("⚠️ No metadata found, proceeding without metadata")
+            return nil
+        }
+
+        let jpegData = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(jpegData, kUTTypeJPEG, 1, nil) else {
+            print("❌ Failed to create JPEG destination")
+            return nil
+        }
+
+        // 添加压缩选项（这里你可以手动 override metadata 中的字段）
+        var mutableMetadata = metadata
+        mutableMetadata[kCGImageDestinationLossyCompressionQuality] = compressionQuality
+
+        CGImageDestinationAddImage(destination, cgImage, mutableMetadata as CFDictionary)
+
+        guard CGImageDestinationFinalize(destination) else {
+            print("❌ Finalizing JPEG conversion failed")
+            return nil
+        }
+
+        return jpegData as Data
     }
 }
 

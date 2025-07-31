@@ -374,3 +374,10 @@
 "app_nfc_card_fail_to_unlock_desc" = "Please verify that the device you have matches your app selection.";
 "app_nfc_card_device_name_conflict_desc" = "A device with the same name already exists. Please try again.";
 "app_nfc_card_device_exist_desc" = "Check it on the NFC homepage.";
+
+"app_album_select_drives_guide_tipView_title" = "Instructions";
+"app_album_select_drives_guide_tipView_detail" = "1. Double-tap the bottom-right [Browse] \n2. Select [External Storage] \n3. Tap the top-right [Open]";
+"app_album_backup_format_conversion_title" = "Format Conversion";
+"app_album_backup_format_conversion_detail" = "Enable format conversion to automatically convert native formats to JPEG/JPG, making it easier to view on other operating systems like Windows or Android.";
+"restore" = "Restore";
+"app_hangout_with_us_title" = "Hangout with Us";

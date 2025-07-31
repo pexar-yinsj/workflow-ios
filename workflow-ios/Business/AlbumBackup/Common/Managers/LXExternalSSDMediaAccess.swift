@@ -380,13 +380,27 @@ class LXExternalSSDMediaAccess {
 //                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
                 imgUrl = baseURL.appendingPathComponent(fileName)
             case .MediaItem_livephoto:
-//                imgUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("jpeg")
-//                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
                 // **去掉 .livephoto 扩展名**
                 let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
-                // **拼接 .jpeg 和 .mov**
-                imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpg")
-                videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+//                // **拼接 .jpeg 和 .mov**
+//                imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpg")
+//                videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+                let fileExtension = (fileName as NSString).pathExtension
+
+                if fileExtension == "livephoto" {
+                    // 转码后的文件扩展名
+                    imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpg")
+                    videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+                } else if fileExtension == "livephotoOrginal" {
+                    // 原始文件扩展名
+                    imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("heic")
+                    videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+                } else {
+                    // 默认处理(livephoto 类型)
+                    imgUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("jpg")
+                    videoUrl = baseURL.appendingPathComponent(fileNameWithoutExtension).appendingPathExtension("mov")
+                }
+                
             case .MediaItem_video:
 //                videoUrl = baseURL.appendingPathComponent(fileName).appendingPathExtension("mov")
                 videoUrl = baseURL.appendingPathComponent(fileName)
@@ -486,12 +500,25 @@ class LXExternalSSDMediaAccess {
         }
     }
     
-    // 加载图片缩略图
     private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-        let options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority,.decodeFirstFrameOnly]
+        
+        let fileExtension = imageUrl.pathExtension
+
+        // ✅ 判断是否需要 decodeFirstFrameOnly（只用于动图）
+        let isAnimatedFormat = fileExtension == "gif" || fileExtension == "webp"
+        
+        var options: SDWebImageOptions = [.scaleDownLargeImages, .highPriority]
+        if isAnimatedFormat {
+            options.insert(.decodeFirstFrameOnly)
+        }
+        
         let context: [SDWebImageContextOption: Any] = [
-            SDWebImageContextOption.imageThumbnailPixelSize: NSValue(cgSize: targetSize),
-            SDWebImageContextOption.imageScaleFactor: UIScreen.main.scale // 设置缩放比例
+            // ✅ 提供缩略尺寸（ImageIO 会自动裁剪）
+            .imageThumbnailPixelSize: NSValue(cgSize: targetSize),
+            .imageScaleFactor: UIScreen.main.scale,
+            
+            // ✅ 明确使用系统 ImageIO coder 解码 HEIC
+            .imageCoder: SDImageIOCoder.shared
         ]
         
         SDWebImageManager.shared.loadImage(
@@ -499,88 +526,23 @@ class LXExternalSSDMediaAccess {
             options: options,
             context: context,
             progress: nil
-        ) { image, _, _, _, _, _ in
+        ) { image, _, error, _, _, _ in
             if let image = image {
-                // 缓存图像
+                // ✅ 缓存图像
                 DispatchQueue.global(qos: .background).async {
                     SDImageCache.shared.store(image, forKey: cacheKey, toDisk: false, completion: nil)
                 }
-                
                 DispatchQueue.main.async {
                     completion(image)
+                }
+            } else {
+                print("❌ Failed to load HEIC thumbnail: \(error?.localizedDescription ?? "Unknown error")")
+                DispatchQueue.main.async {
+                    completion(nil)
                 }
             }
         }
     }
-    
-    // 加载视频缩略图
-//    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-//        
-//        autoreleasepool {
-//            // 异步生成视频缩略图
-//            let asset = AVAsset(url: videoUrl)
-//            let imageGenerator = AVAssetImageGenerator(asset: asset)
-//            imageGenerator.appliesPreferredTrackTransform = true
-//            imageGenerator.maximumSize = targetSize
-//            
-//            let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-//            
-//            do {
-//                let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
-//                let thumbnail = UIImage(cgImage: cgImage)
-//                
-//                // 缓存缩略图
-////                SDImageCache.shared.store(thumbnail, forKey: cacheKey, completion: nil)
-//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, toDisk: false, completion: nil)
-//                
-//                // 回到主线程更新 UI
-//                DispatchQueue.main.async {
-//                    completion(thumbnail)
-//                }
-//            } catch {
-//                print("Failed to generate video thumbnail: \(error)")
-//                DispatchQueue.main.async {
-//                    completion(nil)
-//                }
-//            }
-//        }
-//    }
-    
-//    // 加载视频缩略图--异步线程
-//    private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
-//        
-//        let asset = AVAsset(url: videoUrl)
-//        let imageGenerator = AVAssetImageGenerator(asset: asset)
-//        imageGenerator.appliesPreferredTrackTransform = true
-//        imageGenerator.maximumSize = targetSize
-//        imageGenerator.requestedTimeToleranceAfter = .zero
-//        imageGenerator.requestedTimeToleranceBefore = .zero
-//        
-//        let time = CMTime(seconds: 0.0, preferredTimescale: 600)
-//        
-//        // 异步生成
-//        imageGenerator.generateCGImagesAsynchronously(forTimes: [NSValue(time: time)]) { _, cgImage, _, result, error in
-//            
-//            if let cgImage = cgImage, result == .succeeded {
-//                let thumbnail = UIImage(cgImage: cgImage)
-//                
-//                // 缓存缩略图（注意不要在子线程持久化）
-//                SDImageCache.shared.store(thumbnail, forKey: cacheKey, toDisk: false, completion: nil)
-//                
-//                DispatchQueue.main.async {
-//                    completion(thumbnail)
-//                }
-//            } else {
-//                if let error = error {
-//                    print("❌ Failed to generate video thumbnail: \(error)")
-//                }
-//                DispatchQueue.main.async {
-//                    completion(nil)
-//                }
-//            }
-//        }
-//    }
-    
     
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
         // 防止磁盘被拔掉导致文件不存在
@@ -652,7 +614,7 @@ class LXExternalSSDMediaAccess {
             return .MediaItem_image
         case "mov", "mp4", "m4v", "avi", "wmv", "mkv":
             return .MediaItem_video
-        case "heif", "livephoto":
+        case "heif", "livephoto","livephotoorginal":
             return .MediaItem_livephoto
         default:
             return .MediaItem_unknow
@@ -907,11 +869,33 @@ class LXExternalSSDMediaAccess {
         if asset.mediaType == .image {
             if asset.mediaSubtypes.contains(.photoLive) {
                 // Check only the image component of Live Photos with .jpeg extension
-                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
+//                fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
+                // Live Photo，可能是 .jpg 或 .heic
+                let jpgURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
+                let heicURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("heic")
+                
+                return FileManager.default.fileExists(atPath: jpgURL.path) || FileManager.default.fileExists(atPath: heicURL.path)
+                
             } else {
                 // Use the default image extension for regular photos
                 let imageExtension = LXPhotoBackupManager.shared?.getImageExtension(asset: asset) ?? PhotoFormat.jpeg.rawValue
                 fileURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(imageExtension)
+                
+//                let imageExtension = LXPhotoBackupManager.shared?.getImageExtension(asset: asset) ?? PhotoFormat.jpeg.rawValue
+//                let primaryURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension(imageExtension)
+
+                // 容错：如果原始是 heic，但被转码为 jpg 了，也检查一遍
+                if imageExtension == "heic" {
+                    let jpgURL = subFolderURL.appendingPathComponent(safeFileName).appendingPathExtension("jpg")
+                    if FileManager.default.fileExists(atPath: fileURL.path) || FileManager.default.fileExists(atPath: jpgURL.path) {
+                        return true
+                    }
+                } else {
+                    if FileManager.default.fileExists(atPath: fileURL.path) {
+                        return true
+                    }
+                }
+                
             }
         } else if asset.mediaType == .video {
             // Use the default video extension (.mov) for video files

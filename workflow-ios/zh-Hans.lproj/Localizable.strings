@@ -373,3 +373,10 @@
 "app_nfc_card_fail_to_unlock_desc" = "当前设备与所选设备不一致，请确认后重试";
 "app_nfc_card_device_name_conflict_desc" = "已存在相同名称的设备，请重试";
 "app_nfc_card_device_exist_desc" = "请在 NFC 主页上查看";
+
+"app_album_select_drives_guide_tipView_title" = "使用说明";
+"app_album_select_drives_guide_tipView_detail" = "1. 轻触右下角的[浏览]两下 \n2. 选择[外部存储] \n3. 轻触右上角的[打开]";
+"app_album_backup_format_conversion_title" = "格式转换";
+"app_album_backup_format_conversion_detail" = "启用格式转换后将自动将原生格式转换为JPEG/JPG，使其可以在其他操作系统（如Windows或Android）上查看";
+"restore" = "还原";
+"app_hangout_with_us_title" = "与我们互动";

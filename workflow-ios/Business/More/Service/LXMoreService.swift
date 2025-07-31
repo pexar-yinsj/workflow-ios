@@ -13,13 +13,13 @@ class LXMoreService: LXBaseService {
     /// 获取更多主页面的信息
     public func getMorePageInfo (completion: @escaping (Result<LXMorePageModel, LXNetworkError>) -> Void) {
         // 如果是国内版本直接返回
-#if DOMESTIC
-        let morePageModel = LXMorePageModel()
-        morePageModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
-        morePageModel.discord = nil
-        completion(.success(morePageModel))
-        return
-#endif
+//#if DOMESTIC
+//        let morePageModel = LXMorePageModel()
+//        morePageModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
+//        morePageModel.discord = nil
+//        completion(.success(morePageModel))
+//        return
+//#endif
         
         let kv = LXMMKVManager.shared.MMKV_Module_UserCenter()
         let localLastUpdateTs = kv.int64(forKey: getMoreServiceMMKVKey(Module_UserCenter_keys.k_socialMedia_lastUpdateTs), defaultValue: 0)
@@ -48,12 +48,12 @@ class LXMoreService: LXBaseService {
     
     /// 从本地获取数据，例如无网络时从本地获取 discord 和 social media 的数据和 AboutItemList 一起拼接返回 LXMorePageModel
     public func getMorePageInfoFromLocal (_ fail: Bool = false) -> LXMorePageModel {
-#if DOMESTIC
-        let moreModel = LXMorePageModel()
-        moreModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
-        moreModel.discord = nil
-        return moreModel
-#endif
+//#if DOMESTIC
+//        let moreModel = LXMorePageModel()
+//        moreModel.dataSource = getAboutItemList().isEmpty ? [] : [getAboutItemList()]
+//        moreModel.discord = nil
+//        return moreModel
+//#endif
         if fail {
             // 如果是网络失败，则直接返回 AboutItem 数据，不展示社交入口
             let moreModel = LXMorePageModel()
@@ -81,7 +81,7 @@ class LXMoreService: LXBaseService {
     
     /// 获取 section header 的标题
     public func getSectionHeaderTitles () -> [String?] {
-        return ["app_social_media_title", "about"]
+        return ["app_hangout_with_us_title", "about"]
     }
     
     // MARK: - Private Methods
