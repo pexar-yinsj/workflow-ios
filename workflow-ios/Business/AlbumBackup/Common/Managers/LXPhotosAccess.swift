@@ -109,6 +109,13 @@ class LXPhotosAccess {
     
     private var isInitializing = false
     
+    // 全局的缩略图信号量
+    private let thumbnailSemaphore: DispatchSemaphore = {
+        let processorCount = ProcessInfo.processInfo.processorCount
+        let maxConcurrentOperations = min(processorCount, 4)
+        return DispatchSemaphore(value: maxConcurrentOperations)
+    }()
+    
     // 请求照片库访问权限
     static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
@@ -727,12 +734,12 @@ class LXPhotosAccess {
         
         // **2️⃣ 控制并发任务数量**
         // 获取设备核心数
-        let processorCount = ProcessInfo.processInfo.processorCount
-        let maxConcurrentOperations = min(processorCount, 4)
-        let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数，例如 4
+//        let processorCount = ProcessInfo.processInfo.processorCount
+//        let maxConcurrentOperations = min(processorCount, 4)
+//        let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数，例如 4
         DispatchQueue.global(qos: .userInitiated).async {
-            semaphore.wait() // **阻塞，等待可用的任务槽**
-            defer { semaphore.signal() } // **任务完成后释放任务槽**
+            self.thumbnailSemaphore.wait() // **阻塞，等待可用的任务槽**
+            defer { self.thumbnailSemaphore.signal() } // **任务完成后释放任务槽**
             
             // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
             let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
