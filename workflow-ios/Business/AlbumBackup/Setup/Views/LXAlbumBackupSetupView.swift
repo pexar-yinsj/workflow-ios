@@ -34,6 +34,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     var pageSource: PageSource
     weak var delegate: LXAlbumBackupSetupViewDelegate?
     private var diskInfo: LXDiskInfo?
+    private let nextButtonDebouncer = LXDebouncer(delay: 2.0)            // 防抖
 
     var closeClosure: (() -> Void)?
     private(set) var currentPage: PageType = .selectDrive
@@ -309,17 +310,31 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     }
 
     @objc private func nextButtonTapped() {
-        if pageSource == .settingPage {
-            setupView.finishAction()
-        } else {
-            switch currentPage {
-            case .selectDrive:
-                checkPhotoLibraryAccessAndLoadAlbums()
-            case .selectAlbums:
-                albumsView.nextAction()
-                scrollToPage(.selectBackupRule)
-            case .selectBackupRule:
-                setupView.finishAction()
+        nextButtonDebouncer.call {
+            if self.pageSource == .settingPage {
+                self.setupView.finishAction()
+            } else {
+                switch self.currentPage {
+                case .selectDrive:
+                    self.checkPhotoLibraryAccessAndLoadAlbums()
+                case .selectAlbums:
+                    // 先检查是否掉盘
+                    LXActivityIndicator.shared.show()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+                        guard let self = self else { return }
+                        LXActivityIndicator.shared.hide()
+                        let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
+                        if !isBackupedSSDAccessible {
+                            self.nextButton.isEnabled = false
+                            self.diskInfo = nil
+                            return
+                        }
+                        self.albumsView.nextAction()
+                        self.scrollToPage(.selectBackupRule)
+                    }
+                case .selectBackupRule:
+                    self.setupView.finishAction()
+                }
             }
         }
     }
