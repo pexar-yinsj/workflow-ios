@@ -70,11 +70,18 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         return view
     }()
 
+    private let contentView: UIView = {
+        let contentView = UIView()
+        return contentView
+    }()
+    
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.boldSystemFont(ofSize: 28)
         label.textColor = .black
         label.textAlignment = .center
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
         return label
     }()
 
@@ -92,10 +99,11 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     private let tipLabel: UILabel = {
         let label = UILabel()
         label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
-//        label.font = UIFont.systemFont(ofSize: 11)
-//        label.textColor = .red
         label.textAlignment = .center
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
         label.isHidden = true
+        label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
     
@@ -144,38 +152,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         scrollView.delegate = self
         scrollView.isScrollEnabled = false
 
-        if pageSource != .settingPage {
-            titleLabel.snp.makeConstraints { make in
-                make.top.equalToSuperview().offset(40)
-                make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(34)
-            }
-
-            descriptionLabel.snp.makeConstraints { make in
-                make.top.equalTo(titleLabel.snp.bottom).offset(12)
-                make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(40)
-            }
-            
-            tipLabel.snp.makeConstraints { make in
-                make.top.equalTo(descriptionLabel.snp.bottom).offset(-10)
-                make.left.right.equalToSuperview().inset(20)
-                make.height.equalTo(15)
-            }
-
-            scrollView.snp.makeConstraints { make in
-                make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
-                make.left.right.equalToSuperview()
-                make.bottom.equalTo(nextButton.snp.top).offset(-10)
-            }
-        } else {
-            scrollView.snp.makeConstraints { make in
-                make.top.equalToSuperview().offset(32)
-                make.left.right.equalToSuperview()
-                make.bottom.equalTo(nextButton.snp.top).offset(-10)
-            }
-        }
-
         pageControl.snp.makeConstraints { make in
             make.bottom.equalTo(nextButton.snp.top).offset(-10)
             make.centerX.equalToSuperview()
@@ -189,50 +165,79 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             make.bottom.equalTo(-34)
             make.height.equalTo(52)
         }
-
-        setupPageViews()
-    }
-
-    private func setupPageViews() {
-        let pages: [UIView] = pageSource == .settingPage ? [setupView] : [driveView, albumsView, setupView]
-        for (index, page) in pages.enumerated() {
-            scrollView.addSubview(page)
-            page.translatesAutoresizingMaskIntoConstraints = false
+        
+        if pageSource == .settingPage {
+            scrollView.addSubview(contentView)
+            contentView.addSubview(setupView)
+            scrollView.snp.makeConstraints { make in
+                make.top.equalTo(32)
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(-96)
+            }
             
-            // 设置不同的布局规则：albumsView 需要内边距，其它视图填充整个页面
-            if page == albumsView {
-                page.snp.makeConstraints { make in
-                    make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
-                    make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
-                    make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
-                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
-                }
-            } else {
-                page.snp.makeConstraints { make in
-                    make.width.equalTo(self.snp.width)
-                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
-                    make.top.equalTo(scrollView.snp.top)
-                    make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
-                }
+            contentView.snp.makeConstraints { make in
+                make.edges.equalTo(scrollView)
+                make.width.equalTo(scrollView)
             }
         }
+        
+        if pageSource == .initialSetup {
+            let pages = [driveView, albumsView, setupView]
+            for page in pages {
+                scrollView.addSubview(page)
+                page.translatesAutoresizingMaskIntoConstraints = false
+            }
+        }
+        updatePageLayouts((pageSource == .settingPage) ? .selectBackupRule : .selectDrive)
     }
     
-    
-    private func updatePageLayouts() {
-        let pages: [UIView] = pageSource == .settingPage ? [setupView] : [driveView, albumsView, setupView]
-        for (index, page) in pages.enumerated() {
-            page.snp.remakeConstraints { make in
-                if page == albumsView {
-                    make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
-                    make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
-                    make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
-                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
-                } else {
-                    make.width.equalTo(self.snp.width)
-                    make.bottom.equalTo(nextButton.snp.top).offset(-56) // 距离 nextButton 顶部 56
-                    make.top.equalTo(scrollView.snp.top)
-                    make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
+    private func updatePageLayouts(_ page: PageType) {
+        
+        if pageSource == .settingPage {
+            let setupViewHeight =  kScreenHeight - 32 - 96 - 46
+            setupView.snp.makeConstraints { make in
+                make.top.left.right.equalToSuperview()
+                make.height.equalTo(setupViewHeight)
+            }
+        }
+        
+        if pageSource == .initialSetup {
+            titleLabel.snp.makeConstraints { make in
+                make.top.equalToSuperview().offset(40)
+                make.left.right.equalToSuperview().inset(20)
+            }
+
+            descriptionLabel.snp.makeConstraints { make in
+                make.top.equalTo(titleLabel.snp.bottom).offset(12)
+                make.left.right.equalToSuperview().inset(20)
+            }
+            
+            tipLabel.snp.makeConstraints { make in
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(0)
+                make.left.right.equalToSuperview().inset(20)
+            }
+
+            let scrollViewTop = (page == .selectAlbums) ? tipLabel.snp.bottom : descriptionLabel.snp.bottom
+            scrollView.snp.makeConstraints { make in
+                make.top.equalTo(scrollViewTop).offset(24)
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(nextButton.snp.top).offset(-10)
+            }
+            
+            let pages = [driveView, albumsView, setupView]
+            for (index, subPage) in pages.enumerated() {
+                subPage.snp.remakeConstraints { make in
+                    if subPage == albumsView {
+                        make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
+                        make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
+                        make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
+                        make.bottom.equalTo(scrollView.snp.bottom).offset(-46)
+                    } else {
+                        make.width.equalTo(self.snp.width)
+                        make.bottom.equalTo(scrollView.snp.bottom).offset(-46)
+                        make.top.equalTo(scrollView.snp.top)
+                        make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
+                    }
                 }
             }
         }
@@ -247,7 +252,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
         }
         
-        updatePageLayouts()
+        updatePageLayouts(currentPage)
         scrollToPage(currentPage)
     }
 
