@@ -321,7 +321,7 @@
 "app_nfc_device_unlocked" = "장치가 잠금 해제되었습니다.";
 "app_nfc_incorrect_password_tip" = "비밀번호가 잘못되었습니다.";
 "app_nfc_incorrect_recovery_key_tip" = "복구 키가 잘못되었습니다.";
-"app_nfc_hold_device_tip" = "장치를 연결하고 휴대폰 뒷면에 가까이 대세요.";
+"app_nfc_hold_device_tip" = "하드 드라이브를 iPhone/PC에 연결하고 카메라 근처의\n NFC 영역을 탭하세요.";
 "app_nfc_unlocking_not_move_tip" = "잠금 해제 중입니다. %@초 기다려 주세요.";
 "app_nfc_readd_not_move_tip" = "장치를 다시 추가 중입니다. %@초 기다려 주세요.";
 "app_nfc_modifypw_not_move_tip" = "비밀번호를 변경 중입니다. %@초 기다려 주세요.";

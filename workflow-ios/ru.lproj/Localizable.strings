@@ -321,7 +321,7 @@
 "app_nfc_device_unlocked" = "Устройство разблокировано";
 "app_nfc_incorrect_password_tip" = "Неверный пароль";
 "app_nfc_incorrect_recovery_key_tip" = "Неверный ключ восстановления";
-"app_nfc_hold_device_tip" = "Подключите устройство и поднесите его к\n задней части телефона.";
+"app_nfc_hold_device_tip" = "Подключите диск к iPhone/PC и коснитесь его\n NFC-области рядом с камерой.";
 "app_nfc_unlocking_not_move_tip" = "Разблокировка, пожалуйста, подождите %@\n секунды";
 "app_nfc_readd_not_move_tip" = "Повторное добавление устройства,\n пожалуйста, подождите %@ секунды";
 "app_nfc_modifypw_not_move_tip" = "Изменение пароля, пожалуйста, подождите %@\n секунды";

@@ -322,7 +322,7 @@
 "app_nfc_device_unlocked" = "Dispositivo sbloccato";
 "app_nfc_incorrect_password_tip" = "Password errata";
 "app_nfc_incorrect_recovery_key_tip" = "Chiave di ripristino errata";
-"app_nfc_hold_device_tip" = "Collega il dispositivo e avvicinalo alla parte\n posteriore del telefono.";
+"app_nfc_hold_device_tip" = "Collega il disco rigido a iPhone/PC e tocca la sua\n area NFC vicino alla fotocamera.";
 "app_nfc_unlocking_not_move_tip" = "Sblocco in corso, attendere %@ secondi";
 "app_nfc_readd_not_move_tip" = "Riaggiungendo il dispositivo, attendere %@\n secondi";
 "app_nfc_modifypw_not_move_tip" = "Cambio della password in corso, attendere %@\n secondi";

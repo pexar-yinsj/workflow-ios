@@ -321,7 +321,7 @@
 "app_nfc_device_unlocked" = "デバイスがロック解除されました";
 "app_nfc_incorrect_password_tip" = "パスワードが正しくありません";
 "app_nfc_incorrect_recovery_key_tip" = "復旧キーが正しくありません";
-"app_nfc_hold_device_tip" = "デバイスを接続し、スマートフォンの背面に近づけ\nてください。";
+"app_nfc_hold_device_tip" = "ハードディスクを iPhone/PC に接続し、カメラ付\n近の NFC エリアをタップしてください";
 "app_nfc_unlocking_not_move_tip" = "ロック解除中です。%@秒お待ちください。";
 "app_nfc_readd_not_move_tip" = "デバイスを再追加しています。%@秒お待ちくださ\nい。";
 "app_nfc_modifypw_not_move_tip" = "パスワードを変更しています。%@秒お待ちくださ\nい。";
