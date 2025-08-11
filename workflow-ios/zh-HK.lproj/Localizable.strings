@@ -259,7 +259,7 @@
 "app_nfc_fail_to_read_title" = "讀取失敗";
 "app_nfc_closed_title" = "NFC 已關閉";
 "app_nfc_unsupported_title" = "功能不可用";
-"app_nfc_card_added_title" = "設備已設置";
+"app_nfc_card_added_title" = "此硬碟已設定";
 "app_nfc_card_not_added_title" = "設備未設置";
 "app_nfc_card_password_wrong_title" = "密碼或設備錯誤";
 "app_nfc_card_recovery_wrong_title" = "恢復密鑰或設備錯誤";
@@ -383,3 +383,6 @@
 "app_album_backup_format_conversion_detail" = "啟用格式轉換後，將自動將原生格式轉換為JPEG/JPG，以便於在Windows或Android上檢視";
 "restore" = "還原";
 "app_hangout_with_us_title" = "與我們互動";
+"app_nfc_saved_recovery_key_title" = "您是否保存了恢復密鑰？";
+"app_nfc_not_yet" = "尚未保存";
+"app_nfc_recover_device" = "重新添加";

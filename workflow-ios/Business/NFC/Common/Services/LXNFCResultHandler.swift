@@ -31,14 +31,19 @@ class LXNFCResultHandler: NSObject {
     // NFC 流程结束后展示结果错误的各种弹窗
     public static func presentErrorAlert (title: String? = nil,
                                           description: String? = nil,
-                                          allowCallback: LXAlertAllowCallBack? = nil) {
+                                          allowBtnTitle: String? = "ok".lx_localized(),
+                                          cancleBtnTitle: String? = nil,
+                                          cancleBtnType: LXAlertButtonType = .normal,
+                                          allowCallback: LXAlertAllowCallBack? = nil,
+                                          cancleCallBack: LXAlertCancleCallBack? = nil) {
         LXAlertView.showLXAlertView(topImageName: "common_error",
                                     title: title,
                                     description: description,
                                     attributedDescription: nil,
-                                    allowBtnTitle: "ok".lx_localized(),
-                                    cancleBtnTitle: nil,
+                                    allowBtnTitle: allowBtnTitle,
+                                    cancleBtnTitle: cancleBtnTitle,
+                                    cancleBtnType: cancleBtnType,
                                     allowCallback: allowCallback,
-                                    cancleCallBack: nil)
+                                    cancleCallBack: cancleCallBack)
     }
 }

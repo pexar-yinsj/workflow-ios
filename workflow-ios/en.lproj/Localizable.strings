@@ -257,7 +257,7 @@
 "app_nfc_closed_title" = "NFC is Turned Off";
 "app_nfc_unsupported_title" = "Feature unavailable";
 "app_nfc_unsupported_desc" = "Your device does not support NFC.";
-"app_nfc_card_added_title" = "Device Already Set Up";
+"app_nfc_card_added_title" = "The drive has already been set up.";
 "app_nfc_card_not_added_title" = "Device Not Setup";
 "app_nfc_card_password_wrong_title" = "Password or Device Error";
 "app_nfc_card_recovery_wrong_title" = "Recovery Key or Device Error";
@@ -381,3 +381,6 @@
 "app_album_backup_format_conversion_detail" = "Enable format conversion to automatically convert native formats to JPEG/JPG, making it easier to view on other operating systems like Windows or Android.";
 "restore" = "Restore";
 "app_hangout_with_us_title" = "Hangout with Us";
+"app_nfc_saved_recovery_key_title" = "Have you saved the Recovery Key?";
+"app_nfc_not_yet" = "Not yet";
+"app_nfc_recover_device" = "Re-add";

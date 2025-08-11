@@ -258,7 +258,7 @@
 "app_nfc_fail_to_read_title" = "読み取りに失敗しました";
 "app_nfc_closed_title" = "NFCがオフになっています";
 "app_nfc_unsupported_title" = "機能が利用できません";
-"app_nfc_card_added_title" = "デバイスはすでに設定されています";
+"app_nfc_card_added_title" = "このドライブはすでに設定されています";
 "app_nfc_card_not_added_title" = "デバイスが設定されていません";
 "app_nfc_card_password_wrong_title" = "パスワードまたはデバイスエラー";
 "app_nfc_card_recovery_wrong_title" = "復旧キーまたはデバイスエラー";
@@ -382,3 +382,6 @@
 "app_album_backup_format_conversion_detail" = "フォーマット変換を有効にして、ネイティブフォーマットを自動的にJPEG/JPGに変換し、WindowsやAndroidなどの他のオペレーティングシステムで簡単に表示できるようにします";
 "restore" = "復元";
 "app_hangout_with_us_title" = "私たちと交流しましょう";
+"app_nfc_saved_recovery_key_title" = "復旧キーを保存しましたか？";
+"app_nfc_not_yet" = "まだ保存していない";
+"app_nfc_recover_device" = "再追加";

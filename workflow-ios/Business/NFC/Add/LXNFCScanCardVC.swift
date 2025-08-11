@@ -133,15 +133,32 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         if resultState == .nfc_session_encrypted, !(serialNumber.isNilOrEmpty) {
             // 已经加密了
-            let okAction = { [weak self] in
-                guard let self = self else { return }
-                self.navigationController?.popToRootViewController(animated: true)
+            if isSSDAlreadyInHomePageList(serialNumber: serialNumber) {
+                let okAction = { [weak self] in
+                    guard let self = self else { return }
+                    self.navigationController?.popToRootViewController(animated: true)
+                }
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
+                                                     description: "app_nfc_card_device_exist_desc".lx_localized(),
+                                                     allowCallback: okAction)
+            } else {
+                let okAction = { [weak self] in
+                    guard let self = self else { return }
+                    // 点击了重新添加后进入密码恢复的流程
+                    self.navigationController?.pushViewController(LXNFCSetPasswordVC(proccess: .nfc_password_recover), animated: true)
+                }
+                let cancleAction = { [weak self] in
+                    guard let self = self else { return }
+                    self.navigationController?.popToRootViewController(animated: true)
+                }
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
+                                                     description: "app_nfc_card_added_desc".lx_localized(),
+                                                     allowBtnTitle: "app_nfc_recover_device".lx_localized(),
+                                                     cancleBtnTitle: "cancel".lx_localized(),
+                                                     cancleBtnType: LXAlertButtonType.light,
+                                                     allowCallback: okAction,
+                                                     cancleCallBack: cancleAction)
             }
-            let descriptionStr = isSSDAlreadyInHomePageList(serialNumber: serialNumber) ? "app_nfc_card_device_exist_desc".lx_localized() : "app_nfc_card_added_desc".lx_localized()
-            
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
-                                                 description: descriptionStr,
-                                                 allowCallback: okAction)
             return
         }
         

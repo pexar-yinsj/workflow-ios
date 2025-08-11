@@ -258,7 +258,7 @@
 "app_nfc_fail_to_read_title" = "Не удалось прочитать";
 "app_nfc_closed_title" = "NFC выключен";
 "app_nfc_unsupported_title" = "Функция недоступна";
-"app_nfc_card_added_title" = "Устройство уже настроено";
+"app_nfc_card_added_title" = "Диск уже настроен";
 "app_nfc_card_not_added_title" = "Устройство не настроено";
 "app_nfc_card_password_wrong_title" = "Ошибка пароля или устройства";
 "app_nfc_card_recovery_wrong_title" = "Ошибка ключа восстановления или устройства";
@@ -382,3 +382,6 @@
 "app_album_backup_format_conversion_detail" = "Включите преобразование форматов, чтобы автоматически преобразовывать собственные форматы в JPEG/JPG, что облегчит их просмотр на других операционных системах, таких как Windows или Android.";
 "restore" = "Восстановить";
 "app_hangout_with_us_title" = "Взаимодействуйте с нами";
+"app_nfc_saved_recovery_key_title" = "Вы сохранили ключ восстановления?";
+"app_nfc_not_yet" = "Пока нет";
+"app_nfc_recover_device" = "Добавить заново";

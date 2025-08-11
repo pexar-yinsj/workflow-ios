@@ -250,7 +250,7 @@
 "app_nfc_fail_to_read_title" = "Falha ao ler";
 "app_nfc_closed_title" = "NFC está desativado";
 "app_nfc_unsupported_title" = "Recurso indisponível";
-"app_nfc_card_added_title" = "Dispositivo já configurado";
+"app_nfc_card_added_title" = "A unidade já foi configurada";
 "app_nfc_card_not_added_title" = "Dispositivo não configurado";
 "app_nfc_card_password_wrong_title" = "Erro de senha ou dispositivo";
 "app_nfc_card_recovery_wrong_title" = "Erro de chave de recuperação ou dispositivo";
@@ -374,3 +374,6 @@
 "app_album_backup_format_conversion_detail" = "Ative a conversão de formato para converter automaticamente formatos nativos em JPEG/JPG, facilitando a visualização em outros sistemas operacionais como Windows ou Android.";
 "restore" = "Restaurar";
 "app_hangout_with_us_title" = "Interaja conosco";
+"app_nfc_saved_recovery_key_title" = "Você salvou a chave de recuperação?";
+"app_nfc_not_yet" = "Ainda não";
+"app_nfc_recover_device" = "Re-adicionar";
