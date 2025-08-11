@@ -147,7 +147,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             let okAction = { [weak self] in
                 guard let self = self else { return }
                 // 点击了重新添加后进入密码恢复的流程
-                self.navigationController?.pushViewController(LXNFCSetPasswordVC(proccess: .nfc_password_recover), animated: true)
+                self.navigationController?.pushViewController(LXNFCSetPasswordVC(proccess: .nfc_password_recover, hideBack: true), animated: true)
             }
             let cancleAction = { [weak self] in
                 guard let self = self else { return }

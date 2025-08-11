@@ -50,12 +50,14 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     private var cardModel: LXNFCCardModel? = nil  // 上一步传入的 LXNFCCardModel
     private var oldSecretKey: Data? = nil        // 上一步传入的密钥，如助记词恢复和修改密码步骤里上一步需要将就的密码或助记词生成的密钥传入
     private var setPwView: LXNFCSetPasswordView?
+    private var hideBack: Bool = false
     
     // MARK: - Init
-    init(proccess: LXNFCProcessType, model: LXNFCCardModel? = nil, oldSecretKey: Data? = nil) {
+    init(proccess: LXNFCProcessType, model: LXNFCCardModel? = nil, oldSecretKey: Data? = nil, hideBack: Bool = false) {
         self.currentProccess = proccess
         self.cardModel = model
         self.oldSecretKey = oldSecretKey
+        self.hideBack = hideBack
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -90,7 +92,7 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
         view.backgroundColor = getLexarColor(type: .color_background0)
         // 设置 NavigationBar
         if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
+            nav.lx_setNavBar(viewController: self, leftItemsType: self.hideBack ? .l_none : .l_back, rightItemsType: .r_close)
         }
         
         var title = "app_nfc_set_password_nfc_card".lx_localized()
