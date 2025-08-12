@@ -42,7 +42,7 @@
 
 
 
-class LXNFCSetPasswordVC: LXNFCBaseVC {
+class LXNFCSetPasswordVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     
     // MARK: - Properties
     var cardName: String?  // SSD 的名称，如在绑定的流程里，前一步起的名称
@@ -82,8 +82,21 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if self.hideBack {
+            // 设置手势代理
+            self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+        }
+        
         if let setPwView = self.setPwView {
             setPwView.setTextFieldFirstResponder()
+        }
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if self.hideBack {
+            // 恢复 delegate（避免影响其他页面）
+            self.navigationController?.interactivePopGestureRecognizer?.delegate = nil
         }
     }
     
@@ -206,6 +219,15 @@ class LXNFCSetPasswordVC: LXNFCBaseVC {
             // 解锁流程 nfc_unlock（先解锁后进修改密码流程），点击忘记密码进入 LXVerifyRecoveryKeyVC，，转变为修改密码流程
             self.navigationController?.pushViewController(LXVerifyRecoveryKeyVC(proccess: LXNFCProcessType.nfc_modify_password, model: self.cardModel), animated: true)
             return
+        }
+    }
+    
+    // MARK: - UIGestureRecognizerDelegate
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        if self.hideBack {
+            return false // 禁止手势开始，在单个页面不让手势左滑返回
+        } else {
+            return true
         }
     }
 }
