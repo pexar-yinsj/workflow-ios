@@ -178,6 +178,18 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // 处理通过密码恢复流程 NFC 会话返回
     private func handleRecoveryWithPwProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_password_recover else { return }
+        
+        if isSSDAlreadyInHomePageList(serialNumber: serialNumber) {
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                self.navigationController?.popToRootViewController(animated: true)
+            }
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
+                                                 description: "app_nfc_card_device_exist_desc".lx_localized(),
+                                                 allowCallback: okAction)
+            return
+        }
+        
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 密码恢复走的是解锁的流程，成功直接跳转展示灯只有页面
             let newNFCCardModel = LXNFCCardModel()
@@ -239,6 +251,18 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // 处理根据助记词恢复流程 NFC 会话返回
     private func handleRecoveryWithRecoveryKeyProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_recoveryKey_recover else { return }
+        
+        if isSSDAlreadyInHomePageList(serialNumber: serialNumber) {
+            let okAction = { [weak self] in
+                guard let self = self else { return }
+                self.navigationController?.popToRootViewController(animated: true)
+            }
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
+                                                 description: "app_nfc_card_device_exist_desc".lx_localized(),
+                                                 allowCallback: okAction)
+            return
+        }
+        
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 助记词恢复成功，直接跳转展示灯只有页面
             let newNFCCardModel = LXNFCCardModel()
@@ -382,17 +406,6 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_title".lx_localized(),
                                                  description: "app_nfc_fail_to_read_desc".lx_localized(),
                                                  allowCallback: nil)
-            return
-        }
-        
-        if isSSDAlreadyInHomePageList(serialNumber: serialNumber) {
-            let okAction = { [weak self] in
-                guard let self = self else { return }
-                self.navigationController?.popToRootViewController(animated: true)
-            }
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
-                                                 description: "app_nfc_card_device_exist_desc".lx_localized(),
-                                                 allowCallback: okAction)
             return
         }
         
