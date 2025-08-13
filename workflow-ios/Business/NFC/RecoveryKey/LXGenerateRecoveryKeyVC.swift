@@ -17,6 +17,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     private var recoveryKeysModel: LXRecoveryKeyModel?
     private var currentProccess: LXNFCProcessType // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
     private var currentModel: LXNFCCardModel?  // 上一步传入的 model
+    private var isAlertShowed: Bool = false // 标记询问助记词保存的弹窗是否展示过
     
     // MARK: - Init
     init(currentModel: LXNFCCardModel, proccess: LXNFCProcessType) {
@@ -65,9 +66,9 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                 make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
                 make.bottom.left.right.equalToSuperview()
             }
-            keyView.clickNextClosure = { [weak self] in
+            keyView.clickNextClosure = { [weak self] screenShotViewHeight in
                 guard let self = self else { return }
-                self.clickNextAction()
+                self.clickNextAction(height: screenShotViewHeight)
             }
             keyView.clickSaveKeyClosure = { [weak self] screenShotViewHeight in
                 guard let self = self else { return }
@@ -79,7 +80,36 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     }
         
     // MARK: - Actions
-    private func clickNextAction () {
+    private func clickNextAction (height: CGFloat) {
+        guard isAlertShowed == false else {
+            self.jumpToNextProcess()
+            return
+        }
+        isAlertShowed = true
+        
+        let savedAction = { [weak self] in
+            guard let self = self else { return }
+            self.jumpToNextProcess()
+        }
+        
+        let notYetAction = { [weak self] in
+            guard let self = self else { return }
+            self.clickSaveKeyAction(height: height)
+        }
+        // 弹窗询问是否保存助记词
+        LXAlertView.showLXAlertView(topImageName: "backup_alert_connection_warning",
+                                    title: "app_nfc_saved_recovery_key_title".lx_localized(),
+                                    description: nil,
+                                    attributedDescription: nil,
+                                    allowBtnTitle: "saved".lx_localized(),
+                                    cancleBtnTitle: "app_nfc_not_yet".lx_localized(),
+                                    cancleBtnType: .light_border,
+                                    allowCallback: savedAction,
+                                    cancleCallBack: notYetAction)
+    }
+    
+    // 点击过询问是否保存过助记词弹窗后的步骤
+    private func jumpToNextProcess () {
         if self.currentProccess == .nfc_bind {
             // 绑定流程里点击 Next 后进入 LXRetellRecoveryKeyVC
             let retellRecoveryKeyVC = LXRetellRecoveryKeyVC()
@@ -116,6 +146,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     private func clickSaveKeyAction (height: CGFloat) {
         let models = [
             LXNFCSaveKeySheetModel(iconName: "nfc_key_copy",
+                                   selectedIconName: "nfc_key_copy_selected",
                                    title: "app_nfc_copy".lx_localized(),
                                    description: "app_nfc_save_to_clipboard".lx_localized(),
                                    clickedClosure: { [weak self] in
@@ -128,6 +159,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                                        }
                                    }),
             LXNFCSaveKeySheetModel(iconName: "nfc_key_share",
+                                   selectedIconName: "nfc_key_share_selected",
                                    title: "app_nfc_send_to".lx_localized(),
                                    description: "app_nfc_send_to_tip".lx_localized(),
                                    clickedClosure: { [weak self] in
@@ -140,6 +172,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
                                        }
                                    }),
             LXNFCSaveKeySheetModel(iconName: "nfc_key_photo",
+                                   selectedIconName: "nfc_key_photo_selected",
                                    title: "app_nfc_save_as_photo".lx_localized(),
                                    description: "app_nfc_save_to_your_device_album".lx_localized(),
                                    clickedClosure: { [weak self] in

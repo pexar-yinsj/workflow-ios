@@ -8,7 +8,7 @@
 class LXGenerateRecoveryKeyView: LXBaseView {
     
     // MARK: - Properties
-    var clickNextClosure: (() -> Void)?
+    var clickNextClosure: ((CGFloat) -> Void)?
     var clickSaveKeyClosure: ((CGFloat) -> Void)?
     private var recoveryKeyModel: LXRecoveryKeyModel?
     private var wordsInputView = LXWordsInputView(lxViewType: .present)
@@ -147,7 +147,8 @@ class LXGenerateRecoveryKeyView: LXBaseView {
     
     // 点击 Next 的事件
     private func clickNextAction() {
-        clickNextClosure?()
+        let screenShotViewHeight = wordsInputView.frame.origin.y + wordsInputView.frame.height + 24 + 36 + 24 // 生成保存截图的高度
+        clickNextClosure?(screenShotViewHeight)
     }
     
     // 点击 Save Key 的事件

@@ -36,6 +36,8 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
         
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 92 // 预估值，不是最终高度
         tableView.isScrollEnabled = true
         tableView.separatorStyle = .none
         tableView.tableHeaderView = UIView(frame: .zero)
@@ -77,7 +79,7 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
             return UITableViewCell()
         }
         
-        cell.configure(iconName: model.iconName, title: model.title, description: model.description)
+        cell.configure(iconName: model.iconName, title: model.title, description: model.description, hideStar: !(indexPath.section == 0))
         return cell
     }
     
@@ -85,7 +87,7 @@ class LXNFCSaveKeySheet: UIView, UITableViewDelegate, UITableViewDataSource {
         guard (isSelected == false), let model = self.models[indexPath.section], let tappedAction = model.clickedClosure else { return }
         isSelected = true
         let cell = tableView.cellForRow(at: indexPath) as? LXNFCSaveKeySheetCell
-        cell?.doClickedCell()
+        cell?.doClickedCell(selectedIconName: model.selectedIconName)
         // 展示 0.1 秒后再退出
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             tappedAction()
