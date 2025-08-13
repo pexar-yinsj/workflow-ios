@@ -19,6 +19,7 @@ class LXClipNFCMainVC: UIViewController {
     private var cardListView: LXClipNFCDeviceListView?
     private var overlay: SKOverlay?
     private var isOverlayPresented = false
+    private var scanVC = UIViewController()
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -114,6 +115,7 @@ class LXClipNFCMainVC: UIViewController {
         }
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
+            addScanCardView()
             self.startUnlockNFCCard(cardModel: cardModel)
         }
         unlockDefaultCard(needUnlock: needUnlock)
@@ -125,6 +127,7 @@ class LXClipNFCMainVC: UIViewController {
               let defaultCard = LXNFCCardManager.shared.getDefaultCard() else {
             return
         }
+        addScanCardView()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.startUnlockNFCCard(cardModel: defaultCard)
         }
@@ -185,59 +188,85 @@ extension LXClipNFCMainVC: LXNFCSessionDelegate, SKOverlayDelegate {
         LXNFCSessionManager.shared.startSession(process: .nfc_unlock, toVerifySecretKey: secretKey, selectedCardModel: model)
     }
     
+    // 添加 NFC 遮罩的 LXNFCScanCardView
+    private func addScanCardView () {
+        DispatchQueue.main.async {
+            self.scanVC.modalPresentationStyle = .fullScreen
+            self.scanVC.view.backgroundColor = getLexarColor(type: .color_background0)
+            
+            let scanView = LXNFCScanCardView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), hideScanBtn: true)
+            self.scanVC.view.addSubview(scanView)
+            scanView.snp.makeConstraints { make in
+                make.top.equalTo(self.scanVC.view.safeAreaLayoutGuide.snp.top)
+                make.bottom.left.right.equalToSuperview()
+            }
+            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let topWindow = windowScene.windows.first(where: { $0.isKeyWindow }) {
+                var topController = topWindow.rootViewController
+                while let presentedViewController = topController?.presentedViewController {
+                    topController = presentedViewController
+                }
+                topController?.present(self.scanVC, animated: true)
+            }
+        }
+    }
+    
     // MARK: - LXNFCSessionDelegate
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_unlock else { return }
         
-        if resultState == .nfc_session_userCancle {
-            // 用户取消等操作啥也不干
-            return
-        }
-        
-        if resultState == .nfc_session_stateUnknow {
-            // 未知错误
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
-                                                 description: "app_nfc_fail_to_read_default_desc".lx_localized(),
+        self.scanVC.dismiss(animated: true) { [weak self] in
+            guard let self = self else { return }
+            if resultState == .nfc_session_userCancle {
+                // 用户取消等操作啥也不干
+                return
+            }
+            
+            if resultState == .nfc_session_stateUnknow {
+                // 未知错误
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                     description: "app_nfc_fail_to_read_default_desc".lx_localized(),
+                                                     allowCallback: nil)
+                return
+            }
+            
+            if resultState == .nfc_session_overtime_lost_connect {
+                // 连接超时或连接中断
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_title".lx_localized(),
+                                                     description: "app_nfc_fail_to_read_desc".lx_localized(),
+                                                     allowCallback: nil)
+                return
+            }
+            
+            if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
+                // 如果是解锁流程，需要弹出灯灭的指示
+                LXNFCResultHandler.presentLightGuideActionSheet(title: "app_nfc_device_unlocked".lx_localized(), description: "app_nfc_check_led_decrypt_tip".lx_localized())
+                return
+            }
+            
+            if resultState == .nfc_session_unencrypted, !(serialNumber.isNilOrEmpty) {
+                // 该卡还未加密
+                let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
+                                                     description: descriptionStr,
+                                                     allowCallback: nil)
+                return
+            }
+            
+            if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
+                // 设置过密码，且密码校验或序列号不通过
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_fail_to_unlock_title".lx_localized(),
+                                                     description: "app_nfc_card_fail_to_unlock_desc".lx_localized(),
+                                                     allowCallback: nil)
+                return
+            }
+            
+            // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                 description: "app_nfc_worng_card_desc".lx_localized(),
                                                  allowCallback: nil)
-            return
         }
-        
-        if resultState == .nfc_session_overtime_lost_connect {
-            // 连接超时或连接中断
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_title".lx_localized(),
-                                                 description: "app_nfc_fail_to_read_desc".lx_localized(),
-                                                 allowCallback: nil)
-            return
-        }
-        
-        if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
-            // 如果是解锁流程，需要弹出灯灭的指示
-            LXNFCResultHandler.presentLightGuideActionSheet(title: "app_nfc_device_unlocked".lx_localized(), description: "app_nfc_check_led_decrypt_tip".lx_localized())
-            return
-        }
-        
-        if resultState == .nfc_session_unencrypted, !(serialNumber.isNilOrEmpty) {
-            // 该卡还未加密
-            let descriptionStr = "app_nfc_card_not_added_desc".lx_localized()
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_not_added_title".lx_localized(),
-                                                 description: descriptionStr,
-                                                 allowCallback: nil)
-            return
-        }
-        
-        if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
-            // 设置过密码，且密码校验或序列号不通过
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_fail_to_unlock_title".lx_localized(),
-                                                 description: "app_nfc_card_fail_to_unlock_desc".lx_localized(),
-                                                 allowCallback: nil)
-            return
-        }
-        
-        // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                             description: "app_nfc_worng_card_desc".lx_localized(),
-                                             allowCallback: nil)
     }
     
     

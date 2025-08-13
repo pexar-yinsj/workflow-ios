@@ -14,6 +14,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     private var toUpdateSecretKey: Data? = nil   // 待更新的 secretKey
     private var currentProccess: LXNFCProcessType // 当前扫描卡对应的流程（绑卡、解密、更改密码、删除密码等）
     private var selectedCardModel: LXNFCCardModel? = nil // 前一步传入的卡 model，如解锁和修改密码等流程，需要校验从 SSD 里读取出的序列号和传入的 model 的序列号是否一致
+    private var scanView: LXNFCScanCardView?
     
     // MARK: - Init
     init(cardName: String?, toUpdateSecretKey: Data? = nil, toVerifySecretKey: Data, proccess: LXNFCProcessType, selectedCardModel: LXNFCCardModel? = nil) {
@@ -57,13 +58,13 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
         
-        let scanView = LXNFCScanCardView()
-        view.addSubview(scanView)
-        scanView.snp.makeConstraints { make in
+        self.scanView = LXNFCScanCardView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), hideScanBtn: false)
+        view.addSubview(self.scanView!)
+        scanView?.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.bottom.left.right.equalToSuperview()
         }
-        scanView.clickStartScanClosure = { [weak self] in
+        scanView?.clickStartScanClosure = { [weak self] in
             guard let self = self else { return }
             self.startScanAction()
         }
@@ -387,6 +388,9 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     // MARK: - LXNFCSessionDelegate
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+        // 停止动画
+        scanView?.stopAnimation()
+        
         if resultState == .nfc_session_userCancle {
             // 用户取消等操作啥也不干
             return
