@@ -159,6 +159,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     
     // 检测到标签并读取成功
     func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [NFCNDEFTag]) {
+        self.impactFeedbackNotify(.medium)
 #if !APPCLIP
         logInfo("===== NFC read 会话成功读取到 tag 信息")
 #endif
@@ -381,7 +382,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
 #endif
                                 timer.invalidate()
                                 self.clearSession(.nfc_session_success)
-                                self.impactFeedbackNotify(.success)
+                                self.resultFeedbackNotify(.success)
                             }
                         }
                     }
@@ -433,7 +434,12 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     }
     
     // 提供微震反馈
-    private func impactFeedbackNotify (_ type: UINotificationFeedbackGenerator.FeedbackType) {
-        LXHaptic.notify(type)
+    private func impactFeedbackNotify (_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        LXHaptic.notify(style)
+    }
+    
+    // 提供结果的反馈
+    private func resultFeedbackNotify (_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        LXHaptic.resultFeedback(type)
     }
 }

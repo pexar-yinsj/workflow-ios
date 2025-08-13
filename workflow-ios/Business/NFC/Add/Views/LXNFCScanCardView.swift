@@ -31,7 +31,7 @@ class LXNFCScanCardView: LXBaseView {
         label.numberOfLines = 0
         label.text = "app_nfc_fail_to_read_desc".lx_localized()
         label.lineBreakMode = .byWordWrapping
-        label.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
+        label.font = UIFont.systemFont(ofSize: 25, weight: .semibold)
         label.textAlignment = .center
         label.textColor = getLexarColor(type:.color_text0)
         return label

@@ -6,23 +6,25 @@
 //
 
 import UIKit
+import AudioToolbox
 
 enum LXHaptic {
-    static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
-        let generator = UIImpactFeedbackGenerator(style: style)
-        generator.prepare()
-        generator.impactOccurred()
+    static func notify(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        // 在主线程触发震动
+        DispatchQueue.main.async {
+            // 方法 1: UIFeedbackGenerator
+            let generator = UIImpactFeedbackGenerator(style: style)
+            generator.impactOccurred()
+            // 方法 2: 系统震动 (短震)
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        }
     }
-
-    static func selection() {
-        let generator = UISelectionFeedbackGenerator()
-        generator.prepare()
-        generator.selectionChanged()
-    }
-
-    static func notify(_ type: UINotificationFeedbackGenerator.FeedbackType) {
-        let generator = UINotificationFeedbackGenerator()
-        generator.prepare()
-        generator.notificationOccurred(type)
+    
+    static func resultFeedback(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        DispatchQueue.main.async {
+            let generator = UINotificationFeedbackGenerator()
+            generator.prepare()
+            generator.notificationOccurred(type)
+        }
     }
 }
