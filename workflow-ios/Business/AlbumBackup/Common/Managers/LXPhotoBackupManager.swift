@@ -716,11 +716,16 @@ class LXPhotoBackupManager {
 
     // 生成存放备份文件的文件夹名称（包含设备型号）
     static func generateAlbumBackupFolderName() -> String {
-        let deviceModel = UIDevice.current.modelName // e.g., iPhone15
+        let deviceModel = getCurrentDeviceModelName() // e.g., iPhone15
         let backupFolderName = getBackupRootFolderName() + "/" + deviceModel
         return backupFolderName
     }
     
+    /// 获取当前设备的完整相册备份路径（带唯一设备文件夹名）
+    static func getCurrentDeviceModelName() -> String {
+        return LXPhoneInfoDAO.shared.fetchCurrentModelFolderName()
+    }
+
     // MARK: -- 清理操作
     // 同步清除
     private func cancelFileOperations() {

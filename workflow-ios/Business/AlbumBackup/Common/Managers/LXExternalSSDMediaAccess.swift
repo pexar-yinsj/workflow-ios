@@ -213,7 +213,8 @@ class LXExternalSSDMediaAccess {
                         isDeleted: false,
                         fromResource: 1,
                         duration: 0,
-                        fileAssetIdentifier: fileName // TODO 从磁盘上扫进来的文件，没有AssetIdentifier
+                        fileAssetIdentifier: fileName, // TODO 从磁盘上扫进来的文件，没有AssetIdentifier
+                        uniqueDeviceId: UIDevice.persistentVendorID // 新增设备唯一字段
                     )
 
                     newFileRecords.append(fileRecord)

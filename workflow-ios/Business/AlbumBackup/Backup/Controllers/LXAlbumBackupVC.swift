@@ -872,11 +872,13 @@ extension LXAlbumBackupVC{
                     
                     // TODO:Comic[DatabaseMigration]
                     try LXDatabaseManager.shared.setupDatabase(usbURL: resolvedUrl)
+                    // 注册或更新手机到磁盘记录上
+                    try LXPhoneInfoDAO.shared.registerOrUpdateCurrentPhoneInDisk()
                     
                     desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
                     
                 } else {
-                    print("Failed to resolve the URL from bookmark data")
+                    logError("Failed to resolve the URL from bookmark data")
                     return
                 }
                 isSSDAccessable = true

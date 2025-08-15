@@ -204,4 +204,26 @@ extension UIDevice {
         guard status == errSecSuccess, let data = item as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
+    
+    
+    // MARK: - Helpers
+    /// 获取硬件标识（如 iPhone16,1）
+    static func hardwareIdentifier() -> String {
+        var sysinfo = utsname(); uname(&sysinfo)
+        return Mirror(reflecting: sysinfo.machine).children.reduce("") { acc, elem in
+            guard let v = elem.value as? Int8, v != 0 else { return acc }
+            return acc + String(UnicodeScalar(UInt8(v)))
+        }
+    }
+    
+    /// 设备总容量（MB）
+    static func totalStorageMB() -> Int? {
+        do {
+            let attrs = try FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
+            if let total = (attrs[.systemSize] as? NSNumber)?.int64Value {
+                return Int(total / 1024 / 1024)
+            }
+        } catch { }
+        return nil
+    }
 }

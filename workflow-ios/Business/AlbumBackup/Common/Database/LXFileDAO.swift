@@ -246,6 +246,7 @@ final class LXFileDAO {
             // 查询所有符合条件的记录的 ID 列表
             try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .select(FileRecord.Columns.id)
                 .asRequest(of: Int64.self)
@@ -259,6 +260,7 @@ final class LXFileDAO {
             // 查询所有符合条件的记录
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .order(FileRecord.Columns.file_creation_time.desc) // 按 fileCreationTime 倒序
                 .fetchAll(db)
@@ -276,6 +278,7 @@ final class LXFileDAO {
             return try dbPool.read { db in
                 let query = FileRecord
                     .filter(FileRecord.Columns.disk_id == diskId) // 确保是同一个磁盘
+                    .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID) // 确保是同一个手机
                     .filter(FileRecord.Columns.is_deleted == false) // 排除已删除的记录
                     .filter(FileRecord.Columns.id > maxId) // 比 maxId 更大的记录
                     .order(FileRecord.Columns.file_creation_time.desc) // 按创建时间倒序排列
@@ -301,9 +304,9 @@ final class LXFileDAO {
                 sql: """
                 SELECT MAX(id) AS maxId, COUNT(*) AS totalCount
                 FROM lx_media_backup
-                WHERE disk_id = ? AND is_deleted = ?
+                WHERE disk_id = ? AND unique_device_id = ? AND is_deleted = ?
                 """,
-                arguments: [diskId, false]
+                arguments: [diskId,UIDevice.persistentVendorID, false]
             )
             
             // 提取 maxID 和 totalCount
@@ -315,6 +318,7 @@ final class LXFileDAO {
             // 按 file_creation_time DESC, id DESC 拉取第一页
             let initialRecords = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .order(FileRecord.Columns.file_creation_time.desc, FileRecord.Columns.id.desc)
                 .limit(pageSize)
@@ -337,6 +341,7 @@ final class LXFileDAO {
             // 按照 file_creation_time 和 id 分页查询
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .filter(
                     FileRecord.Columns.file_creation_time < lastCreationTime ||
@@ -358,6 +363,7 @@ final class LXFileDAO {
         try dbPool.read { db in
             var query = FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
+                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .order(FileRecord.Columns.file_creation_time.desc)
                 .limit(pageSize)
@@ -412,9 +418,9 @@ final class LXFileDAO {
             try String.fetchAll(
                 db,
                 sql: """
-                SELECT file_asset_identifier FROM lx_media_backup WHERE disk_id = ? AND is_deleted = ? AND from_resource = 0
+                SELECT file_asset_identifier FROM lx_media_backup WHERE disk_id = ? AND unique_device_id = ? AND is_deleted = ? AND from_resource = 0
                 """,
-                arguments: [diskId, false]
+                arguments: [diskId,UIDevice.persistentVendorID, false]
             )
         }
     }
@@ -463,6 +469,7 @@ final class LXFileDAO {
         try dbPool.write { db in
             try FileRecord
                 .filter(Column("disk_id") == diskId)
+                .filter(Column("unique_device_id") == UIDevice.persistentVendorID)
                 .deleteAll(db)
         }
     }
@@ -539,7 +546,8 @@ extension LXFileDAO {
             isDeleted: false,
             fromResource: mediaItem.fromResource ,// 0: 来自app备份 1: 来自外部磁盘扫描
             duration: mediaItem.videoDuration,
-            fileAssetIdentifier: mediaItem.asset?.localIdentifier ?? "unknown"
+            fileAssetIdentifier: mediaItem.asset?.localIdentifier ?? "unknown",
+            uniqueDeviceId: UIDevice.persistentVendorID // 新增设备唯一字段
         )
         
         return record

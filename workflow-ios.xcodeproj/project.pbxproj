@@ -520,6 +520,9 @@
 		DEC896272DBE323800FD8A93 /* LXDebugger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXDebugger.swift */; };
 		DEC896282DBE323800FD8A93 /* LXDebugger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXDebugger.swift */; };
 		DEC896292DBE323800FD8A93 /* LXDebugger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC896262DBE321A00FD8A93 /* LXDebugger.swift */; };
+		E90F60A22E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */; };
+		E90F60A32E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */; };
+		E90F60A42E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */; };
 		E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
 		E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */; };
@@ -1129,6 +1132,7 @@
 		DE76A3D42DF9C5770033FA44 /* LXNFCCardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCardStore.swift; sourceTree = "<group>"; };
 		DEC896262DBE321A00FD8A93 /* LXDebugger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXDebugger.swift; sourceTree = "<group>"; };
 		DF92D26A79642796C214980A /* libPods-Lexar-Domestic-Appclips.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Lexar-Domestic-Appclips.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPhoneInfoDAO.swift; sourceTree = "<group>"; };
 		E91B93EF2CF0653200A19629 /* LXURLExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXURLExtensions.swift; sourceTree = "<group>"; };
 		E92A70382CA95BC0006851BB /* LXMediaListBaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXMediaListBaseView.swift; sourceTree = "<group>"; };
 		E92A703A2CA9793E006851BB /* LXSSDMediaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSSDMediaListView.swift; sourceTree = "<group>"; };
@@ -2117,6 +2121,7 @@
 				E9C50C1F2D229F7B0097F1DA /* LXFileRecord.swift */,
 				E9C50C212D229F9B0097F1DA /* LXFileDAO.swift */,
 				E9C50C252D22A07E0097F1DA /* LXDatabaseCleanupService.swift */,
+				E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */,
 			);
 			path = Database;
 			sourceTree = "<group>";
@@ -2778,6 +2783,7 @@
 				DE4394AB2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9402DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9502DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				E90F60A22E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */,
 				DE51574D2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				122B439B2C3BBA1100D05423 /* UIResponder+Extensions.swift in Sources */,
@@ -3093,6 +3099,7 @@
 				DE4394AD2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9422DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9522DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				E90F60A32E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				E97B0C3D2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
 				DE51574F2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				E98145692CE1E5DC009A9E91 /* LXAlbumBackupVC.swift in Sources */,
@@ -3320,6 +3327,7 @@
 				DE4394AC2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9412DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9512DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				E90F60A42E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				E97B0C3E2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
 				DE51574E2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
 				E98145CC2CE1E5F2009A9E91 /* LXAlbumBackupVC.swift in Sources */,

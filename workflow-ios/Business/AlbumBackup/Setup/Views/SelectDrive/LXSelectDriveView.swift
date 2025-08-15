@@ -278,10 +278,13 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
                
                 // TODO:Comic[DatabaseMigration]
                 do {
+                    //  实始化数据库
                     try LXDatabaseManager.shared.setupDatabase(usbURL: backupDiskURL)
-                    print("Database initialized successfully.")
+                    // 注册或更新手机到磁盘记录上
+                    try LXPhoneInfoDAO.shared.registerOrUpdateCurrentPhoneInDisk()
+                    logInfo("Database initialized successfully.")
                 } catch {
-                    print("Failed to set up database: \(error)")
+                    logInfo("Failed to set up database: \(error)")
                 }
                 
                 LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
