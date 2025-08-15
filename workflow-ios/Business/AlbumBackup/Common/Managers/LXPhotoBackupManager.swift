@@ -214,7 +214,7 @@ class LXPhotoBackupManager {
     /// 在外接盘目录下搜索存放备份文件的目录，如果没有就创建，如果已经有改目录则直接返回 URL
     func createOrRetrieveBackupFolderInSSD(usbURL: URL) -> URL {
         // 获取备份文件夹路径
-        let rootBackupFolderName = LXPhotoBackupManager.shared?.generateAlbumBackupFolderName() ?? "-"
+        let rootBackupFolderName = LXPhotoBackupManager.generateAlbumBackupFolderName()
         let rootBackupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
         
         // 请求访问安全作用域资源
@@ -702,13 +702,24 @@ class LXPhotoBackupManager {
         }
     }
     
-    // 生成存放备份文件的文件夹名称
-    func generateAlbumBackupFolderName() -> String {
-        let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
-        let backupFolderName = "Lexar Photos Backup/" + deviceModel
+//    // 生成存放备份文件的文件夹名称
+//    func generateAlbumBackupFolderName() -> String {
+//        let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
+//        let backupFolderName = "Lexar Photos Backup/" + deviceModel
+//        return backupFolderName
+//    }
+        
+    // 返回备份根目录名称（不包含设备型号）
+    static func getBackupRootFolderName() -> String {
+        return "Lexar Photos Backup"
+    }
+
+    // 生成存放备份文件的文件夹名称（包含设备型号）
+    static func generateAlbumBackupFolderName() -> String {
+        let deviceModel = UIDevice.current.modelName // e.g., iPhone15
+        let backupFolderName = getBackupRootFolderName() + "/" + deviceModel
         return backupFolderName
     }
-        
     
     // MARK: -- 清理操作
     // 同步清除

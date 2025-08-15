@@ -8,6 +8,27 @@
 import GRDB
 import Foundation
 
+
+// 统一错误
+enum LXDBError: Error {
+    case notOpen
+}
+
+// 关键：给 Optional<DatabasePool> 加同名 read / write
+extension Optional where Wrapped == DatabasePool {
+    @inline(__always)
+    func read<T>(_ block: (Database) throws -> T) throws -> T {
+        guard let pool = self else { throw LXDBError.notOpen }
+        return try pool.read(block)
+    }
+
+    @inline(__always)
+    func write<T>(_ block: (Database) throws -> T) throws -> T {
+        guard let pool = self else { throw LXDBError.notOpen }
+        return try pool.write(block)
+    }
+}
+
 /// 对 FileRecord 进行常规增删改查
 final class LXFileDAO {
     
@@ -15,7 +36,7 @@ final class LXFileDAO {
     private init() {}
     
     /// 获取 DatabasePool
-    private var dbPool: DatabasePool {
+    private var dbPool: DatabasePool? {
         return LXDatabaseManager.shared.dbPool
     }
     
@@ -524,3 +545,5 @@ extension LXFileDAO {
         return record
     }
 }
+
+

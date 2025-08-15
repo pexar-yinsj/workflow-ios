@@ -275,7 +275,18 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
                 self.diskInfo = diskInfo
                 LXAlbumBackupSetManager.shared.setSelecteSsdDiskInfo(selecteSsdDiskInfo: diskInfo)
                 let backupDiskURL = diskInfo.findRootDirectory()
+               
+                // TODO:Comic[DatabaseMigration]
+                do {
+                    try LXDatabaseManager.shared.setupDatabase(usbURL: backupDiskURL)
+                    print("Database initialized successfully.")
+                } catch {
+                    print("Failed to set up database: \(error)")
+                }
+                
                 LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: backupDiskURL)
+                
+                
                 self.configNextButtonStatus(enable: true)
                 self.startDiskMonitoring()
             }

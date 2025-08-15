@@ -241,6 +241,16 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
                 LXReportManager.shared.trackCustomEvent(eventName: socialMediaModel.eventKey)
             }
         case let aboutItemModel as LXAboutItemModel:
+            // ✅ 先尝试解析 URL（可能是自定义 scheme，也可能是 http/https）
+             guard !aboutItemModel.url.isEmpty, let url = URL(string: aboutItemModel.url) else { return }
+            
+            // 1) 自定义指令：lexar-action://clear-app-unique-id
+            if url.scheme == "lexar-action" {
+                tableView.deselectRow(at: indexPath, animated: true)
+                handleLexarAction(url: url)   // ← 见下方实现
+                return
+            }
+
             // 点击了 About Item 的 cell
             if !aboutItemModel.url.lx_isValidWebURL { return }
             tableView.deselectRow(at: indexPath, animated: true)
@@ -248,5 +258,16 @@ extension LXMoreVC: UITableViewDelegate, UITableViewDataSource {
         default:
             print("Do Nothing!!!")
         }
+    }
+    
+    private func handleLexarAction(url: URL) {
+        #if DEBUG || TESTFLIGHT
+        switch url.host {
+        case "clear-app-unique-id":
+            UIDevice.clearPersistentVendorIDFromKeychain()
+        default:
+            break
+        }
+        #endif
     }
 }

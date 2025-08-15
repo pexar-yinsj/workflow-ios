@@ -108,7 +108,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
             case 0:
                 let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupSetupDriveCell", for: indexPath) as! LXBackupSetupDriveCell
                 cell.selectionStyle = .none
-                let rootBackupFolerName = LXPhotoBackupManager.shared?.generateAlbumBackupFolderName() ?? "Lexar Photos Backup/Unknown"
+                let rootBackupFolerName = LXPhotoBackupManager.generateAlbumBackupFolderName() ?? "Lexar Photos Backup/Unknown"
                 cell.configContainView(title: "app_album_backup_driver".lx_localized(), des: String(format:  "app_album_backup_destination_folder".lx_localized(), rootBackupFolerName))
                 return cell
             case 1:

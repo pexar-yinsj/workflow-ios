@@ -869,7 +869,12 @@ extension LXAlbumBackupVC{
             do {
                 url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
                 if let resolvedUrl = url {
+                    
+                    // TODO:Comic[DatabaseMigration]
+                    try LXDatabaseManager.shared.setupDatabase(usbURL: resolvedUrl)
+                    
                     desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
+                    
                 } else {
                     print("Failed to resolve the URL from bookmark data")
                     return
@@ -1257,12 +1262,18 @@ extension LXAlbumBackupVC{
     private func checkExternalDriveDetectionStatus() {
         if !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
             self.isSSDConnected = false
+            // 关闭数据库
+            LXDatabaseManager.shared.closeIfOpen()
+            
             LXPhotoBackupManager.shared?.isExternalDriveConnected = false
             // 没有连接弹出错误view
             self.statusView.configure(with: .noDetectedDrives)
             self.backListVC?.statusView?.configure(with: .noDetectedDrives)
             // 还要做清理工作 TODO:Comic
 //            self.clearManagerResources()
+            
+            // 确保数据库已建立（内部已做 isOpen 判断，不会重复创建）
+            LXDatabaseManager.shared.resetupDatabaseIfNeeded()
         }
         else
         {

@@ -7,6 +7,11 @@
 import Foundation
 
 extension UIDevice {
+    // MARK: - Constants
+    private static let uniqueIDService = "com.lexar.app.uniqueid.service"
+    private static let uniqueIDAccount = "persistentVendorID"
+    
+    
     var modelName: String {
         var systemInfo = utsname()
         uname(&systemInfo)
@@ -118,5 +123,85 @@ extension UIDevice {
         ]
         
         return deviceMap[identifier] ?? identifier // Return identifier if not found
+    }
+    
+    /// App 的持久唯一 ID（优先 Keychain；无则用 IDFV 生成并写入 Keychain）
+    static var persistentVendorID: String {
+        if let saved = keychainRead(service: uniqueIDService, account: uniqueIDAccount) {
+            return saved
+        }
+        // 首次：用 IDFV（拿不到就用随机 UUID）并落盘到 Keychain
+        let base = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
+        _ = keychainSave(value: base, service: uniqueIDService, account: uniqueIDAccount)
+        return base
+    }
+    
+    /// 清除 Keychain 中的持久唯一 ID（建议仅在 DEBUG/TESTFLIGHT 调用）
+    static func clearPersistentVendorIDFromKeychain() {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: uniqueIDService,
+            kSecAttrAccount as String: uniqueIDAccount
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        switch status {
+        case errSecSuccess:
+            logDebug("✅ Cleared Keychain item: \(uniqueIDService)/\(uniqueIDAccount)")
+        case errSecItemNotFound:
+            logDebug("ℹ️ Keychain item not found: \(uniqueIDService)/\(uniqueIDAccount)")
+        default:
+            logDebug("❌ Failed to clear Keychain item, status: \(status)")
+        }
+    }
+    
+    /// 重新生成并写入一个新的持久唯一 ID（可用于测试）
+    static func regeneratePersistentVendorID() -> String {
+        let newID = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
+        _ = keychainSave(value: newID, service: uniqueIDService, account: uniqueIDAccount)
+        return newID
+    }
+    
+    // MARK: - Keychain helpers
+    @discardableResult
+    private static func keychainSave(value: String, service: String, account: String) -> Bool {
+        let data = Data(value.utf8)
+        
+        // 若已存在则走更新
+        if keychainRead(service: service, account: account) != nil {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account
+            ]
+            let attrs: [String: Any] = [
+                kSecValueData as String: data
+            ]
+            return SecItemUpdate(query as CFDictionary, attrs as CFDictionary) == errSecSuccess
+        }
+        
+        // 不存在则新增
+        let addQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data,
+            // 解锁一次后即可用，重启后也可用
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
+        ]
+        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
+    }
+    
+    private static func keychainRead(service: String, account: String) -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        guard status == errSecSuccess, let data = item as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 }

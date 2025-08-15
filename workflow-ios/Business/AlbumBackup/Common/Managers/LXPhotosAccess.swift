@@ -461,6 +461,11 @@ class LXPhotosAccess {
         // 任务开始，标记 isInitializing 为 true
         isInitializing = true
         
+        // 0. 确认数据库是否可用（外接盘已连则尝试按需建立）
+        if LXPhotoBackupManager.shared?.isExternalDriveConnected == true {
+            LXDatabaseManager.shared.resetupDatabaseIfNeeded()  // 内部已做 isOpen 幂等判断
+        }
+        
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
             defer { self.isInitializing = false } // 确保任务完成后重置 isInitializing

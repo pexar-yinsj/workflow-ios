@@ -157,12 +157,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     /// 初始化数据库的方法
     private func initializeDatabase() {
-        do {
-            try LXDatabaseManager.shared.setupDatabase()
-            print("Database initialized successfully.")
-        } catch {
-            print("Failed to set up database: \(error)")
-        }
+//        do {
+//            try LXDatabaseManager.shared.setupDatabase()
+//            print("Database initialized successfully.")
+//        } catch {
+//            print("Failed to set up database: \(error)")
+//        }
     }
 
 }

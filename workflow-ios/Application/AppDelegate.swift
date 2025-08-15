@@ -40,6 +40,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //        // 初始化数据上报
 //        LXReportManager.shared.initialize()
         
+        // 打印app 唯一id
+        let appUniqueID = UIDevice.persistentVendorID
+        logDebug("[AppDelegate]--App Unique ID:", appUniqueID)
+        
         return true
     }
 

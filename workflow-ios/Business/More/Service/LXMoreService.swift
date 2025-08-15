@@ -103,7 +103,16 @@ class LXMoreService: LXBaseService {
         versionItem.url = ""
         versionItem.info = "V\(appVersion ?? "Unknown")"
         
-        return [useItem, privacyItem, versionItem]
+        var items = [useItem, privacyItem, versionItem]
+        
+        #if DEBUG || TESTFLIGHT
+                let clearKeychainItem = LXAboutItemModel()
+                clearKeychainItem.name = "Clear App Unique ID"
+                clearKeychainItem.url  = "lexar-action://clear-app-unique-id" // 自定义“指令”scheme
+                items.append(clearKeychainItem)
+        #endif
+        
+        return items
     }
         
     /// 将 MMKV 的 key 拼接上对应的 LanguageCode，防止切换语言后传参的时间戳不变导致了数据未更新
