@@ -369,7 +369,7 @@
 "app_nfc_fail_to_read_desc" = "將 Lexar TouchLock SSD 放置在手機的攝像頭區域附近幾秒鐘";
 "app_nfc_closed_desc" = "要使用此功能，請在手機設置中啟用 NFC";
 "app_nfc_unsupported_desc" = "您的設備不支持 NFC";
-"app_nfc_card_added_desc" = "請轉到“添加設備”並單擊“重新添加”以重試";
+"app_nfc_card_added_desc" = "此硬碟已添加到另一部手機。要在這部手機上使用NFC解鎖，請點擊「重新添加」。";
 "app_nfc_card_not_added_desc" = "裝置尚未設定 請返回主頁並選擇「添加裝置」以添加裝置";
 "app_nfc_card_password_wrong_desc" = "請驗證設備並重新輸入密碼";
 "app_nfc_card_recovery_wrong_desc" = "請驗證設備和恢復密鑰";

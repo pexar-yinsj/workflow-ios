@@ -368,7 +368,7 @@
 "app_nfc_fail_to_read_desc" = "Placez le Lexar TouchLock SSD près de la zone de la caméra du téléphone pendant quelques secondes.";
 "app_nfc_closed_desc" = "Pour utiliser cette fonctionnalité, veuillez activer le NFC dans les paramètres de votre téléphone.";
 "app_nfc_unsupported_desc" = "Votre appareil ne prend pas en charge le NFC.";
-"app_nfc_card_added_desc" = "Accédez à « Ajouter un appareil » et cliquez sur « Réajouter » pour réessayer.";
+"app_nfc_card_added_desc" = "Ce disque a été ajouté à un autre téléphone. Pour utiliser le déverrouillage NFC avec ce téléphone, veuillez taper sur « Ré-ajouter ».";
 "app_nfc_card_not_added_desc" = "L'appareil n'est pas configuré. Veuillez revenir à la page d'accueil et sélectionner « Ajouter un appareil » pour ajouter l'appareil.";
 "app_nfc_card_password_wrong_desc" = "Veuillez vérifier l'appareil et ressaisir le mot de passe.";
 "app_nfc_card_recovery_wrong_desc" = "Veuillez vérifier l'appareil et la clé de récupération.";

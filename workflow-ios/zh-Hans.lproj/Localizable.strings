@@ -319,7 +319,7 @@
 "app_nfc_device_unlocked" = "设备已解锁";
 "app_nfc_incorrect_password_tip" = "密码错误";
 "app_nfc_incorrect_recovery_key_tip" = "恢复密钥错误";
-"app_nfc_hold_device_tip" = "将硬盘连接到iPhone/PC，并轻触其靠近摄像头的\nNFC区域";
+"app_nfc_hold_device_tip" = "将硬盘连接到iPhone/PC，\n并轻触其靠近摄像头的NFC区域";
 "app_nfc_unlocking_not_move_tip" = "正在解锁，请等待%@秒";
 "app_nfc_readd_not_move_tip" = "正在重新添加设备，请等待%@秒";
 "app_nfc_modifypw_not_move_tip" = "正在更改密码，请等待%@秒";
@@ -366,7 +366,7 @@
 "app_nfc_fail_to_read_desc" = "将 Lexar TouchLock SSD 放置在手机的摄像头区域附近几秒钟";
 "app_nfc_closed_desc" = "要使用此功能，请在手机设置中启用 NFC";
 "app_nfc_unsupported_desc" = "您的设备不支持 NFC";
-"app_nfc_card_added_desc" = "请转到“添加设备”并单击“重新添加”以重试";
+"app_nfc_card_added_desc" = "此硬盘已添加到另一部手机。要在这部手机上使用NFC解锁，请点击“重新添加”。";
 "app_nfc_card_not_added_desc" = "设备尚未设置，请返回主页并选择“添加设备”以添加设备";
 "app_nfc_card_password_wrong_desc" = "请验证设备并重新输入密码";
 "app_nfc_card_recovery_wrong_desc" = "请验证设备和恢复密钥";

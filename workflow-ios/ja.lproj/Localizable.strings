@@ -368,7 +368,7 @@
 "app_nfc_fail_to_read_desc" = "Lexar TouchLock SSD をスマートフォンのカメラエリア付近に数秒間置いてください";
 "app_nfc_closed_desc" = "この機能を使用するには、携帯電話の設定でNFCを有効にしてください。";
 "app_nfc_unsupported_desc" = "お使いのデバイスはNFCをサポートしていません。";
-"app_nfc_card_added_desc" = "「デバイスを追加」に移動し、「再追加」をクリックして再試行してください。";
+"app_nfc_card_added_desc" = "このドライブは別の携帯電話に追加されています。この携帯電話でNFC解除を使用するには、「再追加」をタップしてください。";
 "app_nfc_card_not_added_desc" = "デバイスが設定されていません ホームページに戻り、「デバイスを追加」を選択してデバイスを追加してください";
 "app_nfc_card_password_wrong_desc" = "デバイスを確認してパスワードを再入力してください。";
 "app_nfc_card_recovery_wrong_desc" = "デバイスと復旧キーを確認してください。";
