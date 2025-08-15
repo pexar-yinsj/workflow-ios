@@ -85,7 +85,7 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
         
         starImageView.snp.makeConstraints { make in
             make.left.top.equalTo(0)
-            make.width.height.equalTo(27)
+            make.width.height.equalTo(24)
         }
         iconImageView.snp.makeConstraints { make in
             make.left.equalTo(12)
