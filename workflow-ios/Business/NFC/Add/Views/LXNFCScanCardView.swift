@@ -66,11 +66,6 @@ class LXNFCScanCardView: UIView {
     deinit {
         animationView.stop()
     }
-
-    // MARK: - Public Methods
-    public func stopAnimation () {
-        animationView.stop()
-    }
     
     // MARK: - Private Methods
     private func setupUI(hideScanBtn: Bool = false) {
