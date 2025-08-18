@@ -1,7 +1,7 @@
 #source 'https://github.com/CocoaPods/Specs.git'
-#source 'https://cdn.cocoapods.org/'
+source 'https://cdn.cocoapods.org/'
 # 如果需要国内镜像，可启用下方（例如清华镜像）
- source 'https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
+# source 'https://mirrors.tuna.tsinghua.edu.cn/git/CocoaPods/Specs.git'
 
 platform :ios, '17.0'
 
@@ -26,6 +26,10 @@ def common_pods
   pod 'GRDB.swift'
   pod 'Alamofire'
   pod 'SwiftyBeaver' #日志工具
+  
+  #加密工具
+  pod 'GRDB.swift/SQLCipher'
+  pod 'SQLCipher'
   
 end
 

@@ -1258,6 +1258,11 @@
 			path = "Lexar-Domestic-Appclips";
 			sourceTree = "<group>";
 		};
+		E90F60DF2E4F265B00A00A32 /* Crypto */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Crypto;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2116,6 +2121,7 @@
 		E9C50C1A2D22985A0097F1DA /* Database */ = {
 			isa = PBXGroup;
 			children = (
+				E90F60DF2E4F265B00A00A32 /* Crypto */,
 				E9C50C1B2D229D3D0097F1DA /* LXDatabaseManager.swift */,
 				E9C50C1D2D229F470097F1DA /* LXDatabaseMigrator.swift */,
 				E9C50C1F2D229F7B0097F1DA /* LXFileRecord.swift */,
@@ -2160,6 +2166,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E90F60DF2E4F265B00A00A32 /* Crypto */,
 			);
 			name = Lexar;
 			productName = "workflow-ios";
@@ -2228,6 +2237,9 @@
 			dependencies = (
 				DE76A3C12DF957A90033FA44 /* PBXTargetDependency */,
 			);
+			fileSystemSynchronizedGroups = (
+				E90F60DF2E4F265B00A00A32 /* Crypto */,
+			);
 			name = "Lexar-Domestic";
 			productName = "workflow-ios";
 			productReference = E98145942CE1E5DC009A9E91 /* Lexar-Domestic.app */;
@@ -2250,6 +2262,9 @@
 			);
 			dependencies = (
 				DE4243202DFACD0000E853CD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E90F60DF2E4F265B00A00A32 /* Crypto */,
 			);
 			name = "Lexar-International";
 			productName = "workflow-ios";
