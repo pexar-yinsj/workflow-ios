@@ -154,7 +154,7 @@ final class LXDatabaseManager {
         // ★ 统一 Raw Key：十六进制字符串
         let rawKeyHex = try LexarDBCrypto.rawKeyHex(hiddenDBFolderURL: hiddenFolderURL)
         // 建议开发期打印核对，正式版去掉：
-        print("[DB RAW KEY HEX] \(rawKeyHex)")
+        logDebug("[DB RAW KEY HEX] \(rawKeyHex)")
         
         var config = Configuration()
         config.prepareDatabase { db in
