@@ -125,7 +125,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 guard let self = self else { return }
                 self.navigationController?.popToRootViewController(animated: true)
             }
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_added_title".lx_localized(),
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_device_exist_title".lx_localized(),
                                                  description: "app_nfc_card_device_exist_desc".lx_localized(),
                                                  allowCallback: okAction)
             return

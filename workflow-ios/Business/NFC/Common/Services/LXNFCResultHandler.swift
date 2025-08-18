@@ -11,12 +11,14 @@ import UIKit
 class LXNFCResultHandler: NSObject {
     
     // NFC 流程结束后展示灯灭的 actionsheet
-    public static func presentLightGuideActionSheet (title: String? = nil, description: String? = nil) {
+    public static func presentLightGuideActionSheet(title: String? = nil, description: String? = nil) {
         DispatchQueue.main.async {
             let actionSheet = LXNFCLightGuideActionSheet()
             actionSheet.configSheetWithMsg(title: title, description: description)
-            let actionSheetVC = LXActionSheetVC(customContentView: actionSheet, topViewType: LXActionSheetTopViewType.k_close)
-            actionSheetVC.backgroundColor = getLexarColor(type:.color_card0)
+            let actionSheetVC = LXActionSheetVC(customContentView: actionSheet,
+                                                topViewType: LXActionSheetTopViewType.k_close)
+            actionSheetVC.backgroundColor = getLexarColor(type: .color_card0)
+
             if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                let topWindow = windowScene.windows.first(where: { $0.isKeyWindow }) {
                 var topController = topWindow.rootViewController
@@ -24,6 +26,13 @@ class LXNFCResultHandler: NSObject {
                     topController = presentedViewController
                 }
                 topController?.present(actionSheetVC, animated: false)
+
+                // === 延时 3 秒后检查是否还在展示 ===
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    if actionSheetVC.presentingViewController != nil {
+                        actionSheetVC.dismiss(animated: true, completion: nil)
+                    }
+                }
             }
         }
     }
