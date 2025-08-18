@@ -126,90 +126,79 @@ final class LXDatabaseManager {
     /// 计算并确保外接盘数据库路径存在：.../<BackupRoot>/.lexar_db/db.sqlite
     func externalDatabasePath(usbURL: URL) throws -> URL {
         let fm = FileManager.default
-        
-        // 备份根目录（与 createOrRetrieveBackupFolderInSSD 逻辑保持一致）
         let rootBackupFolderName = LXPhotoBackupManager.getBackupRootFolderName()
         let rootBackupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName, isDirectory: true)
         if !fm.fileExists(atPath: rootBackupFolderURL.path) {
             try fm.createDirectory(at: rootBackupFolderURL, withIntermediateDirectories: true, attributes: nil)
             print("[LXDatabaseManager] Root backup folder created at \(rootBackupFolderURL)")
         }
-        
-        // 可选：若你有 configureBackupFolder(...)，可在此调用
-        // try? configureBackupFolder(backupFolderURL: rootBackupFolderURL)
-        
-        // 隐藏数据库目录 .lexar_db/
         let hiddenDBFolderURL = rootBackupFolderURL.appendingPathComponent(".lexar_db", isDirectory: true)
         if !fm.fileExists(atPath: hiddenDBFolderURL.path) {
             try fm.createDirectory(at: hiddenDBFolderURL, withIntermediateDirectories: true, attributes: nil)
             print("[LXDatabaseManager] Hidden DB folder created at \(hiddenDBFolderURL)")
         }
-        
-        // 数据库文件路径
         return hiddenDBFolderURL.appendingPathComponent("LexarDatabase_external.sqlite", isDirectory: false)
     }
-    
+
+    /// 用 Raw Key（十六进制）打开/创建加密库（SQLCipher 4）
     func setupDatabase(usbURL: URL) throws {
         guard usbURL.startAccessingSecurityScopedResource() else {
             throw NSError(domain: "LXDB", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
         }
         defer { usbURL.stopAccessingSecurityScopedResource() }
-
-        let dbURL = try externalDatabasePath(usbURL: usbURL)        // .../.lexar_db/db.sqlite
-        let hiddenFolderURL = dbURL.deletingLastPathComponent()     // .../.lexar_db
-        let passphrase = try LexarDBCrypto.appWidePassphrase(hiddenDBFolderURL: hiddenFolderURL)
-        print("[DB RAW KEY HEX] \(passphrase.map { String(format:"%02x",$0) }.joined())")
-        let fm = FileManager.default
-        let path = dbURL.path
-
-        if fm.fileExists(atPath: path) {
-            let looksPlain   = isPlainSQLiteHeader(dbURL)
-            let openAsCipher = canOpenAsEncrypted(path: path, passphrase: passphrase)
-            if looksPlain || !openAsCipher {
-                let tmpEnc = path + ".enc.tmp"
-                try? fm.removeItem(atPath: tmpEnc)
-                try encryptPlainDatabaseInPlace(sourcePath: path,
-                                                destTmpPath: tmpEnc,
-                                                passphrase: passphrase)
-                print("🔐 Upgraded legacy plaintext DB to SQLCipher.")
-            }
-        } else {
-            // 新库，后面的 DatabasePool 会按口令直接创建为加密库
-        }
-
-        // 用口令打开/创建加密库
+        
+        let dbURL = try externalDatabasePath(usbURL: usbURL)
+        let hiddenFolderURL = dbURL.deletingLastPathComponent()
+        
+        // ★ 统一 Raw Key：十六进制字符串
+        let rawKeyHex = try LexarDBCrypto.rawKeyHex(hiddenDBFolderURL: hiddenFolderURL)
+        // 建议开发期打印核对，正式版去掉：
+        print("[DB RAW KEY HEX] \(rawKeyHex)")
+        
         var config = Configuration()
         config.prepareDatabase { db in
-            // 先设兼容等级（等价于 DB Browser 里的 “SQLCipher 4 defaults”）
+            // 1) 兼容 SQLCipher 4（默认 HMAC_SHA256 / PBKDF2_SHA256；raw key 不走 KDF）
             try db.execute(sql: "PRAGMA cipher_compatibility = 4")
-            // 再设 key（usePassphrase）
-            try db.usePassphrase(passphrase)
-
-            // 可选：若想固定这些默认值，声明一遍（对已存在库不会改变历史参数）
-            try db.execute(sql: "PRAGMA kdf_iter = 256000")
-            try db.execute(sql: """
-                PRAGMA cipher_page_size = 4096;
-                PRAGMA secure_delete    = ON;
-                PRAGMA temp_store       = MEMORY;
-            """)
+            // 2) 页大小与 iOS 端一致
+            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
+            // 3) 设置 Raw Key（十六进制）
+            try db.execute(sql: "PRAGMA key = \"x'\(rawKeyHex)'\"")
+            // ⚠️ 不要设 kdf_iter（raw key 下不会参与派生）；设了也无害，但容易混淆
         }
-
-        let pool = try DatabasePool(path: path, configuration: config)
-
-        // 跑迁移
+        
+        let pool = try DatabasePool(path: dbURL.path, configuration: config)
+        
+        // 迁移（新库会自动建表）
         try LXDatabaseMigrator.runMigrations(on: pool)
-
-        // 外接盘优化（更稳妥拔盘）
+        
+        // 外接盘 PRAGMA
         try pool.write { db in
             try? db.execute(sql: "PRAGMA journal_mode=DELETE")
             try? db.execute(sql: "PRAGMA foreign_keys=ON")
             try? db.execute(sql: "PRAGMA synchronous=FULL")
             try? db.execute(sql: "PRAGMA fullfsync=ON")
         }
-
+        
         dbPool = pool
-        print("✅ Database setup (encrypted) at: \(path)")
+        print("✅ Database setup (raw key, encrypted) at: \(dbURL.path)")
+    }
+    
+    /// （可选）测试用：能否用 raw key 打开
+    private func canOpenWithRawKey(path: String, rawKeyHex: String) -> Bool {
+        var cfg = Configuration()
+        cfg.prepareDatabase { db in
+            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
+            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
+            try db.execute(sql: "PRAGMA key = \"x'\(rawKeyHex)'\"")
+        }
+        do {
+            let q = try DatabaseQueue(path: path, configuration: cfg)
+            let v = try q.read { db in try String.fetchOne(db, sql: "PRAGMA cipher_version") }
+            return (v?.isEmpty == false)
+        } catch {
+            return false
+        }
     }
 }
 
@@ -233,84 +222,84 @@ extension LXDatabaseManager {
 }
 
 
-extension LXDatabaseManager {
-    /// 读文件头是否是 "SQLite format 3\0"
-    private func isPlainSQLiteHeader(_ url: URL) -> Bool {
-        guard let fh = try? FileHandle(forReadingFrom: url) else { return false }
-        defer { try? fh.close() }
-        let header = try? fh.read(upToCount: 16)
-        return header == "SQLite format 3\u{0}".data(using: .utf8)
-    }
-
-    /// 尝试用 SQLCipher 口令打开；能返回 cipher_version 则说明“已加密且口令正确”
-    // 用给定口令尝试打开；能读到 cipher_version 即“已加密且口令正确”
-    private func canOpenAsEncrypted(path: String, passphrase: Data) -> Bool {
-        var cfg = Configuration()
-        cfg.prepareDatabase { db in
-            try db.usePassphrase(passphrase)
-            // 与桌面工具“SQLCipher 4 defaults”保持一致
-            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
-            // （可选）如果你在创建库时固定了迭代与页大小，也在这里声明，避免误差
-            try db.execute(sql: "PRAGMA kdf_iter = 256000")
-            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
-        }
-        do {
-            let q = try DatabaseQueue(path: path, configuration: cfg)
-            let v = try q.read { db in
-                try String.fetchOne(db, sql: "PRAGMA cipher_version")
-            }
-            return (v?.isEmpty == false)
-        } catch {
-            return false
-        }
-    }
-
-    // 将“明文库”原位升级为 SQLCipher 加密库（SQLCipher 4 默认参数）
-    private func encryptPlainDatabaseInPlace(sourcePath: String,
-                                             destTmpPath: String,
-                                             passphrase: Data) throws {
-        // 1) 以“明文”方式打开旧库（注意：不要 set key）
-        let plain = try DatabaseQueue(path: sourcePath)
-
-        try plain.inDatabase { db in
-            // 2) 附加一个“加密目标库”
-            try db.execute(
-                sql: "ATTACH DATABASE ? AS encrypted KEY ?",
-                arguments: [destTmpPath, passphrase]
-            )
-            // 3) 目标库使用 SQLCipher 4 默认兼容参数
-            try db.execute(sql: """
-                PRAGMA encrypted.cipher_compatibility = 4;
-                PRAGMA encrypted.cipher_page_size      = 4096;
-                PRAGMA encrypted.kdf_iter              = 256000;
-                """)
-            // 4) 导出所有内容到加密库
-            try db.execute(sql: "SELECT sqlcipher_export('encrypted')")
-            // 5) 分离目标库
-            try db.execute(sql: "DETACH DATABASE encrypted")
-        }
-
-        // 6) 原子替换源文件
-        let fm = FileManager.default
-        let bak = sourcePath + ".bak"
-
-        // 清理遗留文件
-        try? fm.removeItem(atPath: bak)
-        try? fm.removeItem(atPath: destTmpPath) // 若外层没删，这里再确保
-        try? fm.removeItem(atPath: sourcePath + "-wal")
-        try? fm.removeItem(atPath: sourcePath + "-shm")
-
-        // 把明文库备份为 .bak
-        try fm.moveItem(atPath: sourcePath, toPath: bak)
-        do {
-            // 用加密后的临时库替换原库
-            try fm.moveItem(atPath: destTmpPath, toPath: sourcePath)
-            try? fm.removeItem(atPath: bak) // 成功后删除备份
-        } catch {
-            // 失败回滚
-            try? fm.removeItem(atPath: destTmpPath)
-            try? fm.moveItem(atPath: bak, toPath: sourcePath)
-            throw error
-        }
-    }
-}
+//extension LXDatabaseManager {
+//    /// 读文件头是否是 "SQLite format 3\0"
+//    private func isPlainSQLiteHeader(_ url: URL) -> Bool {
+//        guard let fh = try? FileHandle(forReadingFrom: url) else { return false }
+//        defer { try? fh.close() }
+//        let header = try? fh.read(upToCount: 16)
+//        return header == "SQLite format 3\u{0}".data(using: .utf8)
+//    }
+//
+//    /// 尝试用 SQLCipher 口令打开；能返回 cipher_version 则说明“已加密且口令正确”
+//    // 用给定口令尝试打开；能读到 cipher_version 即“已加密且口令正确”
+//    private func canOpenAsEncrypted(path: String, passphrase: Data) -> Bool {
+//        var cfg = Configuration()
+//        cfg.prepareDatabase { db in
+//            try db.usePassphrase(passphrase)
+//            // 与桌面工具“SQLCipher 4 defaults”保持一致
+//            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
+//            // （可选）如果你在创建库时固定了迭代与页大小，也在这里声明，避免误差
+//            try db.execute(sql: "PRAGMA kdf_iter = 256000")
+//            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
+//        }
+//        do {
+//            let q = try DatabaseQueue(path: path, configuration: cfg)
+//            let v = try q.read { db in
+//                try String.fetchOne(db, sql: "PRAGMA cipher_version")
+//            }
+//            return (v?.isEmpty == false)
+//        } catch {
+//            return false
+//        }
+//    }
+//
+//    // 将“明文库”原位升级为 SQLCipher 加密库（SQLCipher 4 默认参数）
+//    private func encryptPlainDatabaseInPlace(sourcePath: String,
+//                                             destTmpPath: String,
+//                                             passphrase: Data) throws {
+//        // 1) 以“明文”方式打开旧库（注意：不要 set key）
+//        let plain = try DatabaseQueue(path: sourcePath)
+//
+//        try plain.inDatabase { db in
+//            // 2) 附加一个“加密目标库”
+//            try db.execute(
+//                sql: "ATTACH DATABASE ? AS encrypted KEY ?",
+//                arguments: [destTmpPath, passphrase]
+//            )
+//            // 3) 目标库使用 SQLCipher 4 默认兼容参数
+//            try db.execute(sql: """
+//                PRAGMA encrypted.cipher_compatibility = 4;
+//                PRAGMA encrypted.cipher_page_size      = 4096;
+//                PRAGMA encrypted.kdf_iter              = 256000;
+//                """)
+//            // 4) 导出所有内容到加密库
+//            try db.execute(sql: "SELECT sqlcipher_export('encrypted')")
+//            // 5) 分离目标库
+//            try db.execute(sql: "DETACH DATABASE encrypted")
+//        }
+//
+//        // 6) 原子替换源文件
+//        let fm = FileManager.default
+//        let bak = sourcePath + ".bak"
+//
+//        // 清理遗留文件
+//        try? fm.removeItem(atPath: bak)
+//        try? fm.removeItem(atPath: destTmpPath) // 若外层没删，这里再确保
+//        try? fm.removeItem(atPath: sourcePath + "-wal")
+//        try? fm.removeItem(atPath: sourcePath + "-shm")
+//
+//        // 把明文库备份为 .bak
+//        try fm.moveItem(atPath: sourcePath, toPath: bak)
+//        do {
+//            // 用加密后的临时库替换原库
+//            try fm.moveItem(atPath: destTmpPath, toPath: sourcePath)
+//            try? fm.removeItem(atPath: bak) // 成功后删除备份
+//        } catch {
+//            // 失败回滚
+//            try? fm.removeItem(atPath: destTmpPath)
+//            try? fm.moveItem(atPath: bak, toPath: sourcePath)
+//            throw error
+//        }
+//    }
+//}
