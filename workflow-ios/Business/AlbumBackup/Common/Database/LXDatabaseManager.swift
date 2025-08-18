@@ -83,46 +83,6 @@ final class LXDatabaseManager {
         return databasePath
     }
     
-    
-    
-    // ========== 新 API：传入 usbURL，创建/打开外接盘数据库 ==========
-    /// 在外接盘备份根目录下创建（或复用）`.lexar_db/db.sqlite` 并打开数据库（不做旧库迁移）
-    /// - Parameter usbURL: 用户选中的外接盘 URL（安全作用域）
-    func setupDatabase_old(usbURL: URL) throws {
-        // 1) 申请安全作用域
-        guard usbURL.startAccessingSecurityScopedResource() else {
-            throw NSError(domain: "LXDB", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
-        }
-        defer { usbURL.stopAccessingSecurityScopedResource() }
-        
-        // 2) 计算外盘 DB 路径（不存在则创建必要目录）
-        let dbURL = try externalDatabasePath(usbURL: usbURL) // .../<BackupRoot>/.lexar_db/db.sqlite
-        
-        // 3) 打开/创建数据库（与之前逻辑一致）
-        var config = Configuration()
-        // 如需 SQL TRACE，可开启：
-        // config.prepareDatabase { db in db.trace { print("[SQL TRACE] \($0)") } }
-        
-        let pool = try DatabasePool(path: dbURL.path, configuration: config)
-//        dbPool = try DatabasePool(path: dbURL.path, configuration: config)
-        
-        // 4) 执行迁移（沿用你现有的 migrator）
-        try LXDatabaseMigrator.runMigrations(on: pool)
-        
-        // 5) 针对外接盘的更稳妥 PRAGMA（避免 WAL，拔盘更安全）
-        try pool.write { db in
-            try? db.execute(sql: "PRAGMA journal_mode=DELETE")
-            try? db.execute(sql: "PRAGMA foreign_keys=ON")
-            try? db.execute(sql: "PRAGMA synchronous=FULL")   // 需要更快可改 NORMAL
-            try? db.execute(sql: "PRAGMA fullfsync=ON")
-        }
-        
-        // 最后再赋值给 dbPool
-        dbPool = pool
-        
-        print("✅ Database setup successfully at (external): \(dbURL.path)")
-    }
-    
     /// 计算并确保外接盘数据库路径存在：.../<BackupRoot>/.lexar_db/db.sqlite
     func externalDatabasePath(usbURL: URL) throws -> URL {
         let fm = FileManager.default
