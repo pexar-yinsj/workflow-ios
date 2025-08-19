@@ -38,6 +38,14 @@ class LXNFCMainVC: LXNFCBaseVC {
             name: UIApplication.willEnterForegroundNotification,
             object: nil
         )
+        
+        // 添加手势支持手势返回
+        let edgePan = UIScreenEdgePanGestureRecognizer(
+            target: self,
+            action: #selector(handleEdgePan(_:))
+        )
+        edgePan.edges = .left
+        view.addGestureRecognizer(edgePan)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -199,6 +207,13 @@ class LXNFCMainVC: LXNFCBaseVC {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.startUnlockNFCCard(cardModel: defaultCard)
+        }
+    }
+    
+    // 手势返回
+    @objc private func handleEdgePan(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        if gesture.state == .recognized {
+            self.dismiss(animated: true, completion: nil)
         }
     }
     
