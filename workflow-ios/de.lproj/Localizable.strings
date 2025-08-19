@@ -322,6 +322,7 @@
 "app_nfc_hold_device_tip" = "Verbinden Sie die Festplatte mit dem\n iPhone/PC und tippen Sie auf den\n NFC-Bereich in der Nähe der Kamera.";
 "app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie %@ Sekunden";
 "app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n %@ Sekunden";
+"app_nfc_bind_not_move_tip" = "Das Gerät wird eingerichtet, bitte warten\n Sie %@ Sekunden.";
 "app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie %@\n Sekunden";
 "app_nfc_setup_password" = "Einrichtung läuft, bitte nicht bewegen";
 "try_again" = "Erneut versuchen";
@@ -383,3 +384,4 @@
 "app_nfc_saved_recovery_key_title" = "Haben Sie den Wiederherstellungsschlüssel gespeichert?";
 "app_nfc_not_yet" = "Noch nicht";
 "app_nfc_recover_device" = "Erneut hinzufügen";
+"app_nfc_tap_guide" = "Tippen Sie auf „Scan starten“, schließen Sie das Laufwerk an das iPhone oder den Computer an und platzieren Sie es in der Nähe des Kamerabereichs.";

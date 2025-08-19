@@ -322,6 +322,7 @@
 "app_nfc_hold_device_tip" = "将硬盘连接到iPhone/PC，\n并轻触其靠近摄像头的NFC区域";
 "app_nfc_unlocking_not_move_tip" = "正在解锁，请等待%@秒";
 "app_nfc_readd_not_move_tip" = "正在重新添加设备，请等待%@秒";
+"app_nfc_bind_not_move_tip" = "正在设置设备，请等待 %@ 秒";
 "app_nfc_modifypw_not_move_tip" = "正在更改密码，请等待%@秒";
 "app_nfc_setup_password" = "正在设置，请勿移动";
 "try_again" = "请重试";
@@ -383,3 +384,4 @@
 "app_nfc_saved_recovery_key_title" = "您是否保存了恢复密钥？";
 "app_nfc_not_yet" = "还未保存";
 "app_nfc_recover_device" = "重新添加";
+"app_nfc_tap_guide" = "点击“开始扫描”，将硬盘插入 iPhone 或电脑，并将其放置在摄像头区域附近";

@@ -325,6 +325,7 @@
 "app_nfc_hold_device_tip" = "將影碟連接到iPhone/PC，\n並輕觸其靠近攝像頭的NFC區域";
 "app_nfc_unlocking_not_move_tip" = "正在解鎖，請等待%@秒";
 "app_nfc_readd_not_move_tip" = "正在重新添加裝置，請等待%@秒";
+"app_nfc_bind_not_move_tip" = "正在設置設備，請等待 %@ 秒";
 "app_nfc_modifypw_not_move_tip" = "正在更改密碼，請等待%@秒";
 "app_nfc_setup_password" = "正在設置，請勿移動";
 "try_again" = "請重試";
@@ -386,3 +387,4 @@
 "app_nfc_saved_recovery_key_title" = "您是否保存了恢復密鑰？";
 "app_nfc_not_yet" = "尚未保存";
 "app_nfc_recover_device" = "重新添加";
+"app_nfc_tap_guide" = "點擊「開始掃描」，將硬碟插入 iPhone 或電腦，並將其放置在相機區域附近";

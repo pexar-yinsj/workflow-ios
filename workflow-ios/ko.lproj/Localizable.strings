@@ -324,6 +324,7 @@
 "app_nfc_hold_device_tip" = "하드 드라이브를 iPhone/PC에 연결하\n고 카메라 근처의 NFC 영역을 탭하세요.";
 "app_nfc_unlocking_not_move_tip" = "잠금 해제 중입니다. %@초 기다려 주세요.";
 "app_nfc_readd_not_move_tip" = "장치를 다시 추가 중입니다. %@초 기다려 주세요.";
+"app_nfc_bind_not_move_tip" = "장치를 설정 중입니다. %@초만 기다려 주세요.";
 "app_nfc_modifypw_not_move_tip" = "비밀번호를 변경 중입니다. %@초 기다려 주세요.";
 "app_nfc_setup_password" = "설정 중입니다. 움직이지 마세요.";
 "try_again" = "다시 시도하세요";
@@ -385,3 +386,4 @@
 "app_nfc_saved_recovery_key_title" = "복구 키를 저장했나요?";
 "app_nfc_not_yet" = "아직 저장되지 않음";
 "app_nfc_recover_device" = "다시 추가";
+"app_nfc_tap_guide" = "“스캔 시작”을 탭하고 드라이브를 iPhone 또는 컴퓨터에 연결한 후 카메라 영역 근처에 놓으세요.";

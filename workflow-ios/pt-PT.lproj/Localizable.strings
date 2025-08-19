@@ -316,6 +316,7 @@
 "app_nfc_hold_device_tip" = "Conecte o disco rígido ao iPhone/PC\n e toque na área NFC perto da câmera.";
 "app_nfc_unlocking_not_move_tip" = "Desbloqueando, aguarde %@ segundos";
 "app_nfc_readd_not_move_tip" = "Re-adicionando o dispositivo, aguarde %@\n segundos";
+"app_nfc_bind_not_move_tip" = "Configurando o dispositivo, aguarde %@\n segundos.";
 "app_nfc_modifypw_not_move_tip" = "Alterando a senha, aguarde %@ segundos";
 "app_nfc_setup_password" = "Configurando, não se mova";
 "try_again" = "Tente novamente";
@@ -377,3 +378,4 @@
 "app_nfc_saved_recovery_key_title" = "Você salvou a chave de recuperação?";
 "app_nfc_not_yet" = "Ainda não";
 "app_nfc_recover_device" = "Re-adicionar";
+"app_nfc_tap_guide" = "Toque em “Iniciar varredura”, conecte a unidade ao iPhone ou computador e coloque-a perto da área da câmera.";

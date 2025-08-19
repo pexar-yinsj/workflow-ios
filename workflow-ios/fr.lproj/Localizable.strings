@@ -324,6 +324,7 @@
 "app_nfc_hold_device_tip" = "Connectez le disque à l'iPhone/PC\n et appuyez sur sa zone NFC\n près de la caméra.";
 "app_nfc_unlocking_not_move_tip" = "Déverrouillage, veuillez patienter %@ secondes";
 "app_nfc_readd_not_move_tip" = "Ré-ajout de l'appareil, veuillez patienter %@\n secondes";
+"app_nfc_bind_not_move_tip" = "Configuration de l'appareil, \nveuillez patienter %@ secondes.";
 "app_nfc_modifypw_not_move_tip" = "Changement du mot de passe, veuillez patienter\n %@ secondes";
 "app_nfc_setup_password" = "Configuration en cours, ne bougez pas";
 "try_again" = "Réessayez";
@@ -385,3 +386,4 @@
 "app_nfc_saved_recovery_key_title" = "Avez-vous enregistré la clé de récupération ?";
 "app_nfc_not_yet" = "Pas encore";
 "app_nfc_recover_device" = "Ré-ajouter";
+"app_nfc_tap_guide" = "Appuyez sur « Démarrer le scan », branchez le disque sur l’iPhone ou l’ordinateur, et placez-le près de la zone de la caméra.";

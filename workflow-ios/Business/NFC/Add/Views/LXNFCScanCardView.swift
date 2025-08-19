@@ -32,7 +32,6 @@ class LXNFCScanCardView: UIView {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
-        label.text = "app_nfc_fail_to_read_desc".lx_localized()
         label.lineBreakMode = .byWordWrapping
         label.font = UIFont.systemFont(ofSize: 25, weight: .semibold)
         label.textAlignment = .center
@@ -85,6 +84,7 @@ class LXNFCScanCardView: UIView {
             make.width.equalTo(backScrollView.frameLayoutGuide) // 横向不滚动
         }
         
+        titleLabel.text = hideScanBtn ? "app_nfc_fail_to_read_desc".lx_localized() : "app_nfc_tap_guide".lx_localized()
         titleLabel.snp.makeConstraints { make in
             make.top.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)

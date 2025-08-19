@@ -323,6 +323,7 @@
 "app_nfc_hold_device_tip" = "Connect the drive to iPhone/PC, and tap its NFC\n area near the camera.";
 "app_nfc_unlocking_not_move_tip" = "Unlocking, please wait %@ seconds";
 "app_nfc_readd_not_move_tip" = "Re-adding the device, please wait %@ seconds";
+"app_nfc_bind_not_move_tip" = "Setting up the device, please wait for %@ seconds.";
 "app_nfc_modifypw_not_move_tip" = "Changing the password, please wait %@ seconds";
 "app_nfc_setup_password" = "Setting Up, Don’t Move";
 "try_again" = "Try Again";
@@ -384,3 +385,4 @@
 "app_nfc_saved_recovery_key_title" = "Have you saved the Recovery Key?";
 "app_nfc_not_yet" = "Not yet";
 "app_nfc_recover_device" = "Re-add";
+"app_nfc_tap_guide" = "Tap “Start Scan”, plug the drive into the iPhone or computer, and place it near the camera area.";

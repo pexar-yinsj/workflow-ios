@@ -359,14 +359,16 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                     self.isAlreadyWritedData = true
                     DispatchQueue.main.async {
                         self.readTimeoutTimer?.invalidate() // 确保旧定时器清除
-                        var leftSeconds = 5
+                        var leftSeconds = 3
                         self.readTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { [weak self] timer in
                             guard let self = self else { return }
 #if !APPCLIP
                             logInfo("===== NFC 开启轮询")
 #endif
                             var msg = "app_nfc_hold_device_tip".lx_localized()
-                            if self.currentProcess == .nfc_password_recover || self.currentProcess == .nfc_recoveryKey_recover {
+                            if self.currentProcess == .nfc_bind {
+                                msg = String(format: "app_nfc_bind_not_move_tip".lx_localized(), String(leftSeconds))
+                            } else if self.currentProcess == .nfc_password_recover || self.currentProcess == .nfc_recoveryKey_recover {
                                 msg = String(format: "app_nfc_readd_not_move_tip".lx_localized(), String(leftSeconds))
                             } else if self.currentProcess == .nfc_unlock {
                                 msg = String(format: "app_nfc_unlocking_not_move_tip".lx_localized(), String(leftSeconds))
