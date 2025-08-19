@@ -482,6 +482,14 @@ class LXPhotosAccess {
                 invalidDiskId = true
             }
             
+            // ✅ 在查询已备份标识符之前先做一次“旧库导入 → 新库”（仅本次页面生命周期第一次）
+            if !invalidDiskId , !LXDatabaseManager.shared.hasKickedLegacyImport{
+                LXDatabaseManager.shared.hasKickedLegacyImport = true
+                // 导入是同步的，但只做一次（由 UserDefaults 标记控制），放在后台队列不会卡 UI
+                LXDatabaseManager.importIfNeeded(for: diskId)
+                if self.isCancelled { return } // 导入后再次检查取消状态
+            }
+            
             var backedUpFileIdentifiers = Set<String>()
             var unbackedIdentifiers = Set<String>()
             if !invalidDiskId {

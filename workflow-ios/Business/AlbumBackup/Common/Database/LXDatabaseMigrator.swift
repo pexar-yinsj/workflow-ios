@@ -120,6 +120,17 @@ struct LXDatabaseMigrator {
             }
         }
         
+        // v5：导入去重的唯一索引（仅此一条，先不加其他索引）
+        migrator.registerMigration("v5_unique_index_media_uid_asset_disk") { db in
+            try db.create(
+                index: "idx_media_uid_asset_disk",
+                on: mediaTable,
+                columns: ["unique_device_id", "file_asset_identifier", "disk_id"],
+                unique: true,
+                ifNotExists: true
+            )
+        }
+        
         try migrator.migrate(dbPool)
     }
 }

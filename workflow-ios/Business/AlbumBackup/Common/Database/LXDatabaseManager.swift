@@ -15,6 +15,9 @@ final class LXDatabaseManager {
     private(set) var dbPool: DatabasePool?   // ✅ 改成可选
     var isOpen: Bool { dbPool != nil }       // 方便外部判断
     
+    // 当前进入相册备份session 有没有进行过旧库到新库的数据拷贝
+    var hasKickedLegacyImport: Bool = false
+    
     private init() {}
     
     func closeIfOpen() {
@@ -181,85 +184,119 @@ extension LXDatabaseManager {
     }
 }
 
-
-//extension LXDatabaseManager {
-//    /// 读文件头是否是 "SQLite format 3\0"
-//    private func isPlainSQLiteHeader(_ url: URL) -> Bool {
-//        guard let fh = try? FileHandle(forReadingFrom: url) else { return false }
-//        defer { try? fh.close() }
-//        let header = try? fh.read(upToCount: 16)
-//        return header == "SQLite format 3\u{0}".data(using: .utf8)
-//    }
-//
-//    /// 尝试用 SQLCipher 口令打开；能返回 cipher_version 则说明“已加密且口令正确”
-//    // 用给定口令尝试打开；能读到 cipher_version 即“已加密且口令正确”
-//    private func canOpenAsEncrypted(path: String, passphrase: Data) -> Bool {
-//        var cfg = Configuration()
-//        cfg.prepareDatabase { db in
-//            try db.usePassphrase(passphrase)
-//            // 与桌面工具“SQLCipher 4 defaults”保持一致
-//            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
-//            // （可选）如果你在创建库时固定了迭代与页大小，也在这里声明，避免误差
-//            try db.execute(sql: "PRAGMA kdf_iter = 256000")
-//            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
-//        }
-//        do {
-//            let q = try DatabaseQueue(path: path, configuration: cfg)
-//            let v = try q.read { db in
-//                try String.fetchOne(db, sql: "PRAGMA cipher_version")
-//            }
-//            return (v?.isEmpty == false)
-//        } catch {
-//            return false
-//        }
-//    }
-//
-//    // 将“明文库”原位升级为 SQLCipher 加密库（SQLCipher 4 默认参数）
-//    private func encryptPlainDatabaseInPlace(sourcePath: String,
-//                                             destTmpPath: String,
-//                                             passphrase: Data) throws {
-//        // 1) 以“明文”方式打开旧库（注意：不要 set key）
-//        let plain = try DatabaseQueue(path: sourcePath)
-//
-//        try plain.inDatabase { db in
-//            // 2) 附加一个“加密目标库”
-//            try db.execute(
-//                sql: "ATTACH DATABASE ? AS encrypted KEY ?",
-//                arguments: [destTmpPath, passphrase]
-//            )
-//            // 3) 目标库使用 SQLCipher 4 默认兼容参数
-//            try db.execute(sql: """
-//                PRAGMA encrypted.cipher_compatibility = 4;
-//                PRAGMA encrypted.cipher_page_size      = 4096;
-//                PRAGMA encrypted.kdf_iter              = 256000;
-//                """)
-//            // 4) 导出所有内容到加密库
-//            try db.execute(sql: "SELECT sqlcipher_export('encrypted')")
-//            // 5) 分离目标库
-//            try db.execute(sql: "DETACH DATABASE encrypted")
-//        }
-//
-//        // 6) 原子替换源文件
-//        let fm = FileManager.default
-//        let bak = sourcePath + ".bak"
-//
-//        // 清理遗留文件
-//        try? fm.removeItem(atPath: bak)
-//        try? fm.removeItem(atPath: destTmpPath) // 若外层没删，这里再确保
-//        try? fm.removeItem(atPath: sourcePath + "-wal")
-//        try? fm.removeItem(atPath: sourcePath + "-shm")
-//
-//        // 把明文库备份为 .bak
-//        try fm.moveItem(atPath: sourcePath, toPath: bak)
-//        do {
-//            // 用加密后的临时库替换原库
-//            try fm.moveItem(atPath: destTmpPath, toPath: sourcePath)
-//            try? fm.removeItem(atPath: bak) // 成功后删除备份
-//        } catch {
-//            // 失败回滚
-//            try? fm.removeItem(atPath: destTmpPath)
-//            try? fm.moveItem(atPath: bak, toPath: sourcePath)
-//            throw error
-//        }
-//    }
-//}
+// MARK: - 导入完成标记：放在 LXDatabaseManager 的扩展里
+extension LXDatabaseManager {
+    /// 旧版沙盒数据库是否存在（仅检测，不创建）
+    static func legacyDatabaseURLIfExists() -> URL? {
+        do {
+            let fm = FileManager.default
+            let libraryURL = try fm.url(for: .libraryDirectory, in: .userDomainMask,
+                                        appropriateFor: nil, create: false)
+            let lexarDir = libraryURL.appendingPathComponent("Lexar")
+            let dbURL = lexarDir.appendingPathComponent("LexarDatabase.sqlite")
+            return fm.fileExists(atPath: dbURL.path) ? dbURL : nil
+        } catch {
+            return nil
+        }
+    }
+    
+    // MARK: - Import flag (per-device + per-disk) 存在本机 UserDefaults
+    private static func importFlagKey(for diskId: String) -> String {
+        return "imported_\(UIDevice.persistentVendorID)_\(diskId)"
+    }
+    
+    static func isImported(diskId: String) -> Bool {
+        UserDefaults.standard.bool(forKey: importFlagKey(for: diskId))
+    }
+    
+    static func setImported(diskId: String) {
+        UserDefaults.standard.set(true, forKey: importFlagKey(for: diskId))
+    }
+    
+    static func clearImported(diskId: String) {
+        UserDefaults.standard.removeObject(forKey: importFlagKey(for: diskId))
+    }
+    
+    /// 从旧沙盒库导入到外接盘新库（仅导入当前 diskId & file_asset_identifier 非空的数据）。
+    /// - 注意：要求外接盘新库已打开到 `LXDatabaseManager.shared.dbPool`
+    static func importIfNeeded(for diskId: String) {
+        // 旧库是否存在 + 避免重复导入
+        guard let legacyURL = legacyDatabaseURLIfExists(),
+              !isImported(diskId: diskId) else { return }
+        guard let newPool = LXDatabaseManager.shared.dbPool else {
+            logDebug("❌ importIfNeeded: new DB not ready"); return
+        }
+        
+        let uid = UIDevice.persistentVendorID
+        
+        do {
+            // 1) 打开旧库（明文旧库）
+            let legacyQ = try DatabaseQueue(path: legacyURL.path)
+            
+            // 2) 在新库里写事务；旧库只读
+            try newPool.write { newDB in
+                // 预编译插入语句（IGNORE 依赖唯一索引去重：unique_device_id, file_asset_identifier, disk_id）
+                let insertSQL = """
+                INSERT OR IGNORE INTO lx_media_backup
+                (disk_id, file_path, file_name, file_size, file_creation_time,
+                 media_item_type, is_deleted, from_resource, duration,
+                 file_asset_identifier, unique_device_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """
+                let insertStmt = try newDB.makeStatement(sql: insertSQL)
+                
+                // 仅导入当前盘，且 asset_id 非空
+                let selectSQL = """
+                SELECT file_path, file_name, file_size, file_creation_time,
+                       media_item_type, is_deleted, from_resource, duration,
+                       file_asset_identifier
+                FROM lx_media_backup
+                WHERE disk_id = ?
+                  AND file_asset_identifier IS NOT NULL
+                  AND file_asset_identifier <> ''
+                """
+                
+                try legacyQ.read { oldDB in
+                    let cursor = try Row.fetchCursor(oldDB, sql: selectSQL, arguments: [diskId])
+                    var scanned = 0
+                    while let row = try cursor.next() {
+                        scanned += 1
+                        let filePath: String  = row["file_path"] ?? ""
+                        let fileName: String  = row["file_name"] ?? ""
+                        let fileSize: Int64   = row["file_size"] ?? 0
+                        let ctime: Int64      = row["file_creation_time"] ?? 0
+                        let mediaType: Int    = row["media_item_type"] ?? 0
+                        let deleted: Bool     = row["is_deleted"] ?? false
+                        let fromRes: Int      = row["from_resource"] ?? 0
+                        let duration: Double  = row["duration"] ?? 0.0
+                        let assetId: String   = row["file_asset_identifier"] ?? ""
+                        if assetId.isEmpty { continue } // 双保险
+                        
+                        // 直接用 execute(arguments:) 绑定并执行；无需 reset()
+                        try insertStmt.execute(arguments: [
+                            diskId,
+                            filePath,
+                            fileName,
+                            fileSize,
+                            ctime,
+                            mediaType,
+                            deleted,
+                            fromRes,
+                            duration,
+                            assetId,
+                            uid
+                        ])
+                    }
+                    logDebug("ℹ️ importIfNeeded: scanned \(scanned) rows for diskId=\(diskId)")
+                }
+            }
+            
+            // 3) 标记已导入
+            setImported(diskId: diskId)
+            logDebug("✅ Legacy import finished for diskId=\(diskId)")
+            
+        } catch {
+            logDebug("❌ importIfNeeded failed: \(error)")
+        }
+    }
+}

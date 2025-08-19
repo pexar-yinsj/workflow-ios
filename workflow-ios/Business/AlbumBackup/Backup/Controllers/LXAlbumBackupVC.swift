@@ -122,6 +122,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         statusView.removeFromSuperview()
         
         stopSSDConnectionMonitoring()
+        
+        LXDatabaseManager.shared.hasKickedLegacyImport = false
  
         // Unregister for photo library changes
         PHPhotoLibrary.shared().unregisterChangeObserver(self)
@@ -434,6 +436,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 let preStatus = self.isSSDConnected
                 if currentStatus != self.isSSDConnected {
                     if currentStatus, !preStatus {
+                        // 重新连接磁盘需要重置一下是否从旧库导入过数据到新库的状态
+                        LXDatabaseManager.shared.hasKickedLegacyImport = false
                         self.handleDidReconnectedDrive()
                     }
                     
