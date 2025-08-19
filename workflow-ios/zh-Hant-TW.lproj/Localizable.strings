@@ -322,7 +322,7 @@
 "app_nfc_device_unlocked" = "設備已解鎖";
 "app_nfc_incorrect_password_tip" = "密碼錯誤";
 "app_nfc_incorrect_recovery_key_tip" = "恢復密鑰錯誤";
-"app_nfc_hold_device_tip" = "將影碟連接到iPhone/PC，並輕觸其靠近攝像頭的\nNFC區域";
+"app_nfc_hold_device_tip" = "將影碟連接到iPhone/PC，\n並輕觸其靠近攝像頭的NFC區域";
 "app_nfc_unlocking_not_move_tip" = "正在解鎖，請等待%@秒";
 "app_nfc_readd_not_move_tip" = "正在重新添加裝置，請等待%@秒";
 "app_nfc_modifypw_not_move_tip" = "正在更改密碼，請等待%@秒";

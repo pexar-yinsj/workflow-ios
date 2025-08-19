@@ -319,7 +319,7 @@
 "app_nfc_device_unlocked" = "Gerät entsperrt";
 "app_nfc_incorrect_password_tip" = "Falsches Passwort";
 "app_nfc_incorrect_recovery_key_tip" = "Falscher Wiederherstellungsschlüssel";
-"app_nfc_hold_device_tip" = "Verbinden Sie die Festplatte mit dem iPhone/PC\n und tippen Sie auf den NFC-Bereich in der Nähe\n der Kamera.";
+"app_nfc_hold_device_tip" = "Verbinden Sie die Festplatte mit dem\n iPhone/PC und tippen Sie auf den\n NFC-Bereich in der Nähe der Kamera.";
 "app_nfc_unlocking_not_move_tip" = "Entsperre, bitte warten Sie %@ Sekunden";
 "app_nfc_readd_not_move_tip" = "Gerät wird erneut hinzugefügt, bitte warten Sie\n %@ Sekunden";
 "app_nfc_modifypw_not_move_tip" = "Passwort wird geändert, bitte warten Sie %@\n Sekunden";

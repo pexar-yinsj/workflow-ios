@@ -318,7 +318,7 @@
 "app_nfc_device_unlocked" = "Dispositivo desbloqueado";
 "app_nfc_incorrect_password_tip" = "Contraseña incorrecta";
 "app_nfc_incorrect_recovery_key_tip" = "Clave de recuperación incorrecta";
-"app_nfc_hold_device_tip" = "Conecte el disco al iPhone/PC y toque su área\n NFC cerca de la cámara.";
+"app_nfc_hold_device_tip" = "Conecte el disco al iPhone/PC y\n toque su área NFC cerca de la cámara.";
 "app_nfc_unlocking_not_move_tip" = "Desbloqueando, por favor espere %@ segundos";
 "app_nfc_readd_not_move_tip" = "Volviendo a añadir el dispositivo, por favor\n espere %@ segundos";
 "app_nfc_modifypw_not_move_tip" = "Cambiando la contraseña, por favor espere %@\n segundos";
