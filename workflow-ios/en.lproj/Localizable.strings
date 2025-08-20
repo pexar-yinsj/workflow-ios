@@ -320,7 +320,7 @@
 "app_nfc_device_unlocked" = "Device Unlocked";
 "app_nfc_incorrect_password_tip" = "Incorrect password";
 "app_nfc_incorrect_recovery_key_tip" = "Incorrect Recovery key";
-"app_nfc_hold_device_tip" = "Connect the drive to iPhone/PC, and tap its NFC\n area near the camera.";
+"app_nfc_hold_device_tip" = "Connect the drive to iPhone/PC, and tap\n its NFC area near the camera.";
 "app_nfc_unlocking_not_move_tip" = "Unlocking, please wait %@ seconds";
 "app_nfc_readd_not_move_tip" = "Re-adding the device, please wait %@ seconds";
 "app_nfc_bind_not_move_tip" = "Setting up the device, please wait for %@ seconds.";

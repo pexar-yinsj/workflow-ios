@@ -30,7 +30,7 @@ class LXNFCResultHandler: NSObject {
                 // === 延时 3 秒后检查是否还在展示 ===
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                     if actionSheetVC.presentingViewController != nil {
-                        actionSheetVC.dismiss(animated: true, completion: nil)
+                        actionSheetVC.dismissAnimate()
                     }
                 }
             }
