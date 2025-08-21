@@ -9,6 +9,7 @@ import ObjectiveC
 import UIKit
 
 class LXNFCResultHandler: NSObject {
+    static let k_isLightGuideShowed = "k_isLightGuideShowed"
     
     // NFC 流程结束后展示灯灭的 actionsheet
     public static func presentLightGuideActionSheet(title: String? = nil, description: String? = nil) {
@@ -26,11 +27,21 @@ class LXNFCResultHandler: NSObject {
                     topController = presentedViewController
                 }
                 topController?.present(actionSheetVC, animated: false)
-
-                // === 延时 3 秒后检查是否还在展示 ===
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                    if actionSheetVC.presentingViewController != nil {
-                        actionSheetVC.dismissAnimate()
+                
+                if UserDefaults.standard.value(forKey: k_isLightGuideShowed) as? Bool == nil {
+                    // 首次展示不自动消失
+                    UserDefaults.standard.set(true, forKey: k_isLightGuideShowed)
+                    UserDefaults.standard.synchronize()
+                    actionSheetVC.clickedBackTransparentViewClosure = {}
+                }else {
+                    actionSheetVC.clickedBackTransparentViewClosure = { [weak actionSheetVC] in
+                        actionSheetVC?.dismissAnimate()
+                    }
+                    // === 延时 3 秒后检查是否还在展示 ===
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                        if actionSheetVC.presentingViewController != nil {
+                            actionSheetVC.dismissAnimate()
+                        }
                     }
                 }
             }
