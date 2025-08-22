@@ -281,9 +281,9 @@
 "app_reached_input_limit" = "Sie haben das Limit von 50 Zeichen erreicht.";
 "app_password_do_not_match" = "Passwörter stimmen nicht überein";
 "app_forget_password" = "Passwort vergessen";
-"app_nfc_check_led_change_pwd_tip" = "LED aus zeigt an, dass das Passwort erfolgreich geändert wurde. Wenn es immer noch leuchtet, versuchen Sie es erneut.";
+"app_nfc_check_led_change_pwd_tip" = "Das Ausschalten der LED zeigt an, dass das Gerätepasswort geändert und entsperrt wurde und das Gerät einsatzbereit ist. Wenn sie weiterhin leuchtet, versuchen Sie es bitte erneut.";
 "app_nfc_check_led_decrypt_tip" = "LED aus bedeutet, dass das Gerät entsperrt ist. Wenn es immer noch leuchtet, versuchen Sie es erneut.";
-"app_nfc_check_led_re_added_tip" = "LED aus zeigt an, dass das Gerät erneut hinzugefügt wurde. Wenn es immer noch leuchtet, versuchen Sie es erneut.";
+"app_nfc_check_led_re_added_tip" = "Das Ausschalten der LED zeigt an, dass das Gerät hinzugefügt und entsperrt wurde und einsatzbereit ist. Wenn sie weiterhin leuchtet, versuchen Sie es bitte erneut.";
 "app_nfc_reader_add_new_pssd_tip" = "Neues Laufwerk einrichten";
 "app_nfc_reader_add_exist_pssd" = "TouchLock SSD erneut hinzufügen";
 "app_nfc_reader_add_exist_pssd_tip" = "Bereits eingerichtetes Laufwerk erneut hinzufügen";
@@ -385,3 +385,9 @@
 "app_nfc_not_yet" = "Noch nicht";
 "app_nfc_recover_device" = "Erneut hinzufügen";
 "app_nfc_tap_guide" = "Tippen Sie auf „Scan starten“, schließen Sie das Laufwerk an das iPhone oder den Computer an und platzieren Sie es in der Nähe des Kamerabereichs.";
+"app_nfc_pw_error" = "Falsches Passwort";
+"app_nfc_reenter_pw" = "Bitte überprüfen Sie das Passwort und geben Sie es erneut ein.";
+"app_nfc_recovery_key_error" = "Falscher Wiederherstellungsschlüssel";
+"app_nfc_reenter_recovery_key" = "Bitte überprüfen Sie den Wiederherstellungsschlüssel und geben Sie ihn erneut ein.";
+"app_nfc_device_mismatch" = "Geräte stimmen nicht überein";
+"app_nfc_update_pw" = "Falsches Passwort, bitte entfernen Sie das Gerät und fügen Sie es mit dem aktualisierten Passwort erneut hinzu.";

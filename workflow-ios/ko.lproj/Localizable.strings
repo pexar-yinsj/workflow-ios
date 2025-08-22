@@ -283,9 +283,9 @@
 "app_reached_input_limit" = "50자 제한에 도달했습니다.";
 "app_password_do_not_match" = "비밀번호가 일치하지 않습니다.";
 "app_forget_password" = "비밀번호를 잊으셨나요?";
-"app_nfc_check_led_change_pwd_tip" = "LED가 꺼져 있으면 비밀번호가 성공적으로 변경되었음을 나타냅니다. 여전히 켜져 있으면 다시 시도하십시오.";
+"app_nfc_check_led_change_pwd_tip" = "LED가 꺼져 있으면 장치 비밀번호가 변경되고 잠금이 해제되어 사용 준비가 된 것입니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_check_led_decrypt_tip" = "LED가 꺼져 있으면 장치가 잠금 해제된 것입니다. 여전히 켜져 있으면 다시 시도하십시오.";
-"app_nfc_check_led_re_added_tip" = "LED가 꺼져 있으면 장치가 다시 추가되었음을 나타냅니다. 여전히 켜져 있으면 다시 시도하십시오.";
+"app_nfc_check_led_re_added_tip" = "LED가 꺼져 있으면 장치가 추가되고 잠금이 해제되어 사용 준비가 된 것입니다. 여전히 켜져 있다면 다시 시도하세요.";
 "app_nfc_reader_add_new_pssd_tip" = "새 드라이브 설정";
 "app_nfc_reader_add_exist_pssd" = "TouchLock SSD 다시 추가";
 "app_nfc_reader_add_exist_pssd_tip" = "이미 설정된 드라이브 다시 추가";
@@ -387,3 +387,9 @@
 "app_nfc_not_yet" = "아직 저장되지 않음";
 "app_nfc_recover_device" = "다시 추가";
 "app_nfc_tap_guide" = "“스캔 시작”을 탭하고 드라이브를 iPhone 또는 컴퓨터에 연결한 후 카메라 영역 근처에 놓으세요.";
+"app_nfc_pw_error" = "비밀번호가 올바르지 않습니다";
+"app_nfc_reenter_pw" = "비밀번호를 확인하고 다시 입력하세요";
+"app_nfc_recovery_key_error" = "복구 키가 올바르지 않습니다";
+"app_nfc_reenter_recovery_key" = "복구 키를 확인하고 다시 입력하세요";
+"app_nfc_device_mismatch" = "장치가 일치하지 않습니다";
+"app_nfc_update_pw" = "비밀번호가 올바르지 않습니다. 장치를 제거하고 업데이트된 비밀번호를 사용하여 다시 추가하세요.";

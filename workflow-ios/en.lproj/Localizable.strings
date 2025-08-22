@@ -282,9 +282,9 @@
 "app_reached_input_limit" = "Reached the limit of 50 characters";
 "app_password_do_not_match" = "Passwords do not match";
 "app_forget_password" = "Forget Password";
-"app_nfc_check_led_change_pwd_tip" = "LED off indicates the password is changed successfully. If it's still on, try again.";
+"app_nfc_check_led_change_pwd_tip" = "LED off indicates that the device password has been changed and unlocked, and it is ready to use. If it's still on, please try again.";
 "app_nfc_check_led_decrypt_tip" = "LED off means the device is unlocked. If it's still on, try again.";
-"app_nfc_check_led_re_added_tip" = "LED off indicates the device is re-added. If it's still on, please try again.";
+"app_nfc_check_led_re_added_tip" = "LED off indicates the device is added and unlocked, and it is ready to use. If it's still on, please try again.";
 "app_nfc_reader_add_new_pssd_tip" = "Set up a new drive";
 "app_nfc_reader_add_exist_pssd" = "Re-add TouchLock SSD";
 "app_nfc_reader_add_exist_pssd_tip" = "Re-add an already set up drive";
@@ -386,3 +386,9 @@
 "app_nfc_not_yet" = "Not yet";
 "app_nfc_recover_device" = "Re-add";
 "app_nfc_tap_guide" = "Tap “Start Scan”, plug the drive into the iPhone or computer, and place it near the camera area.";
+"app_nfc_pw_error" = "Incorrect Password";
+"app_nfc_reenter_pw" = "Please verify and re-enter the password";
+"app_nfc_recovery_key_error" = "Incorrect Recovery Key";
+"app_nfc_reenter_recovery_key" = "Please verify and re-enter the recovery key";
+"app_nfc_device_mismatch" = "Device Mismatch";
+"app_nfc_update_pw" = "Incorrect password, please remove the device and re-add it using the updated password.";

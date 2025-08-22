@@ -275,9 +275,9 @@
 "app_reached_input_limit" = "Você atingiu o limite de 50 caracteres.";
 "app_password_do_not_match" = "As senhas não coincidem.";
 "app_forget_password" = "Esqueceu a senha?";
-"app_nfc_check_led_change_pwd_tip" = "LED apagado indica que a senha foi alterada com sucesso. Se ainda estiver aceso, tente novamente.";
+"app_nfc_check_led_change_pwd_tip" = "LED apagado indica que a senha do dispositivo foi alterada e desbloqueada, e está pronto para uso. Se ainda estiver aceso, tente novamente.";
 "app_nfc_check_led_decrypt_tip" = "LED apagado significa que o dispositivo está desbloqueado. Se ainda estiver aceso, tente novamente.";
-"app_nfc_check_led_re_added_tip" = "LED apagado indica que o dispositivo foi readicionado. Se ainda estiver aceso, tente novamente.";
+"app_nfc_check_led_re_added_tip" = "LED apagado indica que o dispositivo foi adicionado e desbloqueado, e está pronto para uso. Se ainda estiver aceso, tente novamente.";
 "app_nfc_reader_add_new_pssd_tip" = "Configurar um novo drive";
 "app_nfc_reader_add_exist_pssd" = "Re-adicionar TouchLock SSD";
 "app_nfc_reader_add_exist_pssd_tip" = "Re-adicionar um drive já configurado";
@@ -379,3 +379,9 @@
 "app_nfc_not_yet" = "Ainda não";
 "app_nfc_recover_device" = "Re-adicionar";
 "app_nfc_tap_guide" = "Toque em “Iniciar varredura”, conecte a unidade ao iPhone ou computador e coloque-a perto da área da câmera.";
+"app_nfc_pw_error" = "Senha incorreta";
+"app_nfc_reenter_pw" = "Verifique e insira novamente a senha.";
+"app_nfc_recovery_key_error" = "Chave de recuperação incorreta";
+"app_nfc_reenter_recovery_key" = "Verifique e insira novamente a chave de recuperação.";
+"app_nfc_device_mismatch" = "Dispositivo incompatível";
+"app_nfc_update_pw" = "Senha incorreta, remova o dispositivo e adicione-o novamente usando a senha atualizada.";

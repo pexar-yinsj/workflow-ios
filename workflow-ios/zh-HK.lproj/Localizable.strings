@@ -284,9 +284,9 @@
 "app_reached_input_limit" = "您已達到 50 個字符的限制";
 "app_password_do_not_match" = "密碼不匹配";
 "app_forget_password" = "忘記密碼";
-"app_nfc_check_led_change_pwd_tip" = "LED 熄滅表示密碼已成功更改。如果仍然亮起，請重試";
+"app_nfc_check_led_change_pwd_tip" = "LED 關閉表示設備密碼已更改並解鎖，設備已準備好使用。如果仍然亮著，請重試";
 "app_nfc_check_led_decrypt_tip" = "LED 熄滅表示設備已解鎖。如果仍然亮起，請重試";
-"app_nfc_check_led_re_added_tip" = "LED 熄滅表示設備已重新添加。如果仍然亮起，請重試";
+"app_nfc_check_led_re_added_tip" = "LED 關閉表示設備已添加並解鎖，設備已準備好使用。如果仍然亮著，請重試";
 "app_nfc_reader_add_new_pssd_tip" = "設置新的硬碟";
 "app_nfc_reader_add_exist_pssd" = "重新添加TouchLock SSD";
 "app_nfc_reader_add_exist_pssd_tip" = "重新添加已設置的硬碟";
@@ -388,3 +388,9 @@
 "app_nfc_not_yet" = "尚未保存";
 "app_nfc_recover_device" = "重新添加";
 "app_nfc_tap_guide" = "點擊「開始掃描」，將硬碟插入 iPhone 或電腦，並將其放置在相機區域附近";
+"app_nfc_pw_error" = "密碼錯誤";
+"app_nfc_reenter_pw" = "請驗證並重新輸入密碼";
+"app_nfc_recovery_key_error" = "恢復密鑰錯誤";
+"app_nfc_reenter_recovery_key" = "請驗證並重新輸入恢復密鑰";
+"app_nfc_device_mismatch" = "設備不匹配";
+"app_nfc_update_pw" = "密碼錯誤，請移除設備並使用更新的密碼重新添加。";
