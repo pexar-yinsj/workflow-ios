@@ -336,9 +336,17 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
             return
         }
         
-        if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
-            // 设置过密码，且密码校验或序列号不通过
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_fail_to_unlock_title".lx_localized(),
+        if (resultState == .nfc_session_password_verify_fail) {
+            // 设置过密码，且密码校验不通过
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
+                                                 description: "app_nfc_update_pw".lx_localized() ,
+                                                 allowCallback: nil)
+            return
+        }
+        
+        if (resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
+            // 设置过密码，且序列号不通过
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_device_mismatch".lx_localized(),
                                                  description: "app_nfc_card_fail_to_unlock_desc".lx_localized() ,
                                                  allowCallback: nil)
             return
