@@ -255,7 +255,7 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         
         // Calculate the required height for two rows
         let itemHeight = itemSize + 54
-        let numberOfRows: CGFloat = 2
+        let numberOfRows: CGFloat = 1000
         let totalHeight = (numberOfRows * itemHeight)
         
         // Setup collection view constraints (starts below the header)
@@ -277,7 +277,6 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
         }
         accessRestrictedView.isHidden = true
     }
-    
     
     // Setup authorization observer to handle permissions dynamically
     private func setupAuthorizationObserver() {

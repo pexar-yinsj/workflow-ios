@@ -281,7 +281,10 @@ class LXBackupActionSheetVC: UIViewController {
         } else {
             if item_from.path.startAccessingSecurityScopedResource() &&
                 item_to.path.startAccessingSecurityScopedResource() {
-                checkDiskSize(name: name)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self else { return }
+                    self.checkDiskSize(name: name)
+                }
             }
         }
     }

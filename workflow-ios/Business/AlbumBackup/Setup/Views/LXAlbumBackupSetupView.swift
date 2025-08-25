@@ -118,10 +118,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     init(pageSource: PageSource) {
         self.pageSource = pageSource
-//        if (self.pageSource == .initialSetup) {
-//            // 清除之前本地存储的备份信息
-//            LXAlbumBackupSetManager.shared.clearAlbumBackupLocalSet()
-//        }
         super.init(frame: .zero)
         setupViews()
         setupPage()
@@ -137,71 +133,54 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     private func setupViews() {
         self.backgroundColor = getLexarColor(type: .color_background0)
-        if pageSource != .settingPage {
+        if pageSource == .initialSetup  {
             addSubview(titleLabel)
             addSubview(descriptionLabel)
             addSubview(tipLabel)
-        }
-
-        pageControl.numberOfPages = 3
-        addSubview(scrollView)
-        addSubview(pageControl)
-        addSubview(nextButton)
-
-        scrollView.isPagingEnabled = true
-        scrollView.showsHorizontalScrollIndicator = false
-        scrollView.delegate = self
-        scrollView.isScrollEnabled = false
-
-        pageControl.snp.makeConstraints { make in
-            make.bottom.equalTo(nextButton.snp.top).offset(-10)
-            make.centerX.equalToSuperview()
-            make.height.equalTo(20)
-            make.width.equalTo(150)
-        }
-
-        nextButton.snp.makeConstraints { make in
-            make.left.equalTo(24)
-            make.right.equalTo(-24)
-            make.bottom.equalTo(-34)
-            make.height.equalTo(52)
-        }
-        
-        if pageSource == .settingPage {
-            scrollView.addSubview(contentView)
-            contentView.addSubview(setupView)
-            scrollView.snp.makeConstraints { make in
-                make.top.equalTo(32)
-                make.left.right.equalToSuperview()
-                make.bottom.equalTo(-96)
+            pageControl.numberOfPages = 3
+            addSubview(scrollView)
+            addSubview(pageControl)
+            addSubview(nextButton)
+            
+            scrollView.isPagingEnabled = true
+            scrollView.showsHorizontalScrollIndicator = false
+            scrollView.delegate = self
+            scrollView.isScrollEnabled = false
+            
+            pageControl.snp.makeConstraints { make in
+                make.bottom.equalTo(nextButton.snp.top).offset(-10)
+                make.centerX.equalToSuperview()
+                make.height.equalTo(20)
+                make.width.equalTo(150)
             }
             
-            contentView.snp.makeConstraints { make in
-                make.edges.equalTo(scrollView)
-                make.width.equalTo(scrollView)
+            nextButton.snp.makeConstraints { make in
+                make.left.equalTo(24)
+                make.right.equalTo(-24)
+                make.bottom.equalTo(-34)
+                make.height.equalTo(52)
             }
-        }
-        
-        if pageSource == .initialSetup {
+            
             let pages = [driveView, albumsView, setupView]
             for page in pages {
                 scrollView.addSubview(page)
                 page.translatesAutoresizingMaskIntoConstraints = false
             }
         }
+        
+        
+        if pageSource == .settingPage {
+            addSubview(setupView)
+            setupView.snp.makeConstraints { make in
+                make.top.equalTo(32)
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(-96)
+            }
+        }
         updatePageLayouts((pageSource == .settingPage) ? .selectBackupRule : .selectDrive)
     }
     
     private func updatePageLayouts(_ page: PageType) {
-        
-        if pageSource == .settingPage {
-            let setupViewHeight =  kScreenHeight - 32 - 96 - 46
-            setupView.snp.makeConstraints { make in
-                make.top.left.right.equalToSuperview()
-                make.height.equalTo(setupViewHeight)
-            }
-        }
-        
         if pageSource == .initialSetup {
             titleLabel.snp.makeConstraints { make in
                 make.top.equalToSuperview().offset(40)
@@ -246,23 +225,15 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        
-        if pageSource == .settingPage {
-            scrollView.contentSize = CGSize(width: frame.width, height: scrollView.bounds.height)
-        } else {
+        if pageSource == .initialSetup  {
             scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
+            updatePageLayouts(currentPage)
+            scrollToPage(currentPage)
         }
-        
-        updatePageLayouts(currentPage)
-        scrollToPage(currentPage)
     }
 
     private func setupPage() {
-        if pageSource == .settingPage {
-            pageControl.isHidden = true
-            nextButton.isHidden = true
-            scrollToPage(.selectBackupRule)
-        } else {
+        if pageSource == .initialSetup {
             pageControl.currentPage = 0
             scrollToPage(.selectDrive)
         }
@@ -271,7 +242,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let pageIndex = round(scrollView.contentOffset.x / frame.width)
         pageControl.currentPage = Int(pageIndex)
-//        updateLabels(for: PageType(rawValue: pageControl.currentPage) ?? .selectDrive)
     }
 
     private func updateLabels(for page: PageType) {
