@@ -106,7 +106,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let vc = LXPrivacyVC()
         vc.acceptClosure = { [weak self] allowReport in
             guard let self = self else { return }
-            if allowReport {
+            if isNetworkAvailable() {
                 LXReportManager.shared.initialize()
             }
             self.window?.rootViewController = LXTabbarProvider()
@@ -114,7 +114,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         vc.showTabbarClosure = { [weak self] allowReport in
             guard let self = self else { return }
             window?.rootViewController = LXTabbarProvider()
-            if allowReport && isNetworkAvailable() {
+            if isNetworkAvailable() {
                 print("Network is Available,  LXReportManager is starting")
                 LXReportManager.shared.initialize()
             }
