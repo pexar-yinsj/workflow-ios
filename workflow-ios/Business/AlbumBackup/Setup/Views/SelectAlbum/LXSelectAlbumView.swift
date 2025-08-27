@@ -253,18 +253,11 @@ class LXSelectAlbumView: UIView, UICollectionViewDataSource, UICollectionViewDel
             make.height.equalTo(51) // 默认兜底高度：title + 间距 + description 一行
         }
         
-        // Calculate the required height for two rows
-        let itemHeight = itemSize + 54
-        let numberOfRows: CGFloat = 1000
-        let totalHeight = (numberOfRows * itemHeight)
-        
-        // Setup collection view constraints (starts below the header)
         collection.snp.makeConstraints { make in
             make.top.equalTo(albumHeader.snp.bottom).offset(16)
-            make.left.right.bottom.equalToSuperview().inset(0)
-            make.height.equalTo(totalHeight) // Set height for two rows
+            make.left.right.bottom.equalToSuperview()
         }
-        
+                
         emptyView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }

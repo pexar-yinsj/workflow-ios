@@ -211,7 +211,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                         make.width.equalTo(self.snp.width).offset(-48) // 减去左右边距24+24
                         make.top.equalTo(scrollView.snp.top).offset(8)  // 顶部偏移
                         make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width + 24) // 左边距偏移
-                        make.bottom.equalTo(scrollView.snp.bottom).offset(-46)
+                        let height = scrollView.height - 46
+                        make.height.equalTo(height)
                     } else {
                         make.width.equalTo(self.snp.width)
                         make.bottom.equalTo(scrollView.snp.bottom).offset(-46)
