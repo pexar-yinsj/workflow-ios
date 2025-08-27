@@ -215,9 +215,10 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                         make.height.equalTo(height)
                     } else {
                         make.width.equalTo(self.snp.width)
-                        make.bottom.equalTo(scrollView.snp.bottom).offset(-46)
                         make.top.equalTo(scrollView.snp.top)
                         make.left.equalTo(scrollView).offset(CGFloat(index) * scrollView.bounds.width)
+                        let height = scrollView.height - 46
+                        make.height.equalTo(height)
                     }
                 }
             }
