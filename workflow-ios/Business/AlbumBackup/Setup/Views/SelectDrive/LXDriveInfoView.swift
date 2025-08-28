@@ -55,8 +55,16 @@ class LXDriveInfoView: UIView {
         progressView.trackTintColor = getLexarColor(type: .color_background1)
         progressView.layer.cornerRadius = 4 // 设置圆角
         progressView.clipsToBounds = true // 确保圆角生效
-        progressView.layer.sublayers?[1].cornerRadius = 4 // 进度条的内层圆角
-        progressView.subviews[1].clipsToBounds = true // 确保进度条内容有圆角
+        //        progressView.layer.sublayers?[1].cornerRadius = 4 // 进度条的内层圆角
+        //        progressView.subviews[1].clipsToBounds = true // 确保进度条内容有圆角
+        
+        if let layers = progressView.layer.sublayers, layers.count > 0 {
+            layers.last?.cornerRadius = 4
+            layers.last?.masksToBounds = true
+        }
+        
+        progressView.subviews.last?.layer.cornerRadius = 4
+        progressView.subviews.last?.clipsToBounds = true
         return progressView
     }()
 

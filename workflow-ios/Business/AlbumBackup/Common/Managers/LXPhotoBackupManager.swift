@@ -346,56 +346,97 @@ class LXPhotoBackupManager {
         return subSSDUrl ?? ssdUrl
     }
     
+//    func getImageExtension(asset: PHAsset) -> String {
+//        if let uti = asset.value(forKey: "uniformTypeIdentifier") as? String {
+//            if uti == "com.compuserve.gif" {
+//                return PhotoFormat.gif.rawValue
+//            } else if uti == "public.heic" || uti == "public.heif" {
+////                return PhotoFormat.jpg.rawValue
+//                if LXPhotoBackupManager.isFormatConversionNeeded() {
+//                    return PhotoFormat.jpg.rawValue // ✅ 转码后的格式
+//                } else {
+//                    return PhotoFormat.heic.rawValue // ✅ 保留原始格式
+//                }
+//                
+//            } else if uti == "public.png" {
+//                return PhotoFormat.png.rawValue
+//            } else if uti == "public.jpeg" {
+//                return PhotoFormat.jpeg.rawValue
+//            } else if uti == "org.webmproject.webp" {
+////                return PhotoFormat.jpg.rawValue
+//                if LXPhotoBackupManager.isFormatConversionNeeded() {
+//                    return PhotoFormat.jpg.rawValue
+//                } else {
+//                    return PhotoFormat.webp.rawValue
+//                }
+//            } else if uti == "public.camera-raw-image" {
+//                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 格式
+//            }
+//        }
+//
+//        // 兜底方案：检查文件扩展名
+//        if let fileName = asset.value(forKey: "filename") as? String {
+//            let lowercasedFileName = fileName.lowercased()
+//            if lowercasedFileName.hasSuffix(".gif") {
+//                return PhotoFormat.gif.rawValue
+//            } else if lowercasedFileName.hasSuffix(".heic") || lowercasedFileName.hasSuffix(".heif") {
+//                return PhotoFormat.jpeg.rawValue
+//            } else if lowercasedFileName.hasSuffix(".png") {
+//                return PhotoFormat.png.rawValue
+//            } else if lowercasedFileName.hasSuffix(".jpg") || lowercasedFileName.hasSuffix(".jpeg") {
+//                return PhotoFormat.jpeg.rawValue
+//            } else if lowercasedFileName.hasSuffix(".webp") {
+//                return PhotoFormat.jpeg.rawValue
+//            } else if lowercasedFileName.hasSuffix(".dng") || lowercasedFileName.hasSuffix(".cr2") ||
+//                      lowercasedFileName.hasSuffix(".cr3") || lowercasedFileName.hasSuffix(".arw") ||
+//                      lowercasedFileName.hasSuffix(".nef") || lowercasedFileName.hasSuffix(".rw2") ||
+//                      lowercasedFileName.hasSuffix(".raf") {
+//                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 扩展名
+//            }
+//        }
+//
+//        return PhotoFormat.jpeg.rawValue // 默认返回 JPEG
+//    }
+    
     func getImageExtension(asset: PHAsset) -> String {
         if let uti = asset.value(forKey: "uniformTypeIdentifier") as? String {
-            if uti == "com.compuserve.gif" {
-                return PhotoFormat.gif.rawValue
-            } else if uti == "public.heic" || uti == "public.heif" {
-//                return PhotoFormat.jpg.rawValue
-                if LXPhotoBackupManager.isFormatConversionNeeded() {
-                    return PhotoFormat.jpg.rawValue // ✅ 转码后的格式
-                } else {
-                    return PhotoFormat.heic.rawValue // ✅ 保留原始格式
+            // 使用 UTType 更通用的判断逻辑
+            if let type = UTType(uti) {
+                switch type {
+                case UTType.gif:
+                    return PhotoFormat.gif.rawValue
+                case UTType.heic, UTType.heif:
+                    return LXPhotoBackupManager.isFormatConversionNeeded() ? PhotoFormat.jpg.rawValue : PhotoFormat.heic.rawValue
+                case UTType.png:
+                    return PhotoFormat.png.rawValue
+                case UTType.jpeg:
+                    return PhotoFormat.jpeg.rawValue
+                case UTType.webP:
+                    return LXPhotoBackupManager.isFormatConversionNeeded() ? PhotoFormat.jpg.rawValue : PhotoFormat.webp.rawValue
+                default:
+                    // ✅ 统一判断是否是 RAW 类型
+                    if type.conforms(to: .rawImage) {
+                        if LXPhotoBackupManager.isFormatConversionNeeded() {
+                            return PhotoFormat.dng.rawValue
+                        } else if let fileName = asset.value(forKey: "filename") as? String {
+                            let ext = (fileName as NSString).pathExtension
+                            if !ext.isEmpty {
+                                return ext.lowercased()
+                            }
+                        }
+                        return PhotoFormat.dng.rawValue
+                    }
                 }
-                
-            } else if uti == "public.png" {
-                return PhotoFormat.png.rawValue
-            } else if uti == "public.jpeg" {
-                return PhotoFormat.jpeg.rawValue
-            } else if uti == "org.webmproject.webp" {
-//                return PhotoFormat.jpg.rawValue
-                if LXPhotoBackupManager.isFormatConversionNeeded() {
-                    return PhotoFormat.jpg.rawValue
-                } else {
-                    return PhotoFormat.webp.rawValue
-                }
-            } else if uti == "public.camera-raw-image" {
-                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 格式
             }
         }
 
-        // 兜底方案：检查文件扩展名
+        // fallback: filename extension
         if let fileName = asset.value(forKey: "filename") as? String {
-            let lowercasedFileName = fileName.lowercased()
-            if lowercasedFileName.hasSuffix(".gif") {
-                return PhotoFormat.gif.rawValue
-            } else if lowercasedFileName.hasSuffix(".heic") || lowercasedFileName.hasSuffix(".heif") {
-                return PhotoFormat.jpeg.rawValue
-            } else if lowercasedFileName.hasSuffix(".png") {
-                return PhotoFormat.png.rawValue
-            } else if lowercasedFileName.hasSuffix(".jpg") || lowercasedFileName.hasSuffix(".jpeg") {
-                return PhotoFormat.jpeg.rawValue
-            } else if lowercasedFileName.hasSuffix(".webp") {
-                return PhotoFormat.jpeg.rawValue
-            } else if lowercasedFileName.hasSuffix(".dng") || lowercasedFileName.hasSuffix(".cr2") ||
-                      lowercasedFileName.hasSuffix(".cr3") || lowercasedFileName.hasSuffix(".arw") ||
-                      lowercasedFileName.hasSuffix(".nef") || lowercasedFileName.hasSuffix(".rw2") ||
-                      lowercasedFileName.hasSuffix(".raf") {
-                return PhotoFormat.dng.rawValue  // ✅ 统一 RAW 扩展名
-            }
+            let ext = (fileName as NSString).pathExtension.lowercased()
+            return ext.isEmpty ? PhotoFormat.jpeg.rawValue : ext
         }
 
-        return PhotoFormat.jpeg.rawValue // 默认返回 JPEG
+        return PhotoFormat.jpeg.rawValue
     }
     
     // 是否需要转码
@@ -1572,6 +1613,10 @@ extension LXPhotoBackupManager {
             options.deliveryMode = .fastFormat
             options.isSynchronous = false
             options.isNetworkAccessAllowed = false
+            // raw格式需要取原始数据
+            if !LXPhotoBackupManager.isFormatConversionNeeded() && asset.isRawPhoto() {
+                options.version = .original
+            }
             
             let subSSDUrl = generateSubFolderURL(asset, ssdUrl)
             let temporaryFileUrl = subSSDUrl.appendingPathComponent("\(sanitizedFilename).tmp") // 临时文件名加 .tmp 后缀
@@ -2508,4 +2553,14 @@ extension Array {
             Array(self[$0..<Swift.min($0 + size, count)])
         }
     }
+}
+
+extension PHAsset {
+    func isRawPhoto() -> Bool {
+           guard let uti = self.value(forKey: "uniformTypeIdentifier") as? String,
+                 let type = UTType(uti) else {
+               return false
+           }
+           return type.conforms(to: .rawImage)
+       }
 }

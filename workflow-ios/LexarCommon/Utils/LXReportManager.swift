@@ -20,7 +20,6 @@ struct ReportConfig {
 // 导入 SDK
 #if DOMESTIC
 import UMCommon
-// import UMAPM
 #elseif INTERNATIONAL
 import FirebaseCore
 import FirebaseAnalytics
@@ -47,8 +46,17 @@ class LXReportManager {
         
         #if DOMESTIC
                 UMCommonLogManager.setUp()
+        
+                let apmConfig = UMAPMConfig.default()
+                apmConfig.crashAndBlockMonitorEnable = true
+                apmConfig.launchMonitorEnable = true
+                apmConfig.memMonitorEnable = true
+                apmConfig.oomMonitorEnable = true
+                apmConfig.networkEnable = true
+                UMCrashConfigure.setAPMConfig(apmConfig)
+        
                 UMConfigure.initWithAppkey(ReportConfig.umengAppKey, channel: ReportConfig.appChannel)
-        #if DEBUG
+                #if DEBUG
                 // 设置调试日志输出
                 UMConfigure.setLogEnabled(false)  // 设置为 true 可输出日志，便于调试
         #endif
