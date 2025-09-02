@@ -167,14 +167,10 @@
 		DE0BB27C2E4C77CE00F1E3B8 /* nfc_scan_animation.json in Resources */ = {isa = PBXBuildFile; fileRef = DE0BB27B2E4C77CE00F1E3B8 /* nfc_scan_animation.json */; };
 		DE0BB27D2E4C77CE00F1E3B8 /* nfc_scan_animation.json in Resources */ = {isa = PBXBuildFile; fileRef = DE0BB27B2E4C77CE00F1E3B8 /* nfc_scan_animation.json */; };
 		DE0BB27E2E4C77CE00F1E3B8 /* nfc_scan_animation.json in Resources */ = {isa = PBXBuildFile; fileRef = DE0BB27B2E4C77CE00F1E3B8 /* nfc_scan_animation.json */; };
-		DE0BB2812E4C876700F1E3B8 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DE0BB2802E4C876700F1E3B8 /* Lottie */; };
 		DE0BB2822E4CA5ED00F1E3B8 /* nfc_scan_animation.json in Resources */ = {isa = PBXBuildFile; fileRef = DE0BB27B2E4C77CE00F1E3B8 /* nfc_scan_animation.json */; };
 		DE0BB2832E4CA5ED00F1E3B8 /* nfc_scan_animation.json in Resources */ = {isa = PBXBuildFile; fileRef = DE0BB27B2E4C77CE00F1E3B8 /* nfc_scan_animation.json */; };
 		DE0BB2842E4CA60C00F1E3B8 /* LXNFCScanCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE26F9132DDCBFFD00E90D35 /* LXNFCScanCardView.swift */; };
 		DE0BB2852E4CA60C00F1E3B8 /* LXNFCScanCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE26F9132DDCBFFD00E90D35 /* LXNFCScanCardView.swift */; };
-		DE0BB28B2E4CA69800F1E3B8 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DE0BB28A2E4CA69800F1E3B8 /* Lottie */; };
-		DE0BB28D2E4CA69F00F1E3B8 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DE0BB28C2E4CA69F00F1E3B8 /* Lottie */; };
-		DE0BB28F2E4CA6A600F1E3B8 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DE0BB28E2E4CA6A600F1E3B8 /* Lottie */; };
 		DE0D20832DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0D20822DFFBC42006C83B6 /* UIViewController+LXExtension.swift */; };
 		DE0D20842DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0D20822DFFBC42006C83B6 /* UIViewController+LXExtension.swift */; };
 		DE0D20852DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0D20822DFFBC42006C83B6 /* UIViewController+LXExtension.swift */; };
@@ -1272,6 +1268,8 @@
 		};
 		E90F60DF2E4F265B00A00A32 /* Crypto */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Crypto;
 			sourceTree = "<group>";
 		};
@@ -1293,7 +1291,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3AC5BD9E5B71E5CD434AD2B1 /* libPods-Lexar-International-Appclips.a in Frameworks */,
-				DE0BB28F2E4CA6A600F1E3B8 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1302,7 +1299,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				90C3A20F53C44A059758E7B9 /* libPods-Lexar-Domestic-Appclips.a in Frameworks */,
-				DE0BB28D2E4CA69F00F1E3B8 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1313,7 +1309,6 @@
 				E98145812CE1E5DC009A9E91 /* WebKit.framework in Frameworks */,
 				E98145822CE1E5DC009A9E91 /* QuickLook.framework in Frameworks */,
 				7AAF90E9DC7BD28D54014107 /* libPods-Lexar-Domestic.a in Frameworks */,
-				DE0BB2812E4C876700F1E3B8 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1324,7 +1319,6 @@
 				E98145E42CE1E5F2009A9E91 /* WebKit.framework in Frameworks */,
 				E98145E52CE1E5F2009A9E91 /* QuickLook.framework in Frameworks */,
 				144B9143508956285343A993 /* libPods-Lexar-International.a in Frameworks */,
-				DE0BB28B2E4CA69800F1E3B8 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2337,9 +2331,6 @@
 				"zh-HK",
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
-			packageReferences = (
-				DE6B54D02E66966B00FE0000 /* XCLocalSwiftPackageReference "PackageSource/lottie-ios" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 12DC8DB22C0D97D600330F35 /* Products */;
 			projectDirPath = "";
@@ -4299,40 +4290,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../../Downloads/lottie-ios";
-		};
-		DE6B54D02E66966B00FE0000 /* XCLocalSwiftPackageReference "PackageSource/lottie-ios" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "PackageSource/lottie-ios";
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		DE0BB2802E4C876700F1E3B8 /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */;
-			productName = Lottie;
-		};
-		DE0BB28A2E4CA69800F1E3B8 /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */;
-			productName = Lottie;
-		};
-		DE0BB28C2E4CA69F00F1E3B8 /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */;
-			productName = Lottie;
-		};
-		DE0BB28E2E4CA6A600F1E3B8 /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */;
-			productName = Lottie;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 12DC8DA92C0D97D600330F35 /* Project object */;
 }

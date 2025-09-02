@@ -30,7 +30,7 @@ def common_pods
   #加密工具
   pod 'GRDB.swift/SQLCipher'
   pod 'SQLCipher'
-  
+  pod 'lottie-ios'
 end
 
 
@@ -72,11 +72,13 @@ end
 target 'Lexar-Domestic-Appclips' do
   pod 'SnapKit', '5.7.1'
   pod 'ProgressHUD', '14.1.1'
+  pod 'lottie-ios'
 end
 
 target 'Lexar-International-Appclips' do
   pod 'SnapKit', '5.7.1'
   pod 'ProgressHUD', '14.1.1'
+  pod 'lottie-ios'
 end
 
 post_install do |installer|
