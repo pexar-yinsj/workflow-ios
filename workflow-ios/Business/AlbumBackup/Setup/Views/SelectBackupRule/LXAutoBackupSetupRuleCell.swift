@@ -144,7 +144,7 @@ class LXAutoBackupSetupRuleCell: UITableViewCell {
         
         line.snp.makeConstraints { make in
             make.left.right.equalTo(0)
-            make.top.equalTo(videosItem.snp.bottom).offset(12)
+            make.top.equalTo(videosItem.snp.bottom).offset(24)
             make.height.equalTo(1)
             make.bottom.equalTo(containView.snp.bottom).offset(0)
         }

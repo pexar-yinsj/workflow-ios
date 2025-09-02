@@ -321,7 +321,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // If it's an initial setup, set up the behavior for back button based on the page
         if pageSource == .initialSetup {
             // 初始设置页，没有设置按钮
-            titleView.rightBarType = isChangeDrive ? .r_close : .r_exit
+            titleView.rightBarType = .r_close
             titleView.backClosure = { [weak self] in
                 guard let self = self, let page = self.initialSetupView?.currentPage else { return }
                 switch page {

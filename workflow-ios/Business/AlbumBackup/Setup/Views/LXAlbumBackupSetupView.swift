@@ -183,7 +183,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     private func updatePageLayouts(_ page: PageType) {
         if pageSource == .initialSetup {
             titleLabel.snp.makeConstraints { make in
-                make.top.equalToSuperview().offset(40)
+                make.top.equalToSuperview().offset(24)
                 make.left.right.equalToSuperview().inset(20)
             }
 
@@ -197,9 +197,14 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 make.left.right.equalToSuperview().inset(20)
             }
 
-            let scrollViewTop = (page == .selectAlbums) ? tipLabel.snp.bottom : descriptionLabel.snp.bottom
             scrollView.snp.makeConstraints { make in
-                make.top.equalTo(scrollViewTop).offset(24)
+                if page == .selectDrive {
+                    make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
+                } else if page == .selectAlbums {
+                    make.top.equalTo(tipLabel.snp.bottom).offset(24)
+                } else if page == .selectBackupRule {
+                    make.top.equalTo(titleLabel.snp.bottom).offset(0)
+                }
                 make.left.right.equalToSuperview()
                 make.bottom.equalTo(nextButton.snp.top).offset(-10)
             }
@@ -236,8 +241,11 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     private func setupPage() {
         if pageSource == .initialSetup {
-            pageControl.currentPage = 0
-            scrollToPage(.selectDrive)
+//            pageControl.currentPage = 0
+//            scrollToPage(.selectDrive)
+            pageControl.currentPage = 2
+            scrollToPage(.selectBackupRule)
+
 
         }
     }
