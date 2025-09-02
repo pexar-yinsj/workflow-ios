@@ -241,12 +241,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     private func setupPage() {
         if pageSource == .initialSetup {
-//            pageControl.currentPage = 0
-//            scrollToPage(.selectDrive)
-            pageControl.currentPage = 2
-            scrollToPage(.selectBackupRule)
-
-
+            pageControl.currentPage = 0
+            scrollToPage(.selectDrive)
         }
     }
 
