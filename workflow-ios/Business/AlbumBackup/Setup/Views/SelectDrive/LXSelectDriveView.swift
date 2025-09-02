@@ -87,7 +87,9 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
 
         addSubview(tableView)
         tableView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.left.top.equalTo(24)
+            make.right.equalTo(-24)
+            make.top.bottom.equalToSuperview()
         }
     }
 

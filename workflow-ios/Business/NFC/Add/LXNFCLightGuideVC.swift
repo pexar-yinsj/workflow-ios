@@ -146,7 +146,7 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     }
     
     private func clickedTryAgainAction () {
-        if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXNFCScanCardVC }) as? LXNFCScanCardVC {
+        if let targetVC = navigationController?.viewControllers.last(where: { $0 is LXNFCScanCardVC }) as? LXNFCScanCardVC {
             navigationController?.popToViewController(targetVC, animated: true)
             // 使用 transitionCoordinator 在动画结束后执行
             navigationController?.transitionCoordinator?.animate(alongsideTransition: nil) { _ in

@@ -16,6 +16,12 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
     private let iconImageView = UIImageView()
     private let titleLabel = UILabel()
     private let descriptionLabel = UILabel()
+    
+    private lazy var starImageView: UIImageView = {
+        let img = UIImageView()
+        img.image = UIImage(named: "nfc_star")
+        return img
+    }()
 
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -30,14 +36,15 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
     }
 
     // MARK: - Public Methods
-    func configure(iconName: String, title: String, description: String) {
+    func configure(iconName: String, title: String, description: String, hideStar: Bool = true) {
+        starImageView.isHidden = hideStar
         iconImageView.image = UIImage(named: iconName)
         titleLabel.text = title
         descriptionLabel.text = description
     }
     
     // 点击了 cell 后更新 UI
-    func doClickedCell () {
+    func doClickedCell (selectedIconName: String) {
         containerView.backgroundColor = UIColor.colorWith(hexString: "#E7EDE6")
         containerView.layer.borderColor = getLexarColor(type: .color_success_default).cgColor
         containerView.layer.borderWidth = 1.0
@@ -47,6 +54,7 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
     private func setupViews() {
         containerView.translatesAutoresizingMaskIntoConstraints = false
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        starImageView.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
         
@@ -56,6 +64,8 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
         contentView.addSubview(containerView)
         
         containerView.addSubview(iconImageView)
+        containerView.addSubview(starImageView)
+        starImageView.isHidden = true
         
         titleLabel.font = UIFont.boldSystemFont(ofSize: 15)
         titleLabel.textColor = getLexarColor(type: .color_text0)
@@ -71,6 +81,11 @@ class LXNFCSaveKeySheetCell: UITableViewCell {
             make.top.equalTo(0)
             make.left.equalTo(24)
             make.right.equalTo(-24)
+        }
+        
+        starImageView.snp.makeConstraints { make in
+            make.left.top.equalTo(0)
+            make.width.height.equalTo(24)
         }
         iconImageView.snp.makeConstraints { make in
             make.left.equalTo(12)

@@ -119,6 +119,7 @@ class LXBackupRulesSelectView: UIView {
     private lazy var closeButton: UIButton = {
         let button = UIButton()
         button.setImage(UIImage(named: "filter_close_btn"), for: .normal)
+        button.enlargeEdgeInsets = UIEdgeInsets(top: 15, left: 15, bottom: 15, right: 15)
         button.addTarget(self, action: #selector(cancelActionSheet), for: .touchUpInside)
         return button
     }()

@@ -40,7 +40,7 @@ def data_reporting_pods(target)
     pod 'UMCommon', :modular_headers => true
     pod 'UMCommonLog', :modular_headers => true
     pod 'UMDevice', :modular_headers => true
-    # pod 'UMAPM', :modular_headers => true # 友盟性能监控
+    pod 'UMAPM', :modular_headers => true # 友盟性能监控
   when 'Lexar-International'
     pod 'FirebaseAnalytics'
 #    pod 'FirebaseCrashlytics'

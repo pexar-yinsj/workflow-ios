@@ -129,7 +129,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
             make.bottom.equalTo(wordsInputView.snp.bottom).offset(20)
         }
         
-        self.nextButton = LXEntityButton(title: "next".lx_localized(), actionHandler: { [weak self] button in
+        self.nextButton = LXEntityButton(title: "confirm".lx_localized(), actionHandler: { [weak self] button in
             guard let self = self else { return }
             if let userModel = self.userEnterModel {
                 // 输入有改动过

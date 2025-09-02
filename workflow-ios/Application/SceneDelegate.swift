@@ -37,9 +37,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // 初始化数据库
         initializeDatabase()
         MMKV.initialize()
-        window = UIWindow(windowScene: windowScene)
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
         selectRootViewController(scene, connectionOptions: connectionOptions)
-        window?.makeKeyAndVisible()
+        window.makeKeyAndVisible()
     }
     
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

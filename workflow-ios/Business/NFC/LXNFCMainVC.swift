@@ -17,6 +17,10 @@ class LXNFCMainVC: LXNFCBaseVC {
     // MARK: - UI Elements
     private var addCardView: LXAddNFCDeviceView?
     private var cardListView: LXNFCDeviceListView?
+    private lazy var scanView = {
+        let view = LXNFCScanCardView(frame: CGRect(x: 0, y: 0, width: 0, height: 0), hideScanBtn: true)
+        return view
+    }()
     
     // MARK: - Life Cycle
     override func viewDidLoad() {
@@ -24,6 +28,9 @@ class LXNFCMainVC: LXNFCBaseVC {
         view.backgroundColor = getLexarColor(type: .color_background0)
         logDebug("Enter LXNFCMainVC")
 
+        // 第一次 push 到 LXNFCMainVC
+        updateView(needUnlock: true)
+        
         // 监控从后台回到前台
         NotificationCenter.default.addObserver(
             self,
@@ -31,14 +38,19 @@ class LXNFCMainVC: LXNFCBaseVC {
             name: UIApplication.willEnterForegroundNotification,
             object: nil
         )
+        
+        // 添加手势支持手势返回
+        let edgePan = UIScreenEdgePanGestureRecognizer(
+            target: self,
+            action: #selector(handleEdgePan(_:))
+        )
+        edgePan.edges = .left
+        view.addGestureRecognizer(edgePan)
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        if isMovingToParent {
-            // 第一次 push 到 LXNFCMainVC
-            updateView(needUnlock: true)
-        } else {
+        if !isMovingToParent {
             // 从其他页面返回 LXNFCMainVC
             updateView(needUnlock: false)
         }
@@ -125,12 +137,43 @@ class LXNFCMainVC: LXNFCBaseVC {
     private func presentCardListView (needUnlock: Bool = false) {
         guard self.cardListView == nil else {
             self.cardListView?.updateDeviceListView(self.allNFCCards)
+            if needUnlock {
+                addScanCardView()
+            } else {
+                self.scanView.removeFromSuperview()
+            }
             unlockDefaultCard(needUnlock: needUnlock)
             return
         }
+        
+        if needUnlock {
+            addScanCardView()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                guard let self = self else { return }
+                self.addDeviceListView(needUnlock: needUnlock)
+            }
+        } else {
+            self.scanView.removeFromSuperview()
+            addDeviceListView(needUnlock: needUnlock)
+        }
+        unlockDefaultCard(needUnlock: needUnlock)
+    }
+    
+    // 添加 LXNFCDeviceListView
+    private func addDeviceListView (needUnlock: Bool = false) {
+        guard self.cardListView == nil else {
+            self.cardListView?.updateDeviceListView(self.allNFCCards)
+            return
+        }
+        
         let cardListView = LXNFCDeviceListView(allNFCCards: self.allNFCCards)
         self.cardListView = cardListView
-        view.addSubview(cardListView)
+        if needUnlock {
+            view.insertSubview(cardListView, belowSubview: self.scanView)
+        } else {
+            view.addSubview(cardListView)
+        }
+        
         cardListView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.left.right.equalToSuperview()
@@ -142,11 +185,20 @@ class LXNFCMainVC: LXNFCBaseVC {
         }
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
+            addScanCardView()
             self.startUnlockNFCCard(cardModel: cardModel)
         }
-        unlockDefaultCard(needUnlock: needUnlock)
     }
     
+    // 添加带动画的扫描页面 LXNFCScanCardView
+    private func addScanCardView () {
+        self.view.addSubview(self.scanView)
+        self.scanView.snp.makeConstraints { make in
+            make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
+            make.bottom.left.right.equalToSuperview()
+        }
+    }
+
     // 默认卡解锁
     private func unlockDefaultCard (needUnlock: Bool = false) {
         guard needUnlock == true,
@@ -155,6 +207,13 @@ class LXNFCMainVC: LXNFCBaseVC {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.startUnlockNFCCard(cardModel: defaultCard)
+        }
+    }
+    
+    // 手势返回
+    @objc private func handleEdgePan(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        if gesture.state == .recognized {
+            self.dismiss(animated: true, completion: nil)
         }
     }
     
@@ -236,7 +295,7 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_unlock else { return }
-        
+        self.scanView.removeFromSuperview()
         if resultState == .nfc_session_userCancle {
             // 用户取消等操作啥也不干
             logInfo("===== NFC unlock user cancle")
@@ -277,9 +336,17 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
             return
         }
         
-        if (resultState == .nfc_session_password_verify_fail || resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
-            // 设置过密码，且密码校验或序列号不通过
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_card_fail_to_unlock_title".lx_localized(),
+        if (resultState == .nfc_session_password_verify_fail) {
+            // 设置过密码，且密码校验不通过
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
+                                                 description: "app_nfc_update_pw".lx_localized() ,
+                                                 allowCallback: nil)
+            return
+        }
+        
+        if (resultState == .nfc_session_serialNumber_verify_fail), !(serialNumber.isNilOrEmpty) {
+            // 设置过密码，且序列号不通过
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_device_mismatch".lx_localized(),
                                                  description: "app_nfc_card_fail_to_unlock_desc".lx_localized() ,
                                                  allowCallback: nil)
             return

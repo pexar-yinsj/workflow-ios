@@ -8,3 +8,4 @@
 
 "NSPhotoLibraryUsageDescription" = "允許訪問您的照片庫以啟用備份、恢復和照片導入";
 "NFCReaderUsageDescription" = "用於解鎖TouchLock SSD";
+"NSUserTrackingUsageDescription" = "請放心，開啟此權限不會獲取你的個人信息。該權限僅用於收集非個人隱私數據（如下載量或日活），以幫助我們優化用戶體驗。";

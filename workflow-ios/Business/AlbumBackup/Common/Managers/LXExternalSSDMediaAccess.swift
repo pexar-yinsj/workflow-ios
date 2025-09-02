@@ -30,6 +30,14 @@ class LXExternalSSDMediaAccess {
     private var fileCountCache: [String: Int] = [:]
             
     private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
+    
+    // 全局的缩略图加载并发控制信号量
+    private let thumbnailSemaphore: DispatchSemaphore = {
+        let processorCount = ProcessInfo.processInfo.processorCount
+        let maxConcurrentOperations = min(processorCount, 4)
+        return DispatchSemaphore(value: maxConcurrentOperations)
+    }()
+
  
     /// 判断外接盘的权限
     public func isExternalDriveReadOnly() -> Bool {
@@ -476,16 +484,16 @@ class LXExternalSSDMediaAccess {
         }
 
         // ✅ 限制并发数
-        let processorCount = ProcessInfo.processInfo.processorCount
-        let maxConcurrentOperations = min(processorCount, 4)
-        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)
+//        let processorCount = ProcessInfo.processInfo.processorCount
+//        let maxConcurrentOperations = min(processorCount, 4)
+//        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)
         
         // 计算目标尺寸放大1.5倍
         let enhancedTargetSize = CGSize(width: targetSize.width * 1.5, height: targetSize.height * 1.5)
 
         DispatchQueue.global(qos: .utility).async {
-            semaphore.wait()
-            defer { semaphore.signal() }
+            self.thumbnailSemaphore.wait()
+            defer { self.thumbnailSemaphore.signal() }
 
             if let imageUrl = mediaItem.imgUrl,
                mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
