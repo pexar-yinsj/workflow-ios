@@ -2318,7 +2318,7 @@
 			);
 			mainGroup = 12DC8DA82C0D97D600330F35;
 			packageReferences = (
-				DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */,
+				DE6B54D02E66966B00FE0000 /* XCLocalSwiftPackageReference "PackageSource/lottie-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 12DC8DB22C0D97D600330F35 /* Products */;
@@ -4281,6 +4281,10 @@
 		DE0BB27F2E4C866F00F1E3B8 /* XCLocalSwiftPackageReference "../../../Downloads/lottie-ios" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../../Downloads/lottie-ios";
+		};
+		DE6B54D02E66966B00FE0000 /* XCLocalSwiftPackageReference "PackageSource/lottie-ios" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "PackageSource/lottie-ios";
 		};
 /* End XCLocalSwiftPackageReference section */
 
