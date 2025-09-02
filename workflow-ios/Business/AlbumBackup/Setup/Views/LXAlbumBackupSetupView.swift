@@ -80,7 +80,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let label = UILabel()
         label.font = UIFont.boldSystemFont(ofSize: 28)
         label.textColor = .black
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         return label
@@ -90,7 +90,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15)
         label.textColor = getLexarColor(type: .color_text1)
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -99,8 +99,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     private let tipLabel: UILabel = {
         let label = UILabel()
-        label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
-        label.textAlignment = .center
+        label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.isHidden = true
@@ -238,6 +238,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         if pageSource == .initialSetup {
             pageControl.currentPage = 0
             scrollToPage(.selectDrive)
+
         }
     }
 
@@ -265,7 +266,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 nextButton.setTitle("next".lx_localized(), for: .normal)
             case .selectAlbums:
                 titleLabel.text = "app_album_select_phone_albums".lx_localized()
-                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
+//                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
+                descriptionLabel.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
                 nextButton.setTitle("next".lx_localized(), for: .normal)
                 tipLabel.isHidden = false
                 
