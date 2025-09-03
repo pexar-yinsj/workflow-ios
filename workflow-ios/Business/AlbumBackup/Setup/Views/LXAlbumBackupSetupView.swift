@@ -188,7 +188,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             }
 
             descriptionLabel.snp.makeConstraints { make in
-                make.top.equalTo(titleLabel.snp.bottom).offset(12)
+                make.top.equalTo(titleLabel.snp.bottom).offset(24)
                 make.left.right.equalToSuperview().inset(20)
             }
             
@@ -201,7 +201,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 if page == .selectDrive {
                     make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
                 } else if page == .selectAlbums {
-                    make.top.equalTo(tipLabel.snp.bottom).offset(24)
+                    make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
                 } else if page == .selectBackupRule {
                     make.top.equalTo(titleLabel.snp.bottom).offset(0)
                 }
@@ -273,7 +273,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 //                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
                 descriptionLabel.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
                 nextButton.setTitle("next".lx_localized(), for: .normal)
-                tipLabel.isHidden = false
+                tipLabel.isHidden = true
                 
                 // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()

@@ -81,9 +81,13 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
         tableView.sectionFooterHeight = 0
         tableView.sectionHeaderHeight = 0
 
+        let tableHeaderView = UIView()
+        tableHeaderView.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 222 + 24)
+        tableHeaderView.backgroundColor = .clear
         // 把 videoContainerView 作为 tableHeaderView 添加进去
         videoContainerView.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 222)
-        tableView.tableHeaderView = videoContainerView
+        tableHeaderView.addSubview(videoContainerView)
+        tableView.tableHeaderView = tableHeaderView
 
         addSubview(tableView)
         tableView.snp.makeConstraints { make in

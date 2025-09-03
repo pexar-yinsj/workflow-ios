@@ -10,9 +10,7 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
     // 描述文案
     private let descriptionLabel: UILabel = {
         let label = UILabel()
-        label.text = "app_album_select_albums_tip".lx_localized()
-        label.font = UIFont.systemFont(ofSize: 15)
-        label.textColor = .gray
+        label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
         label.textAlignment = .left
         label.numberOfLines = 0
         return label
@@ -24,6 +22,7 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
         label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
 //        label.font = UIFont.systemFont(ofSize: 11)
 //        label.textColor = .red
+        label.isHidden = true
         label.textAlignment = .left
         return label
     }()
@@ -67,7 +66,7 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
         // 添加描述文案
         view.addSubview(descriptionLabel)
         descriptionLabel.snp.makeConstraints { make in
-            make.top.equalTo(titleView.snp.bottom).offset(16)
+            make.top.equalTo(titleView.snp.bottom).offset(24)
             make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
             make.height.equalTo(20)
@@ -94,7 +93,7 @@ class LXSelectSystemAlbumsVC: LXBaseViewController, LXSelectAlbumViewDelegate{
         // 配置照片选择视图
         view.addSubview(selectPhotos)
         selectPhotos.snp.makeConstraints { make in
-            make.top.equalTo(tipLabel.snp.bottom).offset(32)
+            make.top.equalTo(descriptionLabel.snp.bottom).offset(32)
             make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
             make.bottom.equalTo(confirmButton.snp.top).offset(-24) // 确保间距为24
