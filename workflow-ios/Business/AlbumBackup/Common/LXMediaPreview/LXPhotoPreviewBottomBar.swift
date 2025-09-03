@@ -43,7 +43,7 @@ class LXPhotoPreviewBottomBar: UIView {
     private func setupButtons() {
         self.backgroundColor = .white
         
-        saveButton.configuration = createButtonConfiguration(title: "save".lx_localized(), normalImageName: "preview_save", disabledImageName: "preview_save_disable")
+        saveButton.configuration = createButtonConfiguration(title: "restore".lx_localized(), normalImageName: "preview_save", disabledImageName: "preview_save_disable")
         saveButton.addTarget(self, action: #selector(didTapSave), for: .touchUpInside)
         
         deleteButton.configuration = createButtonConfiguration(title: "delete".lx_localized(), normalImageName: "preview_delete", disabledImageName: "preview_delete_disable")
@@ -68,7 +68,7 @@ class LXPhotoPreviewBottomBar: UIView {
         var config = UIButton.Configuration.plain()
         config.image = cachedImages[normalImageName]
         config.imagePlacement = .top
-        config.imagePadding = 8
+        config.imagePadding = 4
         config.title = title
         config.baseForegroundColor = .black
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in

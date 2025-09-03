@@ -112,7 +112,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
             livePhotoIcon.widthAnchor.constraint(equalToConstant: 65.5),
             livePhotoIcon.heightAnchor.constraint(equalToConstant: 28),
             livePhotoIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
-            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: kUIStatusBarHeight + 40 + 17)
+            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: getStatusBarHeight() + 70 + 24)
         ])
     }
         
