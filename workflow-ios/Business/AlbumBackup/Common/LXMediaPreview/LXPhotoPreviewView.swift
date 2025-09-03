@@ -271,6 +271,9 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             let indexPath = self.initialIndex
             self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
             self.updateTitleForIndexPath(indexPath)
+            
+            self.cleanIfMissingCurrentItem()          // ✅ 只检查初始项一次
+            logDebug("[LXPhotoPreviewView]--[didMoveToWindow]--indexPath: \(indexPath.row) currentPlayingMediaItem: \(self.currentPlayingMediaItem?.fileAssetIdentifier)")
 
             if let mediaCell = self.collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell {
                 self.currentPlayingCell = mediaCell
@@ -719,6 +722,53 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         NotificationCenter.default.post(name: notificationName, object: nil, userInfo: [
             "mediaSourceType": mediaSourceType
         ])
+    }
+    
+    
+    // MARK: 缺文件→仅删库记录（只在外部盘资源下检查）
+    private func cleanIfMissingCurrentItem() {
+        guard mediaSourceType == .externalSSD,
+              let item = currentPlayingMediaItem else { return }
+        
+        if isLocalFileMissing(for: item) {
+            LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly([item]) { [weak self] ok, err in
+                guard let self = self else { return }
+                DispatchQueue.main.async {
+                    if ok {
+                        // 通知上层 & 从 UI 移除
+                        NotificationCenter.default.post(
+                            name: .didDeleteMediaItemsFromExternalDrive,
+                            object: nil,
+                            userInfo: ["deletedItems": [item]]
+                        )
+                        self.handleMediaDeletion()
+                    } else {
+                        print("records-only delete failed: \(err?.localizedDescription ?? "unknown")")
+                    }
+                }
+            }
+        }
+    }
+    
+    // 任意一个需要的本地资源缺失，就视为“缺文件”
+    private func isLocalFileMissing(for item: MediaItem) -> Bool {
+        let fm = FileManager.default
+        switch item.mediaItemType {
+        case .MediaItem_image:
+            if let u = item.imgUrl { return !fm.fileExists(atPath: u.path) }
+            return true
+        case .MediaItem_video:
+            if let v = item.videoUrl { return !fm.fileExists(atPath: v.path) }
+            return true
+        case .MediaItem_livephoto:
+            // 只要照片或配对视频有一个缺失，就算坏
+            let imgMissing = (item.imgUrl.map { !fm.fileExists(atPath: $0.path) } ?? true)
+            let vidMissing = (item.videoUrl.map { !fm.fileExists(atPath: $0.path) } ?? true)
+            return imgMissing || vidMissing
+        default:
+            // 其它类型当作缺失处理，防御性
+            return true
+        }
     }
             
     // MARK: - UICollectionView DataSource
