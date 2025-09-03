@@ -197,7 +197,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 make.left.right.equalToSuperview().inset(20)
             }
 
-            scrollView.snp.makeConstraints { make in
+            scrollView.snp.remakeConstraints { make in
                 if page == .selectDrive {
                     make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
                 } else if page == .selectAlbums {
@@ -234,7 +234,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         super.layoutSubviews()
         if pageSource == .initialSetup  {
             scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
-            updatePageLayouts(currentPage)
             scrollToPage(currentPage)
         }
     }
@@ -257,7 +256,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         
         if pageSource == .settingPage {
             titleLabel.text = "app_album_backup_setup".lx_localized()
-//            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
             descriptionLabel.isHidden = true
             tipLabel.isHidden = true
             nextButton.setTitle("confirm".lx_localized(), for: .normal)
@@ -265,21 +263,20 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             switch page {
             case .selectDrive:
                 titleLabel.text = "app_album_select_a_driver".lx_localized()
+                descriptionLabel.isHidden = false
                 descriptionLabel.text = "app_album_select_destination_tip".lx_localized()
                 tipLabel.isHidden = true
                 nextButton.setTitle("next".lx_localized(), for: .normal)
             case .selectAlbums:
                 titleLabel.text = "app_album_select_phone_albums".lx_localized()
-//                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
+                descriptionLabel.isHidden = false
                 descriptionLabel.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
                 nextButton.setTitle("next".lx_localized(), for: .normal)
                 tipLabel.isHidden = true
                 
-                // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()
             case .selectBackupRule:
                 titleLabel.text = "app_album_backup_setup".lx_localized()
-//                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
                 descriptionLabel.isHidden = true
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
                 tipLabel.isHidden = true
@@ -319,6 +316,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     func scrollToPage(_ page: PageType) {
         guard pageSource != .settingPage else { return }
+        updatePageLayouts(page)
         
         let pageIndex = CGFloat(page.rawValue)
         let offset = CGPoint(x: pageIndex * bounds.width, y: 0)
