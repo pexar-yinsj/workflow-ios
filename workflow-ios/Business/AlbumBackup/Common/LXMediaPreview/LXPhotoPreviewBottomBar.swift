@@ -41,7 +41,7 @@ class LXPhotoPreviewBottomBar: UIView {
     }
     
     private func setupButtons() {
-        self.backgroundColor = .white
+        self.backgroundColor = getLexarColor(type: .color_background0)
         
         saveButton.configuration = createButtonConfiguration(title: "restore".lx_localized(), normalImageName: "preview_save", disabledImageName: "preview_save_disable")
         saveButton.addTarget(self, action: #selector(didTapSave), for: .touchUpInside)

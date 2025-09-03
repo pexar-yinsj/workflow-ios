@@ -94,7 +94,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private func setupTitleView() {
         // 创建 topMaskView
         topMaskView = UIView()
-        topMaskView.backgroundColor = .white
+        topMaskView.backgroundColor = getLexarColor(type: .color_background0)
         addSubview(topMaskView)
         
         // 计算状态栏高度
@@ -104,7 +104,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         titleView = LXMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
-        titleView.backgroundColor = .white
+        titleView.backgroundColor = getLexarColor(type: .color_background0)
         titleView.backClosure = { [weak self] in
             self?.removeFromSuperview()
         }
