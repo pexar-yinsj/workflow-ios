@@ -513,18 +513,50 @@ class LXSSDMediaListView: LXMediaListBaseView {
                         print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
                         LXCustomToast.shared.hide(timeInterval: 0.0)
                         if let error = error as NSError? {
-                            print("Error saving media 保存失败: \(error.localizedDescription)")
-                            print("Error saving media 错误代码: \(error.code)")
-                            print("Error saving media 错误信息: \(error.userInfo)")
-                            
-                            // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
-                            if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
-                                NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
-                                    "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                    "errorDescription": error.localizedDescription,
-                                    "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-                                ])
+                            logError("Error saving media 保存失败: \(error.localizedDescription)")
+                            logError("Error saving media 错误代码: \(error.code)")
+                            logError("Error saving media 错误信息: \(error.userInfo)")
+                            if error.code == LXRestoreError.missingFileOnExternalDrive.rawValue {
+                                // 文件缺失，触发删除逻辑
+                                LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly(selectedItems) { success, error in
+                                    // 开始删除
+                                    self.isProcessing = false
+                                    if success {
+//                                        self.showSucceedToast(message: "deleted".lx_localized())
+                                        // 发送通知，传递选中的对象列表
+                                        self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
+                                        self.removeBottomBar()
+                                    } else {
+                                        print("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
+//                                        self.showSucceedToast(message: "failed")
+                                    }
+                                }
+                                
+                                NotificationCenter.default.post(
+                                    name: .handleBackingupWriteOrReadStreamError,
+                                    object: nil,
+                                    userInfo: [
+                                        "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
+                                        "errorDescription": error.localizedDescription,
+                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                                    ]
+                                )
+                                
+                            } else if error.code == PHPhotosError.internalError.rawValue
+                                       || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                                // 空间不足
+                                // 这里相册磁盘空间不足测试出来的报错实际为
+                                NotificationCenter.default.post(
+                                    name: .handleBackingupWriteOrReadStreamError,
+                                    object: nil,
+                                    userInfo: [
+                                        "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                        "errorDescription": error.localizedDescription,
+                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                                    ]
+                                )
                             }
+                            
                         }
                         
                         // 刷新 UI

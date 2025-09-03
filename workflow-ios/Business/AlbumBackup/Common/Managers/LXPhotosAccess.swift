@@ -10,6 +10,11 @@ import UIKit
 import MMKV
 import SDWebImageWebPCoder
 
+// 专用错误码
+enum LXRestoreError: Int {
+    case missingFileOnExternalDrive = 90111
+}
+
 struct Album: Codable {
     let title: String
     let localIdentifier: String
@@ -889,23 +894,62 @@ class LXPhotosAccess {
         
         switch mediaType {
         case .MediaItem_image:
-            if let imgUrl = mediaItem.imgUrl {
-                saveImageToAlbum(imageUrl: imgUrl, albumName: albumName, completion: completion)
-            } else {
+//            if let imgUrl = mediaItem.imgUrl {
+//                saveImageToAlbum(imageUrl: imgUrl, albumName: albumName, completion: completion)
+//            } else {
+//                completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Image URL is missing"]))
+//            }
+            
+            guard let img = mediaItem.imgUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Image URL is missing"]))
+                return
             }
+            guard fileExists(img) else {
+                completion(false, NSError.lx_missingFileError(img.path))
+                return
+            }
+            // 子方法里不再重复检查
+            saveImageToAlbum(imageUrl: img, albumName: albumName, completion: completion)
+            
         case .MediaItem_livephoto:
-            if let imgUrl = mediaItem.imgUrl, let videoUrl = mediaItem.videoUrl {
-                saveLivePhotoToAlbum(imageUrl: imgUrl, videoUrl: videoUrl, albumName: albumName, completion: completion)
-            } else {
+//            if let imgUrl = mediaItem.imgUrl, let videoUrl = mediaItem.videoUrl {
+//                saveLivePhotoToAlbum(imageUrl: imgUrl, videoUrl: videoUrl, albumName: albumName, completion: completion)
+//            } else {
+//                completion(false, NSError(domain: "LXPhotosAccess", code: 3, userInfo: [NSLocalizedDescriptionKey: "Live photo resources are missing"]))
+//            }
+            
+            guard let img = mediaItem.imgUrl, let vid = mediaItem.videoUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 3, userInfo: [NSLocalizedDescriptionKey: "Live photo resources are missing"]))
+                return
             }
+            // 两个都要在
+            guard fileExists(img) else {
+                completion(false, NSError.lx_missingFileError(img.path))
+                return
+            }
+            guard fileExists(vid) else {
+                completion(false, NSError.lx_missingFileError(vid.path))
+                return
+            }
+            saveLivePhotoToAlbum(imageUrl: img, videoUrl: vid, albumName: albumName, completion: completion)
+            
         case .MediaItem_video:
-            if let videoUrl = mediaItem.videoUrl {
-                saveVideoToAlbum(videoUrl: videoUrl, albumName: albumName, completion: completion)
-            } else {
+//            if let videoUrl = mediaItem.videoUrl {
+//                saveVideoToAlbum(videoUrl: videoUrl, albumName: albumName, completion: completion)
+//            } else {
+//                completion(false, NSError(domain: "LXPhotosAccess", code: 4, userInfo: [NSLocalizedDescriptionKey: "Video URL is missing"]))
+//            }
+            
+            guard let video = mediaItem.videoUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 4, userInfo: [NSLocalizedDescriptionKey: "Video URL is missing"]))
+                return
             }
+            guard fileExists(video) else {
+                completion(false, NSError.lx_missingFileError(video.path))
+                return
+            }
+            saveVideoToAlbum(videoUrl: video, albumName: albumName, completion: completion)
+            
         default:
             completion(false, NSError(domain: "LXPhotosAccess", code: 5, userInfo: [NSLocalizedDescriptionKey: "Unsupported media type"]))
         }
@@ -1138,6 +1182,12 @@ class LXPhotosAccess {
             NotificationCenter.default.post(name: .mergeMediaItemsIntoCachedSourceUpdated, object: nil)
         }
     }
+    
+    // 判断资源文件是否存在
+    private func fileExists(_ url: URL?) -> Bool {
+        guard let url = url else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
 }
 
 
@@ -1159,5 +1209,17 @@ class LXThumbnailQueueManager {
             defer { self.semaphore.signal() }
             task()
         }
+    }
+}
+
+
+
+extension NSError {
+   static func lx_missingFileError(_ path: String) -> NSError {
+        NSError(
+            domain: "com.lexar.restore",
+            code: LXRestoreError.missingFileOnExternalDrive.rawValue,
+            userInfo: [NSLocalizedDescriptionKey: "Source file not found: \(path)"]
+        )
     }
 }

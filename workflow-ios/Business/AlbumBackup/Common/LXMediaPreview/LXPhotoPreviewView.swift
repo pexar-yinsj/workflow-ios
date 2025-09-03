@@ -504,17 +504,48 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
                         LXCustomToast.shared.hide(timeInterval: 0.0)
                         if let error = error as NSError? {
-                            print("Error saving media 保存失败: \(error.localizedDescription)")
-                            print("Error saving media 错误代码: \(error.code)")
-                            print("Error saving media 错误信息: \(error.userInfo)")
-                            
-                            // 这里相册磁盘空间不足测试出来的报错实际为 PHPhotosError.internalError.rawValue
-                            if error.code == PHPhotosError.internalError.rawValue || error.code == PHPhotosError.notEnoughSpace.rawValue {
-                                NotificationCenter.default.post(name: .handleBackingupWriteOrReadStreamError, object: nil, userInfo: [
-                                    "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                    "errorDescription": error.localizedDescription,
-                                    "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-                                ])
+                            logDebug("Error saving media 保存失败: \(error.localizedDescription)")
+                            logDebug("Error saving media 错误代码: \(error.code)")
+                            logDebug("Error saving media 错误信息: \(error.userInfo)")
+
+                            if error.code == LXRestoreError.missingFileOnExternalDrive.rawValue {
+                                // 文件缺失，触发删除逻辑
+                                LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly([mediaItem]) { success, delError in
+                                    if success {
+                                        NotificationCenter.default.post(
+                                            name: .didDeleteMediaItemsFromExternalDrive,
+                                            object: nil,
+                                            userInfo: ["deletedItems": [mediaItem]]
+                                        )
+                                        self.handleMediaDeletion()
+                                    } else {
+                                        print("❌ Failed to delete media from SSD: \(delError?.localizedDescription ?? "Unknown error")")
+                                    }
+                                }
+                                
+                                NotificationCenter.default.post(
+                                    name: .handleBackingupWriteOrReadStreamError,
+                                    object: nil,
+                                    userInfo: [
+                                        "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
+                                        "errorDescription": error.localizedDescription,
+                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                                    ]
+                                )
+                                
+                            } else if error.code == PHPhotosError.internalError.rawValue
+                                       || error.code == PHPhotosError.notEnoughSpace.rawValue {
+                                // 空间不足
+                                // 这里相册磁盘空间不足测试出来的报错实际为
+                                NotificationCenter.default.post(
+                                    name: .handleBackingupWriteOrReadStreamError,
+                                    object: nil,
+                                    userInfo: [
+                                        "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
+                                        "errorDescription": error.localizedDescription,
+                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                                    ]
+                                )
                             }
                         }
                     }

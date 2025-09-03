@@ -860,6 +860,30 @@ class LXExternalSSDMediaAccess {
         }
     }
  
+    /// 仅删除数据库记录，不操作外部磁盘文件。
+    /// - Parameters:
+    ///   - medias: 需要删除的 MediaItem（会从中取出 fileRecordID）
+    ///   - completion: 完成回调
+    func deleteMediaRecordsOnly(_ medias: [MediaItem],
+                                completion: @escaping (Bool, Error?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let recordIDs = medias.compactMap { $0.fileRecordID }
+            guard !recordIDs.isEmpty else {
+                DispatchQueue.main.async { completion(true, nil) }
+                return
+            }
+            
+            do {
+                try LXFileDAO.shared.deleteRecordsByIDs(recordIDs)
+                print("[deleteMediaRecordsOnly] Successfully deleted records: \(recordIDs.count)")
+                DispatchQueue.main.async { completion(true, nil) }
+            } catch {
+                print("[deleteMediaRecordsOnly] DB delete failed: \(error)")
+                DispatchQueue.main.async { completion(false, error) }
+            }
+        }
+    }
+    
     func isAssetBackedup(asset: PHAsset, in ssdUrl: URL) -> Bool {
         // 获取 LXPhotoBackupManager 实例
         guard let backupManager = LXPhotoBackupManager.shared else {
