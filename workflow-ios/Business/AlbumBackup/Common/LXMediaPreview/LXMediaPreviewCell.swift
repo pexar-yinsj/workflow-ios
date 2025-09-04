@@ -77,19 +77,19 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     // Setup scroll view for zooming (used for images and live photos)
     private func setupScrollView() {
-        scrollView.frame = bounds
+        scrollView.frame = contentView.bounds
         scrollView.minimumZoomScale = 1.0
         scrollView.maximumZoomScale = 4.0
         scrollView.delegate = self
         scrollView.showsVerticalScrollIndicator = false
         scrollView.showsHorizontalScrollIndicator = false
-        addSubview(scrollView)
+        contentView.addSubview(scrollView)
         
-        imageView.frame = bounds
+        imageView.frame = contentView.bounds
         imageView.contentMode = .scaleAspectFit
         scrollView.addSubview(imageView)
         
-        gifImageView.frame = bounds
+        gifImageView.frame = contentView.bounds
         gifImageView.contentMode = .scaleAspectFit
         gifImageView.isHidden = true
         scrollView.addSubview(gifImageView)
@@ -97,7 +97,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     // Setup Live Photo View
     private func setupLivePhotoView() {
-        livePhotoView.frame = bounds
+        livePhotoView.frame = contentView.bounds
         livePhotoView.contentMode = .scaleAspectFit
         livePhotoView.isHidden = true
         scrollView.addSubview(livePhotoView)
@@ -316,7 +316,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
-        playerLayer?.frame = bounds  // Set the frame to the cell's bounds
+        playerLayer?.frame = contentView.bounds  // Set the frame to the cell's bounds
         playerLayer?.videoGravity = .resizeAspect  // Ensure proper video aspect ratio
         
         // Add playerLayer to the cell's layer hierarchy
@@ -342,9 +342,9 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         isVideoReadyToPlay = true // 视频准备好了
         
         // Initialize and add the videoPlayController to control video playback
-        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController = LXVideoPlayController(frame: contentView.bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
-        addSubview(videoPlayController!)
+        contentView.addSubview(videoPlayController!)
         
         setTimeLabelToOriginal(avPlayer: player)
         
@@ -483,7 +483,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         print(message: "LXMediaPreviewCell--[setupVideoPlayer]")
         // Initialize AVPlayerLayer to display the video
         playerLayer = AVPlayerLayer(player: player)
-        playerLayer?.frame = bounds  // Set the frame to the cell's bounds
+        playerLayer?.frame = contentView.bounds  // Set the frame to the cell's bounds
         playerLayer?.videoGravity = .resizeAspect  // Ensure proper video aspect ratio
         
         // Add playerLayer to the cell's layer hierarchy
@@ -516,9 +516,9 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
                 
         // Initialize and add the videoPlayController to control video playback
-        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController = LXVideoPlayController(frame: contentView.bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
-        addSubview(videoPlayController!)
+        contentView.addSubview(videoPlayController!)
         
         setTimeLabelToOriginal(avPlayer: player)
         
@@ -548,9 +548,9 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         }
         
         // **2️⃣ 初始化 `LXVideoPlayController`，确保 UI 有播放按钮**
-        videoPlayController = LXVideoPlayController(frame: bounds, mediaSourceType: .systemAlbum)
+        videoPlayController = LXVideoPlayController(frame: contentView.bounds, mediaSourceType: .systemAlbum)
         videoPlayController?.isHidden = false
-        addSubview(videoPlayController!)
+        contentView.addSubview(videoPlayController!)
 
         print("✅ [setupEmptyVideoPlayer] 创建空播放器，显示播放按钮")
 
@@ -591,7 +591,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         ]
         
         // Request a PHLivePhoto from the provided image and video file URLs
-        PHLivePhoto.request(withResourceFileURLs: resources, placeholderImage: nil, targetSize: self.bounds.size, contentMode: .aspectFit) { livePhoto, info in
+        PHLivePhoto.request(withResourceFileURLs: resources, placeholderImage: nil, targetSize: self.contentView.bounds.size, contentMode: .aspectFit) { livePhoto, info in
             guard let livePhoto = livePhoto else {
                 print("Failed to load Live Photo")
                 //  读取live photos失败，需要展示imge
