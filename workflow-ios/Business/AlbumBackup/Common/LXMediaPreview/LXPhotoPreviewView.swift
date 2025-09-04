@@ -131,7 +131,23 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         titleView.rightBarType = .r_none
         titleView.backgroundColor = getLexarColor(type: .color_background0)
         titleView.backClosure = { [weak self] in
-            self?.removeFromSuperview()
+            guard let self = self else { return }
+            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+                let cellCenterInWindow = currentCell.superview?.convert(currentCell.center, to: nil) ?? currentCell.center
+                let screenCenter = CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY)
+                let translationX = screenCenter.x - cellCenterInWindow.x
+                let translationY = screenCenter.y - cellCenterInWindow.y
+                UIView.animate(withDuration: 0.2, animations: {
+                    // 缩放并平移到屏幕中心
+                    currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY)
+                        .scaledBy(x: 0.2, y: 0.2)
+                    self.titleView.alpha = 0
+                    self.topMaskView.alpha = 0
+                    self.bottomBar.alpha = 0
+                }) { _ in
+                    self.dismiss(animated: false, completion: nil)
+                }
+            }
         }
         
         // 将 titleView 添加到 topMaskView 内
