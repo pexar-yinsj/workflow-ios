@@ -207,58 +207,71 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     @objc private func toggleUIElements() {
         // 这里根据 topMaskView 是否隐藏来判断是否需要显示
         let shouldShow = topMaskView.isHidden
-
         if shouldShow {
-            // 显示时，先将 topMaskView 和 bottomBar 设为可见
-            topMaskView.isHidden = false
-            bottomBar.isHidden = false
-            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
-
-            // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
-            topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
-            bottomBar.transform = CGAffineTransform(translationX: 0, y: bottomBar.frame.height)
-            topMaskView.alpha = 0
-
-            // 在动画期间，将背景色设置为黑色
-            collectionView.backgroundColor = .black
-            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-                currentCell.backgroundColor = .black
-                // 如果当前正在播放视频，则显示视频播放控制器
-                if let asset = currentPlayingMediaItem?.asset {
-                    currentCell.videoPlayController?.isHidden = !(asset.mediaType == .video)
-                } else {
-                    currentCell.videoPlayController?.isHidden = !(currentPlayingMediaItem?.mediaItemType == .MediaItem_video)
-                }
-            }
-
-            // 执行动画：topMaskView 和 bottomBar 分别滑入原位，topMaskView 透明度渐变到1，
-            // 同时背景色恢复到原来的颜色
-            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
-                self.topMaskView.transform = .identity
-                self.bottomBar.transform = .identity
-                self.topMaskView.alpha = 1
-                self.collectionView.backgroundColor = getLexarColor(type: .color_background0)
-            }, completion: nil)
+            showTopMaskViewAndBottomBar()
         } else {
-            // 隐藏时：执行动画，将 topMaskView 向上滑出，bottomBar 向下滑出，同时 topMaskView 渐隐
-            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseIn, animations: {
-                self.topMaskView.transform = CGAffineTransform(translationX: 0, y: -self.topMaskView.frame.height)
-                self.bottomBar.transform = CGAffineTransform(translationX: 0, y: self.bottomBar.frame.height)
-                self.topMaskView.alpha = 0
-                self.collectionView.backgroundColor = .black
-            }, completion: { _ in
-                // 动画完成后，隐藏视图并还原 transform
-                self.topMaskView.isHidden = true
-                self.bottomBar.isHidden = true
-                self.topMaskView.transform = .identity
-                self.bottomBar.transform = .identity
-            })
-            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
+            hideTopMaskViewAndBottomBar()
+        }
+    }
+    
+    // 展示头部和底部
+    private func showTopMaskViewAndBottomBar () {
+        // 显示时，先将 topMaskView 和 bottomBar 设为可见
+        topMaskView.isHidden = false
+        bottomBar.isHidden = false
+        NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
 
-            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-                currentCell.backgroundColor = .black
-                currentCell.videoPlayController?.isHidden = true
+        // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
+        topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
+        bottomBar.transform = CGAffineTransform(translationX: 0, y: bottomBar.frame.height)
+        topMaskView.alpha = 0
+
+        // 在动画期间，将背景色设置为黑色
+        collectionView.backgroundColor = .black
+        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+            currentCell.backgroundColor = .black
+            // 如果当前正在播放视频，则显示视频播放控制器
+            if let asset = currentPlayingMediaItem?.asset {
+                let isHidden = !(asset.mediaType == .video)
+                currentCell.videoPlayController?.isHidden = isHidden
+                currentCell.videoPlayController?.setVideoControlsHidden(isHidden)
+            } else {
+                let isHidden = !(currentPlayingMediaItem?.mediaItemType == .MediaItem_video)
+                currentCell.videoPlayController?.isHidden = isHidden
+                currentCell.videoPlayController?.setVideoControlsHidden(isHidden)
             }
+        }
+
+        // 执行动画：topMaskView 和 bottomBar 分别滑入原位，topMaskView 透明度渐变到1，
+        // 同时背景色恢复到原来的颜色
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
+            self.topMaskView.transform = .identity
+            self.bottomBar.transform = .identity
+            self.topMaskView.alpha = 1
+            self.collectionView.backgroundColor = getLexarColor(type: .color_background0)
+        }, completion: nil)
+    }
+    
+    // 隐藏头部和底部
+    private func hideTopMaskViewAndBottomBar () {
+        // 隐藏时：执行动画，将 topMaskView 向上滑出，bottomBar 向下滑出，同时 topMaskView 渐隐
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseIn, animations: {
+            self.topMaskView.transform = CGAffineTransform(translationX: 0, y: -self.topMaskView.frame.height)
+            self.bottomBar.transform = CGAffineTransform(translationX: 0, y: self.bottomBar.frame.height)
+            self.topMaskView.alpha = 0
+            self.collectionView.backgroundColor = .black
+        }, completion: { _ in
+            // 动画完成后，隐藏视图并还原 transform
+            self.topMaskView.isHidden = true
+            self.bottomBar.isHidden = true
+            self.topMaskView.transform = .identity
+            self.bottomBar.transform = .identity
+        })
+        NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
+
+        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+            currentCell.backgroundColor = .black
+            currentCell.videoPlayController?.isHidden = true
         }
     }
     
@@ -759,6 +772,20 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         currentPlayingCell?.pauseVideo()
         currentPlayingCell = mediaCell
+        
+        mediaCell.tapedVideoPlayOrPause = { [weak self] isPlaying in
+            guard let self = self else { return }
+            if isPlaying && !topMaskView.isHidden {
+                if LXAppStateManager.shared.isFirstTimePlay {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                        guard let self = self else { return }
+                        self.hideTopMaskViewAndBottomBar()
+                    }
+                } else {
+                    self.hideTopMaskViewAndBottomBar()
+                }
+            }
+        }
     }
     
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {

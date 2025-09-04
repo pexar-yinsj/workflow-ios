@@ -8,8 +8,7 @@
 import UIKit
 
 
-class LXVideoPlayController: UIView {
-    
+class LXVideoPlayController: UIView {    
     // UI Elements
     var playPauseButton: UIButton!
     var progressSlider: UISlider!
@@ -130,6 +129,17 @@ class LXVideoPlayController: UIView {
     @objc private func didTapPlayPause() {
         isPlaying.toggle()  // Toggle the playing state
         playPauseAction?(isPlaying)  // Notify any listeners about the state change
+        if isPlaying {
+            if LXAppStateManager.shared.isFirstTimePlay {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                    guard let self = self else { return }
+                    LXAppStateManager.shared.isFirstTimePlay = false
+                    self.setVideoControlsHidden(true)
+                }
+            } else {
+                self.setVideoControlsHidden(true)
+            }
+        }
     }
 
     @objc private func didSlideProgress() {

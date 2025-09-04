@@ -2215,7 +2215,7 @@ extension LXPhotoBackupManager {
     // 检查最近一次备份的磁盘能否访问 TODO:Comic 收归一下到处散落的方法
     func isBackupedSSDAccessible() -> Bool {
         // 后台不能进行磁盘扫描，只能返回前一次的值
-        if AppStateManager.shared.getAppState() == .appInBackground {
+        if LXAppStateManager.shared.getAppState() == .appInBackground {
             return isBackupedSSDAccessibleTemp
         }
         

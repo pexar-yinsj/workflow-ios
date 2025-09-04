@@ -71,7 +71,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Log page visit for tracking
-        AppStateManager.shared.visitPage(.photoAlbumBackup)
+        LXAppStateManager.shared.visitPage(.photoAlbumBackup)
         // 进入相册备份前台保持长亮
         UIApplication.shared.isIdleTimerDisabled = true
         // Check if the backup setup is finished

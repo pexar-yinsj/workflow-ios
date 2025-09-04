@@ -176,7 +176,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 更新 storageView 的信息
     private func refreshStorageViewInfo () {
-        if AppStateManager.shared.getAppState() == .appInBackground {
+        if LXAppStateManager.shared.getAppState() == .appInBackground {
             // App 处在后台时不刷新
             return
         }

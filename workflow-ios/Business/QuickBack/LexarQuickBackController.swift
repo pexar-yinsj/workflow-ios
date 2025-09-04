@@ -119,7 +119,7 @@ class LexarQuickBackController: LXBaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // 记录页面访问跟踪
-        AppStateManager.shared.visitPage(.quickBackup)
+        LXAppStateManager.shared.visitPage(.quickBackup)
     }
         
     func createUI() {

@@ -35,6 +35,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     static let identifier = "LXMediaPreviewCell"
     
+    var tapedVideoPlayOrPause: ((Bool) -> Void)? // isPlaying
+    
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
     private let gifImageView = SDAnimatedImageView()
@@ -667,6 +669,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         addPeriodicTimeObserver()
         player.play()
         videoPlayController?.setPlayPauseState(isPlaying: true)
+        tapedVideoPlayOrPause?(true)
     }
     
     func pauseVideo() {
