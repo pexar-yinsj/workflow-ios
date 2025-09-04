@@ -41,10 +41,12 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
-        layout.itemSize = self.bounds.size
-        layout.minimumLineSpacing = 0
+        layout.minimumLineSpacing = 48
+//        layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 48)
+//        layout.itemSize = self.bounds.size
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.isPagingEnabled = true
+        collectionView.isPagingEnabled = false
+        collectionView.decelerationRate = .fast
         collectionView.delegate = self
         collectionView.dataSource = self
         collectionView.showsHorizontalScrollIndicator = false
@@ -229,7 +231,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         // 在动画期间，将背景色设置为黑色
         collectionView.backgroundColor = .black
         if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-            currentCell.backgroundColor = .black
+//            currentCell.backgroundColor = .black
             // 如果当前正在播放视频，则显示视频播放控制器
             if let asset = currentPlayingMediaItem?.asset {
                 let isHidden = !(asset.mediaType == .video)
@@ -270,7 +272,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
 
         if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-            currentCell.backgroundColor = .black
+//            currentCell.backgroundColor = .black
             currentCell.videoPlayController?.isHidden = true
         }
     }
@@ -737,9 +739,40 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         updateVisibleItem()
         cleanupNonVisibleCells()
+        
+//        finishPaging(for: scrollView)
     }
     
-
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView,
+                                   withVelocity velocity: CGPoint,
+                                   targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        let pageWidth = self.bounds.width + 48 // cell宽 + 间距
+        let approximatePage = scrollView.contentOffset.x / pageWidth
+        let currentPage = velocity.x == 0 ? round(approximatePage) :
+                          (velocity.x > 0 ? floor(approximatePage + 1) : ceil(approximatePage - 1))
+        
+        targetContentOffset.pointee = CGPoint(x: currentPage * pageWidth,
+                                              y: targetContentOffset.pointee.y)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        insetForSectionAt section: Int) -> UIEdgeInsets {
+        let numberOfSections = collectionView.numberOfSections
+        if numberOfSections == 1 && (collectionView.numberOfItems(inSection: 0) == 1) {
+            // 只有一个 section 且该 section 中只有一个 cell
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        }
+        
+        if section == numberOfSections - 1 {
+            // 最后一组，右边距为 0
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        } else {
+            // 其他组右边距保持 48
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 48)
+        }
+    }
+    
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(scrollStopped), object: nil)
         self.perform(#selector(scrollStopped), with: nil, afterDelay: 0.1)

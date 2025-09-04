@@ -63,7 +63,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.backgroundColor = getLexarColor(type: .color_background0)
+        self.backgroundColor = .clear//getLexarColor(type: .color_background0)
         setupScrollView()
         setupLivePhotoView()
         setupLivePhotoIcon()
