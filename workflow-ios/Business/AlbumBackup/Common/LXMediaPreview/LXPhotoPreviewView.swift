@@ -42,10 +42,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
         layout.itemSize = self.bounds.size
-//        layout.minimumLineSpacing = 48
-//        layout.sectionInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
         layout.minimumLineSpacing = 0
-        layout.sectionInset = .zero
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.isPagingEnabled = true
         collectionView.delegate = self
