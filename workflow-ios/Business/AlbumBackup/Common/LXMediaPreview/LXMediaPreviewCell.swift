@@ -51,22 +51,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     var videoPlayController: LXVideoPlayController?
     private var isVideoReadyToPlay = false
     
-    // Add a UIImageView for the Live Photo icon
-    private let livePhotoIcon: UIImageView = {
-        let imageView = UIImageView()
-        imageView.image = UIImage(named: "preview_backup_livephoto") // Use the appropriate image
-        imageView.contentMode = .scaleAspectFit
-        imageView.isHidden = true // Initially hidden
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        return imageView
-    }()
-    
     override init(frame: CGRect) {
         super.init(frame: frame)
         self.backgroundColor = .clear//getLexarColor(type: .color_background0)
         setupScrollView()
         setupLivePhotoView()
-        setupLivePhotoIcon()
     }
     
     required init?(coder: NSCoder) {
@@ -105,19 +94,6 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         scrollView.addSubview(livePhotoView)
     }
     
-    // Setup Live Photo Icon
-    private func setupLivePhotoIcon() {
-        addSubview(livePhotoIcon)
-        
-        // Add constraints for the live photo icon
-        NSLayoutConstraint.activate([
-            livePhotoIcon.widthAnchor.constraint(equalToConstant: 65.5),
-            livePhotoIcon.heightAnchor.constraint(equalToConstant: 28),
-            livePhotoIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
-            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: getStatusBarHeight() + 70 + 24)
-        ])
-    }
-        
     // Pinch-to-zoom support
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         if livePhotoView.isHidden {
@@ -138,7 +114,6 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         removePlayer()
         livePhotoView.isHidden = true
         imageView.isHidden = true
-        livePhotoIcon.isHidden = true // Hide the live photo icon by default
         isVideoReadyToPlay = false // 重置状态
         // Clean up videoPlayController
         videoPlayController?.removeFromSuperview()
@@ -194,7 +169,7 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                 self?.gifImageView.isHidden = true
             }
             
-            livePhotoIcon.isHidden = false
+//            livePhotoIcon.isHidden = false
             
         } else if asset.mediaType == .image {
             // Normal photo handling
@@ -202,12 +177,12 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
 //                self?.imageView.isHidden = false
 //                self?.imageView.image = image
 //            }
-            livePhotoIcon.isHidden = true
+//            livePhotoIcon.isHidden = true
             imageView.isHidden = false
             gifImageView.isHidden = true
         } else if asset.mediaType == .video {
             // Video handling
-            livePhotoIcon.isHidden = true
+//            livePhotoIcon.isHidden = true
             configureVideo(with: asset)
         }
     }
@@ -454,18 +429,18 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                         }
                     }
                 })
-                livePhotoIcon.isHidden = true
+//                livePhotoIcon.isHidden = true
             }
         case .MediaItem_livephoto:
             // TODO:comic
-            livePhotoIcon.isHidden = false
+//            livePhotoIcon.isHidden = false
             playLivePhotoWithMediaItem(from: mediaItem)
         case .MediaItem_video:
             if let videoUrl =  mediaItem.videoUrl{
                 // TODO:Comic 视频格式判断
                 setupVideoPlayer(videoUrl)
             }
-            livePhotoIcon.isHidden = true
+//            livePhotoIcon.isHidden = true
         default:
             // TODO
             print(message: "default")
