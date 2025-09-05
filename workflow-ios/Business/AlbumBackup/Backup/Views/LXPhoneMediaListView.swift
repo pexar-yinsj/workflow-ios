@@ -355,7 +355,8 @@ class LXPhoneMediaListView: LXMediaListBaseView {
                         var msg = "Failed".lx_localized()
                         let nsError = error as NSError?
                         if nsError?.code == 3072 {
-                            msg = "cancel".lx_localized()
+                            // 用户点击了不允许，这时不弹窗
+                            return
                         }
                         self.showSucceedToast(message: msg)
                     }
