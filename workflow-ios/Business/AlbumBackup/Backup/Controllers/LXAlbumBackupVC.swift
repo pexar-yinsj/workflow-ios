@@ -1146,16 +1146,16 @@ extension LXAlbumBackupVC{
                 allowCallBack = allowCallBack
                 cancleCallBack = {}
                 
-            case LXRestoreError.missingFileOnExternalDrive.rawValue:
-                // 连接错误
-                topImageName = "connection_error"
-                title = "drive_file_deleted".lx_localized()
-                // 待添加翻译文案
-                description = ""
-                allowBtnTitle = "ok".lx_localized()
-                cancleBtnTitle = ""
-                allowCallBack = allowCallBack
-                cancleCallBack = {}
+//            case LXRestoreError.missingFileOnExternalDrive.rawValue:
+//                // 连接错误
+//                topImageName = "connection_error"
+//                title = "drive_file_deleted".lx_localized()
+//                // 待添加翻译文案
+//                description = ""
+//                allowBtnTitle = "ok".lx_localized()
+//                cancleBtnTitle = ""
+//                allowCallBack = allowCallBack
+//                cancleCallBack = {}
                 
             default:
                 // 默认者是写入失败

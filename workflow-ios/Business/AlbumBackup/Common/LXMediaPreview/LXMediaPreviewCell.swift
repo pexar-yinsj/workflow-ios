@@ -379,14 +379,34 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         if keyPath == "status" {
             if let playerItem = object as? AVPlayerItem, playerItem.status == .failed {
                 print("====== AVPlayer 播放失败")
-                LXAlertView.showLXAlertView(topImageName: nil,
-                                            title: nil,
-                                            description: "file_manager_backup_source_storage_error".lx_localized(),
-                                            attributedDescription: nil,
-                                            allowBtnTitle: "ok".lx_localized(),
-                                            cancleBtnTitle: "",
-                                            allowCallback: nil,
-                                            cancleCallBack: nil)
+//                LXAlertView.showLXAlertView(topImageName: nil,
+//                                            title: nil,
+//                                            description: "file_manager_backup_source_storage_error".lx_localized(),
+//                                            attributedDescription: nil,
+//                                            allowBtnTitle: "ok".lx_localized(),
+//                                            cancleBtnTitle: "",
+//                                            allowCallback: nil,
+//                                            cancleCallBack: nil)
+                var description = "file_manager_backup_source_storage_error".lx_localized()
+                if let urlAsset = playerItem.asset as? AVURLAsset {
+                    let videoURL = urlAsset.url
+                    if !FileManager.default.fileExists(atPath: videoURL.path) {
+                        print("❌ 视频文件不存在：\(videoURL)")
+                        description = "drive_file_deleted".lx_localized()
+                    }
+                }
+                
+                LXAlertView.showLXAlertView(
+                    topImageName: nil,
+                    title: nil,
+                    description: description,
+                    attributedDescription: nil,
+                    allowBtnTitle: "ok".lx_localized(),
+                    cancleBtnTitle: "",
+                    allowCallback: nil,
+                    cancleCallBack: nil
+                )
+                
             } else if let playerItem = object as? AVPlayerItem, playerItem.status == .readyToPlay {
                 let duration = CMTimeGetSeconds(playerItem.duration)
                 if duration.isNaN {

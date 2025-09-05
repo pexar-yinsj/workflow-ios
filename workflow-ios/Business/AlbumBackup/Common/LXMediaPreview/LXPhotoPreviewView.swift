@@ -526,15 +526,25 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                                     }
                                 }
                                 
-                                NotificationCenter.default.post(
-                                    name: .handleBackingupWriteOrReadStreamError,
-                                    object: nil,
-                                    userInfo: [
-                                        "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
-                                        "errorDescription": error.localizedDescription,
-                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-                                    ]
-                                )
+//                                NotificationCenter.default.post(
+//                                    name: .handleBackingupWriteOrReadStreamError,
+//                                    object: nil,
+//                                    userInfo: [
+//                                        "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
+//                                        "errorDescription": error.localizedDescription,
+//                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+//                                    ]
+//                                )
+                                
+                                LXAlertView.showLXAlertView(topImageName: nil,
+                                                            title: nil,
+                                                            description: "drive_file_deleted".lx_localized(),
+                                                            attributedDescription: nil,
+                                                            allowBtnTitle: "ok".lx_localized(),
+                                                            cancleBtnTitle: "",
+                                                            allowCallback: nil,
+                                                            cancleCallBack: nil)
+                                
                                 
                             } else if error.code == PHPhotosError.internalError.rawValue
                                        || error.code == PHPhotosError.notEnoughSpace.rawValue {
@@ -741,6 +751,25 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                             object: nil,
                             userInfo: ["deletedItems": [item]]
                         )
+                        
+//                        NotificationCenter.default.post(
+//                            name: .handleBackingupWriteOrReadStreamError,
+//                            object: nil,
+//                            userInfo: [
+//                                "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
+//                                "errorDescription": "",
+//                                "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+//                            ]
+//                        )
+                        LXAlertView.showLXAlertView(topImageName: nil,
+                                                    title: nil,
+                                                    description: "drive_file_deleted".lx_localized(),
+                                                    attributedDescription: nil,
+                                                    allowBtnTitle: "ok".lx_localized(),
+                                                    cancleBtnTitle: "",
+                                                    allowCallback: nil,
+                                                    cancleCallBack: nil)
+                        
                         self.handleMediaDeletion()
                     } else {
                         print("records-only delete failed: \(err?.localizedDescription ?? "unknown")")
