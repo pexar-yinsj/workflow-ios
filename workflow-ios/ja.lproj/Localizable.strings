@@ -393,3 +393,6 @@
 "app_nfc_reenter_recovery_key" = "回復キーを確認して再入力してください";
 "app_nfc_device_mismatch" = "デバイスが一致しません";
 "app_nfc_update_pw" = "パスワードが間違っています。デバイスを削除して、更新されたパスワードを使用して再度追加してください。";
+
+
+"drive_file_deleted" = "この項目は削除され、もうアクセスできません。";

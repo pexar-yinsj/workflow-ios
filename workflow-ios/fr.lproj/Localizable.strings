@@ -393,3 +393,6 @@
 "app_nfc_reenter_recovery_key" = "Veuillez vérifier et saisir à nouveau la clé de récupération.";
 "app_nfc_device_mismatch" = "Incompatibilité de l'appareil";
 "app_nfc_update_pw" = "Mot de passe incorrect, veuillez supprimer l'appareil et le réajouter en utilisant le mot de passe mis à jour.";
+
+
+"drive_file_deleted" = "Cet élément a été supprimé et n'est plus accessible.";

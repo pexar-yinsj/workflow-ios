@@ -394,3 +394,6 @@
 "app_nfc_reenter_recovery_key" = "請驗證並重新輸入恢復密鑰";
 "app_nfc_device_mismatch" = "設備不匹配";
 "app_nfc_update_pw" = "密碼錯誤，請移除設備並使用更新的密碼重新添加。";
+
+
+"drive_file_deleted" = "此項目已被刪除，無法再訪問";

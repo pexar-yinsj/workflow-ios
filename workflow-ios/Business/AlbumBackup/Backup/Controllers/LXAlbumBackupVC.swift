@@ -1149,9 +1149,9 @@ extension LXAlbumBackupVC{
             case LXRestoreError.missingFileOnExternalDrive.rawValue:
                 // 连接错误
                 topImageName = "connection_error"
-                title = "file_not_exist".lx_localized()
+                title = "drive_file_deleted".lx_localized()
                 // 待添加翻译文案
-                description = "File restore interrupted. Please ensure files haven't been deleted or moved".lx_localized()
+                description = ""
                 allowBtnTitle = "ok".lx_localized()
                 cancleBtnTitle = ""
                 allowCallBack = allowCallBack

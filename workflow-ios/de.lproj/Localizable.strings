@@ -391,3 +391,6 @@
 "app_nfc_reenter_recovery_key" = "Bitte überprüfen Sie den Wiederherstellungsschlüssel und geben Sie ihn erneut ein.";
 "app_nfc_device_mismatch" = "Geräte stimmen nicht überein";
 "app_nfc_update_pw" = "Falsches Passwort, bitte entfernen Sie das Gerät und fügen Sie es mit dem aktualisierten Passwort erneut hinzu.";
+
+
+"drive_file_deleted" = "Dieser Artikel wurde gelöscht und ist nicht mehr zugänglich.";

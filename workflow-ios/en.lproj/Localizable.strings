@@ -392,3 +392,6 @@
 "app_nfc_reenter_recovery_key" = "Please verify and re-enter the recovery key";
 "app_nfc_device_mismatch" = "Device Mismatch";
 "app_nfc_update_pw" = "Incorrect password, please remove the device and re-add it using the updated password.";
+
+
+"drive_file_deleted" = "This item has been deleted and is no longer accessible.";
