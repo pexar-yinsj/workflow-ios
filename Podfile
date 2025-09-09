@@ -26,6 +26,7 @@ def common_pods
   pod 'GRDB.swift'
   pod 'Alamofire'
   pod 'SwiftyBeaver' #日志工具
+  pod 'lottie-ios'
   
   #加密工具
   pod 'GRDB.swift/SQLCipher'

@@ -7,7 +7,7 @@
 
 import Foundation
 
-class AppStateManager {
+class LXAppStateManager {
     
     enum AppState: Equatable {
         case unknown
@@ -34,7 +34,9 @@ class AppStateManager {
         }
     }
     
-    static let shared = AppStateManager()  // 单例实例
+    static let shared = LXAppStateManager()  // 单例实例
+    
+    public var isFirstTimePlay: Bool = true  // 是否是首次使用 LXVideoPlayController 播放视频等资源文件
     
     private init() {
         NotificationCenter.default.addObserver(self, selector: #selector(handleAppEnterForeground), name: UIApplication.didBecomeActiveNotification, object: nil)

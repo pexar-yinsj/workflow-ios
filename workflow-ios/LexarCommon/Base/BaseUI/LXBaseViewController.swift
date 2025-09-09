@@ -52,7 +52,7 @@ class LXBaseViewController: UIViewController {
             [weak self] in
                 guard let self = self else { return }
             // 设置页页面
-            let currentPage = AppStateManager.shared.getCurrentPage()
+            let currentPage = LXAppStateManager.shared.getCurrentPage()
             switch currentPage {
             case .quickBackup:
                 print(message: "Head to Quick Backup page ")

@@ -71,7 +71,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Log page visit for tracking
-        AppStateManager.shared.visitPage(.photoAlbumBackup)
+        LXAppStateManager.shared.visitPage(.photoAlbumBackup)
         // 进入相册备份前台保持长亮
         UIApplication.shared.isIdleTimerDisabled = true
         // Check if the backup setup is finished
@@ -323,7 +323,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // If it's an initial setup, set up the behavior for back button based on the page
         if pageSource == .initialSetup {
             // 初始设置页，没有设置按钮
-            titleView.rightBarType = isChangeDrive ? .r_close : .r_exit
+            titleView.rightBarType = .r_close
             titleView.backClosure = { [weak self] in
                 guard let self = self, let page = self.initialSetupView?.currentPage else { return }
                 switch page {

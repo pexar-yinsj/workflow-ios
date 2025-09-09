@@ -80,7 +80,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let label = UILabel()
         label.font = UIFont.boldSystemFont(ofSize: 28)
         label.textColor = .black
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         return label
@@ -90,7 +90,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 15)
         label.textColor = getLexarColor(type: .color_text1)
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -99,8 +99,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     
     private let tipLabel: UILabel = {
         let label = UILabel()
-        label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldSubstring(substring: "iCloud", normalFontSize: 11, boldFontSize: 11, color: getLexarColor(type: .color_text1))
-        label.textAlignment = .center
+        label.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
+        label.textAlignment = .left
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.isHidden = true
@@ -183,12 +183,12 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     private func updatePageLayouts(_ page: PageType) {
         if pageSource == .initialSetup {
             titleLabel.snp.makeConstraints { make in
-                make.top.equalToSuperview().offset(40)
+                make.top.equalToSuperview().offset(24)
                 make.left.right.equalToSuperview().inset(20)
             }
 
             descriptionLabel.snp.makeConstraints { make in
-                make.top.equalTo(titleLabel.snp.bottom).offset(12)
+                make.top.equalTo(titleLabel.snp.bottom).offset(24)
                 make.left.right.equalToSuperview().inset(20)
             }
             
@@ -197,9 +197,14 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 make.left.right.equalToSuperview().inset(20)
             }
 
-            let scrollViewTop = (page == .selectAlbums) ? tipLabel.snp.bottom : descriptionLabel.snp.bottom
-            scrollView.snp.makeConstraints { make in
-                make.top.equalTo(scrollViewTop).offset(24)
+            scrollView.snp.remakeConstraints { make in
+                if page == .selectDrive {
+                    make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
+                } else if page == .selectAlbums {
+                    make.top.equalTo(descriptionLabel.snp.bottom).offset(24)
+                } else if page == .selectBackupRule {
+                    make.top.equalTo(titleLabel.snp.bottom).offset(0)
+                }
                 make.left.right.equalToSuperview()
                 make.bottom.equalTo(nextButton.snp.top).offset(-10)
             }
@@ -229,7 +234,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         super.layoutSubviews()
         if pageSource == .initialSetup  {
             scrollView.contentSize = CGSize(width: frame.width * 3, height: scrollView.bounds.height)
-            updatePageLayouts(currentPage)
             scrollToPage(currentPage)
         }
     }
@@ -252,7 +256,6 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
         
         if pageSource == .settingPage {
             titleLabel.text = "app_album_backup_setup".lx_localized()
-//            descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
             descriptionLabel.isHidden = true
             tipLabel.isHidden = true
             nextButton.setTitle("confirm".lx_localized(), for: .normal)
@@ -260,20 +263,20 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
             switch page {
             case .selectDrive:
                 titleLabel.text = "app_album_select_a_driver".lx_localized()
+                descriptionLabel.isHidden = false
                 descriptionLabel.text = "app_album_select_destination_tip".lx_localized()
                 tipLabel.isHidden = true
                 nextButton.setTitle("next".lx_localized(), for: .normal)
             case .selectAlbums:
                 titleLabel.text = "app_album_select_phone_albums".lx_localized()
-                descriptionLabel.text = "app_album_select_albums_tip".lx_localized()
+                descriptionLabel.isHidden = false
+                descriptionLabel.attributedText = "app_album_icloud_can_not_backup".lx_localized().boldAndUnderlineSubstring(substring: "iCloud", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text1))
                 nextButton.setTitle("next".lx_localized(), for: .normal)
-                tipLabel.isHidden = false
+                tipLabel.isHidden = true
                 
-                // Load albums only when this page becomes visible
                 albumsView.loadAlbumsIfNeeded()
             case .selectBackupRule:
                 titleLabel.text = "app_album_backup_setup".lx_localized()
-//                descriptionLabel.text = "app_album_set_up_the_rules_tip".lx_localized()
                 descriptionLabel.isHidden = true
                 nextButton.setTitle("finish".lx_localized(), for: .normal)
                 tipLabel.isHidden = true
@@ -313,6 +316,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
 
     func scrollToPage(_ page: PageType) {
         guard pageSource != .settingPage else { return }
+        updatePageLayouts(page)
         
         let pageIndex = CGFloat(page.rawValue)
         let offset = CGPoint(x: pageIndex * bounds.width, y: 0)

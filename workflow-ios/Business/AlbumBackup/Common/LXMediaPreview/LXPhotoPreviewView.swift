@@ -16,12 +16,14 @@ enum MediaSourceType {
 
 class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIGestureRecognizerDelegate {
     
+    private let cellLineSpacing = 48.0
     private var initialTouchPoint: CGPoint = CGPoint(x: 0, y: 0) // Track initial touch point for downward swipe
     // 添加变量来跟踪滑动方向
     private var isHorizontalSwipe = false
     private var isVerticalSwipe = false
     private let bottomBar = LXPhotoPreviewBottomBar()
     private var titleView: LXMiniTitleView!
+    private var dominantIndexPath: IndexPath = IndexPath() // 当屏幕上展示了两个 cell 时，标记展示超过宽度超过屏幕宽度 50% 的 cell 对应的 IndexPath
     var mediaSourceType: MediaSourceType = .systemAlbum
     var initialIndex: IndexPath = IndexPath()
     var mediaSections: [MediaSection] = []
@@ -41,17 +43,27 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
-        layout.itemSize = self.bounds.size
-        layout.minimumLineSpacing = 0
+        layout.minimumLineSpacing = cellLineSpacing
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.isPagingEnabled = true
+        collectionView.isPagingEnabled = false
+        collectionView.decelerationRate = .fast
         collectionView.delegate = self
         collectionView.dataSource = self
         collectionView.showsHorizontalScrollIndicator = false
         collectionView.register(LXMediaPreviewCell.self, forCellWithReuseIdentifier: LXMediaPreviewCell.identifier)
         return collectionView
     }()
-        
+    
+    // Add a UIImageView for the Live Photo icon
+    private let livePhotoIcon: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "preview_backup_livephoto") // Use the appropriate image
+        imageView.contentMode = .scaleAspectFit
+        imageView.isHidden = true // Initially hidden
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+    
     init(frame: CGRect, mediaSourceType: MediaSourceType, mediaSections: [MediaSection], initialIndex: IndexPath, desUrl: URL) {
         self.mediaSourceType = mediaSourceType
         self.mediaSections = mediaSections
@@ -79,6 +91,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         setupTitleView()
         setupUICollectionView()
         setupBottomBar()
+        addLivePhotoIcon()
         
         // Add tap gesture to hide/show topBar, bottomBar, and playPauseButton
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(toggleUIElements))
@@ -90,11 +103,23 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         panGesture.delegate = self
         self.addGestureRecognizer(panGesture)
     }
-        
+    
+    // Setup Live Photo Icon
+    private func addLivePhotoIcon() {
+        addSubview(livePhotoIcon)
+        // Add constraints for the live photo icon
+        NSLayoutConstraint.activate([
+            livePhotoIcon.widthAnchor.constraint(equalToConstant: 65.5),
+            livePhotoIcon.heightAnchor.constraint(equalToConstant: 28),
+            livePhotoIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 24),
+            livePhotoIcon.topAnchor.constraint(equalTo: topAnchor, constant: getStatusBarHeight() + 70 + 24)
+        ])
+    }
+    
     private func setupTitleView() {
         // 创建 topMaskView
         topMaskView = UIView()
-        topMaskView.backgroundColor = .white
+        topMaskView.backgroundColor = getLexarColor(type: .color_background0)
         addSubview(topMaskView)
         
         // 计算状态栏高度
@@ -104,9 +129,25 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         titleView = LXMiniTitleView(frame: CGRect(x: 0, y: statusBarHeight, width: UIScreen.main.bounds.width, height: 70))
         titleView.leftBarType = .l_back
         titleView.rightBarType = .r_none
-        titleView.backgroundColor = .white
+        titleView.backgroundColor = getLexarColor(type: .color_background0)
         titleView.backClosure = { [weak self] in
-            self?.removeFromSuperview()
+            guard let self = self else { return }
+            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+                let cellCenterInWindow = currentCell.superview?.convert(currentCell.center, to: nil) ?? currentCell.center
+                let screenCenter = CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY)
+                let translationX = screenCenter.x - cellCenterInWindow.x
+                let translationY = screenCenter.y - cellCenterInWindow.y
+                UIView.animate(withDuration: 0.2, animations: {
+                    // 缩放并平移到屏幕中心
+                    currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY)
+                        .scaledBy(x: 0.2, y: 0.2)
+                    self.titleView.alpha = 0
+                    self.topMaskView.alpha = 0
+                    self.bottomBar.alpha = 0
+                }) { _ in
+                    self.dismiss(animated: false, completion: nil)
+                }
+            }
         }
         
         // 将 titleView 添加到 topMaskView 内
@@ -150,7 +191,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         ])
         
         // Set initial state for buttons
-        bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false,isAlreadyBackedUp: false)
+        bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false,isAlreadyBackedUp: false)
         
         bottomBar.saveAction = { [weak self] in
             self?.saveMedia()
@@ -207,58 +248,71 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     @objc private func toggleUIElements() {
         // 这里根据 topMaskView 是否隐藏来判断是否需要显示
         let shouldShow = topMaskView.isHidden
-
         if shouldShow {
-            // 显示时，先将 topMaskView 和 bottomBar 设为可见
-            topMaskView.isHidden = false
-            bottomBar.isHidden = false
-            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
-
-            // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
-            topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
-            bottomBar.transform = CGAffineTransform(translationX: 0, y: bottomBar.frame.height)
-            topMaskView.alpha = 0
-
-            // 在动画期间，将背景色设置为黑色
-            collectionView.backgroundColor = .black
-            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-                currentCell.backgroundColor = .black
-                // 如果当前正在播放视频，则显示视频播放控制器
-                if let asset = currentPlayingMediaItem?.asset {
-                    currentCell.videoPlayController?.isHidden = !(asset.mediaType == .video)
-                } else {
-                    currentCell.videoPlayController?.isHidden = !(currentPlayingMediaItem?.mediaItemType == .MediaItem_video)
-                }
-            }
-
-            // 执行动画：topMaskView 和 bottomBar 分别滑入原位，topMaskView 透明度渐变到1，
-            // 同时背景色恢复到原来的颜色
-            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
-                self.topMaskView.transform = .identity
-                self.bottomBar.transform = .identity
-                self.topMaskView.alpha = 1
-                self.collectionView.backgroundColor = getLexarColor(type: .color_background0)
-            }, completion: nil)
+            showTopMaskViewAndBottomBar()
         } else {
-            // 隐藏时：执行动画，将 topMaskView 向上滑出，bottomBar 向下滑出，同时 topMaskView 渐隐
-            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseIn, animations: {
-                self.topMaskView.transform = CGAffineTransform(translationX: 0, y: -self.topMaskView.frame.height)
-                self.bottomBar.transform = CGAffineTransform(translationX: 0, y: self.bottomBar.frame.height)
-                self.topMaskView.alpha = 0
-                self.collectionView.backgroundColor = .black
-            }, completion: { _ in
-                // 动画完成后，隐藏视图并还原 transform
-                self.topMaskView.isHidden = true
-                self.bottomBar.isHidden = true
-                self.topMaskView.transform = .identity
-                self.bottomBar.transform = .identity
-            })
-            NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
-
-            if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
-                currentCell.backgroundColor = .black
-                currentCell.videoPlayController?.isHidden = true
+            hideTopMaskViewAndBottomBar()
+        }
+    }
+    
+    // 展示头部和底部
+    private func showTopMaskViewAndBottomBar () {
+        // 显示时，先将 topMaskView 和 bottomBar 设为可见
+        topMaskView.isHidden = false
+        bottomBar.isHidden = false
+        NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": false])
+        
+        // 初始状态：topMaskView 从上面移入，bottomBar 从下方移入，且 topMaskView 透明
+        topMaskView.transform = CGAffineTransform(translationX: 0, y: -topMaskView.frame.height)
+        bottomBar.transform = CGAffineTransform(translationX: 0, y: bottomBar.frame.height)
+        topMaskView.alpha = 0
+        
+        // 在动画期间，将背景色设置为黑色
+        collectionView.backgroundColor = .black
+        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+            //            currentCell.backgroundColor = .black
+            // 如果当前正在播放视频，则显示视频播放控制器
+            if let asset = currentPlayingMediaItem?.asset {
+                let isHidden = !(asset.mediaType == .video)
+                currentCell.videoPlayController?.isHidden = isHidden
+                currentCell.videoPlayController?.setVideoControlsHidden(isHidden)
+            } else {
+                let isHidden = !(currentPlayingMediaItem?.mediaItemType == .MediaItem_video)
+                currentCell.videoPlayController?.isHidden = isHidden
+                currentCell.videoPlayController?.setVideoControlsHidden(isHidden)
             }
+        }
+        
+        // 执行动画：topMaskView 和 bottomBar 分别滑入原位，topMaskView 透明度渐变到1，
+        // 同时背景色恢复到原来的颜色
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
+            self.topMaskView.transform = .identity
+            self.bottomBar.transform = .identity
+            self.topMaskView.alpha = 1
+            self.collectionView.backgroundColor = getLexarColor(type: .color_background0)
+        }, completion: nil)
+    }
+    
+    // 隐藏头部和底部
+    private func hideTopMaskViewAndBottomBar () {
+        // 隐藏时：执行动画，将 topMaskView 向上滑出，bottomBar 向下滑出，同时 topMaskView 渐隐
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseIn, animations: {
+            self.topMaskView.transform = CGAffineTransform(translationX: 0, y: -self.topMaskView.frame.height)
+            self.bottomBar.transform = CGAffineTransform(translationX: 0, y: self.bottomBar.frame.height)
+            self.topMaskView.alpha = 0
+            self.collectionView.backgroundColor = .black
+        }, completion: { _ in
+            // 动画完成后，隐藏视图并还原 transform
+            self.topMaskView.isHidden = true
+            self.bottomBar.isHidden = true
+            self.topMaskView.transform = .identity
+            self.bottomBar.transform = .identity
+        })
+        NotificationCenter.default.post(name: .previewMediaModeChanged, object: nil, userInfo: ["hideStatusBar": true])
+        
+        if let currentCell = collectionView.visibleCells.first as? LXMediaPreviewCell {
+            //            currentCell.backgroundColor = .black
+            currentCell.videoPlayController?.isHidden = true
         }
     }
     
@@ -266,14 +320,13 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         super.didMoveToWindow()
         
         guard window != nil else { return }
-
+        
         DispatchQueue.main.async {
             let indexPath = self.initialIndex
             self.collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
             self.updateTitleForIndexPath(indexPath)
             
             self.cleanIfMissingCurrentItem()          // ✅ 只检查初始项一次
-            logDebug("[LXPhotoPreviewView]--[didMoveToWindow]--indexPath: \(indexPath.row) currentPlayingMediaItem: \(self.currentPlayingMediaItem?.fileAssetIdentifier)")
 
             if let mediaCell = self.collectionView.cellForItem(at: indexPath) as? LXMediaPreviewCell {
                 self.currentPlayingCell = mediaCell
@@ -314,6 +367,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         updateBottomBar(for: mediaItem)
         initialTouchPoint = CGPoint(x: 0, y: 0)
         isVerticalSwipe = false
+        
+        updateLivePhotoIconVisiblity(indexPath)
     }
     
     // 更新主标题和副标题
@@ -451,6 +506,16 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
     }
     
+    // 更新 livePhoto icon 的可见状态
+    private func updateLivePhotoIconVisiblity (_ indexPath: IndexPath) {
+        let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+        if mediaSourceType == .systemAlbum {
+            livePhotoIcon.isHidden = !(mediaItem.asset!.mediaSubtypes.contains(.photoLive))
+        } else if mediaSourceType == .externalSSD {
+            livePhotoIcon.isHidden = !(mediaItem.mediaItemType == .MediaItem_livephoto)
+        }
+    }
+    
     // 释放不可见的播放器资源
     private func cleanupNonVisibleCells() {
         guard let currentItemIndex = collectionView.indexPathsForVisibleItems.first else { return }
@@ -462,6 +527,29 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             }
         }
     }
+    
+    // 获取展示超过屏幕宽度 50% 的 cell 的 IndexPath
+    private func dominantVisibleCellIndexPath(in collectionView: UICollectionView) -> IndexPath? {
+        let visibleRect = CGRect(origin: collectionView.contentOffset,
+                                 size: collectionView.bounds.size)
+        let halfWidth = collectionView.bounds.width / 2
+        
+        var dominantIndexPath: IndexPath?
+        var maxVisibleWidth: CGFloat = 0
+        
+        for indexPath in collectionView.indexPathsForVisibleItems {
+            if let attributes = collectionView.layoutAttributesForItem(at: indexPath) {
+                let intersection = visibleRect.intersection(attributes.frame)
+                let visibleWidth = intersection.width
+                if visibleWidth > halfWidth, visibleWidth > maxVisibleWidth {
+                    maxVisibleWidth = visibleWidth
+                    dominantIndexPath = indexPath
+                }
+            }
+        }
+        return dominantIndexPath
+    }
+    
     
     // MARK: - Save && Delete && Backup Actions
     
@@ -590,7 +678,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         var msg = "Failed".lx_localized()
                         let nsError = error as NSError?
                         if nsError?.code == 3072 {
-                            msg = "cancel".lx_localized()
+                            // 用户点击了不允许，这时不弹窗
+                            return
                         }
                         self.showSucceedToast(message: msg)
                     }
@@ -610,7 +699,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         print("Media deleted successfully from SSD.")
                         // 发送通知，传递选中的对象列表
                         NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": [mediaItem]])
-                                   
+                        
                         self.handleMediaDeletion()
                     } else {
                         print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
@@ -673,14 +762,14 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                         print("Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "app_album_backup_fail_tip".lx_localized())
                     }
-                }, 
+                },
                 sizeCompletion: { totalSize in
                     print("[backupMedia]--Total size of unbacked items: \(totalSize) bytes")
-//                    DispatchQueue.main.async {
-//                        self.pendingProgressManager?.updateTotalSize(totalSize)
-//                        self.statusView.updateTotalSize(totalSize)
-//                        self.backListVC?.statusView?.updateTotalSize(totalSize)
-//                    }
+                    //                    DispatchQueue.main.async {
+                    //                        self.pendingProgressManager?.updateTotalSize(totalSize)
+                    //                        self.statusView.updateTotalSize(totalSize)
+                    //                        self.backListVC?.statusView?.updateTotalSize(totalSize)
+                    //                    }
                 }
             )
         } else {
@@ -752,15 +841,15 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                             userInfo: ["deletedItems": [item]]
                         )
                         
-//                        NotificationCenter.default.post(
-//                            name: .handleBackingupWriteOrReadStreamError,
-//                            object: nil,
-//                            userInfo: [
-//                                "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
-//                                "errorDescription": "",
-//                                "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-//                            ]
-//                        )
+                        //                        NotificationCenter.default.post(
+                        //                            name: .handleBackingupWriteOrReadStreamError,
+                        //                            object: nil,
+                        //                            userInfo: [
+                        //                                "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
+                        //                                "errorDescription": "",
+                        //                                "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
+                        //                            ]
+                        //                        )
                         LXAlertView.showLXAlertView(topImageName: nil,
                                                     title: nil,
                                                     description: "drive_file_deleted".lx_localized(),
@@ -799,9 +888,8 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             return true
         }
     }
-            
+
     // MARK: - UICollectionView DataSource
-    
     func numberOfSections(in collectionView: UICollectionView) -> Int {
         return mediaSections.count
     }
@@ -814,14 +902,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         print("======= LXPhotoPreviewView cellForItemAt section = %d, item = %d", indexPath.section, indexPath.item)
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LXMediaPreviewCell.identifier, for: indexPath) as! LXMediaPreviewCell
         let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
-//        cell.addPreviewImageWithMediaItem(mediaItem, targetSize: collectionView.size)
-//
-//        if mediaSourceType == .systemAlbum {
-//            cell.configureWithPHAsset(mediaItem.asset!, targetSize: collectionView.size)
-//        } else if mediaSourceType == .externalSSD {
-//            cell.configureSSDWithMediaItem(mediaItem, targetSize: collectionView.size)
-//        }
-//        currentPlayingCell = cell
         return cell
     }
     
@@ -835,12 +915,50 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         cleanupNonVisibleCells()
     }
     
-
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView,
+                                   withVelocity velocity: CGPoint,
+                                   targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        let pageWidth = self.bounds.width + cellLineSpacing // cell宽 + 间距
+        let approximatePage = scrollView.contentOffset.x / pageWidth
+        let currentPage = velocity.x == 0 ? round(approximatePage) :
+        (velocity.x > 0 ? floor(approximatePage + 1) : ceil(approximatePage - 1))
+        
+        targetContentOffset.pointee = CGPoint(x: currentPage * pageWidth,
+                                              y: targetContentOffset.pointee.y)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView,
+                        layout collectionViewLayout: UICollectionViewLayout,
+                        insetForSectionAt section: Int) -> UIEdgeInsets {
+        let numberOfSections = collectionView.numberOfSections
+        if numberOfSections == 1 && (collectionView.numberOfItems(inSection: 0) == 1) {
+            // 只有一个 section 且该 section 中只有一个 cell
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        }
+        
+        if section == numberOfSections - 1 {
+            // 最后一组，右边距为 0
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        } else {
+            // 其他组右边距保持 48
+            return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: cellLineSpacing)
+        }
+    }
+    
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(scrollStopped), object: nil)
         self.perform(#selector(scrollStopped), with: nil, afterDelay: 0.1)
+        
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        if visibleIndexPaths.count == 2,
+           let dominantVisibleCellIndexPath = dominantVisibleCellIndexPath(in: collectionView),
+           dominantVisibleCellIndexPath != dominantIndexPath {
+            // 当展示了两个 cell，且当前展示超过屏幕宽度 50% 的 cell 与之前的记录的一个 cell 的 IndexPath 不一致的时候去更新 livePhoto icon 的可见性
+            dominantIndexPath = dominantVisibleCellIndexPath
+            updateLivePhotoIconVisiblity(dominantIndexPath)
+        }
     }
-
+    
     @objc func scrollStopped() {
         if !collectionView.isDragging && !collectionView.isDecelerating {
             updateVisibleItem()
@@ -868,6 +986,20 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         }
         currentPlayingCell?.pauseVideo()
         currentPlayingCell = mediaCell
+        
+        mediaCell.tapedVideoPlayOrPause = { [weak self] isPlaying in
+            guard let self = self else { return }
+            if isPlaying && !topMaskView.isHidden {
+                if LXAppStateManager.shared.isFirstTimePlay {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                        guard let self = self else { return }
+                        self.hideTopMaskViewAndBottomBar()
+                    }
+                } else {
+                    self.hideTopMaskViewAndBottomBar()
+                }
+            }
+        }
     }
     
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
