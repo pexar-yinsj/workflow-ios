@@ -1686,15 +1686,17 @@ extension LXPhotoBackupManager {
                     }
                     
                     let magicNumberLength = 16
-                    let fakeMagicNumber = Data(repeating: 0x00, count: magicNumberLength) // 临时无效的 Magic Number
                     
                     // 修改 Magic Number
                     var dataToWrite = imageData
-                    let originalMagicNumber = dataToWrite.prefix(magicNumberLength)
-                    dataToWrite.replaceSubrange(0..<magicNumberLength, with: fakeMagicNumber)
+                    var originalMagicNumber = Data() // 默认空 Data（占位）
+                    
+                    if dataToWrite.count >= magicNumberLength {
+                        originalMagicNumber = dataToWrite.prefix(magicNumberLength)
+                        dataToWrite.replaceSubrange(0..<magicNumberLength, with: Data(repeating: 0, count: magicNumberLength))
+                    }
                     
                     // 打开输入和输出流进行数据写入
-                    //                let fileSize = Int64(dataToWrite.count)
                     let inputStream = InputStream(data: dataToWrite)
                     inputStream.open()
                     
@@ -1888,8 +1890,8 @@ extension LXPhotoBackupManager {
                 
                 PhotoBackupQueueManager.photobackTransferQueue.async{
                     do{
-                        let fakeMagicNumber = Data(repeating: 0xFF, count: 16) // 假的 Magic Number
-                        var originalMagicNumber = Data(count: 16)
+                        let magicNumberLength = 16
+                        var originalMagicNumber = Data() // 默认空 Data（占位）
                         
                         guard let inputStream = InputStream(url: urlAsset.url), let outputStream = OutputStream(url: temporaryFileUrl, append: false) else {
                             mediaItem.updateBackupStatus(.backupFailed)
@@ -1899,27 +1901,39 @@ extension LXPhotoBackupManager {
                         
                         inputStream.open()
                         outputStream.open()
-                        // TODO:Comic 这里想想
-                        //                defer {
-                        //                    inputStream.close()
-                        //                    outputStream.close()
-                        //                    self.removeActiveStreams(inputStream: inputStream, outputStream: outputStream)
-                        //                }
-                        
+               
                         // Step 1: 写入 fakeMagicNumber
-                        fakeMagicNumber.withUnsafeBytes { buffer in
-                            _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: 16)
-                        }
+//                        fakeMagicNumber.withUnsafeBytes { buffer in
+//                            _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!, maxLength: 16)
+//                        }
+//                        
+//                        // Step 2: 读取并保存 originalMagicNumber
+//                        let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
+//                        defer { skipBuffer.deallocate() }
+//                        
+//                        let bytesRead = inputStream.read(skipBuffer, maxLength: 16)
+//                        if bytesRead == 16 {
+//                            originalMagicNumber = Data(bytes: skipBuffer, count: 16)
+//                        } else {
+//                            throw NSError(domain: "InputStreamError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to read original Magic Number"])
+//                        }
                         
-                        // Step 2: 读取并保存 originalMagicNumber
-                        let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
+                        // Step 1: 先尝试读取原始 Magic Number
+                        let skipBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: magicNumberLength)
                         defer { skipBuffer.deallocate() }
-                        
-                        let bytesRead = inputStream.read(skipBuffer, maxLength: 16)
-                        if bytesRead == 16 {
-                            originalMagicNumber = Data(bytes: skipBuffer, count: 16)
+
+                        let bytesRead = inputStream.read(skipBuffer, maxLength: magicNumberLength)
+                        if bytesRead == magicNumberLength {
+                            // 正常读取到 16 字节，保存并写入 fakeMagicNumber
+                            originalMagicNumber = Data(bytes: skipBuffer, count: magicNumberLength)
+                            let fakeMagicNumber = Data(repeating: 0xFF, count: magicNumberLength)
+                            fakeMagicNumber.withUnsafeBytes { buffer in
+                                _ = outputStream.write(buffer.bindMemory(to: UInt8.self).baseAddress!,
+                                                       maxLength: magicNumberLength)
+                            }
                         } else {
-                            throw NSError(domain: "InputStreamError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to read original Magic Number"])
+                            // 小于 16 字节，不写 fakeMagicNumber，保持 originalMagicNumber = 空 Data()
+                            originalMagicNumber = Data()
                         }
                         
                         // Step 3: 正常写入数据
