@@ -531,17 +531,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
 //                                        self.showSucceedToast(message: "failed")
                                     }
                                 }
-                                
-//                                NotificationCenter.default.post(
-//                                    name: .handleBackingupWriteOrReadStreamError,
-//                                    object: nil,
-//                                    userInfo: [
-//                                        "errorCode": LXRestoreError.missingFileOnExternalDrive.rawValue,
-//                                        "errorDescription": error.localizedDescription,
-//                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-//                                    ]
-//                                )
-                                
+
+                                // 弹框提示文件被删除
                                 LXAlertView.showLXAlertView(topImageName: nil,
                                                             title: nil,
                                                             description: "drive_file_deleted".lx_localized(),
