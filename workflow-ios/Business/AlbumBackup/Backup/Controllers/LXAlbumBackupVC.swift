@@ -338,9 +338,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             }
             titleView.closeClosure = {  [weak self]  in
                 guard let self = self else { return }
-                initialSetupView?.removeFromSuperview()
-                initialSetupView = nil
-                titleView.rightBarType = .r_exit_setting
+                let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
+                let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+                    // 停留在当前页面
+                }
+                alert.addAction(noAction)
+                let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+                    self.initialSetupView?.removeFromSuperview()
+                    self.initialSetupView = nil
+                    self.titleView.rightBarType = .r_exit_setting
+                }
+                alert.addAction(yesAction)
+                noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                self.present(alert, animated: true, completion: nil)
             }
         }
     }
