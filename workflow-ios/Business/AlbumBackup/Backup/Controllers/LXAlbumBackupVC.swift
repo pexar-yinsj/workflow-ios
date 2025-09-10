@@ -75,8 +75,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // 进入相册备份前台保持长亮
         UIApplication.shared.isIdleTimerDisabled = true
         // Check if the backup setup is finished
-        if !LXAlbumBackupSetManager.shared.isAlbumBackupSetupFinished() {
-            // Initialize and add the setup view
+        if !LXAlbumBackupSetManager.shared.isAlbumBackupSetupFinished() && (isNeedScanWhenViewDidAppear == nil || (isNeedScanWhenViewDidAppear == false)) {
+            // 未设置过备份规则，且不是从设置 LXAlbumBackupSettingVC 里返回的情况下需要展示 LXAlbumBackupSetupView
             self.showLXAlbumBackupSetupView(pageSource: .initialSetup)
         } else {
             // 已经设置过的才需要检查drive的detection
