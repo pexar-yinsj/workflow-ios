@@ -137,15 +137,21 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 let screenCenter = CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY)
                 let translationX = screenCenter.x - cellCenterInWindow.x
                 let translationY = screenCenter.y - cellCenterInWindow.y
-                UIView.animate(withDuration: 0.2, animations: {
+                self.titleView.alpha = 1.0
+                self.topMaskView.alpha = 1.0
+                self.bottomBar.alpha = 1.0
+                self.alpha = 1.0
+                
+                UIView.animate(withDuration: 0.3, animations: {
                     // 缩放并平移到屏幕中心
                     currentCell.transform = CGAffineTransform(translationX: translationX, y: translationY)
-                        .scaledBy(x: 0.2, y: 0.2)
+                        .scaledBy(x: 0.1, y: 0.1)
                     self.titleView.alpha = 0
                     self.topMaskView.alpha = 0
                     self.bottomBar.alpha = 0
+                    self.alpha = 0
                 }) { _ in
-                    self.dismiss(animated: false, completion: nil)
+                    self.dismiss(animated: true, completion: nil)
                 }
             }
         }
