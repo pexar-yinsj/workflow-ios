@@ -66,21 +66,25 @@ class LXPrivacyVC: UIViewController {
         alertContainerView.layer.masksToBounds = true
         alertShadowView.addSubview(alertContainerView)
         alertContainerView.snp.makeConstraints { make in
-            make.width.equalTo(328)
-            make.height.equalTo(370)
-            make.center.equalTo(alertShadowView.snp.center)
+            make.left.right.equalToSuperview().inset(24)
+            make.centerY.equalToSuperview().priority(.low)
         }
         
         let topImg = UIImageView(image: UIImage(named: "lexar_privacy"))
         alertContainerView.addSubview(topImg)
         topImg.snp.makeConstraints { make in
             make.top.equalTo(alertContainerView.snp.top).offset(24)
-            make.centerX.equalTo(view.snp.centerX)
+            make.centerX.equalToSuperview()
         }
         
         let contentView = UIView()
         contentView.backgroundColor = getLexarColor(type: .color_card0)
         alertContainerView.addSubview(contentView)
+        contentView.snp.makeConstraints { make in
+            make.top.equalTo(topImg.snp.bottom).offset(24)
+            make.left.equalTo(alertContainerView.snp.left).offset(24)
+            make.right.equalTo(alertContainerView.snp.right).offset(-24)
+        }
         
         let contentLab1 = UILabel()
         contentLab1.text = NSLocalizedString("splash_using_the_lexar_app_tip", comment: "")
@@ -91,7 +95,6 @@ class LXPrivacyVC: UIViewController {
         contentView.addSubview(contentLab1)
         contentLab1.snp.makeConstraints { make in
             make.left.right.top.equalTo(0)
-            make.height.equalTo(20)
         }
         
         let fontSize = getLexarFont(type: .font_body_regular2).pointSize
@@ -106,6 +109,7 @@ class LXPrivacyVC: UIViewController {
         contentLab2.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.top.equalTo(contentLab1.snp.bottom).offset(16)
+            make.bottom.equalTo(contentView.snp.bottom).offset(0)
         }
         let parts0 = fullText.components(separatedBy: terms)
         let p_1 = parts0.first
@@ -116,18 +120,17 @@ class LXPrivacyVC: UIViewController {
         contentLab2.attributed.text = """
             \(p_1 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(terms, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_2 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))\(privacy, .foreground(getLexarColor(type: .color_link_default)) ,.font(getLexarFont(type: .font_body_regular2)), .action(clicked), .kern(negativeKernValue))\(p_3 ?? "", .foreground(getLexarColor(type: .color_text0)) ,.font(getLexarFont(type: .font_body_regular2)), .kern(negativeKernValue))
             """
-        
-        contentView.snp.makeConstraints { make in
-            make.top.equalTo(topImg.snp.bottom).offset(24)
-            make.left.equalTo(alertContainerView.snp.left).offset(24)
-            make.right.equalTo(alertContainerView.snp.right).offset(-24)
-            make.bottom.equalTo(contentLab2.snp.bottom).offset(0)
-            make.centerX.equalTo(alertContainerView.snp.centerX)
-        }
 
         let btnContainerView = UIView()
         btnContainerView.backgroundColor = getLexarColor(type: .color_card0)
         alertContainerView.addSubview(btnContainerView)
+        btnContainerView.snp.makeConstraints { make in
+            make.left.equalTo(alertContainerView.snp.left).offset(24)
+            make.right.equalTo(alertContainerView.snp.right).offset(-24)
+            make.top.equalTo(contentView.snp.bottom).offset(48)
+            make.height.equalTo(120)
+            make.bottom.equalTo(alertContainerView.snp.bottom).offset(-16)
+        }
         
         let allowButton = getLexarPriaryButton(title: NSLocalizedString("btn_agree", comment: ""), sizeType: .s_large)
         allowButton.addTarget(self, action: #selector(allowAction), for: .touchUpInside)
@@ -150,14 +153,6 @@ class LXPrivacyVC: UIViewController {
             make.left.right.equalTo(0)
             make.top.equalTo(allowButton.snp.bottom).offset(16)
             make.height.equalTo(52)
-        }
-        
-        btnContainerView.snp.makeConstraints { make in
-            make.left.equalTo(alertContainerView.snp.left).offset(24)
-            make.right.equalTo(alertContainerView.snp.right).offset(-24)
-            make.bottom.equalTo(alertContainerView.snp.bottom).offset(-16)
-            make.height.equalTo(120)
-            make.centerX.equalTo(alertContainerView.snp.centerX)
         }
     }
     

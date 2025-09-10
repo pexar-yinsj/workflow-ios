@@ -91,6 +91,12 @@ extension LXSettingVC: UITableViewDelegate,UITableViewDataSource {
             cell.l_titleLabel.isHidden = false
             cell.l_titleLabel.font = getLexarFont(type: .font_body_semibold1)
             cell.l_titleLabel.text = NSLocalizedString("app_filemanager_user_manual", comment: "")
+            cell.l_icon.isHidden = false
+            cell.l_line.isHidden = false
+            cell.l_line.snp.updateConstraints() { make in
+                make.right.equalTo(-24)
+            }
+            cell.roundedContainerView.backgroundColor = getLexarColor(type: .color_background0)
             return cell
         }
     }

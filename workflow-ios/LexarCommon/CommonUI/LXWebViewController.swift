@@ -30,8 +30,13 @@ class LXWebViewController: LXBaseViewController {
         titleView.rightBarType = .r_none
         titleView.leftBarType = .l_back_title
         titleView.title = ""
-        titleView.backClosure = {
-            self.dismiss(animated: true)
+        titleView.backClosure = {[weak self] in
+            guard let self = self else { return }
+            if self.webView.canGoBack {
+                self.webView.goBack()
+            } else {
+                self.dismiss(animated: true)
+            }
         }
         view.addSubview(titleView)
         view.addSubview(webView)
