@@ -104,7 +104,7 @@ final class LXDatabaseManager {
     }
 
     /// 用 Raw Key（十六进制）打开/创建加密库（SQLCipher 4）
-    func setupDatabase(usbURL: URL) throws {
+    func setupDatabase_old(usbURL: URL) throws {
         guard usbURL.startAccessingSecurityScopedResource() else {
             throw NSError(domain: "LXDB", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
@@ -145,6 +145,72 @@ final class LXDatabaseManager {
         
         dbPool = pool
         print("✅ Database setup (raw key, encrypted) at: \(dbURL.path)")
+    }
+
+    
+    func setupDatabase(usbURL: URL) throws {
+        guard usbURL.startAccessingSecurityScopedResource() else {
+            throw NSError(domain: "LXDB", code: -1,
+                          userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
+        }
+        defer { usbURL.stopAccessingSecurityScopedResource() }
+
+        let dbURL = try externalDatabasePath(usbURL: usbURL)
+        let hiddenFolderURL = dbURL.deletingLastPathComponent()
+
+        let rawKeyHex = try LexarDBCrypto.rawKeyHex(hiddenDBFolderURL: hiddenFolderURL)
+        logDebug("[DB RAW KEY HEX] \(rawKeyHex)")
+
+        // 仅用于设置密钥等基础参数的配置（供 queue / pool 复用）
+        var baseConfig = Configuration()
+        baseConfig.prepareDatabase { db in
+            // SQLCipher 基础
+            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
+            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
+            try db.execute(sql: "PRAGMA key = \"x'\(rawKeyHex)'\"")
+
+            // 这些是安全/一致性设置，可以放在 prepareDatabase
+            try db.execute(sql: "PRAGMA foreign_keys=ON")
+            try db.execute(sql: "PRAGMA busy_timeout=3000")
+            // ❗️不要在这里设置 journal_mode（非常重要）
+        }
+
+        // Phase A: 单连接独占，把 WAL 清空并一次性切 DELETE
+        do {
+            let queue = try DatabaseQueue(path: dbURL.path, configuration: baseConfig)
+            try queue.inDatabase { db in    // ✅ 注意：这里用 inDatabase，不是 write
+                // 验证解密成功
+                let cipher: String? = try String.fetchOne(db, sql: "PRAGMA cipher_version")
+                logDebug("[DB-DEBUG] cipher=\(cipher ?? "nil")")
+
+                // 先 checkpoint，清 WAL
+                _ = try String.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)")
+
+                // 切 journal_mode（必须在非事务状态）
+                let mode1: String? = try String.fetchOne(db, sql: "PRAGMA journal_mode=DELETE")
+                logDebug("[DB-DEBUG] set journal_mode=\(mode1 ?? "nil")")
+
+                try db.execute(sql: "PRAGMA synchronous=FULL")
+                try db.execute(sql: "PRAGMA fullfsync=ON")
+            }
+            // queue 释放，连接关闭
+        }
+
+        // Phase B：再创建多连接池（不再改 journal_mode）
+        let pool = try DatabasePool(path: dbURL.path, configuration: baseConfig)
+
+        // 迁移（如果新库会自动建表；老库不影响）
+        try LXDatabaseMigrator.runMigrations(on: pool)
+
+        // 运行期可选的写入稳健性（这里也不要改 journal_mode）
+        try pool.write { db in
+            try? db.execute(sql: "PRAGMA synchronous=FULL")
+            try? db.execute(sql: "PRAGMA fullfsync=ON")
+            // temp_store/mmap_size 可不必设置；必要时仅设置一次且不要放在读路径
+        }
+
+        dbPool = pool
+        logDebug("[DB-DEBUG] ✅ Database setup (raw key, encrypted) at: \(dbURL.path)")
     }
     
     /// （可选）测试用：能否用 raw key 打开

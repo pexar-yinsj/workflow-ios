@@ -24,7 +24,7 @@ final class LXPhoneInfoDAO {
             print("[LXPhoneInfoDAO] dbPool not ready.")
             return
         }
-        try dbPool.write { db in
+        try self.dbPool.safeWrite { db in
             let uid       = UIDevice.persistentVendorID
             let now       = Int(Date().timeIntervalSince1970)
             let sysVer    = UIDevice.current.systemVersion
@@ -69,7 +69,7 @@ final class LXPhoneInfoDAO {
     func fetchCurrentModelFolderName() -> String {
         guard let dbPool else { return UIDevice.current.modelName }
         do {
-            let name: String? = try dbPool.read { db in
+            let name: String? = try self.dbPool.safeRead(defaultValue: nil) { db in
                 try String.fetchOne(
                     db,
                     sql: "SELECT model_name FROM \(phoneTable) WHERE unique_device_id = ? LIMIT 1",
