@@ -197,7 +197,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         ])
         
         // Set initial state for buttons
-        bottomBar.updateButtonsState(canSave: false, canDelete: true, canBackup: false,isAlreadyBackedUp: false)
+        bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false,isAlreadyBackedUp: false)
         
         bottomBar.saveAction = { [weak self] in
             self?.saveMedia()
