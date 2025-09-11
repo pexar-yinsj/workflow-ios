@@ -15,16 +15,21 @@ final class LXPhoneInfoDAO {
 
     private var dbPool: DatabasePool? { LXDatabaseManager.shared.dbPool }
     private let phoneTable = LXDatabaseMigrator.phoneTable
+    
+    // ✅ 新增：Queue 优先
+    private var dbQueue: DatabaseQueue? {
+        LXDatabaseManager.shared.dbQueue
+    }
 
     /// 选择完磁盘并 setupDatabase 成功后调用：
     /// - 若当前设备记录存在：更新动态字段（不改 model_name）
     /// - 若不存在：为 model_name 去重后插入一条
     func registerOrUpdateCurrentPhoneInDisk() throws {
-        guard let dbPool else {
+        guard let dbQueue else {
             print("[LXPhoneInfoDAO] dbPool not ready.")
             return
         }
-        try self.dbPool.safeWrite { db in
+        try self.dbQueue.safeWrite { db in
             let uid       = UIDevice.persistentVendorID
             let now       = Int(Date().timeIntervalSince1970)
             let sysVer    = UIDevice.current.systemVersion
@@ -67,9 +72,9 @@ final class LXPhoneInfoDAO {
 
     /// 返回用于创建备份目录的 “设备目录名”（来自 DB 的 model_name；DB 未就绪则回退到系统机型名）
     func fetchCurrentModelFolderName() -> String {
-        guard let dbPool else { return UIDevice.current.modelName }
+        guard let dbQueue else { return UIDevice.current.modelName }
         do {
-            let name: String? = try self.dbPool.safeRead(defaultValue: nil) { db in
+            let name: String? = try self.dbQueue.safeRead(defaultValue: nil) { db in
                 try String.fetchOne(
                     db,
                     sql: "SELECT model_name FROM \(phoneTable) WHERE unique_device_id = ? LIMIT 1",

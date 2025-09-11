@@ -14,21 +14,6 @@ enum LXDBError: Error {
     case notOpen
 }
 
-//// 关键：给 Optional<DatabasePool> 加同名 read / write
-//extension Optional where Wrapped == DatabasePool {
-//    @inline(__always)
-//    func read<T>(_ block: (Database) throws -> T) throws -> T {
-//        guard let pool = self else { throw LXDBError.notOpen }
-//        return try pool.read(block)
-//    }
-//
-//    @inline(__always)
-//    func write<T>(_ block: (Database) throws -> T) throws -> T {
-//        guard let pool = self else { throw LXDBError.notOpen }
-//        return try pool.write(block)
-//    }
-//}
-
 /// 对 FileRecord 进行常规增删改查
 final class LXFileDAO {
     
@@ -40,6 +25,11 @@ final class LXFileDAO {
         return LXDatabaseManager.shared.dbPool
     }
     
+    // ✅ 新增：Queue 优先
+    private var dbQueue: DatabaseQueue? {
+        LXDatabaseManager.shared.dbQueue
+    }
+
     // 用来批量插入
     private var pendingRecords = [FileRecord]()
     private var currentBatchSize = 5 // 初始批量大小
@@ -85,7 +75,7 @@ final class LXFileDAO {
     private func processRecords(toInsert: [FileRecord], completion: (() -> Void)?) {
 //        DispatchQueue.global(qos: .utility).async {
             do {
-                try self.dbPool.safeWrite { db in
+                try self.dbQueue.safeWrite { db in
                     let assetIdentifiers = toInsert.map { $0.fileAssetIdentifier }
                     let existingRecords = try FileRecord
                         .filter(assetIdentifiers.contains(Column("file_asset_identifier")))
@@ -140,7 +130,7 @@ final class LXFileDAO {
     private func processRecords_ExternalScan(toInsert: [FileRecord], completion: (() -> Void)?) {
         DispatchQueue.global(qos: .utility).async {
             do {
-                try self.dbPool.safeWrite { db in
+                try self.dbQueue.safeWrite { db in
                     var recordsToInsert: [FileRecord] = []
                     var recordsToUpdate: [Int64] = []
 
@@ -220,7 +210,7 @@ final class LXFileDAO {
     
     // MARK: - CREATE
     func insert(records: [FileRecord]) throws {
-        try dbPool.safeWrite { db in
+        try dbQueue.safeWrite { db in
             for var record in records {
                 try record.insert(db)
             }
@@ -230,7 +220,7 @@ final class LXFileDAO {
     // MARK: - READ
     /// 分页获取未删除记录
     func fetchPage(diskId: String, offset: Int, limit: Int, ascending: Bool = false) throws -> [FileRecord] {
-        try dbPool.safeRead(defaultValue: [])  { db in
+        try dbQueue.safeRead(defaultValue: [])  { db in
             let order = ascending ? Column("file_creation_time").asc : Column("file_creation_time").desc
             return try FileRecord
                 .order(order)
@@ -242,7 +232,7 @@ final class LXFileDAO {
     
     /// 获取指定磁盘下所有未删除记录的 ID
     func fetchAllIDs(diskId: String) throws -> [Int64] {
-        try dbPool.safeRead(defaultValue: []) { db in
+        try dbQueue.safeRead(defaultValue: []) { db in
             // 查询所有符合条件的记录的 ID 列表
             try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
@@ -256,7 +246,7 @@ final class LXFileDAO {
     }
     
     func fetchAllRecords(diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
-        try dbPool.safeRead(defaultValue: (nil, [])) { db in
+        try dbQueue.safeRead(defaultValue: (nil, [])) { db in
             // 查询所有符合条件的记录
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
@@ -275,7 +265,7 @@ final class LXFileDAO {
     func fetchRecords(after maxId: Int64?, diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
         if let maxId = maxId {
             // 查询比指定 maxId 更大的记录
-            return try dbPool.safeRead(defaultValue: (maxId, [])) { db in
+            return try dbQueue.safeRead(defaultValue: (maxId, [])) { db in
                 let query = FileRecord
                     .filter(FileRecord.Columns.disk_id == diskId) // 确保是同一个磁盘
                     .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID) // 确保是同一个手机
@@ -297,7 +287,7 @@ final class LXFileDAO {
     
     // Mark: -- 分页
     func fetchInitialPage(diskId: String, pageSize: Int) throws -> (maxID: Int64?, lastCreationTime: Int64?, beginId: Int64?, hasPrevious: Bool, records: [FileRecord]) {
-        try dbPool.safeRead(defaultValue: (nil, nil, nil, false, [])) { db in
+        try dbQueue.safeRead(defaultValue: (nil, nil, nil, false, [])) { db in
             // 查询全局最大 ID 和记录总数
             let globalMaxIDAndCount = try Row.fetchOne(
                 db,
@@ -337,7 +327,7 @@ final class LXFileDAO {
     
     // 分页拉取，向前拉并排序
     func loadPreviousPage(diskId: String, lastCreationTime: Int64, lastId: Int64, pageSize: Int) throws -> (newLastCreationTime: Int64?, newBeginId: Int64?, records: [FileRecord]) {
-        try dbPool.safeRead(defaultValue: (nil, nil, [])) { db in
+        try dbQueue.safeRead(defaultValue: (nil, nil, [])) { db in
             // 按照 file_creation_time 和 id 分页查询
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
@@ -361,14 +351,14 @@ final class LXFileDAO {
     
     /// 根据主键 id 获取
     func fetchByID(_ id: Int64) throws -> FileRecord? {
-        try dbPool.safeRead(defaultValue: nil) { db in
+        try dbQueue.safeRead(defaultValue: nil) { db in
             try FileRecord.fetchOne(db, key: id)
         }
     }
     
     // MARK: - UPDATE
     func update(record: FileRecord) throws {
-        try dbPool.safeWrite { db in
+        try dbQueue.safeWrite { db in
             try record.update(db)
         }
     }
@@ -376,7 +366,7 @@ final class LXFileDAO {
     /// 软删除单条或多条记录
     func softDelete(recordIDs: [Int64]) throws {
         guard !recordIDs.isEmpty else { return } // 空数组直接返回
-        try dbPool.safeWrite { db in
+        try dbQueue.safeWrite { db in
             // 根据传入的 ID 数量处理单条或批量更新
             if recordIDs.count == 1 {
                 // 单条记录更新
@@ -394,7 +384,7 @@ final class LXFileDAO {
     
     // 查找出所有满足已经备份的文件名
     func fetchAllAssetIdentifiersFromDatabase(diskId: String) throws -> [String] {
-        try dbPool.safeRead(defaultValue: []) { db in
+        try dbQueue.safeRead(defaultValue: []) { db in
             try String.fetchAll(
                 db,
                 sql: """
@@ -405,28 +395,6 @@ final class LXFileDAO {
         }
     }
     
-    // 删除文件的同时，称除数据库记录，软删除
-//    func softDeleteByFilename(filenames: [String], diskId: String) throws {
-//        guard !filenames.isEmpty else { return }
-//        
-//        try dbPool.write { db in
-//            try FileRecord
-//                .filter(filenames.contains(Column("file_name")) && Column("disk_id") == diskId)
-//                .updateAll(db, Column("is_deleted").set(to: true))
-//        }
-//    }
-        
-    // MARK: - HARD DELETE
-    /// 真正物理删除数据库记录
-    
-    // MARK: - DELETE
-    /// 真正物理删除
-//    func deleteByID(_ id: Int64) throws {
-//        try dbPool.write { db in
-//            try FileRecord.deleteOne(db, key: id)
-//        }
-//    }
-    
     /// 批量删除指定 ID 的文件记录（物理删除）
     /// - Parameter ids: 需要删除的 `FileRecord` ID 数组
     func deleteRecordsByIDs(_ ids: [Int64]) throws {
@@ -435,7 +403,7 @@ final class LXFileDAO {
             return
         }
         
-        try dbPool.safeWrite { db in
+        try dbQueue.safeWrite { db in
             try FileRecord
                 .filter(ids.contains(Column("id")))
                 .deleteAll(db)

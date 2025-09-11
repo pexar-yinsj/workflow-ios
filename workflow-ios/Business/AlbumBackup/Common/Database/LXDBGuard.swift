@@ -76,61 +76,7 @@ extension Optional where Wrapped == DatabasePool {
     }
 }
 
-//extension Optional where Wrapped == DatabasePool {
-//    /// 自动兜底：出错或磁盘被拔，就返回你提供的默认值
-//    func safeRead<T>(
-//        defaultValue: T,
-//        _ block: (Database) throws -> T
-//    ) -> T {
-//        do {
-//            guard let pool = self else { throw LXDiskGuardError.notOpen }
-//            return try pool.read(block)
-//        } catch LXDiskGuardError.diskGone {
-//            print("⚠️ 磁盘已拔出，停止查询")
-//            LXDatabaseManager.shared.closeIfOpen()
-//            return defaultValue
-//        } catch LXDiskGuardError.notOpen {
-//            print("⚠️ 数据库未打开")
-//            return defaultValue
-//        } catch LXDiskGuardError.sqlite(let dbErr) {
-//            print("❌ SQLite error: \(dbErr)")
-//            return defaultValue
-//        } catch {
-//            print("❌ Unknown error: \(error)")
-//            return defaultValue
-//        }
-//    }
-//    
-//    func safeWrite<T>(
-//        defaultValue: T,
-//        _ block: (Database) throws -> T
-//    ) -> T {
-//        do {
-//            guard let pool = self else { throw LXDiskGuardError.notOpen }
-//            return try pool.write(block)
-//        } catch LXDiskGuardError.diskGone {
-//            print("⚠️ 磁盘已拔出，停止写入")
-//            LXDatabaseManager.shared.closeIfOpen()
-//            return defaultValue
-//        } catch LXDiskGuardError.notOpen {
-//            print("⚠️ 数据库未打开")
-//            return defaultValue
-//        } catch LXDiskGuardError.sqlite(let dbErr) {
-//            print("❌ SQLite error: \(dbErr)")
-//            return defaultValue
-//        } catch {
-//            print("❌ Unknown error: \(error)")
-//            return defaultValue
-//        }
-//    }
-//    
-//    /// 针对无返回值写操作的简化版
-//    func safeWriteVoid(_ block: (Database) throws -> Void) {
-//        _ = safeWrite(defaultValue: ()) { db in
-//            try block(db)
-//        }
-//    }
-//}
+
 extension Optional where Wrapped == DatabasePool {
     // 带默认值
     func safeRead<T>(
@@ -197,6 +143,125 @@ extension Optional where Wrapped == DatabasePool {
     func safeWrite<T>(_ block: (Database) throws -> T) -> T? {
         do {
             return try self?.write(block)                    // ✅ 复用抛错版 write
+        } catch LXDiskGuardError.diskGone {
+            logError("[logError]-- ⚠️ 磁盘已拔出，停止写入")
+            return nil
+        } catch LXDiskGuardError.notOpen {
+            logError("[logError]-- ⚠️ 数据库未打开")
+            return nil
+        } catch LXDiskGuardError.sqlite(let dbErr) {
+            logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            return nil
+        } catch {
+            logError("[logError]-- ❌ Unknown error: \(error)")
+            return nil
+        }
+    }
+
+    func safeWriteVoid(_ block: (Database) throws -> Void) {
+        _ = safeWrite(defaultValue: ()) { db in
+            try block(db)
+            return ()
+        }
+    }
+}
+
+// MARK: - DatabaseQueue 版（与 DatabasePool 版保持一致）
+
+extension Optional where Wrapped == DatabaseQueue {
+    @inline(__always)
+    func read<T>(_ block: (Database) throws -> T) throws -> T {
+        guard let queue = self else { throw LXDiskGuardError.notOpen }
+        do {
+            return try queue.read(block)
+        } catch let e as DatabaseError {
+            if e.isDiskGone {
+                LXDatabaseManager.shared.closeIfOpen()
+                throw LXDiskGuardError.diskGone(e.message ?? "External storage is not available")
+            }
+            throw LXDiskGuardError.sqlite(e)
+        }
+    }
+
+    @inline(__always)
+    func write<T>(_ block: (Database) throws -> T) throws -> T {
+        guard let queue = self else { throw LXDiskGuardError.notOpen }
+        do {
+            return try queue.write(block)
+        } catch let e as DatabaseError {
+            if e.isDiskGone {
+                LXDatabaseManager.shared.closeIfOpen()
+                throw LXDiskGuardError.diskGone(e.message ?? "External storage is not available")
+            }
+            throw LXDiskGuardError.sqlite(e)
+        }
+    }
+}
+
+extension Optional where Wrapped == DatabaseQueue {
+    func safeRead<T>(
+        defaultValue: @autoclosure () -> T,
+        _ block: (Database) throws -> T
+    ) -> T {
+        do {
+            return try self?.read(block) ?? defaultValue()
+        } catch LXDiskGuardError.diskGone {
+            logError("[logError]-- ⚠️ 磁盘已拔出，停止查询")
+            return defaultValue()
+        } catch LXDiskGuardError.notOpen {
+            logError("[logError]-- ⚠️ 数据库未打开")
+            return defaultValue()
+        } catch LXDiskGuardError.sqlite(let dbErr) {
+            logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            return defaultValue()
+        } catch {
+            logError("[logError]-- ❌ Unknown error: \(error)")
+            return defaultValue()
+        }
+    }
+
+    func safeRead<T>(_ block: (Database) throws -> T) -> T? {
+        do {
+            return try self?.read(block)
+        } catch LXDiskGuardError.diskGone {
+            logError("[logError]-- ⚠️ 磁盘已拔出，停止查询")
+            return nil
+        } catch LXDiskGuardError.notOpen {
+            logError("[logError]-- ⚠️ 数据库未打开")
+            return nil
+        } catch LXDiskGuardError.sqlite(let dbErr) {
+            logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            return nil
+        } catch {
+            logError("[logError]-- ❌ Unknown error: \(error)")
+            return nil
+        }
+    }
+
+    func safeWrite<T>(
+        defaultValue: @autoclosure () -> T,
+        _ block: (Database) throws -> T
+    ) -> T {
+        do {
+            return try self?.write(block) ?? defaultValue()
+        } catch LXDiskGuardError.diskGone {
+            logError("[logError]-- ⚠️ 磁盘已拔出，停止写入")
+            return defaultValue()
+        } catch LXDiskGuardError.notOpen {
+            logError("[logError]-- ⚠️ 数据库未打开")
+            return defaultValue()
+        } catch LXDiskGuardError.sqlite(let dbErr) {
+            logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            return defaultValue()
+        } catch {
+            logError("[logError]-- ❌ Unknown error: \(error)")
+            return defaultValue()
+        }
+    }
+
+    func safeWrite<T>(_ block: (Database) throws -> T) -> T? {
+        do {
+            return try self?.write(block)
         } catch LXDiskGuardError.diskGone {
             logError("[logError]-- ⚠️ 磁盘已拔出，停止写入")
             return nil

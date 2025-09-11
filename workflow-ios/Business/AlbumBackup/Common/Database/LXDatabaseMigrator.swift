@@ -11,7 +11,7 @@ struct LXDatabaseMigrator {
     static let mediaTable = "lx_media_backup"
     static let phoneTable = "lx_phone_info"
     
-    static func runMigrations(on dbPool: DatabasePool) throws {
+    static func runMigrations(on dbWriter: DatabaseWriter) throws {
         var migrator = GRDB.DatabaseMigrator()
         
         // MARK: - v1: 创建备份表
@@ -131,6 +131,6 @@ struct LXDatabaseMigrator {
             )
         }
         
-        try migrator.migrate(dbPool)
+        try migrator.migrate(dbWriter)
     }
 }

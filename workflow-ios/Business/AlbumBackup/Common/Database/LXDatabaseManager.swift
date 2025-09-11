@@ -13,7 +13,9 @@ final class LXDatabaseManager {
     static let shared = LXDatabaseManager()
     
     private(set) var dbPool: DatabasePool?   // ✅ 改成可选
-    var isOpen: Bool { dbPool != nil }       // 方便外部判断
+    var isOpen: Bool { dbQueue != nil }       // 方便外部判断
+    
+    private(set) var dbQueue: DatabaseQueue?
     
     // 当前进入相册备份session 有没有进行过旧库到新库的数据拷贝
     var hasKickedLegacyImport: Bool = false
@@ -21,10 +23,12 @@ final class LXDatabaseManager {
     private init() {}
     
     func closeIfOpen() {
-        if dbPool != nil {
-            dbPool = nil
-            print("ℹ️ DB closed.")
-        }
+        // interrupt 可以打断正在进行的 sqlite 操作（如果 GRDB 版本不支持，可删）
+        dbQueue?.interrupt()
+        dbPool?.interrupt()
+        
+        dbQueue = nil
+        dbPool  = nil
     }
 
     /// 数据库初始化
@@ -147,70 +151,141 @@ final class LXDatabaseManager {
         print("✅ Database setup (raw key, encrypted) at: \(dbURL.path)")
     }
 
+//    /// 最终版：强制非 WAL（DELETE），支持 SQLCipher，读得到记录，拔盘尽量不崩
+//    func setupDatabase(usbURL: URL) throws {
+//        // 1) 安全域权限
+//        guard usbURL.startAccessingSecurityScopedResource() else {
+//            throw NSError(domain: "LXDB", code: -1,
+//                          userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
+//        }
+//        defer { usbURL.stopAccessingSecurityScopedResource() }
+//
+//        // 2) 路径 & Key
+//        let dbURL = try externalDatabasePath(usbURL: usbURL)
+//        let hiddenFolderURL = dbURL.deletingLastPathComponent()
+//        let rawKeyHex = try LexarDBCrypto.rawKeyHex(hiddenDBFolderURL: hiddenFolderURL)
+//        logDebug("[DB RAW KEY HEX] \(rawKeyHex)")
+//
+//        // 3) 先彻底关旧库，避免连接悬挂
+//        LXDatabaseManager.shared.closeIfOpen()
+//
+//        // 4) 物理清理 WAL/SHM（你现在是全新外接库，安全可清）
+//        let walURL = dbURL.appendingPathExtension("sqlite-wal")
+//        let shmURL = dbURL.appendingPathExtension("sqlite-shm")
+//        try? FileManager.default.removeItem(at: walURL)
+//        try? FileManager.default.removeItem(at: shmURL)
+//
+//        // 5) 仅用于开库与切换 DELETE 的基础配置（不要在这里改 journal_mode）
+//        var baseConfig = Configuration()
+//        baseConfig.prepareDatabase { db in
+//            // 解密 & 基础
+//            try db.execute(sql: "PRAGMA cipher_compatibility = 4")
+//            try db.execute(sql: "PRAGMA cipher_page_size = 4096")
+//            try db.execute(sql: "PRAGMA key = \"x'\(rawKeyHex)'\"")
+//            // 安全项
+//            try db.execute(sql: "PRAGMA foreign_keys=ON")
+//            try db.execute(sql: "PRAGMA busy_timeout=3000")
+//            // ❌ 不在这里设置 journal_mode，避免“事务内切换失败/锁”问题
+//        }
+//
+//        // 6) Phase A：单连接（Queue）非事务上下文，一次性切换到 DELETE 并设置写入稳健性
+//        do {
+//            let q = try DatabaseQueue(path: dbURL.path, configuration: baseConfig)
+//            try q.inDatabase { db in // 非事务上下文
+//                // 先确保没有遗留 WAL
+//                _ = try String.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)")
+//                // 切换为 DELETE（关键点）
+//                let mode: String? = try String.fetchOne(db, sql: "PRAGMA journal_mode=DELETE")
+//                logDebug("[DB-DEBUG] set journal_mode=\(mode ?? "nil")")
+//                // 写入稳健性
+//                try db.execute(sql: "PRAGMA synchronous=FULL")
+//                try db.execute(sql: "PRAGMA fullfsync=ON")
+//            }
+//            // `q` 作用域结束即关闭该连接
+//        }
+//
+//        // 7) Phase B：真正的连接池（Pool）
+//        var poolConfig = baseConfig
+//        poolConfig.maximumReaderCount = 2 // 降点并发，拔盘更稳
+//        let pool = try DatabasePool(path: dbURL.path, configuration: poolConfig)
+//
+//        // 8) 跑迁移（不会再动 journal_mode）
+//        try LXDatabaseMigrator.runMigrations(on: pool)
+//
+//        // 9) 验证当前模式 & 版本（仅日志）
+//        let modeNow: String? = try pool.read { db in
+//            try String.fetchOne(db, sql: "PRAGMA journal_mode")
+//        }
+//        let cipherVer: String? = try pool.read { db in
+//            try String.fetchOne(db, sql: "PRAGMA cipher_version")
+//        }
+//        logDebug("[DB-DEBUG] cipher=\(cipherVer ?? "nil"), mode=\(modeNow ?? "nil")") // 期望看到 delete
+//
+//        // 10) 挂到单例
+//        LXDatabaseManager.shared.dbPool = pool
+//        logDebug("[DB-DEBUG] ✅ Database setup at: \(dbURL.path)")
+//    }
     
+    /// 最终版 setup：不用 WAL，固定 DELETE
     func setupDatabase(usbURL: URL) throws {
         guard usbURL.startAccessingSecurityScopedResource() else {
             throw NSError(domain: "LXDB", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
         }
         defer { usbURL.stopAccessingSecurityScopedResource() }
-
+        
+        // 1) 路径 & Key
         let dbURL = try externalDatabasePath(usbURL: usbURL)
         let hiddenFolderURL = dbURL.deletingLastPathComponent()
-
         let rawKeyHex = try LexarDBCrypto.rawKeyHex(hiddenDBFolderURL: hiddenFolderURL)
         logDebug("[DB RAW KEY HEX] \(rawKeyHex)")
-
-        // 仅用于设置密钥等基础参数的配置（供 queue / pool 复用）
-        var baseConfig = Configuration()
-        baseConfig.prepareDatabase { db in
+        
+        // 2) 彻底关闭旧库
+        closeIfOpen()
+        
+        // 3) 物理清理 WAL/SHM（新盘可无文件；有也直接删，避免残留映射）
+        let fm = FileManager.default
+        for ext in ["sqlite-wal", "sqlite-shm"] {
+            let f = dbURL.appendingPathExtension(ext)
+            _ = try? fm.removeItem(at: f)
+        }
+        
+        // 4) 统一配置（不在这里直接改 journal_mode；等打开后一次性切）
+        var config = Configuration()
+        config.maximumReaderCount = 1 // 单连接；保守稳一点
+        config.prepareDatabase { db in
             // SQLCipher 基础
             try db.execute(sql: "PRAGMA cipher_compatibility = 4")
             try db.execute(sql: "PRAGMA cipher_page_size = 4096")
             try db.execute(sql: "PRAGMA key = \"x'\(rawKeyHex)'\"")
-
-            // 这些是安全/一致性设置，可以放在 prepareDatabase
+            
+            // 写入稳健性
             try db.execute(sql: "PRAGMA foreign_keys=ON")
             try db.execute(sql: "PRAGMA busy_timeout=3000")
-            // ❗️不要在这里设置 journal_mode（非常重要）
+            try db.execute(sql: "PRAGMA synchronous=FULL")
+            try db.execute(sql: "PRAGMA fullfsync=ON")
+            // ❌ 不设 mmap_size；不在这里设 journal_mode
         }
-
-        // Phase A: 单连接独占，把 WAL 清空并一次性切 DELETE
-        do {
-            let queue = try DatabaseQueue(path: dbURL.path, configuration: baseConfig)
-            try queue.inDatabase { db in    // ✅ 注意：这里用 inDatabase，不是 write
-                // 验证解密成功
-                let cipher: String? = try String.fetchOne(db, sql: "PRAGMA cipher_version")
-                logDebug("[DB-DEBUG] cipher=\(cipher ?? "nil")")
-
-                // 先 checkpoint，清 WAL
-                _ = try String.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)")
-
-                // 切 journal_mode（必须在非事务状态）
-                let mode1: String? = try String.fetchOne(db, sql: "PRAGMA journal_mode=DELETE")
-                logDebug("[DB-DEBUG] set journal_mode=\(mode1 ?? "nil")")
-
-                try db.execute(sql: "PRAGMA synchronous=FULL")
-                try db.execute(sql: "PRAGMA fullfsync=ON")
-            }
-            // queue 释放，连接关闭
+        
+        // 5) 打开单连接并固定为 DELETE（非事务上下文）
+        let queue = try DatabaseQueue(path: dbURL.path, configuration: config)
+        try queue.inDatabase { db in
+            _ = try String.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)") // 有就清
+            _ = try String.fetchOne(db, sql: "PRAGMA journal_mode=DELETE")      // 关键：禁 WAL
         }
-
-        // Phase B：再创建多连接池（不再改 journal_mode）
-        let pool = try DatabasePool(path: dbURL.path, configuration: baseConfig)
-
-        // 迁移（如果新库会自动建表；老库不影响）
-        try LXDatabaseMigrator.runMigrations(on: pool)
-
-        // 运行期可选的写入稳健性（这里也不要改 journal_mode）
-        try pool.write { db in
-            try? db.execute(sql: "PRAGMA synchronous=FULL")
-            try? db.execute(sql: "PRAGMA fullfsync=ON")
-            // temp_store/mmap_size 可不必设置；必要时仅设置一次且不要放在读路径
-        }
-
-        dbPool = pool
-        logDebug("[DB-DEBUG] ✅ Database setup (raw key, encrypted) at: \(dbURL.path)")
+        
+        // 6) 迁移
+        try LXDatabaseMigrator.runMigrations(on: queue)
+        
+        // 7) 仅日志验证
+        let cipher: String? = try queue.read { db in try String.fetchOne(db, sql: "PRAGMA cipher_version") }
+        let mode  : String? = try queue.read { db in try String.fetchOne(db, sql: "PRAGMA journal_mode") }
+        logDebug("[DB-DEBUG] cipher=\(cipher ?? "nil"), mode=\(mode ?? "nil")") // 期待 delete
+        
+        // 8) 替换为 queue
+        self.dbQueue = queue
+        self.dbPool  = nil
+        logDebug("[DB-DEBUG] ✅ Database setup at: \(dbURL.path)")
     }
     
     /// （可选）测试用：能否用 raw key 打开
