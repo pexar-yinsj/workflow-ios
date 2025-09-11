@@ -344,9 +344,13 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 }
                 alert.addAction(noAction)
                 let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
-                    self.initialSetupView?.removeFromSuperview()
-                    self.initialSetupView = nil
-                    self.titleView.rightBarType = .r_exit_setting
+                    if isChangeDrive {
+                        self.initialSetupView?.removeFromSuperview()
+                        self.initialSetupView = nil
+                        self.titleView.rightBarType = .r_exit_setting
+                    } else {
+                        self.dismiss(animated: true)
+                    }
                 }
                 alert.addAction(yesAction)
                 noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
