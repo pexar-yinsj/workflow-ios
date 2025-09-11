@@ -75,6 +75,27 @@ class LXRouter: NSObject {
         navController.modalPresentationStyle = .fullScreen
         navController.modalTransitionStyle = .coverVertical
         rootVC.present(navController, animated: true, completion: {})
+        
+//        if let tabBar = rootVC as? UITabBarController,
+//           let tabRootVC = tabBar.viewControllers?.first,
+//           !(tabRootVC === topMostVC) {
+//            // 当前在非 NFC 的模块，且在非 LXHomePageVC、LXMoreVC 的页面，即进入了非 NFC 的模块的二级页面，如相册备份等
+//#if !APPCLIP
+//            var currentVC = topMostVC
+//            while let presenter = currentVC.presentingViewController {
+//                if currentVC === tabRootVC {
+//                    break
+//                }
+////                currentVC.dismiss(animated: false, completion: nil)
+//                currentVC = presenter
+//            }
+//            currentVC.present(navController, animated: false, completion: nil)
+//#else
+//            // do nothing
+//#endif
+//        } else {
+//            rootVC.present(navController, animated: true, completion: {})
+//        }
     }
     
     // MARK: - Private Methods
