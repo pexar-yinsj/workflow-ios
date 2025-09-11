@@ -66,42 +66,6 @@ class LXNFCMainVC: LXNFCBaseVC {
     private func updateView(needUnlock: Bool) {
         self.allNFCCards = LXNFCCardManager.shared.getAllNFCCardModels()
         if let cards = self.allNFCCards, cards.count > 0 {
-            // 设置 NavigationBar
-            if let nav = navigationController as? LXNavigationController,
-               let navBar = nav.navigationBar as? LXNavigationBar {
-                let rightSettingBtnTapClosure = { [weak self] in
-                    guard let self = self else { return }
-                    self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
-                    
-                    navBar.onRightCloseBtnTapped = { [weak self] in
-                        guard let self = self else { return }
-                        if let topController = getTopMostViewController() {
-                            topController.view.endEditing(true)
-                        }
-                        // 弹窗前稍作延迟，确保系统完成收起键盘动画
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
-                            let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
-                                // 停留在当前页面
-                            }
-                            alert.addAction(noAction)
-                            let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
-                                if let targetVC = self.navigationController?.viewControllers.first(where: { $0 is LXNFCSettingCardInfoVC }) as? LXNFCSettingCardInfoVC {
-                                    self.navigationController?.popToViewController(targetVC, animated: true)
-                                } else {
-                                    // 兜底
-                                    self.navigationController?.popToRootViewController(animated: true)
-                                }
-                            }
-                            alert.addAction(yesAction)
-                            noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
-                            yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
-                            self.present(alert, animated: true, completion: nil)
-                        }
-                    }
-                }
-                nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized(), rightSettingBtnTapClosure: rightSettingBtnTapClosure)
-            }
             addCardView?.removeFromSuperview()
             addCardView = nil
             presentCardListView(needUnlock: needUnlock)
@@ -140,7 +104,7 @@ class LXNFCMainVC: LXNFCBaseVC {
             if needUnlock {
                 addScanCardView()
             } else {
-                self.scanView.removeFromSuperview()
+                self.removeScanCardView()
             }
             unlockDefaultCard(needUnlock: needUnlock)
             return
@@ -153,7 +117,7 @@ class LXNFCMainVC: LXNFCBaseVC {
                 self.addDeviceListView(needUnlock: needUnlock)
             }
         } else {
-            self.scanView.removeFromSuperview()
+            self.removeScanCardView()
             addDeviceListView(needUnlock: needUnlock)
         }
         unlockDefaultCard(needUnlock: needUnlock)
@@ -192,11 +156,59 @@ class LXNFCMainVC: LXNFCBaseVC {
     
     // 添加带动画的扫描页面 LXNFCScanCardView
     private func addScanCardView () {
+        // 更新 NavigationBar
+        if let nav = navigationController as? LXNavigationController,
+           let navBar = nav.navigationBar as? LXNavigationBar {
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
+        }
+        
         self.view.addSubview(self.scanView)
         self.scanView.snp.makeConstraints { make in
             make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
             make.bottom.left.right.equalToSuperview()
         }
+    }
+    
+    // 移除 LXNFCScanCardView
+    private func removeScanCardView () {
+        // 更新 NavigationBar
+        if let nav = navigationController as? LXNavigationController,
+           let navBar = nav.navigationBar as? LXNavigationBar {
+            let rightSettingBtnTapClosure = { [weak self] in
+                guard let self = self else { return }
+                self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
+                
+                navBar.onRightCloseBtnTapped = { [weak self] in
+                    guard let self = self else { return }
+                    if let topController = getTopMostViewController() {
+                        topController.view.endEditing(true)
+                    }
+                    // 弹窗前稍作延迟，确保系统完成收起键盘动画
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
+                        let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+                            // 停留在当前页面
+                        }
+                        alert.addAction(noAction)
+                        let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+                            if let targetVC = self.navigationController?.viewControllers.first(where: { $0 is LXNFCSettingCardInfoVC }) as? LXNFCSettingCardInfoVC {
+                                self.navigationController?.popToViewController(targetVC, animated: true)
+                            } else {
+                                // 兜底
+                                self.navigationController?.popToRootViewController(animated: true)
+                            }
+                        }
+                        alert.addAction(yesAction)
+                        noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                        yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                        self.present(alert, animated: true, completion: nil)
+                    }
+                }
+            }
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit_setting, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized(), rightSettingBtnTapClosure: rightSettingBtnTapClosure)
+        }
+        
+        self.scanView.removeFromSuperview()
     }
 
     // 默认卡解锁
@@ -295,7 +307,7 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_unlock else { return }
-        self.scanView.removeFromSuperview()
+        self.removeScanCardView()
         if resultState == .nfc_session_userCancle {
             // 用户取消等操作啥也不干
             logInfo("===== NFC unlock user cancle")

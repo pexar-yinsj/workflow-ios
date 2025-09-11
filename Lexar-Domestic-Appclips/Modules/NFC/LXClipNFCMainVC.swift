@@ -28,11 +28,6 @@ class LXClipNFCMainVC: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = getLexarColor(type: .color_background0)
-        // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_none, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized())
-        }
-        
         // 第一次 push 到 LXNFCMainVC
         updateView(needUnlock: true)
         
@@ -104,7 +99,7 @@ class LXClipNFCMainVC: UIViewController {
             if needUnlock {
                 addScanCardView()
             } else {
-                self.scanView.removeFromSuperview()
+                self.removeScanCardView()
             }
             unlockDefaultCard(needUnlock: needUnlock)
             return
@@ -117,7 +112,7 @@ class LXClipNFCMainVC: UIViewController {
                 self.addDeviceListView(needUnlock: needUnlock)
             }
         } else {
-            self.scanView.removeFromSuperview()
+            self.removeScanCardView()
             addDeviceListView(needUnlock: needUnlock)
         }
         unlockDefaultCard(needUnlock: needUnlock)
@@ -156,11 +151,25 @@ class LXClipNFCMainVC: UIViewController {
     
     // 添加带动画的扫描页面 LXNFCScanCardView
     private func addScanCardView () {
+        // 更新 NavigationBar
+        if let nav = navigationController as? LXNavigationController {
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
+        }
+        
         self.view.addSubview(self.scanView)
         self.scanView.snp.makeConstraints { make in
             make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
             make.bottom.left.right.equalToSuperview()
         }
+    }
+    
+    // 移除 LXNFCScanCardView
+    private func removeScanCardView () {
+        // 更新 NavigationBar
+        if let nav = navigationController as? LXNavigationController {
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_none, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized())
+        }
+        self.scanView.removeFromSuperview()
     }
     
     // 默认卡解锁
@@ -233,7 +242,7 @@ extension LXClipNFCMainVC: LXNFCSessionDelegate, SKOverlayDelegate {
     
     func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
         guard process == .nfc_unlock else { return }
-        self.scanView.removeFromSuperview()
+        self.removeScanCardView()
         if resultState == .nfc_session_userCancle {
             // 用户取消等操作啥也不干
             return

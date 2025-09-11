@@ -86,7 +86,8 @@ class LXNFCScanCardView: UIView {
         
         titleLabel.text = hideScanBtn ? "app_nfc_fail_to_read_desc".lx_localized() : "app_nfc_tap_guide".lx_localized()
         titleLabel.snp.makeConstraints { make in
-            make.top.left.equalToSuperview().offset(24)
+            make.top.equalToSuperview().offset(0)
+            make.left.equalToSuperview().offset(24)
             make.right.equalToSuperview().offset(-24)
         }
         
