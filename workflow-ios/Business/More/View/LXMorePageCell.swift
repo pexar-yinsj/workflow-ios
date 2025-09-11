@@ -10,7 +10,7 @@ import UIKit
 class LXMorePageCell: UITableViewCell {
 
     // 圆角容器
-    private let roundedContainerView = UIView()
+    let roundedContainerView = UIView()
 
     // 主标题
     lazy var l_titleLabel: UILabel = {

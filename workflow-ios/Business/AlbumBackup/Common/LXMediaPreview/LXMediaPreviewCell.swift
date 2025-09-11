@@ -136,6 +136,11 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     
     // Configure with PHAsset (for system photos or live photos)
     func configureWithPHAsset(_ asset: PHAsset, targetSize: CGSize) {
+        
+        // 先清理掉旧的 videoPlayController
+        videoPlayController?.removeFromSuperview()
+        videoPlayController = nil
+        
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = false
@@ -430,6 +435,10 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
     func configureSSDWithMediaItem(_ mediaItem: MediaItem, targetSize: CGSize) {
 //        self.addPreviewImageWithMediaItem(mediaItem, targetSize: targetSize)
        
+        // 先清理掉旧的 videoPlayController
+        videoPlayController?.removeFromSuperview()
+        videoPlayController = nil
+        
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:
             // TODO:comic

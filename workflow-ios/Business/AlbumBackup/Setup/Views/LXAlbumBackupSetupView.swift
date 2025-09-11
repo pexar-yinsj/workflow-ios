@@ -293,20 +293,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
                 case .selectDrive:
                     self.checkPhotoLibraryAccessAndLoadAlbums()
                 case .selectAlbums:
-                    // 先检查是否掉盘
-                    LXActivityIndicator.shared.show()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                        guard let self = self else { return }
-                        LXActivityIndicator.shared.hide()
-                        let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
-                        if !isBackupedSSDAccessible {
-                            self.nextButton.isEnabled = false
-                            self.diskInfo = nil
-                            return
-                        }
-                        self.albumsView.nextAction()
-                        self.scrollToPage(.selectBackupRule)
-                    }
+                    self.albumsView.nextAction()
+                    self.scrollToPage(.selectBackupRule)
                 case .selectBackupRule:
                     self.setupView.finishAction()
                 }

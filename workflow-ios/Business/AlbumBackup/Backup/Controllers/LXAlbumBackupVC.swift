@@ -75,8 +75,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // 进入相册备份前台保持长亮
         UIApplication.shared.isIdleTimerDisabled = true
         // Check if the backup setup is finished
-        if !LXAlbumBackupSetManager.shared.isAlbumBackupSetupFinished() {
-            // Initialize and add the setup view
+        if !LXAlbumBackupSetManager.shared.isAlbumBackupSetupFinished() && (isNeedScanWhenViewDidAppear == nil || (isNeedScanWhenViewDidAppear == false)) {
+            // 未设置过备份规则，且不是从设置 LXAlbumBackupSettingVC 里返回的情况下需要展示 LXAlbumBackupSetupView
             self.showLXAlbumBackupSetupView(pageSource: .initialSetup)
         } else {
             // 已经设置过的才需要检查drive的detection
@@ -340,9 +340,24 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             }
             titleView.closeClosure = {  [weak self]  in
                 guard let self = self else { return }
-                initialSetupView?.removeFromSuperview()
-                initialSetupView = nil
-                titleView.rightBarType = .r_exit_setting
+                let alert = UIAlertController(title: "", message: "app_sure_to_exit_tip".lx_localized(), preferredStyle: .alert)
+                let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+                    // 停留在当前页面
+                }
+                alert.addAction(noAction)
+                let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+                    if isChangeDrive {
+                        self.initialSetupView?.removeFromSuperview()
+                        self.initialSetupView = nil
+                        self.titleView.rightBarType = .r_exit_setting
+                    } else {
+                        self.dismiss(animated: true)
+                    }
+                }
+                alert.addAction(yesAction)
+                noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+                self.present(alert, animated: true, completion: nil)
             }
         }
     }
