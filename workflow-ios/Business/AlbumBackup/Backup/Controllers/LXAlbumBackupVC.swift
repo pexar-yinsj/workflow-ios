@@ -38,7 +38,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     private var ssdConnectionTimer: Timer?
     // 记录上次的连接状态 默认先设置为true
     private var isSSDConnected: Bool = true
-    var desUrl: URL!
+    var desUrl: URL?
+   
     var albums: [Album] = []
 
     private var hasShowErrorAlert = false
@@ -192,7 +193,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             if self.backListVC == nil {
                 self.backListVC = LXToBackupListVC()
                 self.backListVC?.delegate = self
-                self.backListVC?.desUrl = self.desUrl
+                self.backListVC?.desUrl = self.desUrl ?? URL(string: "-")!
                 self.backListVC?.modalPresentationStyle = .fullScreen
             }
             if let backListVC = self.backListVC {
@@ -470,6 +471,16 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     @objc private func initializeSystemAlbum() {
         let selectedAlbums: [Album] = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() ?? [] // 获取选择的相册
         
+        // 先判断desUrl 是否有效
+        guard let ssdURL = self.desUrl else {
+            logError("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
+            
+            DispatchQueue.main.async {
+                self.statusView.configure(with: .pending(remainBackup: 0))
+            }
+            return
+        }
+        
         guard !selectedAlbums.isEmpty else {
             print("[initializeSystemAlbum] No selected albums or no available albums.")
             // 这里可以加上完成回调或状态更新，比如：
@@ -477,7 +488,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             // completion([], 0, 0, BackupProgressManager(totalAssets: 0))
             return
         }
-        
+    
         print(message: "[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
         // 查询并初始化系统相册
         LXPhotosAccess.shared?.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
@@ -557,7 +568,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                 // Start backup
                                 LXPhotoBackupManager.shared?.backupPhotosToSSD_V2(
                                     unbackedAssets,
-                                    diskPath: self.desUrl,
+                                    diskPath: ssdURL,
                                     inputProgressManager: progressManager,
                                     progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                                         let totalItems = completedPhotos + remainingAssets
@@ -667,10 +678,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             // 从已扫描的结果中获取 totalSize
             print("[startBackupDirectly] Starting backup with \(unbackedAssets.count).")
             
+             // 先判断desUrl 是否有效
+             guard let ssdURL = self.desUrl else {
+                 logError("[startBackupDirectly] ❌ desUrl is nil, cannot start backup.")
+                 
+                 DispatchQueue.main.async {
+                     self.statusView.configure(with: .pending(remainBackup: 0))
+                 }
+                 return
+             }
+            
             // 启动备份
             LXPhotoBackupManager.shared?.backupPhotosToSSD_V2(
                 unbackedAssets,
-                diskPath: self.desUrl,
+                diskPath: ssdURL,
 //                inputProgressManager: pendingProgressManager,
                 progressHandler: { assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                     let totalItems = completedPhotos + remainingAssets
@@ -708,6 +729,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         guard let selectedItems = selectedMediaItems, !selectedItems.isEmpty else {
             return
         }
+        
+        // 先判断desUrl 是否有效
+        guard let ssdURL = self.desUrl else {
+            logError("[backupSelectedMultipleItems] ❌ desUrl is nil, cannot start backup.")
+            
+            DispatchQueue.main.async {
+                self.statusView.configure(with: .pending(remainBackup: 0))
+            }
+            return
+        }
+        
         if LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
             LXExternalSSDMediaAccess.shared.showExternalDriveReadOnlyError()
             return
@@ -715,7 +747,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         
         LXPhotoBackupManager.shared?.backupPhotosToSSD_V2(
             selectedItems,
-            diskPath: self.desUrl,
+            diskPath: ssdURL,
             progressHandler: {[weak self]  assetId, progress, completedPhotos, remainingAssets, speed, remainingTime in
                 guard let self = self else { return }
                 let totalItems = completedPhotos + remainingAssets
