@@ -97,7 +97,8 @@ class LXClipNFCMainVC: UIViewController {
         guard self.cardListView == nil else {
             self.cardListView?.updateDeviceListView(self.allNFCCards, isMainAppInstalled())
             if needUnlock {
-                addScanCardView()
+                let defaultCard = LXNFCCardManager.shared.getDefaultCard()
+                addScanCardView(cardModel: defaultCard)
             } else {
                 self.removeScanCardView()
             }
@@ -106,7 +107,8 @@ class LXClipNFCMainVC: UIViewController {
         }
         
         if needUnlock {
-            addScanCardView()
+            let defaultCard = LXNFCCardManager.shared.getDefaultCard()
+            addScanCardView(cardModel: defaultCard)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 guard let self = self else { return }
                 self.addDeviceListView(needUnlock: needUnlock)
@@ -144,16 +146,21 @@ class LXClipNFCMainVC: UIViewController {
         }
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
-            addScanCardView()
+            addScanCardView(cardModel: cardModel)
             self.startUnlockNFCCard(cardModel: cardModel)
         }
     }
     
     // 添加带动画的扫描页面 LXNFCScanCardView
-    private func addScanCardView () {
+    private func addScanCardView (cardModel: LXNFCCardModel?) {
+        guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
         // 更新 NavigationBar
         if let nav = navigationController as? LXNavigationController {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
+            let rightCloseBtnTapClosure = { [weak self] in
+                guard let self = self else { return }
+                self.removeScanCardView()
+            }
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_close, rightCloseBtnTapClosure: rightCloseBtnTapClosure)
         }
         
         self.view.addSubview(self.scanView)

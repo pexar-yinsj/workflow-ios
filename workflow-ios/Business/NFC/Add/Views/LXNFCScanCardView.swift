@@ -50,8 +50,6 @@ class LXNFCScanCardView: UIView {
     
     // MARK: - Life Cycle
     
-    // MARK: - Life Cycle
-    
     init(frame: CGRect, hideScanBtn: Bool = false) {
         super.init(frame: frame)
         setupUI(hideScanBtn: hideScanBtn)
