@@ -99,8 +99,8 @@ class LXNFCBindSuccessVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             self.presentAddRecoveryKeyAlert()
         } else {
             // 保存本地失败
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                                 description: msg ?? "app_nfc_add_fail",
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                 description: msg ?? "app_nfc_fail_to_read_default_desc",
                                                  allowCallback: nil)
         }
     }

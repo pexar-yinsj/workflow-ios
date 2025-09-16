@@ -295,9 +295,17 @@ extension LXClipNFCMainVC: LXNFCSessionDelegate, SKOverlayDelegate {
             return
         }
         
-        // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                             description: "app_nfc_worng_card_desc".lx_localized(),
+        if (resultState == .nfc_session_not_lexar_device) {
+            // 非 lexar 的卡报错不兼容的设备
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                 description: "app_nfc_worng_card_desc".lx_localized(),
+                                                 allowCallback: nil)
+            return
+        }
+        
+        // 来到这里说明解锁失败，产品规定统一兜底展示 Fail 的弹窗
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                             description: "app_nfc_fail_to_read_default_desc".lx_localized(),
                                              allowCallback: nil)
     }
     
