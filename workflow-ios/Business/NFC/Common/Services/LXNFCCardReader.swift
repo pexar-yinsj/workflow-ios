@@ -100,6 +100,10 @@ class LXNFCCardReader: NSObject {
                     return
                 }
                 
+#if !APPCLIP
+            logInfo("===== NFC read NDEF from tag, message：\(message)")
+#endif
+                
                 if !isLexarSSD(message) {
 #if !APPCLIP
                     logInfo("===== NFC read Fail to read NDEF from tag：\(!isLexarSSD(message))")
@@ -141,9 +145,12 @@ class LXNFCCardReader: NSObject {
         
     // 判断是否为 Lexar 的 SSD
     public static func isLexarSSD(_ msg: NFCNDEFMessage?) -> Bool {
+#if !APPCLIP
+            logInfo("===== NFC read isLexarSSD msg：\(msg)")
+#endif
         guard let message = msg, message.records.count == 3 else {
 #if !APPCLIP
-            logInfo("===== NFC read is not lexar SSD 1")
+            logInfo("===== NFC read is not lexar SSD 1, msg：\(msg)")
 #endif
             return false
         }
