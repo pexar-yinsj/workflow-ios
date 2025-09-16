@@ -15,7 +15,13 @@ extension Data {
     
     // 将 data 转换成 asciiString
     var asciiString: String {
-        String(data: self, encoding: .ascii) ?? "<invalid ascii>"
+        // 去掉 Data 末尾的 0x00
+        var trimmed = self
+        while trimmed.last == 0 {
+            trimmed.removeLast()
+        }
+        let str = String(data: trimmed, encoding: .ascii) ?? "<invalid ascii>"
+        return str
     }
     
     // 将 data 转换成 utf8String
