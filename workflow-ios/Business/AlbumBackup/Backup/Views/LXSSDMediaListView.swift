@@ -37,6 +37,12 @@ class LXSSDMediaListView: LXMediaListBaseView {
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteNotification(_:)), name: .didDeleteMediaItemsFromExternalDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applicationDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil)
+        
         self.triggerDatabaseScanIfNeeded(context: "")
     }
     
@@ -207,6 +213,14 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("[handleCurrentBackupStatusChanged] Status is now idle. Perform cleanup.")
         }
     }
+    
+    @objc private func applicationDidBecomeActive() {
+        // 只要视图在窗口中就刷新
+        guard self.window != nil else { return }
+        
+        reloadVisibleCells()
+    }
+    
 
     // Logic to load media from the external SSD
     override func loadMedia() {
@@ -755,8 +769,29 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
     }
 
+//    private func reloadVisibleCells() {
+//        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+//        collectionView.reloadItems(at: visibleIndexPaths)
+//    }
+    
+    // 修复后的方法
     private func reloadVisibleCells() {
-        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-        collectionView.reloadItems(at: visibleIndexPaths)
+        guard UIApplication.shared.applicationState == .active,
+              self.window != nil else {
+            logInfo("[LXSSDMediaListView]--reloadVisibleCells 切后台不再刷新可见cell")
+            return
+        }
+        
+        collectionView.performBatchUpdates({
+            let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+            let validIndexPaths = visibleIndexPaths.filter { indexPath in
+                indexPath.section < collectionView.numberOfSections &&
+                indexPath.item < collectionView.numberOfItems(inSection: indexPath.section)
+            }
+            
+            if !validIndexPaths.isEmpty {
+                collectionView.reloadItems(at: validIndexPaths)
+            }
+        }, completion: nil)
     }
 }
