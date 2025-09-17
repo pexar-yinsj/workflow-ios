@@ -69,6 +69,14 @@ class LXNFCSessionManager: NSObject {
         guard NFCNDEFReaderSession.readingAvailable else {
             return
         }
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
+        
         sessionDebouncer.call {
             // 保证在主线程启动
             DispatchQueue.main.async { [weak self] in
@@ -77,6 +85,9 @@ class LXNFCSessionManager: NSObject {
                 if isSessionActive || nfcSession != nil  {
                     // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                     // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
+#if !APPCLIP
+        logInfo("===== NFC startSession isSessionActive: \(isSessionActive), nfcSession: \(nfcSession)")
+#endif
                     LXActivityIndicator.shared.show()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                         guard let self = self else { return }
@@ -88,6 +99,9 @@ class LXNFCSessionManager: NSObject {
                         if isSessionActive || nfcSession != nil  {
                             // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
                             self.clearSession(.nfc_session_lastSessionExist)
+#if !APPCLIP
+        logInfo("===== NFC startSession1 isSessionActive: \(isSessionActive), nfcSession: \(nfcSession)")
+#endif
                         } else {
                             // 3.0 秒后如果被 clear 了，则自动重新再次 startANewSession
                             self.startANewSession()
@@ -115,9 +129,14 @@ class LXNFCSessionManager: NSObject {
             if let message = msg {
                 self.nfcSession?.invalidate(errorMessage: message)
             } else {
-                self.nfcSession?.invalidate()
+                self.nfcSession?.invalidate(errorMessage: "No Error Message")
             }
         }
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.removeObserver(self)
     }
     
     // MARK: - Private Methods
@@ -136,6 +155,18 @@ class LXNFCSessionManager: NSObject {
             self.isInvalidateCancelled = false
             self.isAlreadyWritedData = false
             self.readTimeoutTimer?.invalidate()
+        }
+    }
+    
+    // 如果 NFC 的弹窗已经拉起来了，此时息屏让 App 会到后台时需要关闭 NFC 通讯
+    @objc private func appEnterBackground () {
+        if isSessionActive || nfcSession != nil  {
+            self.nfcSession = nil
+            self.isSessionActive = false
+            
+            self.sessionResultState = .nfc_session_userCancle
+            self.clearSession(.nfc_session_userCancle)
+            self.handleSessionFinish()
         }
     }
 }
