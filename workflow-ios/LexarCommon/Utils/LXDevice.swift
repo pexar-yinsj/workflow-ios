@@ -57,6 +57,11 @@ extension UIDevice {
             "iPhone17,2": "iPhone 16 Pro Max",
             "iPhone17,3": "iPhone 16",
             "iPhone17,4": "iPhone 16 Plus",
+            // iPhone 17 models
+            "iPhone18,1": "iPhone 17 Pro",
+            "iPhone18,2": "iPhone 17 Pro Max",
+            "iPhone18,3": "iPhone 17",
+            "iPhone18,4": "iPhone Air",
 
             // iPad models
             "iPad7,1": "iPad Pro 2nd Gen (WiFi)",
