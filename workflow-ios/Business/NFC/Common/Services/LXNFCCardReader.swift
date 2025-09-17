@@ -101,7 +101,7 @@ class LXNFCCardReader: NSObject {
                 }
                 
 #if !APPCLIP
-            logInfo("===== NFC read NDEF from tag, message：\(message)")
+                logInfo("===== NFC read NDEF from tag, message：\(message)")
 #endif
                 
                 if !isLexarSSD(message) {
@@ -110,39 +110,39 @@ class LXNFCCardReader: NSObject {
 #endif
                     completion(nil, .nfc_read_fail(.data_formart_error))
                     return
-                }
-                
-                guard let message = message else {
-                    // 如果读取不到内容则代表成功
+                } else {
+                    guard let message = message else {
+                        // 如果读取不到内容则代表成功
 #if !APPCLIP
-                    logInfo("===== NFC read Fail to read NDEF from tag")
+                        logInfo("===== NFC read Fail to read NDEF from tag")
 #endif
-                    completion(nil, .nfc_read_fail(.data_message_nil))
-                    return
-                }
-                                
-                if let parsedModel = self.parseNDEFMessage(message),
-                   let payloadModel = parsedModel.lxnfcPayload,
-                   payloadModel.encryptStatus.count == 1 {
-                    writeReadLogToLocal(parsedModel)
-                    if !isCRCCodeValid(model: payloadModel) {
-                        // 校验读出来的 CRC 是否合法
-#if !APPCLIP
-                        logInfo("===== NFC read parseLXNFCPayload fail CRCCode invalid : \(parsedModel)")
-#endif
-                        completion(nil, .nfc_read_fail(.crc_invalid))
+                        completion(nil, .nfc_read_fail(.data_message_nil))
                         return
                     }
-                    let readResultCode = getReadResultCode(payloadModel)
-                    completion(parsedModel, readResultCode)
-                } else {
-                    completion(nil, .nfc_read_fail(.data_formart_error))
-                    return
-                }                
+                    
+                    if let parsedModel = self.parseNDEFMessage(message),
+                       let payloadModel = parsedModel.lxnfcPayload,
+                       payloadModel.encryptStatus.count == 1 {
+                        writeReadLogToLocal(parsedModel)
+                        if !isCRCCodeValid(model: payloadModel) {
+                            // 校验读出来的 CRC 是否合法
+#if !APPCLIP
+                            logInfo("===== NFC read parseLXNFCPayload fail CRCCode invalid : \(parsedModel)")
+#endif
+                            completion(nil, .nfc_read_fail(.crc_invalid))
+                            return
+                        }
+                        let readResultCode = getReadResultCode(payloadModel)
+                        completion(parsedModel, readResultCode)
+                    } else {
+                        completion(nil, .nfc_read_fail(.data_formart_error))
+                        return
+                    }
+                }
             })
         })
     }
-        
+    
     // 判断是否为 Lexar 的 SSD
     public static func isLexarSSD(_ msg: NFCNDEFMessage?) -> Bool {
 #if !APPCLIP
