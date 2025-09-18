@@ -129,7 +129,7 @@ class LXNFCSessionManager: NSObject {
             if let message = msg {
                 self.nfcSession?.invalidate(errorMessage: message)
             } else {
-                self.nfcSession?.invalidate(errorMessage: "No Error Message")
+                self.nfcSession?.invalidate()
             }
         }
     }
