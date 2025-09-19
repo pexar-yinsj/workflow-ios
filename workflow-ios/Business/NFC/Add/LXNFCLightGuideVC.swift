@@ -102,8 +102,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.saveNewNFCCardModel(model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_fail_to_read_default_desc".lx_localized(),
                                                      allowCallback: nil)
                 return
             }
@@ -118,8 +118,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.saveNewNFCCardModel(model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_fail_to_read_default_desc".lx_localized(),
                                                      allowCallback: nil)
                 return
             }
@@ -132,8 +132,8 @@ class LXNFCLightGuideVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
             let (success, msg) = LXNFCCardManager.shared.updateNFCCardModel(serialNumber: model.serialNumber, model: model)
             if !success {
                 // 保存本地失败
-                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                                     description: msg ?? "app_nfc_add_fail".lx_localized(),
+                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                                     description: msg ?? "app_nfc_fail_to_read_default_desc".lx_localized(),
                                                      allowCallback: nil)
                 return
             }

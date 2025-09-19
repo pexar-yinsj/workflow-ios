@@ -102,7 +102,8 @@ class LXNFCMainVC: LXNFCBaseVC {
         guard self.cardListView == nil else {
             self.cardListView?.updateDeviceListView(self.allNFCCards)
             if needUnlock {
-                addScanCardView()
+                let defaultCard = LXNFCCardManager.shared.getDefaultCard()
+                addScanCardView(cardModel: defaultCard)
             } else {
                 self.removeScanCardView()
             }
@@ -111,7 +112,8 @@ class LXNFCMainVC: LXNFCBaseVC {
         }
         
         if needUnlock {
-            addScanCardView()
+            let defaultCard = LXNFCCardManager.shared.getDefaultCard()
+            addScanCardView(cardModel: defaultCard)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 guard let self = self else { return }
                 self.addDeviceListView(needUnlock: needUnlock)
@@ -149,17 +151,22 @@ class LXNFCMainVC: LXNFCBaseVC {
         }
         cardListView.clickedCardClosure = { [weak self] cardModel in
             guard let self = self else { return }
-            addScanCardView()
+            addScanCardView(cardModel: cardModel)
             self.startUnlockNFCCard(cardModel: cardModel)
         }
     }
     
     // 添加带动画的扫描页面 LXNFCScanCardView
-    private func addScanCardView () {
+    private func addScanCardView (cardModel: LXNFCCardModel?) {
+        guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
         // 更新 NavigationBar
         if let nav = navigationController as? LXNavigationController,
            let navBar = nav.navigationBar as? LXNavigationBar {
-            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_none)
+            let rightCloseBtnTapClosure = { [weak self] in
+                guard let self = self else { return }
+                self.removeScanCardView()
+            }
+            nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_close, rightCloseBtnTapClosure: rightCloseBtnTapClosure)
         }
         
         self.view.addSubview(self.scanView)
@@ -364,9 +371,17 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
             return
         }
         
-        // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
-        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
-                                             description: "app_nfc_worng_card_desc".lx_localized(),
+        if (resultState == .nfc_session_not_lexar_device) {
+            // 非 lexar 的卡报错不兼容的设备
+            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
+                                                 description: "app_nfc_worng_card_desc".lx_localized(),
+                                                 allowCallback: nil)
+            return
+        }
+        
+        // 来到这里说明解锁失败，产品规定统一兜底展示 Fail 的弹窗
+        LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
+                                             description: "app_nfc_fail_to_read_default_desc".lx_localized(),
                                              allowCallback: nil)
     }
 }

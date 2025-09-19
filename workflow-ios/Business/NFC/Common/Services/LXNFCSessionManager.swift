@@ -27,6 +27,7 @@ import UIKit
     case nfc_session_userCancle                   // NFC 用户取消
     case nfc_session_overtime_lost_connect        // NFC 读取超时或者连接中断
     case nfc_session_invalidData                  // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
+    case nfc_session_not_lexar_device             // 非 Lexar 的 SSD
     case nfc_session_encrypted                    // NFC SSD 已经设置密码
     case nfc_session_encrypted_inList             // NFC SSD 已经设置密码，且在首页列表中
     case nfc_session_unencrypted                  // NFC SSD 未设置密码
@@ -68,6 +69,14 @@ class LXNFCSessionManager: NSObject {
         guard NFCNDEFReaderSession.readingAvailable else {
             return
         }
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
+        
         sessionDebouncer.call {
             // 保证在主线程启动
             DispatchQueue.main.async { [weak self] in
@@ -76,6 +85,9 @@ class LXNFCSessionManager: NSObject {
                 if isSessionActive || nfcSession != nil  {
                     // 如果当前有旧的会话正在进行且未调用 invalidate，需要先清理
                     // 为了避免新的发起的一起 session 被上一次的 didInvalidateWithError 代理方法给 clear 了。所以这里强制等待 3.0 秒，且增加 loading 不让操作
+#if !APPCLIP
+        logInfo("===== NFC startSession isSessionActive: \(isSessionActive), nfcSession: \(nfcSession)")
+#endif
                     LXActivityIndicator.shared.show()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                         guard let self = self else { return }
@@ -87,6 +99,9 @@ class LXNFCSessionManager: NSObject {
                         if isSessionActive || nfcSession != nil  {
                             // 3.0 秒后如果还未回调 didInvalidateWithError 则重新 clear，这种情况会在 didInvalidateWithError 里再次拉起 startANewSession
                             self.clearSession(.nfc_session_lastSessionExist)
+#if !APPCLIP
+        logInfo("===== NFC startSession1 isSessionActive: \(isSessionActive), nfcSession: \(nfcSession)")
+#endif
                         } else {
                             // 3.0 秒后如果被 clear 了，则自动重新再次 startANewSession
                             self.startANewSession()
@@ -119,6 +134,11 @@ class LXNFCSessionManager: NSObject {
         }
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.removeObserver(self)
+    }
+    
     // MARK: - Private Methods
     
     // 开启 session 会话
@@ -135,6 +155,18 @@ class LXNFCSessionManager: NSObject {
             self.isInvalidateCancelled = false
             self.isAlreadyWritedData = false
             self.readTimeoutTimer?.invalidate()
+        }
+    }
+    
+    // 如果 NFC 的弹窗已经拉起来了，此时息屏让 App 会到后台时需要关闭 NFC 通讯
+    @objc private func appEnterBackground () {
+        if isSessionActive || nfcSession != nil  {
+            self.nfcSession = nil
+            self.isSessionActive = false
+            
+            self.sessionResultState = .nfc_session_userCancle
+            self.clearSession(.nfc_session_userCancle)
+            self.handleSessionFinish()
         }
     }
 }
@@ -186,7 +218,11 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             
             LXNFCCardReader.readNFCTag(tag: tag) { model, readState in
                 guard let msgModel = model else {
-                    self.clearSession(.nfc_session_invalidData)
+                    if readState == .nfc_read_fail(.data_formart_error) {
+                        self.clearSession(.nfc_session_not_lexar_device)
+                    } else {
+                        self.clearSession(.nfc_session_invalidData)
+                    }
                     return
                 }
                 self.handleNFCReadResult(session: session, tag: tag, currentProcess: self.currentProcess, msgModel: msgModel, readState: readState)
@@ -395,11 +431,12 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
             }
         } else {
-            if (readState == .nfc_read_fail(.tag_invalid) ||
-                readState == .nfc_read_fail(.no_access) ||
-                readState == .nfc_read_fail(.data_formart_error) ||
-                readState == .nfc_read_fail(.data_message_nil) ||
-                readState == .nfc_read_fail(.crc_invalid)) {
+            if readState == .nfc_read_fail(.data_formart_error) {
+                self.clearSession(.nfc_session_not_lexar_device)
+            } else if (readState == .nfc_read_fail(.tag_invalid) ||
+                       readState == .nfc_read_fail(.no_access) ||
+                       readState == .nfc_read_fail(.data_message_nil) ||
+                       readState == .nfc_read_fail(.crc_invalid)) {
                 self.clearSession(.nfc_session_invalidData)
             } else {
                 // 读取流程报错，统一报错读取错误超时
