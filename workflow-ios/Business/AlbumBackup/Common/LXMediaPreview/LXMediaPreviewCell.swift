@@ -377,17 +377,18 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
                         description = "drive_file_deleted".lx_localized()
                     }
                 }
-                
-                LXAlertView.showLXAlertView(
-                    topImageName: nil,
-                    title: nil,
-                    description: description,
-                    attributedDescription: nil,
-                    allowBtnTitle: "ok".lx_localized(),
-                    cancleBtnTitle: "",
-                    allowCallback: nil,
-                    cancleCallBack: nil
-                )
+                DispatchQueue.main.async {
+                    LXAlertView.showLXAlertView(
+                        topImageName: nil,
+                        title: nil,
+                        description: description,
+                        attributedDescription: nil,
+                        allowBtnTitle: "ok".lx_localized(),
+                        cancleBtnTitle: "",
+                        allowCallback: nil,
+                        cancleCallBack: nil
+                    )
+                }
                 
             } else if let playerItem = object as? AVPlayerItem, playerItem.status == .readyToPlay {
                 let duration = CMTimeGetSeconds(playerItem.duration)

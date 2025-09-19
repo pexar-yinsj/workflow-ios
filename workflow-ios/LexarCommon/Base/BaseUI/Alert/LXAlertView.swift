@@ -114,135 +114,137 @@ class LXAlertView: UIView {
                                 allowCallback: LXAlertAllowCallBack?,
                                 cancleCallBack: LXAlertCancleCallBack?,
                                 descriptionAlignment: NSTextAlignment? = .center) {
-        guard let window = UIWindow.getTopMostWindow() else { return }
-        
-        // 先移除已有弹窗
-        shared.dismissAlertView()
-        
-        let alertView = LXAlertView.shared
-        alertView.resetState()
-        
-        alertView.allowCallBack = allowCallback
-        alertView.cancleCallBack = cancleCallBack
-        
-        alertView.isUserInteractionEnabled = true
-        alertView.backgroundColor = .black.withAlphaComponent(0.7)
-        window.addSubview(alertView)
-        alertView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-        
-        // 用来记录弹窗上最下面的一个子控件
-        var previousView: UIView? = nil
-                
-        let alertContainerView = alertView.containerView
-        alertView.addSubview(alertContainerView)
-        
-        if (!topImageName.isNilOrEmpty) {
-            let alertTopImg = alertView.topImageView
-            alertTopImg.image = UIImage(named: topImageName ?? "")
-            alertContainerView.addSubview(alertTopImg)
-            alertTopImg.snp.makeConstraints { make in
-                make.top.equalTo(24)
-                make.centerX.equalTo(alertContainerView.snp.centerX)
-            }
-            previousView = alertTopImg
-        }
-        
-        if (!title.isNilOrEmpty) {
-            let titleLab = alertView.titleLabel
-            titleLab.text = title
-            alertContainerView.addSubview(titleLab)
-            titleLab.snp.makeConstraints { make in
-                if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(0) // 跟随前一个子控件
-                } else {
-                    make.top.equalToSuperview().offset(24) // 第一个子控件的顶部
-                }
-                make.left.right.equalToSuperview().inset(24)
-            }
-            previousView = titleLab
-        }
-        
-        if let attributedString = attributedDescription, attributedString.length > 0 {
-            let descriptionLabel = alertView.descriptionLabel
-            descriptionLabel.attributedText = attributedString
-            alertContainerView.addSubview(descriptionLabel)
-            descriptionLabel.snp.makeConstraints { make in
-                if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(8)
-                } else {
-                    make.top.equalToSuperview().offset(24)
-                }
-                make.left.right.equalToSuperview().inset(24)
-            }
-            previousView = descriptionLabel
-        } else if (!description.isNilOrEmpty) {
-            let descriptionLabel = alertView.descriptionLabel
-            descriptionLabel.text = description
-            descriptionLabel.textAlignment = descriptionAlignment ?? .center // ✅ 根据传参设置对齐方式
-            alertContainerView.addSubview(descriptionLabel)
-            descriptionLabel.snp.makeConstraints { make in
-                if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(8)
-                } else {
-                    make.top.equalToSuperview().offset(24)
-                }
-                make.left.right.equalToSuperview().inset(24)
-            }
-            previousView = descriptionLabel
-        }
-        
-        if (!allowBtnTitle.isNilOrEmpty) {
-            let allowButton = alertView.allowButton
-            allowButton.setTitle(allowBtnTitle, for: .normal)
-            alertView.refreshButton(button: allowButton, style: allowBtnType)
-            alertContainerView.addSubview(allowButton)
-            allowButton.snp.makeConstraints { make in
-                if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(24)
-                } else {
-                    make.top.equalToSuperview().offset(24)
-                }
-                make.left.right.equalToSuperview().inset(24)
-                make.height.equalTo(52)
-            }
-            previousView = allowButton
-        }
-        
-        if (!cancleBtnTitle.isNilOrEmpty) {
-            let cancleButton = alertView.cancleButton
-            alertView.refreshButton(button: cancleButton, style: cancleBtnType)
-            cancleButton.setTitle(cancleBtnTitle, for: .normal)
-            alertContainerView.addSubview(cancleButton)
-            cancleButton.snp.makeConstraints { make in
-                if let previous = previousView {
-                    make.top.equalTo(previous.snp.bottom).offset(16)
-                } else {
-                    make.top.equalToSuperview().offset(24)
-                }
-                make.left.right.equalToSuperview().inset(24)
-                make.height.equalTo(52)
-            }
-            previousView = cancleButton
-        }
-        
-        if let lastView = previousView {            
-            alertContainerView.snp.makeConstraints{ make in
-                make.left.equalTo(32)
-                make.right.equalTo(-32)
-                make.bottom.equalTo(lastView.snp.bottom).offset(24)
-                make.center.equalToSuperview()
+        runOnMainThread {
+            guard let window = UIWindow.getTopMostWindow() else { return }
+            
+            // 先移除已有弹窗
+            shared.dismissAlertView()
+            
+            let alertView = LXAlertView.shared
+            alertView.resetState()
+            
+            alertView.allowCallBack = allowCallback
+            alertView.cancleCallBack = cancleCallBack
+            
+            alertView.isUserInteractionEnabled = true
+            alertView.backgroundColor = .black.withAlphaComponent(0.7)
+            window.addSubview(alertView)
+            alertView.snp.makeConstraints { make in
+                make.edges.equalToSuperview()
             }
             
-            alertView.alpha = 0
-            UIView.animate(withDuration: 0.3) {
-                alertView.alpha = 1
+            // 用来记录弹窗上最下面的一个子控件
+            var previousView: UIView? = nil
+            
+            let alertContainerView = alertView.containerView
+            alertView.addSubview(alertContainerView)
+            
+            if (!topImageName.isNilOrEmpty) {
+                let alertTopImg = alertView.topImageView
+                alertTopImg.image = UIImage(named: topImageName ?? "")
+                alertContainerView.addSubview(alertTopImg)
+                alertTopImg.snp.makeConstraints { make in
+                    make.top.equalTo(24)
+                    make.centerX.equalTo(alertContainerView.snp.centerX)
+                }
+                previousView = alertTopImg
             }
-            alertContainerView.transform = CGAffineTransform(translationX: 0, y: 300)
-            UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
-                alertContainerView.transform = .identity
-            }, completion: nil)
+            
+            if (!title.isNilOrEmpty) {
+                let titleLab = alertView.titleLabel
+                titleLab.text = title
+                alertContainerView.addSubview(titleLab)
+                titleLab.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(0) // 跟随前一个子控件
+                    } else {
+                        make.top.equalToSuperview().offset(24) // 第一个子控件的顶部
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                }
+                previousView = titleLab
+            }
+            
+            if let attributedString = attributedDescription, attributedString.length > 0 {
+                let descriptionLabel = alertView.descriptionLabel
+                descriptionLabel.attributedText = attributedString
+                alertContainerView.addSubview(descriptionLabel)
+                descriptionLabel.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(8)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                }
+                previousView = descriptionLabel
+            } else if (!description.isNilOrEmpty) {
+                let descriptionLabel = alertView.descriptionLabel
+                descriptionLabel.text = description
+                descriptionLabel.textAlignment = descriptionAlignment ?? .center // ✅ 根据传参设置对齐方式
+                alertContainerView.addSubview(descriptionLabel)
+                descriptionLabel.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(8)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                }
+                previousView = descriptionLabel
+            }
+            
+            if (!allowBtnTitle.isNilOrEmpty) {
+                let allowButton = alertView.allowButton
+                allowButton.setTitle(allowBtnTitle, for: .normal)
+                alertView.refreshButton(button: allowButton, style: allowBtnType)
+                alertContainerView.addSubview(allowButton)
+                allowButton.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(24)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                    make.height.equalTo(52)
+                }
+                previousView = allowButton
+            }
+            
+            if (!cancleBtnTitle.isNilOrEmpty) {
+                let cancleButton = alertView.cancleButton
+                alertView.refreshButton(button: cancleButton, style: cancleBtnType)
+                cancleButton.setTitle(cancleBtnTitle, for: .normal)
+                alertContainerView.addSubview(cancleButton)
+                cancleButton.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(16)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                    make.height.equalTo(52)
+                }
+                previousView = cancleButton
+            }
+            
+            if let lastView = previousView {
+                alertContainerView.snp.makeConstraints{ make in
+                    make.left.equalTo(32)
+                    make.right.equalTo(-32)
+                    make.bottom.equalTo(lastView.snp.bottom).offset(24)
+                    make.center.equalToSuperview()
+                }
+                
+                alertView.alpha = 0
+                UIView.animate(withDuration: 0.3) {
+                    alertView.alpha = 1
+                }
+                alertContainerView.transform = CGAffineTransform(translationX: 0, y: 300)
+                UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.8, options: .curveEaseOut, animations: {
+                    alertContainerView.transform = .identity
+                }, completion: nil)
+            }
         }
     }
     

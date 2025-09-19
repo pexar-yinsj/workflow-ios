@@ -192,14 +192,16 @@ class LXMediaCell: UICollectionViewCell {
         // 连接异常
         if !(isBackupedSSDAccessible) {
             // 提前弹框
-            LXAlertView.showLXAlertView(topImageName: "connection_error",
-                                        title: "app_album_connection_error_title".lx_localized(),
-                                        description: "app_album_connection_error_dialog_tip".lx_localized(),
-                                        attributedDescription: nil,
-                                        allowBtnTitle: "ok".lx_localized(),
-                                        cancleBtnTitle: "",
-                                        allowCallback: nil,
-                                        cancleCallBack: nil)
+            DispatchQueue.main.async {
+                LXAlertView.showLXAlertView(topImageName: "connection_error",
+                                            title: "app_album_connection_error_title".lx_localized(),
+                                            description: "app_album_connection_error_dialog_tip".lx_localized(),
+                                            attributedDescription: nil,
+                                            allowBtnTitle: "ok".lx_localized(),
+                                            cancleBtnTitle: "",
+                                            allowCallback: nil,
+                                            cancleCallBack: nil)
+            }
             return
         }
         

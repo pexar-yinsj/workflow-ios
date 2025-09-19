@@ -547,14 +547,16 @@ class LXSSDMediaListView: LXMediaListBaseView {
                                 }
 
                                 // 弹框提示文件被删除
-                                LXAlertView.showLXAlertView(topImageName: nil,
-                                                            title: nil,
-                                                            description: "drive_file_deleted".lx_localized(),
-                                                            attributedDescription: nil,
-                                                            allowBtnTitle: "ok".lx_localized(),
-                                                            cancleBtnTitle: "",
-                                                            allowCallback: nil,
-                                                            cancleCallBack: nil)
+                                DispatchQueue.main.async {
+                                    LXAlertView.showLXAlertView(topImageName: nil,
+                                                                title: nil,
+                                                                description: "drive_file_deleted".lx_localized(),
+                                                                attributedDescription: nil,
+                                                                allowBtnTitle: "ok".lx_localized(),
+                                                                cancleBtnTitle: "",
+                                                                allowCallback: nil,
+                                                                cancleCallBack: nil)
+                                }
                                 
                             } else if error.code == PHPhotosError.internalError.rawValue
                                        || error.code == PHPhotosError.notEnoughSpace.rawValue {
