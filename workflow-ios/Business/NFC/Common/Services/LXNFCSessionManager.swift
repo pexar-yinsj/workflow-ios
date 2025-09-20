@@ -26,7 +26,8 @@ import UIKit
     case nfc_session_lastSessionExist             // 上一次的会话还未结束
     case nfc_session_userCancle                   // NFC 用户取消
     case nfc_session_overtime_lost_connect        // NFC 读取超时或者连接中断
-    case nfc_session_invalidData                  // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
+    case nfc_session_invalidData                  // 读取 NFC tag 时报错
+    case nfc_session_not_lexar_ssd                // 不是 Lexar 的 SSD
     case nfc_session_encrypted                    // NFC SSD 已经设置密码
     case nfc_session_encrypted_inList             // NFC SSD 已经设置密码，且在首页列表中
     case nfc_session_unencrypted                  // NFC SSD 未设置密码
@@ -395,7 +396,9 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 }
             }
         } else {
-            if (readState == .nfc_read_fail(.tag_invalid) ||
+            if readState == .nfc_read_fail(.data_not_lexar_ssd_error) {
+                self.clearSession(.nfc_session_not_lexar_ssd)
+            } else if (readState == .nfc_read_fail(.tag_invalid) ||
                 readState == .nfc_read_fail(.no_access) ||
                 readState == .nfc_read_fail(.data_formart_error) ||
                 readState == .nfc_read_fail(.data_message_nil) ||

@@ -352,6 +352,15 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
             return
         }
         
+        
+        if resultState == .nfc_session_not_lexar_ssd {
+            // 非 Lexar 的卡
+            LXNFCResultHandler.presentErrorAlert(title: "读取到只有一个 rcord",
+                                                 description: "请导出本地日志给到开发侧",
+                                                 allowCallback: nil)
+            return
+        }
+        
         // 来到这里说明解锁失败，产品规定统一展示非 Lexar SSD 的弹窗
         LXNFCResultHandler.presentErrorAlert(title: "app_nfc_worng_card_title".lx_localized(),
                                              description: "app_nfc_worng_card_desc".lx_localized(),

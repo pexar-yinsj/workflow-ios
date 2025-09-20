@@ -404,6 +404,14 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             return
         }
         
+        if resultState == .nfc_session_not_lexar_ssd {
+            // 非 Lexar 的卡
+            LXNFCResultHandler.presentErrorAlert(title: "读取到只有一个 rcord",
+                                                 description: "请导出本地日志给到开发侧",
+                                                 allowCallback: nil)
+            return
+        }
+        
         if resultState == .nfc_session_stateUnknow {
             // 未知错误
             LXNFCResultHandler.presentErrorAlert(title: "app_nfc_fail_to_read_default_title".lx_localized(),
