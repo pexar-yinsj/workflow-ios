@@ -471,15 +471,15 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     @objc private func initializeSystemAlbum() {
         let selectedAlbums: [Album] = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() ?? [] // 获取选择的相册
         
-        // 先判断desUrl 是否有效
-        guard let ssdURL = self.desUrl else {
-            logError("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
-            
-            DispatchQueue.main.async {
-                self.statusView.configure(with: .pending(remainBackup: 0))
-            }
-            return
-        }
+//        // 先判断desUrl 是否有效
+//        guard let ssdURL = self.desUrl else {
+//            logError("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
+//            
+//            DispatchQueue.main.async {
+//                self.statusView.configure(with: .pending(remainBackup: 0))
+//            }
+//            return
+//        }
         
         guard !selectedAlbums.isEmpty else {
             print("[initializeSystemAlbum] No selected albums or no available albums.")
@@ -502,6 +502,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             DispatchQueue.main.async {
                 self.albumBackupListContainerView.updateDataSourceForSystemAlbum()
             }
+            
+            // 先判断desUrl 是否有效
+            guard let ssdURL = self.desUrl else {
+                logError("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
+                
+                DispatchQueue.main.async {
+                    self.statusView.configure(with: .pending(remainBackup: 0))
+                }
+                return
+            }
+            
             
             // 判断磁盘能不能访问，不能只需更新系统相册的数据，不再触发备份
             if  !(LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
