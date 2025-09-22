@@ -13,7 +13,6 @@ final class LXPhoneInfoDAO {
     static let shared = LXPhoneInfoDAO()
     private init() {}
 
-    private var dbPool: DatabasePool? { LXDatabaseManager.shared.dbPool }
     private let phoneTable = LXDatabaseMigrator.phoneTable
     
     // ✅ 新增：Queue 优先

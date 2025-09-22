@@ -20,10 +20,6 @@ final class LXFileDAO {
     static let shared = LXFileDAO()
     private init() {}
     
-    /// 获取 DatabasePool
-    private var dbPool: DatabasePool? {
-        return LXDatabaseManager.shared.dbPool
-    }
     
     // ✅ 新增：Queue 优先
     private var dbQueue: DatabaseQueue? {

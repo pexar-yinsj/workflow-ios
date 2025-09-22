@@ -498,7 +498,7 @@ class LXPhotosAccess {
             if !invalidDiskId , !LXDatabaseManager.shared.hasKickedLegacyImport{
                 LXDatabaseManager.shared.hasKickedLegacyImport = true
                 // 导入是同步的，但只做一次（由 UserDefaults 标记控制），放在后台队列不会卡 UI
-                LXDatabaseManager.importIfNeeded(for: diskId)
+                LXDatabaseManager.shared.importIfNeeded(for: diskId)
                 if self.isCancelled { return } // 导入后再次检查取消状态
             }
             

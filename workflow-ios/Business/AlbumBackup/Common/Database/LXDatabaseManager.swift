@@ -12,7 +12,6 @@ import GRDB
 final class LXDatabaseManager {
     static let shared = LXDatabaseManager()
     
-    private(set) var dbPool: DatabasePool?   // ✅ 改成可选
     var isOpen: Bool { dbQueue != nil }       // 方便外部判断
     
     private(set) var dbQueue: DatabaseQueue?
@@ -25,10 +24,8 @@ final class LXDatabaseManager {
     func closeIfOpen() {
         // interrupt 可以打断正在进行的 sqlite 操作（如果 GRDB 版本不支持，可删）
         dbQueue?.interrupt()
-        dbPool?.interrupt()
         
         dbQueue = nil
-        dbPool  = nil
     }
 
     /// 计算并确保外接盘数据库路径存在：.../<BackupRoot>/.lexar_db/db.sqlite
@@ -106,7 +103,6 @@ final class LXDatabaseManager {
         
         // 8) 替换为 queue
         self.dbQueue = queue
-        self.dbPool  = nil
         logDebug("[DB-DEBUG] ✅ Database setup at: \(dbURL.path)")
     }
     
@@ -182,11 +178,11 @@ extension LXDatabaseManager {
     
     /// 从旧沙盒库导入到外接盘新库（仅导入当前 diskId & file_asset_identifier 非空的数据）。
     /// - 注意：要求外接盘新库已打开到 `LXDatabaseManager.shared.dbPool`
-    static func importIfNeeded(for diskId: String) {
+    func importIfNeeded(for diskId: String) {
         // 旧库是否存在 + 避免重复导入
-        guard let legacyURL = legacyDatabaseURLIfExists(),
-              !isImported(diskId: diskId) else { return }
-        guard let newPool = LXDatabaseManager.shared.dbPool else {
+        guard let legacyURL = Self.legacyDatabaseURLIfExists(),
+              !Self.isImported(diskId: diskId) else { return }
+        guard let dbQueue = LXDatabaseManager.shared.dbQueue else {
             logDebug("❌ importIfNeeded: new DB not ready"); return
         }
         
@@ -197,7 +193,7 @@ extension LXDatabaseManager {
             let legacyQ = try DatabaseQueue(path: legacyURL.path)
             
             // 2) 在新库里写事务；旧库只读
-            try newPool.write { newDB in
+            try self.dbQueue.safeWrite { newDB in
                 // 预编译插入语句（IGNORE 依赖唯一索引去重：unique_device_id, file_asset_identifier, disk_id）
                 let insertSQL = """
                 INSERT OR IGNORE INTO lx_media_backup
@@ -255,7 +251,7 @@ extension LXDatabaseManager {
             }
             
             // 3) 标记已导入
-            setImported(diskId: diskId)
+            Self.setImported(diskId: diskId)
             logDebug("✅ Legacy import finished for diskId=\(diskId)")
             
         } catch {
