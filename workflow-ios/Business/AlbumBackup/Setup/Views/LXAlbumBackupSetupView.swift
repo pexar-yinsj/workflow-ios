@@ -452,6 +452,8 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     func albumSelectionDidChange(canProceed: Bool)
     {
         print(message: "[albumSelectionDidChange]-- canProceed:\(canProceed)")
-        self.nextButton.isEnabled = canProceed
+        if currentPage == .selectAlbums {
+            self.nextButton.isEnabled = canProceed
+        }
     }
 }
