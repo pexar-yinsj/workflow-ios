@@ -352,6 +352,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                         self.initialSetupView = nil
                         self.titleView.rightBarType = .r_exit_setting
                     } else {
+                        self.initialSetupView?.removeFromSuperview()
+                        self.initialSetupView = nil
                         self.dismiss(animated: true)
                     }
                 }
