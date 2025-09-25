@@ -105,14 +105,28 @@ class LXPhotosAccess {
     
     var needToUpdateCache: Bool = false
     
-    // 新增 isCancelled 属性
-    private var isCancelled: Bool = false
-    
+//    // 新增 isCancelled 属性
+//    private var isCancelled: Bool = false
+//    private var isInitializing = false
+
     private let scaleFactor = UIScreen.main.scale
-    
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
     
-    private var isInitializing = false
+    // 改用串行队列管理
+    private let stateQueue = DispatchQueue(label: "com.lexar.stateQueue")
+    private var _isCancelled = false
+    private var _isInitializing = false
+
+    var isCancelled: Bool {
+        get { stateQueue.sync { _isCancelled } }
+        set { stateQueue.sync { _isCancelled = newValue } }
+    }
+
+    var isInitializing: Bool {
+        get { stateQueue.sync { _isInitializing } }
+        set { stateQueue.sync { _isInitializing = newValue } }
+    }
+    
     
     // 全局的缩略图信号量
     private let thumbnailSemaphore: DispatchSemaphore = {
@@ -466,7 +480,7 @@ class LXPhotosAccess {
                                              completion: @escaping ([MediaItem]) -> Void) {
         // 先检查任务是否已经在执行
         guard !isInitializing else {
-            print("[initializeAllSystemAlbumMediaItems] 任务正在执行中，跳过此次调用")
+            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--任务正在执行中，跳过此次调用")
             return
         }
         
@@ -475,21 +489,27 @@ class LXPhotosAccess {
         
         // 0. 确认数据库是否可用（外接盘已连则尝试按需建立）
         if LXPhotoBackupManager.shared?.isExternalDriveConnected == true {
+            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--resetupDatabaseIfNeeded")
             LXDatabaseManager.shared.resetupDatabaseIfNeeded()  // 内部已做 isOpen 幂等判断
         }
+        
+        logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--isExternalDriveConnected:\(LXPhotoBackupManager.shared?.isExternalDriveConnected)")
         
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
             defer { self.isInitializing = false } // 确保任务完成后重置 isInitializing
             
-            if self.isCancelled { return }
+            if self.isCancelled {
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-1")
+                return
+            }
             
             // 获取当前磁盘 ID
             let diskId = LXExternalSSDMediaAccess.shared.getCurrentDiskId() ?? "-"
             var invalidDiskId = false
             
             if diskId == "-" || diskId == nil {
-                print("[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
                 // Mark the disk as invalid
                 invalidDiskId = true
             }
@@ -499,7 +519,10 @@ class LXPhotosAccess {
                 LXDatabaseManager.shared.hasKickedLegacyImport = true
                 // 导入是同步的，但只做一次（由 UserDefaults 标记控制），放在后台队列不会卡 UI
                 LXDatabaseManager.shared.importIfNeeded(for: diskId)
-                if self.isCancelled { return } // 导入后再次检查取消状态
+                if self.isCancelled {
+                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-2")
+                    return
+                } // 导入后再次检查取消状态
             }
             
             var backedUpFileIdentifiers = Set<String>()
@@ -509,17 +532,22 @@ class LXPhotosAccess {
                     let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
                     backedUpFileIdentifiers = Set(backedUpFileNames)
                 } catch {
-                    print(message:"[initializeAllSystemAlbumMediaItems] Error fetching backed-up file identifiers: \(error)")
+                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems] -- Error fetching backed-up file identifiers: \(error)")
                     DispatchQueue.main.async {
-                        if !self.isCancelled { completion([]) } // 🚀 Prevent callback if canceled
+                        if !self.isCancelled {
+                            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-3")
+                            completion([]) } // 🚀 Prevent callback if canceled
                     }
                     return
                 }
             }
             
-            print(message: "[initializeAllSystemAlbumMediaItems-fetchAllAssetIdentifiersFromDatabase] --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
+            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--fetchAllAssetIdentifiersFromDatabase --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
             // 数据库任务执行完，检查一下当前任务是不是取消了
-            if self.isCancelled { return } // 🚀 Quick exit before processing assets
+            if self.isCancelled {
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-4")
+                return
+            } // 🚀 Quick exit before processing assets
 
             // 2.1 获取所有唯一的媒体标识符
             let selectedLocalAlbumIdentifiers = selectedAlbums.map { $0.localIdentifier }
@@ -527,7 +555,10 @@ class LXPhotosAccess {
             let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
             
             // 获取相册也检查一下
-            if self.isCancelled { return } // 🚀 Quick exit before fetching assets
+            if self.isCancelled {
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-5")
+                return
+            } // 🚀 Quick exit before fetching assets
             
             let fetchOptions = PHFetchOptions()
             fetchOptions.includeHiddenAssets = false
@@ -540,38 +571,18 @@ class LXPhotosAccess {
                 assets.enumerateObjects { asset, _, _ in
                     let localId = asset.localIdentifier
                     guard !localId.isEmpty else {
-                        print("asset.localIdentifier 为空，跳过")
+                        logError("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--asset.localIdentifier 为空，跳过")
                         return
                     }
                     uniqueAssetIdentifiers.insert(localId)
                 }
             }
             
-            // 2.2. If cachedAlbumIdentifier exists, filter out the photos from that album
-            // Retrieve the cached album's localIdentifier from MMKV
-//            let cachedAlbumIdentifier = LXAlbumBackupSetManager.shared.getCachedPhoneAlbumLocalIdentifier()
-//            if let cachedAlbumIdentifier = cachedAlbumIdentifier {
-//                var cachedAlbumAssetsIdentifiers = Set<String>()
-//                
-//                // Fetch assets from the album identified by cachedAlbumIdentifier
-//                let assetCollections = self.fetchAlbum_v2(with: [cachedAlbumIdentifier])
-//                for assetCollection in assetCollections {
-//                    let assets = PHAsset.fetchAssets(in: assetCollection, options: fetchOptions)
-//                    assets.enumerateObjects { asset, _, _ in
-//                        // Collect the local identifiers of assets in the cached album
-//                        cachedAlbumAssetsIdentifiers.insert(asset.localIdentifier)
-//                        
-//                    }
-//                }
-//                
-//                // Print the cached album's assets identifiers
-//                print(message: "[initializeAllSystemAlbumMediaItems]--Cached album assets identifiers: \(cachedAlbumAssetsIdentifiers.count)")
-//                
-//                // Filter out the photos in this album from uniqueAssetIdentifiers
-//                uniqueAssetIdentifiers.subtract(cachedAlbumAssetsIdentifiers)
-//            }
             
-            if self.isCancelled { return } // 🚀 Quick exit before processing unbacked identifiers
+            if self.isCancelled {
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-6")
+                return
+            } // 🚀 Quick exit before processing unbacked identifiers
             
             // 3. 计算 unbackedIdentifiers
             if !invalidDiskId {
@@ -580,18 +591,23 @@ class LXPhotosAccess {
 
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
             PhotoBackupQueueManager.photobackTransferQueue.async {
-                if self.isCancelled { return } // 🚀 Quick exit before further processing
+                if self.isCancelled {
+                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-7")
+                    return
+                } // 🚀 Quick exit before further processing
                 
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
                 
-                if self.isCancelled { return } // 🚀 Quick exit before processing assets
+                if self.isCancelled {
+                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-8")
+                    return
+                } // 🚀 Quick exit before processing assets
 
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
                 
                 // 5. 遍历新获取的 assets，进行差量更新
                 let updatedMediaItems = uniqueAssets.compactMap { asset -> MediaItem? in
-//                    let backupStatus: MediaItemBackupStatus = unbackedIdentifiers.contains(asset.localIdentifier) ? .unknown : .backupCompleted
                     // 磁盘无效的情况下，不能判断是否备份，修正这里的状态
                     let backupStatus: MediaItemBackupStatus = (invalidDiskId || unbackedIdentifiers.contains(asset.localIdentifier)) ? .unknown : .backupCompleted
                     var newItem: MediaItem
@@ -615,10 +631,15 @@ class LXPhotosAccess {
                     return newItem
                 }
                 
-                if self.isCancelled { return } // 🚀 Quick exit before further processing
+                if self.isCancelled {
+                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
+                    return
+                } // 🚀 Quick exit before further processing
 
                 // 6. 更新 cachedMediaItems，无需额外过滤，直接更新
                 self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
+                
+                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--cachedMediaItems.count :\(self.cachedMediaItems.count)")
 
                 // 7. 过滤 unbackedMediaItems，并根据 backupFilterType 筛选出照片或视频
                 var unbackedMediaItems: [MediaItem] = []
@@ -651,7 +672,10 @@ class LXPhotosAccess {
                
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
-                    if !self.isCancelled { completion(unbackedMediaItems) }
+                    if !self.isCancelled {
+                        logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
+                        completion(unbackedMediaItems)
+                    }
                 }
             }
         }
