@@ -66,7 +66,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // Register for photo library changes
         PHPhotoLibrary.shared().register(self)
         
-        print("[LXAlbumBackupVC-Check] viewDidLoad-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
+        logInfo("[LXAlbumBackupVC-Check] viewDidLoad-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -115,7 +115,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     deinit {
 //        clearPhotobackupResources()
-        print(message: "[LXAlbumBackupVC]--deinit")
+        logInfo("[LXAlbumBackupVC]--deinit")
         
         SDImageCache.shared.clearMemory()
        
@@ -157,7 +157,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             // TODO:Comic 先加到这里，待优化
             let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
             // 打印当前备份状态
-            print("[dismissClosure] Current Backup Status: \(currentStatus)")
+            logInfo("[LXAlbumBackupVC]--[dismissClosure] Current Backup Status: \(currentStatus)")
             
             if [.backuping, .checking].contains(currentStatus) {
                 // Show confirmation alert if a backup, checking, or scanning process is in progress
@@ -281,7 +281,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
            
             // 用户强制退出，提交最后一批PendingRecords
             LXFileDAO.shared.flushNow {
-                print("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
             }
         }
         
@@ -401,6 +401,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {
+        logInfo("[LXAlbumBackupVC]--clearPhotobackupResources")
+        
         // 清除所有通知，不再接受失败回调
         NotificationCenter.default.removeObserver(self)
         
@@ -657,7 +659,12 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     /// 扫描外接盘同时处理备份操作
     @objc private func scanExternalSSD() {
         if LXPhotoBackupManager.shared?.isCancelled ?? false  {
-            print("[scanExternalSSD] LXPhotoBackupManager has been cancelled")
+            logInfo("[scanExternalSSD] LXPhotoBackupManager has been cancelled")
+            return
+        }
+        
+        if LXPhotosAccess.shared?.isCancelled ?? false {
+            logInfo("[scanExternalSSD] Cancelled before handling UI. Skipping UI update.")
             return
         }
         
@@ -666,19 +673,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         
         // 只有当前状态不是 `backuping` 或 `checking` 时，才能进行扫描
         if ![.backuping, .checking].contains(currentStatus) {
-            print(message:"[scanExternalSSD] 开始扫描外接盘，并初始化系统相册 self address: \(Unmanaged.passUnretained(self).toOpaque())")
-           
-//            self.statusView.configure(with: .checking)
-//            // 初始化系统相册并扫描未备份媒体资源
-//            initializeSystemAlbum()
+            logInfo("[scanExternalSSD] 开始扫描外接盘，并初始化系统相册 self address: \(Unmanaged.passUnretained(self).toOpaque())")
             
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                guard let isBusy = LXPhotosAccess.shared?.isInitializing, !isBusy else {
+                    logInfo("[scanExternalSSD] initializeAllSystemAlbumMediaItems 正在进行中，跳过本轮动画")
+                    return
+                }
+                
                 self.statusView.configure(with: .checking)
                 // 初始化系统相册并扫描未备份媒体资源
                 self.initializeSystemAlbum()
             }
         } else {
-            print(message:"[scanExternalSSD] 当前正在备份或检查，跳过扫描")
+            logInfo("[scanExternalSSD] 当前正在备份或检查，跳过扫描")
         }
     }
     
@@ -946,14 +954,6 @@ extension LXAlbumBackupVC{
 
                 logInfo("[LXAblumBackupVC]--resolvedUrl: \(resolvedUrl.path)")
                 
-                // ✅ 创建或获取备份文件夹（确保路径合法）
-                desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
-                
-                if let desUrl = desUrl {
-                    logInfo("[LXAblumBackupVC]--✅-desUrl: \(desUrl.path)")
-                } else {
-                    logError("[LXAblumBackupVC]--❌ desUrl is nil after createOrRetrieveBackupFolderInSSD")
-                }
 
                 // ✅ 开启权限访问
                 guard resolvedUrl.startAccessingSecurityScopedResource() else {
@@ -966,6 +966,16 @@ extension LXAlbumBackupVC{
 
                 // ✅ 注册或更新手机到磁盘记录上
                 try LXPhoneInfoDAO.shared.registerOrUpdateCurrentPhoneInDisk()
+                
+                
+                // ✅ 创建或获取备份文件夹（确保路径合法）
+                desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
+                
+                if let desUrl = desUrl {
+                    logInfo("[LXAblumBackupVC]--✅-desUrl: \(desUrl.path)")
+                } else {
+                    logError("[LXAblumBackupVC]--❌ desUrl is nil after createOrRetrieveBackupFolderInSSD")
+                }
 
                 isSSDAccessable = true
 

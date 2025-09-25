@@ -270,6 +270,7 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
     func switchSupportAutoBackup() {
         if (LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()) {
             // 打开自动备份
+            logInfo("[switchSupportAutoBackup]--打开自动备份")
             LXAlbumBackupSetManager.shared.setSelectedBackupFileType(fileType: FilterRuleType.rule_photo_video)
 //            self.tableView.reloadData()
             self.reloadTableViewAndAdjustScrollBehavior()
@@ -284,6 +285,8 @@ class LXSelectBackupRuleView: LXBaseView, UITableViewDelegate, UITableViewDataSo
                 } else {
                     self.showBackupRuleChangeConfirmAlert()
                 }
+                
+                logInfo("[switchSupportAutoBackup]--关闭自动备份 confirmed:/(confirmed)")
 //                self.tableView.reloadData()
                 self.reloadTableViewAndAdjustScrollBehavior()
             }

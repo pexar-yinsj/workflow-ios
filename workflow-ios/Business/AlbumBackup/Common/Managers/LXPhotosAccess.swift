@@ -166,15 +166,19 @@ class LXPhotosAccess {
     static func createInstance() {
         if shared == nil {
             shared = LXPhotosAccess()
-            print("[LXPhotosAccess] Instance created.")
+            logInfo("[LXPhotosAccess] Instance created at: \(Unmanaged.passUnretained(shared!).toOpaque())")
         }
     }
     
     // 释放单例
     static func releaseInstance() {
-        shared?.cancel() // 先取消所有任务
-        shared = nil // 彻底释放实例
-        print("[LXPhotosAccess] Instance released.")
+        if shared != nil {
+            shared?.cancel() // 先取消所有任务
+            logInfo("[LXPhotosAccess(\(Unmanaged.passUnretained(shared!).toOpaque()))] Instance released.")
+            shared = nil // 彻底释放实例
+        } else {
+            logInfo("[LXPhotosAccess] releaseInstance called but shared is already nil.")
+        }
     }
 
     private init() {}
@@ -480,7 +484,7 @@ class LXPhotosAccess {
                                              completion: @escaping ([MediaItem]) -> Void) {
         // 先检查任务是否已经在执行
         guard !isInitializing else {
-            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--任务正在执行中，跳过此次调用")
+            logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--任务正在执行中，跳过此次调用")
             return
         }
         
@@ -489,18 +493,21 @@ class LXPhotosAccess {
         
         // 0. 确认数据库是否可用（外接盘已连则尝试按需建立）
         if LXPhotoBackupManager.shared?.isExternalDriveConnected == true {
-            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--resetupDatabaseIfNeeded")
+            logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--resetupDatabaseIfNeeded")
             LXDatabaseManager.shared.resetupDatabaseIfNeeded()  // 内部已做 isOpen 幂等判断
         }
         
-        logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--isExternalDriveConnected:\(LXPhotoBackupManager.shared?.isExternalDriveConnected)")
+        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--isExternalDriveConnected:\(LXPhotoBackupManager.shared?.isExternalDriveConnected)")
         
         // 1. 异步查询数据库，获取已备份的文件标识符
         DispatchQueue.global(qos: .userInitiated).async {
             defer { self.isInitializing = false } // 确保任务完成后重置 isInitializing
             
             if self.isCancelled {
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-1")
+                logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-1")
+                DispatchQueue.main.async {
+                    completion([])
+                }
                 return
             }
             
@@ -509,7 +516,7 @@ class LXPhotosAccess {
             var invalidDiskId = false
             
             if diskId == "-" || diskId == nil {
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
+                logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems] -- Invalid or missing diskId. Operation skipped.")
                 // Mark the disk as invalid
                 invalidDiskId = true
             }
@@ -520,7 +527,10 @@ class LXPhotosAccess {
                 // 导入是同步的，但只做一次（由 UserDefaults 标记控制），放在后台队列不会卡 UI
                 LXDatabaseManager.shared.importIfNeeded(for: diskId)
                 if self.isCancelled {
-                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-2")
+                    logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-2")
+                    DispatchQueue.main.async {
+                        completion([])
+                    }
                     return
                 } // 导入后再次检查取消状态
             }
@@ -532,20 +542,23 @@ class LXPhotosAccess {
                     let backedUpFileNames = try LXFileDAO.shared.fetchAllAssetIdentifiersFromDatabase(diskId: diskId)
                     backedUpFileIdentifiers = Set(backedUpFileNames)
                 } catch {
-                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems] -- Error fetching backed-up file identifiers: \(error)")
+                    logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems] -- Error fetching backed-up file identifiers: \(error)")
                     DispatchQueue.main.async {
                         if !self.isCancelled {
-                            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-3")
+                            logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-3")
                             completion([]) } // 🚀 Prevent callback if canceled
                     }
                     return
                 }
             }
             
-            logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--fetchAllAssetIdentifiersFromDatabase --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
+            logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--fetchAllAssetIdentifiersFromDatabase --diskId:\(diskId) backedUpFileIdentifiers:\(backedUpFileIdentifiers.count)")
             // 数据库任务执行完，检查一下当前任务是不是取消了
             if self.isCancelled {
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-4")
+                logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-4")
+                DispatchQueue.main.async {
+                    completion([])
+                }
                 return
             } // 🚀 Quick exit before processing assets
 
@@ -555,10 +568,10 @@ class LXPhotosAccess {
             let assetCollections = self.fetchAlbum_v2(with: selectedLocalAlbumIdentifiers)
             
             // 获取相册也检查一下
-            if self.isCancelled {
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-5")
-                return
-            } // 🚀 Quick exit before fetching assets
+//            if self.isCancelled {
+//                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-5")
+//                return
+//            } // 🚀 Quick exit before fetching assets
             
             let fetchOptions = PHFetchOptions()
             fetchOptions.includeHiddenAssets = false
@@ -571,7 +584,7 @@ class LXPhotosAccess {
                 assets.enumerateObjects { asset, _, _ in
                     let localId = asset.localIdentifier
                     guard !localId.isEmpty else {
-                        logError("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--asset.localIdentifier 为空，跳过")
+                        logError("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--asset.localIdentifier 为空，跳过")
                         return
                     }
                     uniqueAssetIdentifiers.insert(localId)
@@ -580,7 +593,10 @@ class LXPhotosAccess {
             
             
             if self.isCancelled {
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-6")
+                logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-6")
+                DispatchQueue.main.async {
+                    completion([])
+                }
                 return
             } // 🚀 Quick exit before processing unbacked identifiers
             
@@ -592,17 +608,20 @@ class LXPhotosAccess {
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
             PhotoBackupQueueManager.photobackTransferQueue.async {
                 if self.isCancelled {
-                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-7")
+                    logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-7")
+                    DispatchQueue.main.async {
+                        completion([])
+                    }
                     return
                 } // 🚀 Quick exit before further processing
                 
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
                 
-                if self.isCancelled {
-                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-8")
-                    return
-                } // 🚀 Quick exit before processing assets
+//                if self.isCancelled {
+//                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-8")
+//                    return
+//                } // 🚀 Quick exit before processing assets
 
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
                 
@@ -630,16 +649,19 @@ class LXPhotosAccess {
                     }
                     return newItem
                 }
-                
-                if self.isCancelled {
-                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
-                    return
-                } // 🚀 Quick exit before further processing
 
                 // 6. 更新 cachedMediaItems，无需额外过滤，直接更新
                 self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
                 
-                logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--cachedMediaItems.count :\(self.cachedMediaItems.count)")
+                logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--cachedMediaItems.count :\(self.cachedMediaItems.count)")
+                
+                if self.isCancelled {
+                    logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
+                    DispatchQueue.main.async {
+                        completion([])
+                    }
+                    return
+                } // 🚀 Quick exit before further processing
 
                 // 7. 过滤 unbackedMediaItems，并根据 backupFilterType 筛选出照片或视频
                 var unbackedMediaItems: [MediaItem] = []
@@ -673,7 +695,7 @@ class LXPhotosAccess {
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
                     if !self.isCancelled {
-                        logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
+                        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
                         completion(unbackedMediaItems)
                     }
                 }

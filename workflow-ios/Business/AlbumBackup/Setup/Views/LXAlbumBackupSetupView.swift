@@ -324,7 +324,7 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
            let selectedAlbums = LXAlbumBackupSetManager.shared.getUserSelectedAlbumBackupAlbums() {
             defer { rootURL.stopAccessingSecurityScopedResource() }
             
-            print(message: "[initializeSystemAlbum-handleFinishSetup]--begin")
+            logInfo("[initializeSystemAlbum-handleFinishSetup]--begin: rootURL:\(rootURL)")
             // 查询并初始化系统相册
             // 需要先删除磁盘中文件被删除对应的数据库的记录
             LXPhotoBackupManager.shared?.scanDatabaseAndReset { needRefreshData in
