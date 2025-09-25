@@ -217,30 +217,34 @@ class LXPhotoBackupManager {
         let rootBackupFolderName = LXPhotoBackupManager.generateAlbumBackupFolderName()
         let rootBackupFolderURL = usbURL.appendingPathComponent(rootBackupFolderName)
         
+        logInfo("[createOrRetrieveBackupFolderInSSD] begin at usbURL: \(usbURL)")
         // 请求访问安全作用域资源
         if usbURL.startAccessingSecurityScopedResource() {
+            logInfo("[createOrRetrieveBackupFolderInSSD] startAccessingSecurityScopedResource: \(usbURL)")
+            
             defer {
-                usbURL.stopAccessingSecurityScopedResource() // 释放资源
+                logInfo("[stopAccessingSecurityScopedResource]--LXPhotoBackupManager")
+//                usbURL.stopAccessingSecurityScopedResource() // 释放资源
             }
             
             do {
                 // 检查主备份文件夹是否存在
                 if !fileManager.fileExists(atPath: rootBackupFolderURL.path) {
                     try fileManager.createDirectory(at: rootBackupFolderURL, withIntermediateDirectories: true, attributes: nil)
-                    print("[createOrRetrieveBackupFolderInSSD] Root backup folder created at \(rootBackupFolderURL)")
+                    logInfo("[createOrRetrieveBackupFolderInSSD] Root backup folder created at \(rootBackupFolderURL)")
                 } else {
-                    print("[createOrRetrieveBackupFolderInSSD] Root backup folder already exists at \(rootBackupFolderURL)")
+                    logInfo("[createOrRetrieveBackupFolderInSSD] Root backup folder already exists at \(rootBackupFolderURL)")
                 }
                 
                 // 为主备份文件夹创建 .metadata_never_index 文件
                 try configureBackupFolder(backupFolderURL: rootBackupFolderURL)
                 return rootBackupFolderURL
             } catch {
-                print("[createOrRetrieveBackupFolderInSSD] Error: \(error.localizedDescription)")
+                logError("[createOrRetrieveBackupFolderInSSD] Error: \(error.localizedDescription)")
                 return URL(string: "-")! // 返回无效 URL 以指示失败
             }
         } else {
-            print("Failed to access the security-scoped resource.")
+            logError("Failed to access the security-scoped resource.")
             return URL(string: "-")! // 返回无效 URL 以指示失败
         }
     }

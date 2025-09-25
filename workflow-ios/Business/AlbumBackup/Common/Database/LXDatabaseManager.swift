@@ -16,6 +16,8 @@ final class LXDatabaseManager {
     
     private(set) var dbQueue: DatabaseQueue?
     
+    private var scopedDiskURL: URL?
+    
     // 当前进入相册备份session 有没有进行过旧库到新库的数据拷贝
     var hasKickedLegacyImport: Bool = false
     
@@ -24,9 +26,27 @@ final class LXDatabaseManager {
     func closeIfOpen() {
         // interrupt 可以打断正在进行的 sqlite 操作（如果 GRDB 版本不支持，可删）
         dbQueue?.interrupt()
-        
         dbQueue = nil
     }
+    
+    /// 清理数据库与权限等所有资源
+    func clear() {
+        logInfo("[LXDatabaseManager]--🧹 clear called")
+
+        // 1. 关闭 SQLite
+        closeIfOpen()
+
+        // 2. 释放权限
+//        if let url = scopedDiskURL {
+//            logInfo("[LXDatabaseManager]--🧹 stopAccessingSecurityScopedResource on \(url.path)")
+//            url.stopAccessingSecurityScopedResource()
+//        }
+        scopedDiskURL = nil
+
+        // 3. 清理标志位
+        hasKickedLegacyImport = false
+    }
+    
 
     /// 计算并确保外接盘数据库路径存在：.../<BackupRoot>/.lexar_db/db.sqlite
     func externalDatabasePath(usbURL: URL) throws -> URL {
@@ -48,10 +68,18 @@ final class LXDatabaseManager {
     /// 最终版 setup：不用 WAL，固定 DELETE
     func setupDatabase(usbURL: URL) throws {
         guard usbURL.startAccessingSecurityScopedResource() else {
+            logInfo("[LXDatabaseManager]--setupDatabase--startAccessingSecurityScopedResource failed")
             throw NSError(domain: "LXDB", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "Failed to access the security-scoped resource."])
         }
-        defer { usbURL.stopAccessingSecurityScopedResource() }
+        
+        logInfo("[LXDatabaseManager]--setupDatabase--begin")
+        self.scopedDiskURL = usbURL
+        
+        defer {
+            logInfo("[LXDatabaseManager]--setupDatabase--defer")
+//            usbURL.stopAccessingSecurityScopedResource()
+        }
         
         // 1) 路径 & Key
         let dbURL = try externalDatabasePath(usbURL: usbURL)
@@ -103,7 +131,7 @@ final class LXDatabaseManager {
         
         // 8) 替换为 queue
         self.dbQueue = queue
-        logDebug("[DB-DEBUG] ✅ Database setup at: \(dbURL.path)")
+        logInfo("[LXDatabaseManager]-- ✅ Database setup at: \(dbURL.path)")
     }
     
     /// （可选）测试用：能否用 raw key 打开
@@ -131,14 +159,14 @@ extension LXDatabaseManager {
         guard !isOpen else { return }
         
         guard let usbURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl() else {
-            print("❌ resetupDatabaseIfNeeded: no SSD URL available.")
+            logError("[LXDatabaseManager]--❌ resetupDatabaseIfNeeded: no SSD URL available.")
             return
         }
         
         do {
             try setupDatabase(usbURL: usbURL)
         } catch {
-            print("❌ resetupDatabaseIfNeeded failed: \(error)")
+            logError("[LXDatabaseManager]-- ❌ resetupDatabaseIfNeeded failed: \(error)")
         }
     }
 }
@@ -183,8 +211,10 @@ extension LXDatabaseManager {
         guard let legacyURL = Self.legacyDatabaseURLIfExists(),
               !Self.isImported(diskId: diskId) else { return }
         guard let dbQueue = LXDatabaseManager.shared.dbQueue else {
-            logDebug("❌ importIfNeeded: new DB not ready"); return
+            logInfo("[LXDatabaseManager]--[importIfNeeded]--❌ importIfNeeded: new DB not ready"); return
         }
+        
+        logInfo("[LXDatabaseManager]--[importIfNeeded]--begin")
         
         let uid = UIDevice.persistentVendorID
         
@@ -246,16 +276,16 @@ extension LXDatabaseManager {
                             uid
                         ])
                     }
-                    logDebug("ℹ️ importIfNeeded: scanned \(scanned) rows for diskId=\(diskId)")
+                    logInfo("[LXDatabaseManager]--[importIfNeeded]-- importIfNeeded: scanned \(scanned) rows for diskId=\(diskId)")
                 }
             }
             
             // 3) 标记已导入
             Self.setImported(diskId: diskId)
-            logDebug("✅ Legacy import finished for diskId=\(diskId)")
+            logInfo("[LXDatabaseManager]--[importIfNeeded]-- Legacy import finished for diskId=\(diskId)")
             
         } catch {
-            logDebug("❌ importIfNeeded failed: \(error)")
+            logInfo("[LXDatabaseManager]--[importIfNeeded]-- importIfNeeded failed: \(error)")
         }
     }
 }

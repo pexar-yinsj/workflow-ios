@@ -25,7 +25,7 @@ final class LXPhoneInfoDAO {
     /// - 若不存在：为 model_name 去重后插入一条
     func registerOrUpdateCurrentPhoneInDisk() throws {
         guard let dbQueue else {
-            print("[LXPhoneInfoDAO] dbPool not ready.")
+            logError("[LXPhoneInfoDAO] dbQueue not ready.")
             return
         }
         try self.dbQueue.safeWrite { db in

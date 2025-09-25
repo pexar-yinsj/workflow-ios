@@ -124,13 +124,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         
         stopSSDConnectionMonitoring()
         
-        LXDatabaseManager.shared.hasKickedLegacyImport = false
- 
+        // 彻底清理数据库
+        LXDatabaseManager.shared.clear()
+        
+      
         // Unregister for photo library changes
         PHPhotoLibrary.shared().unregisterChangeObserver(self)
         
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
+        
+        if let url = desUrl {
+            logInfo("[LXAlbumBackupVC]--🧹 stopAccessingSecurityScopedResource on \(url.path)")
+            url.stopAccessingSecurityScopedResource()
+        }
     }
     
     override var prefersStatusBarHidden: Bool {
@@ -484,20 +491,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
 //        }
         
         guard !selectedAlbums.isEmpty else {
-            print("[initializeSystemAlbum] No selected albums or no available albums.")
+            logInfo("[LXAlbumBackupVC]-- No selected albums or no available albums.")
             // 这里可以加上完成回调或状态更新，比如：
             // self.currentBackupStatus = .checkDone
             // completion([], 0, 0, BackupProgressManager(totalAssets: 0))
             return
         }
     
-        print(message: "[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
+        logInfo("[LXAlbumBackupVC]--[initializeSystemAlbum]--begin initializeAllSystemAlbumMediaItems")
         // 查询并初始化系统相册
         LXPhotosAccess.shared?.initializeAllSystemAlbumMediaItems(selectedAlbums: selectedAlbums) { unbackedAssets in
             if unbackedAssets == nil {
-                print(message: "[initializeSystemAlbum]--unbackedItems: nil")
+                logInfo("[LXAlbumBackupVC]--unbackedItems: nil")
             } else {
-                print(message: "[initializeSystemAlbum]--unbackedItems:\(unbackedAssets.count)")
+                logInfo("[LXAlbumBackupVC]--unbackedItems:\(unbackedAssets.count)")
             }
   
             // 刷新系统相册列表
@@ -523,8 +530,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 return
             }
             
-            print(message: "[initializeSystemAlbum]--after:\(unbackedAssets.count)")
-            
+            logInfo("[LXAlbumBackupVC]--after:\(unbackedAssets.count)")
             
             LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
                 guard let self = self else { return }
@@ -532,7 +538,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                     // 允许完全访问
                     // 检查有没有数据要备份
                     if unbackedAssets == nil || unbackedAssets.isEmpty {
-                        print("[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
+                        logInfo("[LXAlbumBackupVC]--[initializeAllSystemAlbumMediaItems]-- No unbacked assets found.")
                         
                         DispatchQueue.main.async {
                             self.statusView.configure(with: .pending(remainBackup: 0))
@@ -541,7 +547,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                     }
 
                     guard let ssdURL = self.desUrl else {
-                        print("[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
+                        logError("[LXAlbumBackupVC]--[initializeSystemAlbum] ❌ desUrl is nil, cannot start backup.")
                         
                         DispatchQueue.main.async {
                             self.statusView.configure(with: .pending(remainBackup: 0))
@@ -555,16 +561,16 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                         unbackedItems: unbackedAssets,  // Unbacked media items
                         completion: { updatedUnbackedItems, progressManager in
                             // Handle completion with the updated unbacked items and progress manager
-                            print("[checkAndPrepareForBackup]--Updated unbackedItems count: \(updatedUnbackedItems.count)")
+                            logInfo("[LXAlbumBackupVC]--[checkAndPrepareForBackup]--Updated unbackedItems count: \(updatedUnbackedItems.count)")
                             self.backListVC?.refreshViewAfterScanExternalSSD()
                             
                             let isExternalDriveReadOnly = LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly()
                             if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !isExternalDriveReadOnly {
-                                print("[checkAndScanForUnbackedAssets]-- Starting automatic backup")
+                                logInfo("[LXAlbumBackupVC]--[checkAndScanForUnbackedAssets]-- Starting automatic backup")
                                
                                 // 忽略自己保存到相册后触发自动备份
                                 if LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges ?? false {
-                                    print("[checkAndScanForUnbackedAssets] photoLibraryDidChange忽略了来自自己写入的变化")
+                                    logInfo("[LXAlbumBackupVC]--[checkAndScanForUnbackedAssets] photoLibraryDidChange忽略了来自自己写入的变化")
                                     DispatchQueue.main.async {
                                         // Configure status view initially
                                         self.statusView.configure(with: .pending(remainBackup: 0))
@@ -595,10 +601,10 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                     completion: { success, error in
                                         DispatchQueue.main.async {
                                             if success {
-                                                print("[checkAndPrepareForBackup]-- Backup completed successfully!")
+                                                logInfo("[LXAlbumBackupVC]--[checkAndPrepareForBackup]-- Backup completed successfully!")
                                                 self.statusView.configure(with: .completed)
                                             } else {
-                                                print("[checkAndPrepareForBackup]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
+                                                logError("[LXAlbumBackupVC]--[checkAndPrepareForBackup]-- Backup failed: \(error?.localizedDescription ?? "Unknown error")")
                                                 // TODO:Comic 这里需要设置结束，不然会一直checking 或者 backing up
                                                 self.statusView.configure(with: .failed(error: nil))
                                             }
@@ -606,7 +612,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                     },
                                     sizeCompletion: { totalSize in
                                         // Handle the total size of the unbacked items
-                                        print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                                        logInfo("[LXAlbumBackupVC]--[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
                                         DispatchQueue.main.async {
                                             //                                    self.pendingProgressManager?.updateTotalSize(totalSize)
                                             self.statusView.updateTotalSize(totalSize)
@@ -615,7 +621,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                     }
                                 )
                             } else {
-                                print("[checkAndPrepareForBackup]-- Non-automatic backup mode")
+                                logInfo("[LXAlbumBackupVC]--[checkAndPrepareForBackup]-- Non-automatic backup mode")
                                 DispatchQueue.main.async {
                                     self.statusView.configure(with: .pending(remainBackup: unbackedAssets.count))
                                     self.backListVC?.updateBackupStatus(.pending(remainBackup: unbackedAssets.count))
@@ -628,7 +634,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                         },
                         sizeCompletion: { totalSize in
                             // Handle the total size of the unbacked items
-                            print("[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
+                            logInfo("[LXAlbumBackupVC]--[checkAndPrepareForBackup]--Total size of unbacked items: \(totalSize) bytes")
                             DispatchQueue.main.async {
                                 //                        self.pendingProgressManager?.updateTotalSize(totalSize)
                                 self.statusView.updateTotalSize(totalSize)
@@ -928,27 +934,43 @@ extension LXAlbumBackupVC{
         var isSSDAccessable = false
         var url = URL(string: "-")
         var desUrl = URL(string: "-")
-        
+                
         if (LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false) {
             do {
                 url = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-                if let resolvedUrl = url {
-                    
-                    // TODO:Comic[DatabaseMigration]
-                    try LXDatabaseManager.shared.setupDatabase(usbURL: resolvedUrl)
-                    // 注册或更新手机到磁盘记录上
-                    try LXPhoneInfoDAO.shared.registerOrUpdateCurrentPhoneInDisk()
-                    
-                    desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
-                    
-                } else {
-                    logError("Failed to resolve the URL from bookmark data")
+
+                guard let resolvedUrl = url else {
+                    logError("[LXDatabaseManager]--❌ Failed to resolve the URL from bookmark data")
                     return
                 }
+
+                logInfo("[LXAblumBackupVC]--resolvedUrl: \(resolvedUrl.path)")
+                
+                // ✅ 创建或获取备份文件夹（确保路径合法）
+                desUrl = LXPhotoBackupManager.shared?.createOrRetrieveBackupFolderInSSD(usbURL: resolvedUrl)
+                
+                if let desUrl = desUrl {
+                    logInfo("[LXAblumBackupVC]--✅-desUrl: \(desUrl.path)")
+                } else {
+                    logError("[LXAblumBackupVC]--❌ desUrl is nil after createOrRetrieveBackupFolderInSSD")
+                }
+
+                // ✅ 开启权限访问
+                guard resolvedUrl.startAccessingSecurityScopedResource() else {
+                    logError("[LXAblumBackupVC]--❌ Failed to start accessing security scoped resource for: \(resolvedUrl.path)")
+                    return
+                }
+
+                // ✅ 设置数据库（已具访问权限）
+                try LXDatabaseManager.shared.setupDatabase(usbURL: resolvedUrl)
+
+                // ✅ 注册或更新手机到磁盘记录上
+                try LXPhoneInfoDAO.shared.registerOrUpdateCurrentPhoneInDisk()
+
                 isSSDAccessable = true
+
             } catch {
-                print("Failed to resolve bookmark data: \(error.localizedDescription)")
-                return
+                logError("[LXAblumBackupVC]--❌ Failed to resolve bookmark data or setup database: \(error.localizedDescription)")
             }
         }
         
