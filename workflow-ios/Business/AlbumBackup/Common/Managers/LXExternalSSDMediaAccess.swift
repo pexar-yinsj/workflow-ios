@@ -31,6 +31,16 @@ class LXExternalSSDMediaAccess {
             
     private var isScanAndSyncCancelled = false // 标志位：是否取消扫描
     
+    /// 串行队列，保证线程安全
+    private let reachabilityQueue = DispatchQueue(label: "com.lexar.ssdReachabilityQueue")
+
+    /// 最近一次可达性快照
+    private var cachedAccessible: Bool = false
+
+    /// 是否正在刷新，避免重复请求
+    private var isRefreshing: Bool = false
+    
+    
     // 全局的缩略图加载并发控制信号量
     private let thumbnailSemaphore: DispatchSemaphore = {
         let processorCount = ProcessInfo.processInfo.processorCount
@@ -685,19 +695,65 @@ class LXExternalSSDMediaAccess {
     }
     
     // Method to Check SSD Accessibility:
+//    func isSSDAccessible(bookmarkData: Data) -> Bool {
+//        var isStale = false
+//        do {
+//            let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
+//            if isStale {
+//                print("Bookmark data is stale, SSD access may be unreliable.")
+//                return false
+//            }
+//            return FileManager.default.fileExists(atPath: ssdURL.path)
+//        } catch {
+//            return false
+//        }
+//    }
+    
+    /// SSD 可达性（带缓存 & 异步刷新）
     func isSSDAccessible(bookmarkData: Data) -> Bool {
+        // 1. 先快速读取 snapshot
+        let snapshot = reachabilityQueue.sync { cachedAccessible }
+        
+        // 2. 异步刷新，避免阻塞
+        reachabilityQueue.async { [weak self] in
+            guard let self = self else { return }
+            guard !self.isRefreshing else { return }
+            self.isRefreshing = true
+            defer { self.isRefreshing = false }   // ✅ 确保无论成功失败都能重置
+            
+            self.refreshAccessibility(bookmarkData: bookmarkData)
+        }
+        
+        return snapshot
+    }
+    
+    /// 真正执行解析 & 刷新缓存的方法（串行队列中调用）
+    private func refreshAccessibility(bookmarkData: Data) {
         var isStale = false
         do {
-            let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
+            let ssdURL = try URL(
+                resolvingBookmarkData: bookmarkData,
+                options: [.withoutImplicitStartAccessing],
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            
             if isStale {
-                print("Bookmark data is stale, SSD access may be unreliable.")
-                return false
+                logInfo("[refreshAccessibility] Bookmark is stale.")
+                cachedAccessible = false
+                return
             }
-            return FileManager.default.fileExists(atPath: ssdURL.path)
+            
+            let exists = FileManager.default.fileExists(atPath: ssdURL.path)
+            cachedAccessible = exists
+            logInfo("[refreshAccessibility] Updated cachedAccessible = \(exists)")
+            
         } catch {
-            return false
+            logError("[refreshAccessibility] Failed to resolve bookmark: \(error)")
+            cachedAccessible = false
         }
     }
+    
     
     // Method to Check SSD URL:
     func getBackupSSDUrl() -> URL? {
@@ -945,5 +1001,11 @@ class LXExternalSSDMediaAccess {
     func clearSSDMediaAccess()
     {
         isScanAndSyncCancelled = false
+        
+        reachabilityQueue.sync {
+            cachedAccessible = false
+            isRefreshing = false
+            logInfo("[clearSSDMediaAccess] Reset cachedAccessible & isRefreshing (sync)")
+        }
     }
 }
