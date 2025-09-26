@@ -66,7 +66,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // Register for photo library changes
         PHPhotoLibrary.shared().register(self)
         
-        logInfo("[LXAlbumBackupVC-Check] viewDidLoad-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
+        logInfo("a-Check] viewDidLoad-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -125,8 +125,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         
         stopSSDConnectionMonitoring()
         
-        // 彻底清理数据库
-        LXDatabaseManager.shared.clear()
+//        // 彻底清理数据库
+//        LXDatabaseManager.shared.clear()
         
       
         // Unregister for photo library changes
@@ -135,10 +135,10 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         // Remove observers to avoid memory leaks
         NotificationCenter.default.removeObserver(self)
         
-        if let url = desUrl {
-            logInfo("[LXAlbumBackupVC]--🧹 stopAccessingSecurityScopedResource on \(url.path)")
-            url.stopAccessingSecurityScopedResource()
-        }
+//        if let url = desUrl {
+//            logInfo("[LXAlbumBackupVC]--🧹 stopAccessingSecurityScopedResource on \(url.path)")
+//            url.stopAccessingSecurityScopedResource()
+//        }
     }
     
     override var prefersStatusBarHidden: Bool {
@@ -359,6 +359,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                         self.initialSetupView?.removeFromSuperview()
                         self.initialSetupView = nil
                         self.titleView.rightBarType = .r_exit_setting
+                        LXPhotoBackupManager.shared?.isInitialSetupInProgress = false
                     } else {
                         self.initialSetupView?.removeFromSuperview()
                         self.initialSetupView = nil
@@ -428,9 +429,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     /// 清理管理器相关的资源
     private func clearManagerResources() {
         LXExternalSSDMediaAccess.shared.clearSSDMediaAccess()
-//        LXPhotosAccess.shared?.cancel()
+        
+        // stopAccessingSecurityScopedResource
+        if let url = desUrl {
+            logInfo("[LXAlbumBackupVC]--clearManagerResources🧹 stopAccessingSecurityScopedResource on \(url.path)")
+            url.stopAccessingSecurityScopedResource()
+        }
+        
+        // 彻底清理数据库
+        LXDatabaseManager.shared.clear()
+        
         LXPhotosAccess.releaseInstance()
-//        LXPhotoBackupManager.shared?.cancel()
         LXPhotoBackupManager.releaseInstance()
     }
     

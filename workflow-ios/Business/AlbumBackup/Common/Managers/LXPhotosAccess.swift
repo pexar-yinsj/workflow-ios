@@ -319,7 +319,9 @@ class LXPhotosAccess {
             print(message: "[fetchMediaItemsFromlocal] needToUpdateCache:\(needToUpdateCache) cachedMediaItems:\(cachedMediaItems.count)")
             
             // 这里直接放入异步线程进行过滤
-            PhotoBackupQueueManager.photobackTransferQueue.async {
+            PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+                guard let self = self else { return }
+                
                 let filteredItems: [MediaItem]
                 if let statuses = backupStatuses, !statuses.isEmpty {
                     // 只有当 backupStatuses 存在且非空时才进行过滤
@@ -355,7 +357,9 @@ class LXPhotosAccess {
             print(message: "[fetchMediaItems] needToUpdateCache:\(needToUpdateCache) cachedMediaItems:\(cachedMediaItems.count)")
             
             // 这里直接放入异步线程进行过滤
-            PhotoBackupQueueManager.photobackTransferQueue.async {
+            PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+                guard let self = self else { return }
+                
                 let filteredItems: [MediaItem]
                 if let statuses = backupStatuses, !statuses.isEmpty {
                     // 只有当 backupStatuses 存在且非空时才进行过滤
@@ -374,12 +378,14 @@ class LXPhotosAccess {
         }
         
         // 如果缓存无效或需要更新，则从头加载媒体项
-        PhotoBackupQueueManager.photobackTransferQueue.async {
+        PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+            guard let self = self else { return }
+            
             let assetCollections = self.fetchAlbum_v2(with: albums.map { $0.localIdentifier })
             let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) } // [PHFetchResult<PHAsset>]
             // 保存到全局的 assetsFetchResults 中
             self.assetsFetchResults = fetchResults
-        
+            
             // 合并并去重
             let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
             var newMediaItems: [MediaItem] = []
@@ -426,7 +432,7 @@ class LXPhotosAccess {
                 // 如果 backupStatuses 为 nil 或为空，返回所有的媒体项
                 filteredItems = updatedMediaItems
             }
-
+            
             // 过滤完成后，在主线程中调用 completion 返回数据
             DispatchQueue.main.async {
                 completion(filteredItems,newMediaItems)
@@ -500,7 +506,9 @@ class LXPhotosAccess {
         logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--isExternalDriveConnected:\(LXPhotoBackupManager.shared?.isExternalDriveConnected)")
         
         // 1. 异步查询数据库，获取已备份的文件标识符
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
             defer { self.isInitializing = false } // 确保任务完成后重置 isInitializing
             
             if self.isCancelled {
@@ -543,7 +551,9 @@ class LXPhotosAccess {
                     backedUpFileIdentifiers = Set(backedUpFileNames)
                 } catch {
                     logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems] -- Error fetching backed-up file identifiers: \(error)")
-                    DispatchQueue.main.async {
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self = self, !self.isCancelled else { return }
+                        
                         if !self.isCancelled {
                             logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-3")
                             completion([]) } // 🚀 Prevent callback if canceled
@@ -606,7 +616,8 @@ class LXPhotosAccess {
             }
 
             // 4. 使用 unbackedIdentifiers 来获取并更新缓存媒体项的备份状态
-            PhotoBackupQueueManager.photobackTransferQueue.async {
+            PhotoBackupQueueManager.photobackTransferQueue.async { [weak self] in
+                guard let self = self else { return }
                 if self.isCancelled {
                     logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-7")
                     DispatchQueue.main.async {
@@ -618,11 +629,11 @@ class LXPhotosAccess {
                 let fetchResults = assetCollections.map { self.fetchAssetsResult(from: $0) }
                 let uniqueAssets = self.mergeAndDeduplicateAssets(fetchResults)
                 
-//                if self.isCancelled {
-//                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-8")
-//                    return
-//                } // 🚀 Quick exit before processing assets
-
+                //                if self.isCancelled {
+                //                    logInfo("[LXPhtotoAccess]--[initializeAllSystemAlbumMediaItems]--Cancelled-8")
+                //                    return
+                //                } // 🚀 Quick exit before processing assets
+                
                 let cachedItemsDict = Dictionary(uniqueKeysWithValues: self.cachedMediaItems.map { ($0.asset?.localIdentifier ?? "", $0) })
                 
                 // 5. 遍历新获取的 assets，进行差量更新
@@ -649,7 +660,7 @@ class LXPhotosAccess {
                     }
                     return newItem
                 }
-
+                
                 // 6. 更新 cachedMediaItems，无需额外过滤，直接更新
                 self.cachedMediaItems = updatedMediaItems.compactMap { $0 }
                 
@@ -662,10 +673,10 @@ class LXPhotosAccess {
                     }
                     return
                 } // 🚀 Quick exit before further processing
-
+                
                 // 7. 过滤 unbackedMediaItems，并根据 backupFilterType 筛选出照片或视频
                 var unbackedMediaItems: [MediaItem] = []
-
+                
                 // 无效盘的时候，不处理和过滤
                 if !invalidDiskId {
                     
@@ -676,7 +687,7 @@ class LXPhotosAccess {
                     
                     // 获取 backupFilterType，并根据该类型过滤 unbackedMediaItems
                     let backupFilterType = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
-
+                    
                     // Filter unbackedMediaItems based on backupFilterType
                     unbackedMediaItems = unbackedMediaItems.filter {
                         switch backupFilterType {
@@ -691,11 +702,13 @@ class LXPhotosAccess {
                         }
                     }
                 }
-               
+                
                 // 8. 返回 unbackedMediaItems，并完成回调
-                DispatchQueue.main.async {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self else { return }
+                    
                     if !self.isCancelled {
-                        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-10")
+                        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Finish without cancelling")
                         completion(unbackedMediaItems)
                     }
                 }
@@ -801,7 +814,9 @@ class LXPhotosAccess {
 //        let processorCount = ProcessInfo.processInfo.processorCount
 //        let maxConcurrentOperations = min(processorCount, 4)
 //        let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数，例如 4
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async {[weak self] in
+            guard let self = self else { return }
+            
             self.thumbnailSemaphore.wait() // **阻塞，等待可用的任务槽**
             defer { self.thumbnailSemaphore.signal() } // **任务完成后释放任务槽**
             
@@ -811,7 +826,8 @@ class LXPhotosAccess {
             let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
             
             // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
-            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
+            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) {  [weak self]  highResImage in
+                guard let self = self else { return }
                 
                 if let validImage = highResImage {
                     // **缓存高清图**
@@ -821,7 +837,9 @@ class LXPhotosAccess {
                     }
                 } else {
                     // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
-                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { lowResImage in
+                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { [weak self] lowResImage in
+                        guard let self = self else { return }
+                        
                         let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
                         
                         // **缓存低清图**
@@ -852,7 +870,9 @@ class LXPhotosAccess {
         }
         
         // 请求高清图
-        self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { highResImage in
+        self.requestImage(from: asset, targetSize: PHImageManagerMaximumSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) { [weak self] highResImage in
+            guard let self = self else { return }
+            
             DispatchQueue.main.async {
                 if let validImage = highResImage {
                     completion(validImage)
@@ -914,9 +934,12 @@ class LXPhotosAccess {
         PHPhotoLibrary.shared().performChanges({
             // 尝试删除多个照片
             PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
-        }) { success, error in
+        }) { [weak self]  success, error in
+            guard let self = self else { return }
+            
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
+                
                 if success {
                     print("Photos deleted successfully.")
                     // 移除缓存中的 MediaItem
@@ -1010,7 +1033,9 @@ class LXPhotosAccess {
             }
             
             // First, create or fetch the custom album
-            self.createAlbumIfNeeded(albumName: albumName) { album in
+            self.createAlbumIfNeeded(albumName: albumName) { [weak self] album in
+                guard let self = self else { return }
+                
                 guard let album = album else {
                     completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to create or fetch the album."]))
                     return
@@ -1191,7 +1216,9 @@ class LXPhotosAccess {
         PHPhotoLibrary.shared().performChanges({
             let createAlbumRequest = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumName)
             placeholder = createAlbumRequest.placeholderForCreatedAssetCollection
-        }) { success, error in
+        }) { [weak self] success, error in
+            guard let self = self else { return }
+            
             if success, let placeholder = placeholder {
                 let fetchResult = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [placeholder.localIdentifier], options: nil)
                 

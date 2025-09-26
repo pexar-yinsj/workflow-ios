@@ -695,22 +695,22 @@ class LXExternalSSDMediaAccess {
     }
     
     // Method to Check SSD Accessibility:
-//    func isSSDAccessible(bookmarkData: Data) -> Bool {
-//        var isStale = false
-//        do {
-//            let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
-//            if isStale {
-//                print("Bookmark data is stale, SSD access may be unreliable.")
-//                return false
-//            }
-//            return FileManager.default.fileExists(atPath: ssdURL.path)
-//        } catch {
-//            return false
-//        }
-//    }
+    func isSSDAccessible(bookmarkData: Data) -> Bool {
+        var isStale = false
+        do {
+            let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
+            if isStale {
+                print("Bookmark data is stale, SSD access may be unreliable.")
+                return false
+            }
+            return FileManager.default.fileExists(atPath: ssdURL.path)
+        } catch {
+            return false
+        }
+    }
     
     /// SSD 可达性（带缓存 & 异步刷新）
-    func isSSDAccessible(bookmarkData: Data) -> Bool {
+    func isSSDAccessible_new(bookmarkData: Data) -> Bool {
         // 1. 先快速读取 snapshot
         let snapshot = reachabilityQueue.sync { cachedAccessible }
         
