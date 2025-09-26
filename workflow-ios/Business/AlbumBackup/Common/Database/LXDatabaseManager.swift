@@ -14,6 +14,8 @@ final class LXDatabaseManager {
     
     var isOpen: Bool { dbQueue != nil }       // 方便外部判断
     
+    private var isDatabaseCorrupted = false
+    
     private(set) var dbQueue: DatabaseQueue?
     
     private var scopedDiskURL: URL?
@@ -28,6 +30,12 @@ final class LXDatabaseManager {
         // interrupt 可以打断正在进行的 sqlite 操作（如果 GRDB 版本不支持，可删）
         dbQueue?.interrupt()
         dbQueue = nil
+    }
+    
+    func markCorrupted() {
+        logError("[LXDatabaseManager]--⚠️ Database marked as corrupted.")
+        isDatabaseCorrupted = true
+        closeIfOpen()
     }
     
     /// 清理数据库与权限等所有资源
@@ -132,6 +140,7 @@ final class LXDatabaseManager {
         
         // 8) 替换为 queue
         self.dbQueue = queue
+        isDatabaseCorrupted = false 
         logInfo("[LXDatabaseManager]-- ✅ Database setup at: \(dbURL.path)")
     }
     
@@ -157,8 +166,8 @@ final class LXDatabaseManager {
 extension LXDatabaseManager {
     /// 如果数据库未打开，则用 getBackupSSDUrl 获取外接盘路径并重新建立数据库连接
     func resetupDatabaseIfNeeded() {
-        guard !isOpen else {
-            logInfo("[LXDatabaseManager]-- resetupDatabaseIfNeeded isOpen")
+        if isOpen && !isDatabaseCorrupted {
+            logInfo("[LXDatabaseManager]-- resetupDatabaseIfNeeded isOpen and healthy isOpen:\(isOpen) isDatabaseCorrupted:\(isDatabaseCorrupted)")
             return
         }
         
@@ -169,6 +178,7 @@ extension LXDatabaseManager {
         
         do {
             try setupDatabase(usbURL: usbURL)
+            isDatabaseCorrupted = false
         } catch {
             logError("[LXDatabaseManager]-- ❌ resetupDatabaseIfNeeded failed: \(error)")
         }

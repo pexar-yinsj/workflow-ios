@@ -207,15 +207,19 @@ extension Optional where Wrapped == DatabaseQueue {
             return try self?.read(block) ?? defaultValue()
         } catch LXDiskGuardError.diskGone {
             logError("[logError]-- ⚠️ 磁盘已拔出，停止查询")
+            LXDatabaseManager.shared.markCorrupted()
             return defaultValue()
         } catch LXDiskGuardError.notOpen {
             logError("[logError]-- ⚠️ 数据库未打开")
+            LXDatabaseManager.shared.markCorrupted()
             return defaultValue()
         } catch LXDiskGuardError.sqlite(let dbErr) {
             logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            LXDatabaseManager.shared.markCorrupted()
             return defaultValue()
         } catch {
             logError("[logError]-- ❌ Unknown error: \(error)")
+            LXDatabaseManager.shared.markCorrupted()
             return defaultValue()
         }
     }
@@ -225,15 +229,19 @@ extension Optional where Wrapped == DatabaseQueue {
             return try self?.read(block)
         } catch LXDiskGuardError.diskGone {
             logError("[logError]-- ⚠️ 磁盘已拔出，停止查询")
+            LXDatabaseManager.shared.markCorrupted()
             return nil
         } catch LXDiskGuardError.notOpen {
             logError("[logError]-- ⚠️ 数据库未打开")
+            LXDatabaseManager.shared.markCorrupted()
             return nil
         } catch LXDiskGuardError.sqlite(let dbErr) {
             logError("[logError]-- ❌ SQLite error: \(dbErr)")
+            LXDatabaseManager.shared.markCorrupted()
             return nil
         } catch {
             logError("[logError]-- ❌ Unknown error: \(error)")
+            LXDatabaseManager.shared.markCorrupted()
             return nil
         }
     }

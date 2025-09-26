@@ -115,7 +115,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     deinit {
 //        clearPhotobackupResources()
-        logInfo("[LXAlbumBackupVC]--deinit")
+//        logInfo("[LXAlbumBackupVC]--deinit")
+        logInfo("[LXAlbumBackupVC]--deinit self: \(Unmanaged.passUnretained(self).toOpaque())")
         
         SDImageCache.shared.clearMemory()
        
@@ -379,6 +380,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupCompletion(_:)), name: .backupCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupFailure(_:)), name: .backupFailed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleEnterForegroundNotification), name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleEnterBackgroundNotification), name: UIApplication.didEnterBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleScreenshotNotification), name: UIApplication.userDidTakeScreenshotNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleChangebackupDrive), name: .changebackupDrive, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDidReconnectedDrive), name: .didReconnectedDrive, object: nil)
@@ -1108,8 +1110,16 @@ extension LXAlbumBackupVC{
     }
         
     @objc private func handleEnterForegroundNotification() {
-        print("[handleEnterForegroundNotification] -- ReChecking.")
+        logInfo("[handleEnterForegroundNotification] -- ReChecking.")
+        
+        // ⚠️ 如果曾经损坏，这里尝试重建
+        LXDatabaseManager.shared.resetupDatabaseIfNeeded()
+        
         checkExternalDriveDetectionStatus()
+    }
+    
+    @objc private func handleEnterBackgroundNotification() {
+        logInfo("[handleEnterBackgroundNotification].")
     }
     
     @objc private func handleScreenshotNotification() {
