@@ -695,7 +695,7 @@ class LXPhotosAccess {
                 // 8. 返回 unbackedMediaItems，并完成回调
                 DispatchQueue.main.async {
                     if !self.isCancelled {
-                        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-9")
+                        logInfo("[LXPhtotoAccess(\(Unmanaged.passUnretained(self).toOpaque()))]--[initializeAllSystemAlbumMediaItems]--Cancelled-10")
                         completion(unbackedMediaItems)
                     }
                 }

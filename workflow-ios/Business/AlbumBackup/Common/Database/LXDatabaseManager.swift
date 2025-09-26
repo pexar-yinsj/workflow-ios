@@ -24,6 +24,7 @@ final class LXDatabaseManager {
     private init() {}
     
     func closeIfOpen() {
+        logInfo("[LXDatabaseManager]--closeIfOpen")
         // interrupt 可以打断正在进行的 sqlite 操作（如果 GRDB 版本不支持，可删）
         dbQueue?.interrupt()
         dbQueue = nil
@@ -156,7 +157,10 @@ final class LXDatabaseManager {
 extension LXDatabaseManager {
     /// 如果数据库未打开，则用 getBackupSSDUrl 获取外接盘路径并重新建立数据库连接
     func resetupDatabaseIfNeeded() {
-        guard !isOpen else { return }
+        guard !isOpen else {
+            logInfo("[LXDatabaseManager]-- resetupDatabaseIfNeeded isOpen")
+            return
+        }
         
         guard let usbURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl() else {
             logError("[LXDatabaseManager]--❌ resetupDatabaseIfNeeded: no SSD URL available.")

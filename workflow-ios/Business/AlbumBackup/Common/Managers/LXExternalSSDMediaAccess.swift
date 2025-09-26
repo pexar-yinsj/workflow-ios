@@ -739,17 +739,17 @@ class LXExternalSSDMediaAccess {
             )
             
             if isStale {
-                logInfo("[refreshAccessibility] Bookmark is stale.")
+                logDebug("[refreshAccessibility] Bookmark is stale.")
                 cachedAccessible = false
                 return
             }
             
             let exists = FileManager.default.fileExists(atPath: ssdURL.path)
             cachedAccessible = exists
-            logInfo("[refreshAccessibility] Updated cachedAccessible = \(exists)")
+            logDebug("[refreshAccessibility] Updated cachedAccessible = \(exists)")
             
         } catch {
-            logError("[refreshAccessibility] Failed to resolve bookmark: \(error)")
+            logDebug("[refreshAccessibility] Failed to resolve bookmark: \(error)")
             cachedAccessible = false
         }
     }
