@@ -979,6 +979,7 @@ extension LXPhotoBackupManager {
                   self.currentBackupStatus != .checking,
                   self.currentBackupStatus != .backuping else {
                 completion(false, NSError(domain: "BackupError[backupPhotosToSSD_V2]", code: 1, userInfo: [NSLocalizedDescriptionKey: "Backup is already in progress."]))
+                logInfo("[backupPhotosToSSD_V2] Backup is already in progress.  currentBackupStatus:\(self.currentBackupStatus)")
                 return
             }
 
@@ -991,7 +992,7 @@ extension LXPhotoBackupManager {
             self.calculateTotalSize(for: mediaItems) { totalSize in
                 // 记录总大小
                 progressManager.updateTotalSize(totalSize)
-                print(message: "[backupPhotosToSSD_V2] 总大小计算完成：\(totalSize) 字节")
+                logInfo("[backupPhotosToSSD_V2] 总大小计算完成：\(totalSize) 字节")
                 
                 DispatchQueue.main.async {
                     sizeCompletion(totalSize)
@@ -1045,6 +1046,8 @@ extension LXPhotoBackupManager {
                         }
                         completion(true, nil)
                     } else {
+                        logError("[backupPhotosToSSD_V2_Internal] Error :\(error?.localizedDescription ?? "backupPhotosToSSD_V2_Internal_error") ")
+                        
                         if !self.isCancelled{
                             let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Backup failed with errors."])
                             NotificationCenter.default.post(name: .backupFailed, object: nil, userInfo:  ["failed": failedCount, "completedCount": completedCount,"total": totalCount])
@@ -1097,14 +1100,14 @@ extension LXPhotoBackupManager {
         for mediaItem in mediaItems {
             // 如果取消了，就直接 break 出循环，避免后续操作被调度
             if self.isCancelled || !self.isExternalDriveConnected {
-                print("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
+                logError("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
                 break
             }
             
             autoreleasepool { // 使用 autoreleasepool 来管理内存
                 // 检查是否取消任务
                 guard !self.isCancelled else {
-                    print("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
+                    logError("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
                     completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
                     return
                 }
@@ -1367,7 +1370,7 @@ extension LXPhotoBackupManager {
                         completion(true)
                     }
                 } catch {
-                    print("Failed to restore Magic Number: \(error.localizedDescription)")
+                    logError("[backupLivePhoto_V3]--Failed to restore Magic Number: \(error.localizedDescription)")
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         completion(false)
                     }
@@ -1466,7 +1469,7 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true) // 直接返回成功
                 } catch {
-                    print("Error getting file attributes: \(error.localizedDescription)")
+                    logError("[backupLivePhoto_V3]--Error getting file attributes: \(error.localizedDescription)")
                     completion(false)
                 }
                 return
@@ -1659,7 +1662,7 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true)
                 } catch {
-                    print("Error getting file attributes: \(error.localizedDescription)")
+                    logError("[backupImage_V2]--Error getting file attributes: \(error.localizedDescription)")
                     completion(false)
                 }
                 return
@@ -1801,7 +1804,7 @@ extension LXPhotoBackupManager {
                                 mediaItem.imgUrl = finalFileUrl
                                 print("File already exists, replaced successfully.")
                             } catch {
-                                print("Failed to replace existing file: \(error.localizedDescription)")
+                                logError("[backupImage_V2]--Failed to replace existing file: \(error.localizedDescription)")
                                 PhotoBackupQueueManager.photobackTransferQueue.async {
                                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                                     completion(false)
@@ -1810,7 +1813,7 @@ extension LXPhotoBackupManager {
                             }
                         } else {
                             // 其他错误，直接报错
-                            print("Failed to rename file: \(error.localizedDescription)")
+                            logError("[backupImage_V2]--Failed to rename file: \(error.localizedDescription)")
                             PhotoBackupQueueManager.photobackTransferQueue.async {
                                 mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                                 completion(false)
@@ -1890,7 +1893,7 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true)
                 } catch {
-                    print("Error getting file attributes: \(error.localizedDescription)")
+                    logError("[backupVideo_V2]--Error getting file attributes: \(error.localizedDescription)")
                     completion(false)
                 }
                 return
@@ -1901,7 +1904,7 @@ extension LXPhotoBackupManager {
             imageManager.requestAVAsset(forVideo: asset, options: options) { (avAsset, _, _) in
                 guard let urlAsset = avAsset as? AVURLAsset else {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
-                        print("[backupVideo_V2-error]-AVAsset is nil.")
+                        logError("[backupVideo_V2-error]-AVAsset is nil.")
                         mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                         completion(false)
                     }
@@ -2044,7 +2047,7 @@ extension LXPhotoBackupManager {
                         
                     }
                     catch{
-                        print("Backup failed with error: \(error.localizedDescription)")
+                        logError("[backupVideo_V2]--Backup failed with error: \(error.localizedDescription)")
                         self.handleStreamError(progressManager: progressManager, inputStream: nil, outputStream: nil, mediaItem: mediaItem, completion: completion)
                         return
                     }

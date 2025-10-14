@@ -709,12 +709,12 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         }
         LXPhotoBackupManager.shared?.getUnbackedAssets { [weak self] unbackedAssets in
             guard let self = self, !unbackedAssets.isEmpty else {
-                print("[startBackupDirectly] No unbacked assets available for backup.")
+                logError("[startBackupDirectly] No unbacked assets available for backup.")
                 return
             }
             
             // 从已扫描的结果中获取 totalSize
-            print("[startBackupDirectly] Starting backup with \(unbackedAssets.count).")
+            logInfo("[startBackupDirectly] Starting backup with \(unbackedAssets.count).")
             
              // 先判断desUrl 是否有效
              guard let ssdURL = self.desUrl else {
