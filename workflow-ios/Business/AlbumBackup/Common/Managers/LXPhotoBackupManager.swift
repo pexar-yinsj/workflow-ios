@@ -1023,11 +1023,11 @@ extension LXPhotoBackupManager {
                     // 备份完清空备份列表
                     self.clearUnbackedAssets()
                     
-                    print(message: "totalAssets: \(progressManager.totalAssets) getCompletedAssets: \(progressManager.getCompletedAssets()) mediaItems :\(mediaItems.count) ")
+                    logInfo("totalAssets: \(progressManager.totalAssets) getCompletedAssets: \(progressManager.getCompletedAssets()) mediaItems :\(mediaItems.count) ")
                     
                     // 强制提交最后一批记录
                     LXFileDAO.shared.flushNow {
-                        print("[backupPhotosToSSD_V2-flushNow] 备份完成，强制提交最后一批PendingRecords")
+                        logInfo("[backupPhotosToSSD_V2-flushNow] 备份完成，强制提交最后一批PendingRecords")
                     }
                     
                     // 发生错误
@@ -1097,14 +1097,14 @@ extension LXPhotoBackupManager {
         for mediaItem in mediaItems {
             // 如果取消了，就直接 break 出循环，避免后续操作被调度
             if self.isCancelled || !self.isExternalDriveConnected {
-                print("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
+                logError("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
                 break
             }
             
             autoreleasepool { // 使用 autoreleasepool 来管理内存
                 // 检查是否取消任务
                 guard !self.isCancelled else {
-                    print("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
+                    logError("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
                     completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
                     return
                 }
@@ -1367,7 +1367,7 @@ extension LXPhotoBackupManager {
                         completion(true)
                     }
                 } catch {
-                    print("Failed to restore Magic Number: \(error.localizedDescription)")
+                    logError("Failed to restore Magic Number: \(error.localizedDescription)")
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         completion(false)
                     }
@@ -1386,11 +1386,13 @@ extension LXPhotoBackupManager {
     ) {
         autoreleasepool { // 添加 autoreleasepool
             guard !self.isCancelled else {
+                logError("[backupLivePhoto_V3]--backupFailed-isCancelled")
                 completion(false)
                 return
             }
             
             guard let asset = mediaItem.asset else {
+                logError("[backupLivePhoto_V3]--backupFailed-asset is nil.")
                 completion(false)
                 return
             }
@@ -1399,6 +1401,7 @@ extension LXPhotoBackupManager {
                 progressHandler(0.0, 0.0)
                 mediaItem.updateBackupStatus(.isInCloud)
                 completion(false)
+                logError("[backupLivePhoto_V3]--backupFailed-isAssetOnlyInCloud.")
                 return
             }
             
@@ -1466,7 +1469,8 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true) // 直接返回成功
                 } catch {
-                    print("Error getting file attributes: \(error.localizedDescription)")
+//                    logError("Error getting file attributes: \(error.localizedDescription)")
+                    logError("[backupLivePhoto_V3]--backupFailed-Error getting file attributes: \(error.localizedDescription)")
                     completion(false)
                 }
                 return
@@ -1555,11 +1559,11 @@ extension LXPhotoBackupManager {
                         try self.fileManager.replaceItemAt(finalVideoFileUrl, withItemAt: videoFileUrl)
                         mediaItem.videoUrl = finalVideoFileUrl
                     } catch {
-                        print("Failed to replace video file: \(error.localizedDescription)")
+                        logError("Failed to replace video file: \(error.localizedDescription)")
                         success = false
                     }
                 } else {
-                    print("Failed to rename video file-[LivePhoto]: \(error.localizedDescription)")
+                    logError("Failed to rename video file-[LivePhoto]: \(error.localizedDescription)")
                     success = false
                 }
             }
@@ -1576,11 +1580,13 @@ extension LXPhotoBackupManager {
                 mediaItem.updateBackupStatus(.backupCompleted)
                 completion(true)
             } else {
+                logError("[backupLivePhoto_V3]--backupFailed-finalizeBackup")
                 mediaItem.updateBackupStatus(.backupFailed)
                 completion(false)
             }
             
         } else {
+            logError("[backupLivePhoto_V3]--backupFailed-successImage:\(successImage) && successVideo:\(successVideo)")
             mediaItem.updateBackupStatus(.backupFailed)
             completion(false)
         }
@@ -1611,6 +1617,7 @@ extension LXPhotoBackupManager {
             
             if isAssetOnlyInCloud(asset: asset){
                 progressHandler(0.0, 0.0)  // 进度 100%，速度为 0
+                logError("[backupImg_V2]--backupFailed-isAssetOnlyInCloud.")
                 mediaItem.updateBackupStatus(.isInCloud)
                 completion(false)
                 return
@@ -1659,7 +1666,8 @@ extension LXPhotoBackupManager {
                     mediaItem.updateBackupStatus(.backupCompleted) // 更新状态为备份完成
                     completion(true)
                 } catch {
-                    print("Error getting file attributes: \(error.localizedDescription)")
+//                    logError("Error getting file attributes: \(error.localizedDescription)")
+                    logError("[backupImg_V2]--backupFailed-Error getting file attributes: \(error.localizedDescription).")
                     completion(false)
                 }
                 return
@@ -1673,6 +1681,7 @@ extension LXPhotoBackupManager {
                     PhotoBackupQueueManager.photobackTransferQueue.async {
                         print("[backupImage_V2-error]-imageData is nil.")
                         mediaItem.updateBackupStatus(.backupFailed)
+                        logError("[backupImg_V2]--backupFailed-imageData is nil.")
                         completion(false)
                     }
                     return
@@ -1762,7 +1771,7 @@ extension LXPhotoBackupManager {
                                 return
                             }
                         } else if bytesRead < 0 {
-                            print("Error reading image chunk from source")
+                            logError("Error reading image chunk from source")
                             self.handleStreamError(progressManager: progressManager, inputStream: inputStream, mediaItem: mediaItem, completion: completion)
                             return
                         } else {
@@ -1801,16 +1810,17 @@ extension LXPhotoBackupManager {
                                 mediaItem.imgUrl = finalFileUrl
                                 print("File already exists, replaced successfully.")
                             } catch {
-                                print("Failed to replace existing file: \(error.localizedDescription)")
+                                logError("Failed to replace existing file: \(error.localizedDescription)")
                                 PhotoBackupQueueManager.photobackTransferQueue.async {
                                     mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
+                                    logError("[backupImg_V2]--backupFailed-Failed to replace existing")
                                     completion(false)
                                 }
                                 return
                             }
                         } else {
                             // 其他错误，直接报错
-                            print("Failed to rename file: \(error.localizedDescription)")
+                            logError("[backupImg_V2]--backupFailed-Failed to rename file: \(error.localizedDescription)")
                             PhotoBackupQueueManager.photobackTransferQueue.async {
                                 mediaItem.updateBackupStatus(.backupFailed) // 更新状态为备份失败
                                 completion(false)
@@ -1824,7 +1834,7 @@ extension LXPhotoBackupManager {
                         try self.setFileCreationDate(filePath: finalFileUrl.path, creationDate: creationDate)
                         //                print("Creation date set to: \(creationDate)")
                     } catch {
-                        print("Failed to set creation date: \(error.localizedDescription)")
+                        logError("Failed to set creation date: \(error.localizedDescription)")
                     }
                     
                     PhotoBackupQueueManager.photobackTransferQueue.async {
@@ -2139,7 +2149,7 @@ extension LXPhotoBackupManager {
 
             // 仅当资源本地不可用且存储在 iCloud 时，才返回 true
             if !isLocallyAvailable && isInCloud {
-                print("[isAssetOnlyInCloud]-isLocallyAvailable :\(isLocallyAvailable) isInCloud :\(isInCloud)")
+                logInfo("[isAssetOnlyInCloud]-isLocallyAvailable :\(isLocallyAvailable) isInCloud :\(isInCloud)")
                 return true
             }
         }
@@ -2375,8 +2385,8 @@ extension LXPhotoBackupManager {
                   self.currentBackupStatus != .checking,
                   self.currentBackupStatus != .backuping else {
                 print("[checkAndPrepareForBackup] Backup operation is already in progress.")
-                print("[checkAndPrepareForBackup] Current Backup Status: \(self.currentBackupStatus)")
-                print("[checkAndPrepareForBackup] Is Cancelled: \(self.isCancelled)")
+                logError("[checkAndPrepareForBackup] Current Backup Status: \(self.currentBackupStatus)")
+                logError("[checkAndPrepareForBackup] Is Cancelled: \(self.isCancelled)")
                 return
             }
             
@@ -2384,19 +2394,19 @@ extension LXPhotoBackupManager {
             self.currentBackupStatus = .checking
             self.clearUnbackedAssets()
             
-            print("[currentBackupStatus--checking] checkAndPrepareForBackup .checking")
+            logInfo("[currentBackupStatus--checking] checkAndPrepareForBackup .checking")
             
             // Initialize progress manager early
             let progressManager = BackupProgressManager(totalAssets: unbackedItems.count)
             
             // Proceed with the unbacked items
             self.unbackedAssets = unbackedItems // Set unbacked items
-            print("[checkAndPrepareForBackup] Total unbacked items: \(self.unbackedAssets.count)")
+            logInfo("[checkAndPrepareForBackup] Total unbacked items: \(self.unbackedAssets.count)")
             
             if LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup() && !LXExternalSSDMediaAccess.shared.isExternalDriveReadOnly() {
                 // Set status to idle if auto-backup is supported
                 self.currentBackupStatus = .idle
-                print("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
+                logInfo("[currentBackupStatus--idle] isSupportAlbumAutoBackup: .idle")
                 
                 // Call completion after the scan sync process
                 DispatchQueue.main.async {
@@ -2405,7 +2415,7 @@ extension LXPhotoBackupManager {
             } else {
                 // Set status to pending if auto-backup is not enabled
                 self.currentBackupStatus = .pending
-                print("[checkAndPrepareForBackup]--unbackedAssets: \(self.unbackedAssets.count)")
+                logInfo("[checkAndPrepareForBackup]--unbackedAssets: \(self.unbackedAssets.count)")
                 
                 // Call completion immediately without the scan sync process
                 DispatchQueue.main.async {
