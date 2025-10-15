@@ -42,10 +42,19 @@ class LXExternalSSDMediaAccess {
     
     
     // 全局的缩略图加载并发控制信号量
-    private let thumbnailSemaphore: DispatchSemaphore = {
-        let processorCount = ProcessInfo.processInfo.processorCount
-        let maxConcurrentOperations = min(processorCount, 4)
-        return DispatchSemaphore(value: maxConcurrentOperations)
+//    private let thumbnailSemaphore: DispatchSemaphore = {
+//        let processorCount = ProcessInfo.processInfo.processorCount
+//        let maxConcurrentOperations = min(processorCount, 4)
+//        return DispatchSemaphore(value: maxConcurrentOperations)
+//    }()
+    
+    // 并发缩略图队列（替代 DispatchSemaphore）
+    private let thumbnailQueue: OperationQueue = {
+        let q = OperationQueue()
+        let cores = ProcessInfo.processInfo.processorCount
+        q.maxConcurrentOperationCount = min(cores, 4)
+        q.qualityOfService = .userInitiated
+        return q
     }()
 
  
@@ -451,72 +460,107 @@ class LXExternalSSDMediaAccess {
             fileAssetIdentifier: fileRecord.fileAssetIdentifier
         )
     }
+
     
-//    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize,useCacheOnly: Bool = false, completion: @escaping (UIImage?) -> Void) {
 //        let cacheKey = "\(mediaItem.getSafename())-thumbnail"
 //
-//        // **✅ 在主线程先查询内存缓存**
+//        // ✅ 优先从内存缓存中获取
 //        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
-//            completion(cachedImage)
+//            DispatchQueue.main.async {
+//                completion(cachedImage)
+//            }
 //            return
 //        }
 //        
-//        // 异步加载缩略图
+//        // ✅ 滚动中：只读缓存，不做磁盘读取或解码
+//        if useCacheOnly {
+//            DispatchQueue.main.async {
+//                completion(nil) // 或者直接返回 placeholder
+//            }
+//            return
+//        }
+//        
+//        // 计算目标尺寸放大1.5倍
+//        let enhancedTargetSize = CGSize(width: targetSize.width * 1.5, height: targetSize.height * 1.5)
+//
 //        DispatchQueue.global(qos: .utility).async {
-//            // 加载图片或视频缩略图
-//            if let imageUrl = mediaItem.imgUrl, mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-//                self.loadImageThumbnail(from: imageUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
-//            } else if let videoUrl = mediaItem.videoUrl, mediaItem.mediaItemType == .MediaItem_video {
-//                self.loadVideoThumbnail(from: videoUrl, targetSize: targetSize, cacheKey: cacheKey, completion: completion)
+//            self.thumbnailSemaphore.wait()
+//            defer { self.thumbnailSemaphore.signal() }
+//
+//            if let imageUrl = mediaItem.imgUrl,
+//               mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
+//                self.loadImageThumbnail(from: imageUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
+//            } else if let videoUrl = mediaItem.videoUrl,
+//                      mediaItem.mediaItemType == .MediaItem_video {
+//                self.loadVideoThumbnail(from: videoUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
 //            } else {
-//                DispatchQueue.main.async { completion(nil) }
+//                DispatchQueue.main.async {
+//                    completion(nil)
+//                }
 //            }
 //        }
 //    }
     
-    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize,useCacheOnly: Bool = false, completion: @escaping (UIImage?) -> Void) {
+    func loadThumbnail(from mediaItem: MediaItem,
+                       targetSize: CGSize,
+                       useCacheOnly: Bool = false,
+                       completion: @escaping (UIImage?) -> Void) {
         let cacheKey = "\(mediaItem.getSafename())-thumbnail"
 
-        // ✅ 优先从内存缓存中获取
+        // 1) 先读内存缓存
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
-            DispatchQueue.main.async {
-                completion(cachedImage)
-            }
+            DispatchQueue.main.async { completion(cachedImage) }
             return
         }
-        
-        // ✅ 滚动中：只读缓存，不做磁盘读取或解码
+
+        // 2) 滚动中：只读缓存
         if useCacheOnly {
-            DispatchQueue.main.async {
-                completion(nil) // 或者直接返回 placeholder
-            }
+            DispatchQueue.main.async { completion(nil) }
             return
         }
 
-        // ✅ 限制并发数
-//        let processorCount = ProcessInfo.processInfo.processorCount
-//        let maxConcurrentOperations = min(processorCount, 4)
-//        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)
-        
-        // 计算目标尺寸放大1.5倍
-        let enhancedTargetSize = CGSize(width: targetSize.width * 1.5, height: targetSize.height * 1.5)
+        // 3) 入队异步生成
+        let op = BlockOperation()
+        op.addExecutionBlock { [weak self, weak op] in
+            guard let self = self, let op = op else { return }
+            
+            // ✅ 只在开始时检查一次
+            guard !op.isCancelled else { return }
 
-        DispatchQueue.global(qos: .utility).async {
-            self.thumbnailSemaphore.wait()
-            defer { self.thumbnailSemaphore.signal() }
+            let enhancedTargetSize = CGSize(width: targetSize.width * 1.5,
+                                            height: targetSize.height * 1.5)
 
+            // 4) 按类型加载缩略图
             if let imageUrl = mediaItem.imgUrl,
-               mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-                self.loadImageThumbnail(from: imageUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
+               mediaItem.mediaItemType == .MediaItem_image
+               || mediaItem.mediaItemType == .MediaItem_livephoto {
+
+                // 内部做磁盘读/解码，结束后回主线程回调
+                self.loadImageThumbnail(from: imageUrl,
+                                        targetSize: enhancedTargetSize,
+                                        cacheKey: cacheKey) { image in
+                    if op.isCancelled { return }
+                    DispatchQueue.main.async { completion(image) }
+                }
+
             } else if let videoUrl = mediaItem.videoUrl,
                       mediaItem.mediaItemType == .MediaItem_video {
-                self.loadVideoThumbnail(from: videoUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
-            } else {
-                DispatchQueue.main.async {
-                    completion(nil)
+
+                self.loadVideoThumbnail(from: videoUrl,
+                                        targetSize: enhancedTargetSize,
+                                        cacheKey: cacheKey) { image in
+                    if op.isCancelled { return }
+                    DispatchQueue.main.async { completion(image) }
                 }
+
+            } else {
+                if op.isCancelled { return }
+                DispatchQueue.main.async { completion(nil) }
             }
         }
+
+        thumbnailQueue.addOperation(op)
     }
     
     private func loadImageThumbnail(from imageUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
@@ -1001,11 +1045,12 @@ class LXExternalSSDMediaAccess {
     func clearSSDMediaAccess()
     {
         isScanAndSyncCancelled = false
+        self.thumbnailQueue.cancelAllOperations()
         
-        reachabilityQueue.sync {
-            cachedAccessible = false
-            isRefreshing = false
-            logInfo("[clearSSDMediaAccess] Reset cachedAccessible & isRefreshing (sync)")
-        }
+//        reachabilityQueue.sync {
+//            cachedAccessible = false
+//            isRefreshing = false
+//            logInfo("[clearSSDMediaAccess] Reset cachedAccessible & isRefreshing (sync)")
+//        }
     }
 }

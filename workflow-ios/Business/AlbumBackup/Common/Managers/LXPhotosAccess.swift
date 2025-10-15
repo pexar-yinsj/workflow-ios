@@ -128,11 +128,20 @@ class LXPhotosAccess {
     }
     
     
-    // 全局的缩略图信号量
-    private let thumbnailSemaphore: DispatchSemaphore = {
-        let processorCount = ProcessInfo.processInfo.processorCount
-        let maxConcurrentOperations = min(processorCount, 4)
-        return DispatchSemaphore(value: maxConcurrentOperations)
+//    // 全局的缩略图信号量
+//    private let thumbnailSemaphore: DispatchSemaphore = {
+//        let processorCount = ProcessInfo.processInfo.processorCount
+//        let maxConcurrentOperations = min(processorCount, 4)
+//        return DispatchSemaphore(value: maxConcurrentOperations)
+//    }()
+    
+    // 1️⃣ 用 OperationQueue 代替 semaphore 控制并发
+    private let thumbnailQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "com.lexar.thumbnailQueue"
+        q.qualityOfService = .userInitiated
+        q.maxConcurrentOperationCount = min(ProcessInfo.processInfo.processorCount, 4)
+        return q
     }()
     
     // 请求照片库访问权限
@@ -172,13 +181,14 @@ class LXPhotosAccess {
     
     // 释放单例
     static func releaseInstance() {
-        if shared != nil {
-            shared?.cancel() // 先取消所有任务
-            logInfo("[LXPhotosAccess(\(Unmanaged.passUnretained(shared!).toOpaque()))] Instance released.")
-            shared = nil // 彻底释放实例
-        } else {
+        guard let s = shared else {
             logInfo("[LXPhotosAccess] releaseInstance called but shared is already nil.")
+            return
         }
+        s.cancel() // isCancelled = true + stopCaching + 清缓存
+        s.thumbnailQueue.cancelAllOperations() // 取消队列任务（无需 wait）
+        logInfo("[LXPhotosAccess(\(Unmanaged.passUnretained(s).toOpaque()))] Instance released.")
+        shared = nil
     }
 
     private init() {}
@@ -797,63 +807,116 @@ class LXPhotosAccess {
     }
     
     // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
+//    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
+//        // **1️⃣ 生成缓存键**
+//        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
+//        
+//        // **2️⃣ 先尝试从缓存加载**
+//        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
+//            DispatchQueue.main.async {
+//                completion(cachedImage)
+//            }
+//            return
+//        }
+//        
+//        // **2️⃣ 控制并发任务数量**
+//        DispatchQueue.global(qos: .userInitiated).async {[weak self] in
+//            guard let self = self else { return }
+//            
+//            self.thumbnailSemaphore.wait() // **阻塞，等待可用的任务槽**
+//            defer { self.thumbnailSemaphore.signal() } // **任务完成后释放任务槽**
+//            
+//            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
+//            let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
+//            let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
+//            let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
+//            
+//            // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
+//            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) {  [weak self]  highResImage in
+//                guard let self = self else { return }
+//                
+//                if let validImage = highResImage {
+//                    // **缓存高清图**
+//                    SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
+//                    DispatchQueue.main.async {
+//                        completion(validImage)
+//                    }
+//                } else {
+//                    // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
+//                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { [weak self] lowResImage in
+//                        guard let self = self else { return }
+//                        
+//                        let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
+//                        
+//                        // **缓存低清图**
+//                        if let finalImage = finalImage {
+//                            SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: false)
+//                        }
+//                        
+//                        DispatchQueue.main.async {
+//                            completion(finalImage)
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+    
+    
+    // 2️⃣ 改造 getThumbnailImage
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        // **1️⃣ 生成缓存键**
         let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
-        
-        // **2️⃣ 先尝试从缓存加载**
+
+        // 优先返回内存缓存
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
             DispatchQueue.main.async {
                 completion(cachedImage)
             }
             return
         }
-        
-        // **2️⃣ 控制并发任务数量**
-        // 获取设备核心数
-//        let processorCount = ProcessInfo.processInfo.processorCount
-//        let maxConcurrentOperations = min(processorCount, 4)
-//        let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数，例如 4
-        DispatchQueue.global(qos: .userInitiated).async {[weak self] in
-            guard let self = self else { return }
+
+        // 使用 OperationQueue 控制并发
+        let op = BlockOperation()
+        op.addExecutionBlock { [weak self, weak op] in
+            guard let self = self, let op = op else { return }
             
-            self.thumbnailSemaphore.wait() // **阻塞，等待可用的任务槽**
-            defer { self.thumbnailSemaphore.signal() } // **任务完成后释放任务槽**
+            // ✅ 只在开始时检查一次
+            guard !op.isCancelled else { return }
             
-            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
+            // **3️⃣ 计算 targetSize**
             let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
-            let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
-            let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
+            let highQualityTargetSize = baseSize
+            let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5)
             
-            // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
-            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) {  [weak self]  highResImage in
+            // **4️⃣ 先尝试获取高清图**
+            self.requestImage(from: asset,
+                              targetSize: highQualityTargetSize,
+                              deliveryMode: .highQualityFormat,
+                              contentMode: .aspectFit) { [weak self] highResImage in
                 guard let self = self else { return }
                 
                 if let validImage = highResImage {
-                    // **缓存高清图**
                     SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
-                    DispatchQueue.main.async {
-                        completion(validImage)
-                    }
+                    DispatchQueue.main.async { completion(validImage) }
                 } else {
-                    // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
-                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { [weak self] lowResImage in
+                    // **5️⃣ 如果高清失败，请求低清图**
+                    self.requestImage(from: asset,
+                                      targetSize: fastFormatTargetSize,
+                                      deliveryMode: .fastFormat,
+                                      contentMode: .aspectFit) { [weak self] lowResImage in
                         guard let self = self else { return }
                         
                         let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
-                        
-                        // **缓存低清图**
                         if let finalImage = finalImage {
                             SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: false)
                         }
-                        
-                        DispatchQueue.main.async {
-                            completion(finalImage)
-                        }
+                        DispatchQueue.main.async { completion(finalImage) }
                     }
                 }
             }
         }
+
+        thumbnailQueue.addOperation(op)
     }
 
     // 获取高分辨率原始图片，适用于大图或全屏查看
