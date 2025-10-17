@@ -85,6 +85,22 @@ class LXPhotoBackupManager {
     private var isNotificationAccessGranted = false // 是否允许发送本地通知
     
     private var _needFormatConversion: Bool = true
+    
+    private let sizeCalcQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "com.lexar.sizeCalcQueue"
+        q.maxConcurrentOperationCount = min(ProcessInfo.processInfo.processorCount, 4)
+        q.qualityOfService = .userInitiated
+        return q
+    }()
+    
+    private let backupQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "com.lexar.photoBackupQueue"
+        q.maxConcurrentOperationCount = min(ProcessInfo.processInfo.processorCount, 4)
+        q.qualityOfService = .userInitiated
+        return q
+    }()
 
     //  文件格式转码开关
     var needFormatConversion: Bool {
@@ -813,6 +829,10 @@ class LXPhotoBackupManager {
         
         self.isCancelled = true // 设置取消标识
         
+        // 停掉尺寸计算
+        sizeCalcQueue.cancelAllOperations()
+        backupQueue.cancelAllOperations()
+        
         // Call the method to leave and clear all dispatch groups
         cancelFileOperations()
         
@@ -1070,158 +1090,453 @@ extension LXPhotoBackupManager {
         }
     }
         
+//    private func backupPhotosToSSD_V2_Internal(
+//        _ mediaItems: [MediaItem],
+//        diskPath: URL,
+//        progressManager: BackupProgressManager,
+//        dispatchGroup: DispatchGroup,
+//        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+//        completion: @escaping (Bool, Error?) -> Void
+//    ) {
+//        // 每次开始备份前检查本地通知权限
+//        LXLocalNotificationService.shared.checkNotificationAccess { [self] granted in
+//            if !granted { return }
+//            isNotificationAccessGranted = true
+//        }
+//        
+//        // 每次开始备份关设置转码开关，保证当前备份中，保持设置不变，修改设置下次生效
+//        self.needFormatConversion = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
+//        
+//        var overallCompletedItems = 0
+//        var failedItems = 0
+//        
+//        // 获取设备核心数
+//        let processorCount = ProcessInfo.processInfo.processorCount
+//
+//        // 根据核心数设置并发线程数，默认设置为核心数，但最多设置为4个并发线程
+//        let maxConcurrentOperations = min(processorCount, 4)
+//        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)  // 设置信号量
+//        
+//        for mediaItem in mediaItems {
+//            // 如果取消了，就直接 break 出循环，避免后续操作被调度
+//            if self.isCancelled || !self.isExternalDriveConnected {
+//                logError("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
+//                break
+//            }
+//            
+//            autoreleasepool { // 使用 autoreleasepool 来管理内存
+//                // 检查是否取消任务
+//                guard !self.isCancelled else {
+//                    logError("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
+//                    completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
+//                    return
+//                }
+//                
+//                let identifier = mediaItem.asset?.localIdentifier ?? ""
+//
+//                // 开始进入并发任务
+//                dispatchGroup.enter()
+//                
+//                // 控制并发
+//                semaphore.wait()  // 等待信号量
+//                
+//                // 处理不同类型的媒体项
+//                switch mediaItem.mediaItemType {
+//                case .MediaItem_image:
+//                    self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+//                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+//                        let progress = progressManager.getOverallProgress()
+//                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
+//                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+//                    }) { success in
+//                        self.handleBackupCompletion(
+//                            success: success,
+//                            identifier: identifier,
+//                            mediaItem: mediaItem,
+//                            progressManager: progressManager,
+//                            overallCompletedItems: &overallCompletedItems,
+//                            failedItems: &failedItems,
+//                            progressHandler: progressHandler
+//                        )
+//                        dispatchGroup.leave()
+//                        semaphore.signal()  // 完成后释放信号量
+//                    }
+//                    
+//                case .MediaItem_livephoto:
+//                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+//                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+//                        let progress = progressManager.getOverallProgress()
+//                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
+//                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+//                    }) { success in
+//                        self.handleBackupCompletion(
+//                            success: success,
+//                            identifier: identifier,
+//                            mediaItem: mediaItem,
+//                            progressManager: progressManager,
+//                            overallCompletedItems: &overallCompletedItems,
+//                            failedItems: &failedItems,
+//                            progressHandler: progressHandler
+//                        )
+//                        dispatchGroup.leave()
+//                        semaphore.signal()  // 完成后释放信号量
+//                    }
+//                    
+//                case .MediaItem_video:
+//                    self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
+//                        let averageSpeed = progressManager.getRealTimeCopySpeed()
+//                        let progress = progressManager.getOverallProgress()
+//                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
+//                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
+//                    }) { success in
+//                        self.handleBackupCompletion(
+//                            success: success,
+//                            identifier: identifier,
+//                            mediaItem: mediaItem,
+//                            progressManager: progressManager,
+//                            overallCompletedItems: &overallCompletedItems,
+//                            failedItems: &failedItems,
+//                            progressHandler: progressHandler
+//                        )
+//                        dispatchGroup.leave()
+//                        semaphore.signal()  // 完成后释放信号量
+//                    }
+//                    
+//                default:
+//                    dispatchGroup.leave() // 不支持的媒体类型
+//                    semaphore.signal()  // 完成后释放信号量
+//                }
+//            }// autoreleasepool 结束
+//        }
+//        
+//        // 所有任务结束，通知完成
+//        dispatchGroup.notify(queue: .main) {
+//            overallCompletedItems = progressManager.getCompletedAssets()
+//            failedItems = progressManager.getFailedAssets()
+//            print(message: "[dispatchGroup.notify] overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems) totalAssets:\(progressManager.totalAssets)")
+//            if overallCompletedItems + failedItems == progressManager.totalAssets {
+//                // Call the completion handler once all items are processed
+//                if failedItems == 0 {
+//                    LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
+//                    completion(true, nil)
+//                } else {
+//                    if overallCompletedItems == 0 {
+//                        // 全部备份失败
+//                        let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
+//                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
+//                        completion(false, error)
+//                    }
+//                    else
+//                    {
+//                        // 部分备份失败
+//                        let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+//                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized())
+//                        completion(true, error)
+//                    }
+//                }
+//            } else {
+//                // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
+//                // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
+//                let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
+//                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
+//                completion(false, error)
+//            }
+//        }
+//    }
+    
+//    private func backupPhotosToSSD_V2_Internal(
+//        _ mediaItems: [MediaItem],
+//        diskPath: URL,
+//        progressManager: BackupProgressManager,
+//        dispatchGroup: DispatchGroup, // 参数保留，内部不再使用
+//        progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
+//        completion: @escaping (Bool, Error?) -> Void
+//    ) {
+//        // 通知权限
+//        LXLocalNotificationService.shared.checkNotificationAccess { [self] granted in
+//            if !granted { return }
+//            isNotificationAccessGranted = true
+//        }
+//
+//        // 固定备份时的转码开关
+//        self.needFormatConversion = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
+//
+//        // 清掉旧任务
+//        backupQueue.cancelAllOperations()
+//
+//        var overallCompletedItems = 0
+//        var failedItems = 0
+//
+//        let finishOp = BlockOperation()
+//        finishOp.addExecutionBlock { [weak self, weak finishOp] in
+//            guard let self = self, let finishOp = finishOp, !finishOp.isCancelled else { return }
+//            DispatchQueue.main.async {
+//                let completed = progressManager.getCompletedAssets()
+//                let failed = progressManager.getFailedAssets()
+//                let total = progressManager.totalAssets
+//
+//                if completed + failed == total {
+//                    if failed == 0 {
+//                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+//                            backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized()
+//                        )
+//                        completion(true, nil)
+//                    } else if completed == 0 {
+//                        let err = NSError(domain: "BackupError", code: 3,
+//                                          userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
+//                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+//                            backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized()
+//                        )
+//                        completion(false, err)
+//                    } else {
+//                        let err = NSError(domain: "BackupError", code: 4,
+//                                          userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
+//                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+//                            backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized()
+//                        )
+//                        completion(true, err)
+//                    }
+//                } else {
+//                    let err = NSError(domain: "BackupError", code: 5,
+//                                      userInfo: [NSLocalizedDescriptionKey:
+//                                                 "Backup was cancelled or incomplete due to drive disconnect."])
+//                    LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+//                        backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized()
+//                    )
+//                    completion(false, err)
+//                }
+//            }
+//        }
+//
+//        for item in mediaItems {
+//            let op = BlockOperation()
+//            op.addExecutionBlock { [weak self, weak op] in
+//                guard let self = self, let op = op, !op.isCancelled, !self.isCancelled, self.isExternalDriveConnected else { return }
+//
+//                autoreleasepool {
+//                    let identifier = item.asset?.localIdentifier ?? ""
+//
+//                    let tick: (_ p: Double, _ s: Double) -> Void = { _, _ in
+//                        let avg = progressManager.getRealTimeCopySpeed()
+//                        let total = progressManager.getOverallProgress()
+//                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
+//                        progressHandler(identifier, total,
+//                                        overallCompletedItems,
+//                                        mediaItems.count - overallCompletedItems,
+//                                        avg, avg)
+//                    }
+//
+//                    let done: (_ success: Bool) -> Void = { success in
+//                        self.handleBackupCompletion(
+//                            success: success,
+//                            identifier: identifier,
+//                            mediaItem: item,
+//                            progressManager: progressManager,
+//                            overallCompletedItems: &overallCompletedItems,
+//                            failedItems: &failedItems,
+//                            progressHandler: progressHandler
+//                        )
+//                    }
+//
+//                    switch item.mediaItemType {
+//                    case .MediaItem_image:
+//                        self.backupImage_V2(item, to: diskPath, progressManager: progressManager,
+//                                            progressHandler: tick, completion: done)
+//                    case .MediaItem_livephoto:
+//                        self.backupLivePhoto_V3(item, to: diskPath, progressManager: progressManager,
+//                                                progressHandler: tick, completion: done)
+//                    case .MediaItem_video:
+//                        self.backupVideo_V2(item, to: diskPath, progressManager: progressManager,
+//                                            progressHandler: tick, completion: done)
+//                    default:
+//                        break
+//                    }
+//                }
+//            }
+//
+//            finishOp.addDependency(op)
+//            backupQueue.addOperation(op)
+//        }
+//
+//        backupQueue.addOperation(finishOp)
+//    }
+    
     private func backupPhotosToSSD_V2_Internal(
         _ mediaItems: [MediaItem],
         diskPath: URL,
         progressManager: BackupProgressManager,
-        dispatchGroup: DispatchGroup,
+        dispatchGroup: DispatchGroup, // 参数保留但不使用
         progressHandler: @escaping (String, Double, Int, Int, Double, Double) -> Void,
         completion: @escaping (Bool, Error?) -> Void
     ) {
-        // 每次开始备份前检查本地通知权限
-        LXLocalNotificationService.shared.checkNotificationAccess { [self] granted in
-            if !granted { return }
-            isNotificationAccessGranted = true
+        // 1) 通知权限（异步检查，结果仅用于通知）
+        LXLocalNotificationService.shared.checkNotificationAccess { [weak self] granted in
+            guard let self = self else { return }
+            if granted { self.isNotificationAccessGranted = true }
         }
         
-        // 每次开始备份关设置转码开关，保证当前备份中，保持设置不变，修改设置下次生效
+        // 2) 固定转码开关（备份期间不变）
         self.needFormatConversion = LXAlbumBackupSetManager.shared.isFormatConversionOpen()
         
+        // 3) 清掉旧任务，避免“旧回调插队”
+        backupQueue.cancelAllOperations()
+        
+        // 空任务快速返回
+        guard !mediaItems.isEmpty else {
+            DispatchQueue.main.async {
+                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                    backupSuccess: true,
+                    msg: "app_album_backup_success_tip".lx_localized()
+                )
+                completion(true, nil)
+            }
+            return
+        }
+        
+        // 4) 这两个只是用于 UI 展示的统计值（非强一致，允许轻微竞态）
         var overallCompletedItems = 0
         var failedItems = 0
         
-        // 获取设备核心数
-        let processorCount = ProcessInfo.processInfo.processorCount
-
-        // 根据核心数设置并发线程数，默认设置为核心数，但最多设置为4个并发线程
-        let maxConcurrentOperations = min(processorCount, 4)
-        let semaphore = DispatchSemaphore(value: maxConcurrentOperations)  // 设置信号量
-        
-        for mediaItem in mediaItems {
-            // 如果取消了，就直接 break 出循环，避免后续操作被调度
-            if self.isCancelled || !self.isExternalDriveConnected {
-                logError("[backupPhotosToSSD_V2_Internal] Detected cancellation before processing further items.")
-                break
-            }
+        // 5) 收尾 op：等所有备份任务都“真正完成（finish）”后统一收尾
+        let finishOp = BlockOperation()
+        finishOp.addExecutionBlock { [weak self, weak finishOp] in
+            guard let self = self, let finishOp = finishOp, !finishOp.isCancelled else { return }
             
-            autoreleasepool { // 使用 autoreleasepool 来管理内存
-                // 检查是否取消任务
-                guard !self.isCancelled else {
-                    logError("[backupPhotosToSSD_V2_Internal] Operation cancelled. Stopping backup.")
-                    completion(false, NSError(domain: "BackupError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled."]))
+            DispatchQueue.main.async {
+                let completed = progressManager.getCompletedAssets()
+                let failed = progressManager.getFailedAssets()
+                let total = progressManager.totalAssets
+                
+                if completed + failed == total {
+                    if failed == 0 {
+                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                            backupSuccess: true,
+                            msg: "app_album_backup_success_tip".lx_localized()
+                        )
+                        completion(true, nil)
+                    } else if completed == 0 {
+                        let err = NSError(
+                            domain: "BackupError",
+                            code: 3,
+                            userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."]
+                        )
+                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                            backupSuccess: false,
+                            msg: "app_album_backup_fail_tip".lx_localized()
+                        )
+                        completion(false, err)
+                    } else {
+                        let err = NSError(
+                            domain: "BackupError",
+                            code: 4,
+                            userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."]
+                        )
+                        // 文案历史保持一致（成功+部分失败时给成功提示）
+                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                            backupSuccess: false,
+                            msg: "app_album_backup_success_tip".lx_localized()
+                        )
+                        completion(true, err)
+                    }
+                } else {
+                    // 没跑齐（取消/掉盘）
+                    let err = NSError(
+                        domain: "BackupError",
+                        code: 5,
+                        userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."]
+                    )
+                    LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                        backupSuccess: false,
+                        msg: "app_album_backup_fail_tip".lx_localized()
+                    )
+                    completion(false, err)
+                }
+            }
+        }
+        
+        // 6) 为每个 item 构建一个异步 Operation（关键：每个异步分支的 completion 都必须调用 finish()）
+        for item in mediaItems {
+            let op = LXAsyncBlockOperation { [weak self] finish in
+                guard let self = self else { finish(); return }
+                
+                // 统一的“提前退出”路径 —— 也必须 finish
+                guard !self.isCancelled, self.isExternalDriveConnected else {
+                    finish()
                     return
                 }
                 
-                let identifier = mediaItem.asset?.localIdentifier ?? ""
-
-                // 开始进入并发任务
-                dispatchGroup.enter()
-                
-                // 控制并发
-                semaphore.wait()  // 等待信号量
-                
-                // 处理不同类型的媒体项
-                switch mediaItem.mediaItemType {
-                case .MediaItem_image:
-                    self.backupImage_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getRealTimeCopySpeed()
-                        let progress = progressManager.getOverallProgress()
+                autoreleasepool {
+                    let identifier = item.asset?.localIdentifier ?? ""
+                    
+                    // 进度回调（UI 统计允许微小竞态）
+                    let tick: (_ p: Double, _ s: Double) -> Void = { _, _ in
+                        // 实时速度 & 总进度
+                        let avg = progressManager.getRealTimeCopySpeed()
+                        let totalProgress = progressManager.getOverallProgress()
                         overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
-                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                    }) { success in
+                        
+                        progressHandler(
+                            identifier,
+                            totalProgress,
+                            overallCompletedItems,
+                            mediaItems.count - overallCompletedItems,
+                            avg, avg
+                        )
+                    }
+                    
+                    // 完结回调：统一统计 + 一定调用 finish()
+                    let done: (_ success: Bool) -> Void = { success in
                         self.handleBackupCompletion(
                             success: success,
                             identifier: identifier,
-                            mediaItem: mediaItem,
+                            mediaItem: item,
                             progressManager: progressManager,
                             overallCompletedItems: &overallCompletedItems,
                             failedItems: &failedItems,
                             progressHandler: progressHandler
                         )
-                        dispatchGroup.leave()
-                        semaphore.signal()  // 完成后释放信号量
+                        finish()
                     }
                     
-                case .MediaItem_livephoto:
-                    self.backupLivePhoto_V3(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getRealTimeCopySpeed()
-                        let progress = progressManager.getOverallProgress()
-                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
-                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                    }) { success in
-                        self.handleBackupCompletion(
-                            success: success,
-                            identifier: identifier,
-                            mediaItem: mediaItem,
+                    // 分支调用（任何分支都必须 eventually 调到 done()）
+                    switch item.mediaItemType {
+                    case .MediaItem_image:
+                        self.backupImage_V2(
+                            item, to: diskPath,
                             progressManager: progressManager,
-                            overallCompletedItems: &overallCompletedItems,
-                            failedItems: &failedItems,
-                            progressHandler: progressHandler
+                            progressHandler: tick,
+                            completion: done
                         )
-                        dispatchGroup.leave()
-                        semaphore.signal()  // 完成后释放信号量
-                    }
-                    
-                case .MediaItem_video:
-                    self.backupVideo_V2(mediaItem, to: diskPath, progressManager: progressManager, progressHandler: { progress, speed in
-                        let averageSpeed = progressManager.getRealTimeCopySpeed()
-                        let progress = progressManager.getOverallProgress()
-                        overallCompletedItems = progressManager.getCompletedAssets() + progressManager.getFailedAssets()
-                        progressHandler(identifier, progress, overallCompletedItems, mediaItems.count - overallCompletedItems, averageSpeed, averageSpeed)
-                    }) { success in
-                        self.handleBackupCompletion(
-                            success: success,
-                            identifier: identifier,
-                            mediaItem: mediaItem,
+                        
+                    case .MediaItem_livephoto:
+                        self.backupLivePhoto_V3(
+                            item, to: diskPath,
                             progressManager: progressManager,
-                            overallCompletedItems: &overallCompletedItems,
-                            failedItems: &failedItems,
-                            progressHandler: progressHandler
+                            progressHandler: tick,
+                            completion: done
                         )
-                        dispatchGroup.leave()
-                        semaphore.signal()  // 完成后释放信号量
+                        
+                    case .MediaItem_video:
+                        self.backupVideo_V2(
+                            item, to: diskPath,
+                            progressManager: progressManager,
+                            progressHandler: tick,
+                            completion: done
+                        )
+                        
+                    default:
+                        // 不支持类型：也要结束
+                        finish()
                     }
-                    
-                default:
-                    dispatchGroup.leave() // 不支持的媒体类型
-                    semaphore.signal()  // 完成后释放信号量
                 }
-            }// autoreleasepool 结束
+            }
+            
+            finishOp.addDependency(op)
+            backupQueue.addOperation(op)
         }
         
-        // 所有任务结束，通知完成
-        dispatchGroup.notify(queue: .main) {
-            overallCompletedItems = progressManager.getCompletedAssets()
-            failedItems = progressManager.getFailedAssets()
-            print(message: "[dispatchGroup.notify] overallCompletedItems:\(overallCompletedItems) failedItems:\(failedItems) totalAssets:\(progressManager.totalAssets)")
-            if overallCompletedItems + failedItems == progressManager.totalAssets {
-                // Call the completion handler once all items are processed
-                if failedItems == 0 {
-                    LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_backup_success_tip".lx_localized())
-                    completion(true, nil)
-                } else {
-                    if overallCompletedItems == 0 {
-                        // 全部备份失败
-                        let error = NSError(domain: "BackupError", code: 3, userInfo: [NSLocalizedDescriptionKey: "All items failed to back up."])
-                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
-                        completion(false, error)
-                    }
-                    else
-                    {
-                        // 部分备份失败
-                        let error = NSError(domain: "BackupError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Some items failed to back up."])
-                        LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_success_tip".lx_localized())
-                        completion(true, error)
-                    }
-                }
-            } else {
-                // 如果 overallCompletedItems + failedItems 未达到 totalAssets，
-                // 说明部分任务没有被调度（例如由于取消或断开磁盘），则也直接返回取消错误
-                let error = NSError(domain: "BackupError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Backup was cancelled or incomplete due to drive disconnect."])
-                LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_backup_fail_tip".lx_localized())
-                completion(false, error)
-            }
-        }
+        // 7) 把收尾 op 也丢到同一队列
+        backupQueue.addOperation(finishOp)
     }
     
     private func handleBackupCompletion(
@@ -2419,34 +2734,75 @@ extension LXPhotoBackupManager {
     }
     
     // 计算asset文件大小
-    func calculateTotalSize(for unbackedItems: [MediaItem], completion: @escaping (Int64) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            let dispatchGroup = DispatchGroup() // 用于同步所有计算任务
-            let processorCount = ProcessInfo.processInfo.processorCount // 获取设备核心数
-            let maxConcurrentOperations = min(processorCount, 4) // 设置最大并发线程数
-            let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数
-            
-            var totalSize: Int64 = 0
-            for mediaItem in unbackedItems {
-                guard let asset = mediaItem.asset else { continue }
-                
-                dispatchGroup.enter() // 进入DispatchGroup
-                semaphore.wait() // 等待信号量，控制并发数
-                
-                mediaItem.fileSize = LXPhotoBackupManager.shared?.estimateAssetSize(asset) ?? 0
-                // Directly use the asset to estimate its size
-                totalSize += mediaItem.fileSize
-                
-                dispatchGroup.leave() // 完成任务，离开DispatchGroup
-                semaphore.signal() // 释放信号量，允许其他线程执行
-            }
-            
-            
-            dispatchGroup.notify(queue: .main) {
-                // 所有计算完成后，调用completion回调返回总大小
-                completion(totalSize)
-            }
+//    func calculateTotalSize(for unbackedItems: [MediaItem], completion: @escaping (Int64) -> Void) {
+//        DispatchQueue.global(qos: .userInitiated).async {
+//            let dispatchGroup = DispatchGroup() // 用于同步所有计算任务
+//            let processorCount = ProcessInfo.processInfo.processorCount // 获取设备核心数
+//            let maxConcurrentOperations = min(processorCount, 4) // 设置最大并发线程数
+//            let semaphore = DispatchSemaphore(value: maxConcurrentOperations) // 限制并发数
+//            
+//            var totalSize: Int64 = 0
+//            for mediaItem in unbackedItems {
+//                guard let asset = mediaItem.asset else { continue }
+//                
+//                dispatchGroup.enter() // 进入DispatchGroup
+//                semaphore.wait() // 等待信号量，控制并发数
+//                
+//                mediaItem.fileSize = LXPhotoBackupManager.shared?.estimateAssetSize(asset) ?? 0
+//                // Directly use the asset to estimate its size
+//                totalSize += mediaItem.fileSize
+//                
+//                dispatchGroup.leave() // 完成任务，离开DispatchGroup
+//                semaphore.signal() // 释放信号量，允许其他线程执行
+//            }
+//            
+//            
+//            dispatchGroup.notify(queue: .main) {
+//                // 所有计算完成后，调用completion回调返回总大小
+//                completion(totalSize)
+//            }
+//        }
+//    }
+   
+    private final class SizeCalcOperation: Operation, @unchecked Sendable {
+        let item: MediaItem
+        var result: Int64 = 0
+
+        init(item: MediaItem) { self.item = item }
+
+        override func main() {
+            if isCancelled { return }
+            guard let asset = item.asset else { return }
+
+            let s = LXPhotoBackupManager.shared?.estimateAssetSize(asset) ?? 0
+            if isCancelled { return }
+
+            item.fileSize = s       // 仅写回自身
+            result = s
         }
+    }
+
+    func calculateTotalSize(for items: [MediaItem], completion: @escaping (Int64) -> Void) {
+        // 取消上一轮，防止旧回调插队
+        sizeCalcQueue.cancelAllOperations()
+
+        guard !items.isEmpty else {
+            DispatchQueue.main.async { completion(0) }
+            return
+        }
+
+        // 生成一批独立的计算 op
+        let ops = items.map { SizeCalcOperation(item: $0) }
+
+        // 收尾 op：聚合并回调
+        let finishOp = BlockOperation { [weak self] in
+            guard let self = self, !self.isCancelled else { return }
+            let total = ops.reduce(Int64(0)) { $0 + $1.result }
+            DispatchQueue.main.async { completion(total) }
+        }
+        ops.forEach { finishOp.addDependency($0) }
+
+        sizeCalcQueue.addOperations(ops + [finishOp], waitUntilFinished: false)
     }
     
     // Helper function to estimate copy time based on file size

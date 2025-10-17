@@ -47,6 +47,8 @@ class LXSelectDriveView: LXBaseView, UIDocumentPickerDelegate, UITableViewDelega
     }
     
     deinit{
+        // LXSelectDriveView 的通知没有移除（容易在已销毁对象上回调）
+        NotificationCenter.default.removeObserver(self)
         stopDiskMonitoring()
     }
 

@@ -128,7 +128,14 @@ class LXAlbumBackupSetupView: LXBaseView, UIScrollViewDelegate, LXSelectAlbumVie
     }
     
     deinit {
-       print(message: "[deinit]--LXAlbumBackupSetupView")
+        logInfo("[deinit]--LXAlbumBackupSetupView")
+        
+        // 清理逻辑
+        scrollView.delegate = nil
+        driveView.selectDriveNextClosure = nil
+        albumsView.selectAlbumsNextClosure = nil
+        setupView.finishClosure = nil
+        driveView.stopDiskMonitoring()
     }
 
     private func setupViews() {
