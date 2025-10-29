@@ -34,7 +34,7 @@ class LXRetellRecoveryKeyView: LXBaseView {
         let contentLabel = UILabel()
         contentLabel.numberOfLines = 0
         contentLabel.lineBreakMode = .byWordWrapping
-        contentLabel.text = "app_nfc_enter_recovery_key".lx_localized()
+        contentLabel.text = "app_nfc_tap_enter_recovery_key".lx_localized()
         contentLabel.font = UIFont.systemFont(ofSize: 28, weight: .semibold)
         contentLabel.textAlignment = .left
         contentLabel.textColor = getLexarColor(type:.color_text0)

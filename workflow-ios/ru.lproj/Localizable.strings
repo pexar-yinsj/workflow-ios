@@ -310,6 +310,7 @@
 "app_nfc_create_recovery_key" = "Что делать, если я забуду свой пароль?";
 "app_nfc_create_now" = "Создать сейчас";
 "app_nfc_enter_recovery_key" = "Вставьте или введите ключ восстановления";
+"app_nfc_tap_enter_recovery_key" = "Проверить ключ восстановления";
 "app_nfc_enter_recovery_key_tip" = "Нажмите на 12 слов, чтобы проверить ваш ключ восстановления.";
 "app_nfc_learn_recovery_key_complete_tip" = "Ваш ключ восстановления успешно проверен. Ваш Lexar TouchLock SSD теперь готов к безопасному использованию.";
 "app_nfc_reader_ready_to_scan_tip" = "*Смотрите на приведенную выше схему, чтобы найти область обнаружения.";

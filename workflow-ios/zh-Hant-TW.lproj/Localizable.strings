@@ -311,6 +311,7 @@
 "app_nfc_create_recovery_key" = "如果我忘記了密碼怎麼辦？";
 "app_nfc_create_now" = "立即創建";
 "app_nfc_enter_recovery_key" = "貼上或輸入恢復密鑰";
+"app_nfc_tap_enter_recovery_key" = "驗證恢復密鑰";
 "app_nfc_enter_recovery_key_tip" = "點擊這 12 個單詞以驗證您的恢復密鑰";
 "app_nfc_learn_recovery_key_complete_tip" = "復原密鑰已成功驗證，您的 Lexar TouchLock SSD 已可安全使用";
 "app_nfc_reader_ready_to_scan_tip" = "*請參考上方圖示以找到感應區域";

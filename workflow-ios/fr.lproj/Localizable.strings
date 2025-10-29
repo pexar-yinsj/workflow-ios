@@ -310,6 +310,7 @@
 "app_nfc_create_recovery_key" = "Que faire si j'oublie mon mot de passe ?";
 "app_nfc_create_now" = "Créer maintenant";
 "app_nfc_enter_recovery_key" = "Collez ou entrez la clé de récupération";
+"app_nfc_tap_enter_recovery_key" = "Vérifier la clé de récupération";
 "app_nfc_enter_recovery_key_tip" = "Touchez les 12 mots pour vérifier votre clé de récupération.";
 "app_nfc_learn_recovery_key_complete_tip" = "Votre clé de récupération a été vérifiée avec succès. Votre Lexar TouchLock SSD est maintenant prêt à être utilisé en toute sécurité.";
 "app_nfc_reader_ready_to_scan_tip" = "*Référez-vous au schéma ci-dessus pour trouver la zone de détection.";
