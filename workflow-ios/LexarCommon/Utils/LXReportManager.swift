@@ -23,7 +23,7 @@ import UMCommon
 #elseif INTERNATIONAL
 import FirebaseCore
 import FirebaseAnalytics
-//import FirebaseCrashlytics
+import FirebaseCrashlytics
 #elseif DEV_ENV
 import UMCommon
 // Additional local configuration imports can be added here
@@ -62,6 +62,18 @@ class LXReportManager {
         #endif
         #elseif INTERNATIONAL
                 FirebaseApp.configure()
+        
+                // ⚠️ 关键：启用 Crashlytics 收集（你缺少这行！）
+                #if DEBUG
+                Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+                #endif
+        
+                // 可选：添加自定义Key用于调试（不需要userID）
+                #if DEBUG
+                        Crashlytics.crashlytics().setCustomValue("debug", forKey: "build_type")
+                #else
+                        Crashlytics.crashlytics().setCustomValue("release", forKey: "build_type")
+                #endif
                 
         #elseif DEV_ENV
                 UMConfigure.initWithAppkey(ReportConfig.umengAppKey_Dev, channel: ReportConfig.appChannel_Dev)

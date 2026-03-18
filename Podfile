@@ -44,7 +44,7 @@ def data_reporting_pods(target)
     pod 'UMAPM', :modular_headers => true # 友盟性能监控
   when 'Lexar-International'
     pod 'FirebaseAnalytics'
-#    pod 'FirebaseCrashlytics'
+    pod 'FirebaseCrashlytics' # Fire crash上报
 #    pod 'FirebasePerformance'
   when 'Lexar'
     # Choose dependencies based on the environment, or include both sets if needed

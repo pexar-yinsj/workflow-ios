@@ -65,6 +65,22 @@ extension String {
         
         return String(format: "%.2f %@", size, units[index])
     }
+    
+    /// 十进制：与 Files 更一致（GB/TB）
+    static func formatDiskSizeToStringDecimal(_ bytes: Int64?) -> String {
+        guard let bytes = bytes, bytes >= 0 else { return "Invalid size" }
+
+        let units = ["B", "KB", "MB", "GB", "TB"]
+        var size = Double(bytes)
+        var index = 0
+
+        while size >= 1000 && index < units.count - 1 {
+            size /= 1000
+            index += 1
+        }
+
+        return String(format: "%.2f %@", size, units[index])
+    }
 }
 
 extension String {

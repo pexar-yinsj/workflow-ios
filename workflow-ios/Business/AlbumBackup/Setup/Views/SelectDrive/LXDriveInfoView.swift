@@ -263,12 +263,13 @@ class LXDriveInfoView: UIView {
     
     // Helper method to format bytes into GB with one decimal precision
     private func formatBytesToGBOrTB(_ bytes: Int64) -> String {
-        let gbSize = Double(bytes) / pow(1024, 3) // 1GB = 1024^3 bytes
-        let tbSize = Double(bytes) / pow(1024, 4) // 1TB = 1024^4 bytes
+        let gbSize = Double(bytes) / 1_000_000_000
+        let tbSize = Double(bytes) / 1_000_000_000_000
+
         if tbSize >= 1 {
-            return String(format: "%.1f TB", tbSize) // 保留1位小数
+            return String(format: "%.2f TB", tbSize)
         } else {
-            return String(format: "%.1f GB", gbSize)
+            return String(format: "%.2f GB", gbSize)
         }
     }
 

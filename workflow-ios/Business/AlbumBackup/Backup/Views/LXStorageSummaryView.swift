@@ -99,13 +99,13 @@ class LXStorageSummaryView: UIView {
     public func refreshDiskInfo(ssdUrl: URL) {
         // Fetch disk information
         if let diskInfo = LXExternalSSDMediaAccess.shared.getSSDDiskInfo(from: ssdUrl) {
-            let totalSizeStr = String.formatDiskSizeToString(diskInfo.total)
-            let availableSizeStr = String.formatDiskSizeToString(diskInfo.available)
+            let totalSizeStr = String.formatDiskSizeToStringDecimal(diskInfo.total)
+            let availableSizeStr = String.formatDiskSizeToStringDecimal(diskInfo.available)
             let usedSize = diskInfo.total - diskInfo.available
 
             runOnMainThread { [self] in
                 self.storageLabel.text = String(format:  "app_album_used_space_space".lx_localized(),availableSizeStr, totalSizeStr)
-                self.usedLabel.text = String(format:"app_filemanager_used_tip".lx_localized(), "\(String.formatDiskSizeToString(usedSize))")
+                self.usedLabel.text = String(format:"app_filemanager_used_tip".lx_localized(), "\(String.formatDiskSizeToStringDecimal(usedSize))")
                 self.progressView.progress = Float(usedSize) / Float(diskInfo.total)
             }
 
