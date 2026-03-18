@@ -308,6 +308,7 @@
 "app_nfc_create_recovery_key" = "如果我忘记了密码怎么办？";
 "app_nfc_create_now" = "立即创建";
 "app_nfc_enter_recovery_key" = "粘贴或输入恢复密钥";
+"app_nfc_tap_enter_recovery_key" = "验证恢复密钥";
 "app_nfc_enter_recovery_key_tip" = "点击这 12 个单词以验证您的恢复密钥";
 "app_nfc_learn_recovery_key_complete_tip" = "恢复密钥已成功验证，您的Lexar TouchLock SSD可以安全使用";
 "app_nfc_reader_ready_to_scan_tip" = "*请参考上方图示以找到感应区域";

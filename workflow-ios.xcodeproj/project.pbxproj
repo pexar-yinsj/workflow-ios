@@ -804,9 +804,6 @@
 		E9D4F3CD2CDA0E3400235609 /* LXListEmptyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D4F3CC2CDA0E3400235609 /* LXListEmptyView.swift */; };
 		E9E8DEE92CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEE82CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift */; };
 		E9E8DEED2CA5781F00EB71FA /* LXClickableLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */; };
-		E9FA803C2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FA803B2EA1E75E0002A916 /* LXAsyncBlockOperation.swift */; };
-		E9FA803D2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FA803B2EA1E75E0002A916 /* LXAsyncBlockOperation.swift */; };
-		E9FA803E2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FA803B2EA1E75E0002A916 /* LXAsyncBlockOperation.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1223,7 +1220,6 @@
 		E9D4F3CC2CDA0E3400235609 /* LXListEmptyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXListEmptyView.swift; sourceTree = "<group>"; };
 		E9E8DEE82CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXSelectSystemAlbumsVC.swift; sourceTree = "<group>"; };
 		E9E8DEEC2CA5781F00EB71FA /* LXClickableLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXClickableLabel.swift; sourceTree = "<group>"; };
-		E9FA803B2EA1E75E0002A916 /* LXAsyncBlockOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAsyncBlockOperation.swift; sourceTree = "<group>"; };
 		FF99B17CEDC2BC188E48B35D /* Pods-Lexar-International.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.debug.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -2110,7 +2106,6 @@
 				E9C12DE32CA0FF170009E939 /* LXExternalSSDMediaAccess.swift */,
 				E9C12DCA2C9C10210009E939 /* LXPhotosAccess.swift */,
 				E92A70442CB8F40B006851BB /* MediaItem.swift */,
-				E9FA803B2EA1E75E0002A916 /* LXAsyncBlockOperation.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -2442,13 +2437,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar/Pods-Lexar-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2463,13 +2454,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic/Pods-Lexar-Domestic-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2484,13 +2471,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International/Pods-Lexar-International-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2527,13 +2510,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International-Appclips/Pods-Lexar-International-Appclips-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-International-Appclips/Pods-Lexar-International-Appclips-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2636,13 +2615,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic-Appclips/Pods-Lexar-Domestic-Appclips-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Lexar-Domestic-Appclips/Pods-Lexar-Domestic-Appclips-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2676,7 +2651,6 @@
 				E9C12DCD2C9C25090009E939 /* LXPhoneMediaListView.swift in Sources */,
 				DE0024652DB6182D00D2EC58 /* LXDiscordModel.swift in Sources */,
 				E91B93F02CF0653200A19629 /* LXURLExtensions.swift in Sources */,
-				E9FA803C2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */,
 				DE0024422DB0D9D300D2EC58 /* LXBusinessError.swift in Sources */,
 				D34996232D0ACC3000CEA435 /* LXAlertView.swift in Sources */,
 				E98146302CE6281C009A9E91 /* NSFileHandleHelper.m in Sources */,
@@ -2996,7 +2970,6 @@
 				E9C50C2F2D22C0A40097F1DA /* LXDatabaseCleanupService.swift in Sources */,
 				E981453B2CE1E5DC009A9E91 /* LXPrivacyVC.swift in Sources */,
 				DE0024662DB6182D00D2EC58 /* LXDiscordModel.swift in Sources */,
-				E9FA803E2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */,
 				E91B93F12CF0653200A19629 /* LXURLExtensions.swift in Sources */,
 				DE0024412DB0D9D300D2EC58 /* LXBusinessError.swift in Sources */,
 				E97B0C112D01CE1A005DD78B /* LXAutoBackupSetupCell.swift in Sources */,
@@ -3226,7 +3199,6 @@
 				E9C50C302D22C0A40097F1DA /* LXDatabaseCleanupService.swift in Sources */,
 				E981459E2CE1E5F2009A9E91 /* LXPrivacyVC.swift in Sources */,
 				DE0024672DB6182D00D2EC58 /* LXDiscordModel.swift in Sources */,
-				E9FA803D2EA1E75E0002A916 /* LXAsyncBlockOperation.swift in Sources */,
 				E91B93F22CF0653200A19629 /* LXURLExtensions.swift in Sources */,
 				DE0024432DB0D9D300D2EC58 /* LXBusinessError.swift in Sources */,
 				E97B0C122D01CE1B005DD78B /* LXAutoBackupSetupCell.swift in Sources */,
@@ -3764,7 +3736,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -3785,7 +3757,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3811,7 +3783,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-International-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
@@ -3832,7 +3804,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3858,7 +3830,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3879,7 +3851,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3901,7 +3873,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3922,7 +3894,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3945,7 +3917,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3971,7 +3943,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4000,7 +3972,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -4026,7 +3998,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4054,7 +4026,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -4080,7 +4052,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4108,7 +4080,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer: Erwen Chen (6DW6NC7JP5)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -4142,7 +4114,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D INTERNATIONAL";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4171,7 +4143,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -4195,7 +4167,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D INTERNATIONAL";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4223,7 +4195,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 8ZVW5C952F;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -4247,7 +4219,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.3;
+				MARKETING_VERSION = 3.2.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D INTERNATIONAL";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.workflowintl;
 				PRODUCT_NAME = "$(TARGET_NAME)";

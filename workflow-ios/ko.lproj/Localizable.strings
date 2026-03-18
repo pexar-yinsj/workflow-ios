@@ -310,6 +310,7 @@
 "app_nfc_create_recovery_key" = "비밀번호를 잊어버리면 어떻게 되나요?";
 "app_nfc_create_now" = "지금 생성";
 "app_nfc_enter_recovery_key" = "복구 키를 붙여넣거나 입력하세요";
+"app_nfc_tap_enter_recovery_key" = "복구 키 확인";
 "app_nfc_enter_recovery_key_tip" = "복구 키를 확인하려면 12개의 단어를 탭하세요.";
 "app_nfc_learn_recovery_key_complete_tip" = "복구 키가 성공적으로 확인되었습니다. Lexar TouchLock SSD가 이제 안전하게 사용할 준비가 되었습니다.";
 "app_nfc_reader_ready_to_scan_tip" = "*위의 다이어그램을 참조하여 감지 영역을 찾으십시오.";
