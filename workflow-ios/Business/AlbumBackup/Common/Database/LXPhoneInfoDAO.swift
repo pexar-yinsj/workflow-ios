@@ -137,3 +137,75 @@ final class LXPhoneInfoDAO {
         return Int(s[start..<end])
     }
 }
+
+// MARK: -- 列表查询
+extension LXPhoneInfoDAO {
+    
+    // 拉取所有设备列表
+    func fetchAllPhones() -> [LXPhoneRecord] {
+        guard dbQueue != nil else { return [] }
+
+        do {
+            return try self.dbQueue.safeRead(defaultValue: []) { db in
+                try LXPhoneRecord.fetchAll(
+                    db,
+                    sql: "SELECT * FROM \(phoneTable) ORDER BY updated_at DESC, id DESC"
+                )
+            }
+        } catch {
+            logError("[LXPhoneInfoDAO] fetchAllPhones error: \(error)")
+            return []
+        }
+    }
+    
+    // 拉取“其他设备”列表
+    func fetchOtherPhones() -> [LXPhoneRecord] {
+        guard let dbQueue else { return [] }
+
+        do {
+            let currentUID = UIDevice.persistentVendorID
+            return try self.dbQueue.safeRead(defaultValue: []) { db in
+                try LXPhoneRecord.fetchAll(
+                    db,
+                    sql: """
+                    SELECT * FROM \(phoneTable)
+                    WHERE unique_device_id != ?
+                    ORDER BY updated_at DESC, id DESC
+                    """,
+                    arguments: [currentUID]
+                )
+            }
+        } catch {
+            logError("[LXPhoneInfoDAO] fetchOtherPhones error: \(error)")
+            return []
+        }
+    }
+    
+    // 拉取当前设备记录
+    func fetchCurrentPhone() -> LXPhoneRecord? {
+        fetchPhone(by: UIDevice.persistentVendorID)
+    }
+    
+    // 判断是不是当前本机
+    func isCurrentPhone(uniqueDeviceId: String) -> Bool {
+        uniqueDeviceId == UIDevice.persistentVendorID
+    }
+    
+    // 根据 uniqueDeviceId 拉取单条记录
+    func fetchPhone(by uniqueDeviceId: String) -> LXPhoneRecord? {
+        guard let dbQueue else { return nil }
+
+        do {
+            return try self.dbQueue.safeRead(defaultValue: nil) { db in
+                try LXPhoneRecord.fetchOne(
+                    db,
+                    sql: "SELECT * FROM \(phoneTable) WHERE unique_device_id = ? LIMIT 1",
+                    arguments: [uniqueDeviceId]
+                )
+            }
+        } catch {
+            logError("[LXPhoneInfoDAO] fetchPhone error: \(error)")
+            return nil
+        }
+    }
+}
