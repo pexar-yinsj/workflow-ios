@@ -75,4 +75,8 @@ extension LXPhoneRecord {
     var isCurrentDevice: Bool {
         uniqueDeviceId == UIDevice.persistentVendorID
     }
+    
+    var displayTitle: String {
+        isCurrentDevice ? "本机" : modelName
+    }
 }

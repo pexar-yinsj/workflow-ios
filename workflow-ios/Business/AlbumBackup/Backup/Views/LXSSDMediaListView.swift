@@ -231,6 +231,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         loadMediaFromSSD()
         refreshStorageViewInfo()
+        loadDeviceTabData()
     }
     
     private func clearMediamItemsAndRefreshCollecitonView() {
