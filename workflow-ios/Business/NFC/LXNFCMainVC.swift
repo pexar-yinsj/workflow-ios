@@ -312,7 +312,7 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
     
     // MARK: - LXNFCSessionDelegate
     
-    func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+    func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?) {
         guard process == .nfc_unlock else { return }
         self.removeScanCardView()
         if resultState == .nfc_session_userCancle {
@@ -341,6 +341,7 @@ extension LXNFCMainVC: LXNFCSessionDelegate {
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 解锁成功
             logInfo("===== NFC unlock sucess")
+            LXNFCCardLockManager.shared.resetLock(serialNumber: serialNumber)
             // 如果是解锁流程，需要弹出灯灭的指示
             LXNFCResultHandler.presentLightGuideActionSheet(title: "app_nfc_device_unlocked".lx_localized(), description: "app_nfc_check_led_decrypt_tip".lx_localized())
             return

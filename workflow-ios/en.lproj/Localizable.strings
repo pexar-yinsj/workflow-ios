@@ -396,3 +396,19 @@
 
 
 "drive_file_deleted" = "This item has been deleted and is no longer accessible.";
+
+
+"app_nfc_device_temporarily_locked" = "Device Temporarily Locked";
+"app_nfc_too_many_attempts" = "Too many attempts.";
+"app_nfc_try_again_minutes" = "Please try again in %s minutes.";
+"app_nfc_try_again_minutes_ios" = "Please try again in %@ minutes.";
+"app_nfc_try_again_hours" = "Please try again in %s hours.";
+"app_nfc_try_again_hours_ios" = "Please try again in %@ hours.";
+"app_nfc_attempts_left_warning" = "%s attempts remaining. Further failures will";
+"app_nfc_attempts_left_warning_ios" = "%@ attempts remaining.Further failures will";
+"app_nfc_lock_warning" = "LOCK THE DEVICE";
+"app_common_and" = "and";
+"app_nfc_erase_data" = "ERASE ALL DATA.";
+"app_nfc_device_locked" = "Device Locked";
+"app_nfc_device_locked_description" = "Device locked after multiple incorrect attempts. Data erased for security.";
+"app_nfc_contact_support" = "Please contact support to restore.";

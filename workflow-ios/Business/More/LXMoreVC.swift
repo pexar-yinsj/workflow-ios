@@ -71,7 +71,7 @@ class LXMoreVC: LXBaseViewController, LXDiscordViewDelegate {
             make.left.equalTo(24)
             make.right.equalTo(-24)
             make.top.equalTo(titleView.snp.bottom).offset(24)
-            make.bottom.equalTo(-(95 + 24))
+            make.bottom.equalTo(-(CGFloat(95 + 24)))
         }
     }
     

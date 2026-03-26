@@ -25,6 +25,8 @@ class LXAlertView: UIView {
     
     private static var shared: LXAlertView = LXAlertView()
     
+    private var countDownTimer: DispatchSourceTimer?
+    
     // MARK: - UI Elements
     // container View
     private lazy var containerView: UIView = {
@@ -71,6 +73,34 @@ class LXAlertView: UIView {
         return descriptionLabel
     }()
     
+    // warning Label
+    private lazy var warningLabel: UILabel = {
+        let warningLabel = UILabel()
+        warningLabel.font = .systemFont(ofSize: 13, weight: .regular)
+        warningLabel.textColor = getLexarColor(type: .color_primary_default)
+        warningLabel.textAlignment = .center
+        warningLabel.text = ""
+        warningLabel.lineBreakMode = .byWordWrapping
+        warningLabel.numberOfLines = 0
+        
+        warningLabel.translatesAutoresizingMaskIntoConstraints = false
+        return warningLabel
+    }()
+    
+    // 倒计时的 Label
+    private lazy var countDownLabel: UILabel = {
+        let countDownLabel = UILabel()
+        countDownLabel.font = .systemFont(ofSize: 34, weight: .regular)
+        countDownLabel.textColor = getLexarColor(type: .color_text0 )
+        countDownLabel.textAlignment = .center
+        countDownLabel.text = "00:00:00"
+        countDownLabel.lineBreakMode = .byWordWrapping
+        countDownLabel.numberOfLines = 0
+        
+        countDownLabel.translatesAutoresizingMaskIntoConstraints = false
+        return countDownLabel
+    }()
+    
     // allow button
     private lazy var allowButton: UIButton = {
         let button = UIButton(type: .custom)
@@ -107,6 +137,8 @@ class LXAlertView: UIView {
                                 title: String?,
                                 description: String?,
                                 attributedDescription: NSAttributedString?,
+                                warningStr: NSAttributedString? = nil,
+                                countDownSeconds: Int64? = 0,
                                 allowBtnTitle: String?,
                                 cancleBtnTitle: String?,
                                 allowBtnType: LXAlertButtonType = .normal,
@@ -119,6 +151,7 @@ class LXAlertView: UIView {
             
             // 先移除已有弹窗
             shared.dismissAlertView()
+            shared.invalidateCountDownTimer()
             
             let alertView = LXAlertView.shared
             alertView.resetState()
@@ -194,6 +227,36 @@ class LXAlertView: UIView {
                 previousView = descriptionLabel
             }
             
+            if let warningStr = warningStr, warningStr.length > 0 {
+                let warningLabel = alertView.warningLabel
+                warningLabel.attributedText = warningStr
+                alertContainerView.addSubview(warningLabel)
+                warningLabel.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(8)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                }
+                previousView = warningLabel
+            }
+            
+            if let countDownSeconds = countDownSeconds, countDownSeconds > 0 {
+                let countDownLabel = alertView.countDownLabel
+                alertContainerView.addSubview(countDownLabel)
+                countDownLabel.snp.makeConstraints { make in
+                    if let previous = previousView {
+                        make.top.equalTo(previous.snp.bottom).offset(8)
+                    } else {
+                        make.top.equalToSuperview().offset(24)
+                    }
+                    make.left.right.equalToSuperview().inset(24)
+                }
+                previousView = countDownLabel
+                alertView.startCountDownTimer(remainingSeconds: countDownSeconds)
+            }
+            
             if (!allowBtnTitle.isNilOrEmpty) {
                 let allowButton = alertView.allowButton
                 allowButton.setTitle(allowBtnTitle, for: .normal)
@@ -258,6 +321,7 @@ class LXAlertView: UIView {
     // 隐藏弹窗
     func dismissAlertView() {
         runOnMainThread { [weak self] in
+            self?.invalidateCountDownTimer()
             self?.endEditing(true)
             self?.removeFromSuperview()
         }
@@ -308,6 +372,32 @@ class LXAlertView: UIView {
             button.layer.borderWidth = 1
             button.layer.borderColor = getLexarColor(type: .color_text0).cgColor
         }
+    }
+    
+    // 开始倒计时
+    private func startCountDownTimer(remainingSeconds: Int64) {
+        self.invalidateCountDownTimer()
+        var timeLeft = remainingSeconds
+        countDownTimer?.cancel()
+        countDownTimer = DispatchSource.makeTimerSource(queue: .main)
+        countDownTimer?.schedule(deadline: .now(), repeating: 1)
+        countDownTimer?.setEventHandler { [weak self] in
+            guard let self = self else { return }
+            if timeLeft <= 0 {
+                self.countDownTimer?.cancel()
+                self.countDownLabel.text = "00:00:00"
+            } else {
+                self.countDownLabel.text = timeLeft.toHHMMSS
+                timeLeft -= 1
+            }
+        }
+        countDownTimer?.resume()
+    }
+    
+    // 清除定时器
+    private func invalidateCountDownTimer() {
+        countDownTimer?.cancel()
+        countDownTimer = nil
     }
     
     // MARK: - Actions

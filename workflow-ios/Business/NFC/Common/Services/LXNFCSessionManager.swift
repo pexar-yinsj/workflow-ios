@@ -27,6 +27,7 @@ import UIKit
     case nfc_session_userCancle                   // NFC 用户取消
     case nfc_session_overtime_lost_connect        // NFC 读取超时或者连接中断
     case nfc_session_invalidData                  // 读取 NFC tag 时报错，如不是 Lexar 的 SSD
+    case nfc_session_locked                       // 当前 SSD 还在锁定时间内
     case nfc_session_not_lexar_device             // 非 Lexar 的 SSD
     case nfc_session_encrypted                    // NFC SSD 已经设置密码
     case nfc_session_encrypted_inList             // NFC SSD 已经设置密码，且在首页列表中
@@ -37,7 +38,7 @@ import UIKit
 }
 
 @objc protocol LXNFCSessionDelegate: AnyObject {
-    @objc optional func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?)
+    @objc optional func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?)
 }
 
 class LXNFCSessionManager: NSObject {
@@ -293,6 +294,20 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
         if self.isAlreadyWritedData == false {
             // 首次读取出来的数据要保存，后面用来取序列号
             self.readNFCMsgModel = msgModel
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功")
+#endif
+            if isInLockDuration() {
+                // 首次读取到数据后判断是否在锁定期间
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功后判断在锁定期间")
+#endif
+                return
+            } else {
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功后判断不在锁定期间")
+#endif
+            }
         }
         
         if (currentProcess == .nfc_unknow) {
@@ -304,6 +319,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
 #if !APPCLIP
             logInfo("===== NFC 再次读取成功")
 #endif
+            self.readNFCMsgModel = msgModel
             // 说明再次读取时读到了数据，这里要取消定时器
             self.readTimeoutTimer?.invalidate()
             if let lxnfcPayload = msgModel.lxnfcPayload {
@@ -362,7 +378,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             // 如果是单次会话中的首次读取，且读取到了错误码，则不处理，只有第二次读取出了错误码才处理
             // 如密码恢复流程先输入一个错误密码，会失败，然后不拔盘的情况下输入正确密码读取时会读到错误码，这时要能写入，写入后就能成功了
             if readState == .nfc_read_error(.pw_invalid) {
-                // 设置过密码，不在在 App 首页列表中，且密码校验不通过
+                // 设置过密码，不在 App 首页列表中，且密码校验不通过
                 self.clearSession(.nfc_session_password_verify_fail)
                 return
             }
@@ -459,7 +475,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                    let lxnfcPayload = msgModel.lxnfcPayload {
                     serialNumber = lxnfcPayload.serialNumber.asciiString // 将 Data 类型的 serialNumber 转换成字符串
                 }
-                lxNFCSessionFinish(self.currentProcess, self.sessionResultState ?? .nfc_session_stateUnknow, serialNumber)
+                lxNFCSessionFinish(self.currentProcess, self.sessionResultState ?? .nfc_session_stateUnknow, serialNumber, self.readNFCMsgModel?.lxnfcPayload?.randomCode)
             }
             currentProcess = .nfc_unknow
             toVerifySecretKey = nil
@@ -480,5 +496,60 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     // 提供结果的反馈
     private func resultFeedbackNotify (_ type: UINotificationFeedbackGenerator.FeedbackType) {
         LXHaptic.resultFeedback(type)
+    }
+    
+    // 判断是否在锁定期间
+    private func isInLockDuration() -> Bool {
+        // 修改密码、密码恢复、助记词恢复流程里新增防暴力破解流程
+        if currentProcess == .nfc_modify_password ||
+            currentProcess == .nfc_password_recover ||
+            currentProcess == .nfc_recoveryKey_recover,
+           let msgModel = self.readNFCMsgModel,
+           let lxnfcPayload = msgModel.lxnfcPayload {
+            
+            let serialNumber = lxnfcPayload.serialNumber.asciiString
+            let randomCode = lxnfcPayload.randomCode
+            let localFailCount = LXNFCCardLockManager.shared.failedAttempts(serialNumber: serialNumber)  // 获取设备本地记录的失败的次数
+            
+            if LXNFCCrackProtectionHelper.shared.isAntiBF(randomCodeData: randomCode) {
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功后判断为新固件，序列号：\(serialNumber)")
+#endif
+                // 新固件
+                let index = Int(randomCode[0])
+                guard index < randomCode.count else {
+                    // 校验 index 是否越界
+                    self.clearSession(.nfc_session_not_lexar_device)
+                    return true
+                }
+                let value = randomCode[index]
+                let failCount = Int64(value)   // 读取固件中记录的失败次数
+                
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功后判断为新固件，固件中记录的失败次数：\(failCount)，本地记录的失败次数：\(localFailCount)")
+#endif
+                if failCount >= LXNFCCrackProtectionHelper.min_start_lock_pwd_attepmts && LXNFCCardLockManager.shared.isLocked(serialNumber: serialNumber) {
+#if !APPCLIP
+                    logInfo("===== NFC 首次读取成功后判断为新固件，正在锁定期间，剩余秒数：\(LXNFCCardLockManager.shared.remainingTime(serialNumber: serialNumber))")
+#endif
+                    self.clearSession(.nfc_session_locked)
+                    return true
+                }
+            } else {
+#if !APPCLIP
+            logInfo("===== NFC 首次读取成功后判断为旧固件，序列号：\(serialNumber)，本地记录的失败次数：\(localFailCount)")
+#endif
+                // 旧固件
+                if localFailCount >= LXNFCCrackProtectionHelper.min_start_lock_pwd_attepmts && LXNFCCardLockManager.shared.isLocked(serialNumber: serialNumber) {
+                    // 当前正在锁定期间
+#if !APPCLIP
+                    logInfo("===== NFC 首次读取成功后判断为旧固件，正在锁定期间，剩余秒数：\(LXNFCCardLockManager.shared.remainingTime(serialNumber: serialNumber))")
+#endif
+                    self.clearSession(.nfc_session_locked)
+                    return true
+                }
+            }
+        }
+        return false
     }
 }

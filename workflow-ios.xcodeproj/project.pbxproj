@@ -67,6 +67,26 @@
 		3AC5BD9E5B71E5CD434AD2B1 /* libPods-Lexar-International-Appclips.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 06F7CDE11D3057DD0B9D39E7 /* libPods-Lexar-International-Appclips.a */; };
 		7AAF90E9DC7BD28D54014107 /* libPods-Lexar-Domestic.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 808FF64DAE3C170563B21132 /* libPods-Lexar-Domestic.a */; };
 		90C3A20F53C44A059758E7B9 /* libPods-Lexar-Domestic-Appclips.a in Frameworks */ = {isa = PBXBuildFile; fileRef = DF92D26A79642796C214980A /* libPods-Lexar-Domestic-Appclips.a */; };
+		A0B8CDB42F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */; };
+		A0B8CDB52F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */; };
+		A0B8CDB62F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */; };
+		A0B8CDB72F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */; };
+		A0B8CDB82F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */; };
+		A0B8CDBA2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */; };
+		A0B8CDBB2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */; };
+		A0B8CDBC2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */; };
+		A0B8CDBD2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */; };
+		A0B8CDBE2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */; };
+		A0B8CDC02F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */; };
+		A0B8CDC12F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */; };
+		A0B8CDC22F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */; };
+		A0B8CDC32F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */; };
+		A0B8CDC42F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */; };
+		A0B8CDC62F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */; };
+		A0B8CDC72F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */; };
+		A0B8CDC82F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */; };
+		A0B8CDC92F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */; };
+		A0B8CDCA2F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */; };
 		AE3823910CFBA0B236141735 /* libPods-Lexar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 66829C8D650D7ED6535D3453 /* libPods-Lexar.a */; };
 		D34996232D0ACC3000CEA435 /* LXAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996222D0ACC2400CEA435 /* LXAlertView.swift */; };
 		D34996242D0ACC3000CEA435 /* LXAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34996222D0ACC2400CEA435 /* LXAlertView.swift */; };
@@ -1013,6 +1033,10 @@
 		745D3DEAA193D7667A89652A /* Pods-Lexar-Domestic-Appclips.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-Domestic-Appclips.release.xcconfig"; path = "Target Support Files/Pods-Lexar-Domestic-Appclips/Pods-Lexar-Domestic-Appclips.release.xcconfig"; sourceTree = "<group>"; };
 		7F5C17DB21F7C8F7FF9CB990 /* Pods-Lexar.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar.debug.xcconfig"; path = "Target Support Files/Pods-Lexar/Pods-Lexar.debug.xcconfig"; sourceTree = "<group>"; };
 		808FF64DAE3C170563B21132 /* libPods-Lexar-Domestic.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Lexar-Domestic.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCrackProtectionHelper.swift; sourceTree = "<group>"; };
+		A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCardLockModel.swift; sourceTree = "<group>"; };
+		A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNFCCardLockManager.swift; sourceTree = "<group>"; };
+		A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Int64+LXExtension.swift"; sourceTree = "<group>"; };
 		CE5FA416DDBD84B2412A03D0 /* Pods-Lexar-International.testflight.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Lexar-International.testflight.xcconfig"; path = "Target Support Files/Pods-Lexar-International/Pods-Lexar-International.testflight.xcconfig"; sourceTree = "<group>"; };
 		D34996222D0ACC2400CEA435 /* LXAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXAlertView.swift; sourceTree = "<group>"; };
 		D349962B2D0AE30D00CEA435 /* LXNotificationAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXNotificationAlertView.swift; sourceTree = "<group>"; };
@@ -1819,6 +1843,7 @@
 				DE76A3AB2DF7435B0033FA44 /* NFCNDEFMessage+LXExtention.swift */,
 				122B439E2C3BBA5100D05423 /* TimeInterval+Extension.swift */,
 				DE26F93B2DDDAEE500E90D35 /* LXFixedLengthArray.swift */,
+				A0B8CDC52F73C79C00357E5C /* Int64+LXExtension.swift */,
 			);
 			path = LXFoundation;
 			sourceTree = "<group>";
@@ -1906,6 +1931,7 @@
 			isa = PBXGroup;
 			children = (
 				DE4394842DD42FDB00B5898A /* LXNFCCardModel.swift */,
+				A0B8CDB92F728AC100357E5C /* LXNFCCardLockModel.swift */,
 				DE26FA0D2DE600A900E90D35 /* LXNFCParsedNDEFMsgModel.swift */,
 				DE26FA092DE5F9DD00E90D35 /* LXNFCCardPayloadModel.swift */,
 			);
@@ -1948,7 +1974,9 @@
 				DE43949E2DD49FDD00B5898A /* LXNFCCardWriter.swift */,
 				DE4C36C72DE7509500C070D8 /* LXAesCipherHelper.swift */,
 				DE76A3D42DF9C5770033FA44 /* LXNFCCardStore.swift */,
+				A0B8CDB32F7118A700357E5C /* LXNFCCrackProtectionHelper.swift */,
 				DE1FF08F2DED401600BE6B63 /* LXNFCCardKeychainStore.swift */,
+				A0B8CDBF2F7294B000357E5C /* LXNFCCardLockManager.swift */,
 				DE76A36F2DF029C00033FA44 /* LXHaptic.swift */,
 				DE4242052DF9F26800E853CD /* AESGCMHelper.swift */,
 			);
@@ -2716,6 +2744,7 @@
 				12D4AB2D2C22AFBD00D0A5CA /* LXMoreVC.swift in Sources */,
 				12FB55972C7F1D3600C4529E /* LXBackupRulesSelectView.swift in Sources */,
 				12FB558F2C7D5EBD00C4529E /* LXAlbumItem.swift in Sources */,
+				A0B8CDC22F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */,
 				DE76A3922DF4A9950033FA44 /* LXNFCSettingCardInfoVC.swift in Sources */,
 				DE26F93E2DDDAEFD00E90D35 /* LXFixedLengthArray.swift in Sources */,
 				DE3F164C2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */,
@@ -2741,6 +2770,7 @@
 				DE26F9612DDF41A200E90D35 /* MnemonicTool.swift in Sources */,
 				1283BD7A2C86B934001A6833 /* LXAlbumBackupStatusView.swift in Sources */,
 				12D0EB5D2C2BC2A100E6E84A /* LexarDiskInfoView.swift in Sources */,
+				A0B8CDB62F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */,
 				E9C12DC42C9AD9710009E939 /* LXAppStateManager.swift in Sources */,
 				DE275C862D2CC89F005819F8 /* LXWeakProxy.swift in Sources */,
 				D3A2508E2D0A7E71002DF812 /* LXLocalNotificationService.swift in Sources */,
@@ -2831,6 +2861,7 @@
 				DE4394AB2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9402DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9502DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				A0B8CDBB2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */,
 				E90F60A22E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				12DC8DB72C0D97D600330F35 /* SceneDelegate.swift in Sources */,
 				DE51574D2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
@@ -2875,6 +2906,7 @@
 				12FB55952C7DB59200C4529E /* LXSelectBackupRuleView.swift in Sources */,
 				DE26FA102DE600CD00E90D35 /* LXNFCParsedNDEFMsgModel.swift in Sources */,
 				DE26F9222DDD6B6900E90D35 /* LXGenerateRecoveryKeyVC.swift in Sources */,
+				A0B8CDCA2F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */,
 				E9E8DEE92CA52E7900EB71FA /* LXSelectSystemAlbumsVC.swift in Sources */,
 				E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */,
 				DE26FA0A2DE5F9EC00E90D35 /* LXNFCCardPayloadModel.swift in Sources */,
@@ -2886,6 +2918,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A0B8CDBE2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */,
 				DE59D1182E1772F10094873B /* Data+LXExtension.swift in Sources */,
 				DE59D1172E1772E60094873B /* LXRouter.swift in Sources */,
 				DE59D1162E1772DB0094873B /* LXAlertView.swift in Sources */,
@@ -2904,6 +2937,7 @@
 				DE59D1082E17721B0094873B /* LXEntityButton.swift in Sources */,
 				DE59D1072E17720E0094873B /* String+LXExtension.swift in Sources */,
 				DE59D1062E1771FB0094873B /* LXNFCLightGuideActionSheet.swift in Sources */,
+				A0B8CDC82F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */,
 				DE59D1052E1771E80094873B /* UIColor+LXUIKit.swift in Sources */,
 				DE59D1042E1771DA0094873B /* LXNFCCardWriter.swift in Sources */,
 				DE5157512E1E73C70048E175 /* LXDebouncer.swift in Sources */,
@@ -2912,6 +2946,7 @@
 				DE59D1012E1770F90094873B /* LXNFCCardStore.swift in Sources */,
 				DE59D1002E1770EA0094873B /* LXNFCCardModel.swift in Sources */,
 				DE59D0FF2E1770C90094873B /* AESGCMHelper.swift in Sources */,
+				A0B8CDC12F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */,
 				DE59D0FE2E17709B0094873B /* AppDesignValues.swift in Sources */,
 				DE59D0FD2E17708B0094873B /* LXAesCipherHelper.swift in Sources */,
 				DE59D0FC2E17707F0094873B /* LXActionSheetVC.swift in Sources */,
@@ -2920,6 +2955,7 @@
 				DE59D0F92E176FD00094873B /* LXNFCConst.swift in Sources */,
 				DE59D0F82E176F8A0094873B /* LXHaptic.swift in Sources */,
 				DE0D20902E03E6AE006C83B6 /* UIWindow+LXExtension.swift in Sources */,
+				A0B8CDB42F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */,
 				DE59D0B82E165ABE0094873B /* UIScreen+LXExtension.swift in Sources */,
 				DE57B6F32E138642001E1398 /* LXMMKVModuleKeys.swift in Sources */,
 				DE0D20922E03E6B7006C83B6 /* LXActivityIndicator.swift in Sources */,
@@ -2931,6 +2967,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A0B8CDBA2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */,
 				DE4242CB2DFA062800E853CD /* LXNFCResultHandler.swift in Sources */,
 				DE42420A2DF9FA1600E853CD /* LXHaptic.swift in Sources */,
 				DE4243062DFA696300E853CD /* LXNFCConst.swift in Sources */,
@@ -2949,6 +2986,7 @@
 				DE4242E02DFA06C000E853CD /* LXNFCCardReader.swift in Sources */,
 				DE4242E12DFA06C600E853CD /* LXNFCCardWriter.swift in Sources */,
 				DE4242622DFA029B00E853CD /* UIColor+LXUIKit.swift in Sources */,
+				A0B8CDC62F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */,
 				DE57B6F02E0CE7E0001E1398 /* LXNFCLightGuideActionSheet.swift in Sources */,
 				DE4242132DF9FC1900E853CD /* String+LXExtension.swift in Sources */,
 				DE4242EC2DFA0C0A00E853CD /* LXEntityButton.swift in Sources */,
@@ -2957,6 +2995,7 @@
 				DE0D20912E03E6B7006C83B6 /* LXActivityIndicator.swift in Sources */,
 				DE42420C2DF9FA5500E853CD /* LXNFCParsedNDEFMsgModel.swift in Sources */,
 				DE4242F52DFA111B00E853CD /* UIButton+LXExtension.swift in Sources */,
+				A0B8CDC42F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */,
 				DE4242122DF9FBE400E853CD /* MacroDefines.swift in Sources */,
 				DE4242F42DFA110300E853CD /* LXNavigationBar.swift in Sources */,
 				DE42420D2DF9FA5A00E853CD /* LXNFCCardPayloadModel.swift in Sources */,
@@ -2965,6 +3004,7 @@
 				DE4242102DF9FB2F00E853CD /* LXNFCCardManager.swift in Sources */,
 				DE4242F62DFA116300E853CD /* UIView+LXExtension.swift in Sources */,
 				DE4242F22DFA0EBF00E853CD /* UIImage+Extension.swift in Sources */,
+				A0B8CDB72F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */,
 				DE4242112DF9FB9100E853CD /* LXAlertView.swift in Sources */,
 				DE42430D2DFA7E4B00E853CD /* LXRouter.swift in Sources */,
 				DE4242DF2DFA06AF00E853CD /* Data+LXExtension.swift in Sources */,
@@ -3036,6 +3076,7 @@
 				E98145442CE1E5DC009A9E91 /* UIColor+LXUIKit.swift in Sources */,
 				E97B0C292D01D04F005DD78B /* LXPhoneMediaListView.swift in Sources */,
 				E97B0C492D01D175005DD78B /* LXVideoPlayController.swift in Sources */,
+				A0B8CDC02F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */,
 				DE76A3902DF4A9950033FA44 /* LXNFCSettingCardInfoVC.swift in Sources */,
 				DE26F93C2DDDAEFD00E90D35 /* LXFixedLengthArray.swift in Sources */,
 				DE3F164D2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */,
@@ -3061,6 +3102,7 @@
 				DE26F9622DDF41A200E90D35 /* MnemonicTool.swift in Sources */,
 				E97B0C212D01CE74005DD78B /* LXToBackupListVC.swift in Sources */,
 				DE00241E2DB0919C00D2EC58 /* LXAPIEndpoint.swift in Sources */,
+				A0B8CDB82F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */,
 				E98145492CE1E5DC009A9E91 /* LXSettingVC.swift in Sources */,
 				DE3F164A2D196134001FA3C0 /* String+LXExtension.swift in Sources */,
 				E9C50C2D2D22C09F0097F1DA /* LXFileDAO.swift in Sources */,
@@ -3151,6 +3193,7 @@
 				DE4394AD2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9422DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9522DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				A0B8CDBD2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */,
 				E90F60A32E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				E97B0C3D2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
 				DE51574F2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
@@ -3195,6 +3238,7 @@
 				E97B0C132D01CE34005DD78B /* LXBackupSetupDriveCell.swift in Sources */,
 				DE26FA0F2DE600CD00E90D35 /* LXNFCParsedNDEFMsgModel.swift in Sources */,
 				DE26F9202DDD6B6900E90D35 /* LXGenerateRecoveryKeyVC.swift in Sources */,
+				A0B8CDC72F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */,
 				E981457A2CE1E5DC009A9E91 /* LexarSetNameView.swift in Sources */,
 				E981457C2CE1E5DC009A9E91 /* LXSelectBackupRuleView.swift in Sources */,
 				DE26FA0C2DE5F9EC00E90D35 /* LXNFCCardPayloadModel.swift in Sources */,
@@ -3266,6 +3310,7 @@
 				E98145A72CE1E5F2009A9E91 /* UIColor+LXUIKit.swift in Sources */,
 				E97B0C2A2D01D050005DD78B /* LXPhoneMediaListView.swift in Sources */,
 				E97B0C4A2D01D176005DD78B /* LXVideoPlayController.swift in Sources */,
+				A0B8CDC32F7294B100357E5C /* LXNFCCardLockManager.swift in Sources */,
 				DE76A3912DF4A9950033FA44 /* LXNFCSettingCardInfoVC.swift in Sources */,
 				DE26F93D2DDDAEFD00E90D35 /* LXFixedLengthArray.swift in Sources */,
 				DE3F164E2D1A84B0001FA3C0 /* String+LXLocalized.swift in Sources */,
@@ -3291,6 +3336,7 @@
 				DE26F9602DDF41A200E90D35 /* MnemonicTool.swift in Sources */,
 				E97B0C222D01CE74005DD78B /* LXToBackupListVC.swift in Sources */,
 				DE0024202DB0919C00D2EC58 /* LXAPIEndpoint.swift in Sources */,
+				A0B8CDB52F7118FD00357E5C /* LXNFCCrackProtectionHelper.swift in Sources */,
 				E98145AC2CE1E5F2009A9E91 /* LXSettingVC.swift in Sources */,
 				DE3F16492D196134001FA3C0 /* String+LXExtension.swift in Sources */,
 				E9C50C2E2D22C09F0097F1DA /* LXFileDAO.swift in Sources */,
@@ -3381,6 +3427,7 @@
 				DE4394AC2DD5E73D00B5898A /* LXAddNFCDeviceSheetModel.swift in Sources */,
 				DE26F9412DDDC98A00E90D35 /* LXVerifyRecoveryKeyVC.swift in Sources */,
 				DE26F9512DDF126100E90D35 /* MnemonicWordList.swift in Sources */,
+				A0B8CDBC2F728AD100357E5C /* LXNFCCardLockModel.swift in Sources */,
 				E90F60A42E4EE19500A00A32 /* LXPhoneInfoDAO.swift in Sources */,
 				E97B0C3E2D01D0DB005DD78B /* LXSourceSwitchTabBar.swift in Sources */,
 				DE51574E2E1E72DC0048E175 /* LXDebouncer.swift in Sources */,
@@ -3425,6 +3472,7 @@
 				E97B0C142D01CE35005DD78B /* LXBackupSetupDriveCell.swift in Sources */,
 				DE26FA0E2DE600CD00E90D35 /* LXNFCParsedNDEFMsgModel.swift in Sources */,
 				DE26F9212DDD6B6900E90D35 /* LXGenerateRecoveryKeyVC.swift in Sources */,
+				A0B8CDC92F73C7AD00357E5C /* Int64+LXExtension.swift in Sources */,
 				E98145DD2CE1E5F2009A9E91 /* LexarSetNameView.swift in Sources */,
 				E98145DF2CE1E5F2009A9E91 /* LXSelectBackupRuleView.swift in Sources */,
 				DE26FA0B2DE5F9EC00E90D35 /* LXNFCCardPayloadModel.swift in Sources */,
@@ -3858,7 +3906,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3879,7 +3927,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.5;
+				MARKETING_VERSION = 3.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3901,7 +3949,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"Lexar-Domestic-Appclips/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3922,7 +3970,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.5;
+				MARKETING_VERSION = 3.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership.clip;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3945,7 +3993,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Comic Zhang (Y6J6S4696K)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -3971,7 +4019,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.5;
+				MARKETING_VERSION = 3.3.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4000,7 +4048,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -4026,7 +4074,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.5;
+				MARKETING_VERSION = 3.3.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4054,7 +4102,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = Y8HM6WR2DV;
@@ -4080,7 +4128,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.5;
+				MARKETING_VERSION = 3.3.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/AttributedString/AttributedString.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/ProgressHUD/ProgressHUD.modulemap\" -Xcc -fmodule-map-file=\"${PODS_CONFIGURATION_BUILD_DIR}/SnapKit/SnapKit.modulemap\" -D DOMESTIC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.lexar.membership;
 				PRODUCT_NAME = "$(TARGET_NAME)";

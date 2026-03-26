@@ -148,7 +148,7 @@ class LXNFCCardReader: NSObject {
 #if !APPCLIP
             logInfo("===== NFC read isLexarSSD msg：\(msg)")
 #endif
-        guard let message = msg, message.records.count == 3 else {
+        guard let message = msg, message.records.count > 2 else {
 #if !APPCLIP
             logInfo("===== NFC read is not lexar SSD 1, msg：\(msg)")
 #endif
@@ -173,7 +173,7 @@ class LXNFCCardReader: NSObject {
     
     // 将扫描 SSD 接收到的 NFCNDEFMessage 序列化为 LXNFCParsedNDEFMsgModel
     private static func parseNDEFMessage(_ message: NFCNDEFMessage) -> LXNFCParsedNDEFMsgModel? {
-        guard message.records.count == 3 else { // 首次读取的时候 record 为 3 个，再次读取的时候为 1 个
+        guard message.records.count > 2 else {
             return nil
         }
         

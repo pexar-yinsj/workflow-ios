@@ -138,6 +138,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
             newNFCCardModel.card_name = self.cardName ?? serialNumber
             newNFCCardModel.secret_key = self.toVerifySecretKey
+            LXNFCCardLockManager.shared.resetLock(serialNumber: serialNumber)
             self.navigationController?.pushViewController(LXNFCBindSuccessVC(model: newNFCCardModel, proccess: .nfc_bind), animated: true)
             return
         }
@@ -188,7 +189,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     }
     
     // 处理通过密码恢复流程 NFC 会话返回
-    private func handleRecoveryWithPwProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+    private func handleRecoveryWithPwProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?) {
         guard process == .nfc_password_recover else { return }
         
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
@@ -198,6 +199,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
             newNFCCardModel.card_name = self.cardName ?? generateUniqueCardName()
             newNFCCardModel.secret_key = self.toVerifySecretKey
+            LXNFCCardLockManager.shared.resetLock(serialNumber: serialNumber)
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return
         }
@@ -227,9 +229,13 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             return
         }
         
-        if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
+        if resultState == .nfc_session_password_verify_fail ||
+            resultState == .nfc_session_locked,
+           !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 首页列表中，且密码校验不通过
-            let okAction = { [weak self] in
+            // 或者检测到还在锁定期间
+            
+            let unLockAction = { [weak self] in
                 guard let self = self else { return }
                 DispatchQueue.main.async {
                     // 通知密码设置页面
@@ -237,9 +243,29 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                 }
                 self.navigationController?.popViewController(animated: true)
             }
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
-                                                 description: "app_nfc_reenter_pw".lx_localized(),
-                                                 allowCallback: okAction)
+            
+            let lockAction = { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async {
+                    // 通知密码设置页面
+                    NotificationCenter.default.post(name: LXNFCConst.lxNFCPwErrorNotification, object: nil)
+                }
+                // 回到 NFC 首页
+                if let targetVC = navigationController?.viewControllers.first(where: { $0 is  LXNFCMainVC }) {
+                    navigationController?.popToViewController(targetVC, animated: true)
+                }
+            }
+            
+//            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
+//                                                 description: "app_nfc_reenter_pw".lx_localized(),
+//                                                 allowCallback: okAction)
+            LXNFCCrackProtectionHelper.shared.handlePwdError(serialNumber: serialNumber,
+                                                             randomCode: randomCode,
+                                                             resultState: resultState,
+                                                             alertTitle: "app_nfc_pw_error".lx_localized(),
+                                                             alertDescription: "app_nfc_reenter_pw".lx_localized(),
+                                                             unLockcompletion: unLockAction,
+                                                             lockcompletion: lockAction)
             return
         }
         
@@ -258,7 +284,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     }
     
     // 处理根据助记词恢复流程 NFC 会话返回
-    private func handleRecoveryWithRecoveryKeyProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+    private func handleRecoveryWithRecoveryKeyProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?) {
         guard process == .nfc_recoveryKey_recover else { return }
         
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
@@ -268,6 +294,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             newNFCCardModel.create_time = Int64(Int(Date().timeIntervalSince1970))
             newNFCCardModel.card_name = self.cardName ?? generateUniqueCardName()
             newNFCCardModel.secret_key = self.toUpdateSecretKey ?? Data()
+            LXNFCCardLockManager.shared.resetLock(serialNumber: serialNumber)
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return
         }
@@ -300,18 +327,37 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
         
         
-        if resultState == .nfc_session_password_verify_fail, !(serialNumber.isNilOrEmpty) {
+        if resultState == .nfc_session_password_verify_fail ||
+            resultState == .nfc_session_locked,
+           !(serialNumber.isNilOrEmpty) {
             // 设置过密码，不在 App 列表，且密码校验不通过
-            let okAction = { [weak self] in
+            // 或者检测到还在锁定期间
+            let unLockAction = { [weak self] in
                 guard let self = self else { return }
                 // 回到助记词输入页面
                 if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) {
                     navigationController?.popToViewController(targetVC, animated: true)
                 }
             }
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_recovery_key_error".lx_localized(),
-                                                 description: "app_nfc_reenter_recovery_key".lx_localized(),
-                                                 allowCallback: okAction)
+            
+            let lockAction = { [weak self] in
+                guard let self = self else { return }
+                // 回到 NFC 首页
+                if let targetVC = navigationController?.viewControllers.first(where: { $0 is  LXNFCMainVC }) {
+                    navigationController?.popToViewController(targetVC, animated: true)
+                }
+            }
+            
+//            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_recovery_key_error".lx_localized(),
+//                                                 description: "app_nfc_reenter_recovery_key".lx_localized(),
+//                                                 allowCallback: okAction)
+            LXNFCCrackProtectionHelper.shared.handlePwdError(serialNumber: serialNumber,
+                                                             randomCode: randomCode,
+                                                             resultState: resultState,
+                                                             alertTitle: "app_nfc_recovery_key_error".lx_localized(),
+                                                             alertDescription: "app_nfc_reenter_recovery_key".lx_localized(),
+                                                             unLockcompletion: unLockAction,
+                                                             lockcompletion: lockAction)
             return
         }
         
@@ -330,7 +376,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     }
     
     // 处理更改密码流程 NFC 会话返回
-    private func handleModifyPwProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+    private func handleModifyPwProcessSessionFinish (process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?) {
         guard process == .nfc_modify_password else { return }
         if resultState == .nfc_session_success, let serialNumber = serialNumber, serialNumber != "" {
             // 修改密码成功，成功直接跳转展示灯只有页面
@@ -339,6 +385,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             newNFCCardModel.create_time = self.selectedCardModel?.create_time ?? Int64(Int(Date().timeIntervalSince1970))
             newNFCCardModel.card_name = self.selectedCardModel?.card_name ?? serialNumber
             newNFCCardModel.secret_key = self.toUpdateSecretKey ?? Data()
+            LXNFCCardLockManager.shared.resetLock(serialNumber: serialNumber)
             self.navigationController?.pushViewController(LXNFCLightGuideVC(model: newNFCCardModel, proccess: self.currentProccess), animated: true)
             return
         }
@@ -382,24 +429,42 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
             }
         }
         
-        if (resultState == .nfc_session_password_verify_fail) {
+        if (resultState == .nfc_session_password_verify_fail ||
+            resultState == .nfc_session_locked) {
             // 设置过密码，密码校验不通过
+            // 或者检测到还在锁定期间
             // 如果 LXVerifyRecoveryKeyVC 在导航栈内，则代表前面的步骤用户输入的是助记词
             if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXVerifyRecoveryKeyVC }) {
                 // 前面步骤用户输入的是助记词
-                let okAction = { [weak self] in
+                let unLockAction = { [weak self] in
                     guard let self = self else { return }
                     navigationController?.popToViewController(targetVC, animated: true)
                 }
-                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_recovery_key_error".lx_localized(),
-                                                     description: "app_nfc_reenter_recovery_key".lx_localized(),
-                                                     allowCallback: okAction)
+                
+                let lockAction = { [weak self] in
+                    guard let self = self else { return }
+                    // 回到 NFC Card 信息设置界面
+                    if let targetVC = navigationController?.viewControllers.first(where: { $0 is  LXNFCSettingCardInfoVC }) {
+                        navigationController?.popToViewController(targetVC, animated: true)
+                    }
+                }
+                
+//                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_recovery_key_error".lx_localized(),
+//                                                     description: "app_nfc_reenter_recovery_key".lx_localized(),
+//                                                     allowCallback: okAction)
+                LXNFCCrackProtectionHelper.shared.handlePwdError(serialNumber: serialNumber,
+                                                                 randomCode: randomCode,
+                                                                 resultState: resultState,
+                                                                 alertTitle: "app_nfc_recovery_key_error".lx_localized(),
+                                                                 alertDescription: "app_nfc_reenter_recovery_key".lx_localized(),
+                                                                 unLockcompletion: unLockAction,
+                                                                 lockcompletion: lockAction)
                 return
             }
             
             if let targetVC = navigationController?.viewControllers.first(where: { $0 is LXNFCSetPasswordVC }) {
                 // 前面步骤用户输入的是密码
-                let okAction = { [weak self] in
+                let unLockAction = { [weak self] in
                     guard let self = self else { return }
                     DispatchQueue.main.async {
                         // 通知密码设置页面
@@ -407,9 +472,25 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
                     }
                     navigationController?.popToViewController(targetVC, animated: true)
                 }
-                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
-                                                     description: "app_nfc_reenter_pw".lx_localized(),
-                                                     allowCallback: okAction)
+                
+                let lockAction = { [weak self] in
+                    guard let self = self else { return }
+                    // 回到 NFC Card 信息设置界面
+                    if let targetVC = navigationController?.viewControllers.first(where: { $0 is  LXNFCSettingCardInfoVC }) {
+                        navigationController?.popToViewController(targetVC, animated: true)
+                    }
+                }
+                
+//                LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
+//                                                     description: "app_nfc_reenter_pw".lx_localized(),
+//                                                     allowCallback: okAction)
+                LXNFCCrackProtectionHelper.shared.handlePwdError(serialNumber: serialNumber,
+                                                                 randomCode: randomCode,
+                                                                 resultState: resultState,
+                                                                 alertTitle: "app_nfc_pw_error".lx_localized(),
+                                                                 alertDescription: "app_nfc_reenter_pw".lx_localized(),
+                                                                 unLockcompletion: unLockAction,
+                                                                 lockcompletion: lockAction)
                 return
             }
         }
@@ -430,7 +511,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         
     // MARK: - LXNFCSessionDelegate
     
-    func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?) {
+    func lxNFCSessionFinish(process: LXNFCProcessType, resultState: LXNFCSessionResultState, serialNumber: String?, randomCode: Data?) {
         if resultState == .nfc_session_userCancle {
             // 用户取消等操作啥也不干
             return
@@ -461,11 +542,11 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
         case .nfc_unlock:
             self.handleUnlockProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber)
         case .nfc_password_recover:
-            self.handleRecoveryWithPwProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber)
+            self.handleRecoveryWithPwProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber, randomCode: randomCode)
         case .nfc_recoveryKey_recover:
-            self.handleRecoveryWithRecoveryKeyProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber)
+            self.handleRecoveryWithRecoveryKeyProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber, randomCode: randomCode)
         case .nfc_modify_password:
-            self.handleModifyPwProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber)
+            self.handleModifyPwProcessSessionFinish(process: process, resultState: resultState, serialNumber: serialNumber, randomCode: randomCode)
         case .nfc_delete_card:
             logDebug("lxNFCSessionFinish nfc_delete_card")
         }
