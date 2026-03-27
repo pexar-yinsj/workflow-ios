@@ -397,3 +397,19 @@
 
 
 "drive_file_deleted" = "Этот элемент был удален и больше недоступен.";
+
+
+"app_nfc_device_temporarily_locked" = "Невозможно продолжить";
+"app_nfc_too_many_attempts" = "Слишком много попыток.";
+"app_nfc_try_again_minutes" = "Повторите попытку через %s минут.";
+"app_nfc_try_again_minutes_ios" = "Повторите попытку через %@ минут.";
+"app_nfc_try_again_hours" = "Повторите попытку через %s часов.";
+"app_nfc_try_again_hours_ios" = "Повторите попытку через %@ часов.";
+"app_nfc_attempts_left_warning" = "Осталось %s попыток. Дальнейшие ошибки приведут к";
+"app_nfc_attempts_left_warning_ios" = "Осталось %@ попыток. Дальнейшие ошибки приведут к";
+"app_nfc_lock_warning" = "Блокировке устройства";
+"app_common_and" = "и";
+"app_nfc_erase_data" = "удалению всех данных.";
+"app_nfc_device_locked" = "Устройство заблокировано";
+"app_nfc_device_locked_description" = "Устройство было заблокировано после нескольких неверных попыток, данные удалены в целях безопасности.";
+"app_nfc_contact_support" = "Обратитесь в поддержку для восстановления.";

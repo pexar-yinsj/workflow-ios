@@ -397,3 +397,19 @@
 
 
 "drive_file_deleted" = "この項目は削除され、もうアクセスできません。";
+
+
+"app_nfc_device_temporarily_locked" = "操作を続行できません";
+"app_nfc_too_many_attempts" = "試行回数が多すぎます。";
+"app_nfc_try_again_minutes" = "%s分後に再試行してください。";
+"app_nfc_try_again_minutes_ios" = "%@分後に再試行してください。";
+"app_nfc_try_again_hours" = "%s時間後に再試行してください。";
+"app_nfc_try_again_hours_ios" = "%@時間後に再試行してください。";
+"app_nfc_attempts_left_warning" = "残り%s回。失敗が続くと";
+"app_nfc_attempts_left_warning_ios" = "残り%@回。失敗が続くと";
+"app_nfc_lock_warning" = "デバイスをロック";
+"app_common_and" = "し";
+"app_nfc_erase_data" = "すべてのデータを消去します。";
+"app_nfc_device_locked" = "デバイスがロックされました";
+"app_nfc_device_locked_description" = "複数回の入力ミスによりデバイスはロックされ、セキュリティ保護のためデータが削除されました。";
+"app_nfc_contact_support" = "サポートに連絡して復旧してください。";

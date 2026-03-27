@@ -395,3 +395,19 @@
 
 
 "drive_file_deleted" = "Dieser Artikel wurde gelöscht und ist nicht mehr zugänglich.";
+
+
+"app_nfc_device_temporarily_locked" = "Vorgang kann nicht fortgesetzt werden";
+"app_nfc_too_many_attempts" = "Zu viele Versuche.";
+"app_nfc_try_again_minutes" = "Bitte versuchen Sie es in %s Minuten erneut.";
+"app_nfc_try_again_minutes_ios" = "Bitte versuchen Sie es in %@ Minuten erneut.";
+"app_nfc_try_again_hours" = "Bitte versuchen Sie es in %s Stunden erneut.";
+"app_nfc_try_again_hours_ios" = "Bitte versuchen Sie es in %@ Stunden erneut.";
+"app_nfc_attempts_left_warning" = "Noch %s Versuche übrig. Weitere Fehler führen zu";
+"app_nfc_attempts_left_warning_ios" = "Noch %@ Versuche übrig. Weitere Fehler führen zu";
+"app_nfc_lock_warning" = "Gerät sperren";
+"app_common_and" = "und";
+"app_nfc_erase_data" = "alle Daten löschen.";
+"app_nfc_device_locked" = "Gerät gesperrt";
+"app_nfc_device_locked_description" = "Das Gerät wurde nach mehreren falschen Versuchen gesperrt und aus Sicherheitsgründen wurden alle Daten gelöscht.";
+"app_nfc_contact_support" = "Bitte wenden Sie sich an den Support zur Wiederherstellung.";

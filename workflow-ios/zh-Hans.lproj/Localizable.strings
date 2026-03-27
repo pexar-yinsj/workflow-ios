@@ -394,3 +394,20 @@
 "app_nfc_update_pw" = "密码错误，请移除设备并使用更新的密码重新添加。";
 
 "drive_file_deleted" = "此项目已被删除，无法再访问";
+
+
+"app_nfc_device_temporarily_locked" = "无法继续操作";
+"app_nfc_too_many_attempts" = "尝试次数过多。";
+"app_nfc_try_again_minutes" = "请在 %s 分钟后重试。";
+"app_nfc_try_again_minutes_ios" = "请在 %@ 分钟后重试。";
+"app_nfc_try_again_hours" = "请在 %s 小时后重试。";
+"app_nfc_try_again_hours_ios" = "请在 %@ 小时后重试。";
+"app_nfc_attempts_left_warning" = "剩余 %s 次尝试。继续失败将";
+"app_nfc_attempts_left_warning_ios" = "剩余 %@ 次尝试。继续失败将";
+"app_nfc_lock_warning" = "锁定设备";
+"app_common_and" = "并";
+"app_nfc_erase_data" = "清除所有数据。";
+"app_nfc_device_locked" = "设备已锁定";
+"app_nfc_device_locked_description" = "由于多次输入错误，
+设备已锁定并清除数据以保障安全。";
+"app_nfc_contact_support" = "请联系客服协助。";

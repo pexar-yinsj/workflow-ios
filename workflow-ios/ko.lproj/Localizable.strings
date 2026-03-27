@@ -397,3 +397,19 @@
 
 
 "drive_file_deleted" = "이 항목은 삭제되어 더 이상 접근할 수 없습니다.";
+
+
+"app_nfc_device_temporarily_locked" = "진행할 수 없습니다.";
+"app_nfc_too_many_attempts" = "시도 횟수가 너무 많습니다.";
+"app_nfc_try_again_minutes" = "%s분 후에 다시 시도해 주세요.";
+"app_nfc_try_again_minutes_ios" = "%@분 후에 다시 시도해 주세요.";
+"app_nfc_try_again_hours" = "%s시간 후에 다시 시도해 주세요.";
+"app_nfc_try_again_hours_ios" = "%@시간 후에 다시 시도해 주세요.";
+"app_nfc_attempts_left_warning" = "시도 횟수 %s회 남음. 추가 실패 시";
+"app_nfc_attempts_left_warning_ios" = "시도 횟수 %@회 남음. 추가 실패 시";
+"app_nfc_lock_warning" = "기기가 잠깁니다.";
+"app_common_and" = "및";
+"app_nfc_erase_data" = "모든 데이터가 삭제됩니다.";
+"app_nfc_device_locked" = "기기가 잠겼습니다.";
+"app_nfc_device_locked_description" = "여러 번의 잘못된 시도로 인해 기기가 잠겼습니다. 보안을 위해 데이터가 삭제되었습니다.";
+"app_nfc_contact_support" = "지원팀에 문의하여 복구해 주세요.";
