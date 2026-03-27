@@ -51,6 +51,7 @@ class LXNFCResultHandler: NSObject {
     // NFC 流程结束后展示结果错误的各种弹窗
     public static func presentErrorAlert (title: String? = nil,
                                           description: String? = nil,
+                                          attributedDescription: NSAttributedString? = nil,
                                           allowBtnTitle: String? = "ok".lx_localized(),
                                           cancleBtnTitle: String? = nil,
                                           cancleBtnType: LXAlertButtonType = .normal,
@@ -59,7 +60,31 @@ class LXNFCResultHandler: NSObject {
         LXAlertView.showLXAlertView(topImageName: "common_error",
                                     title: title,
                                     description: description,
-                                    attributedDescription: nil,
+                                    attributedDescription: attributedDescription,
+                                    allowBtnTitle: allowBtnTitle,
+                                    cancleBtnTitle: cancleBtnTitle,
+                                    cancleBtnType: cancleBtnType,
+                                    allowCallback: allowCallback,
+                                    cancleCallBack: cancleCallBack)
+    }
+    
+    // 展示带倒计时的弹窗
+    public static func presentCountDownErrorAlert (title: String? = nil,
+                                                   description: String? = nil,
+                                                   attributedDescription: NSAttributedString? = nil,
+                                                   warningStr: NSAttributedString? = nil,
+                                                   countDownSeconds: Int64? = 0,
+                                                   allowBtnTitle: String? = "ok".lx_localized(),
+                                                   cancleBtnTitle: String? = nil,
+                                                   cancleBtnType: LXAlertButtonType = .normal,
+                                                   allowCallback: LXAlertAllowCallBack? = nil,
+                                                   cancleCallBack: LXAlertCancleCallBack? = nil) {
+        LXAlertView.showLXAlertView(topImageName: "common_error",
+                                    title: title,
+                                    description: description,
+                                    attributedDescription: attributedDescription,
+                                    warningStr: warningStr,
+                                    countDownSeconds: countDownSeconds,
                                     allowBtnTitle: allowBtnTitle,
                                     cancleBtnTitle: cancleBtnTitle,
                                     cancleBtnType: cancleBtnType,

@@ -82,6 +82,18 @@ class LXLogger {
         // **SwiftyBeaver 负责控制台和文件日志**
         log.custom(level: level, message: formattedMessage, file: file, function: function, line: line)
     }
+    
+    /// JSON 格式化（对外可用），将 Codable 的对象转换成 Json 格式输出
+    static func prettyPrintJSON<T: Encodable>(_ obj: T) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
+        
+        guard let data = try? encoder.encode(obj),
+              let json = String(data: data, encoding: .utf8) else {
+            return "encode error"
+        }
+        return json
+    }
 }
 
 /// **定义全局日志方法**
