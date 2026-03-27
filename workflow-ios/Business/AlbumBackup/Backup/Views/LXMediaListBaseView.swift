@@ -116,7 +116,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
     public  var longPressRecognizer: UILongPressGestureRecognizer
     
-    private var currentSelectedDeviceId: String = UIDevice.persistentVendorID
+    var currentSelectedDeviceId: String = UIDevice.persistentVendorID
     // MARK: - Top Header Layout
     private let topSpacingBetweenStorageAndDevice: CGFloat = 12
     private let topSpacingBetweenDeviceAndFilter: CGFloat = 0
@@ -1139,11 +1139,12 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
     
     private func bringTopHeaderViewsToFront() {
-        if listType == .drive {
-            bringSubviewToFront(storageView)
-            bringSubviewToFront(deviceTabBarView)
-        }
-        bringSubviewToFront(filterView)
+        // TODO:Comic 这个方法会在磁盘没有连接的页面展示storageView和deviceTabBarView，先注掉
+//        if listType == .drive {
+//            bringSubviewToFront(storageView)
+//            bringSubviewToFront(deviceTabBarView)
+//        }
+//        bringSubviewToFront(filterView)
     }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {

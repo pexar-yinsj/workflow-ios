@@ -63,7 +63,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
         SDImageCache.shared.clearMemory()
-        print("Memory cache cleared")
+        logInfo("Memory cache cleared")
     }
 
     func application(_ app: UIApplication,

@@ -227,12 +227,13 @@ final class LXFileDAO {
     }
     
     /// 获取指定磁盘下所有未删除记录的 ID
-    func fetchAllIDs(diskId: String) throws -> [Int64] {
+    func fetchAllIDs(diskId: String, uniqueDeviceId: String? = nil) throws -> [Int64] {
         try dbQueue.safeRead(defaultValue: []) { db in
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
             // 查询所有符合条件的记录的 ID 列表
-            try FileRecord
+            return try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
-                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
+                .filter(FileRecord.Columns.unique_device_id == targetDeviceId)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .select(FileRecord.Columns.id)
                 .asRequest(of: Int64.self)
@@ -241,12 +242,14 @@ final class LXFileDAO {
         }
     }
     
-    func fetchAllRecords(diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
+    func fetchAllRecords(diskId: String, uniqueDeviceId: String? = nil) throws -> (maxID: Int64?, records: [FileRecord]) {
         try dbQueue.safeRead(defaultValue: (nil, [])) { db in
+            
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
             // 查询所有符合条件的记录
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
-                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
+                .filter(FileRecord.Columns.unique_device_id == targetDeviceId)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .order(FileRecord.Columns.file_creation_time.desc) // 按 fileCreationTime 倒序
                 .fetchAll(db)
@@ -258,13 +261,16 @@ final class LXFileDAO {
         }
     }
     
-    func fetchRecords(after maxId: Int64?, diskId: String) throws -> (maxID: Int64?, records: [FileRecord]) {
+    func fetchRecords(after maxId: Int64?, diskId: String, uniqueDeviceId: String? = nil) throws -> (maxID: Int64?, records: [FileRecord]) {
         if let maxId = maxId {
             // 查询比指定 maxId 更大的记录
             return try dbQueue.safeRead(defaultValue: (maxId, [])) { db in
+                
+                let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
+                
                 let query = FileRecord
                     .filter(FileRecord.Columns.disk_id == diskId) // 确保是同一个磁盘
-                    .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID) // 确保是同一个手机
+                    .filter(FileRecord.Columns.unique_device_id == targetDeviceId) // 确保是同一个手机
                     .filter(FileRecord.Columns.is_deleted == false) // 排除已删除的记录
                     .filter(FileRecord.Columns.id > maxId) // 比 maxId 更大的记录
                     .order(FileRecord.Columns.file_creation_time.desc) // 按创建时间倒序排列
@@ -276,58 +282,65 @@ final class LXFileDAO {
                 return (newMaxID ?? maxId, records)
             }
         } else {
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
             // 如果 maxId 为 nil，直接返回所有记录
-            return try fetchAllRecords(diskId: diskId)
+            return try fetchAllRecords(diskId: diskId, uniqueDeviceId: targetDeviceId)
         }
     }
     
     // Mark: -- 分页
-    func fetchInitialPage(diskId: String, pageSize: Int) throws -> (maxID: Int64?, lastCreationTime: Int64?, beginId: Int64?, hasPrevious: Bool, records: [FileRecord]) {
+    func fetchInitialPage(
+        diskId: String,
+        uniqueDeviceId: String? = nil,
+        pageSize: Int
+    ) throws -> (maxID: Int64?, lastCreationTime: Int64?, beginId: Int64?, hasPrevious: Bool, records: [FileRecord]) {
         try dbQueue.safeRead(defaultValue: (nil, nil, nil, false, [])) { db in
-            // 查询全局最大 ID 和记录总数
-            let globalMaxIDAndCount = try Row.fetchOne(
+            
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
+            
+            logDebug("[fetchInitialPage] targetDeviceId:\(targetDeviceId) diskId:\(diskId)")
+            
+            let row = try Row.fetchOne(
                 db,
                 sql: """
                 SELECT MAX(id) AS maxId, COUNT(*) AS totalCount
                 FROM lx_media_backup
-                WHERE disk_id = ? AND unique_device_id = ? AND is_deleted = ?
+                WHERE disk_id = ? AND unique_device_id = ? AND is_deleted = 0
                 """,
-                arguments: [diskId,UIDevice.persistentVendorID, false]
+                arguments: [diskId, targetDeviceId]
             )
             
-            // 提取 maxID 和 totalCount
-            guard let maxID = globalMaxIDAndCount?["maxId"] as? Int64,
-                  let totalCount = globalMaxIDAndCount?["totalCount"] as? Int else {
-                return (nil, nil, nil, false, [])
-            }
+            let maxID = row?["maxId"] as? Int64
+            let totalCount = row?["totalCount"] as? Int64 ?? 0
             
-            // 按 file_creation_time DESC, id DESC 拉取第一页
             let initialRecords = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
-                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
+                .filter(FileRecord.Columns.unique_device_id == targetDeviceId)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .order(FileRecord.Columns.file_creation_time.desc, FileRecord.Columns.id.desc)
                 .limit(pageSize)
                 .fetchAll(db)
             
-            // 获取分页标识
+            logDebug("[fetchInitialPage] maxID:\(String(describing: maxID)) totalCount:\(totalCount) initialRecords.count:\(initialRecords.count)")
+            
             let beginId = initialRecords.last?.id
             let lastCreationTime = initialRecords.last?.fileCreationTime
-            
-            // 判断是否还有向前分页的数据
-            let hasPrevious = totalCount > pageSize
+            let hasPrevious = totalCount > Int64(pageSize)
             
             return (maxID, lastCreationTime, beginId, hasPrevious, initialRecords)
         }
     }
     
     // 分页拉取，向前拉并排序
-    func loadPreviousPage(diskId: String, lastCreationTime: Int64, lastId: Int64, pageSize: Int) throws -> (newLastCreationTime: Int64?, newBeginId: Int64?, records: [FileRecord]) {
+    func loadPreviousPage(diskId: String, uniqueDeviceId: String? = nil, lastCreationTime: Int64, lastId: Int64, pageSize: Int) throws -> (newLastCreationTime: Int64?, newBeginId: Int64?, records: [FileRecord]) {
         try dbQueue.safeRead(defaultValue: (nil, nil, [])) { db in
+            
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
+            
             // 按照 file_creation_time 和 id 分页查询
             let records = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
-                .filter(FileRecord.Columns.unique_device_id == UIDevice.persistentVendorID)
+                .filter(FileRecord.Columns.unique_device_id == targetDeviceId)
                 .filter(FileRecord.Columns.is_deleted == false)
                 .filter(
                     FileRecord.Columns.file_creation_time < lastCreationTime ||
@@ -379,14 +392,16 @@ final class LXFileDAO {
     }
     
     // 查找出所有满足已经备份的文件名
-    func fetchAllAssetIdentifiersFromDatabase(diskId: String) throws -> [String] {
+    func fetchAllAssetIdentifiersFromDatabase(diskId: String, uniqueDeviceId: String? = nil) throws -> [String] {
         try dbQueue.safeRead(defaultValue: []) { db in
-            try String.fetchAll(
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
+            
+            return try String.fetchAll(
                 db,
                 sql: """
                 SELECT file_asset_identifier FROM lx_media_backup WHERE disk_id = ? AND unique_device_id = ? AND is_deleted = ? AND from_resource = 0
                 """,
-                arguments: [diskId,UIDevice.persistentVendorID, false]
+                arguments: [diskId,targetDeviceId, false]
             )
         }
     }

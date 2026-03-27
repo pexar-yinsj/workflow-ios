@@ -292,6 +292,7 @@ class LXExternalSSDMediaAccess {
         
     // 分页拉取
     func loadMediaFromDisk_V3(
+        uniqueDeviceId: String? = nil,
         pageSize: Int,
         initialCompletion: @escaping ([FileRecord], Int64?, Int64?, Int64?, Bool) -> Void
     ) {
@@ -305,15 +306,16 @@ class LXExternalSSDMediaAccess {
                     return
                 }
                 
+                logDebug("[loadMediaFromDisk_V3] uniqueDeviceId: \(uniqueDeviceId)")
                 // 第一次查询：拉取第一页
-                let (globalMaxID, lastCreationTime,beginId,hasPrevious, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId, pageSize: pageSize)
+                let (globalMaxID, lastCreationTime,beginId,hasPrevious, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId,uniqueDeviceId: uniqueDeviceId,pageSize: pageSize)
                 
                 // 主线程回调，快速展示第一页数据及最大ID
                 DispatchQueue.main.async {
                     initialCompletion(initialRecords, globalMaxID, lastCreationTime, beginId, hasPrevious)
                 }
             } catch {
-                print("[loadMediaFromDisk_V3] Error fetching records: \(error)")
+                logError("[loadMediaFromDisk_V3] Error fetching records: \(error)")
                 DispatchQueue.main.async {
                     initialCompletion([], nil, nil, nil,false) // 出错时返回空数据和 nil
                 }
@@ -323,6 +325,7 @@ class LXExternalSSDMediaAccess {
     
     func loadMore(
         after maxId: Int64?,
+        uniqueDeviceId: String? = nil,
         completion: @escaping ([FileRecord], Int64?) -> Void
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
@@ -330,7 +333,7 @@ class LXExternalSSDMediaAccess {
                 let diskId = self.getCurrentDiskId()
                 
                 // 使用 fetchRecords(after:) 方法获取更多数据
-                let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "")
+                let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "", uniqueDeviceId:uniqueDeviceId)
 //                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
                 completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
             } catch {
@@ -345,6 +348,7 @@ class LXExternalSSDMediaAccess {
         before beginId: Int64,
         lastCreationTime: Int64,
         pageSize: Int,
+        uniqueDeviceId: String? = nil,
         completion: @escaping ([FileRecord], Int64?, Int64?) -> Void
     ) {
         // 检查 beginId 和 lastCreationTime 是否有效
@@ -371,6 +375,7 @@ class LXExternalSSDMediaAccess {
                 // 使用 loadPreviousPage 方法拉取数据
                 let (newLastCreationTime, newBeginId, previousRecords) = try LXFileDAO.shared.loadPreviousPage(
                     diskId: diskId,
+                    uniqueDeviceId: uniqueDeviceId,
                     lastCreationTime: lastCreationTime,
                     lastId: beginId,
                     pageSize: pageSize

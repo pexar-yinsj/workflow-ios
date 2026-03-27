@@ -30,6 +30,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
             
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
+        
+        deviceTabBarView.didSelectPhone = { [weak self] phone, index in
+            self?.handleDidSelectPhone(phone, index: index)
+        }
+        
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAppStateChange), name: UIApplication.willEnterForegroundNotification, object: nil)
         
@@ -236,6 +241,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     private func clearMediamItemsAndRefreshCollecitonView() {
         self.stopLoadMoreTimer()
+        // 磁盘断开连接后，需要重置当前选择的设置
+        self.currentSelectedDeviceId = UIDevice.persistentVendorID
         self.resetMediaData()
     }
 
@@ -296,6 +303,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 初始加载第一页
         LXExternalSSDMediaAccess.shared.loadMediaFromDisk_V3(
+            uniqueDeviceId: currentSelectedDeviceId,
             pageSize: pageSize,
             initialCompletion: { [weak self] initialRecords, maxID, lastCreationTime, beginId, hasPrevious in
                 guard let self = self else { return }
@@ -305,7 +313,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.lastPageCreationTime = lastCreationTime
                 self.hasPreviousRecords = hasPrevious
                 
-                print(message: "[loadMediaFromSSD_V2]--Fetch Initial Page Results: lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastPageCreationTime: \(self.lastPageCreationTime ?? 0) hasPrevious:\(hasPrevious)")
+                logDebug("[loadMediaFromSSD_V2]--Fetch Initial Page Results: lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastPageCreationTime: \(self.lastPageCreationTime ?? 0) hasPrevious:\(hasPrevious)")
                 
                 // 转换初始记录为 MediaItem
                 let initialMediaItems = initialRecords.compactMap {
@@ -328,9 +336,17 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 DispatchQueue.main.async {
                     self.startLoadMoreTimer()
                     self.updateCollectionView(animated: true)
+                    
+                    // 非本机设备：没有实时增量刷新，也没有后续 timer 兜底
+                    // 如果当前没有数据，且也没有更多旧数据，直接结束 loading
+                    if !self.isViewingCurrentDevice,
+                       self.mediaItems.isEmpty,
+                       self.hasPreviousRecords == false {
+                        self.stopLoading()
+                    }
                 }
-                
-                print(message: "[loadMediaFromSSD_V2--loadPreviousMedias]- lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastCreationTime: \(lastCreationTime) self.lastPageCreationTime:\(self.lastPageCreationTime)")
+
+                logDebug("[loadMediaFromSSD_V2--loadPreviousMedias]- lastFetchedFileRecordMaxId \(self.lastFetchedFileRecordMaxId ?? 0) currentPageMaxId: \(self.currentPageMaxId ?? 0) lastCreationTime: \(lastCreationTime) self.lastPageCreationTime:\(self.lastPageCreationTime)")
                 // 自动加载后续分页数据
                 self.loadPreviousMedias(pageMaxId: self.currentPageMaxId,lastCreationTime: lastCreationTime, pageSize: nextPageSize, autoLoad: true)
             }
@@ -353,6 +369,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         // 调用 LXExternalSSDMediaAccess.shared.loadMore
         LXExternalSSDMediaAccess.shared.loadMore(
             after: lastFetchedFileRecordMaxId,
+            uniqueDeviceId: currentSelectedDeviceId,
             completion: { [weak self] additionalFileRecords, newMaxID in
                 guard let self = self else { return }
                 defer { self.isLoadingMedia = false } // 确保退出时还原
@@ -428,7 +445,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         LXExternalSSDMediaAccess.shared.loadPrevious(
             before: pageMaxId ?? Int64.max,
             lastCreationTime: lastCreationTime ?? 0,
-            pageSize: pageSize
+            pageSize: pageSize,
+            uniqueDeviceId: currentSelectedDeviceId
         ) { [weak self] previousRecords, newBeginId,lastCreationTime in
             guard let self = self else { return }
             
@@ -713,6 +731,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }) { finished in
             self.isAnimating = false
         }
+        
         if self.mediaItems.count > 0{
             DispatchQueue.main.async {
                 self.stopLoading()
@@ -722,6 +741,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 启动定时器
     private func startLoadMoreTimer() {
+        guard isViewingCurrentDevice else {
+            stopLoadMoreTimer()
+            return
+        }
+        
         self.stopLoadMoreTimer() // 确保之前的定时器已停止
         self.loadMoreTimer = Timer.scheduledTimer(withTimeInterval: loadMoreInterval, repeats: true) { [weak self] _ in
             self?.loadMoreMediaFromSSD()
@@ -796,5 +820,29 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 collectionView.reloadItems(at: validIndexPaths)
             }
         }, completion: nil)
+    }
+}
+
+
+extension LXSSDMediaListView {
+    
+    private func handleDidSelectPhone(_ phone: LXPhoneRecord, index: Int) {
+        guard currentSelectedDeviceId != phone.uniqueDeviceId else { return }
+
+        currentSelectedDeviceId = phone.uniqueDeviceId
+
+        logDebug("[LXSSDMediaListView] switch device -> \(phone.modelName), uid=\(phone.uniqueDeviceId)")
+
+        switchToSelectedDevice()
+    }
+    
+    private func switchToSelectedDevice() {
+        stopLoadMoreTimer()
+//        resetMediaData()
+        loadMediaFromSSD()
+    }
+    
+    private var isViewingCurrentDevice: Bool {
+        currentSelectedDeviceId == UIDevice.persistentVendorID
     }
 }
