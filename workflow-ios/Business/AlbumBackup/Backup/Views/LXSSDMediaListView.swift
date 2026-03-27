@@ -355,15 +355,20 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 加载更多新数据，从当前 lastFetchedFileRecordMaxId 向后拉，即拉取最新插入的数据，主要用于备份过程中，实时刷新列表
     private func loadMoreMediaFromSSD() {
+        guard isViewingCurrentDevice else {
+            logDebug("[loadMoreMediaFromSSD] skipped: not viewing current device")
+            return
+        }
+        
         guard !isLoadingMedia else {
-            print("[loadMoreMediaFromSSD] Skipped: already loading.")
+            logDebug("[loadMoreMediaFromSSD] Skipped: already loading.")
             return
         }
         isLoadingMedia = true
         
         // 当 lastFetchedFileRecordMaxId 为 0 时，尝试加载所有数据
         if lastFetchedFileRecordMaxId == 0 {
-            print("[loadMoreMediaFromSSD] No previous max ID. Attempting to load all data.")
+            logDebug("[loadMoreMediaFromSSD] No previous max ID. Attempting to load all data.")
         }
         
         // 调用 LXExternalSSDMediaAccess.shared.loadMore
