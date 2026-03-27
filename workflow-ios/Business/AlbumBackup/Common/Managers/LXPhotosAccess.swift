@@ -104,10 +104,6 @@ class LXPhotosAccess {
     private var cachedMediaItems: [MediaItem] = [] // 用于相册列表
     
     var needToUpdateCache: Bool = false
-    
-//    // 新增 isCancelled 属性
-//    private var isCancelled: Bool = false
-//    private var isInitializing = false
 
     private let scaleFactor = UIScreen.main.scale
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
@@ -126,14 +122,6 @@ class LXPhotosAccess {
         get { stateQueue.sync { _isInitializing } }
         set { stateQueue.sync { _isInitializing = newValue } }
     }
-    
-    
-//    // 全局的缩略图信号量
-//    private let thumbnailSemaphore: DispatchSemaphore = {
-//        let processorCount = ProcessInfo.processInfo.processorCount
-//        let maxConcurrentOperations = min(processorCount, 4)
-//        return DispatchSemaphore(value: maxConcurrentOperations)
-//    }()
     
     // 1️⃣ 用 OperationQueue 代替 semaphore 控制并发
     private let thumbnailQueue: OperationQueue = {
@@ -449,27 +437,6 @@ class LXPhotosAccess {
             }
         }
     }
-    
-    /// 合并多个有序数组并去重
-//    func mergeAndDeduplicateAssets(_ fetchResults: [PHFetchResult<PHAsset>]) -> [PHAsset] {
-//        var mergedAssets: [PHAsset] = []
-//        var seenIdentifiers = Set<String>() // 用于去重
-//
-//        // 合并所有 fetchResults
-//        for fetchResult in fetchResults {
-//            fetchResult.enumerateObjects { asset, _, _ in
-//                if !seenIdentifiers.contains(asset.localIdentifier) {
-//                    seenIdentifiers.insert(asset.localIdentifier)
-//                    mergedAssets.append(asset)
-//                }
-//            }
-//        }
-//
-//        // 保持最终数组按 creationDate 排序
-//        mergedAssets.sort { ($0.creationDate ?? Date()) > ($1.creationDate ?? Date()) }
-//
-//        return mergedAssets
-//    }
     
     /// 合并多个有序数组并去重
     func mergeAndDeduplicateAssets(_ fetchResults: [PHFetchResult<PHAsset>]) -> [PHAsset] {
@@ -806,63 +773,6 @@ class LXPhotosAccess {
         }
     }
     
-    // 获取低分辨率缩略图，适用于列表显示，使用 UIScreen.main.scale 调整缩略图尺寸
-//    func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-//        // **1️⃣ 生成缓存键**
-//        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
-//        
-//        // **2️⃣ 先尝试从缓存加载**
-//        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
-//            DispatchQueue.main.async {
-//                completion(cachedImage)
-//            }
-//            return
-//        }
-//        
-//        // **2️⃣ 控制并发任务数量**
-//        DispatchQueue.global(qos: .userInitiated).async {[weak self] in
-//            guard let self = self else { return }
-//            
-//            self.thumbnailSemaphore.wait() // **阻塞，等待可用的任务槽**
-//            defer { self.thumbnailSemaphore.signal() } // **任务完成后释放任务槽**
-//            
-//            // **3️⃣ 计算 `targetSize`（考虑 Retina 屏幕）**
-//            let baseSize = CGSize(width: targetSize.width * self.scaleFactor, height: targetSize.height * self.scaleFactor)
-//            let highQualityTargetSize = CGSize(width: baseSize.width * 1, height: baseSize.height * 1) // 高清目标尺寸
-//            let fastFormatTargetSize = CGSize(width: baseSize.width * 1.5, height: baseSize.height * 1.5) // `fastFormat` 目标尺寸，略大保证清晰度
-//            
-//            // **4️⃣ 尝试获取 `highQualityFormat` 高清缩略图**
-//            self.requestImage(from: asset, targetSize: highQualityTargetSize, deliveryMode: .highQualityFormat, contentMode: .aspectFit) {  [weak self]  highResImage in
-//                guard let self = self else { return }
-//                
-//                if let validImage = highResImage {
-//                    // **缓存高清图**
-//                    SDImageCache.shared.store(validImage, forKey: cacheKey, toDisk: false)
-//                    DispatchQueue.main.async {
-//                        completion(validImage)
-//                    }
-//                } else {
-//                    // **5️⃣ 如果高清失败，请求 `fastFormat` 低清缩略图**
-//                    self.requestImage(from: asset, targetSize: fastFormatTargetSize, deliveryMode: .fastFormat, contentMode: .aspectFit) { [weak self] lowResImage in
-//                        guard let self = self else { return }
-//                        
-//                        let finalImage = lowResImage ?? UIImage(named: "listview_thumbImage_placeholder")
-//                        
-//                        // **缓存低清图**
-//                        if let finalImage = finalImage {
-//                            SDImageCache.shared.store(finalImage, forKey: cacheKey, toDisk: false)
-//                        }
-//                        
-//                        DispatchQueue.main.async {
-//                            completion(finalImage)
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-    
-    
     // 2️⃣ 改造 getThumbnailImage
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
         let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
@@ -1026,12 +936,6 @@ class LXPhotosAccess {
         
         switch mediaType {
         case .MediaItem_image:
-//            if let imgUrl = mediaItem.imgUrl {
-//                saveImageToAlbum(imageUrl: imgUrl, albumName: albumName, completion: completion)
-//            } else {
-//                completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Image URL is missing"]))
-//            }
-            
             guard let img = mediaItem.imgUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 2, userInfo: [NSLocalizedDescriptionKey: "Image URL is missing"]))
                 return
@@ -1044,12 +948,6 @@ class LXPhotosAccess {
             saveImageToAlbum(imageUrl: img, albumName: albumName, completion: completion)
             
         case .MediaItem_livephoto:
-//            if let imgUrl = mediaItem.imgUrl, let videoUrl = mediaItem.videoUrl {
-//                saveLivePhotoToAlbum(imageUrl: imgUrl, videoUrl: videoUrl, albumName: albumName, completion: completion)
-//            } else {
-//                completion(false, NSError(domain: "LXPhotosAccess", code: 3, userInfo: [NSLocalizedDescriptionKey: "Live photo resources are missing"]))
-//            }
-            
             guard let img = mediaItem.imgUrl, let vid = mediaItem.videoUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 3, userInfo: [NSLocalizedDescriptionKey: "Live photo resources are missing"]))
                 return
@@ -1066,12 +964,6 @@ class LXPhotosAccess {
             saveLivePhotoToAlbum(imageUrl: img, videoUrl: vid, albumName: albumName, completion: completion)
             
         case .MediaItem_video:
-//            if let videoUrl = mediaItem.videoUrl {
-//                saveVideoToAlbum(videoUrl: videoUrl, albumName: albumName, completion: completion)
-//            } else {
-//                completion(false, NSError(domain: "LXPhotosAccess", code: 4, userInfo: [NSLocalizedDescriptionKey: "Video URL is missing"]))
-//            }
-            
             guard let video = mediaItem.videoUrl else {
                 completion(false, NSError(domain: "LXPhotosAccess", code: 4, userInfo: [NSLocalizedDescriptionKey: "Video URL is missing"]))
                 return
@@ -1325,30 +1217,6 @@ class LXPhotosAccess {
         return FileManager.default.fileExists(atPath: url.path)
     }
 }
-
-
-// ThumbnailQueueManager.swift
-class LXThumbnailQueueManager {
-    static let shared = LXThumbnailQueueManager()
-    
-    private let queue: DispatchQueue
-    private let semaphore: DispatchSemaphore
-    
-    private init() {
-        queue = DispatchQueue(label: "com.lexar.thumbnailQueue", qos: .userInitiated, attributes: .concurrent)
-        semaphore = DispatchSemaphore(value: 20) // 根据硬件性能动态调整
-    }
-    
-    func async(_ task: @escaping () -> Void) {
-        queue.async {
-            self.semaphore.wait()
-            defer { self.semaphore.signal() }
-            task()
-        }
-    }
-}
-
-
 
 extension NSError {
    static func lx_missingFileError(_ path: String) -> NSError {
