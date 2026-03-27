@@ -313,6 +313,11 @@ final class LXFileDAO {
             let maxID = row?["maxId"] as? Int64
             let totalCount = row?["totalCount"] as? Int64 ?? 0
             
+            if totalCount == 0 {
+                logDebug("[fetchInitialPage] no records for targetDeviceId:\(targetDeviceId), diskId:\(diskId)")
+                return (nil, nil, nil, false, [])
+            }
+            
             let initialRecords = try FileRecord
                 .filter(FileRecord.Columns.disk_id == diskId)
                 .filter(FileRecord.Columns.unique_device_id == targetDeviceId)
