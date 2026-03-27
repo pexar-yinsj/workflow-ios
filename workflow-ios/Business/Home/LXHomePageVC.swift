@@ -31,6 +31,12 @@ extension Notification.Name {
     // 相册数组源合并更新
     static let mergeMediaItemsIntoCachedSourceUpdated = Notification.Name("mergeMediaItemsIntoCachedSourceUpdated")
     
+    // Restore 还原相关通知，待确认是否都需要TODO:Comic
+    static let singleAssetRestoreStarted = Notification.Name("singleAssetRestoreStarted")
+    static let batchRestoreStatusChanged = Notification.Name("batchRestoreStatusChanged")
+    static let restoreCompleted = Notification.Name("restoreCompleted")
+    static let restoreFailed = Notification.Name("restoreFailed")
+    
 }
 
 class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {

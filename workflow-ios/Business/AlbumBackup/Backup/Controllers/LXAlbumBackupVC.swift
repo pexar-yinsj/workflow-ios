@@ -391,6 +391,29 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleDeleteSSDMediaItemsAndSystemAlbumRefresh(_:)), name: .didDeleteSSDMediaItemsAndSystemAlbumRefreshed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleStatusBarState(_:)), name: .previewMediaModeChanged, object: nil)
+        
+        // Restore
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleSingleAssetRestoreStarted(_:)),
+            name: .singleAssetRestoreStarted,
+            object: nil
+        )
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleRestoreCompletion(_:)),
+            name: .restoreCompleted,
+            object: nil
+        )
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleRestoreFailure(_:)),
+            name: .restoreFailed,
+            object: nil
+        )
+        
     }
     
     /// 处理预览模式下 statusbar 的展示和隐藏
@@ -401,6 +424,111 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             shouldHideStatusBar = false
         }
     }
+    
+    // MARK: -- Handle Restore Notifications
+    @objc private func handleSingleAssetRestoreStarted(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let identifier = userInfo["identifier"] as? String else { return }
+        
+        DispatchQueue.main.async {
+            self.statusView.setBackingUpIcon(localIdentifier: identifier)
+        }
+    }
+    
+    // Restore完成处理：完全成功
+    @objc private func handleRestoreCompletion(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            if let userInfo = notification.userInfo,
+               let failedItems = userInfo["failed"] as? Int,
+               let totalItems = userInfo["total"] as? Int,
+               let completedCount = userInfo["completedCount"] as? Int {
+                
+                if failedItems > 0 {
+                    self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+                    
+                    let icon = UIImage(named: "connection_error")
+                    let description: String
+                    
+                    if totalItems > 1 {
+                        description = String(
+                            format: "app_album_restore_part_fail_tip".lx_localized(),
+                            completedCount,
+                            failedItems
+                        )
+                    } else {
+                        description = "app_album_restore_failed".lx_localized()
+                    }
+                    
+                    LXCustomAlertView.showCustomAlert(
+                        icon: icon!,
+                        title: "app_album_restore_partial_complete".lx_localized(),
+                        description: description,
+                        buttonText: "ok".lx_localized()
+                    )
+                } else {
+                    let icon = UIImage(named: "backup_alert_success")
+                    
+                    self.statusView.configure(with: .completed)
+                    
+                    LXCustomAlertView.showCustomAlert(
+                        icon: icon!,
+                        title: "app_album_restore_completed_dialog_title".lx_localized(),
+                        description: String(
+                            format: "app_album_items_num_restored".lx_localized(),
+                            completedCount
+                        ),
+                        buttonText: "ok".lx_localized()
+                    )
+                    
+                    // TODO:
+                    // 这里后续如果要刷新“已恢复状态”或重新查询数据库，可以放这里
+                    // self.reloadRestoreStateIfNeeded()
+                }
+            }
+        }
+    }
+    
+    // Restore完成处理：部分成功
+    @objc private func handleRestoreFailure(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            self.statusView.configure(with: .failed(error: nil))
+            
+            if let userInfo = notification.userInfo,
+               let failedItems = userInfo["failed"] as? Int,
+               let totalItems = userInfo["total"] as? Int,
+               let completedCount = userInfo["completedCount"] as? Int {
+                
+                let icon = UIImage(named: "connection_error")
+                let description: String
+                
+                if totalItems > 1 {
+                    description = String(
+                        format: "app_album_restore_part_fail_tip".lx_localized(),
+                        completedCount,
+                        failedItems
+                    )
+                } else {
+                    description = "app_album_restore_failed".lx_localized()
+                }
+                
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "app_album_restore_partial_complete".lx_localized(),
+                    description: description,
+                    buttonText: "ok".lx_localized()
+                )
+                
+                // TODO:
+                // 这里后续如果恢复成功写库后，需要刷新“已恢复状态”
+                // 可以在这里触发 reload / query
+            }
+        }
+    }
+    
     
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {

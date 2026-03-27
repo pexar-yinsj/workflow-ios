@@ -1315,6 +1315,11 @@
 			path = Crypto;
 			sourceTree = "<group>";
 		};
+		E96FA1652F76714C000E53D9 /* Restore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Restore;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2146,6 +2151,7 @@
 		DE5F28212D54AF7700758B94 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				E96FA1652F76714C000E53D9 /* Restore */,
 				DE5F28222D54B0C000758B94 /* LXAlbumBackupSetManager.swift */,
 				E9D4F3C52CD692DF00235609 /* LXPhotoBackupManager.swift */,
 				E9D4F3C72CD759EE00235609 /* BackupProgressManager.swift */,
@@ -2239,6 +2245,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				E90F60DF2E4F265B00A00A32 /* Crypto */,
+				E96FA1652F76714C000E53D9 /* Restore */,
 			);
 			name = Lexar;
 			productName = "workflow-ios";
@@ -2309,6 +2316,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				E90F60DF2E4F265B00A00A32 /* Crypto */,
+				E96FA1652F76714C000E53D9 /* Restore */,
 			);
 			name = "Lexar-Domestic";
 			productName = "workflow-ios";
@@ -2335,6 +2343,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				E90F60DF2E4F265B00A00A32 /* Crypto */,
+				E96FA1652F76714C000E53D9 /* Restore */,
 			);
 			name = "Lexar-International";
 			productName = "workflow-ios";

@@ -88,6 +88,27 @@ enum MediaItemBackupStatus {
     case isInCloud // 原文件在云端，不在本地
 }
 
+enum LXRestoreStatus: Equatable {
+    case idle
+    case restoring
+    case restoreDone
+    case restoredWithError
+}
+
+struct LXBatchRestoreResult {
+    let totalCount: Int
+    let successCount: Int
+    let failedCount: Int
+    
+    var isAllSuccess: Bool {
+        failedCount == 0 && successCount == totalCount
+    }
+    
+    var isPartialSuccess: Bool {
+        successCount > 0 && failedCount > 0
+    }
+}
+
 class LXPhotosAccess {
 //    static let shared = LXPhotosAccess()
     static var shared: LXPhotosAccess?
@@ -132,6 +153,24 @@ class LXPhotosAccess {
         return q
     }()
     
+    // Restore 相关
+    let restoreQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "com.lexar.photoRestoreQueue"
+        q.maxConcurrentOperationCount = min(ProcessInfo.processInfo.processorCount, 4)
+        q.qualityOfService = .userInitiated
+        return q
+    }()
+
+    private let restoreStateQueue = DispatchQueue(label: "com.lexar.restoreStateQueue")
+    private var _currentRestoreStatus: LXRestoreStatus = .idle
+
+    var currentRestoreStatus: LXRestoreStatus {
+        get { restoreStateQueue.sync { _currentRestoreStatus } }
+        set { restoreStateQueue.sync { _currentRestoreStatus = newValue } }
+    }
+    
+    
     // 请求照片库访问权限
     static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
@@ -175,6 +214,7 @@ class LXPhotosAccess {
         }
         s.cancel() // isCancelled = true + stopCaching + 清缓存
         s.thumbnailQueue.cancelAllOperations() // 取消队列任务（无需 wait）
+        s.restoreQueue.cancelAllOperations() // 取消Restore队列任务（无需 wait）
         logInfo("[LXPhotosAccess(\(Unmanaged.passUnretained(s).toOpaque()))] Instance released.")
         shared = nil
     }
@@ -1152,7 +1192,7 @@ class LXPhotosAccess {
     }
     
     // Method to create an album if it doesn't exist
-    private func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection?) -> Void) {
+    func createAlbumIfNeeded(albumName: String, completion: @escaping (PHAssetCollection?) -> Void) {
         // Fetch the album if it already exists
         let fetchOptions = PHFetchOptions()
         fetchOptions.predicate = NSPredicate(format: "title = %@", albumName)
@@ -1212,7 +1252,7 @@ class LXPhotosAccess {
     }
     
     // 判断资源文件是否存在
-    private func fileExists(_ url: URL?) -> Bool {
+    func fileExists(_ url: URL?) -> Bool {
         guard let url = url else { return false }
         return FileManager.default.fileExists(atPath: url.path)
     }
