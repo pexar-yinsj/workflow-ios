@@ -398,3 +398,19 @@
 
 
 "drive_file_deleted" = "Questo elemento è stato eliminato e non è più accessibile.";
+
+
+"app_nfc_device_temporarily_locked" = "Dispositivo temporaneamente bloccato";
+"app_nfc_too_many_attempts" = "Troppi tentativi.";
+"app_nfc_try_again_minutes" = "Riprova tra %s minuti.";
+"app_nfc_try_again_minutes_ios" = "Riprova tra %@ minuti.";
+"app_nfc_try_again_hours" = "Riprova tra %s ore.";
+"app_nfc_try_again_hours_ios" = "Riprova tra %@ ore.";
+"app_nfc_attempts_left_warning" = "Tentativi rimanenti: %s. Ulteriori errori comporteranno";
+"app_nfc_attempts_left_warning_ios" = "Tentativi rimanenti: %@. Ulteriori errori comporteranno";
+"app_nfc_lock_warning" = "Bloccare il dispositivo";
+"app_common_and" = "e";
+"app_nfc_erase_data" = "cancellare tutti i dati.";
+"app_nfc_device_locked" = "Dispositivo bloccato";
+"app_nfc_device_locked_description" = "Il dispositivo è stato bloccato dopo diversi tentativi errati e i dati sono stati cancellati per motivi di sicurezza.";
+"app_nfc_contact_support" = "Contatta l’assistenza per il ripristino.";

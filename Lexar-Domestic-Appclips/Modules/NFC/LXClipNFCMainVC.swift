@@ -287,11 +287,19 @@ extension LXClipNFCMainVC: LXNFCSessionDelegate, SKOverlayDelegate {
             return
         }
         
-        if (resultState == .nfc_session_password_verify_fail) {
-            // 设置过密码，且密码校验不通过
-            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
-                                                 description: "app_nfc_update_pw".lx_localized() ,
-                                                 allowCallback: nil)
+        if (resultState == .nfc_session_password_verify_fail ||
+            resultState == .nfc_session_locked) {
+            // 设置过密码，且密码校验不通过或着还在锁定期间
+//            LXNFCResultHandler.presentErrorAlert(title: "app_nfc_pw_error".lx_localized(),
+//                                                 description: "app_nfc_update_pw".lx_localized() ,
+//                                                 allowCallback: nil)
+            LXNFCCrackProtectionHelper.shared.handlePwdError(serialNumber: serialNumber,
+                                                             randomCode: randomCode,
+                                                             resultState: resultState,
+                                                             alertTitle: "app_nfc_pw_error".lx_localized(),
+                                                             alertDescription: "app_nfc_update_pw".lx_localized(),
+                                                             unLockcompletion: nil,
+                                                             lockcompletion: nil)
             return
         }
         

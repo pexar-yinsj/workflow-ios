@@ -397,3 +397,19 @@
 "app_nfc_update_pw" = "密碼錯誤，請移除設備並使用更新的密碼重新添加。";
 
 "drive_file_deleted" = "此項目已被刪除，無法再訪問";
+
+
+"app_nfc_device_temporarily_locked" = "裝置已暫時鎖定";
+"app_nfc_too_many_attempts" = "嘗試次數過多。";
+"app_nfc_try_again_minutes" = "請在 %s 分鐘後重試。";
+"app_nfc_try_again_minutes_ios" = "請在 %@ 分鐘後重試。";
+"app_nfc_try_again_hours" = "請在 %s 小時後重試。";
+"app_nfc_try_again_hours_ios" = "請在 %@ 小時後重試。";
+"app_nfc_attempts_left_warning" = "剩餘 %s 次嘗試。繼續失敗將";
+"app_nfc_attempts_left_warning_ios" = "剩餘 %@ 次嘗試。繼續失敗將";
+"app_nfc_lock_warning" = "鎖定裝置";
+"app_common_and" = "並";
+"app_nfc_erase_data" = "清除所有資料。";
+"app_nfc_device_locked" = "裝置已鎖定";
+"app_nfc_device_locked_description" = "由於多次輸入錯誤，裝置已鎖定並清除資料以保障安全。";
+"app_nfc_contact_support" = "請聯絡客服協助處理";
