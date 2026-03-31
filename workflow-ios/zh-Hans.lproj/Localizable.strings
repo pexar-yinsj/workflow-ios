@@ -396,7 +396,7 @@
 "drive_file_deleted" = "此项目已被删除，无法再访问";
 
 
-"app_nfc_device_temporarily_locked" = "无法继续操作";
+"app_nfc_device_temporarily_locked" = "设备已暂时锁定";
 "app_nfc_too_many_attempts" = "尝试次数过多。";
 "app_nfc_try_again_minutes" = "请在 %s 分钟后重试。";
 "app_nfc_try_again_minutes_ios" = "请在 %@ 分钟后重试。";

@@ -397,7 +397,7 @@
 "drive_file_deleted" = "Dieser Artikel wurde gelöscht und ist nicht mehr zugänglich.";
 
 
-"app_nfc_device_temporarily_locked" = "Vorgang kann nicht fortgesetzt werden";
+"app_nfc_device_temporarily_locked" = "Gerät vorübergehend gesperrt";
 "app_nfc_too_many_attempts" = "Zu viele Versuche.";
 "app_nfc_try_again_minutes" = "Bitte versuchen Sie es in %s Minuten erneut.";
 "app_nfc_try_again_minutes_ios" = "Bitte versuchen Sie es in %@ Minuten erneut.";

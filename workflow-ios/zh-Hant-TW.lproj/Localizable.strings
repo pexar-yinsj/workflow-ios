@@ -399,7 +399,7 @@
 "drive_file_deleted" = "此項目已被刪除，無法再訪問";
 
 
-"app_nfc_device_temporarily_locked" = "無法繼續操作";
+"app_nfc_device_temporarily_locked" = "裝置已暫時鎖定";
 "app_nfc_too_many_attempts" = "嘗試次數過多。";
 "app_nfc_try_again_minutes" = "請在 %s 分鐘後重試。";
 "app_nfc_try_again_minutes_ios" = "請在 %@ 分鐘後重試。";

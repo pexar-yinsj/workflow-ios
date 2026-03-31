@@ -399,7 +399,7 @@
 "drive_file_deleted" = "この項目は削除され、もうアクセスできません。";
 
 
-"app_nfc_device_temporarily_locked" = "操作を続行できません";
+"app_nfc_device_temporarily_locked" = "デバイスは一時的にロックされています";
 "app_nfc_too_many_attempts" = "試行回数が多すぎます。";
 "app_nfc_try_again_minutes" = "%s分後に再試行してください。";
 "app_nfc_try_again_minutes_ios" = "%@分後に再試行してください。";

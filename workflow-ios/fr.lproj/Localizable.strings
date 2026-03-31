@@ -399,7 +399,7 @@
 "drive_file_deleted" = "Cet élément a été supprimé et n'est plus accessible.";
 
 
-"app_nfc_device_temporarily_locked" = "Impossible de continuer";
+"app_nfc_device_temporarily_locked" = "Appareil temporairement verrouillé";
 "app_nfc_too_many_attempts" = "Trop de tentatives.";
 "app_nfc_try_again_minutes" = "Veuillez réessayer dans %s minutes.";
 "app_nfc_try_again_minutes_ios" = "Veuillez réessayer dans %@ minutes.";
