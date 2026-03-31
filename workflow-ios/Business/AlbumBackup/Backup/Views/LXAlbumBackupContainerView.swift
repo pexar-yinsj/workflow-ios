@@ -14,6 +14,7 @@ class LXAlbumBackupContainerView: LXBaseView {
     
     // Closure to notify tab switching
     var onTabSwitched: ((Bool) -> Void)? // New Closure for tab switching
+    var restoreMediaItemsClosure: ((_ mediaItems: [MediaItem]) -> Void)?
     
     // Views for Phone and Backup Drive Media
     var mediaListView: LXPhoneMediaListView?
@@ -157,6 +158,13 @@ class LXAlbumBackupContainerView: LXBaseView {
                 // 底部备份/删除 的 previewBar 展示后隐藏切换的 tabBar
                 self.customTabBar.isHidden = isShow
             }
+            
+            // 【Restore】透传
+            ssdMediaListView.restoreMediaItemsClosure = { [weak self] items in
+                guard let self = self else { return }
+                self.restoreMediaItemsClosure?(items)
+            }
+            
             ssdMediaListView.snp.makeConstraints { make in
                 make.top.equalTo(self.snp.top).offset(0)
                 make.left.right.bottom.equalToSuperview()

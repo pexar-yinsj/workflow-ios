@@ -17,6 +17,9 @@ class MediaItem: Hashable {
     var mediaItemType: MediaItemType?
     var fileAssetIdentifier: String
     
+    // ✅ 新增：来源设备唯一标识
+    var uniqueDeviceId: String
+    
     // 新增字段，用于标识来源
     var fromResource: Int // 0: 来自 App 备份，1: 来自外部磁盘
     
@@ -39,7 +42,8 @@ class MediaItem: Hashable {
          backupStatus: MediaItemBackupStatus = .unknown,
          fileSize: Int64 = 0,
          fileRecordID: Int64? = nil,
-         fileAssetIdentifier: String = "") {
+         fileAssetIdentifier: String = "",
+         uniqueDeviceId: String = UIDevice.persistentVendorID) {
         self.asset = asset
         self.imgUrl = imgUrl
         self.creationDate = creationDate
@@ -52,6 +56,7 @@ class MediaItem: Hashable {
         self.fileSize = fileSize  // 初始化 fileSize
         self.fileRecordID = fileRecordID
         self.fileAssetIdentifier = fileAssetIdentifier
+        self.uniqueDeviceId = uniqueDeviceId
     }
     
     // Computed property to check if backup is completed
@@ -95,29 +100,30 @@ class MediaItem: Hashable {
     }
     
     // MARK: - Hashable 协议实现
-
     func hash(into hasher: inout Hasher) {
         if let asset = asset {
-            // 使用 `PHAsset` 的 `localIdentifier` 作为哈希值的基础
             hasher.combine(asset.localIdentifier)
+            hasher.combine(uniqueDeviceId)
         } else {
-            // 如果没有 `asset`，则使用 `creationDate` 和 `imgUrl` 作为哈希值基础
             hasher.combine(creationDate)
             hasher.combine(imgUrl)
+            hasher.combine(videoUrl)
+            hasher.combine(uniqueDeviceId)
         }
     }
 
     static func == (lhs: MediaItem, rhs: MediaItem) -> Bool {
-        // 如果两者都有 `PHAsset`，则比较 `localIdentifier`
         if let lhsAsset = lhs.asset, let rhsAsset = rhs.asset {
             return lhsAsset.localIdentifier == rhsAsset.localIdentifier
+            && lhs.uniqueDeviceId == rhs.uniqueDeviceId
         }
         
-        // 如果没有 `PHAsset`，比较 `imgUrl` 和 `videoUrl`
-        let imgUrlEqual = lhs.imgUrl == rhs.imgUrl // imgUrl 可能为 nil
-        let videoUrlEqual = lhs.videoUrl == rhs.videoUrl // videoUrl 可能为 nil
+        let imgUrlEqual = lhs.imgUrl == rhs.imgUrl
+        let videoUrlEqual = lhs.videoUrl == rhs.videoUrl
         
-        return imgUrlEqual && videoUrlEqual
+        return imgUrlEqual
+        && videoUrlEqual
+        && lhs.uniqueDeviceId == rhs.uniqueDeviceId
     }
     
     /// 获取文件名，根据 `fromResource` 判断是否需要文件扩展名
@@ -141,5 +147,11 @@ class MediaItem: Hashable {
     
     func getSafename() -> String {
         return fileAssetIdentifier.replacingOccurrences(of: "/", with: "_")
+    }
+}
+
+extension MediaItem {
+    var isCurrentDeviceItem: Bool {
+        uniqueDeviceId == UIDevice.persistentVendorID
     }
 }

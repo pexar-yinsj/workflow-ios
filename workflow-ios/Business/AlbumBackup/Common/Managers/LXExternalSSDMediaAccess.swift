@@ -337,7 +337,7 @@ class LXExternalSSDMediaAccess {
 //                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
                 completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
             } catch {
-                print("[loadMore] Error fetching more records: \(error)")
+                logError("[loadMore] Error fetching more records: \(error)")
                 completion([], nil) // 返回空数组和 nil
             }
         }
@@ -360,12 +360,12 @@ class LXExternalSSDMediaAccess {
             return
         }
         
-        print(message: " [loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
+        logDebug("[loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
         
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 guard let diskId = self.getCurrentDiskId() else {
-                    print("[loadPrevious] Failed to get disk ID.")
+                    logError("[loadPrevious] Failed to get disk ID.")
                     DispatchQueue.main.async {
                         completion([], nil, nil)
                     }
@@ -385,7 +385,7 @@ class LXExternalSSDMediaAccess {
                     completion(previousRecords, newBeginId, newLastCreationTime) // 返回记录和新的分页标识
                 }
             } catch {
-                print("[loadPrevious] Error fetching previous records: \(error)")
+                logError("[loadPrevious] Error fetching previous records: \(error)")
                 DispatchQueue.main.async {
                     completion([], nil, nil) // 返回空数组和 nil
                 }
@@ -462,7 +462,8 @@ class LXExternalSSDMediaAccess {
             mediaItemType: mediaType,
             fromResource: fileRecord.fromResource,
             fileRecordID: fileRecord.id,
-            fileAssetIdentifier: fileRecord.fileAssetIdentifier
+            fileAssetIdentifier: fileRecord.fileAssetIdentifier,
+            uniqueDeviceId: fileRecord.uniqueDeviceId
         )
     }
 
@@ -511,7 +512,9 @@ class LXExternalSSDMediaAccess {
                        targetSize: CGSize,
                        useCacheOnly: Bool = false,
                        completion: @escaping (UIImage?) -> Void) {
-        let cacheKey = "\(mediaItem.getSafename())-thumbnail"
+//        let cacheKey = "\(mediaItem.getSafename())-thumbnail"
+        
+        let cacheKey = thumbnailKey(safeBaseName: mediaItem.getSafename(), uniqueDeviceId: mediaItem.uniqueDeviceId)
 
         // 1) 先读内存缓存
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
@@ -604,7 +607,7 @@ class LXExternalSSDMediaAccess {
                     completion(image)
                 }
             } else {
-                print("❌ Failed to load HEIC thumbnail: \(error?.localizedDescription ?? "Unknown error")")
+                logError("[loadImageThumbnail]-Failed to load HEIC thumbnail: \(error?.localizedDescription ?? "Unknown error")")
                 DispatchQueue.main.async {
                     completion(nil)
                 }
@@ -615,7 +618,7 @@ class LXExternalSSDMediaAccess {
     private func loadVideoThumbnail(from videoUrl: URL, targetSize: CGSize, cacheKey: String, completion: @escaping (UIImage?) -> Void) {
         // 防止磁盘被拔掉导致文件不存在
         guard FileManager.default.fileExists(atPath: videoUrl.path) else {
-            print("[loadVideoThumbnail]--视频文件不存在，可能是磁盘已拔出: \(videoUrl.path)")
+            logError("[loadVideoThumbnail]--视频文件不存在，可能是磁盘已拔出: \(videoUrl.path)")
             DispatchQueue.main.async {
                 completion(nil)
             }
@@ -671,6 +674,18 @@ class LXExternalSSDMediaAccess {
                 self.generateThumbnail(with: imageGenerator, times: remainingTimes, completion: completion)
             }
         }
+    }
+    
+    // 生成thumbimage key
+    private func thumbnailKey(
+        safeBaseName: String,
+        uniqueDeviceId: String? = nil
+    ) -> String {
+        let deviceId = (uniqueDeviceId?.isEmpty == false)
+        ? uniqueDeviceId!
+        : UIDevice.persistentVendorID
+        
+        return "\(deviceId)_\(safeBaseName)-thumbnail"
     }
     
     // 通过文件后缀名判断 mediaType
@@ -749,7 +764,7 @@ class LXExternalSSDMediaAccess {
         do {
             let ssdURL = try URL(resolvingBookmarkData: bookmarkData, options: [.withoutImplicitStartAccessing], relativeTo: nil, bookmarkDataIsStale: &isStale)
             if isStale {
-                print("Bookmark data is stale, SSD access may be unreliable.")
+                logError("Bookmark data is stale, SSD access may be unreliable.")
                 return false
             }
             return FileManager.default.fileExists(atPath: ssdURL.path)

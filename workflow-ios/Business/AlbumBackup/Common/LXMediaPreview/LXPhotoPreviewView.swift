@@ -71,7 +71,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
         self.desUrl = desUrl
         super.init(frame: frame)
         createSubViews()
-        NotificationCenter.default.addObserver(self, selector: #selector(handleBackupStatusChange), name: .backupStatusDidChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleProcessingStatusChange), name: .backupStatusDidChange, object: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -396,7 +396,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     // MARK: - Private Methods
     
     /// 备份状态同步
-    @objc private func handleBackupStatusChange(notification: Notification) {
+    @objc private func handleProcessingStatusChange(notification: Notification) {
         guard let status = notification.userInfo?["status"] as? PhotosBackupViewStatus else { return }
         
         switch status {
@@ -409,7 +409,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     self.bottomBar.updateButtonsState(canSave: false, canDelete: false, canBackup: false)
                 }
             }
-        case .backingUp, .checking:
+        case .backingUp, .checking, .restoring:
             // Disable buttons based on current status
             DispatchQueue.main.async {
                 if self.mediaSourceType == .systemAlbum {

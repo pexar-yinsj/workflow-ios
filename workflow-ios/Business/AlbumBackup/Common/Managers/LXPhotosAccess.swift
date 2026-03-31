@@ -815,8 +815,10 @@ class LXPhotosAccess {
     
     // 2️⃣ 改造 getThumbnailImage
     func getThumbnailImage(from asset: PHAsset, targetSize: CGSize, completion: @escaping (UIImage?) -> Void) {
-        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
+//        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
 
+        let cacheKey = thumbnailKey(from: asset)
+        
         // 优先返回内存缓存
         if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
             DispatchQueue.main.async {
@@ -873,8 +875,9 @@ class LXPhotosAccess {
     func getHighQualityImage(from asset: PHAsset, completion: @escaping (UIImage?) -> Void) {
         
         // 先用模糊图，再加载原图
-        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
-
+//        let cacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
+        let cacheKey = thumbnailKey(from: asset)
+        
         // **2️⃣ 先尝试从缓存加载**
         if let cachedImage = SDImageCache.shared.imageFromCache(forKey: cacheKey) {
             DispatchQueue.main.async {
@@ -891,7 +894,9 @@ class LXPhotosAccess {
                     completion(validImage)
                 } else {
                     // **1️⃣ 先尝试从 `thumbnailCacheKey` 缓存获取**
-                    let thumbnailCacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
+//                    let thumbnailCacheKey = "\(LXPhotoBackupManager.shared?.safeFileName(asset: asset))-thumbnail"
+                    let thumbnailCacheKey = self.thumbnailKey(from: asset)
+                    
                     if let cachedImage = SDImageCache.shared.imageFromCache(forKey: thumbnailCacheKey) {
                         completion(cachedImage)
                     } else {
@@ -929,7 +934,19 @@ class LXPhotosAccess {
             }
         }
     }
-
+    
+    // 生成thumbimage key
+    private func thumbnailKey(from asset: PHAsset) -> String {
+        let deviceId = UIDevice.persistentVendorID
+        
+        let safeName = LXPhotoBackupManager.shared?.safeFileName(asset: asset)
+            ?? asset.localIdentifier   // ✅ fallback
+        
+        let sanitizedName = safeName.replacingOccurrences(of: "/", with: "_")
+        
+        return "\(deviceId)_\(sanitizedName)-thumbnail"
+    }
+    
     // MARK: -- 操作系统相册方法
     // 删除系统相册中多个资源
     func deletePhotos(mediaItems: [MediaItem], completion: @escaping (Bool, Error?) -> Void) {

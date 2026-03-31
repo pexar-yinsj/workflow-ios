@@ -16,7 +16,8 @@ enum BackupStatusSource {
 
 enum PhotosBackupViewStatus: Equatable {
     case idle
-    case backingUp(completed: Int, total: Int, progress: Double, speed: Double, remainingTime: String) // Added remainingTime
+    case backingUp(completed: Int, total: Int, progress: Double, speed: Double, remainingTime: String)
+    case restoring(completed: Int, total: Int, progress: Double, speed: Double, remainingTime: String)
     case completed
     case completedWithError(failed: Int, total: Int)
     case noDetectedDrives
@@ -33,20 +34,32 @@ enum PhotosBackupViewStatus: Equatable {
              (.checking, .checking),
              (.phoneAlbumPermissionDenied, .phoneAlbumPermissionDenied):
             return true
-            
+
         case let (.backingUp(lhsCompleted, lhsTotal, lhsProgress, lhsSpeed, lhsRemainingTime),
-                         .backingUp(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed, rhsRemainingTime)):
-            return lhsCompleted == rhsCompleted && lhsTotal == rhsTotal && lhsProgress == rhsProgress && lhsSpeed == rhsSpeed && lhsRemainingTime == rhsRemainingTime
-            
+                  .backingUp(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed, rhsRemainingTime)):
+            return lhsCompleted == rhsCompleted
+                && lhsTotal == rhsTotal
+                && lhsProgress == rhsProgress
+                && lhsSpeed == rhsSpeed
+                && lhsRemainingTime == rhsRemainingTime
+
+        case let (.restoring(lhsCompleted, lhsTotal, lhsProgress, lhsSpeed, lhsRemainingTime),
+                  .restoring(rhsCompleted, rhsTotal, rhsProgress, rhsSpeed, rhsRemainingTime)):
+            return lhsCompleted == rhsCompleted
+                && lhsTotal == rhsTotal
+                && lhsProgress == rhsProgress
+                && lhsSpeed == rhsSpeed
+                && lhsRemainingTime == rhsRemainingTime
+
         case let (.completedWithError(lhsFailed, lhsTotal), .completedWithError(rhsFailed, rhsTotal)):
             return lhsFailed == rhsFailed && lhsTotal == rhsTotal
-            
+
         case let (.failed(lhsError), .failed(rhsError)):
             return lhsError?.localizedDescription == rhsError?.localizedDescription
-            
+
         case let (.pending(lhsRemain), .pending(rhsRemain)):
             return lhsRemain == rhsRemain
-            
+
         default:
             return false
         }
@@ -100,37 +113,40 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     // Allow read access to the currentBackupStatus outside the class
 //    private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
 //        didSet {
+//            let wasBackingUpBefore = {
+//                if case .backingUp = oldValue {
+//                    return true
+//                } else {
+//                    return false
+//                }
+//            }()
+//            let isBackingUpNow = {
+//                if case .backingUp = currentBackupStatus {
+//                    return true
+//                } else {
+//                    return false
+//                }
+//            }()
+//            
+//            let switchedToBackingUp = !wasBackingUpBefore && isBackingUpNow
+//
 //            DispatchQueue.main.async {
-//                self.updateUI()
+//                self.updateUI(switchedToBackingUp: switchedToBackingUp)
 //            }
 //        }
 //    }
     
     private(set) var currentBackupStatus: PhotosBackupViewStatus = .idle {
         didSet {
-            let wasBackingUpBefore = {
-                if case .backingUp = oldValue {
-                    return true
-                } else {
-                    return false
-                }
-            }()
-            let isBackingUpNow = {
-                if case .backingUp = currentBackupStatus {
-                    return true
-                } else {
-                    return false
-                }
-            }()
+            let wasProcessingBefore = isProcessingStatus(oldValue)
+            let isProcessingNow = isProcessingStatus(currentBackupStatus)
+            let switchedToProcessing = !wasProcessingBefore && isProcessingNow
             
-            let switchedToBackingUp = !wasBackingUpBefore && isBackingUpNow
-
             DispatchQueue.main.async {
-                self.updateUI(switchedToBackingUp: switchedToBackingUp)
+                self.updateUI(switchedToProcessing: switchedToProcessing)
             }
         }
     }
-    
     
     init(frame: CGRect, source: BackupStatusSource) {
         self.pagesSource = source
@@ -144,7 +160,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     // 清理动画
     deinit {
-        print(message: "LXAlbumBackupStatusView--deinit")
+        logInfo("LXAlbumBackupStatusView--deinit")
         iconImageView.gestureRecognizers?.forEach { iconImageView.removeGestureRecognizer($0) }
         
         customIndicator?.stopAnimating()
@@ -260,19 +276,40 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         print("[handleTestIconTap]--Test icon tapped")
     }
     
+//    public func setBackingUpIcon(localIdentifier: String) {
+//        guard case .backingUp = currentBackupStatus, self.pagesSource == .photosBackup  else {
+////            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
+//            return
+//        }
+//        
+//        // 使用 shouldUpdate 进行频率控制
+//        guard shouldUpdate(for: localIdentifier) else { return }
+//        
+////        DispatchQueue.main.async {
+////            // 加载之前先设置默认底图
+////            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
+////        }
+//        DispatchQueue.global(qos: .utility).async {
+//            let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
+//            guard let asset = fetchResult.firstObject else { return }
+//            
+//            LXPhotosAccess.shared?.getThumbnailImage(from: asset, targetSize: CGSize(width: 42, height: 42)) { [weak self] image in
+//                guard let self = self else { return }
+//                
+//                DispatchQueue.main.async {
+//                    self.updateIconImageView(image: image, localIdentifier: localIdentifier)
+//                }
+//            }
+//        }
+//    }
+    
     public func setBackingUpIcon(localIdentifier: String) {
-        guard case .backingUp = currentBackupStatus, self.pagesSource == .photosBackup  else {
-//            print("setBackingUpIcon: Current status is not backing up. Skipping update.")
+        guard isBackingUpStatus(currentBackupStatus), self.pagesSource == .photosBackup else {
             return
         }
         
-        // 使用 shouldUpdate 进行频率控制
         guard shouldUpdate(for: localIdentifier) else { return }
         
-//        DispatchQueue.main.async {
-//            // 加载之前先设置默认底图
-//            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
-//        }
         DispatchQueue.global(qos: .utility).async {
             let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
             guard let asset = fetchResult.firstObject else { return }
@@ -287,19 +324,35 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         }
     }
     
-    private func updateIconImageView(image: UIImage?, localIdentifier: String) {
-        guard case .backingUp = currentBackupStatus, self.pagesSource == .photosBackup else {
-            print("Status changed, skipping icon update.")
+    public func setRestoringIcon(mediaItem: MediaItem) {
+        guard isRestoringStatus(currentBackupStatus), self.pagesSource == .photosBackup else {
             return
         }
         
-//        if image == nil {
-//            self.iconImageView.image = UIImage(named: "backup_status_backing_default")
-//        } else {
-//            UIView.transition(with: self.iconImageView, duration: 0.2, options: .transitionCrossDissolve, animations: {
-//                self.iconImageView.image = image
-//            }, completion: nil)
-//        }
+//        let identifier = mediaItem.uniqueDeviceId()
+        // TODO:Comic-[Restore]
+        let identifier = "mediaItem.thumbnailCacheKey"
+        guard shouldUpdate(for: identifier) else { return }
+        
+        LXExternalSSDMediaAccess.shared.loadThumbnail(
+            from: mediaItem,
+            targetSize: CGSize(width: 42, height: 42),
+            useCacheOnly: false
+        ) { [weak self] image in
+            guard let self = self else { return }
+            
+            DispatchQueue.main.async {
+                self.updateIconImageView(image: image, localIdentifier: identifier)
+            }
+        }
+    }
+    
+    private func updateIconImageView(image: UIImage?, localIdentifier: String) {
+        guard isProcessingStatus(currentBackupStatus), self.pagesSource == .photosBackup else {
+            logDebug("Status changed, skipping icon update.")
+            return
+        }
+        
         UIView.transition(with: self.iconImageView, duration: 0.1, options: .transitionCrossDissolve, animations: {
             self.iconImageView.image = image
         }, completion: nil)
@@ -327,6 +380,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             return remainBackup > 0  // Only tappable if there are items to back up
         case .backingUp:
             return true  // Tappable while backing up
+        case .restoring:
+               return false
         default:
             return false  // All other statuses are not tappable
         }
@@ -340,7 +395,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         }
     }
     
-    private func updateUI(switchedToBackingUp: Bool) {
+    private func updateUI(switchedToProcessing: Bool) {
         // 状态切换时停止呼吸灯动画，防止非 .pending 状态下仍有动画
         if case .pending = currentBackupStatus {
             // 如果是 .pending 状态，不停止动画
@@ -454,7 +509,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 descriptionLabel.lineBreakMode = .byTruncatingTail
                 iconImageView.isHidden = false
                 updateTitleLabelCentering(false)
-                if switchedToBackingUp {
+                if switchedToProcessing {
                     iconImageView.image = UIImage(named: "backup_status_backing_default")
                 }
             }
@@ -466,6 +521,45 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
            
             progressBar.isHidden = false // Show progress bar
             updateProgressBar(progress: progress) // Update progress bar using the new method
+        
+        // 处理 Restore
+        case .restoring(let completed, let total, let progress, let speed, let remainingTime):
+              let itemsLeft = total - completed
+              let itemsLeftStr = String.formatNumberWithCommas(itemsLeft)
+              
+              titleLabel.text = "Restoring \(itemsLeftStr) items"
+              titleLabel.numberOfLines = 1
+              titleLabel.lineBreakMode = .byTruncatingTail
+              
+              if self.pagesSource == .backupList {
+                  descriptionLabel.isHidden = true
+                  iconImageView.isHidden = true
+                  updateTitleLabelCentering(true)
+              } else {
+                  let shouldShowEstimate = speed > 0 && !remainingTime.isEmpty && remainingTime != "calculating".lx_localized()
+                  
+                  if shouldShowEstimate {
+                      descriptionLabel.isHidden = false
+                      descriptionLabel.text = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
+                  } else {
+                      descriptionLabel.isHidden = false
+                      descriptionLabel.text = "Restoring..."
+                  }
+                  
+                  descriptionLabel.numberOfLines = 1
+                  descriptionLabel.lineBreakMode = .byTruncatingTail
+                  iconImageView.isHidden = false
+                  updateTitleLabelCentering(false)
+                  
+                  if switchedToProcessing {
+                      iconImageView.image = UIImage(named: "backup_status_backing_default")
+                  }
+              }
+              
+              stopIndicatorPlaying()
+              arrowImageView.isHidden = true
+              progressBar.isHidden = false
+              updateProgressBar(progress: progress)
             
         case .completed:
             titleLabel.text = "app_album_no_new_items".lx_localized()
@@ -738,6 +832,34 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     // 允许两个手势同时识别
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        return false
+    }
+}
+
+
+// MARK: -- Helper
+extension LXAlbumBackupStatusView {
+    
+    private func isProcessingStatus(_ status: PhotosBackupViewStatus) -> Bool {
+        switch status {
+        case .backingUp, .restoring:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func isBackingUpStatus(_ status: PhotosBackupViewStatus) -> Bool {
+        if case .backingUp = status {
+            return true
+        }
+        return false
+    }
+
+    private func isRestoringStatus(_ status: PhotosBackupViewStatus) -> Bool {
+        if case .restoring = status {
+            return true
+        }
         return false
     }
 }

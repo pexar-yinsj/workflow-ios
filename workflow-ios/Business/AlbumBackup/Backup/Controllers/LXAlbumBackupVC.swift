@@ -247,12 +247,13 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         albumBackupListContainerView.onTabSwitched = { [weak self] isBackupDriveSelected in
             guard let self = self else { return }
             self.checkAndHandlePhotoLibraryAccess()
-//            if isBackupDriveSelected {
-//                self.restoreBackupDriveStatus()
-//            } else {
-//                self.checkAndHandlePhotoLibraryAccess()
-//            }
         }
+        
+        albumBackupListContainerView.restoreMediaItemsClosure = { [weak self] items in
+            guard let self = self else { return }
+            self.startBatchRestore(mediaItems: items)
+        }
+        
         connectView.addSubview(albumBackupListContainerView)
         albumBackupListContainerView.snp.makeConstraints { make in
             make.top.equalTo(statusContainerView.snp.bottom).offset(16)
@@ -427,11 +428,13 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     // MARK: -- Handle Restore Notifications
     @objc private func handleSingleAssetRestoreStarted(_ notification: Notification) {
+//        guard let userInfo = notification.userInfo,
+//              let identifier = userInfo["identifier"] as? String else { return }
         guard let userInfo = notification.userInfo,
-              let identifier = userInfo["identifier"] as? String else { return }
+                let mediaItem = userInfo["mediaItem"] as? MediaItem else { return }
         
         DispatchQueue.main.async {
-            self.statusView.setBackingUpIcon(localIdentifier: identifier)
+            self.statusView.setRestoringIcon(mediaItem: mediaItem)
         }
     }
     
@@ -807,25 +810,34 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             return
         }
         
-        // 初始化系统紫檀山并扫描未备份媒体资源
-        let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+        // 3️⃣ backup 状态
+        let backupStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         
-        // 只有当前状态不是 `backuping` 或 `checking` 时，才能进行扫描
-        if ![.backuping, .checking].contains(currentStatus) {
-            logInfo("[scanExternalSSD] 开始扫描外接盘，并初始化系统相册 self address: \(Unmanaged.passUnretained(self).toOpaque())")
+        // 4️⃣ restore 状态（👉 新增）
+        let restoreStatus = LXPhotosAccess.shared?.currentRestoreStatus
+        
+        // 5️⃣ 统一 busy 判断（核心）
+        let isBackupBusy = [.backuping, .checking].contains(backupStatus)
+        let isRestoreBusy = (restoreStatus == .restoring)
+        
+        // 只有当前状态不是 `backuping` , `checking` ,restoring 时，才能进行扫描
+        guard !isBackupBusy, !isRestoreBusy else {
+            logInfo("[scanExternalSSD] Skip scan - busy | backupStatus: \(String(describing: backupStatus)) restoreStatus: \(String(describing: restoreStatus))")
+            return
+        }
+        
+        logInfo("[scanExternalSSD] 开始扫描外接盘，并初始化系统相册 self address: \(Unmanaged.passUnretained(self).toOpaque())")
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                guard let isBusy = LXPhotosAccess.shared?.isInitializing, !isBusy else {
-                    logInfo("[scanExternalSSD] initializeAllSystemAlbumMediaItems 正在进行中，跳过本轮动画")
-                    return
-                }
-                
-                self.statusView.configure(with: .checking)
-                // 初始化系统相册并扫描未备份媒体资源
-                self.initializeSystemAlbum()
+            // 6️⃣ 初始化中保护
+            guard let isBusy = LXPhotosAccess.shared?.isInitializing, !isBusy else {
+                logInfo("[scanExternalSSD] initializeAllSystemAlbumMediaItems 正在进行中，跳过本轮动画")
+                return
             }
-        } else {
-            logInfo("[scanExternalSSD] 当前正在备份或检查，跳过扫描")
+            
+            self.statusView.configure(with: .checking)
+            self.initializeSystemAlbum()
         }
     }
     
@@ -1043,14 +1055,9 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     // MARK: - PHPhotoLibraryChangeObserver
     func photoLibraryDidChange(_ changeInstance: PHChange) {
-//        if LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges ?? false {
-//            print("[photoLibraryDidChange] 忽略了来自自己写入的变化")
-//            return
-//        }
-        
         let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
         if [.backuping, .checking].contains(currentStatus) {
-            print("[photoLibraryDidChange]--当前状态为 \(currentStatus)，跳过处理 photoLibraryDidChange")
+            logDebug("[photoLibraryDidChange]--当前状态为 \(currentStatus)，跳过处理 photoLibraryDidChange")
             return
         }
               
@@ -1202,7 +1209,7 @@ extension LXAlbumBackupVC{
                 return
             }
             
-            print("[LXAlbumBackupVC-Check] handleBackupFailure-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
+            logError("[LXAlbumBackupVC-Check] handleBackupFailure-- self address: \(Unmanaged.passUnretained(self).toOpaque())")
             
             if let userInfo = notification.userInfo, let error = userInfo["error"] as? Error {
                 self.statusView.configure(with: .failed(error: error))
@@ -1239,7 +1246,7 @@ extension LXAlbumBackupVC{
                 // 检查一下当前是否有新的文件 这里如果失败，不能再触发，否会死循循环，只有在非自动备份下去扫描，这里只弹框提示一下
                 if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
                 {
-                    print("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+                    logInfo("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
                     scanExternalSSD()
                 }
             }
@@ -1301,11 +1308,11 @@ extension LXAlbumBackupVC{
                 // 检查一下当前是否有新的文件 这里如果失败，不能再触发，否会死循循环，只有在非自动备份下去扫描，这里只弹框提示一下
                 if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
                 {
-                    print("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+                    logInfo("[LXAlbumBackupVC-Check] handleBackupFailure isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
                     self.scanExternalSSD()
                 }
             }
-            print("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
+            logError("[Photobackup--handleErrorDuringTransfer] Error Code: \(errorCode), Description: \(errorDescription)")
 
             var topImageName: String = ""
             var title: String = "app_album_connection_error_title".lx_localized()
@@ -1464,7 +1471,7 @@ extension LXAlbumBackupVC{
         // 备份有失败的情况，在自动备份的情况不能再触发备份
         if !LXAlbumBackupSetManager.shared.isSupportAlbumAutoBackup()
         {
-            print("[handleDeleteSSDMediaItemsAndSystemAlbumRefresh]  isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
+            logInfo("[handleDeleteSSDMediaItemsAndSystemAlbumRefresh]  isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
             scanExternalSSD()
         }
     }
@@ -1544,16 +1551,82 @@ extension LXAlbumBackupVC{
             }
         }
     }
-    
-//    private func showPermissionDeniedView() {
-//        previousBackupStatus = statusView.currentBackupStatus
-//        statusView.configure(with: .phoneAlbumPermissionDenied)
-//    }
-    
-//    private func restoreBackupDriveStatus() {
-//        if statusView.currentBackupStatus == .phoneAlbumPermissionDenied {
-//            statusView.configure(with: previousBackupStatus)
-//        }
-//    }
 }
 
+// MARK: -- Restore
+extension LXAlbumBackupVC{
+    private func startBatchRestore(mediaItems: [MediaItem]) {
+        guard !mediaItems.isEmpty else { return }
+        
+        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+            guard let self = self else { return }
+            
+            if status != .authorized {
+                DispatchQueue.main.async {
+                    LXAlertView.showLXAlertView(
+                        topImageName: nil,
+                        title: nil,
+                        description: "app_album_no_permission_desc".lx_localized(),
+                        attributedDescription: nil,
+                        allowBtnTitle: "ok".lx_localized(),
+                        cancleBtnTitle: "",
+                        allowCallback: nil,
+                        cancleCallBack: nil
+                    )
+                }
+                return
+            }
+            
+            DispatchQueue.main.async {
+                self.statusView.configure(
+                    with: .restoring(
+                        completed: 0,
+                        total: mediaItems.count,
+                        progress: 0,
+                        speed: 0,
+                        remainingTime: "calculating".lx_localized()
+                    )
+                )
+            }
+            
+            LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
+                mediaItems: mediaItems,
+                progressHandler: { [weak self] identifier, progress, completedCount, remainingCount, estimatedRemainingTime in
+                    guard let self = self else { return }
+                    
+                    let totalItems = completedCount + remainingCount
+                    
+                    DispatchQueue.main.async {
+//                        self.statusView.setRestoringIcon(mediaItem: MediaItem())
+                        self.statusView.configure(
+                            with: .restoring(
+                                completed: completedCount,
+                                total: totalItems,
+                                progress: progress,
+                                speed: 0,
+                                remainingTime: "calculating".lx_localized()
+                            )
+                        )
+                    }
+                    
+                    logDebug("[startBatchRestore] restoring asset \(identifier) - progress:\(progress) completed:\(completedCount) remaining:\(remainingCount)")
+                },
+                completion: { [weak self] result in
+                    guard let self = self else { return }
+                    
+                    DispatchQueue.main.async {
+                        // 自己恢复到相册，短时间内忽略相册通知变化，避免触发自动备份
+                        LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
+                        NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+                        
+                        if result.isAllSuccess {
+                            logInfo("[startBatchRestore] batch restore finished successfully")
+                        } else {
+                            logError("[startBatchRestore] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount)")
+                        }
+                    }
+                }
+            )
+        }
+    }
+}

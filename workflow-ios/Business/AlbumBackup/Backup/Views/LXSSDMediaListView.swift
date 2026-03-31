@@ -14,8 +14,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private var allFileRecords: [FileRecord] = []
     // 用于存储当前页的最大 FileRecord ID
     private var lastFetchedFileRecordMaxId: Int64? = nil
-
-    
     private var lastLoadPreviousTime: Date = .distantPast // 初始化为遥远过去，确保第一次加载不会受限制
     private var currentPageMaxId: Int64? // 当前分页拉取的最大 ID
     private var lastPageCreationTime: Int64? // 当前分页拉取的时间戳
@@ -27,6 +25,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 定时器间隔
     private let loadMoreInterval: TimeInterval = 2.0 // 每隔1秒调用一次
+    
+    var restoreMediaItemsClosure: ((_ mediaItems: [MediaItem]) -> Void)?
             
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
@@ -612,68 +612,83 @@ class LXSSDMediaListView: LXMediaListBaseView {
     }
     
     override func handleSaveAction() {
-        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
-            guard let self = self else { return }
-            
-            if status != .authorized {
-                DispatchQueue.main.async {
-                    LXAlertView.showLXAlertView(
-                        topImageName: nil,
-                        title: nil,
-                        description: "app_album_no_permission_desc".lx_localized(),
-                        attributedDescription: nil,
-                        allowBtnTitle: "ok".lx_localized(),
-                        cancleBtnTitle: "",
-                        allowCallback: nil,
-                        cancleCallBack: nil
-                    )
-                }
-                return
-            }
-            
-            let selectedItems = self.getSelectedItems()
-            guard !selectedItems.isEmpty else {
-                self.isProcessing = false
-                logDebug("Please select at least one item to restore.")
-                return
-            }
-            
-            // TODO:Comic 这个先注释了
-//            self.showLoadingToast(message: "saving".lx_localized())
-            
-            LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
-                mediaItems: selectedItems,
-                progressHandler: { identifier, overallProgress, completedCount, remainingCount, estimatedRemainingTime in
-                    // 这里先预留进度回调
-                    // TODO: 后续如果要在 UI 上显示恢复进度 / 剩余时间，可以在这里更新
-                    logDebug(" [batchRestoreMediaItemsToAlbum] identifier: \(identifier) overallProgress: \(overallProgress) completedCount: \(completedCount) remainingCount: \(remainingCount) estimatedRemainingTime: \(String(describing: estimatedRemainingTime)) ")
-                },
-                completion: { [weak self] result in
-                    guard let self = self else { return }
-                    
-                    self.isProcessing = false
-                    LXCustomToast.shared.hide(timeInterval: 0.0)
-                    
-                    DispatchQueue.main.async {
-                        self.isInSelectMode = false
-                        self.updateCollectionView(animated: true)
-                        self.removeBottomBar()
-                    }
-                    
-                    // 自己恢复到相册，短时间内忽略相册通知变化，避免触发自动备份
-                    LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
-                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    
-                    if result.isAllSuccess {
-//                        self.showSucceedToast(message: "saved".lx_localized())
-                        logInfo("[handleSaveAction] batch restore finished successfully")
-                    } else {
-                        // 部分失败 / 全部失败，交给 restoreFailed / restoreCompleted 通知去弹框和更新状态
-                        logError("[handleSaveAction] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount)")
-                    }
-                }
-            )
+        let selectedItems = self.getSelectedItems()
+        guard !selectedItems.isEmpty else {
+//            self.isProcessing = false
+            logDebug("Please select at least one item to restore.")
+            return
         }
+        
+        // 先退出选择态，避免还原过程中继续操作当前列表
+        self.isInSelectMode = false
+        self.updateCollectionView(animated: true)
+        self.removeBottomBar()
+        
+        // 还原流程交给主VC处理
+        restoreMediaItemsClosure?(selectedItems)
+
+//        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+//            guard let self = self else { return }
+//            
+//            if status != .authorized {
+//                DispatchQueue.main.async {
+//                    LXAlertView.showLXAlertView(
+//                        topImageName: nil,
+//                        title: nil,
+//                        description: "app_album_no_permission_desc".lx_localized(),
+//                        attributedDescription: nil,
+//                        allowBtnTitle: "ok".lx_localized(),
+//                        cancleBtnTitle: "",
+//                        allowCallback: nil,
+//                        cancleCallBack: nil
+//                    )
+//                }
+//                return
+//            }
+//            
+//            let selectedItems = self.getSelectedItems()
+//            guard !selectedItems.isEmpty else {
+//                self.isProcessing = false
+//                logDebug("Please select at least one item to restore.")
+//                return
+//            }
+//            
+//            // TODO:Comic 这个先注释了
+////            self.showLoadingToast(message: "saving".lx_localized())
+//            
+//            LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
+//                mediaItems: selectedItems,
+//                progressHandler: { identifier, overallProgress, completedCount, remainingCount, estimatedRemainingTime in
+//                    // 这里先预留进度回调
+//                    // TODO: 后续如果要在 UI 上显示恢复进度 / 剩余时间，可以在这里更新
+//                    logDebug(" [batchRestoreMediaItemsToAlbum] identifier: \(identifier) overallProgress: \(overallProgress) completedCount: \(completedCount) remainingCount: \(remainingCount) estimatedRemainingTime: \(String(describing: estimatedRemainingTime)) ")
+//                },
+//                completion: { [weak self] result in
+//                    guard let self = self else { return }
+//                    
+//                    self.isProcessing = false
+//                    LXCustomToast.shared.hide(timeInterval: 0.0)
+//                    
+//                    DispatchQueue.main.async {
+//                        self.isInSelectMode = false
+//                        self.updateCollectionView(animated: true)
+//                        self.removeBottomBar()
+//                    }
+//                    
+//                    // 自己恢复到相册，短时间内忽略相册通知变化，避免触发自动备份
+//                    LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
+//                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
+//                    
+//                    if result.isAllSuccess {
+////                        self.showSucceedToast(message: "saved".lx_localized())
+//                        logInfo("[handleSaveAction] batch restore finished successfully")
+//                    } else {
+//                        // 部分失败 / 全部失败，交给 restoreFailed / restoreCompleted 通知去弹框和更新状态
+//                        logError("[handleSaveAction] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount)")
+//                    }
+//                }
+//            )
+//        }
     }
     
     override func handleDeleteAction() {

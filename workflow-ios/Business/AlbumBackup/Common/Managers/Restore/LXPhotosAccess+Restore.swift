@@ -178,10 +178,15 @@ extension LXPhotosAccess {
                                 ?? item.fileAssetIdentifier
                                 ?? UUID().uuidString
                             
+//                            NotificationCenter.default.post(
+//                                name: .singleAssetRestoreStarted,
+//                                object: nil,
+//                                userInfo: ["identifier": identifier]
+//                            )
                             NotificationCenter.default.post(
                                 name: .singleAssetRestoreStarted,
                                 object: nil,
-                                userInfo: ["identifier": identifier]
+                                userInfo: ["mediaItem": item]
                             )
                             
                             self.restoreMediaItemToAlbumInternal(mediaItem: item, album: album) { success, error in
