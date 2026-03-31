@@ -500,10 +500,11 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
     
     // 判断是否在锁定期间
     private func isInLockDuration() -> Bool {
-        // 修改密码、密码恢复、助记词恢复流程里新增防暴力破解流程
+        // 修改密码、密码恢复、助记词恢复、解锁流程里新增防暴力破解流程
         if currentProcess == .nfc_modify_password ||
             currentProcess == .nfc_password_recover ||
-            currentProcess == .nfc_recoveryKey_recover,
+            currentProcess == .nfc_recoveryKey_recover ||
+            currentProcess == .nfc_unlock,
            let msgModel = self.readNFCMsgModel,
            let lxnfcPayload = msgModel.lxnfcPayload {
             
