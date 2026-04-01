@@ -19,6 +19,8 @@ class LXNFCCrackProtectionHelper: NSObject {
     static let min_start_lock_pwd_attepmts: Int64 = 6
     // 开始永久锁定的密码输入错误次数
     static let min_permanent_lock_pwd_attepmts: Int64 = 13
+    // 永久锁定的时候设置为 100 年
+    static let max_lock_seconds: Int64 = 100 * 365 * 24 * 3600
     
     /// 锁定策略（从 min_start_lock 开始）
     private let lockDurations: [Int64] = [
@@ -243,7 +245,7 @@ class LXNFCCrackProtectionHelper: NSObject {
         }
         if failAttempt >= permanent {
             // 永久锁定
-            return Int64.max
+            return LXNFCCrackProtectionHelper.max_lock_seconds
         }
         let index = Int(failAttempt - start)
         // 防越界保护
