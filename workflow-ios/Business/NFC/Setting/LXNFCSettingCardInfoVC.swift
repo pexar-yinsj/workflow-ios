@@ -68,7 +68,7 @@ class LXNFCSettingCardInfoVC: LXNFCBaseVC {
               let model = LXNFCCardManager.shared.getOneNFCCardModelWithSerialNumber(serialNumber: sn) else {
             return
         }
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             // 更新 NavigationBar 的 title
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back_title, rightItemsType: .r_none, leftTitle: model.card_name)
         }

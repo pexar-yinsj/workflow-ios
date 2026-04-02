@@ -71,7 +71,7 @@ class LXNFCMainVC: LXNFCBaseVC {
             presentCardListView(needUnlock: needUnlock)
         } else {
             // 设置 NavigationBar
-            if let nav = navigationController as? LXNavigationController {
+            if let nav = navigationController as? LXNFCNavigationController {
                 nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_exit, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized())
             }
             cardListView?.removeFromSuperview()
@@ -160,8 +160,8 @@ class LXNFCMainVC: LXNFCBaseVC {
     private func addScanCardView (cardModel: LXNFCCardModel?) {
         guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
         // 更新 NavigationBar
-        if let nav = navigationController as? LXNavigationController,
-           let navBar = nav.navigationBar as? LXNavigationBar {
+        if let nav = navigationController as? LXNFCNavigationController,
+           let navBar = nav.navigationBar as? LXNFCNavigationBar {
             let rightCloseBtnTapClosure = { [weak self] in
                 guard let self = self else { return }
                 self.removeScanCardView()
@@ -179,8 +179,8 @@ class LXNFCMainVC: LXNFCBaseVC {
     // 移除 LXNFCScanCardView
     private func removeScanCardView () {
         // 更新 NavigationBar
-        if let nav = navigationController as? LXNavigationController,
-           let navBar = nav.navigationBar as? LXNavigationBar {
+        if let nav = navigationController as? LXNFCNavigationController,
+           let navBar = nav.navigationBar as? LXNFCNavigationBar {
             let rightSettingBtnTapClosure = { [weak self] in
                 guard let self = self else { return }
                 self.navigationController?.pushViewController(LXNFCSettingVC(), animated: true)
@@ -240,8 +240,8 @@ class LXNFCMainVC: LXNFCBaseVC {
     
     // 展示 Add Device & Re-add Device 对应的 ActionSheet
     private func presentAddDeviceActionSheet () {
-        if let nav = navigationController as? LXNavigationController,
-           let navBar = nav.navigationBar as? LXNavigationBar {
+        if let nav = navigationController as? LXNFCNavigationController,
+           let navBar = nav.navigationBar as? LXNFCNavigationBar {
             // 在这里重新设置导航栏上右上角 X 的点击回调
             navBar.onRightCloseBtnTapped = { [weak self] in
                 guard let self = self else { return }

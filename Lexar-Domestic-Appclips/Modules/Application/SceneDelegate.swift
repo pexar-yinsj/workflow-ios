@@ -44,7 +44,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         DispatchQueue.main.async {
             let nfcMainVC = LXClipNFCMainVC()
             nfcMainVC.modalPresentationStyle = .fullScreen
-            let navController = LXNavigationController(rootViewController: nfcMainVC)
+            let navController = LXNFCNavigationController(rootViewController: nfcMainVC)
             self.window?.rootViewController = navController
             self.window?.makeKeyAndVisible()
         }

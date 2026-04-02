@@ -221,7 +221,7 @@ class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSo
     
     private func onClickedNFCAction () {
         let nfcMainVC = LXNFCMainVC()
-        let navController = LXNavigationController(rootViewController: nfcMainVC)
+        let navController = LXNFCNavigationController(rootViewController: nfcMainVC)
         navController.modalPresentationStyle = .fullScreen
         navController.modalTransitionStyle = .coverVertical
         self.present(navController, animated: true, completion: {})

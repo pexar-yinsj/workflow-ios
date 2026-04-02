@@ -1,5 +1,5 @@
 //
-//  LXNavigationController.swift
+//  LXNFCNavigationController.swift
 //  workflow-ios
 //
 //  Created by Lexar on 2025/5/9.
@@ -7,10 +7,10 @@
 
 import UIKit
 
-class LXNavigationController: UINavigationController, UIGestureRecognizerDelegate {
+class LXNFCNavigationController: UINavigationController, UIGestureRecognizerDelegate {
 
     override init(rootViewController: UIViewController) {
-        super.init(navigationBarClass: LXNavigationBar.self, toolbarClass: nil)
+        super.init(navigationBarClass: LXNFCNavigationBar.self, toolbarClass: nil)
         viewControllers = [rootViewController]
     }
     
@@ -57,7 +57,7 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
                       rightCloseBtnTapClosure: (() -> Void)? = nil,
                       rightDismissBtnTapClosure: (() -> Void)? = nil,
                       rightSettingBtnTapClosure: (() -> Void)? = nil) {
-        guard let viewCtl = viewController, let navBar = self.navigationBar as? LXNavigationBar else {
+        guard let viewCtl = viewController, let navBar = self.navigationBar as? LXNFCNavigationBar else {
             return
         }
         

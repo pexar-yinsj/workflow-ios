@@ -41,7 +41,7 @@ class LXGenerateRecoveryKeyVC: LXNFCBaseVC, UIGestureRecognizerDelegate {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_none, rightItemsType: .r_close)
         }
         // 设置手势代理
