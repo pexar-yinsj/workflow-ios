@@ -68,12 +68,19 @@ class LXNavigationBar: UINavigationBar {
     
     private func setupAppearance() {
         let appearance = UINavigationBarAppearance()
-        appearance.configureWithTransparentBackground()
+        appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = getLexarColor(type: .color_background0)
+        appearance.backgroundEffect = nil          // ✅ 禁用液态
+        appearance.backgroundImage = UIImage()     // ✅ 防止系统材质叠加
         appearance.shadowColor = .clear
         standardAppearance = appearance
         scrollEdgeAppearance = appearance
         compactAppearance = appearance
+        
+        // ⭐️ iOS26 关键（很容易漏）
+        if #available(iOS 15.0, *) {
+            compactScrollEdgeAppearance = appearance
+        }
     }
     
     private func createLeftBarButtonItems(leftItemsType: LXNavBarLeftItemsType? = LXNavBarLeftItemsType.l_none, leftTitle: String? = nil) -> Array<UIBarButtonItem> {
@@ -124,7 +131,12 @@ class LXNavigationBar: UINavigationBar {
         default:
             break
         }
-        return [UIBarButtonItem(customView: container)]
+        
+        let barButtonItem = UIBarButtonItem(customView: container)
+        if #available(iOS 26.0, *) {
+            barButtonItem.hidesSharedBackground = true
+        }
+        return [barButtonItem]
     }
     
     private func createRightBarButtonItems(rightItemsType: LXNavBarRightItemsType? = LXNavBarRightItemsType.r_none) -> Array<UIBarButtonItem> {
@@ -173,7 +185,12 @@ class LXNavigationBar: UINavigationBar {
         default:
             break
         }
-        return [UIBarButtonItem(customView: container)]
+        
+        let barButtonItem = UIBarButtonItem(customView: container)
+        if #available(iOS 26.0, *) {
+            barButtonItem.hidesSharedBackground = true
+        }
+        return [barButtonItem]
     }
     
     // 创建左侧的返回 button
