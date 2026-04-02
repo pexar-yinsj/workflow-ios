@@ -9,6 +9,8 @@ import UIKit
 
 class LXNFCNavigationController: UINavigationController, UIGestureRecognizerDelegate {
 
+    private var appearTime: TimeInterval = 0
+    
     override init(rootViewController: UIViewController) {
         super.init(navigationBarClass: LXNFCNavigationBar.self, toolbarClass: nil)
         viewControllers = [rootViewController]
@@ -31,8 +33,17 @@ class LXNFCNavigationController: UINavigationController, UIGestureRecognizerDele
         self.interactivePopGestureRecognizer?.delegate = self
     }
     
+    func markAppearTime() {
+        appearTime = CACurrentMediaTime()
+    }
+    
     // 只在非根控制器时允许滑动返回
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        let currentTime = CACurrentMediaTime()
+        if currentTime - appearTime < 0.5 {
+            // VC 刚出现的 0.5 秒内禁止手势返回，防止键盘弹出造成的冲突
+            return false
+        }
         return self.viewControllers.count > 1
     }
     
