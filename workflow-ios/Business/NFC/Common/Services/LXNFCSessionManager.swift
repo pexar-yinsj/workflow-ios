@@ -291,9 +291,23 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             self.clearSession(.nfc_session_invalidData)
             return
         }
+        self.readNFCMsgModel = msgModel
+        
+        if (currentProcess == .nfc_unknow) {
+            self.clearSession(.nfc_session_stateUnknow)
+            return
+        }
+        
+        if (currentProcess == .nfc_unlock ||
+            currentProcess == .nfc_modify_password) {
+            if msgModel.lxnfcPayload?.serialNumber.asciiString != self.selectedCardModel?.serialNumber {
+                // 判断读取出来的序列号是否跟用户点击的盘的序列号匹配
+                self.clearSession(.nfc_session_serialNumber_verify_fail)
+                return
+            }
+        }
+        
         if self.isAlreadyWritedData == false {
-            // 首次读取出来的数据要保存，后面用来取序列号
-            self.readNFCMsgModel = msgModel
 #if !APPCLIP
             logInfo("===== NFC 首次读取成功")
 #endif
@@ -310,16 +324,10 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
             }
         }
         
-        if (currentProcess == .nfc_unknow) {
-            self.clearSession(.nfc_session_stateUnknow)
-            return
-        }
-        
         if self.isAlreadyWritedData == true {
 #if !APPCLIP
             logInfo("===== NFC 再次读取成功")
 #endif
-            self.readNFCMsgModel = msgModel
             // 说明再次读取时读到了数据，这里要取消定时器
             self.readTimeoutTimer?.invalidate()
             if let lxnfcPayload = msgModel.lxnfcPayload {
@@ -351,16 +359,7 @@ extension LXNFCSessionManager: NFCNDEFReaderSessionDelegate, LXNFCSessionDelegat
                 return
             }
         }
-        
-        if (currentProcess == .nfc_unlock ||
-            currentProcess == .nfc_modify_password) {
-            if msgModel.lxnfcPayload?.serialNumber.asciiString != self.selectedCardModel?.serialNumber {
-                // 判断读取出来的序列号是否跟用户点击的盘的序列号匹配
-                self.clearSession(.nfc_session_serialNumber_verify_fail)
-                return
-            }
-        }
-        
+                
         if (currentProcess == .nfc_password_recover ||
             currentProcess == .nfc_recoveryKey_recover) {
             let msgModelSn = msgModel.lxnfcPayload?.serialNumber.asciiString
