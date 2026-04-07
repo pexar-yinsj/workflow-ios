@@ -104,11 +104,11 @@ class LXNFCNavigationBar: UINavigationBar {
             let label = createLeftTitleLab(leftTitle: leftTitle)
             container.addSubview(label)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: label.width + 4),
+                container.widthAnchor.constraint(equalToConstant: min(label.intrinsicContentSize.width, LXNFCNavigationBar.lx_navLeftTitleLabMaxWidth) + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
-                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+//                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
             break
         case .l_back_title:
@@ -117,15 +117,15 @@ class LXNFCNavigationBar: UINavigationBar {
             container.addSubview(button)
             container.addSubview(label)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: label.width + LXNFCNavigationBar.lx_navBtnWitdh + 4),
+                container.widthAnchor.constraint(equalToConstant: min(label.intrinsicContentSize.width, LXNFCNavigationBar.lx_navLeftTitleLabMaxWidth) + LXNFCNavigationBar.lx_navBtnWitdh + 4),
                 container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                
                 button.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 button.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
                 
                 label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
-                label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 0),
-                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+                label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 0)
+//                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
             break
         default:
