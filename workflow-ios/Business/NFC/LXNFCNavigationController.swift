@@ -1,5 +1,5 @@
 //
-//  LXNavigationController.swift
+//  LXNFCNavigationController.swift
 //  workflow-ios
 //
 //  Created by Lexar on 2025/5/9.
@@ -7,10 +7,12 @@
 
 import UIKit
 
-class LXNavigationController: UINavigationController, UIGestureRecognizerDelegate {
+class LXNFCNavigationController: UINavigationController, UIGestureRecognizerDelegate {
 
+    private var appearTime: TimeInterval = 0
+    
     override init(rootViewController: UIViewController) {
-        super.init(navigationBarClass: LXNavigationBar.self, toolbarClass: nil)
+        super.init(navigationBarClass: LXNFCNavigationBar.self, toolbarClass: nil)
         viewControllers = [rootViewController]
     }
     
@@ -31,8 +33,17 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
         self.interactivePopGestureRecognizer?.delegate = self
     }
     
+    func markAppearTime() {
+        appearTime = CACurrentMediaTime()
+    }
+    
     // 只在非根控制器时允许滑动返回
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        let currentTime = CACurrentMediaTime()
+        if currentTime - appearTime < 0.5 {
+            // VC 刚出现的 0.5 秒内禁止手势返回，防止键盘弹出造成的冲突
+            return false
+        }
         return self.viewControllers.count > 1
     }
     
@@ -57,7 +68,7 @@ class LXNavigationController: UINavigationController, UIGestureRecognizerDelegat
                       rightCloseBtnTapClosure: (() -> Void)? = nil,
                       rightDismissBtnTapClosure: (() -> Void)? = nil,
                       rightSettingBtnTapClosure: (() -> Void)? = nil) {
-        guard let viewCtl = viewController, let navBar = self.navigationBar as? LXNavigationBar else {
+        guard let viewCtl = viewController, let navBar = self.navigationBar as? LXNFCNavigationBar else {
             return
         }
         

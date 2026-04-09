@@ -23,33 +23,52 @@ class LXNFCCardLockModel: Codable, Equatable {
     // MARK: - 锁定状态判断
     /// 是否正在锁定中
     var isLocked: Bool {
+        if isPermanentLock {
+            return true
+        }
+        
         guard lock_start_time > 0, lock_duration > 0 else {
             return false
         }
-
         let now = Int64(Date().timeIntervalSince1970)
-        return now < lock_start_time + lock_duration
+        return now - lock_start_time < lock_duration
     }
 
     /// 剩余锁定时间（秒）
     var remainingLockTime: Int64 {
+        guard lock_start_time > 0, lock_duration > 0 else {
+            return 0
+        }
+
         let now = Int64(Date().timeIntervalSince1970)
-        let end = lock_start_time + lock_duration
-        return max(0, end - now)
+        let elapsed = now - lock_start_time
+
+        if elapsed >= lock_duration {
+            return 0
+        }
+
+        return lock_duration - elapsed
     }
 
     /// 是否永久锁定
     var isPermanentLock: Bool {
-        return failed_pwd_attempts >= 13
+        return failed_pwd_attempts >= LXNFCCrackProtectionHelper.min_permanent_lock_pwd_attepmts
     }
     
     /// 开始锁定
     func startLock(failAttempt: Int64, lockDuration: Int64) {
         failed_pwd_attempts = (failAttempt > 0) ? failAttempt : (failed_pwd_attempts + 1)
         lock_start_time = Int64(Date().timeIntervalSince1970)
-        lock_duration = lockDuration
-    }
 
+        if lockDuration <= 0 {
+            lock_duration = 0
+        } else if lockDuration > LXNFCCrackProtectionHelper.max_lock_seconds { // 最大100年
+            lock_duration = LXNFCCrackProtectionHelper.max_lock_seconds
+        } else {
+            lock_duration = lockDuration
+        }
+    }
+    
     /// 清除锁定
     func resetLock() {
         failed_pwd_attempts = 0

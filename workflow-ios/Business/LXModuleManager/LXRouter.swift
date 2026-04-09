@@ -66,12 +66,12 @@ class LXRouter: NSObject {
         // 需要判断如果当前在 NFC 的二级页面，就不能跳转解锁页
         guard let rootVC = self.getWindowRootVC(),
               let topMostVC = UIViewController.topMostViewController,
-              !topMostVC.isUnderNavigationController(navigationControllerType: LXNavigationController.self,
+              !topMostVC.isUnderNavigationController(navigationControllerType: LXNFCNavigationController.self,
                                                      rootViewControllerType: NSClassFromString(vcClassName).self as! UIViewController.Type),
               let nfcMainVC = self.instantiateVC(named: vcClassName) else {
             return
         }
-        let navController = LXNavigationController(rootViewController: nfcMainVC)
+        let navController = LXNFCNavigationController(rootViewController: nfcMainVC)
         navController.modalPresentationStyle = .fullScreen
         navController.modalTransitionStyle = .coverVertical
         rootVC.present(navController, animated: true, completion: {})

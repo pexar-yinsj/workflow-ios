@@ -1,5 +1,5 @@
 //
-//  LXNavigationBar.swift
+//  LXNFCNavigationBar.swift
 //  workflow-ios
 //
 //  Created by Lexar on 2025/5/9.
@@ -21,7 +21,7 @@ enum LXNavBarRightItemsType {
     case r_exit_setting
 }
 
-class LXNavigationBar: UINavigationBar {
+class LXNFCNavigationBar: UINavigationBar {
     private static let lx_navBarHeight: CGFloat = 44.0 // NavigationBar 的高度
     private static let lx_navBtnWitdh: CGFloat = 28.0 // button 的宽
     private static let lx_navBtnHeight: CGFloat = 28.0 // button 的高
@@ -48,7 +48,7 @@ class LXNavigationBar: UINavigationBar {
     
     // MARK: - Public Methods
     
-    // 更新样式，不建议直接使用，可以通过 LXNavigationController  来更新
+    // 更新样式，不建议直接使用，可以通过 LXNFCNavigationController  来更新
     func lx_generateBarButtonItems(viewController: UIViewController?,
                                    leftItemsType: LXNavBarLeftItemsType? = LXNavBarLeftItemsType.l_none,
                                    rightItemsType: LXNavBarRightItemsType? = LXNavBarRightItemsType.r_none,
@@ -68,12 +68,19 @@ class LXNavigationBar: UINavigationBar {
     
     private func setupAppearance() {
         let appearance = UINavigationBarAppearance()
-        appearance.configureWithTransparentBackground()
+        appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = getLexarColor(type: .color_background0)
+        appearance.backgroundEffect = nil          // ✅ 禁用液态
+        appearance.backgroundImage = UIImage()     // ✅ 防止系统材质叠加
         appearance.shadowColor = .clear
         standardAppearance = appearance
         scrollEdgeAppearance = appearance
         compactAppearance = appearance
+        
+        // ⭐️ iOS26 关键（很容易漏）
+        if #available(iOS 15.0, *) {
+            compactScrollEdgeAppearance = appearance
+        }
     }
     
     private func createLeftBarButtonItems(leftItemsType: LXNavBarLeftItemsType? = LXNavBarLeftItemsType.l_none, leftTitle: String? = nil) -> Array<UIBarButtonItem> {
@@ -87,8 +94,8 @@ class LXNavigationBar: UINavigationBar {
             let button = createLeftBackBtn()
             container.addSubview(button)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 button.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 button.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
             ])
@@ -97,11 +104,11 @@ class LXNavigationBar: UINavigationBar {
             let label = createLeftTitleLab(leftTitle: leftTitle)
             container.addSubview(label)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: label.width + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: min(label.intrinsicContentSize.width, LXNFCNavigationBar.lx_navLeftTitleLabMaxWidth) + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
-                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+//                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
             break
         case .l_back_title:
@@ -110,21 +117,26 @@ class LXNavigationBar: UINavigationBar {
             container.addSubview(button)
             container.addSubview(label)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: label.width + LXNavigationBar.lx_navBtnWitdh + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: min(label.intrinsicContentSize.width, LXNFCNavigationBar.lx_navLeftTitleLabMaxWidth) + LXNFCNavigationBar.lx_navBtnWitdh + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                
                 button.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 button.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4), // 左侧第一个 UIBarButtonItem 距离屏幕左侧间距 20，这样才能保证 button 距离屏幕左侧为 24
                 
                 label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
-                label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 0),
-                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+                label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 0)
+//                label.trailingAnchor.constraint(equalTo: container.trailingAnchor)
             ])
             break
         default:
             break
         }
-        return [UIBarButtonItem(customView: container)]
+        
+        let barButtonItem = UIBarButtonItem(customView: container)
+        if #available(iOS 26.0, *) {
+            barButtonItem.hidesSharedBackground = true
+        }
+        return [barButtonItem]
     }
     
     private func createRightBarButtonItems(rightItemsType: LXNavBarRightItemsType? = LXNavBarRightItemsType.r_none) -> Array<UIBarButtonItem> {
@@ -138,8 +150,8 @@ class LXNavigationBar: UINavigationBar {
             let dismissBtn = createRightDismissBtn()
             container.addSubview(dismissBtn)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 dismissBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
             ])
@@ -148,8 +160,8 @@ class LXNavigationBar: UINavigationBar {
             let closeBtn = createRightCloseBtn()
             container.addSubview(closeBtn)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 closeBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 closeBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
             ])
@@ -160,8 +172,8 @@ class LXNavigationBar: UINavigationBar {
             container.addSubview(dismissBtn)
             container.addSubview(settingBtn)
             NSLayoutConstraint.activate([
-                container.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh * 2 + 6 + 4),
-                container.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBarHeight),
+                container.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh * 2 + 6 + 4),
+                container.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBarHeight),
                 
                 dismissBtn.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
                 dismissBtn.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4), // 右侧侧最右边的 UIBarButtonItem 距离屏幕右侧间距 20，这样才能保证 button 距离屏幕右侧为 24
@@ -173,7 +185,12 @@ class LXNavigationBar: UINavigationBar {
         default:
             break
         }
-        return [UIBarButtonItem(customView: container)]
+        
+        let barButtonItem = UIBarButtonItem(customView: container)
+        if #available(iOS 26.0, *) {
+            barButtonItem.hidesSharedBackground = true
+        }
+        return [barButtonItem]
     }
     
     // 创建左侧的返回 button
@@ -185,8 +202,8 @@ class LXNavigationBar: UINavigationBar {
         button.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh),
-            button.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnHeight),
+            button.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh),
+            button.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnHeight),
         ])
         return button
     }
@@ -201,10 +218,10 @@ class LXNavigationBar: UINavigationBar {
         label.text = leftTitle
         label.sizeToFit()
         label.translatesAutoresizingMaskIntoConstraints = false
-        let labelWidth = min(label.intrinsicContentSize.width, LXNavigationBar.lx_navLeftTitleLabMaxWidth)
+        let labelWidth = min(label.intrinsicContentSize.width, LXNFCNavigationBar.lx_navLeftTitleLabMaxWidth)
         NSLayoutConstraint.activate([
             label.widthAnchor.constraint(equalToConstant: labelWidth),
-            label.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnHeight)
+            label.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnHeight)
         ])
         return label
     }
@@ -217,8 +234,8 @@ class LXNavigationBar: UINavigationBar {
         button.addTarget(self, action: #selector(dismissAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh),
-            button.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnHeight),
+            button.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh),
+            button.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnHeight),
         ])
         return button
     }
@@ -231,8 +248,8 @@ class LXNavigationBar: UINavigationBar {
         button.addTarget(self, action: #selector(closeAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh),
-            button.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnHeight),
+            button.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh),
+            button.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnHeight),
         ])
         return button
     }
@@ -246,8 +263,8 @@ class LXNavigationBar: UINavigationBar {
         button.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnWitdh),
-            button.heightAnchor.constraint(equalToConstant: LXNavigationBar.lx_navBtnHeight),
+            button.widthAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnWitdh),
+            button.heightAnchor.constraint(equalToConstant: LXNFCNavigationBar.lx_navBtnHeight),
         ])
         return button
 

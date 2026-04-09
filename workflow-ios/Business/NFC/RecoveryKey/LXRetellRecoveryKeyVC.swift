@@ -28,7 +28,7 @@ class LXRetellRecoveryKeyVC: LXNFCBaseVC {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             let onClickLeftBack = { [weak self] in
                 guard let self = self else { return }
                 // 点击左上角返回时，将输入框中已经输入的内容回传

@@ -54,7 +54,7 @@ class LXNFCScanCardVC: LXNFCBaseVC, LXNFCSessionDelegate {
     private func setupUI () {
         view.backgroundColor = getLexarColor(type: .color_background0)
         // 设置 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_back, rightItemsType: .r_close)
         }
         

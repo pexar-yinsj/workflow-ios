@@ -155,7 +155,7 @@ class LXClipNFCMainVC: UIViewController {
     private func addScanCardView (cardModel: LXNFCCardModel?) {
         guard let model = cardModel, NFCNDEFReaderSession.readingAvailable else { return }
         // 更新 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             let rightCloseBtnTapClosure = { [weak self] in
                 guard let self = self else { return }
                 self.removeScanCardView()
@@ -173,7 +173,7 @@ class LXClipNFCMainVC: UIViewController {
     // 移除 LXNFCScanCardView
     private func removeScanCardView () {
         // 更新 NavigationBar
-        if let nav = navigationController as? LXNavigationController {
+        if let nav = navigationController as? LXNFCNavigationController {
             nav.lx_setNavBar(viewController: self, leftItemsType: .l_title, rightItemsType: .r_none, leftTitle: "app_lexar_nfc_pssd_default_name".lx_localized())
         }
         self.scanView.removeFromSuperview()
