@@ -456,37 +456,29 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
             // 备份中、扫描中时不能进入多选模式
             let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip".lx_localized() : "app_album_loading_try_later".lx_localized()
             DispatchQueue.main.async {
-                // Show loading toast with interaction blocked
                 LXCustomToast.shared.show(
                     message: msg.lx_localized(),
-                    icon: nil,            // No icon for loading
-                    isLoading: false,      // Show loading indicator
-                    duration: 3.0,        // Duration for the toast to remain visible
-                    interaction: true,   // Blocks user interaction
-                    bottomOffset: kScreenHeight/2 + 48     // Distance from the bottom bar
+                    icon: nil,
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: true,
+                    bottomOffset: kScreenHeight/2 + 48
                 )
             }
             return
         }
         
-        // 年模式不能进入选择模式
-        if currentFilterType == .filter_view_year{
-            return
-        }
-        // Ignore long press if already in selection mode
-        if isInSelectMode {
+        // 年模式或者已经处在选择模式时不能进入选择模式
+        if currentFilterType == .filter_view_year || isInSelectMode {
             return
         }
         
-        // Get the location of the long press and find the corresponding index path
         let location = gestureRecognizer.location(in: collectionView)
         if let indexPath = collectionView.indexPathForItem(at: location) {
-            // Enter selection mode and select the item at the long-pressed location
             toggleSelectionMode()
             collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
             mediaSections[indexPath.section].items[indexPath.item].isSelected = true
             updateSelectedCountInFilterView()
-            // Show the bottom bar when entering selection mode
             showBottomBar()
         }
     }
