@@ -48,8 +48,17 @@ class LXBackupRuleOptionCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func configure(with title: String, isSelected: Bool) {
+    func configure(with title: String, isSelected: Bool, disable: Bool = false) {
         titleLabel.text = title
         selectionButton.isSelected = isSelected
+        
+        if disable {
+            titleLabel.textColor = getLexarColor(type: .color_disabled0)
+            selectionButton.isHidden = true
+        } else {
+            titleLabel.textColor = getLexarColor(type: .color_text0)
+            selectionButton.isHidden = false
+        }
+        
     }
 }

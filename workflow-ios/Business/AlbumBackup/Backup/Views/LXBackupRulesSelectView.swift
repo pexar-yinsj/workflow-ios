@@ -76,6 +76,7 @@ struct ContentItem {
     var sectionTitle: String
     var itemTitles: Array<String>
     var itemTypes: Array<FilterRuleType>
+    var disable: Bool = false // 是否能被选中，默认为能被选中
 }
 
 class LXBackupRulesSelectView: UIView {
@@ -163,15 +164,15 @@ class LXBackupRulesSelectView: UIView {
         
     }
     
-    public func configDataSource(items: [ContentItem], acType: ActionSheetContentType, listType: PhotosListType, selectedFilterData: [FilterRuleType]) {
+    public func configDataSource(items: [ContentItem],
+                                 acType: ActionSheetContentType,
+                                 listType: PhotosListType,
+                                 selectedFilterData: [FilterRuleType]) {
         dataSource = items
         selectedIndexPath = []
         
-        // Use default values if selectedFilterData is empty or has fewer than 2 elements
         let selectedView = selectedFilterData.count > 0 ? selectedFilterData[0] : .filter_view_day
         let selectedType = selectedFilterData.count > 1 ? selectedFilterData[1] : .filter_type_all
-        
-        // Configure selectedIndexPath based on the action type
         if acType == .backupRules {
             let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
             selectedIndexPath.append(Int(rule.rawValue))
@@ -217,17 +218,20 @@ extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupRuleOptionCell", for: indexPath) as! LXBackupRuleOptionCell
         let item = dataSource[indexPath.section]
-        
-        // Retrieve the selected index for this section from selectedIndexPath dictionary
         let selectedRawValue = selectedIndexPath[indexPath.section]
         let isSelected = selectedRawValue == item.itemTypes[indexPath.row].rawValue
         
-        cell.configure(with: item.itemTitles[indexPath.row], isSelected: isSelected)
+        cell.configure(with: item.itemTitles[indexPath.row],
+                       isSelected: isSelected,
+                       disable: item.disable)
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let item = dataSource[indexPath.section]
+        guard !item.disable else {
+            return
+        }
         selectedIndexPath[indexPath.section] = Int(item.itemTypes[indexPath.row].rawValue)
         if let rule = selectRuleClosure {
             rule(selectedIndexPath)

@@ -354,11 +354,24 @@ class LXAlbumBackupContainerView: LXBaseView {
     
     // Helper method to show the filter action sheet
     private func showFilterActionSheet(for listView: LXMediaListBaseView?) {
-        let filterTypes: [FilterRuleType] = [.filter_type_all, .filter_type_photo, .filter_type_video]
-        let views = ContentItem(sectionTitle: "group_type".lx_localized(), itemTitles: ["day".lx_localized(), "month".lx_localized(), "year".lx_localized()], itemTypes: [.filter_view_day, .filter_view_month, .filter_view_year])
-        let types = ContentItem(sectionTitle: "type".lx_localized(), itemTitles: ["app_album_photos_and_videos".lx_localized(), "app_album_photos".lx_localized(), "app_album_videos".lx_localized()], itemTypes: filterTypes)
+        let filterTypes: [FilterRuleType] = [.filter_type_all,
+                                             .filter_type_photo,
+                                             .filter_type_video]
+        let views = ContentItem(sectionTitle: "group_type".lx_localized(),
+                                itemTitles: ["day".lx_localized(),
+                                             "month".lx_localized(),
+                                             "year".lx_localized()],
+                                itemTypes: [.filter_view_day,
+                                            .filter_view_month,
+                                            .filter_view_year],
+                                disable: (listView?.mediaItems.isEmpty ?? false))
+        let types = ContentItem(sectionTitle: "type".lx_localized(),
+                                itemTitles: ["app_album_photos_and_videos".lx_localized(),
+                                             "app_album_photos".lx_localized(),
+                                             "app_album_videos".lx_localized()],
+                                itemTypes: filterTypes,
+                                disable: (listView?.mediaItems.isEmpty ?? false))
         
-        // Pass current filter view and type to initialize the selected state
         let selectedView = listView?.currentFilterType ?? .filter_view_day
         let selectedType = listView?.currentFilterMediaType ?? .filter_type_all
         
@@ -370,13 +383,9 @@ class LXAlbumBackupContainerView: LXBaseView {
         
         filter.ruleSelectedClosure = { [weak self] selectedTypes in
             guard let self = self else { return }
-            // Ensure safe conversion from Int to FilterRuleType
             if let viewType = FilterRuleType(rawValue: Int32(selectedTypes[0])),
                let mediaType = FilterRuleType(rawValue: Int32(selectedTypes[1])) {
-                // Update the filter view's content text with the media type
                 listView?.filterView.updateFilterContentText(with: mediaType.rawValue)
-                
-                // Change filter type with the selected view type and media type
                 listView?.changeFilterType(to: viewType, mediaType: mediaType)
             } else {
                 print("Invalid filter type selected")
@@ -385,21 +394,17 @@ class LXAlbumBackupContainerView: LXBaseView {
         
         filter.modalPresentationStyle = .overFullScreen
         filter.view.alpha = 0.0
-        presentControllerClosure?(filter) // Trigger the closure for presentation
+        presentControllerClosure?(filter)
     }
               
     // Toggle selection mode in both views
     private func toggleSelectionMode() {
         if ssdMediaListView?.isHidden == false {
-            ssdMediaListView?.toggleSelectionMode() // Toggle selection for the backup drive (SSD)
-            
-            // Update the selected item count in the filter view for SSD
+            ssdMediaListView?.toggleSelectionMode()
             ssdMediaListView?.filterView.selectedCount = ssdMediaListView?.mediaItems.filter { $0.isSelected }.count ?? 0
             
         } else if mediaListView?.isHidden == false {
-            mediaListView?.toggleSelectionMode() // Toggle selection for the phone media
-            
-            // Update the selected item count in the filter view for Phone
+            mediaListView?.toggleSelectionMode()
             mediaListView?.filterView.selectedCount = mediaListView?.mediaItems.filter { $0.isSelected }.count ?? 0
         }
     }

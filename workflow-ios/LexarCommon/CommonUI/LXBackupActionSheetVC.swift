@@ -121,7 +121,10 @@ class LXBackupActionSheetVC: UIViewController {
             backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType,selectedFilterData: [])
         case .filterTypes:
                   backupRulesSet()
-                  backupRules.configDataSource(items: filterData, acType: .filterTypes,listType: listType,selectedFilterData: selectedFilterData)
+            backupRules.configDataSource(items: filterData,
+                                         acType: .filterTypes,
+                                         listType: listType,
+                                         selectedFilterData: selectedFilterData)
         default:
             print(message: "Unknow actionSheetType")
         }
