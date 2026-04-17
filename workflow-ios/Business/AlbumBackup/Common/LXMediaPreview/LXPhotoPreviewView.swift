@@ -36,6 +36,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     private var isDeleteProcessing: Bool = false
     private var isBackupProcessing: Bool = false
     private var isScrollingToInitialIndex = true
+    var restoreMediaItemsClosure: ((_ mediaItems: [MediaItem]) -> Void)?
     
     // MARK: - Life Cycle
     
@@ -560,7 +561,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     // MARK: - Save && Delete && Backup Actions
     
     /// 点击保存后保存资源文件
-    private func saveMedia() {
+    private func saveMedia_old() {
         guard let mediaItem = currentPlayingMediaItem else {
             print("No media item available to save.")
             isSaveProcessing = false
@@ -655,6 +656,58 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
             // No save operation for systemAlbum
             isSaveProcessing = false
         }
+    }
+    
+    /// 点击保存后保存资源文件
+    private func saveMedia() {
+        guard let mediaItem = currentPlayingMediaItem else {
+            logError("No media item available to save.")
+            isSaveProcessing = false
+            return
+        }
+        
+        guard mediaSourceType == .externalSSD else {
+            // systemAlbum 不支持 restore/save 到系统相册
+            isSaveProcessing = false
+            return
+        }
+        
+        // 缺文件时仍然沿用原来的 records-only 删除逻辑
+        if isLocalFileMissing(for: mediaItem) {
+            LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly([mediaItem]) { [weak self] success, error in
+                guard let self = self else { return }
+                self.isSaveProcessing = false
+                
+                if success {
+                    NotificationCenter.default.post(
+                        name: .didDeleteMediaItemsFromExternalDrive,
+                        object: nil,
+                        userInfo: ["deletedItems": [mediaItem]]
+                    )
+                    self.handleMediaDeletion()
+                } else {
+                    logError("❌ Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
+                }
+            }
+            
+            DispatchQueue.main.async {
+                LXAlertView.showLXAlertView(
+                    topImageName: nil,
+                    title: nil,
+                    description: "drive_file_deleted".lx_localized(),
+                    attributedDescription: nil,
+                    allowBtnTitle: "ok".lx_localized(),
+                    cancleBtnTitle: "",
+                    allowCallback: nil,
+                    cancleCallBack: nil
+                )
+            }
+            return
+        }
+        
+        // restore 流程交给外部 VC 统一处理
+        restoreMediaItemsClosure?([mediaItem])
+        isSaveProcessing = false
     }
     
     /// 点击了删除后删除资源
