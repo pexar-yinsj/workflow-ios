@@ -52,7 +52,7 @@ extension LXMediaListBaseView {
     }
 }
 
-class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
+class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecognizerDelegate {
     // 展示和隐藏底部备份/删除的 bar 回调
     var previewBottomBarStatusChangeClosure: ((_ isShow: Bool) -> Void)?
     // Shared properties
@@ -114,6 +114,8 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     private var autoScrollTimer: CADisplayLink?
     private var lastPanUpdateTime = CACurrentMediaTime()
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
+    // 最大选择的文件个数
+    private static let maxSelectedItemCount: Int = 1000
     public  var longPressRecognizer: UILongPressGestureRecognizer
     
     var currentSelectedDeviceId: String = UIDevice.persistentVendorID
@@ -131,6 +133,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     // 滑动选择手势
     private lazy var slideSelectPanGes: UIPanGestureRecognizer = {
         let pan = UIPanGestureRecognizer(target: self, action: #selector(slideSelectAction(_:)))
+        pan.delegate = self
         return pan
     }()
     
@@ -445,6 +448,12 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     
     func configureCell(_ cell: LXMediaCell, with mediaItem: MediaItem, at indexPath: IndexPath) {
         cell.updateCellAfterMultiSelectModeChanged(isInSelectMode: isInSelectMode)
+        if listType == .drive {
+            let m = mediaSections[indexPath.section].items[indexPath.item]
+            let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+            let isShowDisable = (selectedCount >= LXMediaListBaseView.maxSelectedItemCount) && !m.isSelected
+            cell.updateDisableStatus(isInSelectMode: isInSelectMode, showDisable: isShowDisable)
+        }
     }
     
     // Long press handler
@@ -482,173 +491,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
             showBottomBar()
         }
     }
-    
-    // 滑动手势选择图片的方法
-    @objc private func slideSelectAction(_ pan: UIPanGestureRecognizer) {
-        if !isInSelectMode {
-            return
-        }
         
-        if pan.state == .ended || pan.state == .cancelled {
-            stopAutoScroll()
-            beginPanSelect = false
-            panSelectType = .none
-            arrSlideIndexPaths.removeAll()
-            dicOriSelectStatus.removeAll()
-            return
-        }
-        
-        let point = pan.location(in: collectionView)
-        guard let indexPath = collectionView.indexPathForItem(at: point) else {
-            return
-        }
-        
-        let cell = collectionView.cellForItem(at: indexPath) as? LXMediaCell
-        if pan.state == .began {
-            // 开始手势滑动
-            beginPanSelect = cell != nil
-            if beginPanSelect {
-                runOnMainThread { [self] in
-                    let m = mediaSections[indexPath.section].items[indexPath.item]
-                    panSelectType = m.isSelected ? .cancel : .select
-                    beginSlideIndexPath = indexPath
-                    if !m.isSelected {
-                        collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
-                        m.isSelected = true
-                    } else if m.isSelected {
-                        collectionView.deselectItem(at: indexPath, animated: true)
-                        m.isSelected = false
-                    }
-                    lastSlideIndex = indexPath
-                    updateSelectedCountInFilterView()
-                }
-            }
-        } else if pan.state == .changed {
-            // 滑动位置发生了变化
-            if !beginPanSelect ||
-                panSelectType == .none ||
-                cell == nil {
-                return
-            }
-            
-            autoScrollWhenSlideSelect(pan)
-            guard let beginIndexPath = beginSlideIndexPath else {
-                return
-            }
-            lastPanUpdateTime = CACurrentMediaTime()
-            let visiblePaths = collectionView.indexPathsForVisibleItems
-            slideCalculateQueue.async { [self] in
-                let copiedVisiblePaths = visiblePaths
-                self.lastSlideIndex = indexPath
-                let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
-                for selectIndexPath in selectIndexPaths {
-                    if !self.arrSlideIndexPaths.contains(selectIndexPath) {
-                        self.arrSlideIndexPaths.append(selectIndexPath)
-                        let m = mediaSections[selectIndexPath.section].items[selectIndexPath.item]
-                        self.dicOriSelectStatus[selectIndexPath] = m.isSelected
-                    }
-                }
-                for path in self.arrSlideIndexPaths {
-                    if !copiedVisiblePaths.contains(path) {
-                        continue
-                    }
-                    // 是否在最初和现在的间隔区间内
-                    let inSection = selectIndexPaths.contains(path)
-                    let m = mediaSections[path.section].items[path.item]
-                    if inSection {
-                        // 在最初和现在的间隔区间内
-                        if self.panSelectType == .select {
-                            if !m.isSelected {
-                                m.isSelected = true
-                            }
-                        } else if self.panSelectType == .cancel {
-                            m.isSelected = false
-                        }
-                    } else {
-                        // 未在区间内的model还原为初始选择状态
-                        m.isSelected = self.dicOriSelectStatus[path] ?? false
-                    }
-                    runOnMainThread { [self] in
-                        if m.isSelected {
-                            collectionView.selectItem(at: path, animated: true, scrollPosition: [])
-                        } else {
-                            collectionView.deselectItem(at: path, animated: true)
-                        }
-                        updateSelectedCountInFilterView()
-                    }
-                }
-                
-            }
-        }
-    }
-    
-    /// 判断滑动选择时自动滚动的方向
-    private func autoScrollWhenSlideSelect(_ pan: UIPanGestureRecognizer) {
-        if !isInSelectMode {
-            return
-        }
-        let point = pan.location(in: self)
-        let top = filterView.bounds.maxY
-        let bottom = self.bounds.height - 98 - collectionView.getRowHeight(collectionView: collectionView)!
-        var diff: CGFloat = 0
-        var direction: LXAutoScrollDirection = .none
-        if point.y < top {
-            diff = top - point.y
-            direction = .top
-        } else if point.y > bottom {
-            diff = point.y - bottom
-            direction = .bottom
-        } else {
-            stopAutoScroll()
-            return
-        }
-        
-        guard diff > 0 else { return }
-        let s = min(diff, 60) / 60 * 600 // 默认最大滑动速度为 600
-        autoScrollInfo = (direction, s)
-        if autoScrollTimer == nil {
-            cleanTimer()
-            autoScrollTimer = CADisplayLink(target: LXWeakProxy(target: self), selector: #selector(autoScrollAction))
-            autoScrollTimer?.add(to: RunLoop.current, forMode: .common)
-        }
-    }
-    
-    /// 清除滑动选择时自动滚动的定时器
-    private func cleanTimer() {
-        autoScrollTimer?.remove(from: RunLoop.current, forMode: .common)
-        autoScrollTimer?.invalidate()
-        autoScrollTimer = nil
-    }
-    
-    /// 停止滑动选择时自动滚动
-    private func stopAutoScroll() {
-        autoScrollInfo = (.none, 0)
-        cleanTimer()
-    }
-    
-    /// 滑动选择时自动滚动
-    @objc private func autoScrollAction() {
-        guard autoScrollInfo.direction != .none, slideSelectPanGes.state != .possible else {
-            stopAutoScroll()
-            return
-        }
-        let duration = CGFloat(autoScrollTimer?.duration ?? 1 / 60)
-        if CACurrentMediaTime() - lastPanUpdateTime > 0.2 {
-            // 进入滑动选择状态时手指可能未滑动
-            slideSelectAction(slideSelectPanGes)
-        }
-        runOnMainThread { [self] in
-            let distance = autoScrollInfo.speed * duration
-            let offset = collectionView.contentOffset
-            let inset = collectionView.contentInset
-            if autoScrollInfo.direction == .top, offset.y + inset.top > distance {
-                collectionView.contentOffset = CGPoint(x: 0, y: offset.y - distance)
-            } else if autoScrollInfo.direction == .bottom, offset.y + collectionView.bounds.height + distance - inset.bottom < collectionView.contentSize.height {
-                collectionView.contentOffset = CGPoint(x: 0, y: offset.y + distance)
-            }
-        }
-    }
-    
     // Toggle selection mode
     func toggleSelectionMode() {
         isInSelectMode.toggle()
@@ -866,6 +709,330 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate {
     }
 }
 
+extension LXMediaListBaseView {
+    // MARK: - 滑动选择相关
+    // 滑动手势选择图片的方法
+    @objc private func slideSelectAction(_ pan: UIPanGestureRecognizer) {
+        if !isInSelectMode {
+            return
+        }
+        
+        if pan.state == .ended || pan.state == .cancelled {
+            stopAutoScroll()
+            beginPanSelect = false
+            panSelectType = .none
+            arrSlideIndexPaths.removeAll()
+            dicOriSelectStatus.removeAll()
+            return
+        }
+        
+        let point = pan.location(in: collectionView)
+        guard let indexPath = collectionView.indexPathForItem(at: point) else {
+            return
+        }
+        
+        let cell = collectionView.cellForItem(at: indexPath) as? LXMediaCell
+        if pan.state == .began {
+            // 开始手势滑动
+            beginPanSelect = cell != nil
+            if beginPanSelect {
+                runOnMainThread { [self] in
+                    let m = mediaSections[indexPath.section].items[indexPath.item]
+                    panSelectType = m.isSelected ? .cancel : .select
+//                    beginSlideIndexPath = indexPath
+//                    if !m.isSelected {
+//                        collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
+//                        m.isSelected = true
+//                    } else if m.isSelected {
+//                        collectionView.deselectItem(at: indexPath, animated: true)
+//                        m.isSelected = false
+//                    }
+//                    lastSlideIndex = indexPath
+//                    updateSelectedCountInFilterView()
+                    
+                    beginSlideIndexPath = indexPath
+                    lastSlideIndex = indexPath
+                    self.updateItemSelectStateWithIndexPath(indexPath: indexPath)
+                }
+            }
+        } else if pan.state == .changed {
+            // 滑动位置发生了变化
+            if !beginPanSelect ||
+                panSelectType == .none ||
+                cell == nil {
+                return
+            }
+            
+            autoScrollWhenSlideSelect(pan)
+            // ✅ 新增：同一个 cell 内滑动不处理
+            if indexPath == lastSlideIndex {
+                return
+            }
+            lastSlideIndex = indexPath
+            guard let beginIndexPath = beginSlideIndexPath else {
+                return
+            }
+            lastPanUpdateTime = CACurrentMediaTime()
+            let visiblePaths = collectionView.indexPathsForVisibleItems
+            slideCalculateQueue.async { [self] in
+                let copiedVisiblePaths = visiblePaths
+                let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
+                runOnMainThread { [self] in
+                    for selectIndexPath in selectIndexPaths {
+                        if !self.arrSlideIndexPaths.contains(selectIndexPath) {
+                            self.arrSlideIndexPaths.append(selectIndexPath)
+                            let m = mediaSections[selectIndexPath.section].items[selectIndexPath.item]
+                            self.dicOriSelectStatus[selectIndexPath] = m.isSelected
+                        }
+                    }
+                    
+                    for path in self.arrSlideIndexPaths {
+                        if !copiedVisiblePaths.contains(path) {
+                            continue
+                        }
+                        if listType == .phone {
+                            // 无数量限制
+                            self.updateDragSelectItemWithNoLimit(path: path, selectIndexPaths: selectIndexPaths)
+                        } else {
+                            // 有数量限制
+                            self.updateDragSelectItemWithLimit(path: path, selectIndexPaths: selectIndexPaths)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // 拖动时更新有数量限制的情况的选中状态
+    private func updateDragSelectItemWithLimit(path: IndexPath, selectIndexPaths: [IndexPath]) {
+        // 是否在最初和现在的间隔区间内
+        let inSection = selectIndexPaths.contains(path)
+        let m = mediaSections[path.section].items[path.item]
+        if inSection {
+            // 在最初和现在的间隔区间内
+            if self.panSelectType == .select {
+                if !m.isSelected {
+                    self.updateItemSelectStateWithIndexPath(indexPath: path, isToggle: false, selected: true)
+                }
+            } else if self.panSelectType == .cancel {
+                self.updateItemSelectStateWithIndexPath(indexPath: path, isToggle: false, selected: false)
+            }
+        } else {
+            // 未在区间内的model还原为初始选择状态
+            let selected = self.dicOriSelectStatus[path] ?? false
+            self.updateItemSelectStateWithIndexPath(indexPath: path, isToggle: false, selected: selected)
+        }
+    }
+    
+    // 拖动时更新无数量限制的情况的选中状态
+    private func updateDragSelectItemWithNoLimit(path: IndexPath, selectIndexPaths: [IndexPath]) {
+        // 是否在最初和现在的间隔区间内
+        let inSection = selectIndexPaths.contains(path)
+        let m = mediaSections[path.section].items[path.item]
+        if inSection {
+            // 在最初和现在的间隔区间内
+            if self.panSelectType == .select {
+                if !m.isSelected {
+                    m.isSelected = true
+                }
+            } else if self.panSelectType == .cancel {
+                m.isSelected = false
+            }
+        } else {
+            // 未在区间内的model还原为初始选择状态
+            m.isSelected = self.dicOriSelectStatus[path] ?? false
+        }
+        
+        if m.isSelected {
+            collectionView.selectItem(at: path, animated: true, scrollPosition: [])
+        } else {
+            collectionView.deselectItem(at: path, animated: true)
+        }
+        updateSelectedCountInFilterView()
+    }
+    
+    /// 判断滑动选择时自动滚动的方向
+    private func autoScrollWhenSlideSelect(_ pan: UIPanGestureRecognizer) {
+        if !isInSelectMode {
+            return
+        }
+        let point = pan.location(in: self)
+        let top = filterView.bounds.maxY
+        let bottom = self.bounds.height - 98 - collectionView.getRowHeight(collectionView: collectionView)!
+        var diff: CGFloat = 0
+        var direction: LXAutoScrollDirection = .none
+        if point.y < top {
+            diff = top - point.y
+            direction = .top
+        } else if point.y > bottom {
+            diff = point.y - bottom
+            direction = .bottom
+        } else {
+            stopAutoScroll()
+            return
+        }
+        
+        guard diff > 0 else { return }
+        let s = min(diff, 60) / 60 * 600 // 默认最大滑动速度为 600
+        autoScrollInfo = (direction, s)
+        if autoScrollTimer == nil {
+            cleanTimer()
+            autoScrollTimer = CADisplayLink(target: LXWeakProxy(target: self), selector: #selector(autoScrollAction))
+            autoScrollTimer?.add(to: RunLoop.current, forMode: .common)
+        }
+    }
+    
+    /// 清除滑动选择时自动滚动的定时器
+    private func cleanTimer() {
+        autoScrollTimer?.remove(from: RunLoop.current, forMode: .common)
+        autoScrollTimer?.invalidate()
+        autoScrollTimer = nil
+    }
+    
+    /// 停止滑动选择时自动滚动
+    private func stopAutoScroll() {
+        autoScrollInfo = (.none, 0)
+        cleanTimer()
+    }
+    
+    /// 滑动选择时自动滚动
+    @objc private func autoScrollAction() {
+        guard autoScrollInfo.direction != .none, slideSelectPanGes.state != .possible else {
+            stopAutoScroll()
+            return
+        }
+        let duration = CGFloat(autoScrollTimer?.duration ?? 1 / 60)
+        if CACurrentMediaTime() - lastPanUpdateTime > 0.2 {
+            // 进入滑动选择状态时手指可能未滑动
+            slideSelectAction(slideSelectPanGes)
+        }
+        runOnMainThread { [self] in
+            let distance = autoScrollInfo.speed * duration
+            let offset = collectionView.contentOffset
+            let inset = collectionView.contentInset
+            if autoScrollInfo.direction == .top, offset.y + inset.top > distance {
+                collectionView.contentOffset = CGPoint(x: 0, y: offset.y - distance)
+            } else if autoScrollInfo.direction == .bottom, offset.y + collectionView.bounds.height + distance - inset.bottom < collectionView.contentSize.height {
+                collectionView.contentOffset = CGPoint(x: 0, y: offset.y + distance)
+            }
+        }
+    }
+}
+
+extension LXMediaListBaseView {
+    // MARK: - 更新选中状态相关
+    
+    // item 可选中的状态枚举
+    enum ItemSelectionState {
+        case selected     // 已经被选中
+        case selectable   // 可以被选中
+        case unselectable // 不可选
+    }
+    
+    // 更新 item 的选中状态
+    private func updateItemSelectStateWithIndexPath(indexPath: IndexPath, isToggle: Bool = true, selected: Bool = false) {
+        guard isInSelectMode,
+              indexPath.section < mediaSections.count,
+              indexPath.item < mediaSections[indexPath.section].items.count else {
+            return
+        }
+        if listType == .phone {
+            // 手机列表的直接选中或非选
+            self.setCollectionViewItemSeletcion(indexPath: indexPath)
+            return
+        }
+        
+        let selectable = isItemSelectable(indexPath: indexPath)
+        switch selectable {
+        case .selected:
+            self.setCollectionViewItemSeletcion(indexPath: indexPath, isToggle: isToggle, selected: selected)
+            let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+            if selectedCount == (LXMediaListBaseView.maxSelectedItemCount - 1) {
+                collectionView.reloadData() // 移除 cell 上不可点击的蒙层
+            }
+            break
+        case .selectable:
+            self.setCollectionViewItemSeletcion(indexPath: indexPath, isToggle:isToggle, selected: selected)
+            let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+            if selectedCount == LXMediaListBaseView.maxSelectedItemCount {
+                showMaxCountInstrictToast()
+                collectionView.reloadData() // 添加 cell 上不可点击的蒙层
+            }
+            break
+        case .unselectable:
+            showMaxCountInstrictToast()
+            break
+        }
+    }
+    
+    // 判断 item 是否可选
+    private func isItemSelectable(indexPath: IndexPath) -> ItemSelectionState {
+        guard isInSelectMode,
+              indexPath.section < mediaSections.count,
+              indexPath.item < mediaSections[indexPath.section].items.count else {
+            return .selectable
+        }
+        
+        let selectedCount = mediaSections.flatMap { $0.items }.filter { $0.isSelected }.count
+        if self.mediaSections[indexPath.section].items[indexPath.item].isSelected {
+            // 当前已经是选中状态
+            return .selected
+        } else if (selectedCount < LXMediaListBaseView.maxSelectedItemCount) {
+            // 已经选中的个数小于 maxSelectedItemCount
+            return .selectable
+        } else {
+            return .unselectable
+        }
+    }
+    
+    // 设置 item 选中状态
+    private func setCollectionViewItemSeletcion (indexPath: IndexPath, isToggle: Bool = true, selected: Bool = false) {
+        guard isInSelectMode,
+              indexPath.section < mediaSections.count,
+              indexPath.item < mediaSections[indexPath.section].items.count else {
+            return
+        }
+        
+        let item = self.mediaSections[indexPath.section].items[indexPath.item]
+        if isToggle {
+            item.isSelected.toggle()
+        } else {
+            item.isSelected = selected
+        }
+        if let cell = collectionView.cellForItem(at: indexPath) as? LXMediaCell {
+            cell.updateSelection(isSelected: item.isSelected)
+        }
+        self.updateSelectedCountInFilterView()
+        if item.isSelected {
+            collectionView.selectItem(at: indexPath, animated: true, scrollPosition: [])
+        } else if item.isSelected {
+            collectionView.deselectItem(at: indexPath, animated: true)
+        }
+    }
+        
+    // 展示选中上限的 toast
+    private func showMaxCountInstrictToast() {
+        let maxSelectedItemCountStr = String.formatNumberWithCommas(LXMediaListBaseView.maxSelectedItemCount)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.stopAutoScroll()
+            // ✅ 终止本次滑动
+            beginPanSelect = false
+            panSelectType = .none
+            
+            LXCustomToast.shared.show(
+                message: String(format: "app_album_restore_file_count_instrict_ios".lx_localized(), maxSelectedItemCountStr),
+                icon: UIImage(named: "toast_warning"),
+                isLoading: false,
+                duration: 3.0,
+                interaction: true,
+                isHideWhenTapped: false,
+                bottomOffset: 150
+            )
+        }
+    }
+}
+
 extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSource ,UICollectionViewDelegateFlowLayout{
     func numberOfSections(in collectionView: UICollectionView) -> Int {
         return mediaSections.count
@@ -901,6 +1068,10 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
                 self?.handleBackupAction()
             }
         }
+        cell.clickedDisableMaskViewClosure = { [weak self] in
+            guard let self = self else { return }
+            self.showMaxCountInstrictToast()
+        }
         configureCell(cell, with: mediaItem, at: indexPath)
         return cell
     }
@@ -930,12 +1101,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             // If in year view, switch to month view and regroup items by month
             changeFilterType(to: .filter_view_month, mediaType: self.currentFilterMediaType)
         } else if isInSelectMode {
-            // If in selection mode, toggle the selected state of the item
-            mediaSections[indexPath.section].items[indexPath.item].isSelected.toggle()
-            let cell = collectionView.cellForItem(at: indexPath) as! LXMediaCell
-            cell.updateSelection(isSelected: mediaSections[indexPath.section].items[indexPath.item].isSelected)
-            // Update the selected count in the filter view
-            updateSelectedCountInFilterView()
+            self.updateItemSelectStateWithIndexPath(indexPath: indexPath)
         } else {
             // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
             didSelectItemClosure?(indexPath) // Execute any defined closure for normal selection mode
@@ -946,13 +1112,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         print(message: "[Comic-collectionView]--didDeselectItemAt isInSelectMode:\(isInSelectMode)")
         if isInSelectMode {
-            // Update the deselected state of the media item
-            mediaSections[indexPath.section].items[indexPath.item].isSelected = false
-            let cell = collectionView.cellForItem(at: indexPath) as! LXMediaCell
-            cell.updateSelection(isSelected: false)
-            
-            // Update the selected count in the filter view
-            updateSelectedCountInFilterView()
+            self.updateItemSelectStateWithIndexPath(indexPath: indexPath)
         }else {
             // If not in selection mode, proceed with normal behavior (e.g., opening or previewing the media)
             // TODO:Comic先注释这里，之前有遇到过打不开预览页的情况

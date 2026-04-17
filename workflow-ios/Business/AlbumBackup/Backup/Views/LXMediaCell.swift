@@ -11,6 +11,7 @@ import AVFoundation
 
 class LXMediaCell: UICollectionViewCell {
     var backupStatusBtnClickedClosure: ((MediaItem) -> Void)?
+    var clickedDisableMaskViewClosure: (() -> Void)?
     private var imageRequestID: String?
     private var mediaItem: MediaItem?
     
@@ -110,6 +111,20 @@ class LXMediaCell: UICollectionViewCell {
         return imageView
     }()
     
+    lazy var disableMaskView: UIView = {
+        let maskView = UIView()
+        maskView.backgroundColor = .colorWith(hexString: "#FFFFFF", alpha: 0.8)
+        maskView.isUserInteractionEnabled = true
+        maskView.isHidden = true
+        
+        // 拦截点击
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        tap.cancelsTouchesInView = true
+        
+        maskView.addGestureRecognizer(tap)
+        return maskView
+    }()
+        
     override init(frame: CGRect) {
         super.init(frame: frame)
         creatSubviews()
@@ -132,6 +147,7 @@ class LXMediaCell: UICollectionViewCell {
         contentView.addSubview(durationBg)
         durationBg.addSubview(durationLabel)
         contentView.addSubview(selectionIndicator)
+        contentView.addSubview(disableMaskView)
         
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -173,6 +189,10 @@ class LXMediaCell: UICollectionViewCell {
         backupLoadingBgView.snp.makeConstraints { make in
             make.width.height.equalTo(16.0)
             make.center.equalToSuperview()
+        }
+        
+        disableMaskView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
         
         // 完成布局刷新
@@ -383,6 +403,11 @@ class LXMediaCell: UICollectionViewCell {
         self.isSelectable = isInSelectMode // 多选状态下才能被选择
     }
     
+    // 更新是否可以点击的（被选中）
+    func updateDisableStatus (isInSelectMode: Bool, showDisable: Bool) {
+        disableMaskView.isHidden = !(isInSelectMode && showDisable)
+    }
+    
     func updateSelection(isSelected: Bool) {
         if isSelected {
             selectionIndicator.image = UIImage(named: "select_album_cell_selected")
@@ -391,9 +416,18 @@ class LXMediaCell: UICollectionViewCell {
         }
     }
     
+    var isShowingDisableMask: Bool {
+        return !disableMaskView.isHidden
+    }
+    
     override var isSelected: Bool {
         didSet {
             updateSelection(isSelected: isSelected)
         }
+    }
+    
+    @objc func handleTap() {
+        print("点击了 disableMaskView")
+        clickedDisableMaskViewClosure?()
     }
 }

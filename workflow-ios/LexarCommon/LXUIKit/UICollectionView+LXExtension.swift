@@ -8,6 +8,81 @@
 extension UICollectionView {
     /// 获取 UICollectionView 对应 start IndexPath 至 end IndexPath 之间所有的 items 并通过数组返回
     /// 注意 IndexPath 包含 section 下标和 item 下标
+//    func indexPathsInRange(
+//        collectionView: UICollectionView,
+//        from start: IndexPath,
+//        to end: IndexPath
+//    ) -> [IndexPath] {
+//        
+//        var result: [IndexPath] = []
+//        
+//        /// 保证在主线程读取 item 数量
+//        func safeNumberOfItems(in section: Int) -> Int {
+//            if Thread.isMainThread {
+//                return collectionView.numberOfItems(inSection: section)
+//            } else {
+//                var count = 0
+//                DispatchQueue.main.sync {
+//                    count = collectionView.numberOfItems(inSection: section)
+//                }
+//                return count
+//            }
+//        }
+//        
+//        // MARK: - 统一 section 顺序（始终升序）
+//        let startSection = min(start.section, end.section)
+//        let endSection = max(start.section, end.section)
+//        
+//        for section in startSection...endSection {
+//            
+//            let itemCount = safeNumberOfItems(in: section)
+//            if itemCount <= 0 { continue } // ✅ 防止空 section crash
+//            
+//            let lastIndex = itemCount - 1
+//            
+//            var lower = 0
+//            var upper = lastIndex
+//            
+//            if start.section == end.section {
+//                // 同一 section
+//                lower = min(start.item, end.item)
+//                upper = max(start.item, end.item)
+//                
+//            } else if section == start.section {
+//                // 起始 section
+//                if start.section < end.section {
+//                    lower = start.item
+//                    upper = lastIndex
+//                } else {
+//                    lower = 0
+//                    upper = start.item
+//                }
+//                
+//            } else if section == end.section {
+//                // 结束 section
+//                if start.section < end.section {
+//                    lower = 0
+//                    upper = end.item
+//                } else {
+//                    lower = end.item
+//                    upper = lastIndex
+//                }
+//            }
+//            
+//            // ✅ 边界保护（防止越界，比如最后一行不满）
+//            lower = max(0, min(lower, lastIndex))
+//            upper = max(0, min(upper, lastIndex))
+//            
+//            // ✅ 防止非法 range（lower > upper）
+//            guard lower <= upper else { continue }
+//            
+//            for item in lower...upper {
+//                result.append(IndexPath(item: item, section: section))
+//            }
+//        }
+//        
+//        return result
+//    }
     func indexPathsInRange(collectionView: UICollectionView, from start: IndexPath, to end: IndexPath) -> [IndexPath] {
         var indexPaths: [IndexPath] = []
         
@@ -51,7 +126,7 @@ extension UICollectionView {
         }
         return isAscending ? indexPaths : indexPaths.reversed()
     }
-
+    
     /// 获取 UICollectionView 所有 cell 的 IndexPath
     func allIndexPaths(collectionView: UICollectionView) -> [IndexPath] {
         var indexPaths: [IndexPath] = []
