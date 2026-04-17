@@ -10,6 +10,7 @@ import GRDB
 struct LXDatabaseMigrator {
     static let mediaTable = "lx_media_backup"
     static let phoneTable = "lx_phone_info"
+    static let restoreTable = "lx_media_restore_record"
     
     static func runMigrations(on dbWriter: DatabaseWriter) throws {
         var migrator = GRDB.DatabaseMigrator()
@@ -127,6 +128,36 @@ struct LXDatabaseMigrator {
                 on: mediaTable,
                 columns: ["unique_device_id", "file_asset_identifier", "disk_id"],
                 unique: true,
+                ifNotExists: true
+            )
+        }
+        
+        // MARK: - v6：创建 restore record 表
+        migrator.registerMigration("v6_create_lx_media_restore_record") { db in
+            try db.create(table: restoreTable) { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("disk_id", .text).notNull()
+                t.column("from_unique_device_id", .text).notNull()
+                t.column("from_file_asset_identifier", .text).notNull()
+                t.column("to_unique_device_id", .text).notNull()
+                t.column("media_item_type", .integer).notNull().defaults(to: 0)
+                t.column("restored_at", .integer).notNull().defaults(to: 0)
+            }
+            
+            // 唯一索引：用于防止重复 restore
+            try db.create(
+                index: "idx_restore_disk_fromuid_asset_touid",
+                on: restoreTable,
+                columns: ["disk_id", "from_unique_device_id", "from_file_asset_identifier", "to_unique_device_id"],
+                unique: true,
+                ifNotExists: true
+            )
+            
+            // 查询优化索引（按目标设备）
+            try db.create(
+                index: "idx_restore_to_unique_device_id",
+                on: restoreTable,
+                columns: ["to_unique_device_id"],
                 ifNotExists: true
             )
         }

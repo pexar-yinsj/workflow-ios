@@ -283,8 +283,14 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
            
             // 用户强制退出，提交最后一批PendingRecords
             LXFileDAO.shared.flushNow {
-                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批[LXFile]-PendingRecords")
             }
+            
+            LXRestoreRecordDAO.shared.flushNow {
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批[LXRestoreRecord]-PendingRecords")
+            }
+            
+            
         }
         
         // 设置两个按钮的字体颜色为相同的颜色

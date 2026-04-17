@@ -155,7 +155,9 @@ extension LXPhotosAccess {
                                 ]
                             )
                         }
-                        
+                        LXRestoreRecordDAO.shared.flushNow {
+                            logInfo("[batchRestoreMediaItemsToAlbum]--Restore record saving complete")
+                        }
                         completion(result)
                     }
                 }
@@ -195,7 +197,9 @@ extension LXPhotosAccess {
                                     
                                     // TODO:
                                     // 这里后续补：恢复成功后写入恢复记录表
-                                    // LXRestoreRecordDAO.shared.insertRestoreRecord(...)
+                                    LXRestoreRecordDAO.shared.insertRecord(with: item) {
+                                        logDebug("[insertRecord] insertRecord .")
+                                    }
                                     
                                 } else {
                                     progressManager.markFailed()
