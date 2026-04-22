@@ -926,13 +926,14 @@ extension LXSSDMediaListView {
         guard currentSelectedDeviceId != phone.uniqueDeviceId else { return }
         currentSelectedDeviceId = phone.uniqueDeviceId
         logDebug("[LXSSDMediaListView] switch device -> \(phone.modelName), uid=\(phone.uniqueDeviceId)")
-        switchToSelectedDevice()
+        switchToSelectedDevice(phone)
     }
     
-    private func switchToSelectedDevice() {
+    private func switchToSelectedDevice(_ phone: LXPhoneRecord) {
         stopLoadMoreTimer()
 //        resetMediaData()
         loadMediaFromSSD()
+        self.deviceFilterView.updateViewWithSelectedDevice(device: phone)
     }
     
     private var isViewingCurrentDevice: Bool {

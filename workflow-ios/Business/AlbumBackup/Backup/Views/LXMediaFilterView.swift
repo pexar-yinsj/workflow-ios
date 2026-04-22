@@ -89,6 +89,8 @@ class LXMediaFilterView: UIView {
         addSubview(filterButton)
         addSubview(filterContentLabel)
         addSubview(selectedCountButton) // Add the selected count button
+        filterButton.isHidden = (listType == .drive)
+        filterContentLabel.isHidden = (listType == .drive)
         updateFilterContentText(with: FilterRuleType.filter_type_all.rawValue)
     }
     
@@ -164,8 +166,8 @@ class LXMediaFilterView: UIView {
     
     private func updateUIForSelectableMode() {
         let showSelectionCount = isSelectable
-        filterButton.isHidden = showSelectionCount
-        filterContentLabel.isHidden = showSelectionCount
+        filterButton.isHidden = showSelectionCount || (listType == .drive)
+        filterContentLabel.isHidden = showSelectionCount || (listType == .drive)
         selectedCountButton.isHidden = !showSelectionCount
         
         // If we're exiting selectable mode, clear the selected items
