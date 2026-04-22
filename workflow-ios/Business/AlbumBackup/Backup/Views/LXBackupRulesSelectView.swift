@@ -72,22 +72,33 @@ internal func titleFromRuleType(type: FilterRuleType.RawValue) -> String {
     }
 }
 
+// 扩展后，除了 FilterRuleType 的类型外还支持动态数据类型
+enum LXBackUpToFilterData {
+    case filter(FilterRuleType)
+    case device(LXPhoneRecord)
+}
+
+// 选中的数据类型
+enum SelectedFilterData {
+    case filter(FilterRuleType)
+    case index(Int)
+}
+
 struct ContentItem {
     var sectionTitle: String
     var itemTitles: Array<String>
-    var itemTypes: Array<FilterRuleType>
+    var toFilterData: [LXBackUpToFilterData]
+//    var itemTypes: Array<FilterRuleType>
     var disable: Bool = false // 是否能被选中，默认为能被选中
 }
 
 class LXBackupRulesSelectView: UIView {
 
     var dismissClosure: (() -> Void)?
-    var selectRuleClosure: (([Int]) -> Void)?
+    var selectRuleClosure: (([LXBackUpToFilterData]) -> Void)?
     
     private var dataSource : [ContentItem] = []
-    
-//    public let optionsTitles = ["Back up all photos and videos", "Back up photos only", "Back up videos only"]
-    private var selectedIndexPath: [Int] = []
+    private var selectedMap: [Int: Set<Int>] = [:]
 
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: CGRectZero, style: .grouped)
@@ -131,9 +142,7 @@ class LXBackupRulesSelectView: UIView {
     }
     
     private func createSubViews() {
-        
         loadMMKVIndexes()
-        
         self.layer.cornerRadius = 10
         self.backgroundColor = getLexarColor(type: .color_background0)
         
@@ -167,21 +176,67 @@ class LXBackupRulesSelectView: UIView {
     public func configDataSource(items: [ContentItem],
                                  acType: ActionSheetContentType,
                                  listType: PhotosListType,
-                                 selectedFilterData: [FilterRuleType]) {
+                                 selectedFilterData: [SelectedFilterData]) {
         dataSource = items
-        selectedIndexPath = []
+        selectedMap.removeAll()
         
-        let selectedView = selectedFilterData.count > 0 ? selectedFilterData[0] : .filter_view_day
-        let selectedType = selectedFilterData.count > 1 ? selectedFilterData[1] : .filter_type_all
+        
         if acType == .backupRules {
             let rule = LXAlbumBackupSetManager.shared.getAlbumBackupFileType()
-            selectedIndexPath.append(Int(rule.rawValue))
+            selectedMap[0] = [Int(rule.rawValue)]
             titleLabel.text = "app_album_backup_rules".lx_localized()
         }
         
         if acType == .filterTypes {
-            selectedIndexPath.append(Int(selectedView.rawValue))
-            selectedIndexPath.append(Int(selectedType.rawValue))
+            // ===== 解析输入 =====
+            var viewType: FilterRuleType?
+            var mediaType: FilterRuleType?
+            var deviceIndex: Int?
+            for item in selectedFilterData {
+                switch item {
+                case .filter(let type):
+                    switch type {
+                    case .filter_view_day, .filter_view_month, .filter_view_year:
+                        viewType = type
+                    case .filter_type_all, .filter_type_photo, .filter_type_video:
+                        mediaType = type
+                    default:
+                        break
+                    }
+                case .index(let idx):
+                    deviceIndex = idx
+                }
+            }
+            let finalView = viewType ?? .filter_view_day
+            let finalType = mediaType ?? .filter_type_all
+            
+            for (sectionIndex, section) in dataSource.enumerated() {
+                guard let firstItem = section.toFilterData.first else { continue }
+                switch firstItem {
+                case .filter(let type):
+                    let target: FilterRuleType
+                    switch type {
+                    case .filter_view_day, .filter_view_month, .filter_view_year:
+                        target = finalView
+                    case .filter_type_all, .filter_type_photo, .filter_type_video:
+                        target = finalType
+                    default:
+                        continue
+                    }
+                    
+                    if let index = section.toFilterData.firstIndex(where: {
+                        if case .filter(let t) = $0 { return t == target }
+                        return false
+                    }) {
+                        selectedMap[sectionIndex] = [index]
+                    }
+                    
+                case .device:
+                    if let idx = deviceIndex {
+                        selectedMap[sectionIndex] = [idx]
+                    }
+                }
+            }
             titleLabel.text = "filter".lx_localized()
         }
         
@@ -202,6 +257,25 @@ class LXBackupRulesSelectView: UIView {
         createSubViews()
     }
     
+    // 回调
+    private func notifySelection() {
+        // 组装返回的数据
+        var results: [LXBackUpToFilterData] = []
+        for (section, rows) in selectedMap {
+            let item = dataSource[section]
+            for row in rows {
+                let listItem = item.toFilterData[row]
+                switch listItem {
+                case .filter(let type):
+                    results.append(.filter(type))
+                case .device(let device):
+                    results.append(.device(device))
+                }
+            }
+        }
+        selectRuleClosure?(results)
+    }
+    
 }
 
 extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
@@ -218,12 +292,12 @@ extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "LXBackupRuleOptionCell", for: indexPath) as! LXBackupRuleOptionCell
         let item = dataSource[indexPath.section]
-        let selectedRawValue = selectedIndexPath[indexPath.section]
-        let isSelected = selectedRawValue == item.itemTypes[indexPath.row].rawValue
+        let isSelected = selectedMap[indexPath.section]?.contains(indexPath.row) ?? false
         
         cell.configure(with: item.itemTitles[indexPath.row],
                        isSelected: isSelected,
-                       disable: item.disable)
+                       disable: item.disable,
+                       hideSelect: item.toFilterData.count < 2)
         return cell
     }
     
@@ -232,10 +306,8 @@ extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
         guard !item.disable else {
             return
         }
-        selectedIndexPath[indexPath.section] = Int(item.itemTypes[indexPath.row].rawValue)
-        if let rule = selectRuleClosure {
-            rule(selectedIndexPath)
-        }
+        selectedMap[indexPath.section] = [indexPath.row]
+        notifySelection()
         tableView.reloadData()
     }
 
@@ -268,5 +340,4 @@ extension LXBackupRulesSelectView: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAtIndexPath section: Int) -> CGFloat {
         return 36
     }
-
 }

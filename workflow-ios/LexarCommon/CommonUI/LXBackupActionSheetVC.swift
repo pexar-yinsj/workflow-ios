@@ -24,10 +24,10 @@ class LXBackupActionSheetVC: UIViewController {
     public var item_to: LXDiskInfo!
     
     var filterData : [ContentItem] = []
-    var selectedFilterData : [FilterRuleType] = []
+    var selectedFilterData : [SelectedFilterData] = []
     
     var nextStepClosure: StringClosureCallback?
-    var ruleSelectedClosure: (([Int]) -> Void)?
+    var ruleSelectedClosure: (([LXBackUpToFilterData]) -> Void)?
     var powerTipsClosure:  ((Bool) -> Void)?
     
     public var actionSheetType : ActionSheetContentType = .setFolderName
@@ -117,8 +117,17 @@ class LXBackupActionSheetVC: UIViewController {
         case .backupRules:
             // 备份规则
             backupRulesSet()
-            let item = ContentItem(sectionTitle: "", itemTitles: ["app_album_back_up_photos_and_videos".lx_localized(), "app_album_backup_photos".lx_localized(), "app_album_back_up_videos".lx_localized()], itemTypes: [.rule_photo_video, .rule_photo, .rule_video])
-            backupRules.configDataSource(items: [item], acType: .backupRules,listType: listType,selectedFilterData: [])
+            let item = ContentItem(sectionTitle: "",
+                                   itemTitles: ["app_album_back_up_photos_and_videos".lx_localized(),
+                                                                  "app_album_backup_photos".lx_localized(),
+                                                                  "app_album_back_up_videos".lx_localized()],
+                                   toFilterData: [.filter(.rule_photo_video),
+                                                  .filter(.rule_photo),
+                                                  .filter(.rule_video)])
+            backupRules.configDataSource(items: [item],
+                                         acType: .backupRules,
+                                         listType: listType,
+                                         selectedFilterData: [])
         case .filterTypes:
                   backupRulesSet()
             backupRules.configDataSource(items: filterData,
@@ -158,6 +167,14 @@ class LXBackupActionSheetVC: UIViewController {
             self.currentContentView = nil
             self.dismiss(animated: false, completion: nil)
         })
+    }
+    
+    // 通过数据源更新 LXBackupRulesSelectView
+    func updateBackupRulesSelectView() {
+        backupRules.configDataSource(items: filterData,
+                                     acType: .filterTypes,
+                                     listType: listType,
+                                     selectedFilterData: selectedFilterData)
     }
     
     func setEnoughTips() {

@@ -95,6 +95,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
     var storageView = LXStorageSummaryView() // For the Backup Drive
     var deviceTabBarView = LXBackupDeviceTabBarView() // 多设备列表，横向滚动
     var filterView: LXMediaFilterView
+    var filterActionSheetVC: LXBackupActionSheetVC?
     // Additional Views
     var emptyView: LXListEmptyView?
     private var loadingView: LXLoadingView?
@@ -345,13 +346,10 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         fatalError("Subclasses should override this method to load media.")
     }
     
-    func loadDeviceTabData() {
+    func loadDeviceData() {
         guard listType == .drive else { return }
-
         var phones = LXPhoneInfoDAO.shared.fetchAllPhones()
-
         let currentUID = UIDevice.persistentVendorID
-
         // ⭐ 当前设备置顶，其它保持原顺序
         phones.sort { lhs, rhs in
             let lhsIsCurrent = lhs.uniqueDeviceId == currentUID
@@ -364,7 +362,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         }
 
         guard !phones.isEmpty else {
-            deviceTabBarView.updatePhones([], selectedIndex: 0)
+//            deviceTabBarView.updatePhones([], selectedIndex: 0)
             return
         }
 
@@ -373,10 +371,9 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         } ?? 0
 
         currentSelectedDeviceId = phones[index].uniqueDeviceId
-
-        deviceTabBarView.updatePhones(phones, selectedIndex: index)
+        //        deviceTabBarView.updatePhones(phones, selectedIndex: index)
     }
-    
+
     // Show/hide loading view based on the `isLoading` property
     func startLoading() {
         print(message: "[LXMediaListBaseView]--[Loading]--startLoading")
@@ -585,6 +582,93 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         // Reset processing flag after a short delay (or after async completion)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             self?.isProcessing = false
+        }
+    }
+    
+    // 设置 filterActionSheetVC 相关的数据
+    func updateFilterActionSheetVCData(filterActionSheetVC: LXBackupActionSheetVC) {
+        let views = ContentItem(sectionTitle: "group_type".lx_localized(),
+                                itemTitles: ["day".lx_localized(),
+                                             "month".lx_localized(),
+                                             "year".lx_localized()],
+                                toFilterData: [.filter(.filter_view_day),
+                                               .filter(.filter_view_month),
+                                               .filter(.filter_view_year)],
+                                disable: (self.mediaItems.isEmpty))
+        let types = ContentItem(sectionTitle: "type".lx_localized(),
+                                itemTitles: ["app_album_photos_and_videos".lx_localized(),
+                                             "app_album_photos".lx_localized(),
+                                             "app_album_videos".lx_localized()],
+                                toFilterData: [.filter(.filter_type_all),
+                                               .filter(.filter_type_photo),
+                                               .filter(.filter_type_video)],
+                                disable: (self.mediaItems.isEmpty))
+
+        var phones = LXPhoneInfoDAO.shared.fetchAllPhones()
+        let currentUID = UIDevice.persistentVendorID
+        // ⭐ 当前设备置顶，其它保持原顺序
+        phones.sort { lhs, rhs in
+            let lhsIsCurrent = lhs.uniqueDeviceId == currentUID
+            let rhsIsCurrent = rhs.uniqueDeviceId == currentUID
+
+            if lhsIsCurrent != rhsIsCurrent {
+                return lhsIsCurrent
+            }
+            return false
+        }
+
+        let deviceItems: [LXBackUpToFilterData] = phones.map { .device($0) }
+        let modelNames: [String] = phones.map { $0.displayTitle }
+        let folders = ContentItem(sectionTitle: "app_album_lexar_backup_folder".lx_localized(),
+                                  itemTitles: modelNames,
+                                  toFilterData: deviceItems,
+                                  disable: false)
+        
+        let selectedView = self.currentFilterType
+        let selectedType = self.currentFilterMediaType
+        let selectedDeviceIndex = phones.firstIndex { $0.uniqueDeviceId == self.currentSelectedDeviceId } ?? 0
+        
+        let isDriveSelected = (self.listType == .drive)
+        filterActionSheetVC.listType = isDriveSelected ? .drive : .phone
+        filterActionSheetVC.filterData = isDriveSelected ? [views, types, folders] : [views, types]
+        filterActionSheetVC.selectedFilterData = isDriveSelected ? [.filter(selectedView) , .filter(selectedType), .index(selectedDeviceIndex)] : [.filter(selectedView) , .filter(selectedType)]
+        filterActionSheetVC.actionSheetType = .filterTypes
+        filterActionSheetVC.ruleSelectedClosure = {[weak self] results in
+            guard let self = self else { return }
+            var viewType: FilterRuleType?
+            var mediaType: FilterRuleType?
+            var selectedDevice: LXPhoneRecord?
+            
+            for item in results {
+                switch item {
+                case .filter(let type):
+                    switch type {
+                    case .filter_view_day, .filter_view_month, .filter_view_year:
+                        viewType = type
+                    case .filter_type_all, .filter_type_photo, .filter_type_video:
+                        mediaType = type
+                    default:
+                        break
+                    }
+                case .device(let device):
+                    selectedDevice = device
+                }
+            }
+            
+            if let viewType = viewType,
+               let mediaType = mediaType {
+                self.filterView.updateFilterContentText(with: mediaType.rawValue)
+                self.changeFilterType(to: viewType, mediaType: mediaType)
+                if let ssdListView = self as? LXSSDMediaListView,
+                   let device = selectedDevice {
+                    // 拿到点击的设备的下标
+                    let selectedPhoneIndex = phones.firstIndex { $0.uniqueDeviceId == device.uniqueDeviceId }
+                    ssdListView.handleDidSelectPhone(device, index: selectedPhoneIndex!)
+                    // 更新 LXBackupRulesSelectView 需要等到 ssdListView.mediaItems 数据更新之后
+                }
+            } else {
+                print("Invalid filter selection")
+            }
         }
     }
     

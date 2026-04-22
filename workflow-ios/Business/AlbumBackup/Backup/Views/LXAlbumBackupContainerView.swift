@@ -354,47 +354,13 @@ class LXAlbumBackupContainerView: LXBaseView {
     
     // Helper method to show the filter action sheet
     private func showFilterActionSheet(for listView: LXMediaListBaseView?) {
-        let filterTypes: [FilterRuleType] = [.filter_type_all,
-                                             .filter_type_photo,
-                                             .filter_type_video]
-        let views = ContentItem(sectionTitle: "group_type".lx_localized(),
-                                itemTitles: ["day".lx_localized(),
-                                             "month".lx_localized(),
-                                             "year".lx_localized()],
-                                itemTypes: [.filter_view_day,
-                                            .filter_view_month,
-                                            .filter_view_year],
-                                disable: (listView?.mediaItems.isEmpty ?? false))
-        let types = ContentItem(sectionTitle: "type".lx_localized(),
-                                itemTitles: ["app_album_photos_and_videos".lx_localized(),
-                                             "app_album_photos".lx_localized(),
-                                             "app_album_videos".lx_localized()],
-                                itemTypes: filterTypes,
-                                disable: (listView?.mediaItems.isEmpty ?? false))
-        
-        let selectedView = listView?.currentFilterType ?? .filter_view_day
-        let selectedType = listView?.currentFilterMediaType ?? .filter_type_all
-        
-        let filter = LXBackupActionSheetVC()
-        filter.listType = isDriveSelected ? .drive : .phone
-        filter.filterData = [views, types]
-        filter.selectedFilterData = [selectedView,selectedType]
-        filter.actionSheetType = .filterTypes
-        
-        filter.ruleSelectedClosure = { [weak self] selectedTypes in
-            guard let self = self else { return }
-            if let viewType = FilterRuleType(rawValue: Int32(selectedTypes[0])),
-               let mediaType = FilterRuleType(rawValue: Int32(selectedTypes[1])) {
-                listView?.filterView.updateFilterContentText(with: mediaType.rawValue)
-                listView?.changeFilterType(to: viewType, mediaType: mediaType)
-            } else {
-                print("Invalid filter type selected")
-            }
-        }
-        
-        filter.modalPresentationStyle = .overFullScreen
-        filter.view.alpha = 0.0
-        presentControllerClosure?(filter)
+        guard let listView = listView else { return }
+        let filterActionSheetVC = LXBackupActionSheetVC()
+        listView.filterActionSheetVC = filterActionSheetVC
+        listView.updateFilterActionSheetVCData(filterActionSheetVC: filterActionSheetVC)
+        filterActionSheetVC.modalPresentationStyle = .overFullScreen
+        filterActionSheetVC.view.alpha = 0.0
+        presentControllerClosure?(filterActionSheetVC)
     }
               
     // Toggle selection mode in both views
@@ -451,10 +417,7 @@ class LXAlbumBackupContainerView: LXBaseView {
     func registerForMediaUpdates() {
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .systemAlbum), object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBackupListUpdate(notification:)), name: NSNotification.Name.backupPhotolistViewDidUpdate(for: .externalSSD), object: nil)
-        
-        // 添加观察者
         NotificationCenter.default.addObserver(self, selector: #selector(handleCurrentBackupStatusChanged(_:)), name: .currentBackupStatusChanged, object: nil)
-        
         NotificationCenter.default.addObserver(self, selector: #selector(handleCachedMediaItemsIntoCachedSourceUpdated(_:)), name: .mergeMediaItemsIntoCachedSourceUpdated, object: nil)
     }
     
@@ -567,7 +530,6 @@ class LXAlbumBackupContainerView: LXBaseView {
     }
 
     @objc private func refreshMediaListView() {
-        
         // 只有最上层展示的是 LXAlbumBackupVC 且 phoneTab 选中时才刷新
         guard let topController = getTopMostViewController(), topController.isKind(of: LXAlbumBackupVC.self), self.isDriveSelected == false else {
             return

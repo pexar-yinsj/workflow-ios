@@ -31,9 +31,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
     init(frame: CGRect, viewType: MediaViewType, ssdUrl: URL) {
         super.init(frame: frame, viewType: viewType, listType: .drive, ssdUrl: ssdUrl)
         
-        deviceTabBarView.didSelectPhone = { [weak self] phone, index in
-            self?.handleDidSelectPhone(phone, index: index)
-        }
+//        deviceTabBarView.didSelectPhone = { [weak self] phone, index in
+//            self?.handleDidSelectPhone(phone, index: index)
+//        }
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshDataFromPhoneMedia), name: .LXPhoneMediaUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleAppStateChange), name: UIApplication.willEnterForegroundNotification, object: nil)
@@ -180,8 +180,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
     
     // 如果没有照片和视频就隐藏筛选的 view
     private func refreshFilterViewStatus () {
-        runOnMainThread { [self] in
+        runOnMainThread { [weak self] in
+            guard let self = self else { return }
             self.filterView.isHidden = !(self.mediaItems.count > 0)
+            self.refreshFilterActionSheetVC()
+        }
+    }
+    
+    // 更新 filterActionSheetVC
+    private func refreshFilterActionSheetVC () {
+        runOnMainThread { [weak self] in
+            guard let self = self, let actionSheetVC = self.filterActionSheetVC else { return }
+            self.updateFilterActionSheetVCData(filterActionSheetVC: actionSheetVC)
+            actionSheetVC.updateBackupRulesSelectView()
         }
     }
     
@@ -236,7 +247,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
         loadMediaFromSSD()
         refreshStorageViewInfo()
-        loadDeviceTabData()
+        loadDeviceData()
     }
     
     private func clearMediamItemsAndRefreshCollecitonView() {
@@ -911,13 +922,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
 
 extension LXSSDMediaListView {
     
-    private func handleDidSelectPhone(_ phone: LXPhoneRecord, index: Int) {
+    func handleDidSelectPhone(_ phone: LXPhoneRecord, index: Int) {
         guard currentSelectedDeviceId != phone.uniqueDeviceId else { return }
-
         currentSelectedDeviceId = phone.uniqueDeviceId
-
         logDebug("[LXSSDMediaListView] switch device -> \(phone.modelName), uid=\(phone.uniqueDeviceId)")
-
         switchToSelectedDevice()
     }
     

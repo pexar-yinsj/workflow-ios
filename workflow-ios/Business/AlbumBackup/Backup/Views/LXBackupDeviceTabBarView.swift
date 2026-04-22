@@ -78,7 +78,7 @@ final class LXBackupDeviceTabBarView: UIView {
 
     private func displayTitle(for record: LXPhoneRecord) -> String {
         if record.uniqueDeviceId == UIDevice.persistentVendorID {
-            return "本机"
+            return record.modelName + " (" + "app_album_this_device".lx_localized() + ")"
         }
         return record.modelName
     }

@@ -77,6 +77,6 @@ extension LXPhoneRecord {
     }
     
     var displayTitle: String {
-        isCurrentDevice ? "本机" : modelName
+        isCurrentDevice ? modelName + " (" + "app_album_this_device".lx_localized() + ")" : modelName
     }
 }
