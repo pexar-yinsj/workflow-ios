@@ -96,9 +96,12 @@ enum LXRestoreStatus: Equatable {
 }
 
 struct LXBatchRestoreResult {
-    let totalCount: Int
+    let totalCount: Int        // 实际执行 restore 的数量（过滤后）
     let successCount: Int
     let failedCount: Int
+    
+    let skippedCount: Int      // 新增：被过滤掉的数量（已还原）
+    let originalCount: Int     // 新增：用户最初选择数量
     
     var isAllSuccess: Bool {
         failedCount == 0 && successCount == totalCount
@@ -106,6 +109,11 @@ struct LXBatchRestoreResult {
     
     var isPartialSuccess: Bool {
         successCount > 0 && failedCount > 0
+    }
+    
+    /// 新增：是否有跳过
+    var hasSkipped: Bool {
+        skippedCount > 0
     }
 }
 
