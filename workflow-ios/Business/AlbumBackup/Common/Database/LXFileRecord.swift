@@ -28,7 +28,7 @@ struct FileRecord {
 
 // MARK: - 数据库映射
 extension FileRecord: FetchableRecord, PersistableRecord {
-    static let databaseTableName = "lx_media_backup"
+    static let databaseTableName = LXDatabaseMigrator.mediaTable
     
     enum Columns: String, ColumnExpression {
         case id, disk_id, file_path, file_name, file_size, file_creation_time, media_item_type, is_deleted, from_resource, duration,file_asset_identifier,unique_device_id

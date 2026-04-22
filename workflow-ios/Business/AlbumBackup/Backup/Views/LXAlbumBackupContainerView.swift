@@ -276,6 +276,12 @@ class LXAlbumBackupContainerView: LXBaseView {
                     initialIndex: indexPath,
                     desUrl: self.desUrl ?? URL(string: "-")!
                 )
+
+                // 【Restore】透传
+                photoPreviewView.restoreMediaItemsClosure = { [weak self] items in
+                    guard let self = self else { return }
+                    self.restoreMediaItemsClosure?(items)
+                }
                 
                 // Access the top-most view controller using getTopMostViewController
                 if let topController = self.getTopMostViewController() {

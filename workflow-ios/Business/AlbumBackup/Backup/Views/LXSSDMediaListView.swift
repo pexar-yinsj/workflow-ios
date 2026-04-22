@@ -755,8 +755,13 @@ class LXSSDMediaListView: LXMediaListBaseView {
             showNoExternalSSDDetected()
             // 可能掉盘强制提交最后一批PendingRecords
             LXFileDAO.shared.flushNow {
-                print("[checkExternalSSDDetectedStatus] 可能掉盘强制提交最后一批PendingRecords")
+                logInfo("[checkExternalSSDDetectedStatus] 可能掉盘强制提交最后一批[LXFileRecored]-PendingRecords")
             }
+            
+            LXRestoreRecordDAO.shared.flushNow {
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批[LXRestoreRecord]-PendingRecords")
+            }
+            
             // 清空数据，重新刷新
             self.clearMediamItemsAndRefreshCollecitonView()
         } else {

@@ -283,8 +283,14 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
            
             // 用户强制退出，提交最后一批PendingRecords
             LXFileDAO.shared.flushNow {
-                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批PendingRecords")
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批[LXFile]-PendingRecords")
             }
+            
+            LXRestoreRecordDAO.shared.flushNow {
+                logInfo("[checkExternalSSDDetectedStatus] 用户强制退出，提交最后一批[LXRestoreRecord]-PendingRecords")
+            }
+            
+            
         }
         
         // 设置两个按钮的字体颜色为相同的颜色
@@ -1555,6 +1561,7 @@ extension LXAlbumBackupVC{
 
 // MARK: -- Restore
 extension LXAlbumBackupVC{
+    // 还原主入口
     private func startBatchRestore(mediaItems: [MediaItem]) {
         guard !mediaItems.isEmpty else { return }
         
@@ -1591,13 +1598,13 @@ extension LXAlbumBackupVC{
             
             LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
                 mediaItems: mediaItems,
+                skipAlreadyRestored: true,
                 progressHandler: { [weak self] identifier, progress, completedCount, remainingCount, estimatedRemainingTime in
                     guard let self = self else { return }
                     
                     let totalItems = completedCount + remainingCount
                     
                     DispatchQueue.main.async {
-//                        self.statusView.setRestoringIcon(mediaItem: MediaItem())
                         self.statusView.configure(
                             with: .restoring(
                                 completed: completedCount,
@@ -1619,10 +1626,16 @@ extension LXAlbumBackupVC{
                         LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
                         NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
                         
-                        if result.isAllSuccess {
+                        logInfo("[startBatchRestore] restore finished | original:\(result.originalCount) total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount) skipped:\(result.skippedCount)")
+                        
+                        if result.totalCount == 0 && result.skippedCount > 0 {
+                            logInfo("[startBatchRestore] all selected items were skipped because they were already restored.")
+                        } else if result.isAllSuccess {
                             logInfo("[startBatchRestore] batch restore finished successfully")
+                        } else if result.isPartialSuccess {
+                            logError("[startBatchRestore] batch restore finished partially | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount) skipped:\(result.skippedCount)")
                         } else {
-                            logError("[startBatchRestore] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount)")
+                            logError("[startBatchRestore] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount) skipped:\(result.skippedCount)")
                         }
                     }
                 }

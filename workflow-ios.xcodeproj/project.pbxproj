@@ -785,6 +785,12 @@
 		E99326BC2E20B93200843EC8 /* LXBackupSetupFormatConversionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99326BB2E20B92F00843EC8 /* LXBackupSetupFormatConversionCell.swift */; };
 		E99326BD2E20B93200843EC8 /* LXBackupSetupFormatConversionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99326BB2E20B92F00843EC8 /* LXBackupSetupFormatConversionCell.swift */; };
 		E99326BE2E20B93200843EC8 /* LXBackupSetupFormatConversionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99326BB2E20B92F00843EC8 /* LXBackupSetupFormatConversionCell.swift */; };
+		E996D1602F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D15F2F92274E00FDCD43 /* LXRestoreRecord.swift */; };
+		E996D1612F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D15F2F92274E00FDCD43 /* LXRestoreRecord.swift */; };
+		E996D1622F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D15F2F92274E00FDCD43 /* LXRestoreRecord.swift */; };
+		E996D1642F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D1632F9227D400FDCD43 /* LXRestoreRecordDAO.swift */; };
+		E996D1652F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D1632F9227D400FDCD43 /* LXRestoreRecordDAO.swift */; };
+		E996D1662F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = E996D1632F9227D400FDCD43 /* LXRestoreRecordDAO.swift */; };
 		E99CD2622CC0FA09002E3F53 /* LXHomePageVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */; };
 		E99CD2642CC0FA47002E3F53 /* LXModuleEnterCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */; };
 		E99CD2672CC109F2002E3F53 /* LXTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */; };
@@ -1224,6 +1230,8 @@
 		E993267F2E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		E99326802E1FDC9600843EC8 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		E99326BB2E20B92F00843EC8 /* LXBackupSetupFormatConversionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXBackupSetupFormatConversionCell.swift; sourceTree = "<group>"; };
+		E996D15F2F92274E00FDCD43 /* LXRestoreRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXRestoreRecord.swift; sourceTree = "<group>"; };
+		E996D1632F9227D400FDCD43 /* LXRestoreRecordDAO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXRestoreRecordDAO.swift; sourceTree = "<group>"; };
 		E99CD2612CC0FA09002E3F53 /* LXHomePageVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXHomePageVC.swift; sourceTree = "<group>"; };
 		E99CD2632CC0FA47002E3F53 /* LXModuleEnterCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXModuleEnterCell.swift; sourceTree = "<group>"; };
 		E99CD2662CC109F2002E3F53 /* LXTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXTabBarController.swift; sourceTree = "<group>"; };
@@ -2209,6 +2217,8 @@
 				E90F60A12E4EE19500A00A32 /* LXPhoneInfoDAO.swift */,
 				E9AA12F62E702236001B2303 /* LXDBGuard.swift */,
 				E96FA0D92F7125D3000E53D9 /* LXPhoneRecord.swift */,
+				E996D15F2F92274E00FDCD43 /* LXRestoreRecord.swift */,
+				E996D1632F9227D400FDCD43 /* LXRestoreRecordDAO.swift */,
 			);
 			path = Database;
 			sourceTree = "<group>";
@@ -2758,12 +2768,14 @@
 				12D0EB5B2C2BB5C900E6E84A /* LXMiniTitleView.swift in Sources */,
 				E9C12DDA2C9F11400009E939 /* LXPhotoPreviewBottomBar.swift in Sources */,
 				DE4394732DD1E26600B5898A /* LXNFCSetNameVC.swift in Sources */,
+				E996D1612F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */,
 				DE0024352DB0D99200D2EC58 /* LXBaseViewModel.swift in Sources */,
 				DE4C36C62DE7433A00C070D8 /* Array+LXExtension.swift in Sources */,
 				DE4394942DD46E9900B5898A /* LXEntityButton.swift in Sources */,
 				E9D4F3CD2CDA0E3400235609 /* LXListEmptyView.swift in Sources */,
 				DE0D20852DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */,
 				E9E8DEED2CA5781F00EB71FA /* LXClickableLabel.swift in Sources */,
+				E996D1642F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */,
 				12DC8DDA2C0DACD800330F35 /* UIColor+LXUIKit.swift in Sources */,
 				DE76A3952DF4AB730033FA44 /* LXNFCSettingCardInfoView.swift in Sources */,
 				DE0D208E2E03DE13006C83B6 /* LXActivityIndicator.swift in Sources */,
@@ -3094,12 +3106,14 @@
 				E981453F2CE1E5DC009A9E91 /* LexarTransferFinish.swift in Sources */,
 				E98145402CE1E5DC009A9E91 /* LexarQuickBackGuideController.swift in Sources */,
 				DE4394752DD1E26600B5898A /* LXNFCSetNameVC.swift in Sources */,
+				E996D1602F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */,
 				DE0024372DB0D99200D2EC58 /* LXBaseViewModel.swift in Sources */,
 				DE4C36C52DE7433A00C070D8 /* Array+LXExtension.swift in Sources */,
 				DE4394932DD46E9900B5898A /* LXEntityButton.swift in Sources */,
 				E98145412CE1E5DC009A9E91 /* LexarAccessibilityAlertController.swift in Sources */,
 				DE0D20832DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */,
 				E98145422CE1E5DC009A9E91 /* LXMiniTitleView.swift in Sources */,
+				E996D1652F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */,
 				DE275C8E2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				DE76A3942DF4AB730033FA44 /* LXNFCSettingCardInfoView.swift in Sources */,
 				DE0D208D2E03DE13006C83B6 /* LXActivityIndicator.swift in Sources */,
@@ -3332,12 +3346,14 @@
 				E98145A22CE1E5F2009A9E91 /* LexarTransferFinish.swift in Sources */,
 				E98145A32CE1E5F2009A9E91 /* LexarQuickBackGuideController.swift in Sources */,
 				DE4394742DD1E26600B5898A /* LXNFCSetNameVC.swift in Sources */,
+				E996D1622F92274E00FDCD43 /* LXRestoreRecord.swift in Sources */,
 				DE0024362DB0D99200D2EC58 /* LXBaseViewModel.swift in Sources */,
 				DE4C36C42DE7433A00C070D8 /* Array+LXExtension.swift in Sources */,
 				DE4394922DD46E9900B5898A /* LXEntityButton.swift in Sources */,
 				E98145A42CE1E5F2009A9E91 /* LexarAccessibilityAlertController.swift in Sources */,
 				DE0D20842DFFBC4E006C83B6 /* UIViewController+LXExtension.swift in Sources */,
 				E98145A52CE1E5F2009A9E91 /* LXMiniTitleView.swift in Sources */,
+				E996D1662F9227D400FDCD43 /* LXRestoreRecordDAO.swift in Sources */,
 				DE275C8D2D30FF47005819F8 /* UIButton+LXExtension.swift in Sources */,
 				DE76A3962DF4AB730033FA44 /* LXNFCSettingCardInfoView.swift in Sources */,
 				DE0D208F2E03DE13006C83B6 /* LXActivityIndicator.swift in Sources */,
