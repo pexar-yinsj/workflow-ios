@@ -527,6 +527,11 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         } else {
             self.addGestureRecognizer(slideSelectPanGes)
         }
+        
+        if listType == .drive {
+            self.deviceFilterView.isHidden = isInSelectMode
+            self.layoutIfNeeded()
+        }
     }
     
     // 更新选中个数的 view

@@ -106,7 +106,7 @@ class LXBackupRulesSelectView: UIView {
         tableView.register(LXBackupRuleOptionCell.self, forCellReuseIdentifier: "LXBackupRuleOptionCell")
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.isScrollEnabled = false
+        tableView.isScrollEnabled = true
         tableView.separatorInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
         tableView.separatorStyle = .none
         

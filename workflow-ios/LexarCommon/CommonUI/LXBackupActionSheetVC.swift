@@ -394,6 +394,7 @@ class LXBackupActionSheetVC: UIViewController {
         backupRules.snp.makeConstraints { make in
             make.left.right.equalTo(0)
             make.bottom.equalTo(0)
+            make.height.lessThanOrEqualTo(UIScreen.main.bounds.height * 0.75)
         }
         
         currentContentView = backupRules  // Set currentContentView
