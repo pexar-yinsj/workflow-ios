@@ -251,7 +251,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         
         albumBackupListContainerView.restoreMediaItemsClosure = { [weak self] items in
             guard let self = self else { return }
-            self.startBatchRestore(mediaItems: items)
+            self.showRestoreTipsAlert(mediaItems: items)
         }
         
         connectView.addSubview(albumBackupListContainerView)
@@ -263,6 +263,34 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         albumBackupListContainerView.mediaListView?.backupSelectedMultipleItemsClosure = { [weak self] selectedMediaItems in
             guard let self = self else { return }
             self.backupSelectedMultipleItems(selectedMediaItems: selectedMediaItems)
+        }
+    }
+        
+    // 还原开始前展示提示弹窗
+    private func showRestoreTipsAlert(mediaItems: [MediaItem]) {
+        let k_LXRestoreTipsNotShowClicked = "k_LXRestoreTipsNotShowClicked"
+        if UserDefaults.standard.value(forKey: k_LXRestoreTipsNotShowClicked) as? Bool == nil {
+            DispatchQueue.main.async {
+                let okAction = { [weak self] in
+                    guard let self = self else { return }
+                    self.startBatchRestore(mediaItems: mediaItems)
+                }
+                let cancleAction = { [weak self] in
+                    guard let self = self else { return }
+                    UserDefaults.standard.set(true, forKey: k_LXRestoreTipsNotShowClicked)
+                    self.startBatchRestore(mediaItems: mediaItems)
+                }
+                
+                LXAlertView.showLXAlertView(topImageName: "backup_alert_connection_warning",
+                                            title: nil,
+                                            description: "app_album_restore_speed_slower".lx_localized(),
+                                            attributedDescription: nil,
+                                            allowBtnTitle: "ok".lx_localized(),
+                                            cancleBtnTitle: "app_album_restore_not_show".lx_localized(),
+                                            cancleBtnType: LXAlertButtonType.light,
+                                            allowCallback: okAction,
+                                            cancleCallBack: cancleAction)
+            }
         }
     }
     
