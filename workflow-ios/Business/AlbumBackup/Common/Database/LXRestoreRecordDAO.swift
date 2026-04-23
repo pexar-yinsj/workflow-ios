@@ -177,6 +177,42 @@ final class LXRestoreRecordDAO {
             return false
         }
     }
+    
+    /// 获取当前目标设备下、指定磁盘中的所有 restore 记录映射
+    /// 返回结构： [fromUniqueDeviceId: Set<fromFileAssetIdentifier>]
+    func fetchRestoredIdentifierMap(
+        diskId: String,
+        toUniqueDeviceId: String = UIDevice.persistentVendorID
+    ) -> [String: Set<String>] {
+        do {
+            return try dbQueue.safeRead(defaultValue: [:]) { db in
+                let rows = try Row.fetchAll(
+                    db,
+                    sql: """
+                    SELECT from_unique_device_id, from_file_asset_identifier
+                    FROM \(LXRestoreRecord.databaseTableName)
+                    WHERE disk_id = ?
+                      AND to_unique_device_id = ?
+                    """,
+                    arguments: [diskId, toUniqueDeviceId]
+                )
+                
+                var result: [String: Set<String>] = [:]
+                
+                for row in rows {
+                    let fromUniqueDeviceId: String = row["from_unique_device_id"]
+                    let fromFileAssetIdentifier: String = row["from_file_asset_identifier"]
+                    
+                    result[fromUniqueDeviceId, default: []].insert(fromFileAssetIdentifier)
+                }
+                
+                return result
+            }
+        } catch {
+            logError("[LXRestoreRecordDAO] fetchRestoredIdentifierMap error: \(error)")
+            return [:]
+        }
+    }
 }
 
 extension LXRestoreRecordDAO {

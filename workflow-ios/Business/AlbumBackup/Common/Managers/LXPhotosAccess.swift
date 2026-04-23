@@ -137,6 +137,9 @@ class LXPhotosAccess {
     private let scaleFactor = UIScreen.main.scale
     var assetsFetchResults: [PHFetchResult<PHAsset>] = [] // 保存 FetchResult 列表
     
+    // Restore
+    var restoredIdentifierMap: [String: Set<String>] = [:]
+    
     // 改用串行队列管理
     private let stateQueue = DispatchQueue(label: "com.lexar.stateQueue")
     private var _isCancelled = false
@@ -173,9 +176,35 @@ class LXPhotosAccess {
     private let restoreStateQueue = DispatchQueue(label: "com.lexar.restoreStateQueue")
     private var _currentRestoreStatus: LXRestoreStatus = .idle
 
+//    var currentRestoreStatus: LXRestoreStatus {
+//        get { restoreStateQueue.sync { _currentRestoreStatus } }
+//        set { restoreStateQueue.sync { _currentRestoreStatus = newValue } }
+//    }
+
     var currentRestoreStatus: LXRestoreStatus {
-        get { restoreStateQueue.sync { _currentRestoreStatus } }
-        set { restoreStateQueue.sync { _currentRestoreStatus = newValue } }
+        get {
+            restoreStateQueue.sync { _currentRestoreStatus }
+        }
+        set {
+            let oldValue = restoreStateQueue.sync { () -> LXRestoreStatus in
+                let old = _currentRestoreStatus
+                guard old != newValue else { return old }
+//                logDebug("[currentRestoreStatus--SET] Changing from \(old) to \(newValue)")
+                _currentRestoreStatus = newValue
+                return old
+            }
+            
+            guard oldValue != newValue else { return }
+            
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .batchRestoreStatusChanged,
+                    object: self,
+                    userInfo: ["status": newValue]
+                )
+//                logDebug("[currentRestoreStatus--NOTIFICATION] Notification posted for status: \(newValue)")
+            }
+        }
     }
     
     
@@ -751,6 +780,7 @@ class LXPhotosAccess {
         imageManager.stopCachingImagesForAllAssets() // ✅ 释放图片缓存
         assetsFetchResults.removeAll()
         cachedMediaItems.removeAll()
+        restoredIdentifierMap.removeAll()
         needToUpdateCache = false
     }
 
