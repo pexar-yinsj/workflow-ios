@@ -106,6 +106,12 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             // 当前未扫描、未备份 && (单次启动里首次展示 LXAlbumBackupVC || 从设置 LXAlbumBackupSettingVC 里返回)
             isNeedScanWhenViewDidAppear = false
             scanExternalSSD()
+            
+            // 备份完成后，主动刷新一下还原记录
+            LXPhotosAccess.shared?.refreshRestoredIdentifierMap {
+                logInfo("[refreshRestoredIdentifierMap]-LXAlbumBackupVC.viewDidAppear reload in refreshPageWithConnected")
+                // self.collectionView.reloadData()
+            }
         }
     }
     
@@ -473,76 +479,191 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     }
     
     // Restore完成处理：完全成功
+//    @objc private func handleRestoreCompletion(_ notification: Notification) {
+//        DispatchQueue.main.async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            if let userInfo = notification.userInfo,
+//               let failedItems = userInfo["failed"] as? Int,
+//               let totalItems = userInfo["total"] as? Int,
+//               let completedCount = userInfo["completedCount"] as? Int {
+//                
+//                if failedItems > 0 {
+//                    self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+//                    
+//                    let icon = UIImage(named: "connection_error")
+//                    let description: String
+//                    
+//                    if totalItems > 1 {
+//                        description = String(
+//                            format: "app_album_restore_part_fail_tip".lx_localized(),
+//                            completedCount,
+//                            failedItems
+//                        )
+//                    } else {
+//                        description = "app_album_restore_failed".lx_localized()
+//                    }
+//                    
+//                    LXCustomAlertView.showCustomAlert(
+//                        icon: icon!,
+//                        title: "app_album_restore_partial_complete".lx_localized(),
+//                        description: description,
+//                        buttonText: "ok".lx_localized()
+//                    )
+//                } else {
+//                    let icon = UIImage(named: "backup_alert_success")
+//                    
+//                    self.statusView.configure(with: .completed)
+//                    
+//                    LXCustomAlertView.showCustomAlert(
+//                        icon: icon!,
+//                        title: "app_album_restore_completed_dialog_title".lx_localized(),
+//                        description: String(
+//                            format: "app_album_items_num_restored".lx_localized(),
+//                            completedCount
+//                        ),
+//                        buttonText: "ok".lx_localized()
+//                    )
+//                    
+//                    // TODO:
+//                    // 这里后续如果要刷新“已恢复状态”或重新查询数据库，可以放这里
+//                    // self.reloadRestoreStateIfNeeded()
+//                }
+//            }
+//        }
+//    }
+//    
+//    // Restore完成处理：部分成功
+//    @objc private func handleRestoreFailure(_ notification: Notification) {
+//        DispatchQueue.main.async { [weak self] in
+//            guard let self = self else { return }
+//            
+//            self.statusView.configure(with: .failed(error: nil))
+//            
+//            if let userInfo = notification.userInfo,
+//               let failedItems = userInfo["failed"] as? Int,
+//               let totalItems = userInfo["total"] as? Int,
+//               let completedCount = userInfo["completedCount"] as? Int {
+//                
+//                let icon = UIImage(named: "connection_error")
+//                let description: String
+//                
+//                if totalItems > 1 {
+//                    description = String(
+//                        format: "app_album_restore_part_fail_tip".lx_localized(),
+//                        completedCount,
+//                        failedItems
+//                    )
+//                } else {
+//                    description = "app_album_restore_failed".lx_localized()
+//                }
+//                
+//                LXCustomAlertView.showCustomAlert(
+//                    icon: icon!,
+//                    title: "app_album_restore_partial_complete".lx_localized(),
+//                    description: description,
+//                    buttonText: "ok".lx_localized()
+//                )
+//                
+//                // TODO:
+//                // 这里后续如果恢复成功写库后，需要刷新“已恢复状态”
+//                // 可以在这里触发 reload / query
+//            }
+//        }
+//    }
+    
+    // Restore完成处理：完全成功 / 全跳过 / 部分跳过但执行成功
     @objc private func handleRestoreCompletion(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             
-            if let userInfo = notification.userInfo,
-               let failedItems = userInfo["failed"] as? Int,
-               let totalItems = userInfo["total"] as? Int,
-               let completedCount = userInfo["completedCount"] as? Int {
-                
-                if failedItems > 0 {
-                    self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-                    
-                    let icon = UIImage(named: "connection_error")
-                    let description: String
-                    
-                    if totalItems > 1 {
-                        description = String(
-                            format: "app_album_restore_part_fail_tip".lx_localized(),
-                            completedCount,
-                            failedItems
-                        )
-                    } else {
-                        description = "app_album_restore_failed".lx_localized()
-                    }
-                    
-                    LXCustomAlertView.showCustomAlert(
-                        icon: icon!,
-                        title: "app_album_restore_partial_complete".lx_localized(),
-                        description: description,
-                        buttonText: "ok".lx_localized()
-                    )
-                } else {
-                    let icon = UIImage(named: "backup_alert_success")
-                    
-                    self.statusView.configure(with: .completed)
-                    
-                    LXCustomAlertView.showCustomAlert(
-                        icon: icon!,
-                        title: "app_album_restore_completed_dialog_title".lx_localized(),
-                        description: String(
-                            format: "app_album_items_num_restored".lx_localized(),
-                            completedCount
-                        ),
-                        buttonText: "ok".lx_localized()
-                    )
-                    
-                    // TODO:
-                    // 这里后续如果要刷新“已恢复状态”或重新查询数据库，可以放这里
-                    // self.reloadRestoreStateIfNeeded()
-                }
+            guard let userInfo = notification.userInfo,
+                  let failedItems = userInfo["failed"] as? Int,
+                  let totalItems = userInfo["total"] as? Int,
+                  let completedCount = userInfo["completedCount"] as? Int else {
+                return
             }
+            
+            let skippedCount = userInfo["skipped"] as? Int ?? 0
+            let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
+            
+            // 只要进了 restoreCompleted，这里就统一先收尾成 completed
+            self.statusView.configure(with: .completed)
+            
+            let icon = UIImage(named: "backup_alert_success")
+            
+            // 场景1：全部跳过（全部都已还原）
+            if totalItems == 0 && skippedCount > 0 {
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "app_album_restore_completed_dialog_title".lx_localized(),
+                    description: String(
+                        format: "app_album_restore_skipped_all_tip".lx_localized(),
+                        skippedCount
+                    ),
+                    buttonText: "ok".lx_localized()
+                )
+                return
+            }
+            
+            // 场景2：执行成功，且有跳过
+            if skippedCount > 0 {
+                LXCustomAlertView.showCustomAlert(
+                    icon: icon!,
+                    title: "app_album_restore_completed_dialog_title".lx_localized(),
+                    description: String(
+                        format: "app_album_items_num_restored_with_skipped".lx_localized(),
+                        completedCount,
+                        skippedCount
+                    ),
+                    buttonText: "ok".lx_localized()
+                )
+                return
+            }
+            
+            // 场景3：普通完全成功
+            LXCustomAlertView.showCustomAlert(
+                icon: icon!,
+                title: "app_album_restore_completed_dialog_title".lx_localized(),
+                description: String(
+                    format: "app_album_items_num_restored".lx_localized(),
+                    completedCount
+                ),
+                buttonText: "ok".lx_localized()
+            )
         }
     }
     
-    // Restore完成处理：部分成功
+    // Restore失败处理：部分失败 / 全部失败
     @objc private func handleRestoreFailure(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             
-            self.statusView.configure(with: .failed(error: nil))
+            guard let userInfo = notification.userInfo,
+                  let failedItems = userInfo["failed"] as? Int,
+                  let totalItems = userInfo["total"] as? Int,
+                  let completedCount = userInfo["completedCount"] as? Int else {
+                return
+            }
             
-            if let userInfo = notification.userInfo,
-               let failedItems = userInfo["failed"] as? Int,
-               let totalItems = userInfo["total"] as? Int,
-               let completedCount = userInfo["completedCount"] as? Int {
+            let skippedCount = userInfo["skipped"] as? Int ?? 0
+            let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
+            
+            let icon = UIImage(named: "connection_error")
+            
+            // 场景1：部分成功，部分失败
+            if completedCount > 0 && failedItems > 0 {
+                self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
                 
-                let icon = UIImage(named: "connection_error")
                 let description: String
-                
-                if totalItems > 1 {
+                if skippedCount > 0 {
+                    description = String(
+                        format: "app_album_restore_part_fail_with_skipped_tip".lx_localized(),
+                        completedCount,
+                        failedItems,
+                        skippedCount
+                    )
+                } else if totalItems > 1 {
                     description = String(
                         format: "app_album_restore_part_fail_tip".lx_localized(),
                         completedCount,
@@ -558,14 +679,36 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                     description: description,
                     buttonText: "ok".lx_localized()
                 )
-                
-                // TODO:
-                // 这里后续如果恢复成功写库后，需要刷新“已恢复状态”
-                // 可以在这里触发 reload / query
+                return
             }
+            
+            // 场景2：全部失败
+            self.statusView.configure(with: .failed(error: nil))
+            
+            let description: String
+            if skippedCount > 0 {
+                description = String(
+                    format: "app_album_restore_all_fail_with_skipped_tip".lx_localized(),
+                    failedItems,
+                    skippedCount
+                )
+            } else if totalItems > 1 {
+                description = String(
+                    format: "app_album_restore_all_fail_tip".lx_localized(),
+                    failedItems
+                )
+            } else {
+                description = "app_album_restore_failed".lx_localized()
+            }
+            
+            LXCustomAlertView.showCustomAlert(
+                icon: icon!,
+                title: "app_album_restore_failed_title".lx_localized(),
+                description: description,
+                buttonText: "ok".lx_localized()
+            )
         }
     }
-    
     
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {
@@ -1218,6 +1361,11 @@ extension LXAlbumBackupVC{
                 {
                     print("[handleBackupCompletion]  isSupportAlbumAutoBackup=false的情况下再交启动扫盘")
                     scanExternalSSD()
+                    // 备份完成后，主动刷新一下还原记录
+                    LXPhotosAccess.shared?.refreshRestoredIdentifierMap {
+                        logInfo("[refreshRestoredIdentifierMap]-备份有失败 reload in handleBackupCompletion")
+                        // self.collectionView.reloadData()
+                    }
                 }
             }else {
                 // 备份完成，弹框提示
@@ -1231,6 +1379,11 @@ extension LXAlbumBackupVC{
                 
                 // 完全成功后，可以检查一下当前是否有新的文件
                 scanExternalSSD()
+                // 备份完成后，主动刷新一下还原记录
+                LXPhotosAccess.shared?.refreshRestoredIdentifierMap {
+                    logInfo("[refreshRestoredIdentifierMap]-备份成功 reload in handleBackupCompletion")
+                    // self.collectionView.reloadData()
+                }
             }
         }
     }
@@ -1301,11 +1454,7 @@ extension LXAlbumBackupVC{
     }
     
     @objc private func handleScreenshotNotification() {
-        print("[handleScreenshotNotification] -- ReChecking.")
-        // 这里是打印日志，新增照片操作交给监听去处理 photoLibraryDidChange, 不再scanExternalSSD()
-        // scanExternalSSD()
-        // 强制刷新系统相册
-        // albumBackupListContainerView.forcerRefreshPhoneData()
+        logInfo("[handleScreenshotNotification] -- ReChecking.")
     }
     
     @objc private func handleChangebackupDrive() {
@@ -1493,6 +1642,11 @@ extension LXAlbumBackupVC{
             self.statusView.configure(with: .checking)
             LXPhotoBackupManager.shared?.isCancelled = false
             scanExternalSSD()
+            // 备份完成后，主动刷新一下还原记录
+            LXPhotosAccess.shared?.refreshRestoredIdentifierMap {
+                logInfo("[refreshRestoredIdentifierMap]-重新检查磁盘 reload in refreshPageWithConnected")
+                // self.collectionView.reloadData()
+            }
         }
     }
     
@@ -1658,12 +1812,18 @@ extension LXAlbumBackupVC{
                         
                         if result.totalCount == 0 && result.skippedCount > 0 {
                             logInfo("[startBatchRestore] all selected items were skipped because they were already restored.")
+                            self.statusView.configure(with: .completed)
                         } else if result.isAllSuccess {
                             logInfo("[startBatchRestore] batch restore finished successfully")
+                            self.statusView.configure(with: .completed)
                         } else if result.isPartialSuccess {
                             logError("[startBatchRestore] batch restore finished partially | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount) skipped:\(result.skippedCount)")
+                            self.statusView.configure(with: .completedWithError(
+                                failed: result.failedCount,
+                                total: result.totalCount))
                         } else {
                             logError("[startBatchRestore] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount) skipped:\(result.skippedCount)")
+                            self.statusView.configure(with: .failed(error: nil))
                         }
                     }
                 }
