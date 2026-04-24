@@ -105,6 +105,11 @@ final class LXBackupDeviceFilterView: UIView {
         filterContentLabel.attributedText = attr
     }
     
+    // 进入选择模式时隐藏右侧的 filterButton
+    func updateUIWithSelectionMode(isSelectionMode: Bool) {
+        filterButton.isHidden = isSelectionMode
+    }
+    
     // MARK: - Private Methods
     private func setupUI() {
         addSubview(deviceLabel)

@@ -529,7 +529,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         }
         
         if listType == .drive {
-            self.deviceFilterView.isHidden = isInSelectMode
+            self.deviceFilterView.updateUIWithSelectionMode(isSelectionMode: isInSelectMode)
             self.layoutIfNeeded()
         }
     }
