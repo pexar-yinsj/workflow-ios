@@ -36,7 +36,7 @@ extension Notification.Name {
     static let batchRestoreStatusChanged = Notification.Name("batchRestoreStatusChanged")
     static let restoreCompleted = Notification.Name("restoreCompleted")
     static let restoreFailed = Notification.Name("restoreFailed")
-    
+    static let restoreCancelled = Notification.Name("restoreCancelled")
 }
 
 class LXHomePageVC: LXBaseViewController, UITableViewDelegate, UITableViewDataSource, LXAlbumBackupVCDelegate, LexarQuickBackControllerDelegate {

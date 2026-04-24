@@ -70,6 +70,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     
     var statusViewActionClosure: ((PhotosBackupViewStatus) -> Void)?
     var iconActionClosure: (() -> Void)?
+    var stopRestoreClosure: (() -> Void)?
     // Declare a variable to store the width constraint
     private var progressBarWidthConstraint: Constraint?
     
@@ -266,10 +267,17 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         iconTapGesture.delegate = self
         iconImageView.addGestureRecognizer(iconTapGesture)
         
+        
+        let arrowTapGesture = UITapGestureRecognizer(target: self, action: #selector(handleArrowTap))
+        arrowImageView.isUserInteractionEnabled = true
+        arrowTapGesture.delegate = self
+        arrowImageView.addGestureRecognizer(arrowTapGesture)
+        
         // Add tap gesture recognizer to iconImageView
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleStatusViewTap))
         tapGesture.delegate = self // 确保 iconTapGesture 优先
         self.addGestureRecognizer(tapGesture)
+  
     }
     
     @objc private func handleTestIconTap() {
@@ -518,6 +526,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             
             // 根据 self.pagesSource判断，备份详情页不展示
             arrowImageView.isHidden = (self.pagesSource == .backupList)
+            arrowImageView.image = UIImage(named: "backup_status_arrow_right")
            
             progressBar.isHidden = false // Show progress bar
             updateProgressBar(progress: progress) // Update progress bar using the new method
@@ -557,7 +566,10 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
               }
               
               stopIndicatorPlaying()
-              arrowImageView.isHidden = true
+              // TODO:Comic  ✅ 切到 restoring 时，先显示 stop icon
+              arrowImageView.isHidden = false
+              arrowImageView.image = UIImage(named: "filter_close_btn")
+
               progressBar.isHidden = false
               updateProgressBar(progress: progress)
             
@@ -653,6 +665,17 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
         }
         iconActionClosure?() // 调用 iconActionClosure
     }
+    
+    @objc private func handleArrowTap() {
+        logDebug("[handleArrowTap] arrow tapped")
+        
+        guard case .restoring = currentBackupStatus else {
+            return
+        }
+        
+        stopRestoreClosure?()
+    }
+    
     
     // 启动未备份扫描的动画
     func startIndicatorPlaying() {

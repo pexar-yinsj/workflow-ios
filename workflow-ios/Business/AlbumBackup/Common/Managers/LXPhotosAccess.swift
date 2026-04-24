@@ -93,6 +93,7 @@ enum LXRestoreStatus: Equatable {
     case restoring
     case restoreDone
     case restoredWithError
+    case restoreCancelled
 }
 
 struct LXBatchRestoreResult {
@@ -207,6 +208,13 @@ class LXPhotosAccess {
         }
     }
     
+    private var _isRestoreCancelled: Bool = false
+    var isRestoreCancelled: Bool {
+        get { restoreStateQueue.sync { _isRestoreCancelled } }
+        set { restoreStateQueue.sync { _isRestoreCancelled = newValue } }
+    }
+    // 当前 restore 批次的 item operations
+    var currentRestoreItemOperations: [Operation] = []
     
     // 请求照片库访问权限
     static func requestSystemAlbumAccess(completion: @escaping (PHAuthorizationStatus) -> Void) {
@@ -781,12 +789,14 @@ class LXPhotosAccess {
         assetsFetchResults.removeAll()
         cachedMediaItems.removeAll()
         restoredIdentifierMap.removeAll()
+        self.currentRestoreItemOperations.removeAll()
         needToUpdateCache = false
     }
 
     // 关闭访问并取消
     func cancel() {
         isCancelled = true
+        isRestoreCancelled = true
         clearCache()
         print("[LXPhotosAccess] Cancel operation initiated.")
     }
@@ -794,11 +804,12 @@ class LXPhotosAccess {
     func reset() {
         isCancelled = false
         isInitializing = false
-        print("[LXPhotosAccess] Cancel operation reset.")
+        isRestoreCancelled = false
+        logInfo("[LXPhotosAccess] Cancel operation reset.")
     }
     
     deinit {
-        print("[LXPhotosAccess] Instance is being deallocated.")
+        logInfo("[LXPhotosAccess] Instance is being deallocated.")
         cancel() // 确保正在运行的任务停止
     }
     

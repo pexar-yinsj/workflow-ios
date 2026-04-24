@@ -21,105 +21,31 @@ extension LXPhotosAccess {
                            _ estimatedRemainingTime: TimeInterval?) -> Void)? = nil,
         completion: @escaping (LXBatchRestoreResult) -> Void
     ) {
+        let emptyResult = LXBatchRestoreResult(
+            totalCount: 0,
+            successCount: 0,
+            failedCount: 0,
+            skippedCount: 0,
+            originalCount: 0
+        )
+        
         guard !mediaItems.isEmpty else {
-            logError("[batchRestoreMediaItemsToAlbum]--数据异常：mediaItems 为空")
+            logError("[batchRestoreMediaItemsToAlbum] mediaItems is empty")
+            currentRestoreStatus = .restoredWithError
             NotificationCenter.default.post(
                 name: .restoreFailed,
                 object: self,
                 userInfo: [
                     "failed": 0,
-                    "total":0,
+                    "total": 0,
                     "completedCount": 0,
-                    "skipped": 0,          // ✅ 新增
-                    "originalCount": 0    // ✅ 建议一起带上
+                    "skipped": 0,
+                    "originalCount": 0,
+                    "cancelledCount": 0,
+                    "wasCancelled": false
                 ]
             )
-            
-            completion(
-                LXBatchRestoreResult(
-                    totalCount: 0,
-                    successCount: 0,
-                    failedCount: 0,
-                    skippedCount: 0,
-                    originalCount: 0
-                )
-            )
-            
-            self.currentRestoreStatus = .restoreDone
-            return
-        }
-        
-        // 获取还原设备的UniqueDeviceId，用于过滤
-        guard let fromUniqueDeviceId = mediaItems.first?.uniqueDeviceId, !fromUniqueDeviceId.isEmpty else {
-            logError("[batchRestoreMediaItemsToAlbum]--数据异常：fromUniqueDeviceId 为空")
-           
-            NotificationCenter.default.post(
-                name: .restoreFailed,
-                object: self,
-                userInfo: [
-                    "failed": 0,
-                    "total":0,
-                    "completedCount": 0,
-                    "skipped": 0,          // ✅ 新增
-                    "originalCount": 0    // ✅ 建议一起带上
-                ]
-            )
-            
-            completion(
-                LXBatchRestoreResult(
-                    totalCount: 0,
-                    successCount: 0,
-                    failedCount: 0,
-                    skippedCount: 0,
-                    originalCount: 0
-                )
-            )
-            return
-        }
-        
-        let originalCount = mediaItems.count
-        
-        let targetMediaItems: [MediaItem]
-        if skipAlreadyRestored {
-            targetMediaItems = filterAlreadyRestoredMediaItems(
-                mediaItems,
-                fromUniqueDeviceId: fromUniqueDeviceId
-            )
-        } else {
-            targetMediaItems = mediaItems
-        }
-        
-        let skippedCount = originalCount - targetMediaItems.count
-        
-        if skippedCount > 0 {
-            logInfo("[batchRestoreMediaItemsToAlbum] skipped already restored items: \(skippedCount)")
-        }
-        
-        guard !targetMediaItems.isEmpty else {
-            logInfo("[batchRestoreMediaItemsToAlbum] all selected items were already restored, skip.")
-            
-            NotificationCenter.default.post(
-                name: .restoreFailed,
-                object: self,
-                userInfo: [
-                    "failed": 0,
-                    "total":0,
-                    "completedCount": 0,
-                    "skipped": skippedCount,          // ✅ 新增
-                    "originalCount": originalCount    // ✅ 建议一起带上
-                ]
-            )
-            
-            completion(
-                LXBatchRestoreResult(
-                    totalCount: 0,
-                    successCount: 0,
-                    failedCount: 0,
-                    skippedCount: skippedCount,
-                    originalCount: originalCount
-                )
-            )
-            self.currentRestoreStatus = .restoreDone
+            completion(emptyResult)
             return
         }
         
@@ -128,12 +54,80 @@ extension LXPhotosAccess {
             return
         }
         
+        guard let fromUniqueDeviceId = mediaItems.first?.uniqueDeviceId,
+              !fromUniqueDeviceId.isEmpty else {
+            logError("[batchRestoreMediaItemsToAlbum] fromUniqueDeviceId is empty")
+            currentRestoreStatus = .restoredWithError
+            NotificationCenter.default.post(
+                name: .restoreFailed,
+                object: self,
+                userInfo: [
+                    "failed": 0,
+                    "total": 0,
+                    "completedCount": 0,
+                    "skipped": 0,
+                    "originalCount": mediaItems.count,
+                    "cancelledCount": 0,
+                    "wasCancelled": false
+                ]
+            )
+            completion(
+                LXBatchRestoreResult(
+                    totalCount: 0,
+                    successCount: 0,
+                    failedCount: 0,
+                    skippedCount: 0,
+                    originalCount: mediaItems.count
+                )
+            )
+            return
+        }
+        
+        let originalCount = mediaItems.count
+        
+        let targetMediaItems: [MediaItem] = skipAlreadyRestored
+            ? filterAlreadyRestoredMediaItems(mediaItems, fromUniqueDeviceId: fromUniqueDeviceId)
+            : mediaItems
+        
+        let skippedCount = originalCount - targetMediaItems.count
+        
+        if skippedCount > 0 {
+            logInfo("[batchRestoreMediaItemsToAlbum] skipped already restored items: \(skippedCount)")
+        }
+        
+        guard !targetMediaItems.isEmpty else {
+            logInfo("[batchRestoreMediaItemsToAlbum] all selected items were already restored.")
+            
+            let result = LXBatchRestoreResult(
+                totalCount: 0,
+                successCount: 0,
+                failedCount: 0,
+                skippedCount: skippedCount,
+                originalCount: originalCount
+            )
+            
+            currentRestoreStatus = .restoreDone
+            
+            NotificationCenter.default.post(
+                name: .restoreCompleted,
+                object: self,
+                userInfo: [
+                    "failed": 0,
+                    "total": 0,
+                    "completedCount": 0,
+                    "skipped": skippedCount,
+                    "originalCount": originalCount,
+                    "cancelledCount": 0,
+                    "wasCancelled": false
+                ]
+            )
+            
+            completion(result)
+            return
+        }
+        
+        isRestoreCancelled = false
         currentRestoreStatus = .restoring
-//        NotificationCenter.default.post(
-//            name: .batchRestoreStatusChanged,
-//            object: nil,
-//            userInfo: ["status": currentRestoreStatus]
-//        )
         
         LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
@@ -141,27 +135,29 @@ extension LXPhotosAccess {
             guard status == .authorized else {
                 self.currentRestoreStatus = .restoredWithError
                 
+                let result = LXBatchRestoreResult(
+                    totalCount: targetMediaItems.count,
+                    successCount: 0,
+                    failedCount: targetMediaItems.count,
+                    skippedCount: skippedCount,
+                    originalCount: originalCount
+                )
+                
                 NotificationCenter.default.post(
                     name: .restoreFailed,
                     object: self,
                     userInfo: [
-                        "failed": targetMediaItems.count,
-                        "total": targetMediaItems.count,
-                        "completedCount": 0,
-                        "skipped": skippedCount,          // ✅ 新增
-                        "originalCount": originalCount    // ✅ 建议一起带上
+                        "failed": result.failedCount,
+                        "total": result.totalCount,
+                        "completedCount": result.successCount,
+                        "skipped": result.skippedCount,
+                        "originalCount": result.originalCount,
+                        "cancelledCount": 0,
+                        "wasCancelled": false
                     ]
                 )
                 
-                completion(
-                    LXBatchRestoreResult(
-                        totalCount: targetMediaItems.count,
-                        successCount: 0,
-                        failedCount: targetMediaItems.count,
-                        skippedCount: skippedCount,
-                        originalCount: originalCount
-                    )
-                )
+                completion(result)
                 return
             }
             
@@ -171,115 +167,110 @@ extension LXPhotosAccess {
                 guard let album = album else {
                     self.currentRestoreStatus = .restoredWithError
                     
-//                    NotificationCenter.default.post(
-//                        name: .batchRestoreStatusChanged,
-//                        object: nil,
-//                        userInfo: ["status": self.currentRestoreStatus]
-//                    )
+                    let result = LXBatchRestoreResult(
+                        totalCount: targetMediaItems.count,
+                        successCount: 0,
+                        failedCount: targetMediaItems.count,
+                        skippedCount: skippedCount,
+                        originalCount: originalCount
+                    )
                     
                     NotificationCenter.default.post(
                         name: .restoreFailed,
                         object: self,
                         userInfo: [
-                            "failed": targetMediaItems.count,
-                            "total": targetMediaItems.count,
-                            "completedCount": 0,
-                            "skipped": skippedCount,          // ✅ 新增
-                            "originalCount": originalCount    // ✅ 建议一起带上
+                            "failed": result.failedCount,
+                            "total": result.totalCount,
+                            "completedCount": result.successCount,
+                            "skipped": result.skippedCount,
+                            "originalCount": result.originalCount,
+                            "cancelledCount": 0,
+                            "wasCancelled": false
                         ]
                     )
                     
-                    completion(
-                        LXBatchRestoreResult(
-                            totalCount: targetMediaItems.count,
-                            successCount: 0,
-                            failedCount: targetMediaItems.count,
-                            skippedCount: skippedCount,
-                            originalCount: originalCount
-                        )
-                    )
+                    completion(result)
                     return
                 }
                 
-                self.restoreQueue.cancelAllOperations()
+//                self.restoreQueue.cancelAllOperations()
+                self.currentRestoreItemOperations.removeAll()
                 
                 let progressManager = LXRestoreProgressManager(totalItems: targetMediaItems.count)
                 
                 let finishOp = BlockOperation()
                 finishOp.addExecutionBlock { [weak self, weak finishOp] in
-                    guard let self = self, let finishOp = finishOp, !finishOp.isCancelled else { return }
+                    guard let self = self,
+                          let finishOp = finishOp,
+                          !finishOp.isCancelled else {
+                        logInfo("[batchRestoreMediaItemsToAlbum] call by stopRestore finishOp.isCancelled")
+                        return
+                    }
+                    
+                    let successCount = progressManager.getCompletedCount()
+                    let failedCount = progressManager.getFailedCount()
+                    
+                    let wasCancelled = self.isRestoreCancelled
+                    let cancelledCount = wasCancelled
+                        ? max(0, targetMediaItems.count - successCount - failedCount)
+                        : 0
+                    
+                    let result = LXBatchRestoreResult(
+                        totalCount: targetMediaItems.count,
+                        successCount: successCount,
+                        failedCount: failedCount,
+                        skippedCount: skippedCount,
+                        originalCount: originalCount
+                    )
+                    
+                    logInfo("[batchRestoreMediaItemsToAlbum]-finishOp-wasCancelled:\(wasCancelled)")
                     
                     DispatchQueue.main.async {
-                        let successCount = progressManager.getCompletedCount()
-                        let failedCount = progressManager.getFailedCount()
+                        if wasCancelled {
+                            self.currentRestoreStatus = .restoreCancelled
+                        } else {
+                            self.currentRestoreStatus = result.isAllSuccess ? .restoreDone : .restoredWithError
+                        }
                         
-                        let result = LXBatchRestoreResult(
-                            totalCount: targetMediaItems.count,
-                            successCount: successCount,
-                            failedCount: failedCount,
-                            skippedCount: skippedCount,
-                            originalCount: originalCount
-                        )
+                        let userInfo: [String: Any] = [
+                            "failed": result.failedCount,
+                            "total": result.totalCount,
+                            "completedCount": result.successCount,
+                            "skipped": result.skippedCount,
+                            "originalCount": result.originalCount,
+                            "cancelledCount": cancelledCount,
+                            "wasCancelled": wasCancelled
+                        ]
                         
-                        self.currentRestoreStatus = result.isAllSuccess ? .restoreDone : .restoredWithError
-                        
-//                        NotificationCenter.default.post(
-//                            name: .batchRestoreStatusChanged,
-//                            object: nil,
-//                            userInfo: ["status": self.currentRestoreStatus]
-//                        )
-                        
-                        if result.isAllSuccess {
-//                            NotificationCenter.default.post(
-//                                name: .restoreCompleted,
-//                                object: nil,
-//                                userInfo: [
-//                                    "failed": result.failedCount,
-//                                    "total": result.totalCount,
-//                                    "completedCount": result.successCount
-//                                ]
-//                            )
-//                            
+                        if wasCancelled {
+                            NotificationCenter.default.post(
+                                name: .restoreCancelled,
+                                object: self,
+                                userInfo: userInfo
+                            )
+                        } else if result.isAllSuccess {
                             NotificationCenter.default.post(
                                 name: .restoreCompleted,
                                 object: self,
-                                userInfo: [
-                                    "failed": result.failedCount,
-                                    "total": result.totalCount,
-                                    "completedCount": result.successCount,
-                                    "skipped": skippedCount,          // ✅ 新增
-                                    "originalCount": originalCount    // ✅ 建议一起带上
-                                ]
+                                userInfo: userInfo
                             )
                         } else {
-//                            NotificationCenter.default.post(
-//                                name: .restoreFailed,
-//                                object: nil,
-//                                userInfo: [
-//                                    "failed": result.failedCount,
-//                                    "total": result.totalCount,
-//                                    "completedCount": result.successCount
-//                                ]
-//                            )
-                            
                             NotificationCenter.default.post(
                                 name: .restoreFailed,
                                 object: self,
-                                userInfo: [
-                                    "failed": result.failedCount,
-                                    "total": result.totalCount,
-                                    "completedCount":result.successCount,
-                                    "skipped": skippedCount,          // ✅ 新增
-                                    "originalCount": originalCount    // ✅ 建议一起带上
-                                ]
+                                userInfo: userInfo
                             )
                         }
                         
                         LXRestoreRecordDAO.shared.flushNow {
-                            logInfo("[batchRestoreMediaItemsToAlbum]--Restore record saving complete")
+                            logInfo("[batchRestoreMediaItemsToAlbum] restore record saving complete")
                         }
                         
                         completion(result)
+                        
+                        // 完全调用完后，清理一下
+                        self.currentRestoreItemOperations.removeAll()
+                        self.isRestoreCancelled = false
                     }
                 }
                 
@@ -290,16 +281,16 @@ extension LXPhotosAccess {
                             return
                         }
                         
-                        if self.isCancelled {
-                            progressManager.markFailed()
+                        if self.isRestoreCancelled {
+                            progressManager.markFinishedWithoutResult()
                             finish()
                             return
                         }
                         
                         autoreleasepool {
                             let identifier = item.asset?.localIdentifier
-                            ?? item.fileAssetIdentifier
-                            ?? UUID().uuidString
+                                ?? item.fileAssetIdentifier
+                                ?? UUID().uuidString
                             
                             NotificationCenter.default.post(
                                 name: .singleAssetRestoreStarted,
@@ -312,9 +303,8 @@ extension LXPhotosAccess {
                                     progressManager.markSuccess()
                                     
                                     LXRestoreRecordDAO.shared.insertRecord(with: item) {
-                                        logDebug("[insertRecord] insertRecord.")
+                                        logDebug("[insertRecord] restore record inserted.")
                                     }
-                                    
                                 } else {
                                     progressManager.markFailed()
                                 }
@@ -339,6 +329,7 @@ extension LXPhotosAccess {
                         }
                     }
                     
+                    self.currentRestoreItemOperations.append(op)
                     finishOp.addDependency(op)
                     self.restoreQueue.addOperation(op)
                 }
@@ -347,6 +338,27 @@ extension LXPhotosAccess {
             }
         }
     }
+        
+    // 停止还原统一入口
+    func stopRestore() {
+        guard currentRestoreStatus == .restoring else {
+            logDebug("[stopRestore] no active restore task.")
+            return
+        }
+
+        logInfo("[stopRestore] stopping restore.")
+
+        isRestoreCancelled = true
+
+        // 只取消当前 restore 批次的 item op，不取消 finishOp
+        currentRestoreItemOperations.forEach { $0.cancel() }
+
+        LXRestoreRecordDAO.shared.flushNow {
+            logInfo("[stopRestore] flush last pending restore records.")
+        }
+    }
+    
+    
     
     // MARK: -- private & help
     // 还原内部统一入口

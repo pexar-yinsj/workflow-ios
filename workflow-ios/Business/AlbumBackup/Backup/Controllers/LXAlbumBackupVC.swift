@@ -224,6 +224,10 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             self.startBackupDirectly()
         }
         
+        statusView.stopRestoreClosure = { [weak self] in
+            self?.stopRestore()
+        }
+        
         statusView.snp.makeConstraints { make in
             make.edges.equalTo(0)
         }
@@ -455,6 +459,13 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             object: nil
         )
         
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleRestoreCancelled(_:)),
+            name: .restoreCancelled,
+            object: nil
+        )
+        
     }
     
     /// 处理预览模式下 statusbar 的展示和隐藏
@@ -587,6 +598,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             let skippedCount = userInfo["skipped"] as? Int ?? 0
             let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
             
+            logInfo("[handleRestoreCompletion] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount)")
+            
             // 只要进了 restoreCompleted，这里就统一先收尾成 completed
             self.statusView.configure(with: .completed)
             
@@ -649,6 +662,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             let skippedCount = userInfo["skipped"] as? Int ?? 0
             let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
             
+            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount)")
+            
             let icon = UIImage(named: "connection_error")
             
             // 场景1：部分成功，部分失败
@@ -709,6 +724,53 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             )
         }
     }
+    
+    @objc private func handleRestoreCancelled(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            guard let userInfo = notification.userInfo,
+                  let failedItems = userInfo["failed"] as? Int,
+                  let totalItems = userInfo["total"] as? Int,
+                  let completedCount = userInfo["completedCount"] as? Int else {
+                return
+            }
+            
+            let skippedCount = userInfo["skipped"] as? Int ?? 0
+            let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
+            let cancelledCount = userInfo["cancelledCount"] as? Int ?? max(0, totalItems - completedCount - failedItems)
+            
+            logInfo("[handleRestoreCancelled] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) cancelled:\(cancelledCount)")
+            
+            // 用户主动停止，不展示 restoring
+            if failedItems > 0 {
+                self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
+            } else {
+                self.statusView.configure(with: .completed)
+            }
+            
+            let icon = UIImage(named: "connection_error")
+            
+            let description: String
+            if completedCount > 0 {
+                description = String(
+                    format: "app_album_restore_cancelled_with_completed_tip".lx_localized(),
+                    completedCount,
+                    cancelledCount
+                )
+            } else {
+                description = "app_album_restore_cancelled_tip".lx_localized()
+            }
+            
+            LXCustomAlertView.showCustomAlert(
+                icon: icon!,
+                title: "app_album_restore_cancelled_title".lx_localized(),
+                description: description,
+                buttonText: "ok".lx_localized()
+            )
+        }
+    }
+    
     
     /// 清除备份资源
     @objc private func clearPhotobackupResources() {
@@ -1077,6 +1139,11 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 }
             )
         }
+    }
+    
+    private func stopRestore() {
+        logInfo("[LXAlbumBackupVC]--stopRestore")
+        LXPhotosAccess.shared?.stopRestore()
     }
     
     /// 选中多个资源后备份
