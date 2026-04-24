@@ -95,7 +95,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
     var storageView = LXStorageSummaryView() // For the Backup Drive
 //    var deviceTabBarView = LXBackupDeviceTabBarView() // 多设备列表，横向滚动
     var filterView: LXMediaFilterView
-    var deviceFilterView = LXBackupDeviceFilterView()
     var filterActionSheetVC: LXBackupActionSheetVC?
     // Additional Views
     var emptyView: LXListEmptyView?
@@ -122,9 +121,8 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
     
     var currentSelectedDeviceId: String = UIDevice.persistentVendorID
     // MARK: - Top Header Layout
-    private let topSpacingBetweenStorageAndDevice: CGFloat = 16
-    private let topSpacingBetweenDeviceAndFilter: CGFloat = 8
-    
+    private let topSpacingBetweenStorageAndFilter: CGFloat = 16.0
+
 //    private var filterTopContentInset: CGFloat {
 //        storageView.frame.height
 //        + topSpacingBetweenStorageAndDevice
@@ -134,9 +132,8 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
     
     private var filterTopContentInset: CGFloat {
         storageView.frame.height
-        + topSpacingBetweenStorageAndDevice
-        + deviceFilterView.frame.height
-        + topSpacingBetweenDeviceAndFilter
+        + topSpacingBetweenStorageAndFilter
+        + filterView.frame.height
     }
     
     // 滑动选择手势
@@ -177,7 +174,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         self.listType = listType
         self.currentViewType = viewType
         self.filterView = LXMediaFilterView(listType: listType)
-        self.deviceFilterView = LXBackupDeviceFilterView()
         self.longPressRecognizer = UILongPressGestureRecognizer()
         super.init(frame: frame)
         self.clipsToBounds = true
@@ -257,30 +253,21 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
 //                height: 52
 //            )
             
-            // 2️⃣ deviceFilterView
-            deviceFilterView.frame = CGRect(
-                x: 0,
-                y: storageView.frame.maxY + topSpacingBetweenStorageAndDevice,
-                width: bounds.width,
-                height: 20
-            )
-            
             // 3️⃣ filterView
             filterView.frame = CGRect(
-                x: bounds.width/2,
-                y: deviceFilterView.frame.maxY + topSpacingBetweenDeviceAndFilter,
+                x: 0,
+                y: storageView.frame.maxY + topSpacingBetweenStorageAndFilter,
                 width: bounds.width,
-                height: 20
+                height: 28
             )
             
         } else {
-            
             // phone 模式
             filterView.frame = CGRect(
-                x: bounds.width/2,
+                x: 0,
                 y: 0,
                 width: bounds.width,
-                height: 20
+                height: 28
             )
         }
     }
@@ -291,7 +278,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         if listType == .drive {
             topInset = filterTopContentInset
         } else {
-            topInset = 0
+            topInset = filterView.frame.height
         }
 
         let inset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
@@ -321,7 +308,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         if listType == .drive {
             addSubview(storageView) // storageView 仅在 .drive 模式下显示
 //            addSubview(deviceTabBarView)
-            addSubview(deviceFilterView)
         }
         // 设置 storageView 和 filterView 布局
         updateHeaderViewLayout()
@@ -381,7 +367,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
 
         guard !phones.isEmpty else {
 //            deviceTabBarView.updatePhones([], selectedIndex: 0)
-            deviceFilterView.updateViewWithSelectedDevice(device: nil)
+            filterView.updateViewWithSelectedDevice(device: nil)
             return
         }
 
@@ -391,7 +377,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
 
         currentSelectedDeviceId = phones[index].uniqueDeviceId
         //        deviceTabBarView.updatePhones(phones, selectedIndex: index)
-        deviceFilterView.updateViewWithSelectedDevice(device: phones[index])
+        filterView.updateViewWithSelectedDevice(device: phones[index])
     }
 
     // Show/hide loading view based on the `isLoading` property
@@ -526,11 +512,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
             self.removeGestureRecognizer(slideSelectPanGes)
         } else {
             self.addGestureRecognizer(slideSelectPanGes)
-        }
-        
-        if listType == .drive {
-            self.deviceFilterView.updateUIWithSelectionMode(isSelectionMode: isInSelectMode)
-            self.layoutIfNeeded()
         }
     }
     
@@ -691,11 +672,9 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
                     ssdListView.handleDidSelectPhone(device, index: selectedPhoneIndex!)
                     // 切换了设备统一重置选择
                     self.filterView.updateFilterContentText(with: FilterRuleType.filter_type_all.rawValue)
-                    self.deviceFilterView.updateFilterContentLabel(with: FilterRuleType.filter_type_all.rawValue)
                     self.changeFilterType(to: FilterRuleType.filter_view_day, mediaType: FilterRuleType.filter_type_all)
                 } else {
                     self.filterView.updateFilterContentText(with: mediaType.rawValue)
-                    self.deviceFilterView.updateFilterContentLabel(with: mediaType.rawValue)
                     self.changeFilterType(to: viewType, mediaType: mediaType)
                 }
             } else {
@@ -1274,81 +1253,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
 //            }
 //        }
 //    }
-    
-    func scrollViewDidScroll_old(_ scrollView: UIScrollView) {
-        let offsetY = scrollView.contentOffset.y
-
-        if listType == .phone {
-            filterView.frame.origin.y = 0
-            bringTopHeaderViewsToFront()
-            return
-        }
-
-        guard listType == .drive else { return }
-
-        let storageHeight = storageView.frame.height
-        let deviceHeight = deviceFilterView.frame.height
-
-        let fullInset = filterTopContentInset
-        let initialOffset = -fullInset
-
-        // storage 下方到 device 的初始间距
-        let deviceInitialY = storageHeight + topSpacingBetweenStorageAndDevice
-
-        // filter 固定在 device 下方时，还剩的顶部占位
-        let pinnedInset = deviceHeight + topSpacingBetweenDeviceAndFilter
-
-        // 第一阶段结束点：deviceFilterView 顶到顶部
-        let devicePinnedOffset = -pinnedInset
-
-        if offsetY < initialOffset {
-            // ① 完全展开
-            storageView.frame.origin.y = 0
-            deviceFilterView.frame.origin.y = deviceInitialY
-            filterView.frame.origin.y = deviceFilterView.frame.maxY + topSpacingBetweenDeviceAndFilter
-
-            let inset = UIEdgeInsets(top: fullInset, left: 0, bottom: 0, right: 0)
-            collectionView.contentInset = inset
-            collectionView.scrollIndicatorInsets = inset
-
-        } else if offsetY < devicePinnedOffset {
-            // ② 三者联动上推，直到 deviceFilterView 吸顶
-            let relativeOffset = offsetY - initialOffset
-
-            storageView.frame.origin.y = -relativeOffset
-            deviceFilterView.frame.origin.y = storageView.frame.maxY + topSpacingBetweenStorageAndDevice
-            filterView.frame.origin.y = deviceFilterView.frame.maxY + topSpacingBetweenDeviceAndFilter
-
-            let insetTop = fullInset - relativeOffset
-            let inset = UIEdgeInsets(top: insetTop, left: 0, bottom: 0, right: 0)
-            collectionView.contentInset = inset
-            collectionView.scrollIndicatorInsets = inset
-
-        } else if offsetY < 0 {
-            // ③ deviceFilterView + filterView 已吸顶，继续把 inset 从 pinnedInset 减到 0
-            storageView.frame.origin.y = -(storageHeight + topSpacingBetweenStorageAndDevice)
-            deviceFilterView.frame.origin.y = 0
-            filterView.frame.origin.y = deviceHeight + topSpacingBetweenDeviceAndFilter
-
-            let insetTop = -offsetY
-            let inset = UIEdgeInsets(top: insetTop, left: 0, bottom: 0, right: 0)
-            collectionView.contentInset = inset
-            collectionView.scrollIndicatorInsets = inset
-
-        } else {
-            // ④ 完全吸顶
-            storageView.frame.origin.y = -(storageHeight + topSpacingBetweenStorageAndDevice)
-            deviceFilterView.frame.origin.y = 0
-            filterView.frame.origin.y = deviceHeight + topSpacingBetweenDeviceAndFilter
-
-            let inset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-            collectionView.contentInset = inset
-            collectionView.scrollIndicatorInsets = inset
-        }
-
-        bringTopHeaderViewsToFront()
-    }
-    
+        
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         let offsetY = scrollView.contentOffset.y
 
@@ -1361,20 +1266,16 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
         guard listType == .drive else { return }
 
         let storageHeight = storageView.frame.height
-        let deviceHeight = deviceFilterView.frame.height
 
         let fullInset = filterTopContentInset
         let initialOffset = -fullInset
-
-        let deviceInitialY = storageHeight + topSpacingBetweenStorageAndDevice
-        let pinnedInset = 0.0 //topSpacingBetweenDeviceAndFilter
+        let pinnedInset = filterView.frame.height
         let devicePinnedOffset = -pinnedInset
 
         if offsetY < initialOffset {
             // ① 完全展开
             storageView.frame.origin.y = 0
-            deviceFilterView.frame.origin.y = deviceInitialY
-            filterView.frame.origin.y = deviceFilterView.frame.maxY + topSpacingBetweenDeviceAndFilter
+            filterView.frame.origin.y = storageView.frame.maxY + topSpacingBetweenStorageAndFilter
 
             let inset = UIEdgeInsets(top: fullInset, left: 0, bottom: 0, right: 0)
             collectionView.contentInset = inset
@@ -1385,8 +1286,7 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
             let relativeOffset = offsetY - initialOffset
 
             storageView.frame.origin.y = -relativeOffset
-            deviceFilterView.frame.origin.y = storageView.frame.maxY + topSpacingBetweenStorageAndDevice
-            filterView.frame.origin.y = deviceFilterView.frame.maxY + topSpacingBetweenDeviceAndFilter
+            filterView.frame.origin.y = storageView.frame.maxY + topSpacingBetweenStorageAndFilter
 
             let insetTop = fullInset - relativeOffset
             let inset = UIEdgeInsets(top: insetTop, left: 0, bottom: 0, right: 0)
@@ -1395,9 +1295,8 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
 
         } else {
             // ③ filterView 固定吸顶
-            storageView.frame.origin.y = -(storageHeight + topSpacingBetweenStorageAndDevice)
-            deviceFilterView.frame.origin.y = -(deviceHeight + topSpacingBetweenDeviceAndFilter)
-            filterView.frame.origin.y = pinnedInset
+            storageView.frame.origin.y = -(storageHeight + topSpacingBetweenStorageAndFilter)
+            filterView.frame.origin.y = 0
             let inset = UIEdgeInsets(top: pinnedInset, left: 0, bottom: 0, right: 0)
             collectionView.contentInset = inset
             collectionView.scrollIndicatorInsets = inset

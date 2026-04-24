@@ -256,10 +256,6 @@ class LXAlbumBackupContainerView: LXBaseView {
                 guard let self = self else { return }
                 self.showFilterActionSheet(for: self.ssdMediaListView)
             }
-            ssdMediaListView?.deviceFilterView.deviceFilterActionClosure = {  [weak self] in
-                guard let self = self else { return }
-                self.showFilterActionSheet(for: self.ssdMediaListView)
-            }
             // 点击了某张图片或视频的回调
             ssdMediaListView?.didSelectItemClosure = { [weak self] indexPath in
                 guard let self = self, let mediaSections = self.ssdMediaListView?.mediaSections else {

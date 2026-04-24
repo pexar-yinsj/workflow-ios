@@ -182,7 +182,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private func refreshFilterViewStatus () {
         runOnMainThread { [weak self] in
             guard let self = self else { return }
-            self.filterView.isHidden = !(self.mediaItems.count > 0)
+//            self.filterView.isHidden = !(self.mediaItems.count > 0)
+            self.filterView.isHidden = false
             self.refreshFilterActionSheetVC()
         }
     }
@@ -940,7 +941,7 @@ extension LXSSDMediaListView {
         stopLoadMoreTimer()
 //        resetMediaData()
         loadMediaFromSSD()
-        self.deviceFilterView.updateViewWithSelectedDevice(device: phone)
+        self.filterView.updateViewWithSelectedDevice(device: phone)
     }
     
     private var isViewingCurrentDevice: Bool {
