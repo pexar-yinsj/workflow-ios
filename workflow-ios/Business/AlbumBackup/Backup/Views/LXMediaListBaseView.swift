@@ -111,7 +111,6 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
     private var beginSlideIndexPath: IndexPath?
     /// 最后滑动经过的index，开始的indexPath不计入，优化拖动手势计算，避免单个cell中冗余计算多次
     private var lastSlideIndex: IndexPath?
-    private var slideCalculateQueue = DispatchQueue(label: "com.ZLhotoBrowser.slide")
     private var autoScrollTimer: CADisplayLink?
     private var lastPanUpdateTime = CACurrentMediaTime()
     private var autoScrollInfo: (direction: LXAutoScrollDirection, speed: CGFloat) = (.none, 0)
@@ -822,8 +821,19 @@ extension LXMediaListBaseView {
         }
         
         let point = pan.location(in: collectionView)
-        guard let indexPath = collectionView.indexPathForItem(at: point) else {
-            return
+//        guard let indexPath = collectionView.indexPathForItem(at: point) else {
+//            return
+//        }
+        
+        let indexPath: IndexPath
+        if let hitIndexPath = collectionView.indexPathForItem(at: point) {
+            indexPath = hitIndexPath
+        } else {
+            // ✅ fallback：找到最近的 cell
+            guard let closest = findClosestIndexPath(to: point) else {
+                return
+            }
+            indexPath = closest
         }
         
         let cell = collectionView.cellForItem(at: indexPath) as? LXMediaCell
@@ -869,33 +879,56 @@ extension LXMediaListBaseView {
             }
             lastPanUpdateTime = CACurrentMediaTime()
             let visiblePaths = collectionView.indexPathsForVisibleItems
-            slideCalculateQueue.async { [self] in
-                let copiedVisiblePaths = visiblePaths
-                let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
-                runOnMainThread { [self] in
-                    for selectIndexPath in selectIndexPaths {
-                        if !self.arrSlideIndexPaths.contains(selectIndexPath) {
-                            self.arrSlideIndexPaths.append(selectIndexPath)
-                            let m = mediaSections[selectIndexPath.section].items[selectIndexPath.item]
-                            self.dicOriSelectStatus[selectIndexPath] = m.isSelected
-                        }
+            let selectIndexPaths = collectionView.indexPathsInRange(collectionView: collectionView, from: indexPath, to: beginIndexPath)
+            runOnMainThread { [self] in
+                for selectIndexPath in selectIndexPaths {
+                    if !self.arrSlideIndexPaths.contains(selectIndexPath) {
+                        self.arrSlideIndexPaths.append(selectIndexPath)
+                        let m = mediaSections[selectIndexPath.section].items[selectIndexPath.item]
+                        self.dicOriSelectStatus[selectIndexPath] = m.isSelected
                     }
-                    
-                    for path in self.arrSlideIndexPaths {
-                        if !copiedVisiblePaths.contains(path) {
-                            continue
-                        }
-                        if listType == .phone {
-                            // 无数量限制
-                            self.updateDragSelectItemWithNoLimit(path: path, selectIndexPaths: selectIndexPaths)
-                        } else {
-                            // 有数量限制
-                            self.updateDragSelectItemWithLimit(path: path, selectIndexPaths: selectIndexPaths)
-                        }
+                }
+                
+                for path in self.arrSlideIndexPaths {
+                    if !visiblePaths.contains(path) {
+                        continue
+                    }
+                    if listType == .phone {
+                        // 无数量限制
+                        self.updateDragSelectItemWithNoLimit(path: path, selectIndexPaths: selectIndexPaths)
+                    } else {
+                        // 有数量限制
+                        self.updateDragSelectItemWithLimit(path: path, selectIndexPaths: selectIndexPaths)
                     }
                 }
             }
         }
+    }
+    
+    private func findClosestIndexPath(to point: CGPoint) -> IndexPath? {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        guard !visibleIndexPaths.isEmpty else { return nil }
+
+        var minDistance: CGFloat = .greatestFiniteMagnitude
+        var closestIndexPath: IndexPath?
+
+        for indexPath in visibleIndexPaths {
+            guard let attr = collectionView.layoutAttributesForItem(at: indexPath) else {
+                continue
+            }
+            let frame = attr.frame
+            // 计算点到 cell 中心的距离
+            let center = CGPoint(x: frame.midX, y: frame.midY)
+            let dx = center.x - point.x
+            let dy = center.y - point.y
+            let distance = dx * dx + dy * dy
+            
+            if distance < minDistance {
+                minDistance = distance
+                closestIndexPath = indexPath
+            }
+        }
+        return closestIndexPath
     }
     
     // 拖动时更新有数量限制的情况的选中状态
