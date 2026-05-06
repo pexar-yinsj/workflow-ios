@@ -413,3 +413,27 @@
 "app_nfc_device_locked" = "기기가 잠겼습니다.";
 "app_nfc_device_locked_description" = "여러 번의 잘못된 시도로 인해 기기가 잠겼습니다. 보안을 위해 데이터가 삭제되었습니다.";
 "app_nfc_contact_support" = "지원팀에 문의하여 복구해 주세요.";
+
+
+"app_album_restore_file_count_instrict" = "최대 %s개 파일";
+"app_album_restore_file_count_instrict_ios" = "최대 %@개 파일";
+"app_album_lexar_backup_folder" = "Lexar 백업 폴더";
+"app_album_this_device" = "이 기기";
+"app_album_restore_speed_slower" = "시스템 처리로 인해 휴대폰으로의 복원이 백업보다 느릴 수 있습니다. 이는 데이터 무결성을 보장하기 위함입니다.";
+"app_album_restore_not_show" = "다시 표시하지 않기";
+"app_album_phone_albums" = "휴대폰 앨범";
+"app_album_cancle_restore" = "현재 복원을 취소하시겠습니까?";
+"app_album_restore_cancled" = "복원이 취소되었습니다";
+"app_album_restore_cancle_msg" = "%s개 항목이 휴대폰에 복원되었습니다";
+"app_album_restore_cancle_msg_ios" = "%@개 항목이 휴대폰에 복원되었습니다";
+"app_album_restore_header_msg" = "가져오는 중, %s개 남음";
+"app_album_restore_header_msg_ios" = "가져오는 중, %@개 남음";
+"app_album_restore_completed" = "복원 완료";
+"app_album_restore_insufficient_phone_space" = "휴대폰 저장 공간 부족";
+"app_album_restore_insufficient_phone_space_msg" = "%s / %s개가 복원되었습니다. 공간을 확보한 후 다시 시도하세요.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ / %@개가 복원되었습니다. 공간을 확보한 후 다시 시도하세요.";
+"app_album_restore_single_insufficient_phone_space_msg" = "공간을 확보한 후 다시 시도하세요.";
+"app_album_restore_write_error_first_msg" = "외장 드라이브가 읽기 전용입니다. 쓰기 보호 스위치를 확인하고 해제하세요.";
+"app_album_restore_write_error_read_ony" = "읽기 전용";
+"app_album_restore_write_error_second_msg" = "일부 파일은 다른 앱에서 사용 중이어서 쓸 수 없습니다.";
+"app_album_restore_write_error_used" = "다른 앱에서 사용 중";

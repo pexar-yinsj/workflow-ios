@@ -412,3 +412,27 @@
 "app_nfc_device_locked" = "Device Locked";
 "app_nfc_device_locked_description" = "Device locked after multiple incorrect attempts. Data erased for security.";
 "app_nfc_contact_support" = "Please contact support to restore.";
+
+
+"app_album_restore_file_count_instrict" = "Up to %s files";
+"app_album_restore_file_count_instrict_ios" = "Up to %@ files";
+"app_album_lexar_backup_folder" = "Lexar Backup Folder";
+"app_album_this_device" = "This Device";
+"app_album_restore_speed_slower" = "Restore speeds to your phone may be slower than backup due to system processing. This ensures data integrity.";
+"app_album_restore_not_show" = "Don’t show again";
+"app_album_phone_albums" = "Phone Albums";
+"app_album_cancle_restore" = "Are you sure you want to cancel the current restore?";
+"app_album_restore_cancled" = "Restore was cancelled";
+"app_album_restore_cancle_msg" = "%s items restored to your phone";
+"app_album_restore_cancle_msg_ios" = "%@ items restored to your phone";
+"app_album_restore_header_msg" = "Importing, %s items left";
+"app_album_restore_header_msg_ios" = "Importing, %@ items left";
+"app_album_restore_completed" = "Restore Completed";
+"app_album_restore_insufficient_phone_space" = "Insufficient Phone Storage";
+"app_album_restore_insufficient_phone_space_msg" = "%s of %s was restored. Free up some space and try again.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ of %@ was restored. Free up some space and try again.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Free up some space and try again.";
+"app_album_restore_write_error_first_msg" = "The external drive is read-only. Check the physical write-protection switch and make sure it is off.";
+"app_album_restore_write_error_read_ony" = "Read-only";
+"app_album_restore_write_error_second_msg" = "Some files are being used by another app and cannot be written.";
+"app_album_restore_write_error_used" = "In use by another app";

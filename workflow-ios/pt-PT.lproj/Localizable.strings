@@ -405,3 +405,27 @@
 "app_nfc_device_locked" = "Dispositivo bloqueado";
 "app_nfc_device_locked_description" = "O dispositivo foi bloqueado após várias tentativas incorretas e os dados foram apagados por motivos de segurança.";
 "app_nfc_contact_support" = "Contacte o suporte para restaurar o acesso.";
+
+
+"app_album_restore_file_count_instrict" = "Até %s ficheiros";
+"app_album_restore_file_count_instrict_ios" = "Até %@ ficheiros";
+"app_album_lexar_backup_folder" = "Pasta de backup Lexar";
+"app_album_this_device" = "Este dispositivo";
+"app_album_restore_speed_slower" = "A restauração para o seu telefone pode ser mais lenta do que o backup devido ao processamento do sistema. Isso garante a integridade dos dados.";
+"app_album_restore_not_show" = "Não mostrar novamente";
+"app_album_phone_albums" = "Álbuns do telefone";
+"app_album_cancle_restore" = "Tem certeza de que deseja cancelar a restauração atual?";
+"app_album_restore_cancled" = "Restauração cancelada";
+"app_album_restore_cancle_msg" = "%s itens restaurados para o seu telefone";
+"app_album_restore_cancle_msg_ios" = "%@ itens restaurados para o seu telefone";
+"app_album_restore_header_msg" = "Importando, %s itens restantes";
+"app_album_restore_header_msg_ios" = "Importando, %@ itens restantes";
+"app_album_restore_completed" = "Restauração concluída";
+"app_album_restore_insufficient_phone_space" = "Espaço insuficiente no telefone";
+"app_album_restore_insufficient_phone_space_msg" = "%s de %s foram restaurados. Libere espaço e tente novamente.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ de %@ foram restaurados. Libere espaço e tente novamente.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Libere espaço e tente novamente.";
+"app_album_restore_write_error_first_msg" = "A unidade externa está em modo somente leitura. Verifique o interruptor de proteção contra gravação e certifique-se de que está desligado.";
+"app_album_restore_write_error_read_ony" = "Somente leitura";
+"app_album_restore_write_error_second_msg" = "Alguns ficheiros estão a ser usados por outra aplicação e não podem ser gravados.";
+"app_album_restore_write_error_used" = "Usado por outra aplicação";

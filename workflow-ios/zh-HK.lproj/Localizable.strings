@@ -414,3 +414,27 @@
 "app_nfc_device_locked" = "裝置已鎖定";
 "app_nfc_device_locked_description" = "由於多次輸入錯誤，裝置已鎖定並清除資料以保障安全。";
 "app_nfc_contact_support" = "請聯絡客服協助處理。";
+
+
+"app_album_restore_file_count_instrict" = "最多 %s 個檔案";
+"app_album_restore_file_count_instrict_ios" = "最多 %@ 個檔案";
+"app_album_lexar_backup_folder" = "Lexar 備份資料夾";
+"app_album_this_device" = "此裝置";
+"app_album_restore_speed_slower" = "由於系統處理，還原到電話的速度可能會比備份慢，這可確保資料完整性。";
+"app_album_restore_not_show" = "不再顯示";
+"app_album_phone_albums" = "電話相簿";
+"app_album_cancle_restore" = "確定要取消目前的還原嗎？";
+"app_album_restore_cancled" = "還原已取消";
+"app_album_restore_cancle_msg" = "%s 個項目已還原到電話";
+"app_album_restore_cancle_msg_ios" = "%@ 個項目已還原到電話";
+"app_album_restore_header_msg" = "正在匯入，尚餘 %s 個項目";
+"app_album_restore_header_msg_ios" = "正在匯入，尚餘 %@ 個項目";
+"app_album_restore_completed" = "還原完成";
+"app_album_restore_insufficient_phone_space" = "電話儲存空間不足";
+"app_album_restore_insufficient_phone_space_msg" = "已還原 %s / %s，請釋放空間後再試。";
+"app_album_restore_insufficient_phone_space_msg_ios" = "已還原 %@ / %@，請釋放空間後再試。";
+"app_album_restore_single_insufficient_phone_space_msg" = "請釋放空間後再試。";
+"app_album_restore_write_error_first_msg" = "外接裝置為唯讀模式，請檢查寫入保護開關並確保已關閉。";
+"app_album_restore_write_error_read_ony" = "唯讀";
+"app_album_restore_write_error_second_msg" = "部分檔案正被其他應用程式使用，無法寫入。";
+"app_album_restore_write_error_used" = "被其他應用程式使用";

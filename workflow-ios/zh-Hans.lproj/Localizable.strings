@@ -411,3 +411,27 @@
 "app_nfc_device_locked_description" = "由于多次输入错误，
 设备已锁定并清除数据以保障安全。";
 "app_nfc_contact_support" = "请联系客服协助。";
+
+
+"app_album_restore_file_count_instrict" = "最多 %s 个文件";
+"app_album_restore_file_count_instrict_ios" = "最多 %@ 个文件";
+"app_album_lexar_backup_folder" = "Lexar 备份文件夹";
+"app_album_this_device" = "此设备";
+"app_album_restore_speed_slower" = "由于系统处理，还原到手机的速度可能会比备份慢。这可确保数据完整性。";
+"app_album_restore_not_show" = "不再显示";
+"app_album_phone_albums" = "手机相册";
+"app_album_cancle_restore" = "确定要取消当前还原吗？";
+"app_album_restore_cancled" = "还原已取消";
+"app_album_restore_cancle_msg" = "%s 个项目已还原到手机";
+"app_album_restore_cancle_msg_ios" = "%@ 个项目已还原到手机";
+"app_album_restore_header_msg" = "正在导入，还剩 %s 个项目";
+"app_album_restore_header_msg_ios" = "正在导入，还剩 %@ 个项目";
+"app_album_restore_completed" = "还原完成";
+"app_album_restore_insufficient_phone_space" = "手机存储空间不足";
+"app_album_restore_insufficient_phone_space_msg" = "已还原 %s / %s，请释放空间后重试。";
+"app_album_restore_insufficient_phone_space_msg_ios" = "已还原 %@ / %@，请释放空间后重试。";
+"app_album_restore_single_insufficient_phone_space_msg" = "请释放空间后重试。";
+"app_album_restore_write_error_first_msg" = "外接设备为只读，请检查写保护开关并确保已关闭。";
+"app_album_restore_write_error_read_ony" = "只读";
+"app_album_restore_write_error_second_msg" = "部分文件被其他应用占用，无法写入。";
+"app_album_restore_write_error_used" = "被其他应用占用";

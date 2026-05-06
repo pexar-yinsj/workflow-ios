@@ -413,3 +413,27 @@
 "app_nfc_device_locked" = "デバイスがロックされました";
 "app_nfc_device_locked_description" = "複数回の入力ミスによりデバイスはロックされ、セキュリティ保護のためデータが削除されました。";
 "app_nfc_contact_support" = "サポートに連絡して復旧してください。";
+
+
+"app_album_restore_file_count_instrict" = "最大 %s 件";
+"app_album_restore_file_count_instrict_ios" = "最大 %@ 件";
+"app_album_lexar_backup_folder" = "Lexar バックアップフォルダ";
+"app_album_this_device" = "このデバイス";
+"app_album_restore_speed_slower" = "システム処理のため、スマートフォンへの復元はバックアップより遅くなる場合があります。これはデータの整合性を確保するためです。";
+"app_album_restore_not_show" = "次回から表示しない";
+"app_album_phone_albums" = "スマートフォンのアルバム";
+"app_album_cancle_restore" = "現在の復元をキャンセルしてもよろしいですか？";
+"app_album_restore_cancled" = "復元がキャンセルされました";
+"app_album_restore_cancle_msg" = "%s 件をスマートフォンに復元しました";
+"app_album_restore_cancle_msg_ios" = "%@ 件をスマートフォンに復元しました";
+"app_album_restore_header_msg" = "インポート中、残り %s 件";
+"app_album_restore_header_msg_ios" = "インポート中、残り %@ 件";
+"app_album_restore_completed" = "復元が完了しました";
+"app_album_restore_insufficient_phone_space" = "スマートフォンの容量不足";
+"app_album_restore_insufficient_phone_space_msg" = "%s / %s 件が復元されました。空き容量を増やして再試行してください。";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ / %@ 件が復元されました。空き容量を増やして再試行してください。";
+"app_album_restore_single_insufficient_phone_space_msg" = "空き容量を増やして再試行してください。";
+"app_album_restore_write_error_first_msg" = "外部ドライブは読み取り専用です。書き込み保護スイッチを確認し、オフにしてください。";
+"app_album_restore_write_error_read_ony" = "読み取り専用";
+"app_album_restore_write_error_second_msg" = "一部のファイルは他のアプリで使用中のため書き込めません。";
+"app_album_restore_write_error_used" = "他のアプリで使用中";

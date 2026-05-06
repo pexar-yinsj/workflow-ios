@@ -410,3 +410,27 @@
 "app_nfc_device_locked" = "Dispositivo bloqueado";
 "app_nfc_device_locked_description" = "El dispositivo se bloqueó tras varios intentos incorrectos y los datos se borraron por seguridad.";
 "app_nfc_contact_support" = "Contacta con soporte para restaurarlo.";
+
+
+"app_album_restore_file_count_instrict" = "Hasta %s archivos";
+"app_album_restore_file_count_instrict_ios" = "Hasta %@ archivos";
+"app_album_lexar_backup_folder" = "Carpeta de copia de seguridad de Lexar";
+"app_album_this_device" = "Este dispositivo";
+"app_album_restore_speed_slower" = "La restauración en su teléfono puede ser más lenta que la copia de seguridad debido al procesamiento del sistema. Esto garantiza la integridad de los datos.";
+"app_album_restore_not_show" = "No mostrar de nuevo";
+"app_album_phone_albums" = "Álbumes del teléfono";
+"app_album_cancle_restore" = "¿Está seguro de que desea cancelar la restauración actual?";
+"app_album_restore_cancled" = "Restauración cancelada";
+"app_album_restore_cancle_msg" = "%s elementos restaurados en su teléfono";
+"app_album_restore_cancle_msg_ios" = "%@ elementos restaurados en su teléfono";
+"app_album_restore_header_msg" = "Importando, %s elementos restantes";
+"app_album_restore_header_msg_ios" = "Importando, %@ elementos restantes";
+"app_album_restore_completed" = "Restauración completada";
+"app_album_restore_insufficient_phone_space" = "Espacio insuficiente en el teléfono";
+"app_album_restore_insufficient_phone_space_msg" = "Se restauraron %s de %s. Libere espacio e inténtelo de nuevo.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "Se restauraron %@ de %@. Libere espacio e inténtelo de nuevo.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Libere espacio e inténtelo de nuevo.";
+"app_album_restore_write_error_first_msg" = "La unidad externa es de solo lectura. Verifique el interruptor de protección contra escritura y asegúrese de que esté desactivado.";
+"app_album_restore_write_error_read_ony" = "Solo lectura";
+"app_album_restore_write_error_second_msg" = "Algunos archivos están siendo utilizados por otra aplicación y no se pueden escribir.";
+"app_album_restore_write_error_used" = "Utilizado por otra aplicación";

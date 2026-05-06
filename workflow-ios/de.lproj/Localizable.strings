@@ -411,3 +411,27 @@
 "app_nfc_device_locked" = "Gerät gesperrt";
 "app_nfc_device_locked_description" = "Das Gerät wurde nach mehreren falschen Versuchen gesperrt und aus Sicherheitsgründen wurden alle Daten gelöscht.";
 "app_nfc_contact_support" = "Bitte wenden Sie sich an den Support zur Wiederherstellung.";
+
+
+"app_album_restore_file_count_instrict" = "Bis zu %s Dateien";
+"app_album_restore_file_count_instrict_ios" = "Bis zu %@ Dateien";
+"app_album_lexar_backup_folder" = "Lexar Backup-Ordner";
+"app_album_this_device" = "Dieses Gerät";
+"app_album_restore_speed_slower" = "Die Wiederherstellung auf Ihr Telefon kann aufgrund der Systemverarbeitung langsamer als die Sicherung sein. Dies gewährleistet die Datenintegrität.";
+"app_album_restore_not_show" = "Nicht mehr anzeigen";
+"app_album_phone_albums" = "Telefonalben";
+"app_album_cancle_restore" = "Möchten Sie die aktuelle Wiederherstellung wirklich abbrechen?";
+"app_album_restore_cancled" = "Wiederherstellung wurde abgebrochen";
+"app_album_restore_cancle_msg" = "%s Elemente wurden auf Ihr Telefon wiederhergestellt";
+"app_album_restore_cancle_msg_ios" = "%@ Elemente wurden auf Ihr Telefon wiederhergestellt";
+"app_album_restore_header_msg" = "Importieren, %s Elemente verbleiben";
+"app_album_restore_header_msg_ios" = "Importieren, %@ Elemente verbleiben";
+"app_album_restore_completed" = "Wiederherstellung abgeschlossen";
+"app_album_restore_insufficient_phone_space" = "Unzureichender Telefonspeicher";
+"app_album_restore_insufficient_phone_space_msg" = "%s von %s wurden wiederhergestellt. Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ von %@ wurden wiederhergestellt. Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
+"app_album_restore_write_error_first_msg" = "Das externe Laufwerk ist schreibgeschützt. Überprüfen Sie den physischen Schreibschutzschalter und stellen Sie sicher, dass er deaktiviert ist.";
+"app_album_restore_write_error_read_ony" = "Schreibgeschützt";
+"app_album_restore_write_error_second_msg" = "Einige Dateien werden von einer anderen App verwendet und können nicht geschrieben werden.";
+"app_album_restore_write_error_used" = "Wird von einer anderen App verwendet";

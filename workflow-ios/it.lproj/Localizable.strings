@@ -414,3 +414,27 @@
 "app_nfc_device_locked" = "Dispositivo bloccato";
 "app_nfc_device_locked_description" = "Il dispositivo è stato bloccato dopo diversi tentativi errati e i dati sono stati cancellati per motivi di sicurezza.";
 "app_nfc_contact_support" = "Contatta l’assistenza per il ripristino.";
+
+
+"app_album_restore_file_count_instrict" = "Fino a %s file";
+"app_album_restore_file_count_instrict_ios" = "Fino a %@ file";
+"app_album_lexar_backup_folder" = "Cartella di backup Lexar";
+"app_album_this_device" = "Questo dispositivo";
+"app_album_restore_speed_slower" = "Il ripristino sul telefono potrebbe essere più lento rispetto al backup a causa dell'elaborazione del sistema. Ciò garantisce l'integrità dei dati.";
+"app_album_restore_not_show" = "Non mostrare più";
+"app_album_phone_albums" = "Album del telefono";
+"app_album_cancle_restore" = "Sei sicuro di voler annullare il ripristino corrente?";
+"app_album_restore_cancled" = "Ripristino annullato";
+"app_album_restore_cancle_msg" = "%s elementi ripristinati sul telefono";
+"app_album_restore_cancle_msg_ios" = "%@ elementi ripristinati sul telefono";
+"app_album_restore_header_msg" = "Importazione, %s elementi rimanenti";
+"app_album_restore_header_msg_ios" = "Importazione, %@ elementi rimanenti";
+"app_album_restore_completed" = "Ripristino completato";
+"app_album_restore_insufficient_phone_space" = "Spazio insufficiente sul telefono";
+"app_album_restore_insufficient_phone_space_msg" = "%s di %s sono stati ripristinati. Libera spazio e riprova.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ di %@ sono stati ripristinati. Libera spazio e riprova.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Libera spazio e riprova.";
+"app_album_restore_write_error_first_msg" = "L'unità esterna è in sola lettura. Controlla l'interruttore di protezione da scrittura e assicurati che sia disattivato.";
+"app_album_restore_write_error_read_ony" = "Sola lettura";
+"app_album_restore_write_error_second_msg" = "Alcuni file sono utilizzati da un'altra app e non possono essere scritti.";
+"app_album_restore_write_error_used" = "Utilizzato da un'altra app";

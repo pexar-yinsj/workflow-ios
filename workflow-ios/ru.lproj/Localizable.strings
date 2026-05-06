@@ -413,3 +413,27 @@
 "app_nfc_device_locked" = "Устройство заблокировано";
 "app_nfc_device_locked_description" = "Устройство было заблокировано после нескольких неверных попыток, данные удалены в целях безопасности.";
 "app_nfc_contact_support" = "Обратитесь в поддержку для восстановления.";
+
+
+"app_album_restore_file_count_instrict" = "До %s файлов";
+"app_album_restore_file_count_instrict_ios" = "До %@ файлов";
+"app_album_lexar_backup_folder" = "Папка резервного копирования Lexar";
+"app_album_this_device" = "Это устройство";
+"app_album_restore_speed_slower" = "Восстановление на телефон может быть медленнее, чем резервное копирование, из-за обработки системой. Это обеспечивает целостность данных.";
+"app_album_restore_not_show" = "Больше не показывать";
+"app_album_phone_albums" = "Альбомы телефона";
+"app_album_cancle_restore" = "Вы уверены, что хотите отменить текущее восстановление?";
+"app_album_restore_cancled" = "Восстановление отменено";
+"app_album_restore_cancle_msg" = "%s элементов восстановлено на телефон";
+"app_album_restore_cancle_msg_ios" = "%@ элементов восстановлено на телефон";
+"app_album_restore_header_msg" = "Импорт, осталось %s элементов";
+"app_album_restore_header_msg_ios" = "Импорт, осталось %@ элементов";
+"app_album_restore_completed" = "Восстановление завершено";
+"app_album_restore_insufficient_phone_space" = "Недостаточно места на телефоне";
+"app_album_restore_insufficient_phone_space_msg" = "%s из %s восстановлено. Освободите место и попробуйте снова.";
+"app_album_restore_insufficient_phone_space_msg_ios" = "%@ из %@ восстановлено. Освободите место и попробуйте снова.";
+"app_album_restore_single_insufficient_phone_space_msg" = "Освободите место и попробуйте снова.";
+"app_album_restore_write_error_first_msg" = "Внешний накопитель доступен только для чтения. Проверьте переключатель защиты от записи и убедитесь, что он выключен.";
+"app_album_restore_write_error_read_ony" = "Только для чтения";
+"app_album_restore_write_error_second_msg" = "Некоторые файлы используются другим приложением и не могут быть записаны.";
+"app_album_restore_write_error_used" = "Используется другим приложением";
