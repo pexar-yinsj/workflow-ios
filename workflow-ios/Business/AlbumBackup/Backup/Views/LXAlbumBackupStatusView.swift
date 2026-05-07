@@ -536,7 +536,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
               let itemsLeft = total - completed
               let itemsLeftStr = String.formatNumberWithCommas(itemsLeft)
               
-              titleLabel.text = "Restoring \(itemsLeftStr) items"
+              titleLabel.text = String(format: "app_album_restore_header_msg_ios".lx_localized(), itemsLeftStr)
               titleLabel.numberOfLines = 1
               titleLabel.lineBreakMode = .byTruncatingTail
               
@@ -568,7 +568,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
               stopIndicatorPlaying()
               // TODO:Comic  ✅ 切到 restoring 时，先显示 stop icon
               arrowImageView.isHidden = false
-              arrowImageView.image = UIImage(named: "filter_close_btn")
+              arrowImageView.image = UIImage(named: "restore_cancle")
 
               progressBar.isHidden = false
               updateProgressBar(progress: progress)

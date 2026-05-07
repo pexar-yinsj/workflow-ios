@@ -605,45 +605,51 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             
             let icon = UIImage(named: "backup_alert_success")
             
-            // 场景1：全部跳过（全部都已还原）
-            if totalItems == 0 && skippedCount > 0 {
-                LXCustomAlertView.showCustomAlert(
-                    icon: icon!,
-                    title: "app_album_restore_completed_dialog_title".lx_localized(),
-                    description: String(
-                        format: "app_album_restore_skipped_all_tip".lx_localized(),
-                        skippedCount
-                    ),
-                    buttonText: "ok".lx_localized()
-                )
-                return
-            }
+//            // 场景1：全部跳过（全部都已还原）
+//            if totalItems == 0 && skippedCount > 0 {
+//                LXCustomAlertView.showCustomAlert(
+//                    icon: icon!,
+//                    title: "app_album_restore_completed_dialog_title".lx_localized(),
+//                    description: String(
+//                        format: "app_album_restore_skipped_all_tip".lx_localized(),
+//                        skippedCount
+//                    ),
+//                    buttonText: "ok".lx_localized()
+//                )
+//                return
+//            }
+//            
+//            // 场景2：执行成功，且有跳过
+//            if skippedCount > 0 {
+//                LXCustomAlertView.showCustomAlert(
+//                    icon: icon!,
+//                    title: "app_album_restore_completed_dialog_title".lx_localized(),
+//                    description: String(
+//                        format: "app_album_items_num_restored_with_skipped".lx_localized(),
+//                        completedCount,
+//                        skippedCount
+//                    ),
+//                    buttonText: "ok".lx_localized()
+//                )
+//                return
+//            }
             
-            // 场景2：执行成功，且有跳过
-            if skippedCount > 0 {
-                LXCustomAlertView.showCustomAlert(
-                    icon: icon!,
-                    title: "app_album_restore_completed_dialog_title".lx_localized(),
-                    description: String(
-                        format: "app_album_items_num_restored_with_skipped".lx_localized(),
-                        completedCount,
-                        skippedCount
-                    ),
-                    buttonText: "ok".lx_localized()
-                )
-                return
-            }
             
-            // 场景3：普通完全成功
-            LXCustomAlertView.showCustomAlert(
-                icon: icon!,
-                title: "app_album_restore_completed_dialog_title".lx_localized(),
-                description: String(
-                    format: "app_album_items_num_restored".lx_localized(),
-                    completedCount
-                ),
-                buttonText: "ok".lx_localized()
+            let boldStr = String(completedCount)
+            let description = String(
+                format: "app_album_restore_cancle_msg_ios".lx_localized(),
+                boldStr
             )
+            let descriptionStr = description.boldSubstring(substring: boldStr, normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
+            // 场景3：普通完全成功
+            LXAlertView.showLXAlertView(topImageName: "backup_alert_success",
+                                        title: "app_album_restore_completed".lx_localized(),
+                                        description: nil,
+                                        attributedDescription: descriptionStr,
+                                        allowBtnTitle: "ok".lx_localized(),
+                                        cancleBtnTitle: nil,
+                                        allowCallback: nil,
+                                        cancleCallBack: nil)
         }
     }
     
@@ -749,25 +755,20 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 self.statusView.configure(with: .completed)
             }
             
-            let icon = UIImage(named: "connection_error")
-            
-            let description: String
-            if completedCount > 0 {
-                description = String(
-                    format: "app_album_restore_cancelled_with_completed_tip".lx_localized(),
-                    completedCount,
-                    cancelledCount
-                )
-            } else {
-                description = "app_album_restore_cancelled_tip".lx_localized()
-            }
-            
-            LXCustomAlertView.showCustomAlert(
-                icon: icon!,
-                title: "app_album_restore_cancelled_title".lx_localized(),
-                description: description,
-                buttonText: "ok".lx_localized()
+            let boldStr = String(completedCount)
+            let description = String(
+                format: "app_album_restore_cancle_msg_ios".lx_localized(),
+                boldStr
             )
+            let descriptionStr = description.boldSubstring(substring: boldStr, normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
+            LXAlertView.showLXAlertView(topImageName: "restore_cancle_tip",
+                                        title: "app_album_restore_cancled".lx_localized(),
+                                        description: nil,
+                                        attributedDescription: descriptionStr,
+                                        allowBtnTitle: "ok".lx_localized(),
+                                        cancleBtnTitle: nil,
+                                        allowCallback: nil,
+                                        cancleCallBack: nil)
         }
     }
     
