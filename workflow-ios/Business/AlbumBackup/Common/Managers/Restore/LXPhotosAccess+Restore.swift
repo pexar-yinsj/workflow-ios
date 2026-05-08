@@ -42,7 +42,8 @@ extension LXPhotosAccess {
                     "skipped": 0,
                     "originalCount": 0,
                     "cancelledCount": 0,
-                    "wasCancelled": false
+                    "wasCancelled": false,
+                    "reason": LXRestoreStopReason.photoLibraryError
                 ]
             )
             completion(emptyResult)
@@ -68,7 +69,8 @@ extension LXPhotosAccess {
                     "skipped": 0,
                     "originalCount": mediaItems.count,
                     "cancelledCount": 0,
-                    "wasCancelled": false
+                    "wasCancelled": false,
+                    "reason": LXRestoreStopReason.unknownError
                 ]
             )
             completion(
@@ -126,9 +128,12 @@ extension LXPhotosAccess {
             return
         }
         
+        // 开始任务时重置
+        self.restoreTerminalError = nil
+        self.restoreStopReason = .none
         isRestoreCancelled = false
         currentRestoreStatus = .restoring
-        
+ 
         LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
             guard let self = self else { return }
             
@@ -153,7 +158,8 @@ extension LXPhotosAccess {
                         "skipped": result.skippedCount,
                         "originalCount": result.originalCount,
                         "cancelledCount": 0,
-                        "wasCancelled": false
+                        "wasCancelled": false,
+                        "reason": LXRestoreStopReason.photoLibraryError
                     ]
                 )
                 
@@ -185,7 +191,8 @@ extension LXPhotosAccess {
                             "skipped": result.skippedCount,
                             "originalCount": result.originalCount,
                             "cancelledCount": 0,
-                            "wasCancelled": false
+                            "wasCancelled": false,
+                            "reason": LXRestoreStopReason.photoLibraryError
                         ]
                     )
                     
@@ -211,6 +218,9 @@ extension LXPhotosAccess {
                     let failedCount = progressManager.getFailedCount()
                     
                     let wasCancelled = self.isRestoreCancelled
+                    let terminalError = self.restoreTerminalError
+                    let stopReason = self.restoreStopReason
+                    
                     let cancelledCount = wasCancelled
                         ? max(0, targetMediaItems.count - successCount - failedCount)
                         : 0
@@ -227,7 +237,11 @@ extension LXPhotosAccess {
                     
                     DispatchQueue.main.async {
                         if wasCancelled {
-                            self.currentRestoreStatus = .restoreCancelled
+                            if terminalError != nil {
+                                self.currentRestoreStatus = .restoredWithError
+                            } else {
+                                self.currentRestoreStatus = .restoreCancelled
+                            }
                         } else {
                             self.currentRestoreStatus = result.isAllSuccess ? .restoreDone : .restoredWithError
                         }
@@ -239,10 +253,12 @@ extension LXPhotosAccess {
                             "skipped": result.skippedCount,
                             "originalCount": result.originalCount,
                             "cancelledCount": cancelledCount,
-                            "wasCancelled": wasCancelled
+                            "wasCancelled": wasCancelled,
+                            "reason": stopReason,
+                            "terminalError": terminalError as Any
                         ]
                         
-                        if wasCancelled {
+                        if wasCancelled, terminalError == nil {
                             NotificationCenter.default.post(
                                 name: .restoreCancelled,
                                 object: self,
@@ -271,6 +287,8 @@ extension LXPhotosAccess {
                         // 完全调用完后，清理一下
                         self.currentRestoreItemOperations.removeAll()
                         self.isRestoreCancelled = false
+                        self.restoreTerminalError = nil
+                        self.restoreStopReason = .none
                     }
                 }
                 
@@ -299,6 +317,7 @@ extension LXPhotosAccess {
                             )
                             
                             self.restoreMediaItemToAlbumInternal(mediaItem: item, album: album) { success, error in
+
                                 if success {
                                     progressManager.markSuccess()
                                     
@@ -307,6 +326,19 @@ extension LXPhotosAccess {
                                     }
                                 } else {
                                     progressManager.markFailed()
+                                    
+                                    if self.isTerminalRestoreError(error) {
+                                        let reason: LXRestoreStopReason = self.isPhotoLibraryNotEnoughSpaceError(error)
+                                        ? .notEnoughSpace
+                                        : .photoLibraryError
+                                        
+                                        logError("[batchRestoreMediaItemsToAlbum] terminal restore error, reason:\(reason), error:\(String(describing: error))")
+                                        
+                                        self.stopRestore(
+                                            reason: reason,
+                                            terminalError: error
+                                        )
+                                    }
                                 }
                                 
                                 let completed = progressManager.getFinishedCount()
@@ -338,27 +370,29 @@ extension LXPhotosAccess {
             }
         }
     }
-        
+
     // 停止还原统一入口
-    func stopRestore() {
+    func stopRestore(
+        reason: LXRestoreStopReason = .userCancelled,
+        terminalError: Error? = nil
+    ) {
         guard currentRestoreStatus == .restoring else {
             logDebug("[stopRestore] no active restore task.")
             return
         }
 
-        logInfo("[stopRestore] stopping restore.")
+        logInfo("[stopRestore] stopping restore. reason:\(reason), error:\(String(describing: terminalError))")
 
+        restoreStopReason = reason
+        restoreTerminalError = terminalError
         isRestoreCancelled = true
 
-        // 只取消当前 restore 批次的 item op，不取消 finishOp
         currentRestoreItemOperations.forEach { $0.cancel() }
 
         LXRestoreRecordDAO.shared.flushNow {
             logInfo("[stopRestore] flush last pending restore records.")
         }
     }
-    
-    
     
     // MARK: -- private & help
     // 还原内部统一入口
@@ -480,6 +514,28 @@ extension LXPhotosAccess {
                 completion(success, error)
             }
         }
+    }
+    
+    // MARK: -- Hanlde Retore Error
+    private func isTerminalRestoreError(_ error: Error?) -> Bool {
+        return isPhotoLibraryNotEnoughSpaceError(error)
+    }
+
+    private func isPhotoLibraryNotEnoughSpaceError(_ error: Error?) -> Bool {
+        guard let nsError = error as NSError? else { return false }
+        
+        if nsError.domain == PHPhotosErrorDomain,
+           nsError.code == PHPhotosError.notEnoughSpace.rawValue {
+            return true
+        }
+        
+        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError,
+           underlying.domain == PHPhotosErrorDomain,
+           underlying.code == PHPhotosError.notEnoughSpace.rawValue {
+            return true
+        }
+        
+        return false
     }
     
     // 过滤掉已还原的照片

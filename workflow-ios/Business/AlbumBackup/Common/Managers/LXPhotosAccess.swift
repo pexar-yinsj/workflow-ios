@@ -15,6 +15,14 @@ enum LXRestoreError: Int {
     case missingFileOnExternalDrive = 90111
 }
 
+enum LXRestoreStopReason: Equatable {
+    case none
+    case userCancelled
+    case notEnoughSpace
+    case photoLibraryError
+    case unknownError
+}
+
 struct Album: Codable {
     let title: String
     let localIdentifier: String
@@ -176,12 +184,9 @@ class LXPhotosAccess {
 
     private let restoreStateQueue = DispatchQueue(label: "com.lexar.restoreStateQueue")
     private var _currentRestoreStatus: LXRestoreStatus = .idle
-
-//    var currentRestoreStatus: LXRestoreStatus {
-//        get { restoreStateQueue.sync { _currentRestoreStatus } }
-//        set { restoreStateQueue.sync { _currentRestoreStatus = newValue } }
-//    }
-
+    var restoreTerminalError: Error?
+    var restoreStopReason: LXRestoreStopReason = .none
+    
     var currentRestoreStatus: LXRestoreStatus {
         get {
             restoreStateQueue.sync { _currentRestoreStatus }
@@ -798,13 +803,15 @@ class LXPhotosAccess {
         isCancelled = true
         isRestoreCancelled = true
         clearCache()
-        print("[LXPhotosAccess] Cancel operation initiated.")
+        logInfo("[LXPhotosAccess] Cancel operation initiated.")
     }
     
     func reset() {
         isCancelled = false
         isInitializing = false
         isRestoreCancelled = false
+        self.restoreTerminalError = nil
+        self.restoreStopReason = .none
         logInfo("[LXPhotosAccess] Cancel operation reset.")
     }
     

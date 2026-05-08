@@ -667,37 +667,44 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             
             let skippedCount = userInfo["skipped"] as? Int ?? 0
             let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
+            let reason = userInfo["reason"] as? LXRestoreStopReason ?? .none
             
-            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount)")
+            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) reason:\(reason)")
             
             let icon = UIImage(named: "connection_error")
+            
+            // TODO:Comic 先加在这里展示，待补充翻译文案
+            func appendReasonIfNeeded(_ description: String) -> String {
+                guard reason != .none else { return description }
+                return "\(description)\n\nReason: \(reason)"
+            }
             
             // 场景1：部分成功，部分失败
             if completedCount > 0 && failedItems > 0 {
                 self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
                 
-                let description: String
+                let baseDescription: String
                 if skippedCount > 0 {
-                    description = String(
+                    baseDescription = String(
                         format: "app_album_restore_part_fail_with_skipped_tip".lx_localized(),
                         completedCount,
                         failedItems,
                         skippedCount
                     )
                 } else if totalItems > 1 {
-                    description = String(
+                    baseDescription = String(
                         format: "app_album_restore_part_fail_tip".lx_localized(),
                         completedCount,
                         failedItems
                     )
                 } else {
-                    description = "app_album_restore_failed".lx_localized()
+                    baseDescription = "app_album_restore_failed".lx_localized()
                 }
                 
                 LXCustomAlertView.showCustomAlert(
                     icon: icon!,
                     title: "app_album_restore_partial_complete".lx_localized(),
-                    description: description,
+                    description: appendReasonIfNeeded(baseDescription),
                     buttonText: "ok".lx_localized()
                 )
                 return
@@ -706,26 +713,26 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             // 场景2：全部失败
             self.statusView.configure(with: .failed(error: nil))
             
-            let description: String
+            let baseDescription: String
             if skippedCount > 0 {
-                description = String(
+                baseDescription = String(
                     format: "app_album_restore_all_fail_with_skipped_tip".lx_localized(),
                     failedItems,
                     skippedCount
                 )
             } else if totalItems > 1 {
-                description = String(
+                baseDescription = String(
                     format: "app_album_restore_all_fail_tip".lx_localized(),
                     failedItems
                 )
             } else {
-                description = "app_album_restore_failed".lx_localized()
+                baseDescription = "app_album_restore_failed".lx_localized()
             }
             
             LXCustomAlertView.showCustomAlert(
                 icon: icon!,
                 title: "app_album_restore_failed_title".lx_localized(),
-                description: description,
+                description: appendReasonIfNeeded(baseDescription),
                 buttonText: "ok".lx_localized()
             )
         }
@@ -1144,7 +1151,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     private func stopRestore() {
         logInfo("[LXAlbumBackupVC]--stopRestore")
-        LXPhotosAccess.shared?.stopRestore()
+//        LXPhotosAccess.shared?.stopRestore()
+        LXPhotosAccess.shared?.stopRestore(reason: .userCancelled)
     }
     
     /// 选中多个资源后备份
