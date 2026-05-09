@@ -430,6 +430,7 @@
 "app_album_restore_insufficient_phone_space" = "Unzureichender Telefonspeicher";
 "app_album_restore_insufficient_phone_space_msg" = "%s von %s wurden wiederhergestellt. Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ von %@ wurden wiederhergestellt. Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ von %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Geben Sie Speicherplatz frei und versuchen Sie es erneut.";
 "app_album_restore_write_error_first_msg" = "Das externe Laufwerk ist schreibgeschützt. Überprüfen Sie den physischen Schreibschutzschalter und stellen Sie sicher, dass er deaktiviert ist.";
 "app_album_restore_write_error_read_ony" = "Schreibgeschützt";

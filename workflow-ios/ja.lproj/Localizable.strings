@@ -432,6 +432,7 @@
 "app_album_restore_insufficient_phone_space" = "スマートフォンの容量不足";
 "app_album_restore_insufficient_phone_space_msg" = "%s / %s 件が復元されました。空き容量を増やして再試行してください。";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ / %@ 件が復元されました。空き容量を増やして再試行してください。";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ / %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "空き容量を増やして再試行してください。";
 "app_album_restore_write_error_first_msg" = "外部ドライブは読み取り専用です。書き込み保護スイッチを確認し、オフにしてください。";
 "app_album_restore_write_error_read_ony" = "読み取り専用";

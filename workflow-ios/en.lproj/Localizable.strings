@@ -431,6 +431,7 @@
 "app_album_restore_insufficient_phone_space" = "Insufficient Phone Storage";
 "app_album_restore_insufficient_phone_space_msg" = "%s of %s was restored. Free up some space and try again.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ of %@ was restored. Free up some space and try again.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ of %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Free up some space and try again.";
 "app_album_restore_write_error_first_msg" = "The external drive is read-only. Check the physical write-protection switch and make sure it is off.";
 "app_album_restore_write_error_read_ony" = "Read-only";

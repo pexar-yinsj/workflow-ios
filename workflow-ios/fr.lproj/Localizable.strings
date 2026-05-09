@@ -432,6 +432,7 @@
 "app_album_restore_insufficient_phone_space" = "Espace insuffisant sur le téléphone";
 "app_album_restore_insufficient_phone_space_msg" = "%s sur %s ont été restaurés. Libérez de l’espace et réessayez.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ sur %@ ont été restaurés. Libérez de l’espace et réessayez.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ sur %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Libérez de l’espace et réessayez.";
 "app_album_restore_write_error_first_msg" = "Le disque externe est en lecture seule. Vérifiez l’interrupteur de protection en écriture et assurez-vous qu’il est désactivé.";
 "app_album_restore_write_error_read_ony" = "Lecture seule";

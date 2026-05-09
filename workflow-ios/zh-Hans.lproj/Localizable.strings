@@ -430,6 +430,7 @@
 "app_album_restore_insufficient_phone_space" = "手机存储空间不足";
 "app_album_restore_insufficient_phone_space_msg" = "已还原 %s / %s，请释放空间后重试。";
 "app_album_restore_insufficient_phone_space_msg_ios" = "已还原 %@ / %@，请释放空间后重试。";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ / %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "请释放空间后重试。";
 "app_album_restore_write_error_first_msg" = "外接设备为只读，请检查写保护开关并确保已关闭。";
 "app_album_restore_write_error_read_ony" = "只读";

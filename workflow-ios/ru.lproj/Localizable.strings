@@ -432,6 +432,7 @@
 "app_album_restore_insufficient_phone_space" = "Недостаточно места на телефоне";
 "app_album_restore_insufficient_phone_space_msg" = "%s из %s восстановлено. Освободите место и попробуйте снова.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ из %@ восстановлено. Освободите место и попробуйте снова.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ из %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Освободите место и попробуйте снова.";
 "app_album_restore_write_error_first_msg" = "Внешний накопитель доступен только для чтения. Проверьте переключатель защиты от записи и убедитесь, что он выключен.";
 "app_album_restore_write_error_read_ony" = "Только для чтения";

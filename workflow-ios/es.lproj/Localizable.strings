@@ -429,6 +429,7 @@
 "app_album_restore_insufficient_phone_space" = "Espacio insuficiente en el teléfono";
 "app_album_restore_insufficient_phone_space_msg" = "Se restauraron %s de %s. Libere espacio e inténtelo de nuevo.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "Se restauraron %@ de %@. Libere espacio e inténtelo de nuevo.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ de %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Libere espacio e inténtelo de nuevo.";
 "app_album_restore_write_error_first_msg" = "La unidad externa es de solo lectura. Verifique el interruptor de protección contra escritura y asegúrese de que esté desactivado.";
 "app_album_restore_write_error_read_ony" = "Solo lectura";

@@ -433,6 +433,7 @@
 "app_album_restore_insufficient_phone_space" = "電話儲存空間不足";
 "app_album_restore_insufficient_phone_space_msg" = "已還原 %s / %s，請釋放空間後再試。";
 "app_album_restore_insufficient_phone_space_msg_ios" = "已還原 %@ / %@，請釋放空間後再試。";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ / %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "請釋放空間後再試。";
 "app_album_restore_write_error_first_msg" = "外接裝置為唯讀模式，請檢查寫入保護開關並確保已關閉。";
 "app_album_restore_write_error_read_ony" = "唯讀";

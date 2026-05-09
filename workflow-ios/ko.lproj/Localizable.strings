@@ -432,6 +432,7 @@
 "app_album_restore_insufficient_phone_space" = "휴대폰 저장 공간 부족";
 "app_album_restore_insufficient_phone_space_msg" = "%s / %s개가 복원되었습니다. 공간을 확보한 후 다시 시도하세요.";
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ / %@개가 복원되었습니다. 공간을 확보한 후 다시 시도하세요.";
+"app_album_restore_insufficient_phone_space_bold_msg" = "%@ / %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "공간을 확보한 후 다시 시도하세요.";
 "app_album_restore_write_error_first_msg" = "외장 드라이브가 읽기 전용입니다. 쓰기 보호 스위치를 확인하고 해제하세요.";
 "app_album_restore_write_error_read_ony" = "읽기 전용";

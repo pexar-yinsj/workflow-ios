@@ -635,7 +635,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
 //            }
             
             
-            let boldStr = String(completedCount)
+            let boldStr = String(originalCount)
             let description = String(
                 format: "app_album_restore_cancle_msg_ios".lx_localized(),
                 boldStr
@@ -655,6 +655,51 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     
     // Restore失败处理：部分失败 / 全部失败
     @objc private func handleRestoreFailure(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            guard let userInfo = notification.userInfo,
+                  let failedItems = userInfo["failed"] as? Int,
+                  let totalItems = userInfo["total"] as? Int,
+                  let completedCount = userInfo["completedCount"] as? Int else {
+                return
+            }
+            
+            let skippedCount = userInfo["skipped"] as? Int ?? 0
+            let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
+            let reason = userInfo["reason"] as? LXRestoreStopReason ?? .none
+            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) reason:\(reason)")
+            
+            var title = "app_album_write_error_title".lx_localized()
+            var descriptionStr =  NSMutableAttributedString()
+            let readOnlyErrorStr = "app_album_restore_write_error_first_msg".lx_localized().boldSubstring(substring: "app_album_restore_write_error_read_ony".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
+            let useErrorStr = "app_album_restore_write_error_second_msg".lx_localized().boldSubstring(substring: "app_album_restore_write_error_used".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
+            descriptionStr.append(readOnlyErrorStr)
+            descriptionStr.append(useErrorStr)
+            
+            if reason == .notEnoughSpace {
+                title = "app_album_restore_insufficient_phone_space".lx_localized()
+                descriptionStr = (originalCount == 1) ?
+                "app_album_restore_single_insufficient_phone_space_msg".lx_localized().boldSubstring(substring: "", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2)) :
+                String(
+                    format: "app_album_restore_insufficient_phone_space_msg_ios".lx_localized(),
+                    completedCount,
+                    originalCount
+                ).boldSubstring(substring: "app_album_restore_insufficient_phone_space_bold_msg".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
+            }
+            
+            LXAlertView.showLXAlertView(topImageName: "connection_error",
+                                        title: title,
+                                        description: nil,
+                                        attributedDescription: descriptionStr,
+                                        allowBtnTitle: "ok".lx_localized(),
+                                        cancleBtnTitle: nil,
+                                        allowCallback: nil,
+                                        cancleCallBack: nil)
+        }
+    }
+    
+    @objc private func handleRestoreFailure_old(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             
@@ -737,6 +782,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             )
         }
     }
+
     
     @objc private func handleRestoreCancelled(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
