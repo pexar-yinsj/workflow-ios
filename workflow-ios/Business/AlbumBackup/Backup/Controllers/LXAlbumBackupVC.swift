@@ -650,6 +650,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                         cancleBtnTitle: nil,
                                         allowCallback: nil,
                                         cancleCallBack: nil)
+            LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: true, msg: "app_album_restore_success_tip".lx_localized())
         }
     }
     
@@ -696,6 +697,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                         cancleBtnTitle: nil,
                                         allowCallback: nil,
                                         cancleCallBack: nil)
+            LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_restore_fail_tip".lx_localized())
         }
     }
     

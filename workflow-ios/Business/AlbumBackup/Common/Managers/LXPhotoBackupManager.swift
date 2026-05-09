@@ -1084,7 +1084,8 @@ extension LXPhotoBackupManager {
         // 检查备份状态
         if isNotificationAccessGranted == true {
             let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
-            if [.backuping, .checking].contains(currentStatus) {
+            let currentRestoreStatus = LXPhotosAccess.shared?.currentRestoreStatus
+            if [.backuping, .checking].contains(currentStatus) || [.restoring].contains(currentRestoreStatus) {
                 LXLocalNotificationService.shared.pushLocalNotificationsWhenAppEnterBackground()
             }
         }
