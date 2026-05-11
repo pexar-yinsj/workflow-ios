@@ -436,3 +436,6 @@
 "app_album_restore_write_error_read_ony" = "只读";
 "app_album_restore_write_error_second_msg" = "部分文件被其他应用占用，无法写入。";
 "app_album_restore_write_error_used" = "被其他应用占用";
+"app_album_restore_total_files_count" = "总计 %@ 项";
+"app_album_restore_success_tip" = "恢复完成！点击了解更多详情。";
+"app_album_restore_fail_tip" = "恢复失败，点击了解更多详情。";

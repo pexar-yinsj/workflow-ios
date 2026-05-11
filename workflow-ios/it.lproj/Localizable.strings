@@ -439,3 +439,6 @@
 "app_album_restore_write_error_read_ony" = "Sola lettura";
 "app_album_restore_write_error_second_msg" = "Alcuni file sono utilizzati da un'altra app e non possono essere scritti.";
 "app_album_restore_write_error_used" = "Utilizzato da un'altra app";
+"app_album_restore_total_files_count" = "Totale %@ elementi";
+"app_album_restore_success_tip" = "Ripristino completato! Tocca per maggiori dettagli.";
+"app_album_restore_fail_tip" = "Ripristino fallito. Tocca per maggiori dettagli.";

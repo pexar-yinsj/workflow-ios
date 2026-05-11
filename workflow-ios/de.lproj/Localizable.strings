@@ -436,3 +436,6 @@
 "app_album_restore_write_error_read_ony" = "Schreibgeschützt";
 "app_album_restore_write_error_second_msg" = "Einige Dateien werden von einer anderen App verwendet und können nicht geschrieben werden.";
 "app_album_restore_write_error_used" = "Wird von einer anderen App verwendet";
+"app_album_restore_total_files_count" = "Insgesamt %@ Elemente";
+"app_album_restore_success_tip" = "Wiederherstellung abgeschlossen! Tippen für weitere Details.";
+"app_album_restore_fail_tip" = "Wiederherstellung fehlgeschlagen. Tippen für weitere Details.";

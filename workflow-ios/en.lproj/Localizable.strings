@@ -437,3 +437,6 @@
 "app_album_restore_write_error_read_ony" = "Read-only";
 "app_album_restore_write_error_second_msg" = "Some files are being used by another app and cannot be written.";
 "app_album_restore_write_error_used" = "In use by another app";
+"app_album_restore_total_files_count" = "Total %@ items";
+"app_album_restore_success_tip" = "Restore complete! Tap for more details.";
+"app_album_restore_fail_tip" = "Restore failed. Tap for more details.";

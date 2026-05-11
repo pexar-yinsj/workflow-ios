@@ -438,3 +438,6 @@
 "app_album_restore_write_error_read_ony" = "읽기 전용";
 "app_album_restore_write_error_second_msg" = "일부 파일은 다른 앱에서 사용 중이어서 쓸 수 없습니다.";
 "app_album_restore_write_error_used" = "다른 앱에서 사용 중";
+"app_album_restore_total_files_count" = "총 %@개 항목";
+"app_album_restore_success_tip" = "복원 완료! 자세한 내용을 보려면 탭하세요.";
+"app_album_restore_fail_tip" = "복원 실패. 자세한 내용을 보려면 탭하세요.";

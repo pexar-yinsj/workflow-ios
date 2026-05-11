@@ -430,3 +430,6 @@
 "app_album_restore_write_error_read_ony" = "Somente leitura";
 "app_album_restore_write_error_second_msg" = "Alguns ficheiros estão a ser usados por outra aplicação e não podem ser gravados.";
 "app_album_restore_write_error_used" = "Usado por outra aplicação";
+"app_album_restore_total_files_count" = "Total %@ itens";
+"app_album_restore_success_tip" = "Restauração completa! Toque para mais detalhes.";
+"app_album_restore_fail_tip" = "Falha na restauração. Toque para mais detalhes.";
