@@ -654,137 +654,111 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
         }
     }
     
-    // Restore失败处理：部分失败 / 全部失败
+    // Restore失败处理：部分失败 / 全部失败    
     @objc private func handleRestoreFailure(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            
+
             guard let userInfo = notification.userInfo,
                   let failedItems = userInfo["failed"] as? Int,
                   let totalItems = userInfo["total"] as? Int,
                   let completedCount = userInfo["completedCount"] as? Int else {
                 return
             }
-            
+
             let skippedCount = userInfo["skipped"] as? Int ?? 0
             let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
             let reason = userInfo["reason"] as? LXRestoreStopReason ?? .none
-            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) reason:\(reason)")
+
+            let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
             
-            var title = "app_album_write_error_title".lx_localized()
-            var descriptionStr =  NSMutableAttributedString()
-            let readOnlyErrorStr = "app_album_restore_write_error_first_msg".lx_localized().boldSubstring(substring: "app_album_restore_write_error_read_ony".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
-            let useErrorStr = "app_album_restore_write_error_second_msg".lx_localized().boldSubstring(substring: "app_album_restore_write_error_used".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
-            descriptionStr.append(readOnlyErrorStr)
-            descriptionStr.append(useErrorStr)
-            
-            if reason == .notEnoughSpace {
+            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) reason:\(reason) isBackupedSSDAccessible:\(isBackupedSSDAccessible)")
+
+            let title: String
+            let descriptionStr: NSMutableAttributedString
+
+            switch reason {
+            case .externalDriveDisconnected:
+                title = "app_album_connection_error_title".lx_localized()
+                descriptionStr = "app_album_restore_external_drive_disconnected_msg"
+                    .lx_localized()
+                    .boldSubstring(
+                        substring: "",
+                        normalFontSize: 15,
+                        boldFontSize: 15,
+                        color: getLexarColor(type: .color_text2)
+                    )
+
+            case .notEnoughSpace:
                 title = "app_album_restore_insufficient_phone_space".lx_localized()
-                descriptionStr = (originalCount == 1) ?
-                "app_album_restore_single_insufficient_phone_space_msg".lx_localized().boldSubstring(substring: "", normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2)) :
-                String(
-                    format: "app_album_restore_insufficient_phone_space_msg_ios".lx_localized(),
-                    completedCount,
-                    originalCount
-                ).boldSubstring(substring: "app_album_restore_insufficient_phone_space_bold_msg".lx_localized(), normalFontSize: 15, boldFontSize: 15, color: getLexarColor(type: .color_text2))
-            }
-            
-            LXAlertView.showLXAlertView(topImageName: "connection_error",
-                                        title: title,
-                                        description: nil,
-                                        attributedDescription: descriptionStr,
-                                        allowBtnTitle: "ok".lx_localized(),
-                                        cancleBtnTitle: nil,
-                                        allowCallback: nil,
-                                        cancleCallBack: nil)
-            LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(backupSuccess: false, msg: "app_album_restore_fail_tip".lx_localized())
-        }
-    }
-    
-    @objc private func handleRestoreFailure_old(_ notification: Notification) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            
-            guard let userInfo = notification.userInfo,
-                  let failedItems = userInfo["failed"] as? Int,
-                  let totalItems = userInfo["total"] as? Int,
-                  let completedCount = userInfo["completedCount"] as? Int else {
-                return
-            }
-            
-            let skippedCount = userInfo["skipped"] as? Int ?? 0
-            let originalCount = userInfo["originalCount"] as? Int ?? totalItems + skippedCount
-            let reason = userInfo["reason"] as? LXRestoreStopReason ?? .none
-            
-            logInfo("[handleRestoreFailure] original:\(originalCount) total:\(totalItems) completed:\(completedCount) failed:\(failedItems) skipped:\(skippedCount) reason:\(reason)")
-            
-            let icon = UIImage(named: "connection_error")
-            
-            // TODO:Comic 先加在这里展示，待补充翻译文案
-            func appendReasonIfNeeded(_ description: String) -> String {
-                guard reason != .none else { return description }
-                return "\(description)\n\nReason: \(reason)"
-            }
-            
-            // 场景1：部分成功，部分失败
-            if completedCount > 0 && failedItems > 0 {
-                self.statusView.configure(with: .completedWithError(failed: failedItems, total: totalItems))
-                
-                let baseDescription: String
-                if skippedCount > 0 {
-                    baseDescription = String(
-                        format: "app_album_restore_part_fail_with_skipped_tip".lx_localized(),
-                        completedCount,
-                        failedItems,
-                        skippedCount
-                    )
-                } else if totalItems > 1 {
-                    baseDescription = String(
-                        format: "app_album_restore_part_fail_tip".lx_localized(),
-                        completedCount,
-                        failedItems
-                    )
+
+                if originalCount == 1 {
+                    descriptionStr = "app_album_restore_single_insufficient_phone_space_msg"
+                        .lx_localized()
+                        .boldSubstring(
+                            substring: "",
+                            normalFontSize: 15,
+                            boldFontSize: 15,
+                            color: getLexarColor(type: .color_text2)
+                        )
                 } else {
-                    baseDescription = "app_album_restore_failed".lx_localized()
+                    descriptionStr = String(
+                        format: "app_album_restore_insufficient_phone_space_msg_ios".lx_localized(),
+                        completedCount,
+                        originalCount
+                    ).boldSubstring(
+                        substring: "app_album_restore_insufficient_phone_space_bold_msg".lx_localized(),
+                        normalFontSize: 15,
+                        boldFontSize: 15,
+                        color: getLexarColor(type: .color_text2)
+                    )
                 }
+
+            default:
+                title = "app_album_connection_error_title".lx_localized()
+
+                descriptionStr = NSMutableAttributedString()
+                descriptionStr.append(
+                    "app_album_restore_write_error_first_msg"
+                        .lx_localized()
+                        .boldSubstring(
+                            substring: "app_album_restore_write_error_read_ony".lx_localized(),
+                            normalFontSize: 15,
+                            boldFontSize: 15,
+                            color: getLexarColor(type: .color_text2)
+                        )
+                )
+                descriptionStr.append(
+                    "app_album_restore_write_error_second_msg"
+                        .lx_localized()
+                        .boldSubstring(
+                            substring: "app_album_restore_write_error_used".lx_localized(),
+                            normalFontSize: 15,
+                            boldFontSize: 15,
+                            color: getLexarColor(type: .color_text2)
+                        )
+                )
                 
-                LXCustomAlertView.showCustomAlert(
-                    icon: icon!,
-                    title: "app_album_restore_partial_complete".lx_localized(),
-                    description: appendReasonIfNeeded(baseDescription),
-                    buttonText: "ok".lx_localized()
-                )
-                return
+                
             }
-            
-            // 场景2：全部失败
-            self.statusView.configure(with: .failed(error: nil))
-            
-            let baseDescription: String
-            if skippedCount > 0 {
-                baseDescription = String(
-                    format: "app_album_restore_all_fail_with_skipped_tip".lx_localized(),
-                    failedItems,
-                    skippedCount
-                )
-            } else if totalItems > 1 {
-                baseDescription = String(
-                    format: "app_album_restore_all_fail_tip".lx_localized(),
-                    failedItems
-                )
-            } else {
-                baseDescription = "app_album_restore_failed".lx_localized()
-            }
-            
-            LXCustomAlertView.showCustomAlert(
-                icon: icon!,
-                title: "app_album_restore_failed_title".lx_localized(),
-                description: appendReasonIfNeeded(baseDescription),
-                buttonText: "ok".lx_localized()
+
+            LXAlertView.showLXAlertView(
+                topImageName: "connection_error",
+                title: title,
+                description: nil,
+                attributedDescription: descriptionStr,
+                allowBtnTitle: "ok".lx_localized(),
+                cancleBtnTitle: nil,
+                allowCallback: nil,
+                cancleCallBack: nil
+            )
+
+            LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(
+                backupSuccess: false,
+                msg: "app_album_restore_fail_tip".lx_localized()
             )
         }
     }
-
     
     @objc private func handleRestoreCancelled(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in

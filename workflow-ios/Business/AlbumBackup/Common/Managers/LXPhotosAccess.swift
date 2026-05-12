@@ -13,13 +13,16 @@ import SDWebImageWebPCoder
 // 专用错误码
 enum LXRestoreError: Int {
     case missingFileOnExternalDrive = 90111
+    case externalDriveDisconnected = 90112
 }
 
-enum LXRestoreStopReason: Equatable {
+enum LXRestoreStopReason {
     case none
     case userCancelled
-    case notEnoughSpace
     case photoLibraryError
+    case notEnoughSpace
+    case externalDriveDisconnected
+    case sourceFileMissing
     case unknownError
 }
 
@@ -1332,11 +1335,27 @@ class LXPhotosAccess {
 }
 
 extension NSError {
-   static func lx_missingFileError(_ path: String) -> NSError {
+    // 单个文件缺失错误
+    static func lx_missingFileError(_ path: String) -> NSError {
         NSError(
             domain: "com.lexar.restore",
             code: LXRestoreError.missingFileOnExternalDrive.rawValue,
-            userInfo: [NSLocalizedDescriptionKey: "Source file not found: \(path)"]
+            userInfo: [
+                NSLocalizedDescriptionKey:
+                    "Source file not found: \(path)"
+            ]
+        )
+    }
+
+    // 整个磁盘连接错误，断开或者其他不能访问的情况
+    static func lx_externalDriveDisconnectedError() -> NSError {
+        NSError(
+            domain: "com.lexar.restore",
+            code: LXRestoreError.externalDriveDisconnected.rawValue,
+            userInfo: [
+                NSLocalizedDescriptionKey:
+                    "External drive disconnected"
+            ]
         )
     }
 }

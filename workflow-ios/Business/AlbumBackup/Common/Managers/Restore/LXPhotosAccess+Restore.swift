@@ -304,7 +304,7 @@ extension LXPhotosAccess {
                             finish()
                             return
                         }
-                        
+
                         autoreleasepool {
                             let identifier = item.asset?.localIdentifier
                                 ?? item.fileAssetIdentifier
@@ -328,9 +328,16 @@ extension LXPhotosAccess {
                                     progressManager.markFailed()
                                     
                                     if self.isTerminalRestoreError(error) {
-                                        let reason: LXRestoreStopReason = self.isPhotoLibraryNotEnoughSpaceError(error)
-                                        ? .notEnoughSpace
-                                        : .photoLibraryError
+                                        
+                                        let reason: LXRestoreStopReason
+                                        
+                                        if self.isPhotoLibraryNotEnoughSpaceError(error) {
+                                            reason = .notEnoughSpace
+                                        } else if self.isExternalDriveDisconnectedError(error) {
+                                            reason = .externalDriveDisconnected
+                                        } else {
+                                            reason = .photoLibraryError
+                                        }
                                         
                                         logError("[batchRestoreMediaItemsToAlbum] terminal restore error, reason:\(reason), error:\(String(describing: error))")
                                         
@@ -339,6 +346,7 @@ extension LXPhotosAccess {
                                             terminalError: error
                                         )
                                     }
+                                    
                                 }
                                 
                                 let completed = progressManager.getFinishedCount()
@@ -413,7 +421,7 @@ extension LXPhotosAccess {
                 return
             }
             guard fileExists(img) else {
-                completion(false, NSError.lx_missingFileError(img.path))
+                completion(false, restoreSourceFileError(path: img.path))
                 return
             }
             restoreImageToAlbumInternal(imageUrl: img, album: album, completion: completion)
@@ -424,11 +432,11 @@ extension LXPhotosAccess {
                 return
             }
             guard fileExists(img) else {
-                completion(false, NSError.lx_missingFileError(img.path))
+                completion(false, restoreSourceFileError(path: img.path))
                 return
             }
             guard fileExists(vid) else {
-                completion(false, NSError.lx_missingFileError(vid.path))
+                completion(false, restoreSourceFileError(path: vid.path))
                 return
             }
             restoreLivePhotoToAlbumInternal(imageUrl: img, videoUrl: vid, album: album, completion: completion)
@@ -439,7 +447,7 @@ extension LXPhotosAccess {
                 return
             }
             guard fileExists(video) else {
-                completion(false, NSError.lx_missingFileError(video.path))
+                completion(false, restoreSourceFileError(path: video.path))
                 return
             }
             restoreVideoToAlbumInternal(videoUrl: video, album: album, completion: completion)
@@ -519,6 +527,7 @@ extension LXPhotosAccess {
     // MARK: -- Hanlde Retore Error
     private func isTerminalRestoreError(_ error: Error?) -> Bool {
         return isPhotoLibraryNotEnoughSpaceError(error)
+            || isExternalDriveDisconnectedError(error)
     }
 
     private func isPhotoLibraryNotEnoughSpaceError(_ error: Error?) -> Bool {
@@ -536,6 +545,28 @@ extension LXPhotosAccess {
         }
         
         return false
+    }
+    
+    private func isExternalDriveDisconnectedError(_ error: Error?) -> Bool {
+        guard let nsError = error as NSError? else { return false }
+
+        return nsError.domain == "com.lexar.restore"
+            && nsError.code == LXRestoreError.externalDriveDisconnected.rawValue
+    }
+
+    private func isMissingFileError(_ error: Error?) -> Bool {
+        guard let nsError = error as NSError? else { return false }
+
+        return nsError.domain == "com.lexar.restore"
+            && nsError.code == LXRestoreError.missingFileOnExternalDrive.rawValue
+    }
+    
+    private func restoreSourceFileError(path: String) -> NSError {
+        if LXPhotoBackupManager.shared?.isBackupedSSDAccessible() == false {
+            return NSError.lx_externalDriveDisconnectedError()
+        }
+
+        return NSError.lx_missingFileError(path)
     }
     
     // 过滤掉已还原的照片

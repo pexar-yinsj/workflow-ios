@@ -1241,7 +1241,6 @@ extension LXMediaListBaseView: UICollectionViewDelegate, UICollectionViewDataSou
     }
         
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        print(message: "[Comic-collectionView]--didSelectItemAt isInSelectMode:\(isInSelectMode)")
         if currentFilterType == .filter_view_year {
             self.currentFilterType = FilterRuleType.filter_view_month
             // If in year view, switch to month view and regroup items by month

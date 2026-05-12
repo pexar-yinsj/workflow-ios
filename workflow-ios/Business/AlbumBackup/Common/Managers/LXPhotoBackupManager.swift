@@ -2458,7 +2458,7 @@ extension LXPhotoBackupManager {
 
             // 仅当资源本地不可用且存储在 iCloud 时，才返回 true
             if !isLocallyAvailable && isInCloud {
-                print("[isAssetOnlyInCloud]-isLocallyAvailable :\(isLocallyAvailable) isInCloud :\(isInCloud)")
+//                print("[isAssetOnlyInCloud]-isLocallyAvailable :\(isLocallyAvailable) isInCloud :\(isInCloud)")
                 return true
             }
         }

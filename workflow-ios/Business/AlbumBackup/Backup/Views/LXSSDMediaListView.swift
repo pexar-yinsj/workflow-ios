@@ -266,7 +266,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         let isYearView = (currentFilterType == .filter_view_year)
         let targetSize = changeSize() // Calculate the size
         let hasRestored = LXPhotosAccess.shared?.isMediaItemRestored(mediaItem)
-        logDebug("[LXSSDMediaListView]--isMediaItemRestored :\(hasRestored)")
+//        logDebug("[LXSSDMediaListView]--isMediaItemRestored :\(hasRestored)")
         cell.configureExternalMedia(mediaItem: mediaItem, targetSize: targetSize, desUrl: ssdUrl, isYearView: isYearView,useCacheOnly: isScrolling)
     }
     
