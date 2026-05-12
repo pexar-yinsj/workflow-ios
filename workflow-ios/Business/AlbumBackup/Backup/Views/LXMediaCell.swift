@@ -207,6 +207,7 @@ class LXMediaCell: UICollectionViewCell {
     // 点击了备份的 button 开始备份
     @objc private func clickBackupBtn () {
         let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
+        let currentRestoreStatus = LXPhotosAccess.shared?.currentRestoreStatus
         let isBackupedSSDAccessible = LXPhotoBackupManager.shared?.isBackupedSSDAccessible() ?? false
         
         // 连接异常
@@ -226,7 +227,11 @@ class LXMediaCell: UICollectionViewCell {
         }
         
         
-        if !isBackupedSSDAccessible || self.isSelectable || [.backuping, .checking].contains(currentStatus) || (self.mediaItem == nil) {
+        if !isBackupedSSDAccessible ||
+            self.isSelectable ||
+            [.backuping, .checking].contains(currentStatus) ||
+            [.restoring].contains(currentRestoreStatus) ||
+            (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击
             return
         }

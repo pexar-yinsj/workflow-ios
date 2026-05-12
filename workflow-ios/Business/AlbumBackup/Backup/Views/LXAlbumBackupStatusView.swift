@@ -552,7 +552,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                       descriptionLabel.text = calculateEstimatedTime(remainingTime: remainingTime, speed: speed)
                   } else {
                       descriptionLabel.isHidden = false
-                      descriptionLabel.text = String(format: "app_album_restore_total_files_count".lx_localized(), total)
+                      descriptionLabel.text = String(format: "app_album_restore_total_files_count".lx_localized(), String(total))
                   }
                   
                   descriptionLabel.numberOfLines = 1

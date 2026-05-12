@@ -463,7 +463,7 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         guard gestureRecognizer.state == .began else { return }
         
         let currentStatus = LXPhotoBackupManager.shared?.currentBackupStatus
-        if [.backuping, .checking].contains(currentStatus){
+        if [.backuping, .checking].contains(currentStatus) {
             // 备份中、扫描中时不能进入多选模式
             let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip".lx_localized() : "app_album_loading_try_later".lx_localized()
             DispatchQueue.main.async {
@@ -478,6 +478,24 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
             }
             return
         }
+        
+        let currentRestoreStatus = LXPhotosAccess.shared?.currentRestoreStatus
+        if [.restoring].contains(currentRestoreStatus) {
+            // 还原中时不能进入多选模式
+            let msg = "app_album_restore_task_in_progress_tip".lx_localized()
+            DispatchQueue.main.async {
+                LXCustomToast.shared.show(
+                    message: msg.lx_localized(),
+                    icon: nil,
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: true,
+                    bottomOffset: kScreenHeight/2 + 48
+                )
+            }
+            return
+        }
+        
         
         // 年模式或者已经处在选择模式时不能进入选择模式
         if currentFilterType == .filter_view_year || isInSelectMode {
