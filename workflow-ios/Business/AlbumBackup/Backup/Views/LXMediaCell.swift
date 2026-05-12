@@ -230,11 +230,38 @@ class LXMediaCell: UICollectionViewCell {
         if !isBackupedSSDAccessible ||
             self.isSelectable ||
             [.backuping, .checking].contains(currentStatus) ||
-            [.restoring].contains(currentRestoreStatus) ||
             (self.mediaItem == nil) {
-            // 备份中、扫描中时不能点击
+            // 备份中、扫描中时不能点击备份
+            let msg = (currentStatus == .backuping) ? "app_album_task_in_progress_tip".lx_localized() : "app_album_loading_try_later".lx_localized()
+            DispatchQueue.main.async {
+                LXCustomToast.shared.show(
+                    message: msg.lx_localized(),
+                    icon: nil,
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: true,
+                    bottomOffset: kScreenHeight/2 + 48
+                )
+            }
             return
         }
+        
+        if [.restoring].contains(currentRestoreStatus) {
+            // 还原中时不能点击备份
+            let msg = "app_album_restore_task_in_progress_tip".lx_localized()
+            DispatchQueue.main.async {
+                LXCustomToast.shared.show(
+                    message: msg.lx_localized(),
+                    icon: nil,
+                    isLoading: false,
+                    duration: 3.0,
+                    interaction: true,
+                    bottomOffset: kScreenHeight/2 + 48
+                )
+            }
+            return
+        }
+        
         // 开始备份
         backupStatusBtnClickedClosure?(self.mediaItem!)
     }
