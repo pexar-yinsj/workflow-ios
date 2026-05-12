@@ -90,6 +90,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     private var titleBottomConstraint: Constraint?
     private var titleRightNoArrowConstraint: Constraint?
     private var titleRightWithArrowConstraint: Constraint?
+    private var descriptionBottomConstraint: Constraint?
+
     
     private var titleLeftNoIconConstraint: Constraint?
     private var titleLeftWithIconConstraint: Constraint?
@@ -249,7 +251,8 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
             make.left.equalTo(iconImageView.snp.right).offset(12)
             make.top.equalTo(titleLabel.snp.bottom).offset(4)
             make.right.equalTo(arrowImageView.snp.left).offset(-12)
-            make.bottom.equalTo(-12)
+//            make.bottom.equalTo(-12)
+            self.descriptionBottomConstraint = make.bottom.equalTo(-12).constraint
         }
         
         // Layout for progressBar
@@ -743,19 +746,6 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
     }
     
     // Helper method to center title when description is hidden
-//    private func updateTitleLabelCentering(_ center: Bool) {
-//        if center {
-//            titleTopConstraint?.activate()
-//            titleBottomConstraint?.activate()
-//            titleRightNoArrowConstraint?.activate()
-//            titleRightWithArrowConstraint?.deactivate()
-//        } else {
-//            titleBottomConstraint?.deactivate()
-//            titleTopConstraint?.activate()
-//            titleRightNoArrowConstraint?.deactivate()
-//            titleRightWithArrowConstraint?.activate()
-//        }
-//    }
     private func updateTitleLabelCentering(_ center: Bool) {
         // ----- right side logic -----
         if self.pagesSource == .backupList {
@@ -770,14 +760,21 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                 titleRightWithArrowConstraint?.activate()
             }
         }
-
+        
+        if center {
+            descriptionBottomConstraint?.deactivate()
+        } else {
+            descriptionBottomConstraint?.activate()
+        }
         // ----- top / bottom constraints -----
         if center {
             titleTopConstraint?.activate()
             titleBottomConstraint?.activate()
+            descriptionBottomConstraint?.deactivate()
         } else {
-            titleBottomConstraint?.deactivate()
             titleTopConstraint?.activate()
+            titleBottomConstraint?.deactivate()
+            descriptionBottomConstraint?.activate()
         }
 
         // ----- left constraints -----

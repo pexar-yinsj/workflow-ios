@@ -302,18 +302,16 @@ class LXMediaListBaseView: LXBaseView, LXMediaFilterViewDelegate, UIGestureRecog
         collectionView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
         // 将 collectionView 添加到主视图
         addSubview(collectionView)
-        addSubview(filterView) // filterView 独立于 collectionView
-        filterView.isHidden = true
+
         if listType == .drive {
             addSubview(storageView) // storageView 仅在 .drive 模式下显示
 //            addSubview(deviceTabBarView)
         }
         // 设置 storageView 和 filterView 布局
         updateHeaderViewLayout()
-        // 设置 collectionView 的初始 contentInset，确保其内容不会被 storageView 遮挡
-//        let topInset = listType == .drive ? storageView.frame.height + 16 : 0
-//        collectionView.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)
-        
+
+        addSubview(filterView) // filterView 独立于 collectionView
+        filterView.isHidden = true
         updateCollectionViewTopInset()
     }
     
