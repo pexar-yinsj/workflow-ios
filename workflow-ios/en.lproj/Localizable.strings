@@ -440,3 +440,4 @@
 "app_album_restore_total_files_count" = "Total %@ items";
 "app_album_restore_success_tip" = "Restore complete! Tap for more details.";
 "app_album_restore_fail_tip" = "Restore failed. Tap for more details.";
+"app_album_restore_task_in_progress_tip" = "Restore in progress. Please wait.";

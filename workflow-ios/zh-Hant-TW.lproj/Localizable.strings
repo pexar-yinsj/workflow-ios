@@ -441,3 +441,4 @@
 "app_album_restore_total_files_count" = "總計 %@ 個項目";
 "app_album_restore_success_tip" = "還原完成！點按以查看更多詳細資訊。";
 "app_album_restore_fail_tip" = "還原失敗。點按以查看更多詳細資訊。";
+"app_album_restore_task_in_progress_tip" = "還原進行中,請稍候";

@@ -441,3 +441,4 @@
 "app_album_restore_total_files_count" = "총 %@개 항목";
 "app_album_restore_success_tip" = "복원 완료! 자세한 내용을 보려면 탭하세요.";
 "app_album_restore_fail_tip" = "복원 실패. 자세한 내용을 보려면 탭하세요.";
+"app_album_restore_task_in_progress_tip" = "복원 중입니다. 기다려 주세요.";
