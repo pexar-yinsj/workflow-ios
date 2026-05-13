@@ -434,9 +434,9 @@
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ sur %@ ont été restaurés. Libérez de l’espace et réessayez.";
 "app_album_restore_insufficient_phone_space_bold_msg" = "%@ sur %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Libérez de l’espace et réessayez.";
-"app_album_restore_write_error_first_msg" = "Le disque externe est en lecture seule. Vérifiez l’interrupteur de protection en écriture et assurez-vous qu’il est désactivé.";
+"app_album_restore_write_error_first_msg" = "1. Le disque externe est en lecture seule. Vérifiez l’interrupteur de protection en écriture et assurez-vous qu’il est désactivé.\n\n";
 "app_album_restore_write_error_read_ony" = "Lecture seule";
-"app_album_restore_write_error_second_msg" = "Certains fichiers sont utilisés par une autre application et ne peuvent pas être écrits.";
+"app_album_restore_write_error_second_msg" = "2. Certains fichiers sont utilisés par une autre application et ne peuvent pas être écrits.";
 "app_album_restore_write_error_used" = "Utilisé par une autre application";
 "app_album_restore_total_files_count" = "Total %@ éléments";
 "app_album_restore_success_tip" = "Restauration terminée ! Appuyez pour plus de détails.";

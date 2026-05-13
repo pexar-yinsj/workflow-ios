@@ -301,6 +301,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                                             allowCallback: okAction,
                                             cancleCallBack: cancleAction)
             }
+        } else {
+            self.startBatchRestore(mediaItems: mediaItems)
         }
     }
     
@@ -676,11 +678,13 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
 
             let title: String
             let descriptionStr: NSMutableAttributedString
+            let icon: String
 
             switch reason {
             case .externalDriveDisconnected:
+                icon = "connection_error"
                 title = "app_album_connection_error_title".lx_localized()
-                descriptionStr = "app_album_restore_external_drive_disconnected_msg"
+                descriptionStr = "app_album_connection_error_dialog_tip"
                     .lx_localized()
                     .boldSubstring(
                         substring: "",
@@ -693,6 +697,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 title = "app_album_restore_insufficient_phone_space".lx_localized()
 
                 if originalCount == 1 {
+                    icon = "connection_error"
                     descriptionStr = "app_album_restore_single_insufficient_phone_space_msg"
                         .lx_localized()
                         .boldSubstring(
@@ -702,6 +707,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                             color: getLexarColor(type: .color_text2)
                         )
                 } else {
+                    icon = "common_error"
                     descriptionStr = String(
                         format: "app_album_restore_insufficient_phone_space_msg_ios".lx_localized(),
                         completedCount,
@@ -715,8 +721,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                 }
 
             default:
-                title = "app_album_connection_error_title".lx_localized()
-
+                icon = "common_error"
+                title = "app_album_write_error_title".lx_localized()
                 descriptionStr = NSMutableAttributedString()
                 descriptionStr.append(
                     "app_album_restore_write_error_first_msg"
@@ -743,14 +749,15 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             }
 
             LXAlertView.showLXAlertView(
-                topImageName: "connection_error",
+                topImageName: icon,
                 title: title,
                 description: nil,
                 attributedDescription: descriptionStr,
                 allowBtnTitle: "ok".lx_localized(),
                 cancleBtnTitle: nil,
                 allowCallback: nil,
-                cancleCallBack: nil
+                cancleCallBack: nil,
+                descriptionAlignment: .left
             )
 
             LXLocalNotificationService.shared.pushLocalNotificationsWhenBackupFinish(

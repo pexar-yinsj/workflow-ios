@@ -434,9 +434,9 @@
 "app_album_restore_insufficient_phone_space_msg_ios" = "已還原 %@ / %@，請釋放空間後再試。";
 "app_album_restore_insufficient_phone_space_bold_msg" = "%@ / %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "請釋放空間後再試。";
-"app_album_restore_write_error_first_msg" = "外接裝置為唯讀模式，請檢查寫入保護開關並確認已關閉。";
+"app_album_restore_write_error_first_msg" = "1. 外接裝置為唯讀模式，請檢查寫入保護開關並確認已關閉。\n\n";
 "app_album_restore_write_error_read_ony" = "唯讀";
-"app_album_restore_write_error_second_msg" = "部分檔案正被其他應用程式使用，無法寫入。";
+"app_album_restore_write_error_second_msg" = "2. 部分檔案正被其他應用程式使用，無法寫入。";
 "app_album_restore_write_error_used" = "被其他應用程式使用";
 "app_album_restore_total_files_count" = "總計 %@ 個項目";
 "app_album_restore_success_tip" = "還原完成！點按以查看更多詳細資訊。";

@@ -431,9 +431,9 @@
 "app_album_restore_insufficient_phone_space_msg_ios" = "Se restauraron %@ de %@. Libere espacio e inténtelo de nuevo.";
 "app_album_restore_insufficient_phone_space_bold_msg" = "%@ de %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Libere espacio e inténtelo de nuevo.";
-"app_album_restore_write_error_first_msg" = "La unidad externa es de solo lectura. Verifique el interruptor de protección contra escritura y asegúrese de que esté desactivado.";
+"app_album_restore_write_error_first_msg" = "1. La unidad externa es de solo lectura. Verifique el interruptor de protección contra escritura y asegúrese de que esté desactivado.\n\n";
 "app_album_restore_write_error_read_ony" = "Solo lectura";
-"app_album_restore_write_error_second_msg" = "Algunos archivos están siendo utilizados por otra aplicación y no se pueden escribir.";
+"app_album_restore_write_error_second_msg" = "2. Algunos archivos están siendo utilizados por otra aplicación y no se pueden escribir.";
 "app_album_restore_write_error_used" = "Utilizado por otra aplicación";
 "app_album_restore_total_files_count" = "Total %@ elementos";
 "app_album_restore_success_tip" = "Restauración completa! Toca para más detalles.";

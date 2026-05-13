@@ -201,6 +201,7 @@ class LXAlertView: UIView {
             if let attributedString = attributedDescription, attributedString.length > 0 {
                 let descriptionLabel = alertView.descriptionLabel
                 descriptionLabel.attributedText = attributedString
+                descriptionLabel.textAlignment = descriptionAlignment ?? .center
                 alertContainerView.addSubview(descriptionLabel)
                 descriptionLabel.snp.makeConstraints { make in
                     if let previous = previousView {
