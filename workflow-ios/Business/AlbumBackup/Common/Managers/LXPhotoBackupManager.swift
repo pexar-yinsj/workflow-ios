@@ -106,13 +106,13 @@ class LXPhotoBackupManager {
     var needFormatConversion: Bool {
         get {
             return PhotoBackupQueueManager.photobackTransferQueue.sync {
-                print("[needFormatConversion--GET] Changed from \(_needFormatConversion)")
+//                logDebug("[needFormatConversion--GET] Changed from \(_needFormatConversion)")
                 return _needFormatConversion
             }
         }
         set {
             PhotoBackupQueueManager.photobackTransferQueue.sync {
-                print("[needFormatConversion--SET] Changed from \(_needFormatConversion) to \(newValue)")
+//                logDebug("[needFormatConversion--SET] Changed from \(_needFormatConversion) to \(newValue)")
                 _needFormatConversion = newValue
             }
         }
@@ -1990,7 +1990,7 @@ extension LXPhotoBackupManager {
                     return
                 }
 
-                print("[requestImageDataAndOrientation]--Returned dataUTI: \(dataUTI)")
+//                logDebug("[requestImageDataAndOrientation]--Returned dataUTI: \(dataUTI)")
 
                 var imageData = imgData
                 
