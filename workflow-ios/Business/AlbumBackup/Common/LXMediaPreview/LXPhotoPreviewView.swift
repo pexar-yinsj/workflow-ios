@@ -559,105 +559,6 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     
     
     // MARK: - Save && Delete && Backup Actions
-    
-    /// 点击保存后保存资源文件
-    private func saveMedia_old() {
-        guard let mediaItem = currentPlayingMediaItem else {
-            print("No media item available to save.")
-            isSaveProcessing = false
-            return
-        }
-        
-        if mediaSourceType == .externalSSD {
-            LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
-                guard let self = self else { return }
-                if !(status == .authorized) {
-                    // 非允许完全访问
-                    DispatchQueue.main.async {
-                        LXAlertView.showLXAlertView(topImageName: nil,
-                                                    title: nil,
-                                                    description: "app_album_no_permission_desc".lx_localized(),
-                                                    attributedDescription: nil,
-                                                    allowBtnTitle: "ok".lx_localized(),
-                                                    cancleBtnTitle: "",
-                                                    allowCallback: nil,
-                                                    cancleCallBack: nil)
-                    }
-                    return
-                }
-                
-                self.showLoadingToast(message: "saving".lx_localized())
-                
-                // 将选中的照片或视频保存到手机相册
-                LXPhotosAccess.shared?.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
-                    self.isSaveProcessing = false
-                    // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
-                    if success {
-                        self.showSucceedToast(message: "saved".lx_localized())
-                        // 自己保存照片到相册，2秒内忽略相册通知变化，不触发自动备份
-                        LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
-                        
-                        NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                    } else {
-                        print("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
-                        LXCustomToast.shared.hide(timeInterval: 0.0)
-                        if let error = error as NSError? {
-                            logDebug("Error saving media 保存失败: \(error.localizedDescription)")
-                            logDebug("Error saving media 错误代码: \(error.code)")
-                            logDebug("Error saving media 错误信息: \(error.userInfo)")
-
-                            if error.code == LXRestoreError.missingFileOnExternalDrive.rawValue {
-                                // 文件缺失，触发删除逻辑
-                                LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly([mediaItem]) { success, delError in
-                                    if success {
-                                        NotificationCenter.default.post(
-                                            name: .didDeleteMediaItemsFromExternalDrive,
-                                            object: nil,
-                                            userInfo: ["deletedItems": [mediaItem]]
-                                        )
-                                        self.handleMediaDeletion()
-                                    } else {
-                                        print("❌ Failed to delete media from SSD: \(delError?.localizedDescription ?? "Unknown error")")
-                                    }
-                                }
-                                
-                                // 弹框提示文件被删除
-                                DispatchQueue.main.async {
-                                    LXAlertView.showLXAlertView(topImageName: nil,
-                                                                title: nil,
-                                                                description: "drive_file_deleted".lx_localized(),
-                                                                attributedDescription: nil,
-                                                                allowBtnTitle: "ok".lx_localized(),
-                                                                cancleBtnTitle: "",
-                                                                allowCallback: nil,
-                                                                cancleCallBack: nil)
-                                }
-                                
-                                
-                            } else if error.code == PHPhotosError.internalError.rawValue
-                                       || error.code == PHPhotosError.notEnoughSpace.rawValue {
-                                // 空间不足
-                                // 这里相册磁盘空间不足测试出来的报错实际为
-                                NotificationCenter.default.post(
-                                    name: .handleBackingupWriteOrReadStreamError,
-                                    object: nil,
-                                    userInfo: [
-                                        "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                        "errorDescription": error.localizedDescription,
-                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-                                    ]
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            // No save operation for systemAlbum
-            isSaveProcessing = false
-        }
-    }
-    
     /// 点击保存后保存资源文件
     private func saveMedia() {
         guard let mediaItem = currentPlayingMediaItem else {
@@ -748,13 +649,13 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 LXExternalSSDMediaAccess.shared.deleteMediaItems([mediaItem]) { success, error in
                     self.isDeleteProcessing = false
                     if success {
-                        print("Media deleted successfully from SSD.")
+                        logInfo("Media deleted successfully from SSD.")
                         // 发送通知，传递选中的对象列表
                         NotificationCenter.default.post(name: .didDeleteMediaItemsFromExternalDrive, object: nil, userInfo: ["deletedItems": [mediaItem]])
                         
                         self.handleMediaDeletion()
                     } else {
-                        print("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
+                        logError("Failed to delete media from SSD: \(error?.localizedDescription ?? "Unknown error")")
                         self.showSucceedToast(message: "Failed".lx_localized())
                     }
                 }
@@ -765,7 +666,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
     /// 点击了备份后备份资源
     private func backupMedia() {
         guard let mediaItem = currentPlayingMediaItem else {
-            print("No media item available to backup.")
+            logError("No media item available to backup.")
             isBackupProcessing = false
             return
         }
@@ -805,7 +706,7 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                     self.isBackupProcessing = false
                     
                     if success {
-                        print("Backup completed successfully!")
+                        logInfo("[backupMedia]-Backup completed successfully!")
                         // 批量插入操作需要50条才会自动提交一次，这里单个或少量备份，需要手动flash一下
                         LXFileDAO.shared.flushNow {
                             print("[FlushNow]强制写入数据库成功，通知页面刷新数据")
@@ -819,16 +720,11 @@ class LXPhotoPreviewView: LXBaseView, UICollectionViewDelegate, UICollectionView
                 },
                 sizeCompletion: { totalSize in
                     print("[backupMedia]--Total size of unbacked items: \(totalSize) bytes")
-                    //                    DispatchQueue.main.async {
-                    //                        self.pendingProgressManager?.updateTotalSize(totalSize)
-                    //                        self.statusView.updateTotalSize(totalSize)
-                    //                        self.backListVC?.statusView?.updateTotalSize(totalSize)
-                    //                    }
                 }
             )
         } else {
             isBackupProcessing = false
-            print("Backup operation is not applicable for external SSD media.")
+            logError("Backup operation is not applicable for external SSD media.")
         }
     }
     

@@ -640,69 +640,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 还原流程交给主VC处理
         restoreMediaItemsClosure?(selectedItems)
-
-//        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
-//            guard let self = self else { return }
-//            
-//            if status != .authorized {
-//                DispatchQueue.main.async {
-//                    LXAlertView.showLXAlertView(
-//                        topImageName: nil,
-//                        title: nil,
-//                        description: "app_album_no_permission_desc".lx_localized(),
-//                        attributedDescription: nil,
-//                        allowBtnTitle: "ok".lx_localized(),
-//                        cancleBtnTitle: "",
-//                        allowCallback: nil,
-//                        cancleCallBack: nil
-//                    )
-//                }
-//                return
-//            }
-//            
-//            let selectedItems = self.getSelectedItems()
-//            guard !selectedItems.isEmpty else {
-//                self.isProcessing = false
-//                logDebug("Please select at least one item to restore.")
-//                return
-//            }
-//            
-//            // TODO:Comic 这个先注释了
-////            self.showLoadingToast(message: "saving".lx_localized())
-//            
-//            LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
-//                mediaItems: selectedItems,
-//                progressHandler: { identifier, overallProgress, completedCount, remainingCount, estimatedRemainingTime in
-//                    // 这里先预留进度回调
-//                    // TODO: 后续如果要在 UI 上显示恢复进度 / 剩余时间，可以在这里更新
-//                    logDebug(" [batchRestoreMediaItemsToAlbum] identifier: \(identifier) overallProgress: \(overallProgress) completedCount: \(completedCount) remainingCount: \(remainingCount) estimatedRemainingTime: \(String(describing: estimatedRemainingTime)) ")
-//                },
-//                completion: { [weak self] result in
-//                    guard let self = self else { return }
-//                    
-//                    self.isProcessing = false
-//                    LXCustomToast.shared.hide(timeInterval: 0.0)
-//                    
-//                    DispatchQueue.main.async {
-//                        self.isInSelectMode = false
-//                        self.updateCollectionView(animated: true)
-//                        self.removeBottomBar()
-//                    }
-//                    
-//                    // 自己恢复到相册，短时间内忽略相册通知变化，避免触发自动备份
-//                    LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
-//                    NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-//                    
-//                    if result.isAllSuccess {
-////                        self.showSucceedToast(message: "saved".lx_localized())
-//                        logInfo("[handleSaveAction] batch restore finished successfully")
-//                    } else {
-//                        // 部分失败 / 全部失败，交给 restoreFailed / restoreCompleted 通知去弹框和更新状态
-//                        logError("[handleSaveAction] batch restore finished with errors | total:\(result.totalCount) success:\(result.successCount) failed:\(result.failedCount)")
-//                    }
-//                }
-//            )
-//        }
     }
     
     override func handleDeleteAction() {

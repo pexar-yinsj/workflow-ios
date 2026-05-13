@@ -128,7 +128,7 @@ class LXPhotoBackupManager {
             // 创建新的延迟任务
             let workItem = DispatchWorkItem { [weak self] in
                 self?.ignorePhotoLibraryChanges = false
-                print("[AutoReset] ignorePhotoLibraryChanges -> false")
+                logInfo("[AutoReset] ignorePhotoLibraryChanges -> false")
             }
             resetIgnoreWorkItem = workItem
 
