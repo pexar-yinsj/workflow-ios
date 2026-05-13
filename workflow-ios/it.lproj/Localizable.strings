@@ -435,9 +435,9 @@
 "app_album_restore_insufficient_phone_space_msg_ios" = "%@ di %@ sono stati ripristinati. Libera spazio e riprova.";
 "app_album_restore_insufficient_phone_space_bold_msg" = "%@ di %@";
 "app_album_restore_single_insufficient_phone_space_msg" = "Libera spazio e riprova.";
-"app_album_restore_write_error_first_msg" = "L'unità esterna è in sola lettura. Controlla l'interruttore di protezione da scrittura e assicurati che sia disattivato.";
+"app_album_restore_write_error_first_msg" = "1. L'unità esterna è in sola lettura. Controlla l'interruttore di protezione da scrittura e assicurati che sia disattivato.\n\n";
 "app_album_restore_write_error_read_ony" = "Sola lettura";
-"app_album_restore_write_error_second_msg" = "Alcuni file sono utilizzati da un'altra app e non possono essere scritti.";
+"app_album_restore_write_error_second_msg" = "2. Alcuni file sono utilizzati da un'altra app e non possono essere scritti.";
 "app_album_restore_write_error_used" = "Utilizzato da un'altra app";
 "app_album_restore_total_files_count" = "Totale %@ elementi";
 "app_album_restore_success_tip" = "Ripristino completato! Tocca per maggiori dettagli.";
