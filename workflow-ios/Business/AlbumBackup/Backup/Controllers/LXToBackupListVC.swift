@@ -104,6 +104,7 @@ class LXToBackupListVC: LXBaseViewController, UIGestureRecognizerDelegate {
             // Add to the view controller's view
             view.addSubview(mediaListView)
             mediaListView.filterView.isHidden = true
+            updateCollectionViewTopInset()
         }
         
         mediaListView?.didSelectItemClosure = { [weak self] indexPath in
@@ -184,6 +185,12 @@ class LXToBackupListVC: LXBaseViewController, UIGestureRecognizerDelegate {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.mediaListView?.loadUnbackedupAssets(animated: animated)
         }
+    }
+    
+    private func updateCollectionViewTopInset() {
+        let inset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        mediaListView?.collectionView.contentInset = inset
+        mediaListView?.collectionView.scrollIndicatorInsets = inset
     }
     
     /// 选中多个资源后备份
