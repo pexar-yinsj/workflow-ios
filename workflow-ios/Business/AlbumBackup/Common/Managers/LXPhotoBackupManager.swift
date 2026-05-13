@@ -665,7 +665,7 @@ class LXPhotoBackupManager {
     private func clearUnbackedAssets() {
         PhotoBackupQueueManager.photobackTransferQueue.sync { [weak self] in
             guard let self = self else { return }
-            print(message: "[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
+            logInfo("[clearUnbackedAssets]-- \(self.unbackedAssets.count)")
             self.unbackedAssets.removeAll()
         }
     }
@@ -675,7 +675,7 @@ class LXPhotoBackupManager {
             guard let self = self else { return }
 //            self.unbackedAssets = newItems.filter { !$0.isBackupCompleted }
             self.unbackedAssets = newItems
-            print("[unbackedAssets-updateUnbackedAssets] Updated \(self.unbackedAssets.count) items.  newItems:\(newItems.count)")
+            logInfo("[unbackedAssets-updateUnbackedAssets] Updated \(self.unbackedAssets.count) items.  newItems:\(newItems.count)")
         }
     }
     
@@ -757,19 +757,12 @@ class LXPhotoBackupManager {
     // Method to clear cache safely (clearing unbackedAssets)
     func clearCache() {
         PhotoBackupQueueManager.photobackTransferQueue.sync {
-            self.clearUnbackedAssets()
+            self.unbackedAssets.removeAll()
             self.pendingBackupAssets.removeAll()
             self.backedUpIdentifiers.removeAll()
         }
     }
-    
-//    // 生成存放备份文件的文件夹名称
-//    func generateAlbumBackupFolderName() -> String {
-//        let deviceModel = UIDevice.current.modelName // This will get the phone model, e.g., iPhone15
-//        let backupFolderName = "Lexar Photos Backup/" + deviceModel
-//        return backupFolderName
-//    }
-        
+            
     // 返回备份根目录名称（不包含设备型号）
     static func getBackupRootFolderName() -> String {
         return "Lexar Photos Backup"
@@ -821,11 +814,11 @@ class LXPhotoBackupManager {
     // 取消备份并退出
     func cancel() {
         guard !self.isCancelled else {
-            print("[LXPhotoBackupManager] Backup task already canceled. Skipping redundant cleanup.")
+            logInfo("[LXPhotoBackupManager] Backup task already canceled. Skipping redundant cleanup.")
             return
         }
         
-        print("[LXPhotoBackupManager] Backup task canceled and resources cleared.")
+        logInfo("[LXPhotoBackupManager] Backup task canceled and resources cleared.")
         
         self.isCancelled = true // 设置取消标识
         

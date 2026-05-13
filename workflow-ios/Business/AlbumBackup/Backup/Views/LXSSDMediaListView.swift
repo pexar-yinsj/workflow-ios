@@ -824,26 +824,27 @@ class LXSSDMediaListView: LXMediaListBaseView {
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         isScrolling = true
     }
-
+    
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         isScrolling = false
-        reloadVisibleCells()
+        // 滚动结束延迟一帧触发刷新
+        DispatchQueue.main.async { [weak self] in
+            self?.reloadVisibleCells()
+        }
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate {
             isScrolling = false
-            reloadVisibleCells()
+            // 滚动结束延迟一帧触发刷新
+            DispatchQueue.main.async { [weak self] in
+                self?.reloadVisibleCells()
+            }
         }
     }
-
-//    private func reloadVisibleCells() {
-//        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-//        collectionView.reloadItems(at: visibleIndexPaths)
-//    }
     
     // 修复后的方法
-    private func reloadVisibleCells() {
+    private func reloadVisibleCells_crash() {
         guard UIApplication.shared.applicationState == .active,
               self.window != nil else {
             logInfo("[LXSSDMediaListView]--reloadVisibleCells 切后台不再刷新可见cell")
@@ -861,6 +862,28 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 collectionView.reloadItems(at: validIndexPaths)
             }
         }, completion: nil)
+    }
+    
+    private func reloadVisibleCells() {
+        guard UIApplication.shared.applicationState == .active,
+              self.window != nil else {
+            logInfo("[LXSSDMediaListView]--reloadVisibleCells skipped")
+            return
+        }
+
+        let visibleCells = collectionView.visibleCells
+
+        for cell in visibleCells {
+            guard let mediaCell = cell as? LXMediaCell,
+                  let indexPath = collectionView.indexPath(for: mediaCell),
+                  indexPath.section < mediaSections.count,
+                  indexPath.item < mediaSections[indexPath.section].items.count else {
+                continue
+            }
+
+            let mediaItem = mediaSections[indexPath.section].items[indexPath.item]
+            configureCell(mediaCell, with: mediaItem, at: indexPath)
+        }
     }
 }
 

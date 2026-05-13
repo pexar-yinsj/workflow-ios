@@ -334,11 +334,17 @@ class LXExternalSSDMediaAccess {
                 
                 // 使用 fetchRecords(after:) 方法获取更多数据
                 let (newMaxID, additionalFileRecords) = try LXFileDAO.shared.fetchRecords(after: maxId, diskId: diskId ?? "", uniqueDeviceId:uniqueDeviceId)
-//                print("[loadMore] additionalFileRecords: \(additionalFileRecords.count), newMaxID: \(newMaxID ?? 0)")
-                completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
+
+                DispatchQueue.main.async {
+                    completion(additionalFileRecords, newMaxID) // 返回记录和新的最大 ID
+                }
+               
             } catch {
                 logError("[loadMore] Error fetching more records: \(error)")
-                completion([], nil) // 返回空数组和 nil
+                DispatchQueue.main.async {
+                    completion([], nil) // 返回空数组和 nil
+                }
+               
             }
         }
     }
@@ -607,7 +613,7 @@ class LXExternalSSDMediaAccess {
                     completion(image)
                 }
             } else {
-                logError("[loadImageThumbnail]-Failed to load HEIC thumbnail: \(error?.localizedDescription ?? "Unknown error")")
+                logError("[loadImageThumbnail] Failed: unknown error")
                 DispatchQueue.main.async {
                     completion(nil)
                 }
