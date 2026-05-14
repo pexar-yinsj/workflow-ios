@@ -756,26 +756,48 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.notConnectView = nil
     }
     
+//    // 更新 CollectionView，并处理动画逻辑
+//    override func updateCollectionView(animated: Bool) {
+//        guard !self.isAnimating else {
+//            print("Animation in progress, skipping updates.")
+//            return // Prevent overlapping animations
+//        }
+//        UIView.transition(with: self.collectionView,
+//                          duration: 0.3,  // The duration of the animation
+//                          options: .transitionCrossDissolve,  // Type of transition animation
+//                          animations: {
+//            self.configureLayout(for: self.currentViewType)
+//            self.collectionView.reloadData()  // This is where the reload happens with animation
+//        }) { finished in
+//            self.isAnimating = false
+//        }
+//        
+//        if self.mediaItems.count > 0{
+//            DispatchQueue.main.async {
+//                self.stopLoading()
+//            }
+//        }
+//    }
     
     // 更新 CollectionView，并处理动画逻辑
     override func updateCollectionView(animated: Bool) {
-        guard !self.isAnimating else {
-            print("Animation in progress, skipping updates.")
-            return // Prevent overlapping animations
-        }
-        UIView.transition(with: self.collectionView,
-                          duration: 0.3,  // The duration of the animation
-                          options: .transitionCrossDissolve,  // Type of transition animation
-                          animations: {
+        guard !isAnimating else { return }
+        isAnimating = true
+        DispatchQueue.main.async {
             self.configureLayout(for: self.currentViewType)
-            self.collectionView.reloadData()  // This is where the reload happens with animation
-        }) { finished in
-            self.isAnimating = false
-        }
-        
-        if self.mediaItems.count > 0{
-            DispatchQueue.main.async {
-                self.stopLoading()
+            self.collectionView.collectionViewLayout.invalidateLayout()
+            self.collectionView.performBatchUpdates({
+                if self.collectionView.numberOfSections > 0 {
+                    let sections = IndexSet(
+                        integersIn: 0..<self.collectionView.numberOfSections
+                    )
+                    self.collectionView.reloadSections(sections)
+                }
+            }) { _ in
+                self.isAnimating = false
+                if !self.mediaItems.isEmpty {
+                    self.stopLoading()
+                }
             }
         }
     }
