@@ -786,18 +786,10 @@ class LXSSDMediaListView: LXMediaListBaseView {
         DispatchQueue.main.async {
             self.configureLayout(for: self.currentViewType)
             self.collectionView.collectionViewLayout.invalidateLayout()
-            self.collectionView.performBatchUpdates({
-                if self.collectionView.numberOfSections > 0 {
-                    let sections = IndexSet(
-                        integersIn: 0..<self.collectionView.numberOfSections
-                    )
-                    self.collectionView.reloadSections(sections)
-                }
-            }) { _ in
-                self.isAnimating = false
-                if !self.mediaItems.isEmpty {
-                    self.stopLoading()
-                }
+            self.collectionView.reloadData()
+            self.isAnimating = false
+            if !self.mediaItems.isEmpty {
+                self.stopLoading()
             }
         }
     }

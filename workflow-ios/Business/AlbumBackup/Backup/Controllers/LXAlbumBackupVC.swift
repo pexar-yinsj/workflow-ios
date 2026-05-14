@@ -1181,7 +1181,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
     private func stopRestore() {
         logInfo("[LXAlbumBackupVC]--stopRestore")
 //        LXPhotosAccess.shared?.stopRestore()
-        LXPhotosAccess.shared?.stopRestore(reason: .userCancelled)
+        let alert = UIAlertController(title: "", message: "app_album_cancle_restore".lx_localized(), preferredStyle: .alert)
+        let noAction = UIAlertAction(title: "no".lx_localized(), style: .default) { _ in
+        }
+        alert.addAction(noAction)
+        let yesAction = UIAlertAction(title: "yes".lx_localized(), style: .default) { _ in
+            LXPhotosAccess.shared?.stopRestore(reason: .userCancelled)
+        }
+        alert.addAction(yesAction)
+        noAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+        yesAction.setValue(getLexarColor(type: .color_text0), forKey: "titleTextColor")
+        self.present(alert, animated: true, completion: nil)
     }
     
     /// 选中多个资源后备份
