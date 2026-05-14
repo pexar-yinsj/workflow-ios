@@ -482,6 +482,7 @@ class LXAlbumBackupStatusView: UIView ,UIGestureRecognizerDelegate{
                     updateTitleLabelCentering(false)
                 }
                 arrowImageView.isHidden = (self.pagesSource == .backupList)
+                arrowImageView.image = UIImage(named: "backup_status_arrow_right")
                 startBreathingAnimation()
                 
             } else {
