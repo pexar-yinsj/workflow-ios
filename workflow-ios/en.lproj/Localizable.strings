@@ -441,3 +441,5 @@
 "app_album_restore_success_tip" = "Restore complete! Tap for more details.";
 "app_album_restore_fail_tip" = "Restore failed. Tap for more details.";
 "app_album_restore_task_in_progress_tip" = "Restore in progress. Please wait.";
+"app_album_restore_fail_title" = "Restore Failed";
+"app_album_restore_fail_msg" = "Couldn't be completed due to a device, system, or file issue. Please check your device connection and system status, then try again.";

@@ -723,7 +723,7 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                     )
                 }
 
-            default:
+            case .photoLibraryError, .sourceFileMissing:
                 icon = "common_error"
                 title = "app_album_write_error_title".lx_localized()
                 descriptionStr = NSMutableAttributedString()
@@ -747,8 +747,17 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                             color: getLexarColor(type: .color_text2)
                         )
                 )
-                
-                
+            default:
+                icon = "common_error"
+                title = "app_album_restore_fail_title".lx_localized()
+                descriptionStr = "app_album_restore_fail_msg"
+                    .lx_localized()
+                    .boldSubstring(
+                        substring: "",
+                        normalFontSize: 15,
+                        boldFontSize: 15,
+                        color: getLexarColor(type: .color_text2)
+                    )
             }
 
             LXAlertView.showLXAlertView(

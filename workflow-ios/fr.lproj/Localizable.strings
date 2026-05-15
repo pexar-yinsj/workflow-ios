@@ -442,3 +442,5 @@
 "app_album_restore_success_tip" = "Restauration terminée ! Appuyez pour plus de détails.";
 "app_album_restore_fail_tip" = "Restauration échouée. Appuyez pour plus de détails.";
 "app_album_restore_task_in_progress_tip" = "Restauration en cours. Veuillez patienter.";
+"app_album_restore_fail_title" = "Restauration échouée";
+"app_album_restore_fail_msg" = "L'opération n'a pas pu être terminée en raison d'un problème lié à l'appareil, au système ou au fichier. Veuillez vérifier la connexion de votre appareil et l'état du système, puis réessayez.";

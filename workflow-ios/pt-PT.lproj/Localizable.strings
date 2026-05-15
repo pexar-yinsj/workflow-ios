@@ -434,3 +434,5 @@
 "app_album_restore_success_tip" = "Restauração completa! Toque para mais detalhes.";
 "app_album_restore_fail_tip" = "Falha na restauração. Toque para mais detalhes.";
 "app_album_restore_task_in_progress_tip" = "Restauração em andamento. Por favor, aguarde.";
+"app_album_restore_fail_title" = "Falha na restauração";
+"app_album_restore_fail_msg" = "Não foi possível concluir devido a um problema com o dispositivo, sistema ou arquivo. Verifique a conexão do seu dispositivo e o estado do sistema e tente novamente.";

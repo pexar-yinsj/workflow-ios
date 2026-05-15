@@ -442,3 +442,5 @@
 "app_album_restore_success_tip" = "復元完了！詳細はタップしてください。";
 "app_album_restore_fail_tip" = "復元失敗。詳細はタップしてください。";
 "app_album_restore_task_in_progress_tip" = "復元中です お待ちください";
+"app_album_restore_fail_title" = "復元失敗";
+"app_album_restore_fail_msg" = "デバイス、システム、またはファイルの問題により完了できませんでした。デバイスの接続とシステムの状態を確認してから、もう一度お試しください。";
