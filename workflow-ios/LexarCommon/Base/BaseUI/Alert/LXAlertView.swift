@@ -325,7 +325,29 @@ class LXAlertView: UIView {
             self?.invalidateCountDownTimer()
             self?.endEditing(true)
             self?.removeFromSuperview()
+            
+            guard let topVC = self?.getTopMostViewController() else {
+                return
+            }
+            // 当前顶部是 UIAlertController
+            if topVC is UIAlertController {
+                topVC.dismiss(animated: false)
+            }
         }
+    }
+    
+    // 获取最顶部的视图控制器
+    private func getTopMostViewController() -> UIViewController? {
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+            if let window = windowScene.windows.first(where: { $0.isKeyWindow }) {
+                var topController = window.rootViewController
+                while let presentedViewController = topController?.presentedViewController {
+                    topController = presentedViewController
+                }
+                return topController
+            }
+        }
+        return nil
     }
     
     // 展示自定弹窗
