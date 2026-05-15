@@ -129,6 +129,28 @@ struct LXBatchRestoreResult {
     }
 }
 
+struct LXRestoreProgress {
+    let identifier: String
+
+    /// 当前批次进度（0~1）
+    let overallProgress: Double
+
+    /// 已完成（success + failed）
+    let completedCount: Int
+
+    /// 剩余待执行
+    let remainingCount: Int
+
+    /// 预计剩余时间
+    let estimatedRemainingTime: TimeInterval?
+
+    /// 因已还原被跳过
+    let skippedCount: Int
+
+    /// 当前真正参与 restore 的数量（targetMediaItems.count）
+    let totalCount: Int
+}
+
 class LXPhotosAccess {
 //    static let shared = LXPhotosAccess()
     static var shared: LXPhotosAccess?

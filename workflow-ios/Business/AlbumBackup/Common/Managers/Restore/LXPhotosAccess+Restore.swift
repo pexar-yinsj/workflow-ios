@@ -14,11 +14,7 @@ extension LXPhotosAccess {
         mediaItems: [MediaItem],
         albumName: String = lexarAlbumName,
         skipAlreadyRestored: Bool = true,
-        progressHandler: ((_ identifier: String,
-                           _ overallProgress: Double,
-                           _ completedCount: Int,
-                           _ remainingCount: Int,
-                           _ estimatedRemainingTime: TimeInterval?) -> Void)? = nil,
+        progressHandler: ((_ progress: LXRestoreProgress) -> Void)? = nil,
         completion: @escaping (LXBatchRestoreResult) -> Void
     ) {
         let emptyResult = LXBatchRestoreResult(
@@ -200,7 +196,6 @@ extension LXPhotosAccess {
                     return
                 }
                 
-//                self.restoreQueue.cancelAllOperations()
                 self.currentRestoreItemOperations.removeAll()
                 
                 let progressManager = LXRestoreProgressManager(totalItems: targetMediaItems.count)
@@ -356,11 +351,15 @@ extension LXPhotosAccess {
                                 
                                 DispatchQueue.main.async {
                                     progressHandler?(
-                                        identifier,
-                                        overallProgress,
-                                        completed,
-                                        remaining,
-                                        estimatedRemainingTime
+                                        LXRestoreProgress(
+                                            identifier: identifier,
+                                            overallProgress: overallProgress,
+                                            completedCount: completed,
+                                            remainingCount: remaining,
+                                            estimatedRemainingTime: estimatedRemainingTime,
+                                            skippedCount: skippedCount,
+                                            totalCount: targetMediaItems.count
+                                        )
                                     )
                                 }
                                 

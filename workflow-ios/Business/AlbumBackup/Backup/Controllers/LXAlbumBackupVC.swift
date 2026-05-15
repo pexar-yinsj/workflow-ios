@@ -1896,24 +1896,24 @@ extension LXAlbumBackupVC{
             LXPhotosAccess.shared?.batchRestoreMediaItemsToAlbum(
                 mediaItems: mediaItems,
                 skipAlreadyRestored: true,
-                progressHandler: { [weak self] identifier, progress, completedCount, remainingCount, estimatedRemainingTime in
+                progressHandler: { [weak self] progressInfo in
                     guard let self = self else { return }
                     
-                    let totalItems = completedCount + remainingCount
+                    let totalItems = progressInfo.totalCount + progressInfo.skippedCount
                     
                     DispatchQueue.main.async {
                         self.statusView.configure(
                             with: .restoring(
-                                completed: completedCount,
+                                completed: progressInfo.completedCount,
                                 total: totalItems,
-                                progress: progress,
+                                progress: progressInfo.overallProgress,
                                 speed: 0,
                                 remainingTime: "calculating".lx_localized()
                             )
                         )
                     }
                     
-                    logDebug("[startBatchRestore] restoring asset \(identifier) - progress:\(progress) completed:\(completedCount) remaining:\(remainingCount)")
+                    logDebug("[startBatchRestore] restoring asset \(progressInfo.identifier) - progress:\(progressInfo.overallProgress) completed:\(progressInfo.completedCount) remaining:\(progressInfo.remainingCount) skipped:\(progressInfo.skippedCount)")
                 },
                 completion: { [weak self] result in
                     guard let self = self else { return }
