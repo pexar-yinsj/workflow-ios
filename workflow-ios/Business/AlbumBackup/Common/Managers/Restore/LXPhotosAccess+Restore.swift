@@ -16,7 +16,7 @@ extension LXPhotosAccess {
         skipAlreadyRestored: Bool = true,
         progressHandler: ((_ progress: LXRestoreProgress) -> Void)? = nil,
         completion: @escaping (LXBatchRestoreResult) -> Void
-    ) {
+    ) {        
         let emptyResult = LXBatchRestoreResult(
             totalCount: 0,
             successCount: 0,

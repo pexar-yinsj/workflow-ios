@@ -82,7 +82,7 @@ class LXPhotoBackupManager {
     
     var ignorePhotoLibraryChanges = false
     private var resetIgnoreWorkItem: DispatchWorkItem?
-    private var isNotificationAccessGranted = false // 是否允许发送本地通知
+    var isNotificationAccessGranted = false // 是否允许发送本地通知
     
     private var _needFormatConversion: Bool = true
     
