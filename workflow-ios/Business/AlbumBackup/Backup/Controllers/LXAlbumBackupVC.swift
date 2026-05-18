@@ -682,6 +682,9 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
             let title: String
             let descriptionStr: NSMutableAttributedString
             let icon: String
+            
+            let completedCountStr = String.formatNumberWithCommas(completedCount)
+            let originalCountStr = String.formatNumberWithCommas(originalCount)
 
             switch reason {
             case .externalDriveDisconnected:
@@ -713,8 +716,8 @@ class LXAlbumBackupVC: LXBaseViewController, LXAlbumBackupSetupViewDelegate, PHP
                     icon = "common_error"
                     descriptionStr = String(
                         format: "app_album_restore_insufficient_phone_space_msg_ios".lx_localized(),
-                        completedCount,
-                        originalCount
+                        completedCountStr,
+                        originalCountStr
                     ).boldSubstring(
                         substring: "app_album_restore_insufficient_phone_space_bold_msg".lx_localized(),
                         normalFontSize: 15,
