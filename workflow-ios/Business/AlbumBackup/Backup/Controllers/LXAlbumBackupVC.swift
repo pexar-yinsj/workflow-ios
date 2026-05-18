@@ -1912,11 +1912,12 @@ extension LXAlbumBackupVC{
                     guard let self = self else { return }
                     
                     let totalItems = progressInfo.totalCount + progressInfo.skippedCount
+                    let completedCount = progressInfo.completedCount + progressInfo.skippedCount
                     
                     DispatchQueue.main.async {
                         self.statusView.configure(
                             with: .restoring(
-                                completed: progressInfo.completedCount,
+                                completed: completedCount,
                                 total: totalItems,
                                 progress: progressInfo.overallProgress,
                                 speed: 0,
