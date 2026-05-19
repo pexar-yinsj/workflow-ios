@@ -444,4 +444,4 @@
 "app_album_restore_fail_tip" = "Ripristino fallito. Tocca per maggiori dettagli.";
 "app_album_restore_task_in_progress_tip" = "Ripristino in corso. Attendere.";
 "app_album_restore_fail_title" = "Ripristino fallito";
-"app_album_restore_fail_msg" = "Impossibile completare l'operazione a causa di un problema con il dispositivo, il sistema o il file. Verifica la connessione del dispositivo e lo stato del sistema, quindi riprova.";
+"app_album_restore_fail_msg" = "Impossibile completare l'operazione a causa di un problema con il dispositivo, il sistema o il file. Per favore, controlla la connessione del dispositivo, lo stato del sistema e lo spazio di archiviazione disponibile sul telefono, quindi riprova.";

@@ -441,4 +441,4 @@
 "app_album_restore_fail_tip" = "恢复失败，点击了解更多详情。";
 "app_album_restore_task_in_progress_tip" = "恢复进行中,请稍候";
 "app_album_restore_fail_title" = "恢复失败";
-"app_album_restore_fail_msg" = "由于设备、系统或文件问题，无法完成。请检查您的设备连接和系统状态，然后重试。";
+"app_album_restore_fail_msg" = "由于设备、系统或文件问题，无法完成。请检查您的设备连接、系统状态以及可用的手机存储空间，然后重试。";

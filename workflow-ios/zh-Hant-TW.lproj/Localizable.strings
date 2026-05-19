@@ -443,4 +443,4 @@
 "app_album_restore_fail_tip" = "還原失敗。點按以查看更多詳細資訊。";
 "app_album_restore_task_in_progress_tip" = "還原進行中,請稍候";
 "app_album_restore_fail_title" = "還原失敗";
-"app_album_restore_fail_msg" = "因裝置、系統或檔案問題而無法完成。請檢查您的裝置連線和系統狀態，然後再試一次。";
+"app_album_restore_fail_msg" = "因裝置、系統或檔案問題而無法完成。請檢查您的裝置連線、系統狀態以及可用的手機儲存空間，然後再試一次。";

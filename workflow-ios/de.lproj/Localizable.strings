@@ -441,4 +441,4 @@
 "app_album_restore_fail_tip" = "Wiederherstellung fehlgeschlagen. Tippen für weitere Details.";
 "app_album_restore_task_in_progress_tip" = "Wiederherstellung läuft. Bitte warten.";
 "app_album_restore_fail_title" = "Wiederherstellung fehlgeschlagen";
-"app_album_restore_fail_msg" = "Der Vorgang konnte aufgrund eines Geräte-, System- oder Dateiproblems nicht abgeschlossen werden. Bitte überprüfen Sie die Verbindung Ihres Geräts und den Systemstatus, dann versuchen Sie es erneut.";
+"app_album_restore_fail_msg" = "Der Vorgang konnte aufgrund eines Geräte-, System- oder Dateiproblems nicht abgeschlossen werden. Bitte überprüfen Sie die Verbindung Ihres Geräts, den Systemstatus und den verfügbaren Telefonspeicher, dann versuchen Sie es erneut.";
