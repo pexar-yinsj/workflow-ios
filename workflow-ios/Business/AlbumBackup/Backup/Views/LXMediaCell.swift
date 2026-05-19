@@ -226,9 +226,12 @@ class LXMediaCell: UICollectionViewCell {
             return
         }
         
+        if self.isSelectable {
+            // 多选模式下不能点击
+            return
+        }
         
         if !isBackupedSSDAccessible ||
-            self.isSelectable ||
             [.backuping, .checking].contains(currentStatus) ||
             (self.mediaItem == nil) {
             // 备份中、扫描中时不能点击备份
@@ -433,6 +436,7 @@ class LXMediaCell: UICollectionViewCell {
     // 多选模式更新后更新 cell
     func updateCellAfterMultiSelectModeChanged (isInSelectMode: Bool) {
         self.isSelectable = isInSelectMode // 多选状态下才能被选择
+        backupStatusBtn.isEnabled = !isInSelectMode
     }
     
     // 更新是否可以点击的（被选中）
