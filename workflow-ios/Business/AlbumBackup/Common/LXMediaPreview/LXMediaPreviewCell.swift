@@ -112,6 +112,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         
         scrollView.setZoomScale(1.0, animated: false)
         removePlayer()
+        
+        self.livePhotoView.stopPlayback()
         livePhotoView.isHidden = true
         imageView.isHidden = true
         isVideoReadyToPlay = false // 重置状态
@@ -140,6 +142,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // 先清理掉旧的 videoPlayController
         videoPlayController?.removeFromSuperview()
         videoPlayController = nil
+        
+        self.livePhotoView.stopPlayback()
         
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
@@ -439,6 +443,8 @@ class LXMediaPreviewCell: UICollectionViewCell, UIScrollViewDelegate {
         // 先清理掉旧的 videoPlayController
         videoPlayController?.removeFromSuperview()
         videoPlayController = nil
+        
+        self.livePhotoView.stopPlayback()
         
         switch mediaItem.mediaItemType {
         case .MediaItem_unknow:
