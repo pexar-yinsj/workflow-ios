@@ -921,30 +921,51 @@ extension LXMediaListBaseView {
         }
     }
     
+//    private func findClosestIndexPath(to point: CGPoint) -> IndexPath? {
+//        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+//        guard !visibleIndexPaths.isEmpty else { return nil }
+//
+//        var minDistance: CGFloat = .greatestFiniteMagnitude
+//        var closestIndexPath: IndexPath?
+//
+//        for indexPath in visibleIndexPaths {
+//            guard let attr = collectionView.layoutAttributesForItem(at: indexPath) else {
+//                continue
+//            }
+//            let frame = attr.frame
+//            // 计算点到 cell 中心的距离
+//            let center = CGPoint(x: frame.midX, y: frame.midY)
+//            let dx = center.x - point.x
+//            let dy = center.y - point.y
+//            let distance = dx * dx + dy * dy
+//            
+//            if distance < minDistance {
+//                minDistance = distance
+//                closestIndexPath = indexPath
+//            }
+//        }
+//        return closestIndexPath
+//    }
+    
     private func findClosestIndexPath(to point: CGPoint) -> IndexPath? {
-        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-        guard !visibleIndexPaths.isEmpty else { return nil }
-
-        var minDistance: CGFloat = .greatestFiniteMagnitude
-        var closestIndexPath: IndexPath?
-
-        for indexPath in visibleIndexPaths {
-            guard let attr = collectionView.layoutAttributesForItem(at: indexPath) else {
+        let visiblePaths = collectionView.indexPathsForVisibleItems
+        var candidate: (IndexPath, CGFloat)?
+        for indexPath in visiblePaths {
+            guard let attr = collectionView.layoutAttributesForItem(at: indexPath)
+            else {
                 continue
             }
-            let frame = attr.frame
-            // 计算点到 cell 中心的距离
-            let center = CGPoint(x: frame.midX, y: frame.midY)
-            let dx = center.x - point.x
-            let dy = center.y - point.y
-            let distance = dx * dx + dy * dy
-            
-            if distance < minDistance {
-                minDistance = distance
-                closestIndexPath = indexPath
+            var hitFrame = attr.frame
+            hitFrame.origin.x = 0
+            hitFrame.size.width = collectionView.bounds.width
+            if hitFrame.contains(point) {
+                let xDistance = abs(point.x - attr.frame.midX)
+                if candidate == nil || xDistance < candidate!.1 {
+                    candidate = (indexPath, xDistance)
+                }
             }
         }
-        return closestIndexPath
+        return candidate?.0
     }
     
     // 拖动时更新有数量限制的情况的选中状态
