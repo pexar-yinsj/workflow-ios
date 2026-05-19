@@ -25,7 +25,7 @@ final class LXFileDAO {
     private var dbQueue: DatabaseQueue? {
         LXDatabaseManager.shared.dbQueue
     }
-
+    
     // 用来批量插入
     private var pendingRecords = [FileRecord]()
     private var currentBatchSize = 5 // 初始批量大小
@@ -47,9 +47,9 @@ final class LXFileDAO {
     
     // 强制flush(有时想在离开页面前，手动写库)
     func flushNow(completion: (() -> Void)? = nil) {
-//        pendingQueue.async {
-//            self.flushPendingRecords(completion: completion)
-//        }
+        //        pendingQueue.async {
+        //            self.flushPendingRecords(completion: completion)
+        //        }
         pendingQueue.sync {
             self.flushPendingRecords(completion: completion)
         }
@@ -64,62 +64,62 @@ final class LXFileDAO {
             completion?()
             return
         }
-
+        
         self.processRecords(toInsert: toInsert, completion: completion)
     }
     
     private func processRecords(toInsert: [FileRecord], completion: (() -> Void)?) {
-//        DispatchQueue.global(qos: .utility).async {
-            do {
-                try self.dbQueue.safeWrite { db in
-                    let assetIdentifiers = toInsert.map { $0.fileAssetIdentifier }
-                    let existingRecords = try FileRecord
-                        .filter(assetIdentifiers.contains(Column("file_asset_identifier")))
-                        .filter(Column("disk_id") == toInsert.first?.diskId)
-                        .fetchAll(db)
-                    
-//                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileAssetIdentifier, $0) })
-                    let existingRecordsDict = Dictionary(
-                        existingRecords.map { ($0.fileAssetIdentifier, $0) },
-                        uniquingKeysWith: { first, _ in first }
-                    )
-                    
-                    var recordsToUpdate: [Int64] = []
-                    var recordsToInsert: [FileRecord] = []
-                    
-                    for record in toInsert {
-                        if let existing = existingRecordsDict[record.fileAssetIdentifier] {
-                            if existing.isDeleted {
-                                recordsToUpdate.append(existing.id ?? 0)
-                            }
-                        } else {
-                            recordsToInsert.append(record)
+        //        DispatchQueue.global(qos: .utility).async {
+        do {
+            try self.dbQueue.safeWrite { db in
+                let assetIdentifiers = toInsert.map { $0.fileAssetIdentifier }
+                let existingRecords = try FileRecord
+                    .filter(assetIdentifiers.contains(Column("file_asset_identifier")))
+                    .filter(Column("disk_id") == toInsert.first?.diskId)
+                    .fetchAll(db)
+                
+                //                    let existingRecordsDict = Dictionary(uniqueKeysWithValues: existingRecords.map { ($0.fileAssetIdentifier, $0) })
+                let existingRecordsDict = Dictionary(
+                    existingRecords.map { ($0.fileAssetIdentifier, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                
+                var recordsToUpdate: [Int64] = []
+                var recordsToInsert: [FileRecord] = []
+                
+                for record in toInsert {
+                    if let existing = existingRecordsDict[record.fileAssetIdentifier] {
+                        if existing.isDeleted {
+                            recordsToUpdate.append(existing.id ?? 0)
                         }
-                    }
-                    
-                    if !recordsToUpdate.isEmpty {
-                        try FileRecord
-                            .filter(recordsToUpdate.contains(Column("id")))
-                            .updateAll(db, Column("is_deleted").set(to: false))
-                        print("[processRecords] Updated \(recordsToUpdate.count) records.")
-                    }
-                    
-                    if !recordsToInsert.isEmpty {
-                        for var record in recordsToInsert {
-                            try record.insert(db)
-                        }
-                        print("[processRecords] Inserted \(recordsToInsert.count) new records.")
+                    } else {
+                        recordsToInsert.append(record)
                     }
                 }
                 
-                DispatchQueue.main.async {
-                    print("[processRecords] Batch processing completed.")
-                    completion?()
+                if !recordsToUpdate.isEmpty {
+                    try FileRecord
+                        .filter(recordsToUpdate.contains(Column("id")))
+                        .updateAll(db, Column("is_deleted").set(to: false))
+                    print("[processRecords] Updated \(recordsToUpdate.count) records.")
                 }
-            } catch {
-                print("[processRecords] Batch processing error: \(error)")
+                
+                if !recordsToInsert.isEmpty {
+                    for var record in recordsToInsert {
+                        try record.insert(db)
+                    }
+                    print("[processRecords] Inserted \(recordsToInsert.count) new records.")
+                }
             }
-//        }
+            
+            DispatchQueue.main.async {
+                print("[processRecords] Batch processing completed.")
+                completion?()
+            }
+        } catch {
+            print("[processRecords] Batch processing error: \(error)")
+        }
+        //        }
     }
     
     // 外部磁盘的扫描，统计和同步未在数据库中记录的文件
@@ -129,7 +129,7 @@ final class LXFileDAO {
                 try self.dbQueue.safeWrite { db in
                     var recordsToInsert: [FileRecord] = []
                     var recordsToUpdate: [Int64] = []
-
+                    
                     for record in toInsert {
                         let baseFileName = record.fileName.deletingPathExtension
                         
@@ -165,7 +165,7 @@ final class LXFileDAO {
                             recordsToInsert.append(record)
                         }
                     }
-
+                    
                     // Step 4: 批量插入新的记录
                     if !recordsToInsert.isEmpty {
                         for var record in recordsToInsert {
@@ -174,7 +174,7 @@ final class LXFileDAO {
                         print("[processRecords_V2] Inserted \(recordsToInsert.count) new records.")
                     }
                 }
-
+                
                 DispatchQueue.main.async {
                     print("[processRecords_V2] Batch processing completed.")
                     completion?()
@@ -196,7 +196,7 @@ final class LXFileDAO {
                 DispatchQueue.main.async { completion?() }
                 return
             }
-
+            
             self.processRecords_ExternalScan(toInsert: records) {
                 print("[bulkInsertRecords] Bulk insert completed. Total: \(records.count)")
                 completion?()
@@ -277,7 +277,7 @@ final class LXFileDAO {
                 
                 let records = try query.fetchAll(db)
                 let newMaxID = records.max(by: { $0.id ?? 0 < $1.id ?? 0 })?.id
-                          
+                
                 // 如果 newMaxID 为 nil 或 0，返回之前的 maxId
                 return (newMaxID ?? maxId, records)
             }
@@ -428,15 +428,15 @@ final class LXFileDAO {
         print("[deleteRecordsByIDs] Successfully deleted \(ids.count) records.")
     }
     
-//    /// 删除指定磁盘下所有文件(物理删除)
-//    func deleteAll(diskId: String) throws {
-//        try dbPool.write { db in
-//            try FileRecord
-//                .filter(Column("disk_id") == diskId)
-//                .filter(Column("unique_device_id") == UIDevice.persistentVendorID)
-//                .deleteAll(db)
-//        }
-//    }
+    //    /// 删除指定磁盘下所有文件(物理删除)
+    //    func deleteAll(diskId: String) throws {
+    //        try dbPool.write { db in
+    //            try FileRecord
+    //                .filter(Column("disk_id") == diskId)
+    //                .filter(Column("unique_device_id") == UIDevice.persistentVendorID)
+    //                .deleteAll(db)
+    //        }
+    //    }
     
     
     // 动态调整批量大小
@@ -455,7 +455,32 @@ final class LXFileDAO {
                 currentBatchSize = maxBatchSize
             }
         }
-    }}
+    }
+
+    /// 获取指定磁盘、指定设备下未删除媒体记录总数
+    func fetchMediaCount(
+        diskId: String,
+        uniqueDeviceId: String? = nil
+    ) throws -> Int {
+        try dbQueue.safeRead(defaultValue: 0) { db in
+            let targetDeviceId = uniqueDeviceId ?? UIDevice.persistentVendorID
+            
+            let count = try Int.fetchOne(
+                db,
+                sql: """
+                SELECT COUNT(*)
+                FROM lx_media_backup
+                WHERE disk_id = ?
+                  AND unique_device_id = ?
+                  AND is_deleted = 0
+                """,
+                arguments: [diskId, targetDeviceId]
+            ) ?? 0
+            
+            return count
+        }
+    }
+}
 
 
 extension LXFileDAO {

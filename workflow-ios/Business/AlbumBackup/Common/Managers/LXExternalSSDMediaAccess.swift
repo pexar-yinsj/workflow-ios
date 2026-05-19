@@ -306,7 +306,7 @@ class LXExternalSSDMediaAccess {
                     return
                 }
                 
-                logDebug("[loadMediaFromDisk_V3] uniqueDeviceId: \(uniqueDeviceId)")
+//                logDebug("[loadMediaFromDisk_V3] uniqueDeviceId: \(uniqueDeviceId)")
                 // 第一次查询：拉取第一页
                 let (globalMaxID, lastCreationTime,beginId,hasPrevious, initialRecords) = try LXFileDAO.shared.fetchInitialPage(diskId: diskId,uniqueDeviceId: uniqueDeviceId,pageSize: pageSize)
                 
@@ -366,7 +366,7 @@ class LXExternalSSDMediaAccess {
             return
         }
         
-        logDebug("[loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
+//        logDebug("[loadPrevious] Called with parameters: beginId: \(beginId) lastCreationTime: \(lastCreationTime) pageSize: \(pageSize)")
         
         DispatchQueue.global(qos: .userInitiated).async {
             do {
@@ -472,48 +472,41 @@ class LXExternalSSDMediaAccess {
             uniqueDeviceId: fileRecord.uniqueDeviceId
         )
     }
+    
+    func fetchMediaCount(
+        uniqueDeviceId: String? = nil,
+        completion: @escaping (Int) -> Void
+    ) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                guard let diskId = self.getCurrentDiskId() else {
+                    logError("[fetchMediaCount] Failed to get disk ID.")
+                    DispatchQueue.main.async {
+                        completion(0)
+                    }
+                    return
+                }
+                
+                let count = try LXFileDAO.shared.fetchMediaCount(
+                    diskId: diskId,
+                    uniqueDeviceId: uniqueDeviceId
+                )
+                
+                logInfo("[fetchMediaCount] MediaCount: \(count) by uniqueDeviceId:\(uniqueDeviceId)")
+                
+                DispatchQueue.main.async {
+                    completion(count)
+                }
+            } catch {
+                logError("[fetchMediaCount] Error: \(error)")
+                DispatchQueue.main.async {
+                    completion(0)
+                }
+            }
+        }
+    }
 
-    
-//    func loadThumbnail(from mediaItem: MediaItem, targetSize: CGSize,useCacheOnly: Bool = false, completion: @escaping (UIImage?) -> Void) {
-//        let cacheKey = "\(mediaItem.getSafename())-thumbnail"
-//
-//        // ✅ 优先从内存缓存中获取
-//        if let cachedImage = SDImageCache.shared.imageFromMemoryCache(forKey: cacheKey) {
-//            DispatchQueue.main.async {
-//                completion(cachedImage)
-//            }
-//            return
-//        }
-//        
-//        // ✅ 滚动中：只读缓存，不做磁盘读取或解码
-//        if useCacheOnly {
-//            DispatchQueue.main.async {
-//                completion(nil) // 或者直接返回 placeholder
-//            }
-//            return
-//        }
-//        
-//        // 计算目标尺寸放大1.5倍
-//        let enhancedTargetSize = CGSize(width: targetSize.width * 1.5, height: targetSize.height * 1.5)
-//
-//        DispatchQueue.global(qos: .utility).async {
-//            self.thumbnailSemaphore.wait()
-//            defer { self.thumbnailSemaphore.signal() }
-//
-//            if let imageUrl = mediaItem.imgUrl,
-//               mediaItem.mediaItemType == .MediaItem_image || mediaItem.mediaItemType == .MediaItem_livephoto {
-//                self.loadImageThumbnail(from: imageUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
-//            } else if let videoUrl = mediaItem.videoUrl,
-//                      mediaItem.mediaItemType == .MediaItem_video {
-//                self.loadVideoThumbnail(from: videoUrl, targetSize: enhancedTargetSize, cacheKey: cacheKey, completion: completion)
-//            } else {
-//                DispatchQueue.main.async {
-//                    completion(nil)
-//                }
-//            }
-//        }
-//    }
-    
+    // MARK: -- 所谓图拉取
     func loadThumbnail(from mediaItem: MediaItem,
                        targetSize: CGSize,
                        useCacheOnly: Bool = false,

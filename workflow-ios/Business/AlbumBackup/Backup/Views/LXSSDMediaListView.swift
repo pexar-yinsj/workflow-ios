@@ -19,6 +19,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
     private var lastPageCreationTime: Int64? // 当前分页拉取的时间戳
     private var hasPreviousRecords: Bool = false // 首页拉取完后，返回是否还有旧数据
     private var isLoadingMedia = false
+    private var totalMediaCount: Int = 0
     
     // 定时器
     private var loadMoreTimer: Timer?
@@ -105,16 +106,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 更新 allFileRecords
         let initialFileRecordsCount = self.allFileRecords.count
-//        self.allFileRecords.removeAll { fileRecord in
-//            let shouldRemove = deletedItems.contains { mediaItem in
-//                fileRecord.fileName == mediaItem.getFileName() &&
-//                fileRecord.fromResource == mediaItem.fromResource
-//            }
-//            if shouldRemove {
-//                print("[updateLocalDataSourceAfterDeletion] Removing FileRecord: \(fileRecord.fileName), fromResource: \(fileRecord.fromResource)")
-//            }
-//            return shouldRemove
-//        }
         
         // 1️⃣ 获取所有要删除的 ID
         let deletedItemIDs = Set(deletedItems.compactMap { $0.fileRecordID }) // 使用 Set 提高查询效率
@@ -129,15 +120,6 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         // 更新 mediaItems
         let initialMediaItemsCount = self.mediaItems.count
-//        self.mediaItems.removeAll { mediaItem in
-//            let shouldRemove = deletedItems.contains { deletedItem in
-//                mediaItem.getFileName() == deletedItem.getFileName()
-//            }
-//            if shouldRemove {
-//                print("[updateLocalDataSourceAfterDeletion] Removing MediaItem: \(mediaItem.getFileName())")
-//            }
-//            return shouldRemove
-//        }
         self.mediaItems.removeAll { mediaItem in
             let shouldRemove = deletedItemIDs.contains(mediaItem.fileRecordID ?? -1) // 直接用 ID 过滤
             if shouldRemove {
@@ -206,11 +188,11 @@ class LXSSDMediaListView: LXMediaListBaseView {
         
         let backupDiskURL = LXExternalSSDMediaAccess.shared.getBackupSSDUrl()
         guard backupDiskURL != nil else {
-            print("Failed to get backup SSD URL")
+            logError("[refreshStorageViewInfo]-Failed to get backup SSD URL")
             return
         }
         self.storageView.refreshDiskInfo(ssdUrl: backupDiskURL!)
-        self.storageView.refreshItemCount(itemCount: self.mediaItems.count)
+        self.storageView.refreshItemCount(itemCount: self.totalMediaCount)
     }
     
     // 备份状态变化
@@ -246,8 +228,9 @@ class LXSSDMediaListView: LXMediaListBaseView {
             print("Failed to get backup SSD URL")
             return
         }
+        
         loadMediaFromSSD()
-        refreshStorageViewInfo()
+//        refreshStorageViewInfo()
         loadDeviceData()
     }
     
@@ -284,6 +267,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
         self.mediaSections.removeAll()
         self.selectedAlbums.removeAll()
         self.isProcessing = false
+        self.totalMediaCount = 0
 
         // 刷新 CollectionView
         DispatchQueue.main.async {
@@ -302,6 +286,7 @@ class LXSSDMediaListView: LXMediaListBaseView {
                 self.startLoading() // example call
             }
         }
+        refreshMediaCount()
         loadMediaFromSSD_V2()
     }
     
@@ -384,6 +369,8 @@ class LXSSDMediaListView: LXMediaListBaseView {
         if lastFetchedFileRecordMaxId == 0 {
             logDebug("[loadMoreMediaFromSSD] No previous max ID. Attempting to load all data.")
         }
+        // 刷新增量的进度
+        self.refreshMediaCount()
         
         // 调用 LXExternalSSDMediaAccess.shared.loadMore
         LXExternalSSDMediaAccess.shared.loadMore(
@@ -514,117 +501,19 @@ class LXSSDMediaListView: LXMediaListBaseView {
         }
     }
     
-    // MARK:-- Actions for the bottom bar : Override 父类方法
-    func handleSaveAction_old() {
-        LXPhotosAccess.requestSystemAlbumAccess { [weak self] status in
+    // 刷新当着磁盘上备份的有效文件个数
+    private func refreshMediaCount() {
+        LXExternalSSDMediaAccess.shared.fetchMediaCount(
+            uniqueDeviceId: currentSelectedDeviceId
+        ) { [weak self] count in
             guard let self = self else { return }
-            if !(status == .authorized) {
-                // 非允许完全访问
-                DispatchQueue.main.async {
-                    LXAlertView.showLXAlertView(topImageName: nil,
-                                                title: nil,
-                                                description: "app_album_no_permission_desc".lx_localized(),
-                                                attributedDescription: nil,
-                                                allowBtnTitle: "ok".lx_localized(),
-                                                cancleBtnTitle: "",
-                                                allowCallback: nil,
-                                                cancleCallBack: nil)
-                }
-                return
-            }
             
-            let selectedItems = self.getSelectedItems()
-            // Only allow a single file to be saved at a time
-            guard !selectedItems.isEmpty else {
-                self.isProcessing = false
-                print("Please select a single item to save.")
-                return
-            }
-            
-            self.showLoadingToast(message: "saving".lx_localized())
-            
-            // 将选中的照片或视频保存到手机相册
-            selectedItems.enumerated().forEach { index, mediaItem in
-                LXPhotosAccess.shared?.saveMediaItemToAlbum(mediaItem: mediaItem) { success, error in
-                    self.isProcessing = false
-                    // TODO：taco 这里因为交互上没有单个失败和部分失败的提示，先暂时这么提示  if success && index == selectedItems.count - 1
-                    if success {
-                        self.showSucceedToast(message: "saved".lx_localized())
-                        // 刷新 UI
-                        DispatchQueue.main.async {
-                            self.isInSelectMode = false
-                            self.updateCollectionView(animated: true)
-                        }
-                        // 自己保存照片到相册，2秒内忽略相册通知变化，不触发自动备份
-                        LXPhotoBackupManager.shared?.ignorePhotoLibraryChanges = true
-                        
-                        NotificationCenter.default.post(name: .LXPhoneMediaUpdated, object: nil)
-                        self.removeBottomBar()
-                        
-                    } else {
-                        logError("Error saving media: \(error?.localizedDescription ?? "Unknown error")")
-                        LXCustomToast.shared.hide(timeInterval: 0.0)
-                        if let error = error as NSError? {
-                            logError("Error saving media 保存失败: \(error.localizedDescription)")
-                            logError("Error saving media 错误代码: \(error.code)")
-                            logError("Error saving media 错误信息: \(error.userInfo)")
-                            if error.code == LXRestoreError.missingFileOnExternalDrive.rawValue {
-                                // 文件缺失，触发删除逻辑
-                                LXExternalSSDMediaAccess.shared.deleteMediaRecordsOnly(selectedItems) { success, error in
-                                    // 开始删除
-                                    self.isProcessing = false
-                                    if success {
-//                                        self.showSucceedToast(message: "deleted".lx_localized())
-                                        // 发送通知，传递选中的对象列表
-                                        self.updateLocalDataSourceAfterDeletion(deletedItems: selectedItems)
-                                        self.removeBottomBar()
-                                    } else {
-                                        logError("Error deleting media items: \(error?.localizedDescription ?? "Unknown error")")
-//                                        self.showSucceedToast(message: "failed")
-                                    }
-                                }
-
-                                // 弹框提示文件被删除
-                                DispatchQueue.main.async {
-                                    LXAlertView.showLXAlertView(topImageName: nil,
-                                                                title: nil,
-                                                                description: "drive_file_deleted".lx_localized(),
-                                                                attributedDescription: nil,
-                                                                allowBtnTitle: "ok".lx_localized(),
-                                                                cancleBtnTitle: "",
-                                                                allowCallback: nil,
-                                                                cancleCallBack: nil)
-                                }
-                                
-                            } else if error.code == PHPhotosError.internalError.rawValue
-                                       || error.code == PHPhotosError.notEnoughSpace.rawValue {
-                                // 空间不足
-                                // 这里相册磁盘空间不足测试出来的报错实际为
-                                NotificationCenter.default.post(
-                                    name: .handleBackingupWriteOrReadStreamError,
-                                    object: nil,
-                                    userInfo: [
-                                        "errorCode": NSBundleOnDemandResourceOutOfSpaceError,
-                                        "errorDescription": error.localizedDescription,
-                                        "sSDWriteOutOfSpaceErrorDescription": NSMutableAttributedString()
-                                    ]
-                                )
-                            }
-                            
-                        }
-                        
-                        // 刷新 UI
-                        DispatchQueue.main.async {
-                            self.isInSelectMode = false
-                            self.updateCollectionView(animated: true)
-                            self.removeBottomBar()
-                        }
-                    }
-                }
-            }
+            self.totalMediaCount = count
+            self.refreshStorageViewInfo()
         }
     }
-    
+
+    // MARK:-- Actions for the bottom bar : Override 父类方法
     override func handleSaveAction() {
         let selectedItems = self.getSelectedItems()
         guard !selectedItems.isEmpty else {
